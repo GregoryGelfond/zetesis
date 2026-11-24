@@ -311,8 +311,16 @@ mask. Consequently, a region refuted only by those other mechanisms may yield
 no Used row. The original refutation still stands. Unsupported or incomplete
 reasons decline capture instead of supplying an axiom or a Full-core fallback.
 
-The event owns packed fact spans, a literal arena and two union buffers. It
-combines complete antecedent cones through the shared ordered-set union;
+The event owns a page directory, an arena and two union buffers. Each signed
+fact's span names its cone in the arena. Spans live in pages of 64 consecutive
+facts, which the first publication among them takes from the same arena,
+zeroing the page's spans before the directory names it. Installing the log
+therefore visits one directory entry per page rather than every fact, and an
+untouched page costs nothing more. Pages and cones share the arena the log
+reserves from the event's remaining bytes; a publication that does not fit
+declines before it writes, and a refused publication leaves every published
+span and cone intact (`UsedSpanPages` states these representation laws). The
+log combines complete antecedent cones through the shared ordered-set union;
 replacing a derived bound never changes an earlier copied cone. A missing span
 is distinct from a complete empty axiom. The final nonempty cone must contain
 only original input decisions and fit `conflict_conditions + 1`; one literal
