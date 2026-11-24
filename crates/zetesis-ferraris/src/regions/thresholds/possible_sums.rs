@@ -42,6 +42,7 @@
 //! want of visits, so the second ground does not cover it: a replay may still
 //! refute that row, and the skip can then forgo an optional core, never certify
 //! an unsound one.
+//!
 //! Allocation, global work refusal, cancellation and deadlines remain typed
 //! failures. No condition-dependent result or proof is retained between calls.
 

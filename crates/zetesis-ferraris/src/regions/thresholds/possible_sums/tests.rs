@@ -447,7 +447,8 @@ fn complete_check_visits(fits: bool, replay: bool) -> u64 {
 #[test]
 fn a_replay_pays_the_allocation_visit_even_when_its_mask_fits() {
     // So a replay never needs fewer visits than the ordinary check at the
-    // same knowledge, and cannot complete a check its narrowing declined.
+    // same knowledge, and cannot complete a check its narrowing declined for
+    // want of visits.
     let ordinary = complete_check_visits(false, false);
     assert_eq!(complete_check_visits(true, false), ordinary - 1);
     assert_eq!(complete_check_visits(true, true), ordinary);
@@ -494,8 +495,8 @@ fn refutes(
     step == Some(Step::Contradiction)
 }
 
-/// Every decided extension `[sure, never]` of `[sure, never]` over `terms`
-/// conditions, the state itself included.
+/// Every decided extension `[sure, never]` of `decided` over `terms`
+/// conditions, `decided` itself included.
 fn extensions(terms: usize, decided: [u64; 2]) -> Vec<[u64; 2]> {
     let open: Vec<usize> = (0..terms)
         .filter(|&term| (decided[0] | decided[1]) & (1 << term) == 0)
@@ -517,16 +518,86 @@ fn extensions(terms: usize, decided: [u64; 2]) -> Vec<[u64; 2]> {
     all
 }
 
+/// The allowance a row is granted: one visit per `u64` word of its
+/// `(condition, weight)` payload, as `Plan::for_row` computes it.
+fn row_allowance(data: &Row) -> u64 {
+    u64::try_from(data.terms.len() * size_of::<(usize, i128)>() / size_of::<u64>()).unwrap()
+}
+
+/// What a sweep reached: refutations a narrowing declined for want of
+/// visits, plans of more than one word, and residual intervals whose mask is
+/// too wide for the row's allowance.
+#[derive(Default)]
+struct Reach {
+    declines: usize,
+    multiword_plans: usize,
+    too_wide: usize,
+}
+
+/// Check the replay skip's premise for `weights` on every pair of decided
+/// states, the more precise extending the less, on every pair of
+/// `intervals` nested the same way, and at every allowance up to the row's.
+fn sweep(weights: &[i128], intervals: &[[i128; 2]], reach: &mut Reach) {
+    let data = row(weights);
+    let terms = weights.len();
+    for less in extensions(terms, [0, 0]) {
+        for more in extensions(terms, less) {
+            let known: i128 = (0..terms)
+                .filter(|&t| more[0] & (1 << t) != 0)
+                .map(|t| weights[t])
+                .sum();
+            let possible: i128 = (0..terms)
+                .filter(|&t| more[1] & (1 << t) == 0)
+                .map(|t| weights[t])
+                .sum();
+            for &wide in intervals {
+                for &narrow in intervals
+                    .iter()
+                    .filter(|n| n[0] >= wide[0] && n[1] <= wide[1])
+                {
+                    // Ordinary bounds would already refute a narrowing
+                    // whose sure sum reaches its upper bound or whose
+                    // possible sum misses its lower one.
+                    if known >= narrow[1] || possible < narrow[0] {
+                        continue;
+                    }
+                    let current = state(&data, more[0], more[1], narrow);
+                    match Plan::for_row(&data, current) {
+                        Some(plan) if plan.words > 1 => reach.multiword_plans += 1,
+                        None if current.has_residual_interval() => reach.too_wide += 1,
+                        _ => {}
+                    }
+                    let ample = refutes(&data, more, narrow, u64::MAX, false, false);
+                    for allowance in 0..=row_allowance(&data) {
+                        for fits in [false, true] {
+                            if refutes(&data, more, narrow, allowance, false, fits) {
+                                continue;
+                            }
+                            if ample {
+                                reach.declines += 1;
+                            }
+                            assert!(
+                                !refutes(&data, less, wide, allowance, true, true),
+                                "{weights:?} replay {less:?} {wide:?} vs narrowing {more:?} {narrow:?} at {allowance}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn a_replay_refutes_no_row_its_more_precise_narrowing_left_unrefuted() {
-    // The replay skip rests on this. Whatever allowance both share, a replay
-    // at less precise knowledge (fewer decided conditions, a wider interval)
-    // refutes only where the narrowing at the more precise knowledge does,
-    // whether the narrowing met a witness, had no plan or declined.
-    let mut declines_covered = 0;
+    // The replay skip rests on this. At every allowance up to the one the row
+    // is granted, a replay at less precise knowledge (fewer decided
+    // conditions, a wider interval) refutes only where the narrowing at the
+    // more precise knowledge does, whether the narrowing met a witness, had
+    // no plan or declined for want of visits.
+    let mut reach = Reach::default();
     for weights in [&[3_i128, 5, 8][..], &[2, 5, 9]] {
-        let data = row(weights);
-        let terms = weights.len();
+        // Small rows: every interval of a few widths, one-word masks.
         let total: i128 = weights.iter().sum();
         let mut intervals = Vec::new();
         for lower in 1..=total {
@@ -537,50 +608,31 @@ fn a_replay_refutes_no_row_its_more_precise_narrowing_left_unrefuted() {
             }
         }
         intervals.dedup();
-        let allowances = 0..=u64::try_from(terms * 4 + 4).unwrap();
-        for less in extensions(terms, [0, 0]) {
-            for more in extensions(terms, less) {
-                let known: i128 = (0..terms)
-                    .filter(|&t| more[0] & (1 << t) != 0)
-                    .map(|t| weights[t])
-                    .sum();
-                let possible: i128 = (0..terms)
-                    .filter(|&t| more[1] & (1 << t) == 0)
-                    .map(|t| weights[t])
-                    .sum();
-                for &wide in &intervals {
-                    for &narrow in intervals
-                        .iter()
-                        .filter(|n| n[0] >= wide[0] && n[1] <= wide[1])
-                    {
-                        // Ordinary bounds would already refute a narrowing
-                        // whose sure sum reaches its upper bound or whose
-                        // possible sum misses its lower one.
-                        if known >= narrow[1] || possible < narrow[0] {
-                            continue;
-                        }
-                        let ample = refutes(&data, more, narrow, u64::MAX, false, false);
-                        for allowance in allowances.clone() {
-                            for fits in [false, true] {
-                                if refutes(&data, more, narrow, allowance, false, fits) {
-                                    continue;
-                                }
-                                if ample {
-                                    declines_covered += 1;
-                                }
-                                assert!(
-                                    !refutes(&data, less, wide, allowance, true, true),
-                                    "{weights:?} replay {less:?} {wide:?} vs narrowing {more:?} {narrow:?} at {allowance}"
-                                );
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        sweep(weights, &intervals, &mut reach);
     }
-    // The sweep reaches declines, not only witnesses and missing plans.
-    assert!(declines_covered > 0);
+    // A wide row: endpoints at and beside word boundaries give masks of
+    // several words, and the widest intervals need more words than the row's
+    // allowance admits.
+    let endpoints = [1, 64, 65, 129, 200, 330, 449, 661];
+    let intervals: Vec<[i128; 2]> = endpoints
+        .iter()
+        .enumerate()
+        .flat_map(|(start, &lower)| {
+            endpoints[start + 1..]
+                .iter()
+                .map(move |&upper| [lower, upper])
+        })
+        .collect();
+    sweep(&[130, 200, 330], &intervals, &mut reach);
+    assert!(reach.declines > 0, "the sweep reaches declines");
+    assert!(
+        reach.multiword_plans > 0,
+        "the sweep reaches multi-word masks"
+    );
+    assert!(
+        reach.too_wide > 0,
+        "the sweep reaches masks too wide to plan"
+    );
 }
 
 #[test]

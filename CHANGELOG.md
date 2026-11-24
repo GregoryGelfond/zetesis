@@ -80,9 +80,9 @@ Notable changes by release. Versions follow Semantic Versioning.
   objective-bound rows. Full remains the default, and Minimized retains its
   existing probes; complete enumeration and reduct membership are unchanged.
   Used makes no attempt for a region whose refuting narrowing had already
-  reached its classical fixed point, since a replay cannot contradict it. A
-  fact the logged replay cannot explain within the row width stays unexplained
-  while the replay goes on; only the contradiction's own cone must be complete.
+  reached its classical fixed point. A fact the logged replay cannot explain
+  within the row width stays unexplained while the replay goes on; only the
+  contradiction's own cone must be complete.
 
 - The tight-program certificate admits head disjunctions of distinct atoms
   (head-cycle-free by tightness) through their shift: a head atom is supported
