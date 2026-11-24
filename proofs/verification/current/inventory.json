@@ -5166,6 +5166,21 @@
       "name": "Zetesis.GateRestrictions.suffix_region_rejected"
     },
     {
+      "file": "Zetesis/GenerationMarks.lean",
+      "line": 38,
+      "name": "Zetesis.GenerationMarks.next_generation_is_fresh"
+    },
+    {
+      "file": "Zetesis/GenerationMarks.lean",
+      "line": 48,
+      "name": "Zetesis.GenerationMarks.cleared_prefix_stays_bounded"
+    },
+    {
+      "file": "Zetesis/GenerationMarks.lean",
+      "line": 61,
+      "name": "Zetesis.GenerationMarks.completed_wrap_is_fresh"
+    },
+    {
       "file": "Zetesis/GroundGuards.lean",
       "line": 52,
       "name": "Zetesis.GroundGuards.constant_original"
@@ -11761,6 +11776,16 @@
       "name": "Zetesis.UsedBooleanReasons.equal_disjunctions"
     },
     {
+      "file": "Zetesis/UsedClassicalProjection.lean",
+      "line": 97,
+      "name": "Zetesis.UsedClassicalProjection.run_same_classical"
+    },
+    {
+      "file": "Zetesis/UsedClassicalProjection.lean",
+      "line": 128,
+      "name": "Zetesis.UsedClassicalProjection.complete_core_remains_entailed"
+    },
+    {
       "file": "Zetesis/UsedIntervalReasons.lean",
       "line": 27,
       "name": "Zetesis.UsedIntervalReasons.guard_lower"
@@ -11821,9 +11846,219 @@
       "name": "Zetesis.UsedIntervalReasons.both_branches_conflict"
     },
     {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 74,
+      "name": "Zetesis.UsedNeutralInitialization.clear_represents_zero"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 80,
+      "name": "Zetesis.UsedNeutralInitialization.tagged_cell_exact"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 88,
+      "name": "Zetesis.UsedNeutralInitialization.untagged_count_zero"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 97,
+      "name": "Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 120,
+      "name": "Zetesis.UsedNeutralInitialization.first_touch_preserves"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 133,
+      "name": "Zetesis.UsedNeutralInitialization.first_touch_reads_zero"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 140,
+      "name": "Zetesis.UsedNeutralInitialization.first_touch_local"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 150,
+      "name": "Zetesis.UsedNeutralInitialization.prepare_preserves"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 158,
+      "name": "Zetesis.UsedNeutralInitialization.prepare_reads_count"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 178,
+      "name": "Zetesis.UsedNeutralInitialization.read_corresponds"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 186,
+      "name": "Zetesis.UsedNeutralInitialization.increment_corresponds"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 208,
+      "name": "Zetesis.UsedNeutralInitialization.increment_fits"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 222,
+      "name": "Zetesis.UsedNeutralInitialization.typed_prefix_unpublished"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 269,
+      "name": "Zetesis.UsedNeutralInitialization.access_corresponds"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 314,
+      "name": "Zetesis.UsedNeutralInitialization.first_touch_run_agrees"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 344,
+      "name": "Zetesis.UsedNeutralInitialization.first_touch_replay_agrees"
+    },
+    {
+      "file": "Zetesis/UsedNeutralInitialization.lean",
+      "line": 359,
+      "name": "Zetesis.UsedNeutralInitialization.completed_first_touch_result"
+    },
+    {
       "file": "Zetesis/UsedPossibleSums.lean",
       "line": 41,
       "name": "Zetesis.UsedPossibleSums.possible_sums_conflict"
+    },
+    {
+      "file": "Zetesis/UsedRankingProjection.lean",
+      "line": 95,
+      "name": "Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix"
+    },
+    {
+      "file": "Zetesis/UsedRankingProjection.lean",
+      "line": 129,
+      "name": "Zetesis.UsedRankingProjection.completed_replay_preserves_result"
+    },
+    {
+      "file": "Zetesis/UsedRankingProjection.lean",
+      "line": 151,
+      "name": "Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion"
+    },
+    {
+      "file": "Zetesis/UsedReplayEligibility.lean",
+      "line": 57,
+      "name": "Zetesis.UsedReplayEligibility.replay_consistent"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 148,
+      "name": "Zetesis.UsedSpanPages.append_old"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 153,
+      "name": "Zetesis.UsedSpanPages.append_new"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 159,
+      "name": "Zetesis.UsedSpanPages.writeSpan_other"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 165,
+      "name": "Zetesis.UsedSpanPages.writeSpan_first"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 170,
+      "name": "Zetesis.UsedSpanPages.writeSpan_second"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 175,
+      "name": "Zetesis.UsedSpanPages.contents_appended"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 186,
+      "name": "Zetesis.UsedSpanPages.contents_congr"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 199,
+      "name": "Zetesis.UsedSpanPages.untaken_page_missing"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 205,
+      "name": "Zetesis.UsedSpanPages.empty_cone_published"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 212,
+      "name": "Zetesis.UsedSpanPages.zero_span_missing"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 219,
+      "name": "Zetesis.UsedSpanPages.slot_inside"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 231,
+      "name": "Zetesis.UsedSpanPages.slots_apart"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 258,
+      "name": "Zetesis.UsedSpanPages.agree_reason"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 283,
+      "name": "Zetesis.UsedSpanPages.agree_layout"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 311,
+      "name": "Zetesis.UsedSpanPages.append_preserves"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 327,
+      "name": "Zetesis.UsedSpanPages.interrupted_preserves"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 343,
+      "name": "Zetesis.UsedSpanPages.take_page_lookup"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 374,
+      "name": "Zetesis.UsedSpanPages.take_page_preserves"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 449,
+      "name": "Zetesis.UsedSpanPages.onPage_represents"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 560,
+      "name": "Zetesis.UsedSpanPages.publish_represents"
+    },
+    {
+      "file": "Zetesis/UsedSpanPages.lean",
+      "line": 588,
+      "name": "Zetesis.UsedSpanPages.forget_represents"
     },
     {
       "file": "Zetesis/UsedThresholdReasons.lean",
@@ -12252,6 +12487,7 @@
     "Zetesis/GatePositions.lean",
     "Zetesis/GateProjection.lean",
     "Zetesis/GateRestrictions.lean",
+    "Zetesis/GenerationMarks.lean",
     "Zetesis/GroundGuards.lean",
     "Zetesis/GroupedExclusionCoverage.lean",
     "Zetesis/GroupedWitnessExclusion.lean",
@@ -12384,8 +12620,13 @@
     "Zetesis/TrueHeads.lean",
     "Zetesis/UniversalConditionals.lean",
     "Zetesis/UsedBooleanReasons.lean",
+    "Zetesis/UsedClassicalProjection.lean",
     "Zetesis/UsedIntervalReasons.lean",
+    "Zetesis/UsedNeutralInitialization.lean",
     "Zetesis/UsedPossibleSums.lean",
+    "Zetesis/UsedRankingProjection.lean",
+    "Zetesis/UsedReplayEligibility.lean",
+    "Zetesis/UsedSpanPages.lean",
     "Zetesis/UsedThresholdReasons.lean",
     "Zetesis/ValueExtrema.lean",
     "Zetesis/WeightedHeadActivity.lean",
@@ -12396,8 +12637,8 @@
     "Zetesis/WorldViews.lean"
   ],
   "source_sha256": {
-    "Audit.lean": "957126d3a63dd4a54d668fc10607e2352a37a27d2977bea2a10a6410dda49036",
-    "Zetesis.lean": "8181479a52730ce43de06a6cdab6621ced12b778af2b7ba90d063491fe83ed40",
+    "Audit.lean": "1c9a5cb5b8dd7afaadea5e1c60a0c989e915fd76f9baf8ac180fe052ebe1c8f8",
+    "Zetesis.lean": "244158d7431745ae8d756e86afd95ef07b6857d902d6d67153bd0f85e015ed55",
     "Zetesis/AcyclicEvaluation.lean": "1a9c77283876cf1f61cb92031da04780aada5d0b256f79db5b64bfb6b129d0dc",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
     "Zetesis/AggregateAssignment.lean": "def2eac0ae638f3801d35c11a3162afaa3e0b9e393601cf899952e449e309639",
@@ -12493,6 +12734,7 @@
     "Zetesis/GatePositions.lean": "765bdd0ede74577aba5c19b3439545d4f55bc96ed5b341c86fd9c6be65fb7243",
     "Zetesis/GateProjection.lean": "d8fffb8e150ab7a0852b097c188da9c4d14f51242ac05be843d98f07940693a6",
     "Zetesis/GateRestrictions.lean": "935995f17824d3eeb895cd7368c20b029585efe30f24590870a1331fa8a9011c",
+    "Zetesis/GenerationMarks.lean": "f531ca6e99ae34c50527c12d2dff0645d60ac3b73eee47e95c5bc451c74f451b",
     "Zetesis/GroundGuards.lean": "aa413a0826cf551ab4b6c0fb96da3d846a948889790d500c52043e09a68df72b",
     "Zetesis/GroupedExclusionCoverage.lean": "ad4ebd566d8c577e7f4785d41db8a63f97c7152396f3f7f302de1f53745dcc3e",
     "Zetesis/GroupedWitnessExclusion.lean": "9940a70a7c770648d6664152c8dfd4a14adca8d2c73a09cb02a3c7939c8145d9",
@@ -12625,8 +12867,13 @@
     "Zetesis/TrueHeads.lean": "56df61283a0abbe6ded83b72c89a76b99952b0f5abee72efab9f7acbc1ce4060",
     "Zetesis/UniversalConditionals.lean": "7991b6e24afdc734713e7082b3543dbf41b544871ff620d65980e0767394ed9a",
     "Zetesis/UsedBooleanReasons.lean": "f8789d7a993c2864cec1bb5bc7bd28c90918b722b816f4a372a550c82020d439",
+    "Zetesis/UsedClassicalProjection.lean": "e559d9b90697d9a8c7cac5e5ee372432111e801abae1ea91cf31c2c40a225662",
     "Zetesis/UsedIntervalReasons.lean": "e3ac0a44a79f6d4001922523f5e4d3a7e1dbd0232b0514aff50610a7195b4352",
+    "Zetesis/UsedNeutralInitialization.lean": "90efd2c9c8141203b6bd2ed349266ce358f69f745a6c54eb6ee3ff036e740144",
     "Zetesis/UsedPossibleSums.lean": "cd2a9f0c5ee159de02365cd60ed1192111512980009624361f5bdef0a84a3b6c",
+    "Zetesis/UsedRankingProjection.lean": "b47cd1d53188fb39cadb604dbf2b3404bfa33f9c7aeae55a6b899c40ed7fc713",
+    "Zetesis/UsedReplayEligibility.lean": "904086d51fc632de69f7c0b51bf8f4f6134880c9012bd9e48fc9bf55c679d36c",
+    "Zetesis/UsedSpanPages.lean": "4bf03e36015da3a93dcd538f90b4376613d6de8a9aafe1f063d369c73032d8cc",
     "Zetesis/UsedThresholdReasons.lean": "8659f682911d397cd9818b3fa37e3feff01622c4b8aa636b49950396c59078a5",
     "Zetesis/ValueExtrema.lean": "1c8cbda687b98d9a866eec959fd264e05e7f894d55cd7d6439d49d76a95ada24",
     "Zetesis/WeightedHeadActivity.lean": "ee64529c78f7a3746b89029c04abfcd797c0fa52a9ecac7ea96df2f9caea3ad9",
