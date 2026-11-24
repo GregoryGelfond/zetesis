@@ -179,6 +179,32 @@ fn used_keeps_the_two_essential_inputs_among_twenty_two_irrelevant_decisions() {
 }
 
 #[test]
+fn log_installation_visits_one_directory_entry_per_page() {
+    // Transfer conditions and output reservations (2), the log's four
+    // reservations (4), then one zero per page of 64 signed facts. The pair
+    // theory over n atoms has n + 3 nodes and no threshold rows, hence
+    // F = 2(n + 3) + 2n + 1 = 4n + 7 facts: 15, 63, 67 and 287 below.
+    for (atoms, pages) in [(2, 1), (14, 1), (15, 2), (70, 5)] {
+        let theory = incompatible_pair(atoms);
+        let index = Narrower::new(&theory);
+        assert_eq!(index.parents.len(), atoms + 3);
+        assert_eq!(index.thresholds.rows.len(), 0);
+        let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
+        super::super::used_capture::take_trace();
+        let (_, counts) = close(
+            &index,
+            &owner,
+            &mut region(atoms, &[(0, true), (1, true)]),
+            &mut NarrowingScratch::default(),
+        );
+        let trace = super::super::used_capture::take_trace();
+        assert_eq!(counts.conflict_explanations.certified, 1);
+        assert_eq!(trace.logs_installed, 1);
+        assert_eq!(trace.work[2], 6 + pages);
+    }
+}
+
+#[test]
 fn opposed_derivations_require_both_disjoint_input_cones() {
     // a -> x and b -> not x. Each input alone has a classical completion.
     let theory = theory(

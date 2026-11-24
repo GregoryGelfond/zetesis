@@ -132,6 +132,32 @@ fn off_suppresses_only_new_conflict_and_bound_capture() {
 }
 
 #[test]
+fn log_allocation_visits_one_directory_entry_per_page() {
+    // Two transfer reservations, the log's four reservations, then one zero
+    // per run of 64 signed facts. No span is visited before its page is taken.
+    for (facts, pages) in [(3, 1), (64, 1), (65, 2), (130, 3)] {
+        let (theory, mut ledger, _) = input(1 << 20);
+        let mut counts = ConflictLearningStatistics::default();
+        let mut capture = ledger
+            .begin_used_capture(&theory, &mut counts)
+            .unwrap()
+            .unwrap();
+        let mut work = Meter::local(u64::MAX);
+        let workspace = capture.allocate(facts, &mut work).unwrap();
+        assert_eq!(work.charged(), 6 + pages);
+        // The transfer buffers and the log coexist; the peak is their
+        // actual capacities, as admitted.
+        let transfer = size_of::<UsedCapture>() as u128
+            + size_of::<Literals>() as u128
+            + workspace.literals.retained_bytes();
+        assert_eq!(capture.peak, transfer + workspace.log.retained_bytes());
+        ledger
+            .finish_used_capture(capture, Ok(None), &mut work, &mut counts)
+            .unwrap();
+    }
+}
+
+#[test]
 fn complete_core_transfer_has_nine_independent_visits() {
     let (theory, mut ledger, region) = input(65_536);
     let mut counts = ConflictLearningStatistics::default();

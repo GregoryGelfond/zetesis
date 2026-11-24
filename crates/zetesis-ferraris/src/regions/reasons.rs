@@ -5,8 +5,12 @@
 //! This storage does not itself establish any closure hook's entailment law.
 //! Every published cone is sorted and unique. A missing antecedent declines;
 //! it is never the empty cone of an axiom. Only complete copies publish spans.
+//! Spans live in pages of consecutive facts that share the cones' arena and
+//! are allocated on first use, so construction does not visit every fact.
 
 use std::mem::size_of;
+use std::num::NonZeroU32;
+use std::ops::Range;
 
 use zetesis_algebra::reduction::sets::ordered_union;
 use zetesis_algebra::{Failure, Meter, MeterBytes, MeterBytesError, Quota, Stop};
@@ -105,17 +109,57 @@ impl<'a, 'q, Q: Quota + ?Sized> Event<'a, 'q, Q> {
     }
 }
 
-/// One u64 span per signed fact; zero is missing, otherwise low32=len+1 and
-/// high32=start in the append-only u32 literal arena. Literal identities and
-/// signed fact identities are supplied by the exact-owner caller. Axioms have
-/// a complete empty cone (span1), distinct from missing. Two fixed union buffers
-/// make every rule union transactional without allocating after construction.
+/// Consecutive signed facts whose spans share one page.
+const PAGE_SPANS: usize = 64;
+
+/// Arena words of one page: each span is its cone's length plus one (zero
+/// while no reason is published) followed by the cone's start.
+const PAGE_WORDS: usize = 2 * PAGE_SPANS;
+
+/// Where a page starts in the arena, held as that offset plus one so that the
+/// directory's absent page is a zero word and no valid offset is reserved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(transparent)]
+struct Page(NonZeroU32);
+
+impl Page {
+    fn at(offset: usize) -> Result<Self, Stop> {
+        u32::try_from(offset)
+            .ok()
+            .and_then(|offset| offset.checked_add(1))
+            .and_then(NonZeroU32::new)
+            .map(Self)
+            .ok_or(Stop::StorageLimit)
+    }
+
+    fn offset(self) -> Result<usize, Stop> {
+        usize::try_from(self.0.get() - 1).map_err(|_| Stop::StorageLimit)
+    }
+}
+
+/// Complete assumption cones for the dense signed facts of one theory.
+///
+/// One append-only u32 arena holds the cones and the span pages. A fact's
+/// span is two words in its page: its cone's length plus one, zero while no
+/// reason is published, then the cone's start. The directory names the page
+/// of each run of [`PAGE_SPANS`] facts once one of them publishes; that first
+/// publication takes the page from the arena and zeroes its spans before the
+/// directory names it. Construction therefore zeroes one directory entry per
+/// page rather than one span per fact, and an untouched page costs nothing
+/// more. An axiom has a complete empty cone, distinct from a missing reason.
+/// Literal and signed fact identities are supplied by the exact-owner caller.
+/// Two fixed union buffers make every rule union transactional without
+/// allocating after construction.
 #[derive(Debug)]
 pub(super) struct PackedReasons {
-    spans: Vec<u64>,
-    literals: Vec<u32>,
+    directory: Vec<Option<Page>>,
+    /// Pages and cones in publication order. Its capacity is fixed when the
+    /// log is constructed; a publication that does not fit declines.
+    arena: Vec<u32>,
     left: Vec<u32>,
     right: Vec<u32>,
+    /// The signed facts, `Facts::len`; the last page may extend past them.
+    facts: usize,
     width: usize,
 }
 
@@ -123,7 +167,11 @@ impl PackedReasons {
     /// Invoke only after the cheap unlogged close actually contradicted.
     /// `limit` is the event byte allowance remaining after other simultaneous
     /// owners and output-transfer space have been admitted by the caller.
-    /// This kernel uses no time, environment, global quota or fallback policy.
+    /// The arena takes what the directory and union buffers leave of it, at
+    /// most a page for every run of facts and a full-width cone for every fact.
+    /// Construction admits its four reservations and one visit per directory
+    /// entry. This kernel uses no time, environment, global quota or fallback
+    /// policy.
     pub(super) fn new<Q: Quota + ?Sized>(
         facts: usize,
         width: usize,
@@ -132,35 +180,38 @@ impl PackedReasons {
         if u32::try_from(width).map_err(|_| Stop::StorageLimit)? == u32::MAX {
             return Err(Stop::StorageLimit.into());
         }
+        let pages = facts.div_ceil(PAGE_SPANS);
         let mut bytes = MeterBytes::new();
         bytes.observe(size_of::<Self>() as u128, event.limit, event.peak)?;
-        let mut spans = event.reserve::<u64>(&mut bytes, facts)?;
+        let mut directory = event.reserve::<Option<Page>>(&mut bytes, pages)?;
         let left = event.reserve::<u32>(&mut bytes, width)?;
         let right = event.reserve::<u32>(&mut bytes, width)?;
         let before_arena = size_of::<Self>() as u128
-            + spans.capacity() as u128 * size_of::<u64>() as u128
+            + directory.capacity() as u128 * size_of::<Option<Page>>() as u128
             + (left.capacity() as u128 + right.capacity() as u128) * size_of::<u32>() as u128;
         let available = event
             .limit
             .checked_sub(before_arena)
             .ok_or(Refusal::Declined(Decline::Bytes))?;
-        let arena_words = (facts as u128 * width as u128)
+        let wanted = pages as u128 * PAGE_WORDS as u128 + facts as u128 * width as u128;
+        let arena_words = wanted
             .min(available / size_of::<u32>() as u128)
             .min(u128::from(u32::MAX));
         let arena_words = usize::try_from(arena_words).map_err(|_| Stop::StorageLimit)?;
-        let literals = event.reserve::<u32>(&mut bytes, arena_words)?;
-        if u32::try_from(literals.capacity()).is_err() {
+        let arena = event.reserve::<u32>(&mut bytes, arena_words)?;
+        if u32::try_from(arena.capacity()).is_err() {
             return Err(Stop::StorageLimit.into());
         }
-        for _ in 0..facts {
+        for _ in 0..pages {
             event.visit()?;
-            spans.push(0);
+            directory.push(None);
         }
         Ok(Self {
-            spans,
-            literals,
+            directory,
+            arena,
             left,
             right,
+            facts,
             width,
         })
     }
@@ -168,11 +219,43 @@ impl PackedReasons {
     /// The owned header and actual vector capacities, not allocator metadata/RSS.
     pub(super) fn retained_bytes(&self) -> u128 {
         size_of::<Self>() as u128
-            + self.spans.capacity() as u128 * size_of::<u64>() as u128
-            + (self.literals.capacity() as u128
+            + self.directory.capacity() as u128 * size_of::<Option<Page>>() as u128
+            + (self.arena.capacity() as u128
                 + self.left.capacity() as u128
                 + self.right.capacity() as u128)
                 * size_of::<u32>() as u128
+    }
+
+    /// The arena position of `fact`'s span, once its page has been taken.
+    fn slot(&self, fact: usize) -> Result<Option<usize>, Stop> {
+        if fact >= self.facts {
+            return Err(Stop::InvalidProgram);
+        }
+        self.directory[fact / PAGE_SPANS]
+            .map(|page| Ok(page.offset()? + 2 * (fact % PAGE_SPANS)))
+            .transpose()
+    }
+
+    /// `fact`'s cone as an arena range: none while no complete reason is
+    /// published, and empty for an axiom.
+    fn span(&self, fact: usize) -> Result<Option<Range<usize>>, Stop> {
+        let Some(slot) = self.slot(fact)? else {
+            return Ok(None);
+        };
+        let Some(&[length, start]) = self.arena.get(slot..slot + 2) else {
+            return Err(Stop::InvalidProgram);
+        };
+        let Some(length) = length.checked_sub(1) else {
+            return Ok(None);
+        };
+        let start = usize::try_from(start).map_err(|_| Stop::StorageLimit)?;
+        let end = start
+            .checked_add(usize::try_from(length).map_err(|_| Stop::StorageLimit)?)
+            .ok_or(Stop::StorageLimit)?;
+        if end > self.arena.len() {
+            return Err(Stop::InvalidProgram);
+        }
+        Ok(Some(start..end))
     }
 
     fn existing<Q: Quota + ?Sized>(
@@ -181,7 +264,7 @@ impl PackedReasons {
         event: &mut Event<'_, '_, Q>,
     ) -> Result<bool, Refusal<Q::Error>> {
         event.visit()?;
-        Ok(*self.spans.get(fact).ok_or(Stop::InvalidProgram)? != 0)
+        Ok(self.span(fact)?.is_some())
     }
 
     /// Caller obligation: this literal is an original input-region decision.
@@ -296,20 +379,9 @@ impl PackedReasons {
         self.publish(fact, event)
     }
 
-    fn range<E>(&self, fact: usize) -> Result<std::ops::Range<usize>, Refusal<E>> {
-        let span = *self.spans.get(fact).ok_or(Stop::InvalidProgram)?;
-        let length = u32::try_from(span & u64::from(u32::MAX)).map_err(|_| Stop::InvalidProgram)?;
-        if length == 0 {
-            return Err(Refusal::Declined(Decline::MissingReason));
-        }
-        let start = usize::try_from(span >> 32).map_err(|_| Stop::StorageLimit)?;
-        let end = start
-            .checked_add(usize::try_from(length - 1).map_err(|_| Stop::StorageLimit)?)
-            .ok_or(Stop::StorageLimit)?;
-        if end > self.literals.len() {
-            return Err(Stop::InvalidProgram.into());
-        }
-        Ok(start..end)
+    fn range<E>(&self, fact: usize) -> Result<Range<usize>, Refusal<E>> {
+        self.span(fact)?
+            .ok_or(Refusal::Declined(Decline::MissingReason))
     }
 
     /// Reading the span is charged here; callers charge every subsequently
@@ -320,35 +392,64 @@ impl PackedReasons {
         event: &mut Event<'_, '_, Q>,
     ) -> Result<&[u32], Refusal<Q::Error>> {
         event.visit()?;
-        Ok(&self.literals[self.range(fact)?])
+        Ok(&self.arena[self.range(fact)?])
     }
 
+    /// Append the assembled cone as `fact`'s reason. The first publication
+    /// among a page's facts first takes that page from the arena, zeroing its
+    /// spans under one visit each. Capacity is checked before any visit. Each
+    /// copied literal is a visit, and one more admits the final writes: the
+    /// span, then, for a new page, its directory entry. A refusal before them
+    /// truncates the arena to where it stood, so every published span, cone
+    /// and directory entry is intact and a fresh retry starts from the same log.
     fn publish<Q: Quota + ?Sized>(
         &mut self,
         fact: usize,
         event: &mut Event<'_, '_, Q>,
     ) -> Result<(), Refusal<Q::Error>> {
-        let start = self.literals.len();
+        let page = self.slot(fact)?;
+        let mark = self.arena.len();
+        let start = if page.is_some() {
+            mark
+        } else {
+            mark.checked_add(PAGE_WORDS).ok_or(Stop::StorageLimit)?
+        };
         let end = start
             .checked_add(self.left.len())
             .ok_or(Stop::StorageLimit)?;
-        if end > self.literals.capacity() {
+        if end > self.arena.capacity() {
             return Err(Refusal::Declined(Decline::Bytes));
         }
-        let offset = u32::try_from(start).map_err(|_| Stop::StorageLimit)?;
-        let length = u32::try_from(self.left.len()).map_err(|_| Stop::StorageLimit)?;
-        let encoded = (u64::from(offset) << 32) | u64::from(length + 1);
+        let (slot, taken) = match page {
+            Some(slot) => (slot, None),
+            None => (mark + 2 * (fact % PAGE_SPANS), Some(Page::at(mark)?)),
+        };
+        let length = u32::try_from(self.left.len())
+            .ok()
+            .and_then(|length| length.checked_add(1))
+            .ok_or(Stop::StorageLimit)?;
+        let start = u32::try_from(start).map_err(|_| Stop::StorageLimit)?;
         let result: Result<(), Refusal<Q::Error>> = (|| {
+            if taken.is_some() {
+                for _ in 0..PAGE_SPANS {
+                    event.visit()?;
+                    self.arena.extend([0, 0]);
+                }
+            }
             for &literal in &self.left {
                 event.visit()?;
-                self.literals.push(literal);
+                self.arena.push(literal);
             }
             event.visit()?;
-            self.spans[fact] = encoded;
+            self.arena[slot] = length;
+            self.arena[slot + 1] = start;
+            if taken.is_some() {
+                self.directory[fact / PAGE_SPANS] = taken;
+            }
             Ok(())
         })();
         if result.is_err() {
-            self.literals.truncate(start);
+            self.arena.truncate(mark);
         }
         result
     }
@@ -372,7 +473,7 @@ impl RuleBuilder<'_> {
         reasons.right.clear();
         let mut union = ordered_union(
             reasons.left.iter().copied(),
-            reasons.literals[range].iter().copied(),
+            reasons.arena[range].iter().copied(),
         );
         loop {
             event.visit()?;
