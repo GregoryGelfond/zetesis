@@ -149,6 +149,7 @@ fn selected_rows_preserve_order_and_closed_knowledge() {
             let bytes = scratch.common.witnesses.retained_bytes();
             let mut work = Meter::local(u64::MAX);
             let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: compact(&mut actual).borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -214,6 +215,7 @@ fn opposite_bounds_survive_selection_until_refuted() {
         }
         let mut scratch = warmed(&index, chain);
         let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: compact(&mut known).borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -261,6 +263,7 @@ fn interrupted_selection_retries_without_partial_ids() {
         work: &mut Meter<'_, Q>,
     ) -> Result<Step, Stop> {
         NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: compact(knowledge).borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,

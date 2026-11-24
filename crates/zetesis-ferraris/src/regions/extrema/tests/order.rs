@@ -87,6 +87,7 @@ fn attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     let mut known = index.root_known::<u16>();
     let mut lists = NarrowingScratch::default();
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut lists.common,
         learning: &mut lists.learning,
@@ -260,6 +261,7 @@ fn interrupted_ordering_retains_only_a_charged_effect_prefix() {
                         let mut expected = index.root_known::<u16>();
                         let mut scratch = NarrowingScratch::default();
                         let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                            hooks: crate::regions::reason_hooks::NoLog,
                             known: expected.borrow(),
                             lists: &mut scratch.common,
                             learning: &mut scratch.learning,

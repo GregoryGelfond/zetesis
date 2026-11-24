@@ -133,6 +133,7 @@ fn every_small_completed_mask_matches_independent_subsets() {
                                 &mut words,
                                 plan,
                                 &mut Allowance {
+                                    hooks: &mut crate::regions::reason_hooks::NoLog,
                                     remaining: u64::MAX,
                                     work: &mut work,
                                 },
@@ -180,6 +181,7 @@ fn boundary_offsets_and_nonzero_bases_keep_exact_answers() {
                     &mut Words::new(Vec::new()),
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: u64::MAX,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -205,6 +207,7 @@ fn a_witness_stops_inside_the_current_shift() {
             &mut words,
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut work,
             },
@@ -236,6 +239,7 @@ fn a_witness_publishes_no_knowledge() {
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(
         NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -274,6 +278,7 @@ fn optional_refusal_before_a_witness_remains_incomplete() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: limit,
                     work: &mut work,
                 },
@@ -289,6 +294,7 @@ fn optional_refusal_before_a_witness_remains_incomplete() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: plan.visits as u64,
                     work: &mut Meter::local(u64::MAX),
                 },
@@ -315,6 +321,7 @@ fn global_refusal_before_a_witness_keeps_its_kind() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut work,
                     },
@@ -330,6 +337,7 @@ fn global_refusal_before_a_witness_keeps_its_kind() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -353,6 +361,7 @@ fn optional_declines_do_not_become_refutations() {
             &mut Words::new(Vec::new()),
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut complete_work,
             },
@@ -371,6 +380,7 @@ fn optional_declines_do_not_become_refutations() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: limit,
                     work: &mut work,
                 },
@@ -386,6 +396,7 @@ fn optional_declines_do_not_become_refutations() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: plan.visits as u64,
                     work: &mut Meter::local(u64::MAX),
                 },
@@ -407,6 +418,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
         &mut Words::new(Vec::new()),
         plan,
         &mut Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
             remaining: plan.visits as u64,
             work: &mut complete_work,
         },
@@ -425,6 +437,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut work,
                     },
@@ -440,6 +453,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -477,6 +491,7 @@ fn representation_ineligibility_has_no_work_or_storage() {
     let mut work = Meter::local(0);
     assert!(matches!(
         NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -503,6 +518,7 @@ fn allocation_refusal_keeps_typed_failure_and_allows_retry() {
             &mut words,
             impossible,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: u64::MAX,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -519,6 +535,7 @@ fn allocation_refusal_keeps_typed_failure_and_allows_retry() {
             &mut words,
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -659,6 +676,7 @@ fn an_independent_sum_does_not_establish_a_model() {
             &mut Words::new(Vec::new()),
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -674,4 +692,120 @@ fn an_independent_sum_does_not_establish_a_model() {
         )
         .unwrap()
     }));
+}
+
+fn used_sum_gap_theory() -> crate::Theory {
+    constructed_theory(6, |nodes| {
+        let guards = nodes
+            .push_threshold_family(
+                &[2, 3, 4, 5],
+                &[6, 7, 9, 10],
+                &[11, 12],
+                usize::MAX,
+                usize::MAX,
+            )
+            .unwrap();
+        let falsum = push(nodes, NodeView::False);
+        let upper = push(nodes, NodeView::Implies(guards[1], falsum));
+        vec![
+            push(nodes, NodeView::Implies(0, guards[0])),
+            push(nodes, NodeView::Implies(1, upper)),
+        ]
+    })
+}
+
+#[test]
+fn logged_possible_sum_hook_retains_both_interval_reasons() {
+    use crate::regions::reason_hooks::{Facts, Logged, Probe};
+    use crate::regions::reasons::{Event, PackedReasons};
+
+    let theory = used_sum_gap_theory();
+    let index = Narrower::new(&theory);
+    assert_eq!(index.thresholds.rows.len(), 1);
+    let data = &index.thresholds.rows[0];
+    let closed = state(data, 0, 0, [11, 12]);
+    // The ordinary interval checks and single-coefficient forcing cannot
+    // refute or decide an open condition in this prepared closed snapshot.
+    assert!(closed.lower <= closed.possible);
+    assert!(closed.known.max(closed.lower) < closed.upper.unwrap());
+    assert!(data.terms.iter().all(|&(_, weight)| {
+        weight <= closed.possible - closed.lower && weight < closed.upper.unwrap() - closed.known
+    }));
+    let mut knowledge = index.knowledge();
+    let Width::Compact16(known) = &mut knowledge.width else {
+        panic!("the small fixture uses compact counters");
+    };
+    known.thresholds[0] = closed;
+    let masks = known.masks.slices().map(<[u64]>::to_vec);
+    let mut scratch = NarrowingScratch::default();
+    // These are reused owner buffers, as in bounded Used replay. No target
+    // fact or contradictory cone is seeded by the test.
+    scratch
+        .common
+        .residual_suffix
+        .reserve_exact(data.terms.len() + 1);
+    scratch.common.possible_sums = Words::new(vec![0]);
+    let facts = Facts::new(theory.nodes().len(), theory.atom_count(), 1).unwrap();
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = u64::MAX;
+    let mut peak = 0;
+    let bytes = 1 << 20;
+    let mut log = {
+        let mut event = Event::new(&mut work, &mut remaining, bytes, &mut peak);
+        let mut log = PackedReasons::new(facts.len(), 2, &mut event).unwrap();
+        log.assumption(facts.atom(0, true), 1, &mut event).unwrap();
+        log.assumption(facts.atom(1, true), 3, &mut event).unwrap();
+        // The ORIGINAL roots justify these two independent requirement cones.
+        // They are input-dependent rules, not empty-cone axioms.
+        log.rule(
+            facts.requirement(0, false),
+            &[facts.atom(0, true)],
+            &mut event,
+        )
+        .unwrap();
+        log.rule(
+            facts.requirement(0, true),
+            &[facts.atom(1, true)],
+            &mut event,
+        )
+        .unwrap();
+        log
+    };
+    {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought, _> {
+            known: known.borrow(),
+            lists: &mut scratch.common,
+            learning: &mut scratch.learning,
+            hooks: Logged {
+                scope: Probe {
+                    remaining: &mut remaining,
+                    byte_limit: bytes,
+                    peak: &mut peak,
+                },
+                log: &mut log,
+                facts,
+            },
+        };
+        assert!(matches!(
+            closure.threshold_residual(&index, 0, &mut work).unwrap(),
+            Step::Unchanged
+        ));
+        assert!(closure.lists.nodes.is_empty());
+        assert!(matches!(
+            closure
+                .threshold_possible_sums(&index, 0, &mut work)
+                .unwrap(),
+            Step::Contradiction
+        ));
+    }
+    assert_eq!(known.masks.slices(), masks.each_ref().map(Vec::as_slice));
+    assert_eq!(
+        log.cone(
+            facts.contradiction(),
+            &mut Event::new(&mut work, &mut remaining, bytes, &mut peak)
+        )
+        .unwrap(),
+        &[1, 3]
+    );
+    assert!(scratch.common.possible_sums.is_empty());
 }

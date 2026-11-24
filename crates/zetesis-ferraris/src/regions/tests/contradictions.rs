@@ -56,6 +56,7 @@ fn chain_refutation_visits_only_its_prefix() {
                     let mut quota = SinglePermits::new(limit, failure);
                     let mut work = Meter::reserved(&mut quota);
                     let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                        hooks: crate::regions::reason_hooks::NoLog,
                         known: compact_mut(&mut knowledge),
                         lists: &mut scratch.common,
                         learning: &mut scratch.learning,
@@ -109,6 +110,7 @@ fn parent_refutation_visits_only_its_prefix() {
             let mut quota = SinglePermits::new(limit, failure);
             let mut work = Meter::reserved(&mut quota);
             let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut knowledge),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -163,6 +165,7 @@ fn downward_refutation_omits_support_wakeups() {
     scratch.common.prepare(3);
     let mut work = Meter::local(u64::MAX);
     let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
@@ -192,6 +195,7 @@ fn early_refutation_leaves_no_scratch_authority() {
     let mut scratch = NarrowingScratch::default();
     scratch.common.prepare(9);
     let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
@@ -237,11 +241,20 @@ fn atom_refutation_stops_before_later_occurrences() {
     let mut scratch = NarrowingScratch::default();
     scratch.common.prepare(1);
     let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
     }
-    .atom(&index, Some(&producers), None, 0, true);
+    .atom(
+        &index,
+        Some(&producers),
+        None,
+        0,
+        true,
+        &mut Meter::local(0),
+    )
+    .unwrap();
     assert!(result == Step::Contradiction);
     assert_eq!(scratch.common.nodes, [(0, true)]);
     assert!(scratch.common.heads.is_empty());

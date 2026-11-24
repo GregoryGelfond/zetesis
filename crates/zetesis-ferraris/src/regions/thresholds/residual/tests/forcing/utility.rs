@@ -14,6 +14,7 @@ fn coprime_complements_need_no_suffix_storage() {
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(8);
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
@@ -47,6 +48,7 @@ fn a_partial_gcd_witness_avoids_the_unread_tail() {
     let mut work = Meter::local(8);
     assert!(matches!(
         NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -151,6 +153,7 @@ fn interrupted_utility_checks_publish_no_state() {
             let before = known.thresholds[0];
             let mut scratch = NarrowingScratch::default();
             let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,

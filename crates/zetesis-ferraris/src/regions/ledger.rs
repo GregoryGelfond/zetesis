@@ -3,16 +3,17 @@
 //! Every row says that every answer set of its owner's consequence class that
 //! satisfies its signed atom conditions satisfies each of its signed outputs
 //! (`LearnedRegions.RowOf`). Rows are independent of the region that supplied
-//! them. Deleting a row loses pruning only. No rejected candidate, partial
-//! closure, objective bound or frozen reduct supplies a certificate, and no row
-//! enters a membership certificate.
+//! them. Deleting a row loses pruning only. A bound-class row remains scoped
+//! to its authenticated bound; it is not an original-theory consequence. No
+//! rejected candidate, partial closure or frozen reduct supplies a certificate,
+//! and no row enters a membership certificate.
 //!
 //! A ledger is a tier: one walk's or worker's rows. A [`LearningStore`] holds
 //! the rows one solve's streams share, by class; tiers are seeded from it and
 //! deliver to it at their walks' boundaries, never inside a narrowing. Rows
-//! reach a ledger only from the narrower's own sources, today the founded
-//! collector, or from the store those sources filled: no caller supplies,
-//! edits or reads a row.
+//! reach a ledger only from the narrower's founded, conflict or bound sources,
+//! or from the store those sources filled: no caller supplies, edits or reads a
+//! row. Used capture supplies only theory-class rows.
 
 use zetesis_algebra::{Failure, Quota};
 
@@ -23,6 +24,8 @@ use crate::regions::{Meter, SupportExplanationStatistics, Theory};
 use zetesis_algebra::{Stop, words::Words};
 
 mod row;
+mod used;
+pub(in crate::regions) use used::{UsedCapture, UsedWorkspace};
 
 pub(in crate::regions) use row::OutputCursor;
 use row::Row;
@@ -39,14 +42,32 @@ const MAX_TIER_ROWS: usize = 4_096;
 
 /// How a refuted region's decided literals are reduced to a core.
 ///
-/// Both options are sound: each retained set is a conflict of the carrier's
-/// theory. [`Self::Full`] records every decided literal. [`Self::Minimized`]
-/// drops literals a fresh carrier narrowing still refutes without, at one
-/// probe per dropped or retained literal.
+/// Each retained set is a conflict of its certified consequence class. The
+/// default is [`Self::Full`]. All modes retain the original reduct check and
+/// complete enumeration; a declined capture only loses optional reuse.
+/// [`Self::Off`] and [`Self::Used`] disable new objective-bound rows. Neither
+/// mode disables founded capture, matching or sharing of certified rows.
+///
+/// [`Self::Used`] requires an explicit [`LearningLimits::conflict_event_bytes`]
+/// allowance. A fresh classical closure of the exact original theory must
+/// contradict before reason storage is allocated. A second fresh replay
+/// records the original input decisions supporting that contradiction. Frozen
+/// reducts, candidate restrictions, producer support and learned rows supply no
+/// premises. Missing reasons or exhausted optional allowances decline capture;
+/// there is no fallback to [`Self::Full`]. Caller work, allocation, cancellation
+/// and deadline failures still propagate with their admitted work prefix.
+///
+/// [`Self::Minimized`] keeps its existing fresh-carrier probes; it does not
+/// minimize the Used explanation. No mode turns a learned row into a membership
+/// certificate or changes leaf/steering policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConflictCore {
+    /// Disable new conflict and bound rows; other sources and matching remain.
+    Off,
     /// Every decided literal of the refuted region.
     Full,
+    /// Original decisions used by a fresh, logged classical closure.
+    Used,
     /// A subset still refuted by a fresh carrier narrowing of those literals.
     Minimized,
 }
@@ -57,8 +78,9 @@ pub enum ConflictCore {
 /// The defaults are the limits the founded source has always had: 64 rows,
 /// 256 capture attempts, 131,072 capture reads over a tier's lifetime, 4,096
 /// reads and 65,536 bytes per capture, and rows of at most 16 conditions and
-/// 64 outputs. The conflict source starts with the same attempt cap and a
-/// condition cap of 16, and records a full decided-literal core. A tier shares
+/// 64 outputs. The conflict source starts with 256 attempts, 131,072 reads over
+/// the tier's lifetime and a condition cap of 16, and records a full
+/// decided-literal core. A tier shares
 /// rows of at most 8 conditions, or rows that have hit twice, and delivers
 /// every 4,096 regions its walk visits.
 /// [`LearningLimits::for_allowance`] raises the tier and store capacities
@@ -103,6 +125,22 @@ pub struct LearningLimits {
     pub conflict_conditions: usize,
     /// Conflict discovery, comparison and retention reads over a tier's life.
     pub conflict_work: u64,
+    /// Admission ceiling for simultaneous temporary storage of one Used
+    /// capture: accounted headers, reason spans/arena/union buffers, core
+    /// transfer and publication buffers, using actual allocation capacities.
+    /// A requested excess declines before allocation. Allocator overcapacity
+    /// is observed before refusal and remains in the peak receipt.
+    ///
+    /// Existing knowledge/closure scratch is reused without growth and is not
+    /// charged to this ceiling; insufficient retained capacity declines capture.
+    /// Retained ledger/store rows, allocator metadata and process RSS are also
+    /// outside this event ceiling. The ledger's peak includes its retained
+    /// baseline plus the event observation, even after a failed attempt.
+    ///
+    /// Zero disables Used capture before an attempt or log allocation. Full and
+    /// Minimized ignore this limit. Actual visits also debit `conflict_work`
+    /// and the caller's existing work meter; this adds no independent quota.
+    pub conflict_event_bytes: u64,
     /// How a refuted region's decided literals are reduced to a core.
     pub conflict_core: ConflictCore,
     /// Bound-source capture attempts over a tier's lifetime.
@@ -133,6 +171,7 @@ impl LearningLimits {
         conflict_attempts: 256,
         conflict_conditions: 16,
         conflict_work: 131_072,
+        conflict_event_bytes: 0,
         conflict_core: ConflictCore::Full,
         bound_attempts: 256,
         bound_conditions: 16,
@@ -169,6 +208,17 @@ impl LearningLimits {
             conflict_attempts: attempts,
             bound_attempts: attempts,
             ..defaults
+        }
+    }
+
+    /// Select Used conflict cores with an explicit per-event byte allowance.
+    /// This does not alter any attempt, work, width or sharing allowance.
+    #[must_use]
+    pub const fn with_used_conflict_cores(self, event_bytes: u64) -> Self {
+        Self {
+            conflict_core: ConflictCore::Used,
+            conflict_event_bytes: event_bytes,
+            ..self
         }
     }
 
@@ -900,7 +950,9 @@ impl Ledger {
 
     pub(in crate::regions) fn can_capture_conflict(&self) -> bool {
         let limits = self.limits();
-        self.conflict_attempts < limits.conflict_attempts
+        limits.conflict_core != ConflictCore::Off
+            && (limits.conflict_core != ConflictCore::Used || limits.conflict_event_bytes != 0)
+            && self.conflict_attempts < limits.conflict_attempts
             && self.conflict_remaining != 0
             && (self.rows.len() < limits.tier_rows || self.can_evict())
     }
@@ -914,7 +966,7 @@ impl Ledger {
         work: &mut Meter<'_, Q>,
         counts: &mut crate::regions::ConflictLearningStatistics,
     ) -> Result<(), Failure<Q::Error>> {
-        if !self.can_capture_conflict() {
+        if !self.can_capture_conflict() || self.limits().conflict_core == ConflictCore::Used {
             return Ok(());
         }
         let limits = self.limits();
@@ -967,7 +1019,8 @@ impl Ledger {
     /// Whether a bound-class capture still has an attempt and a row slot.
     pub(in crate::regions) fn can_capture_bound(&self) -> bool {
         let limits = self.limits();
-        self.bound_attempts < limits.bound_attempts
+        !matches!(limits.conflict_core, ConflictCore::Off | ConflictCore::Used)
+            && self.bound_attempts < limits.bound_attempts
             && self.bound_remaining != 0
             && (self.rows.len() < limits.tier_rows || self.can_evict())
     }

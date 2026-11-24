@@ -210,6 +210,7 @@ fn incremental_class<C: crate::regions::ReadingClass>(
     scratch.common.prepare(theory.atom_count());
     let result = {
         let mut closure = NarrowingState::<_, C> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: knowledge.borrow(),
             lists: &mut scratch.common,
             learning: C::borrow_learning(&mut scratch.learning),

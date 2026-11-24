@@ -280,9 +280,30 @@ The advanced controls, listed by `zetesis-bench run --help` and omitted from
 | --- | --- |
 | `--oracle auto\|closure\|countermodel` | `auto` |
 | `--formula-joins indexed\|table` | The suite's: indexed joins for `scalability`, the solver's own otherwise |
+| `--learning-conflict-core off\|full\|used\|minimized` | Omitted; preserves the native executable's default |
+| `--learning-conflict-event-bytes BYTES` | Omitted; required explicitly with `used`, rejected with other modes |
 | `--memory SIZE` | The solver's ordinary host-dependent memory allowance |
 | `--time-limit SECONDS` | None; a cooperative native deadline |
 | `--clingo-threads`, also `--clingo-workers` | One; clingo retains its stock search heuristics |
+
+The core controls select the native executable's typed policy for every
+profile. For a Used comparison, append
+`--learning-conflict-core used --learning-conflict-event-bytes BYTES`, replacing
+`BYTES` with the explicitly selected integer allowance. The native
+`zetesis solve` interface accepts the same flags as hidden measurement controls. No
+active Used cap is inferred from memory or from the absence of a flag. A zero
+cap deliberately disables capture. The selected execution record retains
+`conflict_core: {"mode":"used","event_bytes":BYTES}`; an omitted policy emits
+neither native flag and preserves compatibility with historical binaries.
+
+Compare fixed source and binary identities with identical workload, worker,
+capture and solver limits. Use complete answer families and all optimum ties;
+first-answer timings do not qualify this policy. Used's event cap is an
+accounted temporary-storage boundary, not process RSS. Capture and pruning both
+change total work, so the net work/time difference is not an isolated explanation
+cost. Existing `certified` counts and exact-core tests establish active capture;
+`shrunk` is still a minimization counter and is not a Used compactness metric.
+See the [scope and failure contract](../architecture/execution.md#conflict-cores-from-original-closure).
 
 New reports identify the ordinary resource policy. Historical reports retain
 their explicit work and batch settings; profiles with different policies must

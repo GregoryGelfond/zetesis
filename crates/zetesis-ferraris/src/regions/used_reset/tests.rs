@@ -1,0 +1,204 @@
+use super::*;
+use crate::regions::Meter;
+use zetesis_algebra::Failure;
+
+#[test]
+fn clearing_owns_exactly_each_admitted_pop_and_keeps_capacity() {
+    let mut values = vec![1, 2, 3];
+    let capacity = values.capacity();
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = 2;
+    let mut peak = 0;
+    assert_eq!(
+        clear(
+            &mut values,
+            &mut Event::new(&mut work, &mut remaining, 0, &mut peak)
+        ),
+        Err(Refusal::Declined(Decline::Work))
+    );
+    assert_eq!(values, vec![1]);
+    assert_eq!(values.capacity(), capacity);
+    assert_eq!(work.charged(), 2);
+    assert_eq!(remaining, 0);
+    let mut remaining = 1;
+    clear(
+        &mut values,
+        &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+    )
+    .unwrap();
+    assert!(values.is_empty());
+    assert_eq!(values.capacity(), capacity);
+    assert_eq!(work.charged(), 3);
+}
+
+#[test]
+fn a_full_queue_declines_before_growth_or_debit() {
+    let mut values = Vec::with_capacity(2);
+    values.resize(values.capacity(), 7);
+    let capacity = values.capacity();
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = 10;
+    let mut peak = 0;
+    assert_eq!(
+        push(
+            &mut values,
+            9,
+            &mut Event::new(&mut work, &mut remaining, 0, &mut peak)
+        ),
+        Err(Refusal::Declined(Decline::Capacity))
+    );
+    assert_eq!(values.len(), capacity);
+    assert_eq!(values.capacity(), capacity);
+    assert!(values.iter().all(|value| *value == 7));
+    assert_eq!(work.charged(), 0);
+    assert_eq!(remaining, 10);
+    assert_eq!(peak, 0);
+}
+
+#[test]
+fn zeroing_failure_keeps_exact_prefix_and_global_error() {
+    let mut values = vec![8, 9, 10];
+    let capacity = values.capacity();
+    let mut work = Meter::local(2);
+    let mut remaining = 10;
+    let mut peak = 0;
+    assert_eq!(
+        zero_words(
+            &mut values,
+            3,
+            &mut Event::new(&mut work, &mut remaining, 0, &mut peak)
+        ),
+        Err(Refusal::Global(Failure::Stopped(Stop::WorkLimit)))
+    );
+    assert_eq!(values, vec![0, 0, 10]);
+    assert_eq!(values.capacity(), capacity);
+    assert_eq!(work.charged(), 2);
+    assert_eq!(remaining, 8);
+    let mut work = Meter::local(3);
+    zero_words(
+        &mut values,
+        3,
+        &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+    )
+    .unwrap();
+    assert_eq!(values, vec![0, 0, 0]);
+    assert_eq!(work.charged(), 3);
+    assert_eq!(remaining, 5);
+}
+
+fn support_positions() -> [crate::regions::support::Progress; 4] {
+    use crate::regions::support::Progress;
+    [
+        Progress::Vacant,
+        Progress::Small(vec![[u16::MAX; 2]; 2]),
+        Progress::Medium(vec![[u32::MAX; 2]; 2]),
+        Progress::Wide(vec![[usize::MAX; 2]; 2]),
+    ]
+}
+
+fn support_storage(
+    progress: &crate::regions::support::Progress,
+) -> Option<(*const (), usize, usize)> {
+    use crate::regions::support::Progress;
+    match progress {
+        Progress::Vacant => None,
+        Progress::Small(rows) => Some((rows.as_ptr().cast(), rows.len(), rows.capacity())),
+        Progress::Medium(rows) => Some((rows.as_ptr().cast(), rows.len(), rows.capacity())),
+        Progress::Wide(rows) => Some((rows.as_ptr().cast(), rows.len(), rows.capacity())),
+    }
+}
+
+fn atom_reset(
+    progress: crate::regions::support::Progress,
+) -> (Narrower, Known<u16>, CommonScratch) {
+    use crate::regions::Width;
+    let theory =
+        crate::test_support::theory(2, vec![crate::Node::atom(0), crate::Node::atom(1)], vec![]);
+    let index = Narrower::new(&theory);
+    let Width::Compact16(mut known) = index.knowledge().width else {
+        panic!("two isolated atoms use compact knowledge");
+    };
+    known.masks.words.storage_mut().fill(u64::MAX);
+    known.unknown.add(0, 7);
+    known.unknown.add(1, 9);
+    known.seeded = true;
+    known.founded_closed = true;
+    known.shortened = true;
+    known.support_progress = progress;
+    let mut common = CommonScratch::default();
+    common.prepare(2);
+    common.pending.storage_mut().fill(u64::MAX);
+    common.matching = true;
+    common.match_dirty = true;
+    (index, known, common)
+}
+
+#[test]
+fn original_reset_leaves_unused_state_in_twelve_visits() {
+    for progress in support_positions() {
+        let saved = progress.clone();
+        let bytes = progress.allocated_bytes();
+        let storage = support_storage(&progress);
+        let (index, mut known, mut common) = atom_reset(progress);
+        // Five mask words, three known flags, one pending word, two matching
+        // flags and end_local: 12. Ranking cells and witness generations stay
+        // untouched. Omitting ranking removes two clears and six source visits.
+        let mut work = Meter::local(12);
+        let mut remaining = 12;
+        let mut peak = 0;
+        index
+            .reset_used(
+                &mut known,
+                &mut common,
+                &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+            )
+            .unwrap();
+        assert_eq!(work.charged(), 12);
+        assert_eq!(remaining, 0);
+        assert_eq!(peak, 0);
+        assert_eq!(known.support_progress, saved);
+        assert_eq!(known.support_progress.allocated_bytes(), bytes);
+        assert_eq!(support_storage(&known.support_progress), storage);
+        assert!(known.masks.words.iter().all(|word| *word == 0));
+        assert_eq!(known.unknown.get(0), 7);
+        assert_eq!(known.unknown.get(1), 9);
+        assert!(!known.seeded && !known.founded_closed && !known.shortened);
+        assert!(!common.matching && !common.match_dirty);
+        assert!(common.pending.iter().all(|word| *word == 0));
+    }
+}
+
+#[test]
+fn every_reset_refusal_prefix_preserves_retained_support_cursors() {
+    for allowed in 0..12 {
+        for local in [false, true] {
+            let progress = crate::regions::support::Progress::Small(vec![[u16::MAX; 2]; 2]);
+            let saved = progress.clone();
+            let bytes = progress.allocated_bytes();
+            let storage = support_storage(&progress);
+            let (index, mut known, mut common) = atom_reset(progress);
+            let mut work = Meter::local(if local { u64::MAX } else { allowed });
+            let initial = if local { allowed } else { 100 };
+            let mut remaining = initial;
+            let mut peak = 0;
+            let result = index.reset_used(
+                &mut known,
+                &mut common,
+                &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+            );
+            let expected = if local {
+                Refusal::Declined(Decline::Work)
+            } else {
+                Refusal::Global(Failure::Stopped(Stop::WorkLimit))
+            };
+            assert_eq!(result, Err(expected));
+            assert_eq!(work.charged(), allowed);
+            assert_eq!(remaining, initial - allowed);
+            assert_eq!(known.support_progress, saved);
+            assert_eq!(known.support_progress.allocated_bytes(), bytes);
+            assert_eq!(support_storage(&known.support_progress), storage);
+            assert_eq!(known.unknown.get(0), 7);
+            assert_eq!(known.unknown.get(1), 9);
+        }
+    }
+}

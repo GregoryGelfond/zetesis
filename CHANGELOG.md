@@ -6,6 +6,9 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Changed
 
+- Learned-search timing counts nested root solver calls once. The reported
+  duration covers learned narrowing and root solving, excluding root guard
+  staging, completion publication and feedback; search scheduling is unchanged.
 - Grounding attribution exposes `support_key_insertion_work`, the already
   charged head-key insertion tariff, as a nested subset of join work. The
   library, human output and schema-1 grounding JSON share the field; older
@@ -66,6 +69,16 @@ Notable changes by release. Versions follow Semantic Versioning.
   [source execution contract](docs/book/architecture/source-pipeline.md#ordered-row-execution-and-current-activity-reuse).
 
 ### Added
+
+- Optional `ConflictCore::Used` captures original input decisions supporting a
+  fresh classical contradiction, using the existing learned-row ledger. It
+  requires explicit `conflict_event_bytes`; zero disables capture. The library,
+  native measurement controls and benchmark protocol carry that choice. Used
+  uses no bound, frozen or producer-support premises and shares actual work
+  with the caller's meter. Optional capture refusal preserves the original
+  refutation; global failures retain their prefix. `Off` skips new conflict and
+  objective-bound rows. Full remains the default, and Minimized retains its
+  existing probes; complete enumeration and reduct membership are unchanged.
 
 - The tight-program certificate admits head disjunctions of distinct atoms
   (head-cycle-free by tightness) through their shift: a head atom is supported

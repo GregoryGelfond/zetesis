@@ -80,6 +80,42 @@ or operation-count cutoff. Each certificate still checks the complete theory;
 unsupported programs or insufficient certificate storage leave general reduct
 checking available. Cancellation and allocation failures interrupt the run.
 
+## Choosing conflict cores
+
+`SolveConfig::conflict_core` uses `zetesis_ferraris::ConflictCore`. Its default
+is `Full`; `conflict_event_bytes` defaults to zero. An embedding selects Used
+with an explicit allowance chosen for its experiment or application:
+
+```rust
+# extern crate zetesis_solve;
+# extern crate zetesis_ferraris;
+use zetesis_ferraris::ConflictCore;
+use zetesis_solve::SolveConfig;
+
+fn with_used_cores(mut config: SolveConfig, event_bytes: u64) -> SolveConfig {
+    config.conflict_core = ConflictCore::Used;
+    config.conflict_event_bytes = event_bytes;
+    config
+}
+```
+
+Direct Ferraris callers use
+`LearningLimits::with_used_conflict_cores(event_bytes)` on their chosen limits
+when creating `LearningOwner::theory`. The helper leaves attempt, work, width
+and sharing allowances unchanged. Zero is a disabled-capture control, not a
+recommended active budget. Disabling learning or the conflict source still
+prevents capture; selecting a mode does not override those controls.
+
+`Off` skips new conflict and objective-bound rows while preserving the other
+learning controls. `Used` currently captures only original classical
+contradictions and also skips objective-bound rows. `Full` and `Minimized`
+retain their existing carrier policies; Minimized is not minimization of Used
+cones. The [execution contract](../architecture/execution.md#conflict-cores-from-original-closure)
+describes optional decline, typed global failures and the event-byte boundary.
+The byte allowance excludes existing reusable closure scratch and retained
+ledger storage and does not constrain process RSS. Complete-family consumption
+and exact reduct membership are unchanged.
+
 ## Pulling and stopping
 
 `Session` is a fused iterator of `Result<AnswerSet, SolveFailure>`. Each

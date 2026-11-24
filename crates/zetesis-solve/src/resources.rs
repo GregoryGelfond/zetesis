@@ -130,6 +130,7 @@ impl Resources {
             share_learned_rows: true,
             learning: true,
             conflict_core: zetesis_ferraris::ConflictCore::Full,
+            conflict_event_bytes: 0,
             conflict_learning: crate::LearningSwitch::Enabled,
             bound_learning: crate::LearningSwitch::Enabled,
             scale_learning_attempts: crate::LearningSwitch::Enabled,

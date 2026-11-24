@@ -104,6 +104,7 @@ fn pending_truth_waits_for_its_counted_event() {
     let mut lists = NarrowingScratch::default();
     lists.common.prepare_thresholds(1).unwrap();
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut lists.common,
         learning: &mut lists.learning,
@@ -165,6 +166,7 @@ fn attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     known.thresholds[0].upper = Some(3);
     let mut lists = NarrowingScratch::default();
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut lists.common,
         learning: &mut lists.learning,

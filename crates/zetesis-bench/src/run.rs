@@ -132,6 +132,19 @@ impl From<FormulaJoins> for selected::FormulaJoins {
     }
 }
 
+/// Requested native core-capture mode; the solver owns its semantics.
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub enum ConflictCore {
+    /// Skip conflict and objective-bound core capture.
+    Off,
+    /// Retain every decided literal under the existing core-width limit.
+    Full,
+    /// Record the decisions used by a fresh original-theory contradiction.
+    Used,
+    /// Preserve the executable's bounded core-minimization mode.
+    Minimized,
+}
+
 /// One benchmark campaign; statistics are always part of its protocol.
 #[derive(Debug, Args)]
 pub struct RunOptions {
@@ -228,6 +241,25 @@ pub struct RunOptions {
         help_heading = "Advanced measurement controls"
     )]
     pub formula_joins: Option<FormulaJoins>,
+    /// Core-capture mode for every profile; omission preserves native defaults.
+    #[arg(
+        long = "learning-conflict-core",
+        value_enum,
+        hide_short_help = true,
+        help_heading = "Advanced measurement controls"
+    )]
+    pub learning_conflict_core: Option<ConflictCore>,
+    /// Used-core event bytes; required explicitly with Used. Zero is a decline
+    /// control, not an active explanation budget.
+    #[arg(
+        long = "learning-conflict-event-bytes",
+        value_name = "BYTES",
+        required_if_eq("learning_conflict_core", "used"),
+        requires = "learning_conflict_core",
+        hide_short_help = true,
+        help_heading = "Advanced measurement controls"
+    )]
+    pub learning_conflict_event_bytes: Option<u64>,
     /// Native memory allowance in bytes or binary units; omitted, the solver's default.
     #[arg(long, value_name = "SIZE", value_parser = zetesis_backend::parse_memory)]
     pub memory: Option<u64>,
@@ -306,6 +338,29 @@ pub struct RunOptions {
 }
 
 impl RunOptions {
+    // Validate programmatic callers as well as clap. The profile stores the
+    // mode and its required bytes together, so capture cannot lose the pairing.
+    fn conflict_core(&self) -> Result<Option<selected::ConflictCore>, performance::Error> {
+        let request = match (
+            self.learning_conflict_core,
+            self.learning_conflict_event_bytes,
+        ) {
+            (None, None) => None,
+            (Some(ConflictCore::Off), None) => Some(selected::ConflictCore::Off),
+            (Some(ConflictCore::Full), None) => Some(selected::ConflictCore::Full),
+            (Some(ConflictCore::Minimized), None) => Some(selected::ConflictCore::Minimized),
+            (Some(ConflictCore::Used), Some(event_bytes)) => {
+                Some(selected::ConflictCore::Used { event_bytes })
+            }
+            _ => {
+                return Err(performance::Error::Configuration(
+                    "Used cores require explicit event bytes; other core modes do not use them",
+                ));
+            }
+        };
+        Ok(request)
+    }
+
     // Caller-selected decoder ceilings precede each maintained population's
     // existing minimum capacities. Presets preserve larger caller allowances.
     fn native_answers(&self) -> native_json::Limits {
@@ -360,6 +415,7 @@ impl RunOptions {
                 .map(Into::into)
                 .or(scalability.then_some(selected::FormulaJoins::Indexed)),
             time_limit_seconds: self.time_limit,
+            conflict_core: self.conflict_core()?,
         };
         let backends = if self.compare_backends.is_empty() {
             vec![self.backend]

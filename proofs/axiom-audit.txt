@@ -1780,6 +1780,14 @@
 'Zetesis.RankedExtrema.guard_agreement' depends on axioms: [propext, Quot.sound]
 'Zetesis.RankedExtrema.original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.RankedExtrema.frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.RefuterReasons.assumption_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.root_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.rule_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.implication_forward_reason' depends on axioms: [propext]
+'Zetesis.RefuterReasons.opposed_reasons' depends on axioms: [propext]
+'Zetesis.RefuterReasons.contradiction_core' does not depend on any axioms
+'Zetesis.RefuterReasons.used_refutes' does not depend on any axioms
+'Zetesis.RefuterReasons.used_row' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.values_correspond' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.values_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.value_at' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2428,6 +2436,51 @@
 'Zetesis.UniversalConditionals.erasing_true_antecedent_changes_frozen_truth' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Zetesis.UsedBooleanReasons.widen_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.transfer_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.pair_reason' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.equivalent_true_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.equivalent_false_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_of_false_left' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_of_true_right' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_false_reason' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.implication_forward' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.implication_backward' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.false_implication_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedBooleanReasons.false_implication_right' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_witness' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_all_false' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_down' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_unit' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.conjunction_all_true' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_witness' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_down' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_unit' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.original_root' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.falsum_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_included' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.contrapositive_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.equal_disjunctions' does not depend on any axioms
+'Zetesis.UsedIntervalReasons.guard_lower' does not depend on any axioms
+'Zetesis.UsedIntervalReasons.guard_upper' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.lower_guard' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.upper_guard' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.possible_guard' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.lower_possible_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.exclusive_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.prefix_lower' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.prefix_upper' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.condition_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedIntervalReasons.condition_false' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.both_branches_conflict' depends on axioms: [propext]
+'Zetesis.UsedPossibleSums.possible_sums_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.mask_compatible' depends on axioms: [propext]
+'Zetesis.UsedThresholdReasons.processed_bounds' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.forced_true' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.forced_false' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.residue_conflict' depends on axioms: [propext]
+'Zetesis.UsedThresholdReasons.residue_true' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.residue_false' depends on axioms: [propext, Quot.sound]
 'Zetesis.ValueExtrema.choose_is_input' depends on axioms: [propext]
 'Zetesis.ValueExtrema.extreme_none_iff' depends on axioms: [propext]
 'Zetesis.ValueExtrema.extreme_some_mem' depends on axioms: [propext]

@@ -102,7 +102,8 @@ fn completed_residue_reuses_its_last_interval_check() {
     // equal gcd operands need no Euclidean remainder step. Rechecking that
     // final progression would exhaust this allowance rather than refute.
     let mut work = Meter::local(10);
-    let closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),
         learning: &mut crate::regions::LearningScratch::default(),
@@ -176,6 +177,7 @@ fn gcd_one_does_not_claim_attainability() {
     known.thresholds[0].upper = Some(19);
     assert!(matches!(
         NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut crate::regions::CommonScratch::default(),
             learning: &mut crate::regions::LearningScratch::default(),
@@ -413,6 +415,7 @@ fn closed_refutation_work(theory: &Theory, region: &mut Region) -> u64 {
     };
     let mut work = Meter::local(u64::MAX);
     let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),
         learning: &mut crate::regions::LearningScratch::default(),

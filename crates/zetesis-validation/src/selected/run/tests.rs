@@ -243,3 +243,51 @@ fn a_failed_case_settles_nothing() {
         (Decision::ModelMismatch, Some("differs".to_owned()))
     );
 }
+
+#[test]
+fn used_profile_passes_the_exact_mode_and_event_bytes() {
+    for event_bytes in [0, 65_536] {
+        let profile = NativeExecution {
+            conflict_core: Some(super::super::ConflictCore::Used { event_bytes }),
+            ..NativeExecution::default()
+        };
+        let args: Vec<_> = profile
+            .arguments()
+            .iter()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        let position = args
+            .iter()
+            .position(|arg| arg == "--learning-conflict-core")
+            .unwrap();
+        assert_eq!(
+            &args[position..position + 4],
+            &[
+                "--learning-conflict-core".to_owned(),
+                "used".to_owned(),
+                "--learning-conflict-event-bytes".to_owned(),
+                event_bytes.to_string(),
+            ]
+        );
+        let identity = serde_json::to_value(profile).unwrap();
+        assert_eq!(
+            identity["conflict_core"],
+            serde_json::json!({
+                "mode": "used", "event_bytes": event_bytes,
+            })
+        );
+    }
+}
+
+#[test]
+fn default_profiles_omit_core_requests_for_historical_binaries() {
+    let profile = NativeExecution::default();
+    let args = profile.arguments();
+    assert!(
+        !args.iter().any(
+            |arg| arg == "--learning-conflict-core" || arg == "--learning-conflict-event-bytes"
+        )
+    );
+    let identity = serde_json::to_value(profile).unwrap();
+    assert!(identity.get("conflict_core").is_none());
+}

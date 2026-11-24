@@ -8565,6 +8565,46 @@
     "line": 255
   },
   {
+    "name": "Zetesis.RefuterReasons.assumption_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 24
+  },
+  {
+    "name": "Zetesis.RefuterReasons.root_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 30
+  },
+  {
+    "name": "Zetesis.RefuterReasons.rule_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.RefuterReasons.implication_forward_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 53
+  },
+  {
+    "name": "Zetesis.RefuterReasons.opposed_reasons",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 64
+  },
+  {
+    "name": "Zetesis.RefuterReasons.contradiction_core",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 75
+  },
+  {
+    "name": "Zetesis.RefuterReasons.used_refutes",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 82
+  },
+  {
+    "name": "Zetesis.RefuterReasons.used_row",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 92
+  },
+  {
     "name": "Zetesis.ReductEvaluation.values_correspond",
     "file": "Zetesis/ReductEvaluation.lean",
     "line": 45
@@ -11593,6 +11633,231 @@
     "name": "Zetesis.UniversalConditionals.erasing_true_antecedent_changes_frozen_truth",
     "file": "Zetesis/UniversalConditionals.lean",
     "line": 195
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.widen_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 23
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.transfer_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 34
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.pair_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 41
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equivalent_true_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 55
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equivalent_false_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 61
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_of_false_left",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 70
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_of_true_right",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 78
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_false_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 85
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_forward",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 94
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_backward",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 102
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.false_implication_left",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 111
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.false_implication_right",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 122
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_witness",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 141
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_all_false",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 151
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_down",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_unit",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 173
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_all_true",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 188
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_witness",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 196
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_down",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 206
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_unit",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 213
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.original_root",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 229
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.falsum_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 236
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_included",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 248
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.contrapositive_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 258
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equal_disjunctions",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 268
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.guard_lower",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 27
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.guard_upper",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 34
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.lower_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 44
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.upper_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 53
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.possible_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 63
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.lower_possible_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 73
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.exclusive_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 83
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.prefix_lower",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 93
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.prefix_upper",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 102
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.condition_true",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 112
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.condition_false",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 128
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.both_branches_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 141
+  },
+  {
+    "name": "Zetesis.UsedPossibleSums.possible_sums_conflict",
+    "file": "Zetesis/UsedPossibleSums.lean",
+    "line": 41
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.mask_compatible",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 31
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.processed_bounds",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 48
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.forced_true",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 64
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.forced_false",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 77
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_conflict",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 91
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_true",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 107
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_false",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 126
   },
   {
     "name": "Zetesis.ValueExtrema.choose_is_input",

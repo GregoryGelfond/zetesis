@@ -38,6 +38,8 @@ mod secondary_preference;
 mod settled;
 mod units;
 
+mod used_cores;
+
 /// A held root forces a chain of implications `a0 → a1 → … → a{n-1}`, so the
 /// closure reads every node and parent: a predictable number of charges.
 fn implication_chain(atoms: usize) -> crate::Theory {

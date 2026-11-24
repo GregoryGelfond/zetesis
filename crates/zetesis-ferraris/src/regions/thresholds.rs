@@ -24,6 +24,8 @@ mod incremental_tests;
 mod possible_sums;
 mod prefixes;
 mod propagate;
+mod reasons;
+mod used;
 mod residual;
 
 #[derive(Clone, Debug)]

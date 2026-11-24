@@ -177,6 +177,7 @@ fn attempt(
     let result = match &mut knowledge.width {
         Width::Compact16(known) => call(
             &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -188,6 +189,7 @@ fn attempt(
         ),
         Width::Compact32(known) => call(
             &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -199,6 +201,7 @@ fn attempt(
         ),
         Width::Native(known) => call(
             &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -369,6 +372,7 @@ fn the_last_opposite_event_still_refutes_the_chain() {
         let (mut knowledge, mut scratch) =
             state(&index, [opposite, opposite, opposite, opposite - 1]);
         let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -382,7 +386,7 @@ fn the_last_opposite_event_still_refutes_the_chain() {
         assert_eq!(work.charged(), 4);
         assert!(matches!(
             closure
-                .operand_changed(&index, 0, !disjunction, &mut work)
+                .operand_changed(&index, 0, 3, !disjunction, &mut work)
                 .map_err(zetesis_algebra::Failure::into_stop),
             Ok(Step::Contradiction)
         ));
@@ -418,11 +422,12 @@ fn an_absorbing_operand_still_refutes_an_opposite_root() {
         known.never[0] ^= 1 << 7;
         let mut work = Meter::local(0);
         let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known,
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
         }
-        .operand_changed(&index, 0, disjunction, &mut work)
+        .operand_changed(&index, 0, 3, disjunction, &mut work)
         .map_err(zetesis_algebra::Failure::into_stop);
         assert!(matches!(result, Ok(Step::Contradiction)));
         assert_eq!(work.charged(), 0);
@@ -499,6 +504,7 @@ fn processed_roots_keep_the_node_and_parent_permits() {
                 let mut quota = SinglePermits::new(limit, stop);
                 let mut work = Meter::reserved(&mut quota);
                 let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    hooks: crate::regions::reason_hooks::NoLog,
                     known: compact_mut(&mut knowledge),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,
@@ -554,6 +560,7 @@ fn a_processed_false_body_still_removes_support() {
     let subject = Context::from(OriginalSubject::new(&theory, Some(&producers)));
     let (mut knowledge, mut scratch) = processed_body(&index, index.knowledge());
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
@@ -605,6 +612,7 @@ fn a_frozen_false_root_remains_a_constant() {
     known.unknown.decrement(1);
     let mut work = Meter::local(2);
     let result = NarrowingState::<_, Countermodels> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: (),
@@ -641,6 +649,7 @@ fn witnessed_units_keep_the_node_and_parent_permits() {
                 let mut quota = SinglePermits::new(limit, stop);
                 let mut work = Meter::reserved(&mut quota);
                 let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    hooks: crate::regions::reason_hooks::NoLog,
                     known: compact_mut(&mut knowledge),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,

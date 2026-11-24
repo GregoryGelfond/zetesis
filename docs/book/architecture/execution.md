@@ -275,10 +275,70 @@ and bounded compaction are admitted before any old row is removed; an
 interrupted attempt preserves the old certificates. Unrelated rows retain their
 order, and an evicted row's position takes the new row. By default the founded
 floor equals the tier's capacity, so a tier full of founded rows stops capturing
-as before. Matching and capture are counted in `support_explanations.work`,
-separately from `founded_work`, and both contribute to total reads.
+as before. Founded capture and row matching are counted in `support_explanations.work`,
+separately from `founded_work`, and both contribute to total reads. Conflict
+capture instead consumes the same total-work meter without adding to that
+support-only field.
 Consolidation changes the physical representation of established consequences,
 not their reduct meaning.
+
+### Conflict cores from original closure
+
+`ConflictCore` selects one source of optional learned rows. `Full` remains the
+default: it records every input decision of a refuted carrier, subject to the
+existing width limit. `Minimized` keeps the existing bounded fresh-carrier
+probes that try dropping decisions. `Off` skips new conflict and objective-bound
+rows. `Used` records only input decisions supporting a fresh classical
+contradiction of the exact original theory; it also skips objective-bound rows.
+Founded capture, certified-row matching and sharing keep their own controls.
+`Minimized` does not yet minimize a Used cone.
+
+Used capture first resets the discarded knowledge and reusable worker scratch,
+then runs the existing closure without a reason log. Only an actual
+contradiction permits log allocation. A second reset precedes the same closure
+with reason hooks. Signed input-region decisions are the only assumptions;
+original root constraints supply theory premises. The replay has no producer
+support, learned rows, objective bound, candidate restriction or frozen-reduct
+mask. Consequently, a region refuted only by those other mechanisms may yield
+no Used row. The original refutation still stands. Unsupported or incomplete
+reasons decline capture instead of supplying an axiom or a Full-core fallback.
+
+The event owns packed fact spans, a literal arena and two union buffers. It
+combines complete antecedent cones through the shared ordered-set union;
+replacing a derived bound never changes an earlier copied cone. A missing span
+is distinct from a complete empty axiom. The final nonempty cone must contain
+only original input decisions and fit `conflict_conditions + 1`; one literal
+becomes the row's opposing output. Empty or oversized cones decline. The same
+ledger owns retention, comparison, sharing and matching for all core modes.
+All fallible work and capacity admission precede row publication, so a refused
+capture preserves earlier rows.
+
+`LearningLimits::conflict_event_bytes` is an explicit event admission ceiling;
+its default zero disables Used capture. It covers accounted headers and actual
+capacities of the reason log, core transfer and publication buffers while they
+coexist. Requested excess declines before allocation; observed allocator
+capacity exceeding the ceiling is retained in the peak before refusal. The
+log drops before retention allocates publication storage. Existing knowledge
+and closure scratch are reused without growth; insufficient retained capacity
+also declines. That existing scratch, retained ledger/store storage and
+allocator metadata are outside the event ceiling. It is not an RSS bound.
+
+One attempt and the existing tier-lifetime `conflict_work` allowance (131,072 visits by default) cover both
+resets, both replays, explanation construction and retention. Each actual
+admitted visit also consumes the caller's existing meter. Optional work, byte,
+width, missing-reason or retained-capacity refusal loses this capture only.
+Global quota, allocation, representation, cancellation and deadline failures
+remain typed failures; their admitted work and observed peak are settled before
+returning. No partial explanation proves a new refutation or search exhaustion.
+
+`conflict_explanations.attempts`, `certified` and `declined` describe capture;
+`shrunk` remains literals dropped by minimization and stays zero for Used.
+`support_explanations.work` does not measure Used explanation work. Its existing
+`peak_bytes` observation includes the single-worker ledger baseline plus capture
+workspace; it is neither a sum over workers nor total solver memory. Successful
+complete enumeration, optimum ties and the original reduct membership check
+keep their existing contracts. A finite global limit can stop earlier because
+explanation work shares that limit.
 
 Up to 64 rows, each matching step tests every row. Above that, a step reads an
 occurrence index of every row's condition and output atoms, and tests only the

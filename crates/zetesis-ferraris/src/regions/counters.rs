@@ -11,6 +11,8 @@
 //! Copies own their arrays independently; no width changes the arithmetic
 //! count, propagation work or region's split ranking.
 
+mod used;
+
 use std::fmt::Debug;
 use std::mem::size_of;
 

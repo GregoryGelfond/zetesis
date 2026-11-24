@@ -146,6 +146,7 @@ fn support_attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(theory.atom_count());
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: super::compact_mut(&mut knowledge),
         lists: &mut lists.common,
         learning: &mut lists.learning,
@@ -157,7 +158,9 @@ fn support_attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     *closure.known.support_progress = Progress::Small(positions);
     for &atom in held {
         assert!(matches!(
-            closure.atom(&index, None, None, atom, true),
+            closure
+                .atom(&index, None, None, atom, true, &mut Meter::local(0))
+                .unwrap(),
             Step::Changed
         ));
     }

@@ -149,6 +149,11 @@ import Zetesis.PossibleFoundedness
 import Zetesis.PossibleFoundednessPublication
 import Zetesis.LearnedRegions
 import Zetesis.LeafRefinement
+import Zetesis.ReasonSoundness
+import Zetesis.UsedBooleanReasons
+import Zetesis.UsedIntervalReasons
+import Zetesis.UsedThresholdReasons
+import Zetesis.UsedPossibleSums
 import Zetesis.AggregateBodyWitnesses
 import Zetesis.GateRestrictions
 import Zetesis.PackedQueryLiterals

@@ -15,7 +15,8 @@
 //! Preparation sorts occurrences and guards in O(E log E + G log G). It has no
 //! independent cancellation contract, like the enclosing narrower constructor.
 
-use zetesis_algebra::{Failure, Quota};
+use crate::regions::reason_hooks::Hooks;
+use zetesis_algebra::Quota;
 
 use zetesis_algebra::Stop;
 
@@ -32,11 +33,14 @@ pub(super) struct Extrema {
     by_condition: Option<Adjacency>,
 }
 
+/// A qualifying prefix length and its original formula node.
+type Guard = (usize, usize);
+
 #[derive(Clone, Debug)]
 struct Column {
     conditions: Vec<usize>,
     /// (qualifying prefix length, original formula node), sorted lexically.
-    guards: Vec<(usize, usize)>,
+    guards: Vec<Guard>,
 }
 
 impl Column {
@@ -44,15 +48,16 @@ impl Column {
     /// towards shorter ones. Equal lengths belong to both implication ranges.
     /// The sorted guard column admits a charged binary boundary search, followed
     /// by the original target order. No target is taught during the search.
-    fn consequences<Q: Quota + ?Sized>(
+    fn consequences_with<Q: Quota + ?Sized, H: Hooks>(
         &self,
         length: usize,
         value: bool,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&[(usize, usize)], Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<&[Guard], H::Error<Q::Error>> {
         let (mut start, mut end) = (0, self.guards.len());
         while start < end {
-            work.tick()?;
+            hooks.visit(work)?;
             let middle = start + (end - start) / 2;
             let size = self.guards[middle].0;
             let before = if value { size < length } else { size <= length };
@@ -307,22 +312,18 @@ impl Extrema {
     }
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     pub(super) fn seed_extrema<Q: Quota + ?Sized>(
         &mut self,
         index: &Narrower,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let mut step = Step::Unchanged;
         for &(node, value) in &index.extrema.constants {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let value = value && frozen.is_none_or(|truth| truth[node]);
-            step = step.join(if value {
-                self.sure(node)
-            } else {
-                self.never(node)
-            });
+            step = step.join(self.node_axiom(node, value, work)?);
             if step == Step::Contradiction {
                 break;
             }
@@ -339,7 +340,7 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         let ChainOperands::Ordinal { column, length } = source.operands else {
             return Ok(Step::Unchanged);
@@ -348,18 +349,19 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
             return Ok(Step::Unchanged);
         }
         let value = self.known.sure.contains(source.root);
-        let guards = index.extrema.columns[column].consequences(length, value, work)?;
+        let guards = index.extrema.columns[column].consequences_with(
+            length,
+            value,
+            work,
+            &mut self.hooks,
+        )?;
         let mut step = Step::Unchanged;
         for &(_, node) in guards {
-            work.tick()?;
+            self.hooks.visit(work)?;
             if frozen.is_some_and(|truth| !truth[node]) {
                 continue;
             }
-            step = step.join(if value {
-                self.sure(node)
-            } else {
-                self.never(node)
-            });
+            step = step.join(self.node_from_node(node, value, source.root, value, work)?);
             if step == Step::Contradiction {
                 break;
             }

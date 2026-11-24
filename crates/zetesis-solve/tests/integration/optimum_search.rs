@@ -14,6 +14,8 @@ use zetesis_themelios::{AdmittedFormula, HybridFormula};
 
 use crate::support::models::Family;
 
+mod used_cores;
+
 /// Three of the six pairs tie at the optimum, cost two; the others cost three.
 const PAIRS: &str = "2 { p(1..4) } 2. w(1,1). w(2,1). w(3,1). w(4,2).
 #minimize { W,X : p(X), w(X,W) }.";
