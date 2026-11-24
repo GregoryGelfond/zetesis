@@ -11847,87 +11847,87 @@
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 74,
+      "line": 73,
       "name": "Zetesis.UsedNeutralInitialization.clear_represents_zero"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 80,
+      "line": 79,
       "name": "Zetesis.UsedNeutralInitialization.tagged_cell_exact"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 88,
+      "line": 87,
       "name": "Zetesis.UsedNeutralInitialization.untagged_count_zero"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 97,
+      "line": 96,
       "name": "Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 120,
+      "line": 119,
       "name": "Zetesis.UsedNeutralInitialization.first_touch_preserves"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 133,
+      "line": 132,
       "name": "Zetesis.UsedNeutralInitialization.first_touch_reads_zero"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 140,
+      "line": 139,
       "name": "Zetesis.UsedNeutralInitialization.first_touch_local"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 150,
+      "line": 149,
       "name": "Zetesis.UsedNeutralInitialization.prepare_preserves"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 158,
+      "line": 157,
       "name": "Zetesis.UsedNeutralInitialization.prepare_reads_count"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 178,
+      "line": 177,
       "name": "Zetesis.UsedNeutralInitialization.read_corresponds"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 186,
+      "line": 185,
       "name": "Zetesis.UsedNeutralInitialization.increment_corresponds"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 208,
+      "line": 207,
       "name": "Zetesis.UsedNeutralInitialization.increment_fits"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 222,
+      "line": 221,
       "name": "Zetesis.UsedNeutralInitialization.typed_prefix_unpublished"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 269,
+      "line": 268,
       "name": "Zetesis.UsedNeutralInitialization.access_corresponds"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 314,
+      "line": 313,
       "name": "Zetesis.UsedNeutralInitialization.first_touch_run_agrees"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 344,
+      "line": 343,
       "name": "Zetesis.UsedNeutralInitialization.first_touch_replay_agrees"
     },
     {
       "file": "Zetesis/UsedNeutralInitialization.lean",
-      "line": 359,
+      "line": 358,
       "name": "Zetesis.UsedNeutralInitialization.completed_first_touch_result"
     },
     {
@@ -11952,7 +11952,7 @@
     },
     {
       "file": "Zetesis/UsedReplayEligibility.lean",
-      "line": 57,
+      "line": 58,
       "name": "Zetesis.UsedReplayEligibility.replay_consistent"
     },
     {
@@ -12869,10 +12869,10 @@
     "Zetesis/UsedBooleanReasons.lean": "f8789d7a993c2864cec1bb5bc7bd28c90918b722b816f4a372a550c82020d439",
     "Zetesis/UsedClassicalProjection.lean": "e559d9b90697d9a8c7cac5e5ee372432111e801abae1ea91cf31c2c40a225662",
     "Zetesis/UsedIntervalReasons.lean": "e3ac0a44a79f6d4001922523f5e4d3a7e1dbd0232b0514aff50610a7195b4352",
-    "Zetesis/UsedNeutralInitialization.lean": "90efd2c9c8141203b6bd2ed349266ce358f69f745a6c54eb6ee3ff036e740144",
+    "Zetesis/UsedNeutralInitialization.lean": "2d3ab9930029cdeef7878537884d297f8b3357c3581e020ec175f0848eff1b68",
     "Zetesis/UsedPossibleSums.lean": "cd2a9f0c5ee159de02365cd60ed1192111512980009624361f5bdef0a84a3b6c",
     "Zetesis/UsedRankingProjection.lean": "b47cd1d53188fb39cadb604dbf2b3404bfa33f9c7aeae55a6b899c40ed7fc713",
-    "Zetesis/UsedReplayEligibility.lean": "904086d51fc632de69f7c0b51bf8f4f6134880c9012bd9e48fc9bf55c679d36c",
+    "Zetesis/UsedReplayEligibility.lean": "5ffe48a717ba76bccc86bffdae67fc637b1eb6ae815c97f7d6f7d99ad223a1d0",
     "Zetesis/UsedSpanPages.lean": "4bf03e36015da3a93dcd538f90b4376613d6de8a9aafe1f063d369c73032d8cc",
     "Zetesis/UsedThresholdReasons.lean": "8659f682911d397cd9818b3fa37e3feff01622c4b8aa636b49950396c59078a5",
     "Zetesis/ValueExtrema.lean": "1c8cbda687b98d9a866eec959fd264e05e7f894d55cd7d6439d49d76a95ada24",
