@@ -42,6 +42,39 @@ combine those facts by their original-theory implication, derive a contradiction
 and export a row of the certified consequence class. Union and widening of cones
 preserve these implications; dropping an unjustified antecedent does not.
 
+## What a fresh replay may leave untouched
+
+Each replay starts from the refuted region's abandoned knowledge. Four modules
+show which of its state the replay need not reset, and why the cone it extracts
+is unchanged. The first three state a one-operation read-dependency premise and
+derive, by induction over completed operations, that the replay reaches the same
+semantic outcome as one that resets or maintains that state; the fourth is an
+invariant of stamps:
+
+- [UsedClassicalProjection](../Zetesis/UsedClassicalProjection.lean) leaves
+  producer-support cursors and the region-publication list alone.
+  Under `ClassicalFactorization`, `run_same_classical` keeps the classical
+  projection, and `complete_core_remains_entailed` keeps the extracted cone
+  entailed through `RefuterReasons.contradiction_core`.
+- [UsedRankingProjection](../Zetesis/UsedRankingProjection.lean) neither resets
+  nor maintains the split ranking. Under `RankingIndependent`,
+  `ranking_maintenance_preserves_prefix` and `completed_replay_preserves_result`
+  keep every completed prefix and its result.
+- [UsedNeutralInitialization](../Zetesis/UsedNeutralInitialization.lean) replaces
+  the neutral-counter clear by first-touch initialization. `Represents` relates
+  cells and tags to the eager counts; under `AccessComplete`,
+  `first_touch_replay_agrees` gives the eager reset's outcome whatever the
+  abandoned cells hold. A count stays acceleration state, never an antecedent.
+- [GenerationMarks](../Zetesis/GenerationMarks.lean) keeps witness traversal
+  stamps across the reset: advancing the generation makes them stale, and an
+  interrupted wrap clear is no fresh epoch.
+
+None of these equates bounded outcomes. Removed operations had admitted costs,
+so the same allowance can now reach a later prefix
+(`same_budget_need_not_preserve_completion`), and an interrupted reset supplies
+no fresh state (`partial_clear_exposes_stale`). Fuel counts completed
+operations, not Meter visits.
+
 ## Correspondence to the implementation
 
 Rust's original-theory replay supplies signed input-region assumptions and
@@ -58,6 +91,17 @@ must establish the relevant named premises from those representations. Mutable
 requirement reasons must be copied or otherwise preserved so replacement cannot
 change an earlier fact's justification. Missing or incomplete coverage cannot
 be used as an axiom.
+
+The replay premises are Rust obligations too. `ClassicalFactorization` needs
+every support recheck to be queued only when producers are known, and the
+verdict-only replay to differ from a publishing one only in omitting the
+publication push and its capacity check. `RankingIndependent` needs
+split selection to be the ranking's only reader and both ranking traversals of
+a node revisit to be skipped together; skipping the reset alone could underflow
+a checked decrement. `AccessComplete` needs every neutral-counter access of the
+bounded closure to pass through the first-touch adapter, with every chain
+identifier indexing both its counter cell and one tag bit. Generation freshness
+needs every stamp reader to follow a traversal start or a complete cone marking.
 
 Packed spans, ordered unions, complete publication, transfer into the existing
 ledger, and original-owner checks remain implementation obligations. So do
