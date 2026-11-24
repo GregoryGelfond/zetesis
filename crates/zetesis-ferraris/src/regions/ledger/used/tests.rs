@@ -468,3 +468,81 @@ fn nonempty_publication_refusal_preserves_old_row_owner_and_retry() {
         assert_eq!(counts.certified, 2);
     }
 }
+
+fn started(bytes: u64) -> (Ledger, UsedCapture) {
+    let (theory, mut ledger, _) = input(bytes);
+    let mut counts = ConflictLearningStatistics::default();
+    let capture = ledger
+        .begin_used_capture(&theory, &mut counts)
+        .unwrap()
+        .unwrap();
+    (ledger, capture)
+}
+
+#[test]
+fn tag_admission_fits_the_token_and_requested_words_exactly() {
+    // 130 chains need three tag words beside the token header.
+    let exact = size_of::<UsedCapture>() as u128 + 3 * 8;
+    let (_ledger, mut capture) = started(u64::try_from(exact).unwrap());
+    let mut work = Meter::local(u64::MAX);
+    capture.admit_initialized(130, &mut work).unwrap();
+    assert_eq!(work.charged(), 1);
+    assert!(capture.initialized.words_mut().is_empty());
+    assert_eq!(capture.initialized.allocated_bytes(), 3 * 8);
+    assert_eq!(capture.peak, exact);
+}
+
+#[test]
+fn tag_admission_refuses_a_requested_excess_before_allocation() {
+    let header = size_of::<UsedCapture>() as u128;
+    let (_ledger, mut capture) = started(u64::try_from(header + 3 * 8 - 1).unwrap());
+    let mut work = Meter::local(u64::MAX);
+    assert!(matches!(
+        capture.admit_initialized(130, &mut work),
+        Err(Refusal::Declined(Decline::Bytes))
+    ));
+    assert_eq!(work.charged(), 1);
+    assert_eq!(capture.initialized.allocated_bytes(), 0);
+    // The token observation is retained; the refused request never was held.
+    assert_eq!(capture.peak, header);
+}
+
+#[test]
+fn a_chainless_admission_observes_only_the_token() {
+    let header = size_of::<UsedCapture>() as u128;
+    let (_ledger, mut capture) = started(1 << 20);
+    let mut work = Meter::local(u64::MAX);
+    capture.admit_initialized(0, &mut work).unwrap();
+    assert_eq!(work.charged(), 0);
+    assert_eq!(capture.initialized.allocated_bytes(), 0);
+    assert_eq!(capture.peak, header);
+}
+
+#[test]
+fn log_allocation_leaves_room_for_live_tags() {
+    let limit = 4_096;
+    let (_ledger, mut capture) = started(limit);
+    let mut work = Meter::local(u64::MAX);
+    capture.admit_initialized(130, &mut work).unwrap();
+    let tags = capture.initialized.allocated_bytes();
+    let workspace = capture.allocate(3, &mut work).unwrap();
+    let held = size_of::<UsedCapture>() as u128
+        + size_of::<Literals>() as u128
+        + tags
+        + workspace.literals.retained_bytes()
+        + workspace.log.retained_bytes();
+    assert!(held <= u128::from(limit));
+    assert!(capture.peak <= u128::from(limit));
+    assert!(capture.peak >= held);
+}
+
+#[test]
+fn releasing_tags_keeps_the_observed_peak() {
+    let (_ledger, mut capture) = started(1 << 20);
+    let mut work = Meter::local(u64::MAX);
+    capture.admit_initialized(130, &mut work).unwrap();
+    let peak = capture.peak;
+    capture.release_initialized();
+    assert_eq!(capture.initialized.allocated_bytes(), 0);
+    assert_eq!(capture.peak, peak);
+}

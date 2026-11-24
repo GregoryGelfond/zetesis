@@ -12,9 +12,9 @@
 //! the logical N+occurrence indexing receipt. The constructor has no independent
 //! cancellation contract.
 
-use crate::regions::reason_hooks::Hooks;
 #[cfg(test)]
 use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 use zetesis_algebra::{Failure, Quota};
 
 use std::ops::Range;
@@ -128,7 +128,7 @@ impl EqualWitnesses {
             + self.by_chain.capacity() as u128 * size_of::<(usize, usize)>() as u128
     }
 
-    fn members_with<Q: Quota + ?Sized, H: Hooks>(
+    fn members_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         chain: usize,
         work: &mut Meter<'_, Q>,

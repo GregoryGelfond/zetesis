@@ -1,7 +1,7 @@
 //! Used resets preserve epoch ownership while traversal authenticates marks.
 
 use super::*;
-use crate::regions::reason_hooks::{NoLog, Probe};
+use crate::regions::reason_hooks::{NoLog, Scope};
 use crate::regions::reasons::Decline;
 use crate::regions::witnesses::Frame;
 use crate::regions::{Meter, Narrower, chain_position};
@@ -27,7 +27,7 @@ fn begin<Q: Quota + ?Sized>(
     scratch.begin_with(
         nodes,
         work,
-        &mut Probe {
+        &mut Scope {
             remaining,
             byte_limit: 0,
             peak: &mut 0,
@@ -108,7 +108,7 @@ fn next_marking_ignores_stale_complete_membership() {
             &index,
             inner,
             &mut work,
-            &mut Probe {
+            &mut Scope {
                 remaining: &mut 8,
                 byte_limit: 0,
                 peak: &mut 0,
@@ -139,7 +139,7 @@ fn incomplete_marking_cannot_hide_nodes_after_reset() {
             &index,
             outer,
             &mut work,
-            &mut Probe {
+            &mut Scope {
                 remaining: &mut remaining,
                 byte_limit: 0,
                 peak: &mut 0
@@ -163,7 +163,7 @@ fn incomplete_marking_cannot_hide_nodes_after_reset() {
             &index,
             outer,
             &mut work,
-            &mut Probe {
+            &mut Scope {
                 remaining: &mut remaining,
                 byte_limit: 0,
                 peak: &mut 0,

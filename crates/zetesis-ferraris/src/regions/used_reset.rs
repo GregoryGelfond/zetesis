@@ -1,8 +1,10 @@
 //! Fresh producer-free original closure state in already owned buffers. Every overwritten
 //! cell, source incidence and cleared queue entry uses the same event Meter.
 //! Failure abandons this already-refuted region's knowledge, never reuses a
-//! partially reset mask as a premise. No operation reserves or grows capacity.
+//! partially reset mask as a premise. No operation reserves or grows capacity:
+//! the capture admits its first-touch tags before the first reset.
 
+use super::counters::Initialized;
 use super::reasons::{Decline, Event, Refusal};
 use super::{CommonScratch, Count, Known, Narrower, flag_words};
 use zetesis_algebra::{Quota, Stop};
@@ -54,6 +56,7 @@ impl Narrower {
         &self,
         known: &mut Known<C>,
         common: &mut CommonScratch,
+        initialized: &mut Initialized,
         event: &mut Event<'_, '_, Q>,
     ) -> Result<(), Refusal<Q::Error>> {
         if known.unknown.len() != self.atom_nodes.len()
@@ -66,7 +69,14 @@ impl Narrower {
             event.visit()?;
             *word = 0;
         }
-        known.neutral_operands.reset_used(event)?;
+        // Semantic neutral counts restart at zero by clearing their tags: the
+        // first pass fills the admitted words, a later pass clears them. Each
+        // count cell is initialized on its first touch in the replay.
+        zero_words(
+            initialized.words_mut(),
+            flag_words(self.chains.len()),
+            event,
+        )?;
         // Split preference never runs in either producer-free Used replay.
         // Keep the abandoned ranking cells: bounded revisit also omits their
         // decrement paths. Semantic neutral counters above still start at zero.

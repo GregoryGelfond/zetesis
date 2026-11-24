@@ -1,6 +1,8 @@
 //! Original-theory Used capture: fresh unlogged contradiction, then a second
 //! fresh replay with complete reason hooks. One token spans both passes and
 //! publication. A declined explanation never changes the caller's refutation.
+//! Both passes read neutral counts through the token's first-touch tags,
+//! admitted before the first reset and released when the logged closure ends.
 
 use super::ledger::{Literals, UsedCapture};
 use super::reason_hooks::{Facts, Logged, Probe};
@@ -107,17 +109,12 @@ impl Narrower {
         note(|trace| trace.logs_installed += 1);
         #[cfg(test)]
         let before = work.charged();
-        let result = self.reset_used(known, &mut scratch.common, &mut capture.event(work));
+        let result = self.reset_capture(known, &mut scratch.common, capture, work);
         #[cfg(test)]
         note(|trace| trace.work[3] += work.charged() - before);
         result?;
-        let scope = Probe {
-            remaining: &mut capture.remaining,
-            byte_limit: capture.byte_limit,
-            peak: &mut capture.peak,
-        };
         let logged = Logged {
-            scope,
+            probe: capture.probe(),
             log: &mut workspace.log,
             facts,
         };
@@ -137,6 +134,7 @@ impl Narrower {
         );
         #[cfg(test)]
         note(|trace| trace.work[4] += work.charged() - before);
+        capture.release_initialized();
         if result? != Step::Contradiction {
             return Ok(None);
         }
@@ -167,15 +165,12 @@ impl Narrower {
         let mut replay_statistics = NarrowingStatistics::default();
         #[cfg(test)]
         let before = work.charged();
-        let result = self.reset_used(known, &mut scratch.common, &mut capture.event(work));
+        let result = capture
+            .admit_initialized(self.chains.len(), work)
+            .and_then(|()| self.reset_capture(known, &mut scratch.common, capture, work));
         #[cfg(test)]
         note(|trace| trace.work[0] += work.charged() - before);
         result?;
-        let probe = Probe {
-            remaining: &mut capture.remaining,
-            byte_limit: capture.byte_limit,
-            peak: &mut capture.peak,
-        };
         #[cfg(test)]
         let before = work.charged();
         let result = self.close_used(
@@ -185,7 +180,7 @@ impl Narrower {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
-                hooks: probe,
+                hooks: capture.probe(),
             },
             work,
             &mut replay_statistics,
@@ -199,5 +194,21 @@ impl Narrower {
             trace.cheap_contradictions += u64::from(step == Step::Contradiction);
         });
         Ok(step == Step::Contradiction)
+    }
+
+    /// Reset the abandoned knowledge and scratch for one replay pass under
+    /// the capture's event, clearing the token's first-touch tags.
+    fn reset_capture<W: Count, Q: Quota + ?Sized>(
+        &self,
+        known: &mut Known<W>,
+        common: &mut super::CommonScratch,
+        capture: &mut UsedCapture,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Refusal<Q::Error>> {
+        let Probe {
+            mut scope,
+            initialized,
+        } = capture.probe();
+        self.reset_used(known, common, initialized, &mut scope.event(work))
     }
 }

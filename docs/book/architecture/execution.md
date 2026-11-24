@@ -296,8 +296,16 @@ Founded capture, certified-row matching and sharing keep their own controls.
 Used capture first resets the discarded knowledge and reusable worker scratch,
 then runs the existing closure without a reason log. Only an actual
 contradiction permits log allocation. A second reset precedes the same closure
-with reason hooks. Signed input-region decisions are the only assumptions;
-original root constraints supply theory premises. The replay has no producer
+with reason hooks. Neither reset clears the chains' neutral-operand counts.
+The attempt owns one tag per chain instead, admitted before the first reset; a
+clear tag means a count of zero whatever its abandoned cell holds. Each reset
+clears the tags a word at a time, and a replay's first read or update of a
+count zeroes that cell and publishes its tag under one admitted visit, so a
+pass charges one visit per 64 chains plus one per chain it touches instead of
+one per chain. Tags are not facts or premises, and counts are never derived
+from truth masks, whose bits can precede their processed events. Signed
+input-region decisions are the only assumptions; original root constraints
+supply theory premises. The replay has no producer
 support, learned rows, objective bound, candidate restriction or frozen-reduct
 mask. Consequently, a region refuted only by those other mechanisms may yield
 no Used row. The original refutation still stands. Unsupported or incomplete
@@ -315,8 +323,9 @@ capture preserves earlier rows.
 
 `LearningLimits::conflict_event_bytes` is an explicit event admission ceiling;
 its default zero disables Used capture. It covers accounted headers and actual
-capacities of the reason log, core transfer and publication buffers while they
-coexist. Requested excess declines before allocation; observed allocator
+capacities of the neutral-count tags, reason log, core transfer and publication
+buffers while they coexist; the tags are released when the logged closure
+ends. Requested excess declines before allocation; observed allocator
 capacity exceeding the ceiling is retained in the peak before refusal. The
 log drops before retention allocates publication storage. Existing knowledge
 and closure scratch are reused without growth; insufficient retained capacity

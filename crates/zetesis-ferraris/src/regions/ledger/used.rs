@@ -9,8 +9,10 @@ use zetesis_algebra::{Failure, MeterBytes, Quota, Stop, words::Words};
 
 use super::{Compared, ConflictCore, Entry, Ledger, Literals, Retained, Source, row::Row};
 use crate::Region;
+use crate::regions::counters::Initialized;
+use crate::regions::reason_hooks::{Probe, Scope};
 use crate::regions::reasons::{Decline, Event, PackedReasons, Refusal};
-use crate::regions::{ConflictLearningStatistics, Meter, Theory};
+use crate::regions::{ConflictLearningStatistics, Meter, Theory, flag_words};
 
 #[cfg(test)]
 mod tests;
@@ -23,6 +25,9 @@ pub(in crate::regions) struct UsedCapture {
     pub(in crate::regions) peak: u128,
     pub(in crate::regions) byte_limit: u128,
     pub(in crate::regions) width: usize,
+    /// First-touch tags of the replay's neutral counts, live from admission
+    /// before the first reset until the logged closure ends.
+    pub(in crate::regions) initialized: Initialized,
     original: Theory,
     baseline: u128,
 }
@@ -35,17 +40,60 @@ impl UsedCapture {
         Event::new(work, &mut self.remaining, self.byte_limit, &mut self.peak)
     }
 
+    /// A replay's hooks: this event's allowance and its first-touch tags.
+    pub(in crate::regions) fn probe(&mut self) -> Probe<'_> {
+        Probe {
+            scope: Scope {
+                remaining: &mut self.remaining,
+                byte_limit: self.byte_limit,
+                peak: &mut self.peak,
+            },
+            initialized: &mut self.initialized,
+        }
+    }
+
+    /// Admit one first-touch tag per chain beside this token, before the
+    /// first reset fills them: one reservation visit for a nonempty buffer.
+    /// The token header, which embeds the tags' own header, is observed with
+    /// the requested payload; actual capacity joins the peak before refusal.
+    pub(in crate::regions) fn admit_initialized<Q: Quota + ?Sized>(
+        &mut self,
+        chains: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Refusal<Q::Error>> {
+        let mut bytes = MeterBytes::new();
+        bytes.observe(size_of::<Self>() as u128, self.byte_limit, &mut self.peak)?;
+        let words = flag_words(chains);
+        if words != 0 {
+            let words = self.event(work).reserve::<u64>(&mut bytes, words)?;
+            self.initialized = Initialized::new(words);
+        }
+        Ok(())
+    }
+
+    /// The tags are read only by the logged closure. Dropping their payload
+    /// lowers live ownership before core extraction and publication; the
+    /// peak already observed is kept.
+    pub(in crate::regions) fn release_initialized(&mut self) {
+        self.initialized = Initialized::default();
+    }
+
     /// Only the successful unlogged contradiction branch may call this.
     /// Transfer buffers precede the arena, so actual transfer capacity cannot
     /// be consumed speculatively by the log. All allocations are event-local.
+    /// The live first-touch tags are a simultaneous owner of the event's
+    /// bytes and are subtracted before the log is offered the remainder.
     pub(in crate::regions) fn allocate<Q: Quota + ?Sized>(
         &mut self,
         facts: usize,
         work: &mut Meter<'_, Q>,
     ) -> Result<UsedWorkspace, Refusal<Q::Error>> {
         let mut bytes = MeterBytes::new();
-        let headers = size_of::<Self>() as u128 + size_of::<Literals>() as u128;
-        bytes.observe(headers, self.byte_limit, &mut self.peak)?;
+        // The token and transfer headers and the live tag payload.
+        let held = size_of::<Self>() as u128
+            + size_of::<Literals>() as u128
+            + self.initialized.allocated_bytes();
+        bytes.observe(held, self.byte_limit, &mut self.peak)?;
         let width = self.width;
         let (conditions, outputs) = {
             let mut event = self.event(work);
@@ -58,7 +106,7 @@ impl UsedCapture {
             conditions,
             outputs,
         };
-        let transfer = headers + literals.retained_bytes();
+        let transfer = held + literals.retained_bytes();
         let log_limit = self
             .byte_limit
             .checked_sub(transfer)
@@ -164,6 +212,7 @@ impl Ledger {
             peak: 0,
             byte_limit: u128::from(limits.conflict_event_bytes),
             width,
+            initialized: Initialized::default(),
             original: original.clone(),
             baseline: self.retained_bytes(),
         }))

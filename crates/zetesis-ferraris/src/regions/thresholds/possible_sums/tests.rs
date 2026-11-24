@@ -716,7 +716,8 @@ fn used_sum_gap_theory() -> crate::Theory {
 
 #[test]
 fn logged_possible_sum_hook_retains_both_interval_reasons() {
-    use crate::regions::reason_hooks::{Facts, Logged, Probe};
+    use crate::regions::counters::Initialized;
+    use crate::regions::reason_hooks::{Facts, Logged, Probe, Scope};
     use crate::regions::reasons::{Event, PackedReasons};
 
     let theory = used_sum_gap_theory();
@@ -777,10 +778,14 @@ fn logged_possible_sum_hook_retains_both_interval_reasons() {
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
             hooks: Logged {
-                scope: Probe {
-                    remaining: &mut remaining,
-                    byte_limit: bytes,
-                    peak: &mut peak,
+                probe: Probe {
+                    scope: Scope {
+                        remaining: &mut remaining,
+                        byte_limit: bytes,
+                        peak: &mut peak,
+                    },
+                    // Threshold sums read no chain count.
+                    initialized: &mut Initialized::default(),
                 },
                 log: &mut log,
                 facts,

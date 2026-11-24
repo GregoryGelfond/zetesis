@@ -13,6 +13,8 @@
 
 mod used;
 
+pub(super) use used::Initialized;
+
 use std::fmt::Debug;
 use std::mem::size_of;
 

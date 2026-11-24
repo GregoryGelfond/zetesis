@@ -15,7 +15,7 @@
 //! Preparation sorts occurrences and guards in O(E log E + G log G). It has no
 //! independent cancellation contract, like the enclosing narrower constructor.
 
-use crate::regions::reason_hooks::Hooks;
+use crate::regions::reason_hooks::{Hooks, Visits};
 use zetesis_algebra::Quota;
 
 use zetesis_algebra::Stop;
@@ -48,7 +48,7 @@ impl Column {
     /// towards shorter ones. Equal lengths belong to both implication ranges.
     /// The sorted guard column admits a charged binary boundary search, followed
     /// by the original target order. No target is taught during the search.
-    fn consequences_with<Q: Quota + ?Sized, H: Hooks>(
+    fn consequences_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         length: usize,
         value: bool,

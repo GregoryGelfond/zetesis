@@ -56,9 +56,9 @@ use zetesis_algebra::Stop;
 use crate::regions::{Chain, Count, Meter, Narrower, NarrowingState, Step, bit, chain_position};
 
 use super::{Adjacency, Row, State, reserve};
-use crate::regions::reason_hooks::Hooks;
 #[cfg(test)]
 use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 
 #[cfg(test)]
 mod anchors_tests;
@@ -132,7 +132,7 @@ impl Connectives {
     }
 
     /// Find a processed chain's one anchor, charging each reverse-index probe.
-    fn rows_with<Q: Quota + ?Sized, H: Hooks>(
+    fn rows_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         chain: usize,
         work: &mut Meter<'_, Q>,
@@ -152,7 +152,7 @@ impl Connectives {
     }
 
     /// A cone node is only a discovery key, not proof of a row relation.
-    fn rows_at_with<Q: Quota + ?Sized, H: Hooks>(
+    fn rows_at_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         node: usize,
         work: &mut Meter<'_, Q>,
@@ -166,7 +166,7 @@ impl Connectives {
     }
 
     /// Find a native row's anchor, charging each immutable key probe.
-    fn chains_with<Q: Quota + ?Sized, H: Hooks>(
+    fn chains_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         first: usize,
         work: &mut Meter<'_, Q>,
@@ -249,7 +249,7 @@ fn chain_anchors(
 }
 
 /// A shrinking binary-search interval; charge before reading each candidate.
-fn find_with<T, Q: Quota + ?Sized, H: Hooks>(
+fn find_with<T, Q: Quota + ?Sized, H: Visits>(
     values: &[T],
     wanted: usize,
     key: impl Fn(&T) -> usize,
@@ -274,7 +274,7 @@ fn find_with<T, Q: Quota + ?Sized, H: Hooks>(
 /// Distinct leaves at or below the prefix's last condition must all belong to
 /// the prefix, and their count must equal its length. Thus no earlier condition
 /// is missing or replaced by an unrelated leaf. Larger leaves are extensions.
-fn exact_prefix_with<Q: Quota + ?Sized, H: Hooks>(
+fn exact_prefix_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     leaves: &[usize],
     work: &mut Meter<'_, Q>,
@@ -299,7 +299,7 @@ fn exact_prefix_with<Q: Quota + ?Sized, H: Hooks>(
 
 /// The candidate interval shrinks on every comparison. Each actual term read
 /// consumes work, including the comparison that finds or rejects membership.
-fn contains_with<Q: Quota + ?Sized, H: Hooks>(
+fn contains_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     leaf: usize,
     work: &mut Meter<'_, Q>,
@@ -319,7 +319,7 @@ fn contains_with<Q: Quota + ?Sized, H: Hooks>(
 /// This is a metered read of existing geometry, not a retained reachability
 /// index. It allocates nothing and leaves coverage/containment authentication
 /// unchanged. An interrupted applicability query changes no logical state.
-fn needs_ancestor_discovery_with<Q: Quota + ?Sized, H: Hooks>(
+fn needs_ancestor_discovery_with<Q: Quota + ?Sized, H: Visits>(
     index: &Narrower,
     anchor: usize,
     work: &mut Meter<'_, Q>,

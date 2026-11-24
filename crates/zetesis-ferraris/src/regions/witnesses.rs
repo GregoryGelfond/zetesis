@@ -37,7 +37,7 @@ use std::ops::ControlFlow;
 
 use zetesis_algebra::{Stop, words::Words};
 
-use super::reason_hooks::{Facts, Hooks, NoLog, Probe};
+use super::reason_hooks::{Facts, Hooks, NoLog, Scope, Visits};
 use super::reasons::{Decline, Event, Refusal};
 use super::{Chain, Count, Meter, Narrower, NarrowingState, Step, bit, chain_position, flag_words};
 mod used;
@@ -172,7 +172,7 @@ impl Scratch {
         Some(chain)
     }
 
-    pub(super) fn prepare_dirty_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn prepare_dirty_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         chains: usize,
         work: &mut Meter<'_, Q>,
@@ -189,7 +189,7 @@ impl Scratch {
         }
     }
 
-    pub(super) fn queue_dirty_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn queue_dirty_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         chain: usize,
         work: &mut Meter<'_, Q>,
@@ -202,7 +202,7 @@ impl Scratch {
         Ok(())
     }
 
-    pub(super) fn push_candidate_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn push_candidate_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         candidate: usize,
         work: &mut Meter<'_, Q>,
@@ -214,7 +214,7 @@ impl Scratch {
     /// Borrow the ordinary leaves or prepare one expanded view. Every view has
     /// distinct node IDs in first left-to-right occurrence order. A shared child
     /// may occur on several paths, but its descendants are expanded only once.
-    pub(super) fn read_with<'a, Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn read_with<'a, Q: Quota + ?Sized, H: Visits>(
         &'a mut self,
         index: &'a Narrower,
         chain: usize,
@@ -250,7 +250,7 @@ impl Scratch {
     /// Frames use O(D) scratch for active depth D, counted at actual capacity.
     /// Breaks and errors may leave frames; the next walk clears them and advances
     /// the same generation marks. A fold never allocates a leaf-result vector.
-    fn visit_expanded_with<Q: Quota + ?Sized, H: Hooks>(
+    fn visit_expanded_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
@@ -288,7 +288,7 @@ impl Scratch {
     /// serves witness folds, cover authentication and complete cone collection.
     /// Every encountered node and consumed edge is charged, including duplicate
     /// node encounters. Failure leaves only scratch; the next begin discards it.
-    fn visit_nodes_with<Q: Quota + ?Sized, H: Hooks>(
+    fn visit_nodes_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
@@ -341,7 +341,7 @@ impl Scratch {
     /// Resume the deepest unfinished chain, discarding completed frames.
     /// Each advance consumes one previously unread edge; a completed frame is
     /// popped once. A refusal precedes the edge read and leaves its cursor intact.
-    fn next_child_with<Q: Quota + ?Sized, H: Hooks>(
+    fn next_child_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         work: &mut Meter<'_, Q>,
@@ -379,7 +379,7 @@ impl Scratch {
     /// Collect the same-kind cone, including compound conditions and its root.
     /// A native row can name a cut through this cone, rather than just its
     /// opaque or fully unfolded boundary. Distinct nodes occur once.
-    pub(super) fn cone_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn cone_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
@@ -402,7 +402,7 @@ impl Scratch {
     /// Membership-only consumers use the same traversal, generation marks and
     /// node/edge receipt as `cone`; no result-vector capacity is requested.
     /// The next walk invalidates these marks, including after a refused prefix.
-    pub(super) fn mark_cone_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn mark_cone_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
@@ -424,7 +424,7 @@ impl Scratch {
     /// An uncovered opaque endpoint refutes this structural implication only.
     /// Its unread siblings are neither scheduled nor charged. Complete coverage
     /// retains the previous node/edge receipt and first-occurrence callback order.
-    pub(super) fn covered_by_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn covered_by_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
@@ -459,7 +459,7 @@ impl Scratch {
     /// a branch only when no same-kind ancestor needs this requirement: either
     /// its polarity is irrelevant, or this root already has the absorbing truth
     /// that ordinary node events propagate to every same-kind ancestor.
-    pub(super) fn parent_chains_with<Q: Quota + ?Sized, H: Hooks>(
+    pub(super) fn parent_chains_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         condition: usize,
@@ -502,7 +502,7 @@ impl Scratch {
         Ok(())
     }
 
-    fn begin_with<Q: Quota + ?Sized, H: Hooks>(
+    fn begin_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         nodes: usize,
         work: &mut Meter<'_, Q>,
@@ -537,7 +537,7 @@ impl Scratch {
     }
 }
 
-fn push_with<T, Q: Quota + ?Sized, H: Hooks>(
+fn push_with<T, Q: Quota + ?Sized, H: Visits>(
     values: &mut Vec<T>,
     value: T,
     work: &mut Meter<'_, Q>,
@@ -689,7 +689,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
             log.rule_with(target, event, |rule, event| {
                 rule.include(Facts::node(source.root, source.disjunction), event)?;
                 let (work, remaining, byte_limit, peak) = event.parts();
-                let mut scope = Probe {
+                let mut scope = Scope {
                     remaining,
                     byte_limit,
                     peak,

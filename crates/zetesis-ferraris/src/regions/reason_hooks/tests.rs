@@ -1,5 +1,6 @@
 //! The capability adapters preserve one source debit and lazy `NoLog` behavior.
 use super::*;
+use crate::regions::counters::{Counters, Initialized};
 
 #[test]
 fn ordinary_reason_builder_is_not_evaluated() {
@@ -15,18 +16,18 @@ fn capture_allowance_stops_before_the_next_global_debit() {
     let mut work = Meter::local(10);
     let mut remaining = 2;
     let mut peak = 0;
-    let mut probe = Probe {
+    let mut scope = Scope {
         remaining: &mut remaining,
         byte_limit: 0,
         peak: &mut peak,
     };
-    probe.visit(&mut work).unwrap();
-    probe.visit(&mut work).unwrap();
+    scope.visit(&mut work).unwrap();
+    scope.visit(&mut work).unwrap();
     assert_eq!(
-        probe.visit(&mut work),
+        scope.visit(&mut work),
         Err(Refusal::Declined(Decline::Work))
     );
-    assert_eq!(*probe.remaining, 0);
+    assert_eq!(*scope.remaining, 0);
     assert_eq!(work.charged(), 2);
 }
 
@@ -35,17 +36,17 @@ fn global_refusal_preserves_the_unused_capture_allowance() {
     let mut work = Meter::local(1);
     let mut remaining = 3;
     let mut peak = 0;
-    let mut probe = Probe {
+    let mut scope = Scope {
         remaining: &mut remaining,
         byte_limit: 0,
         peak: &mut peak,
     };
-    probe.visit(&mut work).unwrap();
+    scope.visit(&mut work).unwrap();
     assert!(matches!(
-        probe.visit(&mut work),
+        scope.visit(&mut work),
         Err(Refusal::Global(Failure::Stopped(Stop::WorkLimit)))
     ));
-    assert_eq!(*probe.remaining, 2);
+    assert_eq!(*scope.remaining, 2);
     assert_eq!(work.charged(), 1);
 }
 
@@ -54,20 +55,20 @@ fn nested_optional_allowances_share_each_successful_global_visit() {
     let mut work = Meter::local(10);
     let mut remaining = 1;
     let mut peak = 0;
-    let mut probe = Probe {
+    let mut scope = Scope {
         remaining: &mut remaining,
         byte_limit: 0,
         peak: &mut peak,
     };
     let mut inner = 0;
-    assert_eq!(probe.visit_within(&mut work, &mut inner), Ok(false));
+    assert_eq!(scope.visit_within(&mut work, &mut inner), Ok(false));
     assert_eq!(work.charged(), 0);
     inner = 2;
-    assert_eq!(probe.visit_within(&mut work, &mut inner), Ok(true));
+    assert_eq!(scope.visit_within(&mut work, &mut inner), Ok(true));
     assert_eq!(inner, 1);
     assert_eq!(work.charged(), 1);
     assert_eq!(
-        probe.visit_within(&mut work, &mut inner),
+        scope.visit_within(&mut work, &mut inner),
         Err(Refusal::Declined(Decline::Work))
     );
     assert_eq!(inner, 1);
@@ -79,17 +80,151 @@ fn queue_refusal_never_grows_retained_storage() {
     let mut work = Meter::local(10);
     let mut remaining = 2;
     let mut peak = 0;
-    let mut probe = Probe {
+    let mut scope = Scope {
         remaining: &mut remaining,
         byte_limit: 0,
         peak: &mut peak,
     };
     assert_eq!(
-        probe.queue(0, 0, &mut work),
+        scope.queue(0, 0, &mut work),
         Err(Refusal::Declined(Decline::Capacity))
     );
     assert_eq!(work.charged(), 1);
-    assert_eq!(*probe.remaining, 1);
+    assert_eq!(*scope.remaining, 1);
+}
+
+fn stale(value: usize) -> Counters<u16> {
+    let mut counts = Counters::zeros(65);
+    counts.add(64, value);
+    counts
+}
+
+#[test]
+fn ordinary_counts_are_read_and_updated_in_place() {
+    let mut counts = stale(7);
+    let mut work = Meter::local(0);
+    assert_eq!(NoLog.neutral(&mut counts, 64, &mut work), Ok(7));
+    assert_eq!(NoLog.count_neutral(&mut counts, 64, &mut work), Ok(8));
+    assert_eq!(work.charged(), 0);
+}
+
+#[test]
+fn a_first_touch_costs_one_visit_and_reads_zero() {
+    let mut counts = stale(7);
+    let mut initialized = Initialized::new(vec![0; 2]);
+    let mut work = Meter::local(10);
+    let (mut remaining, mut peak) = (10, 0);
+    let mut probe = Probe {
+        scope: Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        },
+        initialized: &mut initialized,
+    };
+    assert_eq!(probe.neutral(&mut counts, 64, &mut work), Ok(0));
+    assert_eq!(work.charged(), 1);
+    // The tag test of a later access rides on its event's own visit.
+    assert_eq!(probe.count_neutral(&mut counts, 64, &mut work), Ok(1));
+    assert_eq!(probe.neutral(&mut counts, 64, &mut work), Ok(1));
+    assert_eq!(work.charged(), 1);
+    assert_eq!(remaining, 9);
+}
+
+#[test]
+fn a_counted_first_touch_starts_from_zero() {
+    let mut counts = stale(7);
+    let mut initialized = Initialized::new(vec![0; 2]);
+    let mut work = Meter::local(10);
+    let (mut remaining, mut peak) = (10, 0);
+    let mut probe = Probe {
+        scope: Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        },
+        initialized: &mut initialized,
+    };
+    assert_eq!(probe.count_neutral(&mut counts, 64, &mut work), Ok(1));
+    assert_eq!(work.charged(), 1);
+}
+
+#[test]
+fn an_exhausted_allowance_refuses_the_first_touch_unwritten() {
+    let mut counts = stale(7);
+    let mut initialized = Initialized::new(vec![0; 2]);
+    let mut work = Meter::local(10);
+    let (mut remaining, mut peak) = (0, 0);
+    let mut probe = Probe {
+        scope: Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        },
+        initialized: &mut initialized,
+    };
+    assert_eq!(
+        probe.count_neutral(&mut counts, 64, &mut work),
+        Err(Refusal::Declined(Decline::Work))
+    );
+    assert_eq!((counts.get(64), work.charged()), (7, 0));
+    assert_eq!(initialized.words_mut()[1], 0);
+}
+
+#[test]
+fn a_global_refusal_leaves_the_first_touch_unwritten() {
+    let mut counts = stale(7);
+    let mut initialized = Initialized::new(vec![0; 2]);
+    let mut work = Meter::local(0);
+    let (mut remaining, mut peak) = (10, 0);
+    let mut probe = Probe {
+        scope: Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        },
+        initialized: &mut initialized,
+    };
+    assert_eq!(
+        probe.neutral(&mut counts, 64, &mut work),
+        Err(Refusal::Global(Failure::Stopped(Stop::WorkLimit)))
+    );
+    assert_eq!((counts.get(64), remaining), (7, 10));
+    assert_eq!(initialized.words_mut()[1], 0);
+}
+
+#[test]
+fn logged_replay_reads_counts_through_its_probe_tags() {
+    let mut counts = stale(7);
+    let mut initialized = Initialized::new(vec![0; 2]);
+    let mut work = Meter::local(10);
+    let (mut remaining, mut peak) = (10, 0);
+    let facts = Facts::new(1, 0, 0).unwrap();
+    let mut log_work = Meter::local(u64::MAX);
+    let mut log_remaining = u64::MAX;
+    let mut log_peak = 0;
+    let mut log = PackedReasons::new(
+        facts.len(),
+        1,
+        &mut Event::new(&mut log_work, &mut log_remaining, 1 << 20, &mut log_peak),
+    )
+    .unwrap();
+    let mut logged = Logged {
+        probe: Probe {
+            scope: Scope {
+                remaining: &mut remaining,
+                byte_limit: 0,
+                peak: &mut peak,
+            },
+            initialized: &mut initialized,
+        },
+        log: &mut log,
+        facts,
+    };
+    assert_eq!(logged.count_neutral(&mut counts, 64, &mut work), Ok(1));
+    assert_eq!(logged.neutral(&mut counts, 64, &mut work), Ok(1));
+    assert_eq!(work.charged(), 1);
+    assert_eq!(initialized.words_mut()[1], 1);
 }
 
 #[test]

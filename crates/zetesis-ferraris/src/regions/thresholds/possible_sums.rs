@@ -28,7 +28,7 @@ use crate::regions::{Count, Meter, Narrower, NarrowingState, Step, bit};
 use zetesis_algebra::{Stop, words::Words};
 
 use super::{Row, State};
-use crate::regions::reason_hooks::{Hooks, NoLog};
+use crate::regions::reason_hooks::{Hooks, NoLog, Visits};
 
 const WORD_BITS: usize = u64::BITS as usize;
 
@@ -79,13 +79,13 @@ impl<E: From<Stop>> From<Stop> for AttemptFailure<E> {
     }
 }
 
-struct Allowance<'a, 'q, Q: Quota + ?Sized, H: Hooks = NoLog> {
+struct Allowance<'a, 'q, Q: Quota + ?Sized, H: Visits = NoLog> {
     remaining: u64,
     work: &'a mut Meter<'q, Q>,
     hooks: &'a mut H,
 }
 
-impl<Q: Quota + ?Sized, H: Hooks> Allowance<'_, '_, Q, H> {
+impl<Q: Quota + ?Sized, H: Visits> Allowance<'_, '_, Q, H> {
     fn tick(&mut self) -> Result<(), AttemptFailure<H::Error<Q::Error>>> {
         if self
             .hooks
@@ -140,7 +140,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
     }
 }
 
-fn attempt<Q: Quota + ?Sized, H: Hooks>(
+fn attempt<Q: Quota + ?Sized, H: Visits>(
     row: &Row,
     sure: &[u64],
     never: &[u64],
@@ -183,7 +183,7 @@ fn attempt<Q: Quota + ?Sized, H: Hooks>(
     Ok(Step::Contradiction)
 }
 
-fn prepare<Q: Quota + ?Sized, H: Hooks>(
+fn prepare<Q: Quota + ?Sized, H: Visits>(
     words: &mut Words<u64>,
     plan: Plan,
     allowance: &mut Allowance<'_, '_, Q, H>,

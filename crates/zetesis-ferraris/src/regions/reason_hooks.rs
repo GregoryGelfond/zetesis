@@ -4,7 +4,12 @@
 //! probe/replay borrows the existing conflict event's remaining allowance and
 //! byte receipt, and every visit still uses the caller's same Meter. Optional
 //! exhaustion is a distinct private refusal, never a global work-limit alias.
+//!
+//! [`Visits`] is the allowance alone, which bounded traversals inside a
+//! kernel need; [`Hooks`] is a closure's whole mode: its visits, its reason
+//! log and how it reads processed neutral counts.
 
+use super::counters::{Count, Counters, Initialized};
 use super::reasons::{Decline, Event, PackedReasons, Refusal};
 use zetesis_algebra::{Failure, Meter, Quota, Stop};
 
@@ -12,9 +17,9 @@ mod deductions;
 #[cfg(test)]
 mod tests;
 
-/// Static operations needed by the shared closure kernels. Lazy reason builders
-/// run only in `Logged`; `NoLog` and `Probe` do not evaluate their premise scans.
-pub(super) trait Hooks {
+/// Charged visits under the caller's Meter and, when bounded, the capture
+/// event's optional allowance.
+pub(super) trait Visits {
     type Error<E>: From<Failure<E>> + From<Stop>;
 
     const BOUNDED: bool;
@@ -35,16 +40,6 @@ pub(super) trait Hooks {
 
     fn declined<E>(decline: Decline) -> Self::Error<E>;
 
-    fn reason<Q: Quota + ?Sized>(
-        &mut self,
-        work: &mut Meter<'_, Q>,
-        build: impl FnOnce(
-            &mut PackedReasons,
-            &mut Event<'_, '_, Q>,
-            Facts,
-        ) -> Result<(), Refusal<Q::Error>>,
-    ) -> Result<(), Self::Error<Q::Error>>;
-
     /// Replayed event queues may reuse their owner but may not grow it.
     /// The bound check itself is an additional capture visit. Ordinary closure
     /// retains the existing queue path without this check or charge.
@@ -64,11 +59,42 @@ pub(super) trait Hooks {
     }
 }
 
+/// Static operations needed by the shared closure kernels. Lazy reason builders
+/// run only in `Logged`; `NoLog` and `Probe` do not evaluate their premise scans.
+pub(super) trait Hooks: Visits {
+    fn reason<Q: Quota + ?Sized>(
+        &mut self,
+        work: &mut Meter<'_, Q>,
+        build: impl FnOnce(
+            &mut PackedReasons,
+            &mut Event<'_, '_, Q>,
+            Facts,
+        ) -> Result<(), Refusal<Q::Error>>,
+    ) -> Result<(), Self::Error<Q::Error>>;
+
+    /// The chain's processed neutral operands. Ordinary closure reads the
+    /// cell; a Used replay first initializes a cell this pass has not touched.
+    fn neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Self::Error<Q::Error>>;
+
+    /// Count one more processed neutral operand and return the new count.
+    fn count_neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Self::Error<Q::Error>>;
+}
+
 /// Ordinary production closure: no reason owner and no optional replay counter.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct NoLog;
 
-impl Hooks for NoLog {
+impl Visits for NoLog {
     type Error<E> = Failure<E>;
 
     const BOUNDED: bool = false;
@@ -93,7 +119,9 @@ impl Hooks for NoLog {
     fn declined<E>(_: Decline) -> Failure<E> {
         unreachable!("ordinary closure has no optional replay allowance")
     }
+}
 
+impl Hooks for NoLog {
     #[inline]
     fn reason<Q: Quota + ?Sized>(
         &mut self,
@@ -106,16 +134,50 @@ impl Hooks for NoLog {
     ) -> Result<(), Failure<Q::Error>> {
         Ok(())
     }
+
+    // Ordinary knowledge keeps every count exact, so its cells are read and
+    // updated directly, with no tag, branch or visit beyond the caller's.
+    #[inline]
+    fn neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        _: &mut Meter<'_, Q>,
+    ) -> Result<usize, Failure<Q::Error>> {
+        Ok(counts.get(chain))
+    }
+
+    #[inline]
+    fn count_neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        _: &mut Meter<'_, Q>,
+    ) -> Result<usize, Failure<Q::Error>> {
+        counts.add(chain, 1);
+        Ok(counts.get(chain))
+    }
 }
 
-/// An unlogged capture probe borrows exactly the event's existing allowances.
-pub(super) struct Probe<'a> {
+/// The capture event's optional allowance, borrowed by a bounded replay and
+/// by the traversals inside one of its reason builders.
+pub(super) struct Scope<'a> {
     pub(super) remaining: &'a mut u64,
     pub(super) byte_limit: u128,
     pub(super) peak: &'a mut u128,
 }
 
-impl Hooks for Probe<'_> {
+impl Scope<'_> {
+    /// The same allowance and byte receipt as an event under `work`.
+    pub(super) fn event<'s, 'q, Q: Quota + ?Sized>(
+        &'s mut self,
+        work: &'s mut Meter<'q, Q>,
+    ) -> Event<'s, 'q, Q> {
+        Event::new(work, self.remaining, self.byte_limit, self.peak)
+    }
+}
+
+impl Visits for Scope<'_> {
     type Error<E> = Refusal<E>;
 
     const BOUNDED: bool = true;
@@ -147,28 +209,31 @@ impl Hooks for Probe<'_> {
     fn declined<E>(decline: Decline) -> Refusal<E> {
         Refusal::Declined(decline)
     }
+}
 
-    fn reason<Q: Quota + ?Sized>(
+/// An unlogged capture probe: the event's existing allowance, and neutral
+/// counts initialized on first touch in the abandoned knowledge's cells.
+pub(super) struct Probe<'a> {
+    pub(super) scope: Scope<'a>,
+    pub(super) initialized: &'a mut Initialized,
+}
+
+impl Probe<'_> {
+    /// Make the chain's cell hold its logical count. One visit admits the
+    /// first touch of a pass before its cell and tag are written; a tag test
+    /// rides on the visit of the event that reads the count.
+    fn touch<C: Count, Q: Quota + ?Sized>(
         &mut self,
-        _: &mut Meter<'_, Q>,
-        _: impl FnOnce(
-            &mut PackedReasons,
-            &mut Event<'_, '_, Q>,
-            Facts,
-        ) -> Result<(), Refusal<Q::Error>>,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
     ) -> Result<(), Refusal<Q::Error>> {
-        Ok(())
+        let Self { scope, initialized } = self;
+        initialized.touch(counts, chain, || scope.visit(work))
     }
 }
 
-/// Logged replay has the same visits as Probe plus lazy charged reason work.
-pub(super) struct Logged<'a> {
-    pub(super) scope: Probe<'a>,
-    pub(super) log: &'a mut PackedReasons,
-    pub(super) facts: Facts,
-}
-
-impl Hooks for Logged<'_> {
+impl Visits for Probe<'_> {
     type Error<E> = Refusal<E>;
 
     const BOUNDED: bool = true;
@@ -191,7 +256,77 @@ impl Hooks for Logged<'_> {
     fn declined<E>(decline: Decline) -> Refusal<E> {
         Refusal::Declined(decline)
     }
+}
 
+impl Hooks for Probe<'_> {
+    fn reason<Q: Quota + ?Sized>(
+        &mut self,
+        _: &mut Meter<'_, Q>,
+        _: impl FnOnce(
+            &mut PackedReasons,
+            &mut Event<'_, '_, Q>,
+            Facts,
+        ) -> Result<(), Refusal<Q::Error>>,
+    ) -> Result<(), Refusal<Q::Error>> {
+        Ok(())
+    }
+
+    fn neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Refusal<Q::Error>> {
+        self.touch(counts, chain, work)?;
+        Ok(counts.get(chain))
+    }
+
+    fn count_neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Refusal<Q::Error>> {
+        self.touch(counts, chain, work)?;
+        counts.add(chain, 1);
+        Ok(counts.get(chain))
+    }
+}
+
+/// Logged replay has the same visits and counts as Probe plus lazy charged
+/// reason work.
+pub(super) struct Logged<'a> {
+    pub(super) probe: Probe<'a>,
+    pub(super) log: &'a mut PackedReasons,
+    pub(super) facts: Facts,
+}
+
+impl Visits for Logged<'_> {
+    type Error<E> = Refusal<E>;
+
+    const BOUNDED: bool = true;
+
+    fn visit<Q: Quota + ?Sized>(
+        &mut self,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Refusal<Q::Error>> {
+        self.probe.visit(work)
+    }
+
+    fn visit_within<Q: Quota + ?Sized>(
+        &mut self,
+        work: &mut Meter<'_, Q>,
+        remaining: &mut u64,
+    ) -> Result<bool, Refusal<Q::Error>> {
+        self.probe.visit_within(work, remaining)
+    }
+
+    fn declined<E>(decline: Decline) -> Refusal<E> {
+        Refusal::Declined(decline)
+    }
+}
+
+impl Hooks for Logged<'_> {
     fn reason<Q: Quota + ?Sized>(
         &mut self,
         work: &mut Meter<'_, Q>,
@@ -201,9 +336,26 @@ impl Hooks for Logged<'_> {
             Facts,
         ) -> Result<(), Refusal<Q::Error>>,
     ) -> Result<(), Refusal<Q::Error>> {
-        let Self { scope, log, facts } = self;
-        let mut event = Event::new(work, scope.remaining, scope.byte_limit, scope.peak);
-        build(log, &mut event, *facts)
+        let Self { probe, log, facts } = self;
+        build(log, &mut probe.scope.event(work), *facts)
+    }
+
+    fn neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Refusal<Q::Error>> {
+        self.probe.neutral(counts, chain, work)
+    }
+
+    fn count_neutral<C: Count, Q: Quota + ?Sized>(
+        &mut self,
+        counts: &mut Counters<C>,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, Refusal<Q::Error>> {
+        self.probe.count_neutral(counts, chain, work)
     }
 }
 

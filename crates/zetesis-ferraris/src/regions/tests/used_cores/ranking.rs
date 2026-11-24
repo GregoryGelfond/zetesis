@@ -1,7 +1,8 @@
 //! Used verdicts and explanations do not consume split-preference counters.
 
 use super::*;
-use crate::regions::reason_hooks::{NoLog, Probe};
+use crate::regions::counters::Initialized;
+use crate::regions::reason_hooks::{NoLog, Probe, Scope};
 use crate::regions::reasons::{Decline, Refusal};
 use crate::regions::{Context, Counters, Known, NarrowingState, Step, Width};
 use crate::{AdmissionLimits, ExtremumCutRule, ExtremumRow, FormulaNodes, FormulaParts};
@@ -9,7 +10,7 @@ use zetesis_algebra::AnswerSetsSought;
 
 /// The same binary disjunction is represented by either an ordinary chain or
 /// a native ordinal prefix. There is exactly one guard and no equal-cut class.
-fn disjunction(ordinal: bool, negate: bool) -> (Theory, usize) {
+pub(super) fn disjunction(ordinal: bool, negate: bool) -> (Theory, usize) {
     let mut nodes =
         FormulaNodes::new(FormulaParts::new(vec![Node::atom(0), Node::atom(1)], vec![]).unwrap());
     let root = if ordinal {
@@ -50,7 +51,7 @@ fn disjunction(ordinal: bool, negate: bool) -> (Theory, usize) {
     )
 }
 
-fn assert_route(index: &Narrower, root: usize, ordinal: bool) {
+pub(super) fn assert_route(index: &Narrower, root: usize, ordinal: bool) {
     assert_eq!(index.chains.len(), 1);
     assert_eq!(index.chains[0].root, root);
     assert_eq!(index.chains[0].ordinal(), ordinal);
@@ -104,14 +105,19 @@ fn used_root_events_leave_poisoned_ranks_untouched() {
                 let mut work = Meter::local(expected);
                 let mut remaining = expected;
                 let mut peak = 0;
+                // The settled count belongs to this replay pass.
+                let mut tagged = Initialized::new(vec![1]);
                 let result = NarrowingState::<_, AnswerSetsSought, _> {
                     known: known.borrow(),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,
                     hooks: Probe {
-                        remaining: &mut remaining,
-                        byte_limit: 0,
-                        peak: &mut peak,
+                        scope: Scope {
+                            remaining: &mut remaining,
+                            byte_limit: 0,
+                            peak: &mut peak,
+                        },
+                        initialized: &mut tagged,
                     },
                 }
                 .revisit(
@@ -186,14 +192,18 @@ fn refused_root_events_preserve_poisoned_ranks() {
                         let initial = if local { allowed } else { 100 };
                         let mut remaining = initial;
                         let mut peak = 0;
+                        let mut tagged = Initialized::new(vec![1]);
                         let result = NarrowingState::<_, AnswerSetsSought, _> {
                             known: known.borrow(),
                             lists: &mut scratch.common,
                             learning: &mut scratch.learning,
                             hooks: Probe {
-                                remaining: &mut remaining,
-                                byte_limit: 0,
-                                peak: &mut peak,
+                                scope: Scope {
+                                    remaining: &mut remaining,
+                                    byte_limit: 0,
+                                    peak: &mut peak,
+                                },
+                                initialized: &mut tagged,
                             },
                         }
                         .revisit(

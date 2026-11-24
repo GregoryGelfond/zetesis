@@ -1,5 +1,6 @@
 use super::*;
 use crate::regions::Meter;
+use crate::regions::counters::Initialized;
 use zetesis_algebra::Failure;
 
 #[test]
@@ -150,6 +151,7 @@ fn original_reset_leaves_unused_state_in_twelve_visits() {
             .reset_used(
                 &mut known,
                 &mut common,
+                &mut Initialized::default(),
                 &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
             )
             .unwrap();
@@ -184,6 +186,7 @@ fn every_reset_refusal_prefix_preserves_retained_support_cursors() {
             let result = index.reset_used(
                 &mut known,
                 &mut common,
+                &mut Initialized::default(),
                 &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
             );
             let expected = if local {
@@ -201,4 +204,93 @@ fn every_reset_refusal_prefix_preserves_retained_support_cursors() {
             assert_eq!(known.unknown.get(1), 9);
         }
     }
+}
+
+/// `chains` binary disjunctions over distinct atom pairs, each an asserted
+/// root, with every count cell poisoned. Flat chains have no witnesses.
+fn chain_reset(chains: usize) -> (Narrower, Known<u16>, CommonScratch) {
+    use crate::regions::Width;
+    let atoms = chains + 1;
+    let mut nodes: Vec<_> = (0..atoms).map(crate::Node::atom).collect();
+    nodes.extend((0..chains).map(|chain| crate::Node::or_pair([chain, chain + 1])));
+    let theory = crate::test_support::theory(atoms, nodes, (atoms..atoms + chains).collect());
+    let index = Narrower::new(&theory);
+    assert_eq!(index.chains.len(), chains);
+    assert!(index.witness_chains.is_empty());
+    let Width::Compact16(mut known) = index.knowledge().width else {
+        panic!("small disjunctions use compact knowledge");
+    };
+    for chain in 0..chains {
+        known.neutral_operands.add(chain, 2);
+    }
+    let mut common = CommonScratch::default();
+    common.prepare(atoms);
+    (index, known, common)
+}
+
+/// The documented reset tariff of `chain_reset` apart from the tag words:
+/// one visit per mask word, three flags, the pending atom words, the two
+/// matching flags and `end_local`. Its queues are empty and it has no rows.
+fn reset_without_tags(known: &Known<u16>, atoms: usize) -> u64 {
+    (known.masks.words.len() + 3 + flag_words(atoms) + 3) as u64
+}
+
+#[test]
+fn a_first_reset_fills_one_tag_word_per_sixty_four_chains() {
+    for chains in [1, 63, 64, 65, 130] {
+        let (index, mut known, mut common) = chain_reset(chains);
+        let words = flag_words(chains);
+        let mut initialized = Initialized::new(Vec::with_capacity(words));
+        let mut work = Meter::local(u64::MAX);
+        let (mut remaining, mut peak) = (u64::MAX, 0);
+        index
+            .reset_used(
+                &mut known,
+                &mut common,
+                &mut initialized,
+                &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+            )
+            .unwrap();
+        assert_eq!(
+            work.charged(),
+            reset_without_tags(&known, chains + 1) + words as u64
+        );
+        assert_eq!(initialized.words_mut(), &vec![0; words]);
+    }
+}
+
+#[test]
+fn a_later_reset_clears_the_tags_and_leaves_count_cells() {
+    let (index, mut known, mut common) = chain_reset(65);
+    let mut initialized = Initialized::new(vec![u64::MAX, 1]);
+    let mut work = Meter::local(u64::MAX);
+    let (mut remaining, mut peak) = (u64::MAX, 0);
+    index
+        .reset_used(
+            &mut known,
+            &mut common,
+            &mut initialized,
+            &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+        )
+        .unwrap();
+    assert_eq!(work.charged(), reset_without_tags(&known, 66) + 2);
+    assert_eq!(initialized.words_mut(), &vec![0, 0]);
+    assert!((0..65).all(|chain| known.neutral_operands.get(chain) == 2));
+}
+
+#[test]
+fn unadmitted_tags_decline_without_growth() {
+    let (index, mut known, mut common) = chain_reset(65);
+    let mut initialized = Initialized::new(Vec::with_capacity(1));
+    let mut work = Meter::local(u64::MAX);
+    let (mut remaining, mut peak) = (u64::MAX, 0);
+    let result = index.reset_used(
+        &mut known,
+        &mut common,
+        &mut initialized,
+        &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+    );
+    assert_eq!(result, Err(Refusal::Declined(Decline::Capacity)));
+    assert!(initialized.words_mut().capacity() < 2);
+    assert_eq!(work.charged(), known.masks.words.len() as u64);
 }

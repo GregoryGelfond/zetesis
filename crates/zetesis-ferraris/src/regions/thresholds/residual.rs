@@ -26,9 +26,9 @@ use crate::regions::{Count, Meter, Narrower, NarrowingState, Step, bit};
 use zetesis_algebra::Stop;
 
 use super::State;
-use crate::regions::reason_hooks::Hooks;
 #[cfg(test)]
 use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 
 #[cfg(test)]
 mod tests;
@@ -224,7 +224,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
 /// Rebuild one reversed reduction from the drained condition masks. Capacity is
 /// retained by the walker, but no truth-dependent entry survives a new batch.
 /// The initial empty suffix and every copied/reduced position are charged.
-fn prepare_suffix_with<Q: Quota + ?Sized, H: Hooks>(
+fn prepare_suffix_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     sure: &[u64],
     never: &[u64],
@@ -276,7 +276,7 @@ fn branch_misses(
 
 /// Positive grouped coefficients fit i128, even when they exceed u64. Each
 /// Euclidean step strictly decreases the nonnegative right operand.
-fn gcd_with<Q: Quota + ?Sized, H: Hooks>(
+fn gcd_with<Q: Quota + ?Sized, H: Visits>(
     mut left: i128,
     mut right: i128,
     work: &mut Meter<'_, Q>,

@@ -3497,8 +3497,9 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
             self.known.witnessed.insert(chain);
             return self.node_from_node(root, disjunction, changed, value, work);
         }
-        self.known.neutral_operands.add(chain, 1);
-        let neutral = self.known.neutral_operands.get(chain);
+        let neutral = self
+            .hooks
+            .count_neutral(self.known.neutral_operands, chain, work)?;
         // An operand settled and two or more members remain: the open
         // operands, and the chain's own truth while that is unknown. This is
         // what the split ranking weighs (`preference`).
@@ -3686,12 +3687,17 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
         let operands = source.leaves(&index.extrema);
         let total = operands.len();
         let mut step = Step::Unchanged;
+        // Each branch reads the count only once the root's own bit selects
+        // it: a replay's first touch is charged where an eager count is read.
         if self.known.sure.contains(root) {
+            let neutral = self
+                .hooks
+                .neutral(self.known.neutral_operands, chain, work)?;
             if disjunction {
-                if self.known.neutral_operands.get(chain) + 1 == total {
+                if neutral + 1 == total {
                     step = step.join(self.unit(index, chain, work)?);
                 }
-            } else if self.known.neutral_operands.get(chain) != total {
+            } else if neutral != total {
                 for &operand in operands {
                     self.hooks.visit(work)?;
                     step = step.join(self.node_from_node(operand, true, root, true, work)?);
@@ -3701,8 +3707,11 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 }
             }
         } else if self.known.never.contains(root) {
+            let neutral = self
+                .hooks
+                .neutral(self.known.neutral_operands, chain, work)?;
             if disjunction {
-                if self.known.neutral_operands.get(chain) != total {
+                if neutral != total {
                     for &operand in operands {
                         self.hooks.visit(work)?;
                         step = step.join(self.node_from_node(operand, false, root, false, work)?);
@@ -3711,7 +3720,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                         }
                     }
                 }
-            } else if self.known.neutral_operands.get(chain) + 1 == total {
+            } else if neutral + 1 == total {
                 step = step.join(self.unit(index, chain, work)?);
             }
         }
