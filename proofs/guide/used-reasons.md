@@ -75,9 +75,9 @@ invariant of stamps:
   interrupted wrap clear is no fresh epoch.
 
 [UsedReplayEligibility](../Zetesis/UsedReplayEligibility.lean) says when no
-replay is needed at all. A narrowing that drained its classical queues without
-contradiction holds a closed, consistent region inside the refuted one; the
-replay's joint fixed point lies above it (`Algebra.joint_least`), so
+replay is needed at all. A narrowing that reached its classical fixed point
+without contradiction holds a closed, consistent region inside the refuted one;
+the replay's joint fixed point lies above it (`Algebra.joint_least`), so
 `replay_consistent` keeps the replay consistent and a capture may skip it.
 
 None of these equates bounded outcomes. Removed operations had admitted costs,
@@ -104,7 +104,10 @@ starting length with the directory unchanged, changes nothing
 span names an empty cone (`zero_span_missing`, `empty_cone_published`).
 Forgetting a fact zeroes its span and makes exactly that reason missing
 (`forget_represents`): a numeric requirement whose tighter bound cannot be
-explained must not keep the cone of its older, weaker bound.
+explained must not keep the cone of its older, weaker bound. A forgotten slot
+then reads as never published, so the replay must not republish it as an
+axiom; in Rust a requirement fact is published without replacement only by its
+row's seeding axiom, which precedes every event.
 
 ## Correspondence to the implementation
 
@@ -130,13 +133,17 @@ publication push and its capacity check. `RankingIndependent` needs
 split selection to be the ranking's only reader and both ranking traversals of
 a node revisit to be skipped together; skipping the reset alone could underflow
 a checked decrement. `AccessComplete` needs every neutral-counter access of the
-bounded closure to pass through the first-touch adapter, with every chain
-identifier indexing both its counter cell and one tag bit. Generation freshness
+bounded closure to pass through the first-touch adapter; Rust makes that hold by
+construction, since a narrowing holds the counts only as `NeutralCounts`, whose
+reads and updates take the mode's hooks. Every chain identifier must still index
+both its counter cell and one tag bit. Generation freshness
 needs every stamp reader to follow a traversal start or a complete cone marking.
 The replay skip needs the narrowing to record the moment it first enters
 learned-row matching or the possible-foundedness pass, which run only after the
-node, threshold, witness and residual queues are empty, and needs a replay's
-contradiction to be an inconsistent joint fixed point.
+node, threshold, witness and residual queues are empty, and only when no optional
+possible-sum check has declined before it in that narrowing, so that the
+knowledge is then closed under the classical subjects (`Algebra.Closed`). It
+also needs a replay's contradiction to be an inconsistent joint fixed point.
 
 `PackedReasons` must establish `UsedSpanPages`' premises from its own
 representation: `u32` words and their conversions, pages of 64 spans, the

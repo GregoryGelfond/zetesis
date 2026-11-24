@@ -294,51 +294,64 @@ Founded capture, certified-row matching and sharing keep their own controls.
 `Minimized` does not yet minimize a Used cone.
 
 Used capture first resets the discarded knowledge and reusable worker scratch,
-then runs the existing closure without a reason log. Only an actual
+then runs the existing closure without a reason log. A reset truncates each
+nonempty queue under one visit, whatever its length. Only an actual
 contradiction permits log allocation. A second reset precedes the same closure
 with reason hooks. Neither reset clears the chains' neutral-operand counts.
 The attempt owns one tag per chain instead, admitted before the first reset; a
 clear tag means a count of zero whatever its abandoned cell holds. Each reset
 clears the tags a word at a time, and a replay's first read or update of a
 count zeroes that cell and publishes its tag under one admitted visit, so a
-pass charges one visit per 64 chains plus one per chain it touches instead of
-one per chain. Tags are not facts or premises, and counts are never derived
-from truth masks, whose bits can precede their processed events. Signed
-input-region decisions are the only assumptions; original root constraints
-supply theory premises. The replay has no producer support, learned rows,
-objective bound, candidate restriction or frozen-reduct mask. Consequently, a region refuted only by those other mechanisms may yield
-no Used row. The original refutation still stands. Unsupported or incomplete
-reasons decline capture instead of supplying an axiom or a Full-core fallback.
-When the refuting narrowing first drained every classical queue without
-contradiction, which it has done whenever it reaches learned-row matching or
-the possible-foundedness pass, its knowledge already contains the region's fresh
-classical closure, so a replay could only survive. Capture then makes no attempt
-and spends nothing (`UsedReplayEligibility`).
+pass charges one visit per 64 chains plus one per chain it touches. A pass
+that touches every chain thus costs one visit per 64 chains more than an eager
+reset of every count, and the tags retain eight bytes per 64 chains for the
+whole attempt. A narrowing reaches the counts only through its mode's hooks,
+so no read bypasses a tag. Tags are not facts or premises, and counts are
+never derived from truth masks, whose bits can precede their processed events.
+Signed input-region decisions are the only assumptions; original root
+constraints supply theory premises. The replay has no producer support,
+learned rows, objective bound, candidate restriction or frozen-reduct mask.
+Consequently, a region refuted only by those other mechanisms may yield no
+Used row. The original refutation still stands. An unsupported or incomplete
+reason never becomes an axiom or a Full-core fallback. A refuting narrowing
+that reached a classical fixed point without contradiction already held the
+region's fresh classical closure, so a replay could only survive: capture then
+makes no attempt and spends nothing (`UsedReplayEligibility`). The narrowing
+records that point when it first reaches learned-row matching or the
+possible-foundedness pass, which run only once every classical queue is empty,
+unless an optional possible-sum check declined earlier and left its row
+unchecked. Keeping the record costs ordinary narrowing a few flag stores and
+no visit.
 
 The event owns a page directory, an arena and two union buffers. Each signed
 fact's span names its cone in the arena. Spans live in pages of 64 consecutive
 facts, which the first publication among them takes from the same arena,
 zeroing the page's spans before the directory names it. Installing the log
 therefore visits one directory entry per page rather than every fact, and an
-untouched page costs nothing more. Pages and cones share the arena the log
-reserves from the event's remaining bytes; a publication that does not fit
-declines before it writes, and a refused publication leaves every published
-span and cone intact (`UsedSpanPages` states these representation laws). The
-log combines complete antecedent cones through the shared ordered-set union;
-replacing a derived bound never changes an earlier copied cone. A missing span
-is distinct from a complete empty axiom. The final nonempty cone must contain
-only original input decisions and fit `conflict_conditions + 1`; one literal
-becomes the row's opposing output. Empty or oversized cones decline. The
-logged replay does not stop at the first fact it cannot explain: a fact whose
-cone would exceed that width, or would need an unexplained fact, stays
-unexplained, and so does every later cone that needs it, while the replay goes
-on to the contradiction. A numeric requirement whose tighter bound cannot be
-explained forgets its older cone under one more visit, so a weaker bound's
-cone never stands for a stronger one. Work, byte and capacity refusals still
-end the replay. The same
-ledger owns retention, comparison, sharing and matching for all core modes.
-All fallible work and capacity admission precede row publication, so a refused
-capture preserves earlier rows.
+untouched page costs nothing more. A replay that publishes on every page costs
+one directory visit and 64 span visits per page, at least one visit per fact;
+the directory retains four bytes per 64 facts, and each taken page holds 512
+bytes of the arena that cones would otherwise use. Pages and cones share the
+arena the log reserves from the event's remaining bytes; a publication that
+does not fit declines before it writes, and a refused publication leaves every
+published span and cone intact (`UsedSpanPages` states these representation
+laws). The log combines complete antecedent cones through the shared
+ordered-set union; replacing a derived bound never changes an earlier copied
+cone. A missing span is distinct from a complete empty axiom. The final
+nonempty cone must contain only original input decisions and fit
+`conflict_conditions + 1`; one literal becomes the row's opposing output.
+Empty or oversized cones decline. The logged replay does not stop at the first
+fact it cannot explain: a fact whose cone would exceed that width, or would
+need an unexplained fact, stays unexplained, and so does every later cone that
+needs it, while the replay goes on to the contradiction. A numeric requirement
+whose tighter bound cannot be explained forgets its older cone under one more
+visit, so a weaker bound's cone never stands for a stronger one; since each
+row's seeding axiom precedes every event, a forgotten requirement is
+republished only by a replacement that justifies its current bound. Work, byte
+and capacity refusals still end the replay. The same ledger owns retention,
+comparison, sharing and matching for all core modes. All fallible work and
+capacity admission precede row publication, so a refused capture preserves
+earlier rows.
 
 `LearningLimits::conflict_event_bytes` is an explicit event admission ceiling;
 its default zero disables Used capture. It covers accounted headers and actual
@@ -351,13 +364,14 @@ and closure scratch are reused without growth; insufficient retained capacity
 also declines. That existing scratch, retained ledger/store storage and
 allocator metadata are outside the event ceiling. It is not an RSS bound.
 
-One attempt and the existing tier-lifetime `conflict_work` allowance (131,072 visits by default) cover both
-resets, both replays, explanation construction and retention. Each actual
-admitted visit also consumes the caller's existing meter. Optional work, byte,
-width, missing-reason or retained-capacity refusal loses this capture only.
-Global quota, allocation, representation, cancellation and deadline failures
-remain typed failures; their admitted work and observed peak are settled before
-returning. No partial explanation proves a new refutation or search exhaustion.
+One attempt and the existing tier-lifetime `conflict_work` allowance (131,072
+visits by default) cover both resets, both replays, explanation construction
+and retention. Each actual admitted visit also consumes the caller's existing
+meter. A work, byte or retained-capacity refusal, or a final cone that is
+missing or too wide, loses this capture only. Global quota, allocation,
+representation, cancellation and deadline failures remain typed failures;
+their admitted work and observed peak are settled before returning. No partial
+explanation proves a new refutation or search exhaustion.
 
 `conflict_explanations.attempts`, `certified` and `declined` describe capture;
 `shrunk` remains literals dropped by minimization and stays zero for Used.

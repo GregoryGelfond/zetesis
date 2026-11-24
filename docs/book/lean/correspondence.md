@@ -5345,14 +5345,19 @@ already reached a consistent classical fixed point cannot be contradicted by a
 fresh replay, so capture may skip it.
 
 Rust supplies the premises: that `Narrower::close_used` replays the original
-classical closure from a reset of the abandoned knowledge, that every
-neutral-counter access in it passes through `Hooks::neutral` or
-`Hooks::count_neutral`, that `PackedReasons` writes a span and then a new
-page's directory entry after its last admitted visit, that a requirement whose
-tighter bound cannot be explained is forgotten before any later read, and that
-`CommonScratch::classically_closed` is set only when every classical queue is
-empty. Word widths, capacities, the event byte ceiling, the tier work allowance
-and refusal prefixes are tested, not proved.
+classical closure from a reset of the abandoned knowledge; that `PackedReasons`
+writes a span and then a new page's directory entry after its last admitted
+visit; that a requirement whose tighter bound cannot be explained is forgotten
+before any later read, and that a requirement fact is published without
+replacement only by its row's seeding axiom, which precedes every event, so a
+forgotten slot is republished only by a replacement that justifies its current
+bound; and that `CommonScratch::classical_closure` becomes `Closed` only when
+every classical queue is empty and no optional possible-sum check has declined
+in that narrowing. Every neutral-counter access in a replay passes through the
+mode's hooks by construction: a narrowing holds the counts only as
+`NeutralCounts`, whose reads and updates take its `Hooks`, which discharges
+`AccessComplete`. Word widths, capacities, the event byte ceiling, the tier
+work allowance and refusal prefixes are tested, not proved.
 
 ## Ordered parallel grounding and witness replay
 

@@ -11847,87 +11847,87 @@
   {
     "name": "Zetesis.UsedNeutralInitialization.clear_represents_zero",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 72
+    "line": 74
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.tagged_cell_exact",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 78
+    "line": 80
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.untagged_count_zero",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 86
+    "line": 88
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 95
+    "line": 97
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.first_touch_preserves",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 118
+    "line": 120
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.first_touch_reads_zero",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 131
+    "line": 133
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.first_touch_local",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 138
+    "line": 140
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.prepare_preserves",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 148
+    "line": 150
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.prepare_reads_count",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 156
+    "line": 158
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.read_corresponds",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 176
+    "line": 178
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.increment_corresponds",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 184
+    "line": 186
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.increment_fits",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 206
+    "line": 208
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.typed_prefix_unpublished",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 220
+    "line": 222
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.access_corresponds",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 267
+    "line": 269
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.first_touch_run_agrees",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 312
+    "line": 314
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.first_touch_replay_agrees",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 342
+    "line": 344
   },
   {
     "name": "Zetesis.UsedNeutralInitialization.completed_first_touch_result",
     "file": "Zetesis/UsedNeutralInitialization.lean",
-    "line": 357
+    "line": 359
   },
   {
     "name": "Zetesis.UsedPossibleSums.possible_sums_conflict",
@@ -12027,37 +12027,37 @@
   {
     "name": "Zetesis.UsedSpanPages.append_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 306
+    "line": 311
   },
   {
     "name": "Zetesis.UsedSpanPages.interrupted_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 322
+    "line": 327
   },
   {
     "name": "Zetesis.UsedSpanPages.take_page_lookup",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 338
+    "line": 343
   },
   {
     "name": "Zetesis.UsedSpanPages.take_page_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 369
+    "line": 374
   },
   {
     "name": "Zetesis.UsedSpanPages.onPage_represents",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 439
+    "line": 449
   },
   {
     "name": "Zetesis.UsedSpanPages.publish_represents",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 544
+    "line": 560
   },
   {
     "name": "Zetesis.UsedSpanPages.forget_represents",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 572
+    "line": 588
   },
   {
     "name": "Zetesis.UsedThresholdReasons.mask_compatible",

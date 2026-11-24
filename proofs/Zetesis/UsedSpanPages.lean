@@ -288,15 +288,20 @@ theorem agree_layout {facts : Nat} {directory : Nat → Option Nat} {a b : Arena
   have sameLookup : ∀ fact, fact < facts →
       lookup P directory b fact = lookup P directory a fact :=
     fun fact present => (agree_reason positive layout agree present).1
-  refine ⟨?_, layout.pagesDisjoint, ?_, ?_⟩
-  · intro p offset named
+  refine
+    { pageInside := ?pageInside, pagesDisjoint := layout.pagesDisjoint,
+      coneInside := ?coneInside, coneClear := ?coneClear }
+  case pageInside =>
+    intro p offset named
     have inside := layout.pageInside p offset named
     omega
-  · intro fact span present found
+  case coneInside =>
+    intro fact span present found
     rw [sameLookup fact present] at found
     have inside := layout.coneInside fact span present found
     omega
-  · intro fact span p offset i present found
+  case coneClear =>
+    intro fact span p offset i present found
     rw [sameLookup fact present] at found
     exact layout.coneClear fact span p offset i present found
 
@@ -395,15 +400,18 @@ theorem take_page_preserves {facts : Nat} {directory : Nat → Option Nat}
         rw [contents_congr a (zeroPage P a) span
           (fun i bound => agree (span.1 + i) (by omega))]
   refine ⟨fun fact present => (sameReason fact present).trans (represents fact present),
-    ⟨?_, ?_, ?_, ?_⟩⟩
-  · intro q offset named
+    { pageInside := ?pageInside, pagesDisjoint := ?pagesDisjoint,
+      coneInside := ?coneInside, coneClear := ?coneClear }⟩
+  case pageInside =>
+    intro q offset named
     by_cases taken : q = p
     · simp [name, taken] at named
       omega
     · simp [name, taken] at named
       have inside := layout.pageInside q offset named
       omega
-  · intro q r oq orr distinct namedQ namedR
+  case pagesDisjoint =>
+    intro q r oq orr distinct namedQ namedR
     by_cases takenQ : q = p
     · have notR : r ≠ p := fun same => distinct (takenQ.trans same.symm)
       simp [name, takenQ] at namedQ
@@ -418,11 +426,13 @@ theorem take_page_preserves {facts : Nat} {directory : Nat → Option Nat}
       · simp [name, takenQ] at namedQ
         simp [name, takenR] at namedR
         exact layout.pagesDisjoint q r oq orr distinct namedQ namedR
-  · intro fact span present found
+  case coneInside =>
+    intro fact span present found
     rw [sameLookup fact] at found
     have inside := layout.coneInside fact span present found
     omega
-  · intro fact span q offset i present found namedQ start finish
+  case coneClear =>
+    intro fact span q offset i present found namedQ start finish
     rw [sameLookup fact] at found
     by_cases taken : q = p
     · simp [name, taken] at namedQ
@@ -507,18 +517,23 @@ theorem onPage_represents {facts : Nat} {directory : Nat → Option Nat}
         have outside := clear (span.1 + i) present found named (by omega) (by omega)
         unfold InPage at firstIn secondIn outside
         exact kept (span.1 + i) (by omega) (by omega) (by omega)
-  refine ⟨?_, ⟨?_, layout.pagesDisjoint, ?_, ?_⟩⟩
-  · intro other present
+  refine ⟨?represents,
+    { pageInside := ?pageInside, pagesDisjoint := layout.pagesDisjoint,
+      coneInside := ?coneInside, coneClear := ?coneClear }⟩
+  case represents =>
+    intro other present
     by_cases same : other = fact
     · subst same
       simp [update, targetReason]
     · simp only [update, same, if_false]
       rw [otherReason other present same]
       exact represents other present
-  · intro p pageOffset pageNamed
+  case pageInside =>
+    intro p pageOffset pageNamed
     have inside := layout.pageInside p pageOffset pageNamed
     omega
-  · intro other span present found
+  case coneInside =>
+    intro other span present found
     by_cases same : other = fact
     · subst same
       rw [targetLookup] at found
@@ -527,7 +542,8 @@ theorem onPage_represents {facts : Nat} {directory : Nat → Option Nat}
     · rw [otherLookup other same] at found
       have inside := layout.coneInside other span present found
       omega
-  · intro other span p pageOffset i present found pageNamed start finish
+  case coneClear =>
+    intro other span p pageOffset i present found pageNamed start finish
     by_cases same : other = fact
     · subst same
       rw [targetLookup] at found
@@ -610,22 +626,27 @@ theorem forget_represents {facts : Nat} {directory : Nat → Option Nat}
         have outside := clear (span.1 + i) present found named (by omega) (by omega)
         unfold InPage at firstIn outside
         exact kept (span.1 + i) (by omega)
-  refine ⟨?_, ⟨layout.pageInside, layout.pagesDisjoint, ?_, ?_⟩⟩
-  · intro other present
+  refine ⟨?represents,
+    { pageInside := layout.pageInside, pagesDisjoint := layout.pagesDisjoint,
+      coneInside := ?coneInside, coneClear := ?coneClear }⟩
+  case represents =>
+    intro other present
     by_cases same : other = fact
     · subst same
       simp [update, reason, targetLookup]
     · simp only [update, same, if_false]
       rw [otherReason other present same]
       exact represents other present
-  · intro other span present found
+  case coneInside =>
+    intro other span present found
     by_cases same : other = fact
     · subst same
       rw [targetLookup] at found
       cases found
     · rw [otherLookup other same] at found
       exact layout.coneInside other span present found
-  · intro other span p pageOffset i present found pageNamed start finish
+  case coneClear =>
+    intro other span p pageOffset i present found pageNamed start finish
     by_cases same : other = fact
     · subst same
       rw [targetLookup] at found

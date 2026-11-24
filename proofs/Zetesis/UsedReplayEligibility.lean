@@ -10,8 +10,8 @@ contradiction is a joint fixed point that holds an atom it does not admit.
 
 An ordinary narrowing holds every decision of the same region and may add more
 knowledge from producer support or learned rows. Suppose that at some moment it
-has drained every classical queue without contradiction: its knowledge is then a
-region inside the start that every classical subject leaves unchanged
+has reached a classical fixed point without contradiction: its knowledge is then
+a region inside the start that every classical subject leaves unchanged
 (`Algebra.Closed`) and that is consistent. The joint fixed point is the least
 closed region inside the start (`Algebra.joint_least`), so that knowledge lies
 inside it, and consistency passes from the more precise region to the less
@@ -27,11 +27,11 @@ premise of its own.
 Rust correspondence, not established here: in `zetesis-ferraris` the narrowing
 records the moment it first enters learned-row matching or the possible-foundedness
 pass, both of which run only after the node, threshold, witness and residual
-queues are empty; that its knowledge then is a closed region of the replay's
-classical subjects holding the region's decisions; and that a Rust contradiction
-of the replay corresponds to an inconsistent joint fixed point. A possible-sum
-check that declines its own optional allowance can leave a closure short of the
-fixed point; where it does, the skip may forgo a capture, never certify one.
+queues are empty, unless an optional possible-sum check declined earlier in that
+narrowing and so left its row unchecked; that its knowledge at a recorded moment
+is a closed region of the replay's classical subjects holding the region's
+decisions; and that a Rust contradiction of the replay corresponds to an
+inconsistent joint fixed point.
 -/
 
 namespace Zetesis.UsedReplayEligibility
