@@ -305,11 +305,15 @@ pass charges one visit per 64 chains plus one per chain it touches instead of
 one per chain. Tags are not facts or premises, and counts are never derived
 from truth masks, whose bits can precede their processed events. Signed
 input-region decisions are the only assumptions; original root constraints
-supply theory premises. The replay has no producer
-support, learned rows, objective bound, candidate restriction or frozen-reduct
-mask. Consequently, a region refuted only by those other mechanisms may yield
+supply theory premises. The replay has no producer support, learned rows,
+objective bound, candidate restriction or frozen-reduct mask. Consequently, a region refuted only by those other mechanisms may yield
 no Used row. The original refutation still stands. Unsupported or incomplete
 reasons decline capture instead of supplying an axiom or a Full-core fallback.
+When the refuting narrowing first drained every classical queue without
+contradiction, which it has done whenever it reaches learned-row matching or
+the possible-foundedness pass, its knowledge already contains the region's fresh
+classical closure, so a replay could only survive. Capture then makes no attempt
+and spends nothing (`UsedReplayEligibility`).
 
 The event owns a page directory, an arena and two union buffers. Each signed
 fact's span names its cone in the arena. Spans live in pages of 64 consecutive

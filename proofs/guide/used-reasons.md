@@ -69,6 +69,12 @@ invariant of stamps:
   stamps across the reset: advancing the generation makes them stale, and an
   interrupted wrap clear is no fresh epoch.
 
+[UsedReplayEligibility](../Zetesis/UsedReplayEligibility.lean) says when no
+replay is needed at all. A narrowing that drained its classical queues without
+contradiction holds a closed, consistent region inside the refuted one; the
+replay's joint fixed point lies above it (`Algebra.joint_least`), so
+`replay_consistent` keeps the replay consistent and a capture may skip it.
+
 None of these equates bounded outcomes. Removed operations had admitted costs,
 so the same allowance can now reach a later prefix
 (`same_budget_need_not_preserve_completion`), and an interrupted reset supplies
@@ -119,6 +125,10 @@ a checked decrement. `AccessComplete` needs every neutral-counter access of the
 bounded closure to pass through the first-touch adapter, with every chain
 identifier indexing both its counter cell and one tag bit. Generation freshness
 needs every stamp reader to follow a traversal start or a complete cone marking.
+The replay skip needs the narrowing to record the moment it first enters
+learned-row matching or the possible-foundedness pass, which run only after the
+node, threshold, witness and residual queues are empty, and needs a replay's
+contradiction to be an inconsistent joint fixed point.
 
 `PackedReasons` must establish `UsedSpanPages`' premises from its own
 representation: `u32` words and their conversions, pages of 64 spans, the

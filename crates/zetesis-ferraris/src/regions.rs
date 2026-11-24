@@ -1883,7 +1883,7 @@ impl Narrower {
             .limits()
             .conflict_core;
         if core == ConflictCore::Used {
-            if !bound {
+            if !bound && !scratch.common.classically_closed {
                 self.capture_used(subject.theory(), region, known, scratch, work, statistics)?;
             }
             return Ok(());
@@ -2215,6 +2215,15 @@ struct CommonScratch {
     matching: bool,
     /// The active carrier's knowledge changed since its last matching step.
     match_dirty: bool,
+    /// This narrowing drained every classical queue without contradiction
+    /// before a learned-row or possible-foundedness step ran. Its knowledge
+    /// was then closed under the classical rules and held every decision of
+    /// the region, so the region's fresh classical closure, which those
+    /// monotone rules derive from the decisions alone, lies inside it and
+    /// cannot contradict (`UsedReplayEligibility.replay_consistent`). A Used
+    /// replay of a region refuted afterwards would only repeat that closure;
+    /// capture makes no attempt.
+    classically_closed: bool,
 }
 
 /// One candidate learning owner per worker, never inherited by a region.
@@ -2528,6 +2537,7 @@ impl CommonScratch {
     /// Discard every entry, keeping the capacity, for a narrowing over
     /// `atoms` atoms.
     fn prepare(&mut self, atoms: usize) {
+        self.classically_closed = false;
         self.witnesses.clear();
         for &atom in &self.heads {
             self.pending.remove(atom);
@@ -3102,6 +3112,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 .state()
                 .is_some_and(|_| self.lists.matching && self.lists.match_dirty)
             {
+                self.lists.classically_closed = true;
                 // Learned rows read the carrier's knowledge with or without
                 // producers, before possible foundedness tests it.
                 let before = work.charged();
@@ -3111,6 +3122,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 matched?
             } else if let Some(producers) = producers {
                 debug_assert!(frozen.is_none(), "only original subjects have producers");
+                self.lists.classically_closed = true;
                 let before = work.charged();
                 let explanation_work = statistics.support_explanations.work;
                 let result = self.founded(

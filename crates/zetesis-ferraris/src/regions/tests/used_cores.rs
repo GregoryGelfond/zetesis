@@ -427,19 +427,13 @@ fn every_global_refusal_prefix_is_preserved_and_a_fresh_retry_certifies() {
     assert_eq!(retried.work, complete.work);
 }
 
-#[test]
-fn a_founded_only_contradiction_declines_after_the_cheap_classical_probe() {
-    // a -> a has both classical interpretations. Its unsupported true atom
-    // has no stable support, which must not become an original-theory axiom.
+/// `a -> a` holds under both classical interpretations; only the founded pass
+/// refutes a region holding `a`, whose truth has no stable support.
+fn founded_only_refutation() -> (Theory, Narrower, crate::regions::Producers) {
     let theory = theory(1, vec![Node::atom(0), Node::implies(0, 0)], vec![1]);
     assert!(model(&theory, 0));
     assert!(model(&theory, 1));
     let index = Narrower::new(&theory);
-    let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
-    let mut scratch = NarrowingScratch::default();
-    let (classical, _) = close(&index, &owner, &mut region(1, &[(0, true)]), &mut scratch);
-    assert!(matches!(classical, Narrowing::Fixed { .. }));
-    assert_eq!(scratch.learned_rows(), 0);
     let producers = crate::regions::unmarked_producers(
         &theory,
         RegionLimits::default(),
@@ -448,6 +442,16 @@ fn a_founded_only_contradiction_declines_after_the_cheap_classical_probe() {
     .unwrap()
     .producers
     .unwrap();
+    (theory, index, producers)
+}
+
+#[test]
+fn a_region_refuted_after_its_classical_fixed_point_makes_no_used_attempt() {
+    let (theory, index, producers) = founded_only_refutation();
+    let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
+    let mut scratch = NarrowingScratch::default();
+    let (classical, _) = close(&index, &owner, &mut region(1, &[(0, true)]), &mut scratch);
+    assert!(matches!(classical, Narrowing::Fixed { .. }));
     super::super::used_capture::take_trace();
     let attempt = index.narrow_known(
         OriginalSubject::carrier(&owner, Some(&producers)),
@@ -460,14 +464,41 @@ fn a_founded_only_contradiction_declines_after_the_cheap_classical_probe() {
     let trace = super::super::used_capture::take_trace();
     assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
     assert_eq!(attempt.statistics.support_explanations.certified, 0);
-    assert_eq!(attempt.statistics.conflict_explanations.attempts, 1);
-    assert_eq!(attempt.statistics.conflict_explanations.certified, 0);
-    assert_eq!(attempt.statistics.conflict_explanations.declined, 1);
-    assert_eq!(trace.cheap_completed, 1);
-    assert_eq!(trace.cheap_contradictions, 0);
-    assert_eq!(trace.logs_installed, 0);
-    assert_eq!(trace.logged_contradictions, 0);
-    assert_eq!(&trace.work[2..], &[0; 5]);
+    // The classical closure was already a fixed point without contradiction,
+    // so a fresh classical replay could only survive: nothing is spent on it.
+    assert_eq!(attempt.statistics.conflict_explanations.attempts, 0);
+    assert_eq!(attempt.statistics.conflict_explanations.declined, 0);
+    assert_eq!(trace, super::super::used_capture::Trace::default());
+}
+
+#[test]
+fn a_later_classical_refutation_still_attempts_capture() {
+    // The worker's scratch carries the skipped narrowing's state forward; the
+    // next narrowing must judge its own closure.
+    let (theory, index, producers) = founded_only_refutation();
+    let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
+    let mut scratch = NarrowingScratch::default();
+    let skipped = index.narrow_known(
+        OriginalSubject::carrier(&owner, Some(&producers)),
+        &mut region(1, &[(0, true)]),
+        &mut index.knowledge(),
+        &mut scratch,
+        RegionLimits::default(),
+        &Cancellation::default(),
+    );
+    assert_eq!(skipped.statistics.conflict_explanations.attempts, 0);
+    let pair = incompatible_pair(2);
+    let pair_index = Narrower::new(&pair);
+    let pair_owner = LearningOwner::theory(&pair, limits(ConflictCore::Used));
+    let (verdict, counts) = close(
+        &pair_index,
+        &pair_owner,
+        &mut region(2, &[(0, true), (1, true)]),
+        &mut scratch,
+    );
+    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(counts.conflict_explanations.attempts, 1);
+    assert_eq!(counts.conflict_explanations.certified, 1);
 }
 
 /// Each visit gets one permit; cancellation refuses the next native grant.

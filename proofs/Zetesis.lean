@@ -159,6 +159,7 @@ import Zetesis.UsedRankingProjection
 import Zetesis.UsedNeutralInitialization
 import Zetesis.GenerationMarks
 import Zetesis.UsedSpanPages
+import Zetesis.UsedReplayEligibility
 import Zetesis.AggregateBodyWitnesses
 import Zetesis.GateRestrictions
 import Zetesis.PackedQueryLiterals

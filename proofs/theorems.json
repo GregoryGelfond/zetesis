@@ -11950,6 +11950,11 @@
     "line": 151
   },
   {
+    "name": "Zetesis.UsedReplayEligibility.replay_consistent",
+    "file": "Zetesis/UsedReplayEligibility.lean",
+    "line": 57
+  },
+  {
     "name": "Zetesis.UsedSpanPages.append_old",
     "file": "Zetesis/UsedSpanPages.lean",
     "line": 143

@@ -2390,6 +2390,7 @@ import Zetesis
 #print axioms Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix
 #print axioms Zetesis.UsedRankingProjection.completed_replay_preserves_result
 #print axioms Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion
+#print axioms Zetesis.UsedReplayEligibility.replay_consistent
 #print axioms Zetesis.UsedSpanPages.append_old
 #print axioms Zetesis.UsedSpanPages.append_new
 #print axioms Zetesis.UsedSpanPages.writeSpan_other
