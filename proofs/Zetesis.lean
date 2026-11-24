@@ -154,6 +154,9 @@ import Zetesis.UsedBooleanReasons
 import Zetesis.UsedIntervalReasons
 import Zetesis.UsedThresholdReasons
 import Zetesis.UsedPossibleSums
+import Zetesis.UsedClassicalProjection
+import Zetesis.UsedRankingProjection
+import Zetesis.GenerationMarks
 import Zetesis.AggregateBodyWitnesses
 import Zetesis.GateRestrictions
 import Zetesis.PackedQueryLiterals

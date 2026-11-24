@@ -5165,6 +5165,21 @@
     "line": 84
   },
   {
+    "name": "Zetesis.GenerationMarks.next_generation_is_fresh",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.GenerationMarks.cleared_prefix_stays_bounded",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 48
+  },
+  {
+    "name": "Zetesis.GenerationMarks.completed_wrap_is_fresh",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 61
+  },
+  {
     "name": "Zetesis.GroundGuards.constant_original",
     "file": "Zetesis/GroundGuards.lean",
     "line": 52
@@ -11760,6 +11775,16 @@
     "line": 268
   },
   {
+    "name": "Zetesis.UsedClassicalProjection.run_same_classical",
+    "file": "Zetesis/UsedClassicalProjection.lean",
+    "line": 97
+  },
+  {
+    "name": "Zetesis.UsedClassicalProjection.complete_core_remains_entailed",
+    "file": "Zetesis/UsedClassicalProjection.lean",
+    "line": 128
+  },
+  {
     "name": "Zetesis.UsedIntervalReasons.guard_lower",
     "file": "Zetesis/UsedIntervalReasons.lean",
     "line": 27
@@ -11823,6 +11848,21 @@
     "name": "Zetesis.UsedPossibleSums.possible_sums_conflict",
     "file": "Zetesis/UsedPossibleSums.lean",
     "line": 41
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.completed_replay_preserves_result",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 129
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 151
   },
   {
     "name": "Zetesis.UsedThresholdReasons.mask_compatible",

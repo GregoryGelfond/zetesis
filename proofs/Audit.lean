@@ -1033,6 +1033,9 @@ import Zetesis
 #print axioms Zetesis.GateRestrictions.answer_set_avoids
 #print axioms Zetesis.GateRestrictions.upward_rejection
 #print axioms Zetesis.GateRestrictions.suffix_region_rejected
+#print axioms Zetesis.GenerationMarks.next_generation_is_fresh
+#print axioms Zetesis.GenerationMarks.cleared_prefix_stays_bounded
+#print axioms Zetesis.GenerationMarks.completed_wrap_is_fresh
 #print axioms Zetesis.GroundGuards.constant_original
 #print axioms Zetesis.GroundGuards.constant_frozen
 #print axioms Zetesis.GroundGuards.constant_head_constraint
@@ -2352,6 +2355,8 @@ import Zetesis
 #print axioms Zetesis.UsedBooleanReasons.disjunction_included
 #print axioms Zetesis.UsedBooleanReasons.contrapositive_reason
 #print axioms Zetesis.UsedBooleanReasons.equal_disjunctions
+#print axioms Zetesis.UsedClassicalProjection.run_same_classical
+#print axioms Zetesis.UsedClassicalProjection.complete_core_remains_entailed
 #print axioms Zetesis.UsedIntervalReasons.guard_lower
 #print axioms Zetesis.UsedIntervalReasons.guard_upper
 #print axioms Zetesis.UsedIntervalReasons.lower_guard
@@ -2365,6 +2370,9 @@ import Zetesis
 #print axioms Zetesis.UsedIntervalReasons.condition_false
 #print axioms Zetesis.UsedIntervalReasons.both_branches_conflict
 #print axioms Zetesis.UsedPossibleSums.possible_sums_conflict
+#print axioms Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix
+#print axioms Zetesis.UsedRankingProjection.completed_replay_preserves_result
+#print axioms Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion
 #print axioms Zetesis.UsedThresholdReasons.mask_compatible
 #print axioms Zetesis.UsedThresholdReasons.processed_bounds
 #print axioms Zetesis.UsedThresholdReasons.forced_true
