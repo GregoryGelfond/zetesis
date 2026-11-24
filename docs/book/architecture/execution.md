@@ -328,7 +328,14 @@ log combines complete antecedent cones through the shared ordered-set union;
 replacing a derived bound never changes an earlier copied cone. A missing span
 is distinct from a complete empty axiom. The final nonempty cone must contain
 only original input decisions and fit `conflict_conditions + 1`; one literal
-becomes the row's opposing output. Empty or oversized cones decline. The same
+becomes the row's opposing output. Empty or oversized cones decline. The
+logged replay does not stop at the first fact it cannot explain: a fact whose
+cone would exceed that width, or would need an unexplained fact, stays
+unexplained, and so does every later cone that needs it, while the replay goes
+on to the contradiction. A numeric requirement whose tighter bound cannot be
+explained forgets its older cone under one more visit, so a weaker bound's
+cone never stands for a stronger one. Work, byte and capacity refusals still
+end the replay. The same
 ledger owns retention, comparison, sharing and matching for all core modes.
 All fallible work and capacity admission precede row publication, so a refused
 capture preserves earlier rows.

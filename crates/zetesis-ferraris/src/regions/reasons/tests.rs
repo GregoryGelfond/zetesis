@@ -746,10 +746,15 @@ impl Dense {
                     self.publish(*fact, union)
                 }
             }
-            Request::Replace { fact, premises } => {
-                let union = self.union(premises)?;
-                self.publish(*fact, union)
-            }
+            Request::Replace { fact, premises } => match self.union(premises) {
+                Ok(union) => self.publish(*fact, union),
+                // An unexplainable tighter bound makes the slot unexplained.
+                Err(decline @ (Decline::Width | Decline::MissingReason)) => {
+                    self.cones[*fact] = None;
+                    Err(decline)
+                }
+                Err(decline) => Err(decline),
+            },
         }
     }
 }
@@ -843,4 +848,86 @@ proptest! {
             prop_assert_eq!(&taken, &dense.pages);
         }
     }
+}
+
+#[test]
+fn an_unexplainable_replacement_forgets_the_older_cone() {
+    // Fact 3 holds a complete cone; its tighter replacement needs fact 5,
+    // which has none. The old cone justified only the weaker bound.
+    let mut log = seeded();
+    let mut work = Meter::local(u64::MAX);
+    unlimited(&mut log, &mut work, |log, event| log.rule(3, &[0], event)).unwrap();
+    unlimited(&mut log, &mut work, |log, event| log.rule(4, &[3], event)).unwrap();
+    let before = (log.span(0).unwrap(), log.span(4).unwrap(), log.arena.len());
+    let mut work = Meter::local(u64::MAX);
+    let result = unlimited(&mut log, &mut work, |log, event| {
+        log.replace_rule(3, &[3, 5], event)
+    });
+    assert_eq!(result, Err(Refusal::Declined(Decline::MissingReason)));
+    assert_eq!(log.span(3).unwrap(), None);
+    assert_eq!(
+        (log.span(0).unwrap(), log.span(4).unwrap(), log.arena.len()),
+        before
+    );
+}
+
+#[test]
+fn an_over_width_replacement_forgets_the_older_cone() {
+    let mut log = seeded();
+    let mut work = Meter::local(u64::MAX);
+    unlimited(&mut log, &mut work, |log, event| {
+        log.assumption(2, 9, event)
+    })
+    .unwrap();
+    unlimited(&mut log, &mut work, |log, event| log.rule(3, &[0], event)).unwrap();
+    unlimited(&mut log, &mut work, |log, event| {
+        log.assumption(6, 11, event)
+    })
+    .unwrap();
+    // Four distinct literals exceed the width of three.
+    let result = unlimited(&mut log, &mut work, |log, event| {
+        log.replace_rule(3, &[0, 1, 2, 6], event)
+    });
+    assert_eq!(result, Err(Refusal::Declined(Decline::Width)));
+    assert_eq!(log.span(3).unwrap(), None);
+}
+
+#[test]
+fn forgetting_costs_one_visit_after_the_failed_union() {
+    let mut log = seeded();
+    let mut work = Meter::local(u64::MAX);
+    unlimited(&mut log, &mut work, |log, event| log.rule(3, &[0], event)).unwrap();
+    // A failed replacement of a published fact: one lookup visit, one visit
+    // per included premise (its missing range ends the first union), then
+    // one visit for the forgetting write.
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = 3;
+    let mut peak = 0;
+    let result = log.replace_rule(
+        3,
+        &[5],
+        &mut Event::new(&mut work, &mut remaining, 65_536, &mut peak),
+    );
+    assert_eq!(result, Err(Refusal::Declined(Decline::MissingReason)));
+    assert_eq!((work.charged(), remaining), (3, 0));
+    assert_eq!(log.span(3).unwrap(), None);
+}
+
+#[test]
+fn a_refused_forgetting_visit_ends_with_the_slot_unread() {
+    // The replay stops on this refusal, so the old cone is never read again.
+    let mut log = seeded();
+    let mut work = Meter::local(u64::MAX);
+    unlimited(&mut log, &mut work, |log, event| log.rule(3, &[0], event)).unwrap();
+    let old = log.span(3).unwrap();
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = 2;
+    let mut peak = 0;
+    let result = log.replace_rule(
+        3,
+        &[5],
+        &mut Event::new(&mut work, &mut remaining, 65_536, &mut peak),
+    );
+    assert_eq!(result, Err(Refusal::Declined(Decline::Work)));
+    assert_eq!(log.span(3).unwrap(), old);
 }

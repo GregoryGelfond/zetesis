@@ -2411,6 +2411,7 @@ import Zetesis
 #print axioms Zetesis.UsedSpanPages.take_page_preserves
 #print axioms Zetesis.UsedSpanPages.onPage_represents
 #print axioms Zetesis.UsedSpanPages.publish_represents
+#print axioms Zetesis.UsedSpanPages.forget_represents
 #print axioms Zetesis.UsedThresholdReasons.mask_compatible
 #print axioms Zetesis.UsedThresholdReasons.processed_bounds
 #print axioms Zetesis.UsedThresholdReasons.forced_true

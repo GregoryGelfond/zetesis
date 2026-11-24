@@ -11957,102 +11957,107 @@
   {
     "name": "Zetesis.UsedSpanPages.append_old",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 143
+    "line": 148
   },
   {
     "name": "Zetesis.UsedSpanPages.append_new",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 148
+    "line": 153
   },
   {
     "name": "Zetesis.UsedSpanPages.writeSpan_other",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 154
+    "line": 159
   },
   {
     "name": "Zetesis.UsedSpanPages.writeSpan_first",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 160
+    "line": 165
   },
   {
     "name": "Zetesis.UsedSpanPages.writeSpan_second",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 165
+    "line": 170
   },
   {
     "name": "Zetesis.UsedSpanPages.contents_appended",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 170
+    "line": 175
   },
   {
     "name": "Zetesis.UsedSpanPages.contents_congr",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 181
+    "line": 186
   },
   {
     "name": "Zetesis.UsedSpanPages.untaken_page_missing",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 194
+    "line": 199
   },
   {
     "name": "Zetesis.UsedSpanPages.empty_cone_published",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 200
+    "line": 205
   },
   {
     "name": "Zetesis.UsedSpanPages.zero_span_missing",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 207
+    "line": 212
   },
   {
     "name": "Zetesis.UsedSpanPages.slot_inside",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 214
+    "line": 219
   },
   {
     "name": "Zetesis.UsedSpanPages.slots_apart",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 226
+    "line": 231
   },
   {
     "name": "Zetesis.UsedSpanPages.agree_reason",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 253
+    "line": 258
   },
   {
     "name": "Zetesis.UsedSpanPages.agree_layout",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 278
+    "line": 283
   },
   {
     "name": "Zetesis.UsedSpanPages.append_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 301
+    "line": 306
   },
   {
     "name": "Zetesis.UsedSpanPages.interrupted_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 317
+    "line": 322
   },
   {
     "name": "Zetesis.UsedSpanPages.take_page_lookup",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 333
+    "line": 338
   },
   {
     "name": "Zetesis.UsedSpanPages.take_page_preserves",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 364
+    "line": 369
   },
   {
     "name": "Zetesis.UsedSpanPages.onPage_represents",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 434
+    "line": 439
   },
   {
     "name": "Zetesis.UsedSpanPages.publish_represents",
     "file": "Zetesis/UsedSpanPages.lean",
-    "line": 539
+    "line": 544
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.forget_represents",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 572
   },
   {
     "name": "Zetesis.UsedThresholdReasons.mask_compatible",

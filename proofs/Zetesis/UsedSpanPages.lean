@@ -132,6 +132,11 @@ def publish (directory : Nat → Option Nat) (a : Arena) (fact : Nat)
   | none => (name directory (fact / P) a.length,
       onPage P a.length (zeroPage P a) fact cone)
 
+/-- Make `fact`'s reason missing again: zero the first word of its span in
+the named page at `offset`. -/
+def forget (offset : Nat) (a : Arena) (fact : Nat) : Arena :=
+  a.write (slot P offset fact) 0
+
 end Pages
 
 /-- The dense reading with `fact` given `value`. -/
@@ -555,6 +560,78 @@ theorem publish_represents {facts : Nat} {directory : Nat → Option Nat}
       have nowNamed : name directory (fact / P) a.length (fact / P) = some a.length := by
         simp [name]
       exact onPage_represents positive takenLayout takenRepresents nowNamed cone
+
+/-- **Forgetting a reason.** Zeroing a fact's span on its named page makes that
+fact's reason missing, changes no other fact's reason and keeps the layout. A
+requirement slot whose tighter bound cannot be explained is forgotten this way,
+so the cone of its older, weaker bound never stands for the new one.
+
+Proof outline: the written word is the fact's own first span word, which no
+other fact's span shares (`slots_apart`) and no cone touches (`Layout.coneClear`),
+so every other lookup and cone reads as before; the target decodes as missing. -/
+theorem forget_represents {facts : Nat} {directory : Nat → Option Nat}
+    {a : Arena} {dense : Nat → Option (List Nat)} (positive : 0 < P)
+    (layout : Layout P facts directory a)
+    (represents : Represents P facts directory a dense) {fact offset : Nat}
+    (named : directory (fact / P) = some offset) :
+    Represents P facts directory (forget P offset a fact) (update dense fact none) ∧
+      Layout P facts directory (forget P offset a fact) := by
+  obtain ⟨firstIn, _, _⟩ := slot_inside positive layout named
+  -- Only the target's first span word changes.
+  have kept : ∀ j, j ≠ slot P offset fact → (forget P offset a fact).word j = a.word j := by
+    intro j other
+    simp [forget, Arena.write, other]
+  have targetLookup : lookup P directory (forget P offset a fact) fact = none := by
+    simp [lookup, named, decode, forget, Arena.write]
+  have otherLookup : ∀ other, other ≠ fact →
+      lookup P directory (forget P offset a fact) other = lookup P directory a other := by
+    intro other distinct
+    cases otherNamed : directory (other / P) with
+    | none => simp [lookup, otherNamed]
+    | some otherOffset =>
+        obtain ⟨apart1, _, apart3, _⟩ :=
+          slots_apart positive layout distinct named otherNamed
+        have first := kept (slot P otherOffset other) apart1
+        have second := kept (slot P otherOffset other + 1) apart3
+        simp [lookup, otherNamed, decode, first, second]
+  have otherReason : ∀ other, other < facts → other ≠ fact →
+      reason P directory (forget P offset a fact) other = reason P directory a other := by
+    intro other present distinct
+    unfold reason
+    rw [otherLookup other distinct]
+    cases found : lookup P directory a other with
+    | none => rfl
+    | some span =>
+        have clear := layout.coneClear other span (fact / P) offset
+        simp only [Option.map_some]
+        congr 1
+        apply contents_congr
+        intro i bound
+        have outside := clear (span.1 + i) present found named (by omega) (by omega)
+        unfold InPage at firstIn outside
+        exact kept (span.1 + i) (by omega)
+  refine ⟨?_, ⟨layout.pageInside, layout.pagesDisjoint, ?_, ?_⟩⟩
+  · intro other present
+    by_cases same : other = fact
+    · subst same
+      simp [update, reason, targetLookup]
+    · simp only [update, same, if_false]
+      rw [otherReason other present same]
+      exact represents other present
+  · intro other span present found
+    by_cases same : other = fact
+    · subst same
+      rw [targetLookup] at found
+      cases found
+    · rw [otherLookup other same] at found
+      exact layout.coneInside other span present found
+  · intro other span p pageOffset i present found pageNamed start finish
+    by_cases same : other = fact
+    · subst same
+      rw [targetLookup] at found
+      cases found
+    · rw [otherLookup other same] at found
+      exact layout.coneClear other span p pageOffset i present found pageNamed start finish
 
 end Laws
 

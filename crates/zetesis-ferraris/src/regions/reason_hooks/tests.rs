@@ -1,6 +1,7 @@
 //! The capability adapters preserve one source debit and lazy `NoLog` behavior.
 use super::*;
 use crate::regions::counters::{Counters, Initialized};
+use zetesis_algebra::LocalQuota;
 
 #[test]
 fn ordinary_reason_builder_is_not_evaluated() {
@@ -225,6 +226,72 @@ fn logged_replay_reads_counts_through_its_probe_tags() {
     assert_eq!(logged.neutral(&mut counts, 64, &mut work), Ok(1));
     assert_eq!(work.charged(), 1);
     assert_eq!(initialized.words_mut()[1], 1);
+}
+
+fn logged_outcome(
+    build: impl FnOnce(
+        &mut PackedReasons,
+        &mut Event<'_, '_, LocalQuota>,
+        Facts,
+    ) -> Result<(), Refusal<Stop>>,
+) -> (Result<(), Refusal<Stop>>, PackedReasons) {
+    let facts = Facts::new(2, 0, 0).unwrap();
+    let mut setup = Meter::local(u64::MAX);
+    let (mut setup_remaining, mut setup_peak) = (u64::MAX, 0);
+    let mut log = PackedReasons::new(
+        facts.len(),
+        1,
+        &mut Event::new(&mut setup, &mut setup_remaining, 1 << 20, &mut setup_peak),
+    )
+    .unwrap();
+    let mut initialized = Initialized::default();
+    let (mut remaining, mut peak) = (u64::MAX, 0);
+    let mut work = Meter::local(u64::MAX);
+    let result = Logged {
+        probe: Probe {
+            scope: Scope {
+                remaining: &mut remaining,
+                byte_limit: 1 << 20,
+                peak: &mut peak,
+            },
+            initialized: &mut initialized,
+        },
+        log: &mut log,
+        facts,
+    }
+    .reason(&mut work, build);
+    (result, log)
+}
+
+#[test]
+fn logged_replay_continues_past_an_unexplained_premise() {
+    let (result, log) = logged_outcome(|log, event, _| log.rule(0, &[1], event));
+    assert_eq!(result, Ok(()));
+    let mut work = Meter::local(u64::MAX);
+    let (mut remaining, mut peak) = (u64::MAX, 0);
+    assert_eq!(
+        log.cone(
+            0,
+            &mut Event::new(&mut work, &mut remaining, 1 << 20, &mut peak)
+        ),
+        Err(Refusal::Declined(Decline::MissingReason))
+    );
+}
+
+#[test]
+fn logged_replay_continues_past_an_over_width_cone() {
+    let (result, _) = logged_outcome(|log, event, _| {
+        log.assumption(1, 2, event)?;
+        log.assumption(2, 4, event)?;
+        log.rule(0, &[1, 2], event)
+    });
+    assert_eq!(result, Ok(()));
+}
+
+#[test]
+fn logged_replay_still_ends_on_exhausted_work() {
+    let (result, _) = logged_outcome(|_, _, _| Err(Refusal::Declined(Decline::Work)));
+    assert_eq!(result, Err(Refusal::Declined(Decline::Work)));
 }
 
 #[test]

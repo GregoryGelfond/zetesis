@@ -294,7 +294,7 @@ impl Hooks for Probe<'_> {
 }
 
 /// Logged replay has the same visits and counts as Probe plus lazy charged
-/// reason work.
+/// reason work. It records every fact it can explain within the width.
 pub(super) struct Logged<'a> {
     pub(super) probe: Probe<'a>,
     pub(super) log: &'a mut PackedReasons,
@@ -327,6 +327,12 @@ impl Visits for Logged<'_> {
 }
 
 impl Hooks for Logged<'_> {
+    /// A fact whose complete cone would exceed the row width, or would rest
+    /// on an unexplained fact, stays unexplained and the replay goes on: only
+    /// the contradiction's own cone must be complete and narrow. A cone that
+    /// needs an unexplained fact is unexplained in turn, so none is ever
+    /// completed by assumption. Work, byte, capacity and global refusals still
+    /// end the replay.
     fn reason<Q: Quota + ?Sized>(
         &mut self,
         work: &mut Meter<'_, Q>,
@@ -337,7 +343,10 @@ impl Hooks for Logged<'_> {
         ) -> Result<(), Refusal<Q::Error>>,
     ) -> Result<(), Refusal<Q::Error>> {
         let Self { probe, log, facts } = self;
-        build(log, &mut probe.scope.event(work), *facts)
+        match build(log, &mut probe.scope.event(work), *facts) {
+            Err(Refusal::Declined(Decline::Width | Decline::MissingReason)) => Ok(()),
+            result => result,
+        }
     }
 
     fn neutral<C: Count, Q: Quota + ?Sized>(

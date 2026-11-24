@@ -352,6 +352,10 @@ impl PackedReasons {
     /// Replace a monotone bound's complete cone transactionally. Derived
     /// cones contain copied assumptions, so replacing this slot cannot alter
     /// earlier derivations. The builder may include this slot's OLD cone.
+    /// A tighter bound that cannot be explained, its cone too wide or resting
+    /// on an unexplained fact, makes the slot unexplained under one more
+    /// visit: the old cone justified only the weaker bound. A refusal of that
+    /// visit ends the replay, so no later read sees the old cone.
     pub(super) fn replace_with<Q: Quota + ?Sized, F>(
         &mut self,
         fact: usize,
@@ -362,7 +366,25 @@ impl PackedReasons {
         F: FnOnce(&mut RuleBuilder<'_>, &mut Event<'_, '_, Q>) -> Result<(), Refusal<Q::Error>>,
     {
         self.existing(fact, event)?;
-        self.build_rule(fact, event, build)
+        let result = self.build_rule(fact, event, build);
+        if matches!(
+            result,
+            Err(Refusal::Declined(Decline::Width | Decline::MissingReason))
+        ) {
+            event.visit()?;
+            self.forget(fact)?;
+        }
+        result
+    }
+
+    /// Make `fact` unexplained again: zero its span's length word. Other
+    /// spans, cones and directory entries are untouched (`UsedSpanPages`'
+    /// `forget_represents`); a fact on an untaken page is already missing.
+    fn forget(&mut self, fact: usize) -> Result<(), Stop> {
+        if let Some(slot) = self.slot(fact)? {
+            self.arena[slot] = 0;
+        }
+        Ok(())
     }
 
     fn build_rule<Q: Quota + ?Sized, F>(

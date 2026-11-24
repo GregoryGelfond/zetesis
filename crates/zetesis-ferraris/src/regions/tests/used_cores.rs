@@ -950,5 +950,52 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
     assert_eq!(counts.conflict_explanations.attempts, 0);
 }
 
+/// Decisions d, e, a, b, c (atoms 0 to 4) all held. `a and b and c -> x`
+/// forces x with a three-literal cone; `d and e -> false` refutes the region
+/// with a two-literal one. The replay meets x's wider cone first.
+fn wide_intermediate_narrow_conflict() -> (Theory, Region) {
+    let theory = theory(
+        6,
+        vec![
+            Node::atom(0),
+            Node::atom(1),
+            Node::atom(2),
+            Node::atom(3),
+            Node::atom(4),
+            Node::atom(5),
+            Node::and_pair([2, 3]),
+            Node::and_pair([6, 4]),
+            Node::implies(7, 5),
+            Node::and_pair([0, 1]),
+            Node::falsum(),
+            Node::implies(9, 10),
+        ],
+        vec![8, 11],
+    );
+    let held = region(6, &[(0, true), (1, true), (2, true), (3, true), (4, true)]);
+    (theory, held)
+}
+
+#[test]
+fn a_narrow_conflict_is_kept_past_a_wider_intermediate_cone() {
+    let (theory, mut input) = wide_intermediate_narrow_conflict();
+    assert!(!model(&theory, 0b01_1111));
+    let index = Narrower::new(&theory);
+    // One condition plus the output: x's three-literal cone is too wide.
+    let owner = LearningOwner::theory(
+        &theory,
+        LearningLimits {
+            conflict_conditions: 1,
+            ..limits(ConflictCore::Used)
+        },
+    );
+    let mut scratch = NarrowingScratch::default();
+    let (verdict, counts) = close(&index, &owner, &mut input, &mut scratch);
+    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(counts.conflict_explanations.attempts, 1);
+    assert_eq!(counts.conflict_explanations.certified, 1);
+    essential_row(&mut scratch, 6, &[(0, true), (1, true)]);
+}
+
 mod ranking;
 mod neutral;

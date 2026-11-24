@@ -37,6 +37,11 @@ The hook modules retain their semantic premises as named propositions:
   independent sum need not be realizable by correlated conditions; absence can
   refute, while a possible hit cannot certify a model.
 
+A replay need not explain every fact it derives. A fact whose complete cone
+would be wider than a row, or would rest on an unexplained fact, simply has no
+reason, and every cone that needs it has none either; only the contradiction's
+own cone must be complete for a row to follow.
+
 The argument is compositional: establish a complete reason for each fact,
 combine those facts by their original-theory implication, derive a contradiction,
 and export a row of the certified consequence class. Union and widening of cones
@@ -97,6 +102,9 @@ fact alone (`publish_represents`), and a refused one, truncated back to its
 starting length with the directory unchanged, changes nothing
 (`interrupted_preserves`). A zero span word is a missing reason; an axiom's
 span names an empty cone (`zero_span_missing`, `empty_cone_published`).
+Forgetting a fact zeroes its span and makes exactly that reason missing
+(`forget_represents`): a numeric requirement whose tighter bound cannot be
+explained must not keep the cone of its older, weaker bound.
 
 ## Correspondence to the implementation
 
