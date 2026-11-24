@@ -52,7 +52,8 @@ reads and updates take that mode's hooks, so the bounded hooks route every
 neutral-counter access (`NarrowingState::operand_changed` and `teach_chain`)
 through the adapter by construction while ordinary hooks read the cells
 directly; and compact counter widths, word addressing, allocation, work tariffs
-and interruption prefixes follow their Rust contracts. Fuel counts completed closure operations, not Meter visits.
+and interruption prefixes follow their Rust contracts. Fuel counts completed
+closure operations, not Meter visits.
 -/
 namespace Zetesis.UsedNeutralInitialization
 

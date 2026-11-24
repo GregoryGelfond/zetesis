@@ -2221,9 +2221,11 @@ struct CommonScratch {
     /// before a learned-row or possible-foundedness step ran: every classical
     /// queue was empty. Its knowledge was then closed under the classical
     /// rules as they run, bounded possible-sum checks included, and held every
-    /// decision of the region. Those rules are monotone, a bounded check
-    /// because a replay never needs fewer visits than the narrowing at the
-    /// same knowledge (`thresholds::possible_sums`). So the region's fresh
+    /// decision of the region. Those rules are monotone as they run, the
+    /// bounded possible-sum check on the two grounds `thresholds::possible_sums`
+    /// states: a witness persists at less precise knowledge, and a refutation
+    /// needs no more visits as knowledge grows, a replay paying every visit the
+    /// narrowing pays. So the region's fresh
     /// classical closure lies inside this knowledge and cannot contradict
     /// (`UsedReplayEligibility.replay_consistent`): a Used replay of a region
     /// refuted afterwards would only repeat that closure, and capture makes

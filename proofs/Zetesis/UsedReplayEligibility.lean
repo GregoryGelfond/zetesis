@@ -29,10 +29,12 @@ records the moment it first enters learned-row matching or the possible-foundedn
 pass, both of which run only after the node, threshold, witness and residual
 queues are empty; that its knowledge then is a closed region of the replay's
 classical subjects as they run, holding the region's decisions, with each subject
-monotone, a bounded possible-sum check included, since the visits it needs never
-rise as knowledge grows and a replay pays every visit the narrowing pays at the
-same knowledge; and that a Rust contradiction of the replay corresponds to an
-inconsistent joint fixed point.
+monotone, the bounded possible-sum check on two grounds (a witness persists at
+less precise knowledge, and a refutation needs no more visits as knowledge grows
+while a replay pays every visit the narrowing pays at equal knowledge), except
+after a defensive decline for an over-allocating allocator, where the skip may
+forgo a capture, never certify one; and that a Rust contradiction of the replay
+corresponds to an inconsistent joint fixed point.
 -/
 
 namespace Zetesis.UsedReplayEligibility

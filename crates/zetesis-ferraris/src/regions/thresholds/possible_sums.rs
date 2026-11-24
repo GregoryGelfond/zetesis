@@ -18,15 +18,30 @@
 //! one logical visit per u64 word of the same payload. Local exhaustion declines
 //! the optimization; every actual visit also consumes ordinary narrowing work.
 //!
-//! The visits a check needs never rise as knowledge grows: a narrower residual
-//! interval needs fewer words and stops at a smaller coefficient, and a decided
-//! condition skips its shift. An ordinary check pays one visit to allocate a
-//! short mask; a Used replay pays that visit whether or not its mask is short,
-//! so it never needs fewer visits than an ordinary check at the same knowledge.
-//! A check that declined, or met a witness, in a narrowing therefore cannot
-//! refute at any less precise state of a replay of the same region, which is
-//! what lets capture skip a replay after a classical fixed point
-//! (`UsedReplayEligibility`).
+//! A replay of a region cannot refute a row where its narrowing's check did
+//! not, which is what lets capture skip a replay after a classical fixed point
+//! (`UsedReplayEligibility`). Less precise knowledge has fewer decided
+//! conditions and a wider requirement interval. Two grounds cover the outcomes:
+//!
+//! - A witness persists. A sum that meets the interval at some knowledge meets
+//!   the wider interval of any less precise knowledge, whose open conditions
+//!   include every condition decided since. So a check that met a witness
+//!   cannot refute there. A row with no plan either has only unit coefficients
+//!   or a mask too wide for its allowance, which stay so at less precise
+//!   knowledge, or has an endpoint that is already a witness, which persists.
+//! - A refutation needs no more visits as knowledge grows. It scans every term
+//!   up to the stop: a narrower interval needs fewer words and stops at a
+//!   smaller coefficient, and a decided condition skips its shift. A replay
+//!   pays every visit an ordinary check pays at equal knowledge, the allocation
+//!   visit included even when its inherited mask fits. So a refutation that a
+//!   replay could complete within the row's fixed allowance would have
+//!   completed in the narrowing, and a check the narrowing declined for want of
+//!   visits cannot refute in the replay.
+//!
+//! The defensive decline for an allocator that over-allocates the mask is not a
+//! want of visits, so the second ground does not cover it: a replay may still
+//! refute that row, and the skip can then forgo an optional core, never certify
+//! an unsound one.
 //! Allocation, global work refusal, cancellation and deadlines remain typed
 //! failures. No condition-dependent result or proof is retained between calls.
 

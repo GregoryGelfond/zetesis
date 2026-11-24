@@ -453,6 +453,136 @@ fn a_replay_pays_the_allocation_visit_even_when_its_mask_fits() {
     assert_eq!(complete_check_visits(true, true), ordinary);
 }
 
+/// Whether one attempt at a row state refutes under `allowance` visits: an
+/// ordinary check with a short or a fitting mask, or a replay's with a mask
+/// that fits. No plan, a witness and a decline all leave the row unrefuted.
+fn refutes(
+    data: &Row,
+    decided: [u64; 2],
+    bounds: [i128; 2],
+    allowance: u64,
+    replay: bool,
+    fits: bool,
+) -> bool {
+    let [sure, never] = decided;
+    let Some(plan) = Plan::for_row(data, state(data, sure, never, bounds)) else {
+        return false;
+    };
+    let mut words = Words::new(Vec::with_capacity(if fits { plan.words } else { 0 }));
+    let mut work = Meter::local(u64::MAX);
+    let step = if replay {
+        let (mut remaining, mut peak) = (u64::MAX, 0);
+        let mut scope = crate::regions::reason_hooks::Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        };
+        let mut budget = Allowance {
+            hooks: &mut scope,
+            remaining: allowance,
+            work: &mut work,
+        };
+        attempt(data, &[sure], &[never], &mut words, plan, &mut budget).ok()
+    } else {
+        let mut budget = Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
+            remaining: allowance,
+            work: &mut work,
+        };
+        attempt(data, &[sure], &[never], &mut words, plan, &mut budget).ok()
+    };
+    step == Some(Step::Contradiction)
+}
+
+/// Every decided extension `[sure, never]` of `[sure, never]` over `terms`
+/// conditions, the state itself included.
+fn extensions(terms: usize, decided: [u64; 2]) -> Vec<[u64; 2]> {
+    let open: Vec<usize> = (0..terms)
+        .filter(|&term| (decided[0] | decided[1]) & (1 << term) == 0)
+        .collect();
+    let mut all = Vec::new();
+    for code in 0..3_usize.pow(u32::try_from(open.len()).unwrap()) {
+        let [mut sure, mut never] = decided;
+        let mut rest = code;
+        for &term in &open {
+            match rest % 3 {
+                1 => sure |= 1 << term,
+                2 => never |= 1 << term,
+                _ => {}
+            }
+            rest /= 3;
+        }
+        all.push([sure, never]);
+    }
+    all
+}
+
+#[test]
+fn a_replay_refutes_no_row_its_more_precise_narrowing_left_unrefuted() {
+    // The replay skip rests on this. Whatever allowance both share, a replay
+    // at less precise knowledge (fewer decided conditions, a wider interval)
+    // refutes only where the narrowing at the more precise knowledge does,
+    // whether the narrowing met a witness, had no plan or declined.
+    let mut declines_covered = 0;
+    for weights in [&[3_i128, 5, 8][..], &[2, 5, 9]] {
+        let data = row(weights);
+        let terms = weights.len();
+        let total: i128 = weights.iter().sum();
+        let mut intervals = Vec::new();
+        for lower in 1..=total {
+            for width in [1, 2, 4, total + 1 - lower] {
+                if lower + width <= total + 1 {
+                    intervals.push([lower, lower + width]);
+                }
+            }
+        }
+        intervals.dedup();
+        let allowances = 0..=u64::try_from(terms * 4 + 4).unwrap();
+        for less in extensions(terms, [0, 0]) {
+            for more in extensions(terms, less) {
+                let known: i128 = (0..terms)
+                    .filter(|&t| more[0] & (1 << t) != 0)
+                    .map(|t| weights[t])
+                    .sum();
+                let possible: i128 = (0..terms)
+                    .filter(|&t| more[1] & (1 << t) == 0)
+                    .map(|t| weights[t])
+                    .sum();
+                for &wide in &intervals {
+                    for &narrow in intervals
+                        .iter()
+                        .filter(|n| n[0] >= wide[0] && n[1] <= wide[1])
+                    {
+                        // Ordinary bounds would already refute a narrowing
+                        // whose sure sum reaches its upper bound or whose
+                        // possible sum misses its lower one.
+                        if known >= narrow[1] || possible < narrow[0] {
+                            continue;
+                        }
+                        let ample = refutes(&data, more, narrow, u64::MAX, false, false);
+                        for allowance in allowances.clone() {
+                            for fits in [false, true] {
+                                if refutes(&data, more, narrow, allowance, false, fits) {
+                                    continue;
+                                }
+                                if ample {
+                                    declines_covered += 1;
+                                }
+                                assert!(
+                                    !refutes(&data, less, wide, allowance, true, true),
+                                    "{weights:?} replay {less:?} {wide:?} vs narrowing {more:?} {narrow:?} at {allowance}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // The sweep reaches declines, not only witnesses and missing plans.
+    assert!(declines_covered > 0);
+}
+
 #[test]
 fn global_refusals_keep_their_kind_and_retry_from_zero() {
     let data = row(&[4, 6, 7, 9]);

@@ -306,23 +306,27 @@ pass charges one visit per 64 chains plus one per chain it touches. A pass
 that touches every chain thus costs one visit per 64 chains more than an eager
 reset of every count, and the tags retain eight bytes per 64 chains until the
 logged closure ends, the attempt's peak keeping them. A narrowing holds the
-counts only through a view typed by its own mode, so no read bypasses a tag. Tags are not facts or premises, and counts are
-never derived from truth masks, whose bits can precede their processed events.
-Signed input-region decisions are the only assumptions; original root
-constraints supply theory premises. The replay has no producer support,
-learned rows, objective bound, candidate restriction or frozen-reduct mask.
-Consequently, a region refuted only by those other mechanisms may yield no
-Used row. The original refutation still stands. An unsupported or incomplete
-reason never becomes an axiom or a Full-core fallback. A refuting narrowing
-that reached a classical fixed point without contradiction already held the
-region's fresh classical closure, so a replay could only survive: capture then
-makes no attempt and spends nothing (`UsedReplayEligibility`). The narrowing
-records that point when it first reaches learned-row matching or the
-possible-foundedness pass, which run only once every classical queue is empty.
-An optional possible-sum check that declined there cannot refute in a replay
-either: the visits it needs never rise as knowledge grows, and a replay pays
-every visit the ordinary check pays. Keeping the record costs ordinary
-narrowing two flag stores and no visit.
+counts only through a view typed by its own mode, so no read bypasses a tag.
+Tags are not facts or premises, and counts are never derived from truth masks,
+whose bits can precede their processed events. Signed input-region decisions
+are the only assumptions; original root constraints supply theory premises.
+The replay has no producer support, learned rows, objective bound, candidate
+restriction or frozen-reduct mask. Consequently, a region refuted only by those
+other mechanisms may yield no Used row. The original refutation still stands.
+An unsupported or incomplete reason never becomes an axiom or a Full-core
+fallback. A refuting narrowing that reached a classical fixed point without
+contradiction already held the region's fresh classical closure, so a replay
+could only survive: capture then makes no attempt and spends nothing
+(`UsedReplayEligibility`). The narrowing records that point when it first
+reaches learned-row matching or the possible-foundedness pass, which run only
+once every classical queue is empty. A possible-sum check that met a witness
+there leaves that witness for any replay, and one that declined for want of
+visits cannot refute in a replay either: a refutation needs no more visits as
+knowledge grows, and a replay pays every visit the ordinary check pays. A
+defensive decline for an over-allocating allocator falls outside that
+argument; after one, the skip can at worst forgo an optional core. Keeping the
+record costs ordinary narrowing one store per narrowing and one per learned-row
+or foundedness step, and no visit.
 
 The event owns a page directory, an arena and two union buffers. Each signed
 fact's span names its cone in the arena. Spans live in pages of 64 consecutive
@@ -370,10 +374,10 @@ visits by default) cover both resets, both replays, explanation construction
 and retention. Each actual admitted visit also consumes the caller's existing
 meter. A work, byte or retained-capacity refusal, or a final cone that is
 missing, empty, too wide or names a literal that is not an input decision,
-loses this capture only. Global quota, allocation,
-representation, cancellation and deadline failures remain typed failures;
-their admitted work and observed peak are settled before returning. No partial
-explanation proves a new refutation or search exhaustion.
+loses this capture only. Global quota, allocation, representation,
+cancellation and deadline failures remain typed failures; their admitted work
+and observed peak are settled before returning. No partial explanation proves
+a new refutation or search exhaustion.
 
 `conflict_explanations.attempts`, `certified` and `declined` describe capture;
 `shrunk` remains literals dropped by minimization and stays zero for Used.

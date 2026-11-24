@@ -315,11 +315,12 @@ fn logged_replay_continues_past_an_over_width_cone() {
 }
 
 /// Every refusal once, by position. A new variant fails to compile in
-/// `position`; list it in `refusal` and raise `REFUSAL_KINDS` with it.
+/// `position`; listing it in `refusal` then fails the agreement test until
+/// `REFUSAL_KINDS` covers it.
 const REFUSAL_KINDS: usize = 8;
 
-fn refusal(kind: usize) -> Refusal<Stop> {
-    match kind {
+fn refusal(kind: usize) -> Option<Refusal<Stop>> {
+    Some(match kind {
         0 => Refusal::Unexplained(Unexplained::Width),
         1 => Refusal::Unexplained(Unexplained::MissingReason),
         2 => Refusal::Declined(Decline::Work),
@@ -328,8 +329,8 @@ fn refusal(kind: usize) -> Refusal<Stop> {
         5 => Refusal::Declined(Decline::NotInput),
         6 => Refusal::Declined(Decline::Unconditional),
         7 => Refusal::Global(Failure::Stopped(Stop::WorkLimit)),
-        _ => unreachable!("{kind} names no refusal"),
-    }
+        _ => return None,
+    })
 }
 
 fn position(refusal: &Refusal<Stop>) -> usize {
@@ -367,14 +368,16 @@ fn replacement_forgets(refusal: Refusal<Stop>) -> bool {
 fn the_replay_continues_past_exactly_the_refusals_replacement_forgets() {
     // Continuing is sound only because the replay goes on after a fact
     // exactly when a requirement it would have tightened is forgotten.
+    assert_eq!(refusal(REFUSAL_KINDS), None);
     for kind in 0..REFUSAL_KINDS {
-        assert_eq!(position(&refusal(kind)), kind);
-        let (continued, _) = logged_outcome(|_, _, _| Err(refusal(kind)));
+        let listed = || refusal(kind).expect("every kind below the bound is listed");
+        assert_eq!(position(&listed()), kind);
+        let (continued, _) = logged_outcome(|_, _, _| Err(listed()));
         assert_eq!(
             continued.is_ok(),
-            replacement_forgets(refusal(kind)),
+            replacement_forgets(listed()),
             "{:?}",
-            refusal(kind)
+            listed()
         );
     }
 }

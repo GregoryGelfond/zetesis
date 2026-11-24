@@ -598,32 +598,60 @@ fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
     (theory, index, producers)
 }
 
-#[test]
-fn a_declined_possible_sum_check_does_not_force_a_replay() {
+/// The narrowing of `declined_possible_sum`'s region holding `p`, `q` and
+/// `a`, with its knowledge and scratch kept for a forced replay.
+fn declined_check_narrowing() -> (
+    Theory,
+    Narrower,
+    crate::Knowledge,
+    NarrowingScratch,
+    NarrowingStatistics,
+) {
     let (theory, index, producers) = declined_possible_sum();
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
-    // Only the possible-sum check could refute holding p and q classically,
-    // so a classical fixed point there means the check declined.
-    let (classical, _) = close(
-        &index,
-        &owner,
-        &mut region(7, &[(0, true), (1, true)]),
-        &mut NarrowingScratch::default(),
-    );
-    assert!(matches!(classical, Narrowing::Fixed { .. }));
+    let mut knowledge = index.knowledge();
+    let mut scratch = NarrowingScratch::default();
     let attempt = index.narrow_known(
         OriginalSubject::carrier(&owner, Some(&producers)),
         &mut region(7, &[(0, true), (1, true), (6, true)]),
-        &mut index.knowledge(),
-        &mut NarrowingScratch::default(),
+        &mut knowledge,
+        &mut scratch,
         RegionLimits::default(),
         &Cancellation::default(),
     );
     assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
-    // The foundedness pass refuted the region after its classical fixed
-    // point. A replay needs at least as many visits for the same check at
-    // knowledge no more precise, so it would decline too: no attempt.
-    assert_eq!(attempt.statistics.conflict_explanations.attempts, 0);
+    (theory, index, knowledge, scratch, attempt.statistics)
+}
+
+#[test]
+fn a_declined_possible_sum_check_does_not_force_a_replay() {
+    let (_, _, _, scratch, statistics) = declined_check_narrowing();
+    // The narrowing ran the check: it allocated the mask. Had the check
+    // refuted, the region would have fallen before its classical fixed point
+    // and capture would have been attempted; the foundedness pass refuted it
+    // afterwards instead, so the check declined.
+    assert!(scratch.common.possible_sums.capacity() > 0);
+    assert_eq!(statistics.conflict_explanations.attempts, 0);
+}
+
+#[test]
+fn a_forced_replay_after_a_declined_check_finds_no_contradiction() {
+    // The skip lost no core here: replaying the region on its abandoned
+    // knowledge completes the probe without contradiction.
+    let (theory, index, mut knowledge, mut scratch, _) = declined_check_narrowing();
+    super::super::used_capture::take_trace();
+    index
+        .capture_used(
+            &theory,
+            &region(7, &[(0, true), (1, true), (6, true)]),
+            super::compact_known(&mut knowledge),
+            &mut scratch,
+            &mut Meter::local(u64::MAX),
+            &mut NarrowingStatistics::default(),
+        )
+        .unwrap();
+    let trace = super::super::used_capture::take_trace();
+    assert_eq!((trace.cheap_completed, trace.cheap_contradictions), (1, 0));
 }
 
 /// Each visit gets one permit; cancellation refuses the next native grant.
