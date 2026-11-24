@@ -17,7 +17,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     ) -> Result<(), H::Error<Q::Error>> {
         // Admitted rows consist of nonnegative grouped weights. This is the
         // only numeric requirement seeded without an antecedent. No upper
-        // slot is populated while its numeric state is None.
+        // slot is populated while its numeric state is None. It is also the
+        // only publication of a requirement fact that does not replace it,
+        // and `seed_thresholds` makes it before the closure processes any
+        // event: forgetting an unexplainable replacement
+        // (`PackedReasons::replace_with`) relies on that order.
         self.hooks.reason(work, |log, event, facts| {
             log.axiom(facts.requirement(row, false), event)
         })

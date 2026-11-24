@@ -1,6 +1,7 @@
 //! The capability adapters preserve one source debit and lazy `NoLog` behavior.
 use super::*;
 use crate::regions::counters::{Counters, Initialized};
+use crate::regions::reasons::Unexplained;
 use zetesis_algebra::LocalQuota;
 
 #[test]
@@ -109,8 +110,11 @@ fn ordinary_counts_are_read_and_updated_in_place() {
     assert_eq!(work.charged(), 0);
 }
 
-#[test]
-fn a_first_touch_costs_one_visit_and_reads_zero() {
+/// Run `touches` on a fresh probe over a stale cell with ten units of
+/// allowance; returns what it read, the visits charged and the allowance left.
+fn first_touches<R>(
+    touches: impl FnOnce(&mut Probe<'_>, &mut Counters<u16>, &mut Meter<'_, LocalQuota>) -> R,
+) -> (R, u64, u64) {
     let mut counts = stale(7);
     let mut initialized = Initialized::new(vec![0; 2]);
     let mut work = Meter::local(10);
@@ -123,13 +127,35 @@ fn a_first_touch_costs_one_visit_and_reads_zero() {
         },
         initialized: &mut initialized,
     };
-    assert_eq!(probe.neutral(&mut counts, 64, &mut work), Ok(0));
-    assert_eq!(work.charged(), 1);
+    let read = touches(&mut probe, &mut counts, &mut work);
+    (read, work.charged(), remaining)
+}
+
+#[test]
+fn a_first_touch_costs_one_visit() {
+    let (_, charged, remaining) =
+        first_touches(|probe, counts, work| probe.neutral(counts, 64, work));
+    assert_eq!((charged, remaining), (1, 9));
+}
+
+#[test]
+fn a_first_touch_reads_zero() {
+    let (read, _, _) = first_touches(|probe, counts, work| probe.neutral(counts, 64, work));
+    assert_eq!(read, Ok(0));
+}
+
+#[test]
+fn a_touched_cell_costs_no_further_visit() {
     // The tag test of a later access rides on its event's own visit.
-    assert_eq!(probe.count_neutral(&mut counts, 64, &mut work), Ok(1));
-    assert_eq!(probe.neutral(&mut counts, 64, &mut work), Ok(1));
-    assert_eq!(work.charged(), 1);
-    assert_eq!(remaining, 9);
+    let (reads, charged, _) = first_touches(|probe, counts, work| {
+        [
+            probe.neutral(counts, 64, work),
+            probe.count_neutral(counts, 64, work),
+            probe.neutral(counts, 64, work),
+        ]
+    });
+    assert_eq!(reads, [Ok(0), Ok(1), Ok(1)]);
+    assert_eq!(charged, 1);
 }
 
 #[test]
@@ -274,7 +300,7 @@ fn logged_replay_continues_past_an_unexplained_premise() {
             0,
             &mut Event::new(&mut work, &mut remaining, 1 << 20, &mut peak)
         ),
-        Err(Refusal::Declined(Decline::MissingReason))
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
     );
 }
 
@@ -286,6 +312,69 @@ fn logged_replay_continues_past_an_over_width_cone() {
         log.rule(0, &[1, 2], event)
     });
     assert_eq!(result, Ok(()));
+}
+
+/// Every refusal once, by position. Adding a variant fails to compile in
+/// `position` until it is listed in both.
+const REFUSAL_KINDS: usize = 7;
+
+fn refusal(kind: usize) -> Refusal<Stop> {
+    match kind {
+        0 => Refusal::Unexplained(Unexplained::Width),
+        1 => Refusal::Unexplained(Unexplained::MissingReason),
+        2 => Refusal::Declined(Decline::Work),
+        3 => Refusal::Declined(Decline::Bytes),
+        4 => Refusal::Declined(Decline::Capacity),
+        5 => Refusal::Declined(Decline::NotInput),
+        6 => Refusal::Global(Failure::Stopped(Stop::WorkLimit)),
+        _ => unreachable!("{kind} names no refusal"),
+    }
+}
+
+fn position(refusal: &Refusal<Stop>) -> usize {
+    match refusal {
+        Refusal::Unexplained(Unexplained::Width) => 0,
+        Refusal::Unexplained(Unexplained::MissingReason) => 1,
+        Refusal::Declined(Decline::Work) => 2,
+        Refusal::Declined(Decline::Bytes) => 3,
+        Refusal::Declined(Decline::Capacity) => 4,
+        Refusal::Declined(Decline::NotInput) => 5,
+        Refusal::Global(_) => 6,
+    }
+}
+
+/// Whether a replacement of a published fact that ends in `refusal` forgets
+/// the fact's earlier cone.
+fn replacement_forgets(refusal: Refusal<Stop>) -> bool {
+    let mut work = Meter::local(u64::MAX);
+    let (mut remaining, mut peak) = (u64::MAX, 0);
+    let mut event = Event::new(&mut work, &mut remaining, 1 << 20, &mut peak);
+    let mut log = PackedReasons::new(1, 1, &mut event).unwrap();
+    log.axiom(0, &mut event).unwrap();
+    assert!(
+        log.replace_with(0, &mut event, |_, _| Err(refusal))
+            .is_err()
+    );
+    matches!(
+        log.cone(0, &mut event),
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
+    )
+}
+
+#[test]
+fn the_replay_continues_past_exactly_the_refusals_replacement_forgets() {
+    // Continuing is sound only because the replay goes on after a fact
+    // exactly when a requirement it would have tightened is forgotten.
+    for kind in 0..REFUSAL_KINDS {
+        assert_eq!(position(&refusal(kind)), kind);
+        let (continued, _) = logged_outcome(|_, _, _| Err(refusal(kind)));
+        assert_eq!(
+            continued.is_ok(),
+            replacement_forgets(refusal(kind)),
+            "{:?}",
+            refusal(kind)
+        );
+    }
 }
 
 #[test]

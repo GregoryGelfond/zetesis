@@ -66,6 +66,9 @@ fn settled(index: &Narrower, root: usize, value: bool) -> Known<u16> {
     let Width::Compact16(mut known) = index.knowledge().width else {
         panic!("the binary disjunction uses compact counters");
     };
+    if !value {
+        known.neutral_operands.add(0, 2);
+    }
     let mut masks = known.borrow();
     if value {
         masks.sure[0] = (1 << root) | 3;
@@ -74,7 +77,6 @@ fn settled(index: &Narrower, root: usize, value: bool) -> Known<u16> {
     } else {
         masks.never[0] = (1 << root) | 3;
         masks.atom_never[0] = 3;
-        masks.neutral_operands.add(0, 2);
     }
     known
 }

@@ -11,7 +11,7 @@ use crate::{
 
 use super::super::{Context, Meter, NarrowingState, Step, Width, bit, counters::Count};
 use super::{
-    compact_mut,
+    compact_known, compact_mut,
     counters::{native, same_knowledge},
 };
 
@@ -118,6 +118,7 @@ fn state(index: &Narrower, values: [usize; 4]) -> (Knowledge, NarrowingScratch) 
         .common
         .nodes
         .push((root, index.chains[0].disjunction));
+    let mut counted = 0;
     for (operand, value) in values.into_iter().enumerate() {
         match value {
             1 | 2 => known.never[0] |= 1 << operand,
@@ -129,10 +130,13 @@ fn state(index: &Narrower, values: [usize; 4]) -> (Knowledge, NarrowingScratch) 
             2 | 4 if (value == 4) == index.chains[0].disjunction => {
                 known.witnessed[0] |= 1;
             }
-            2 | 4 => known.neutral_operands.add(0, 1),
+            2 | 4 => counted += 1,
             _ => {}
         }
     }
+    compact_known(&mut knowledge)
+        .neutral_operands
+        .add(0, counted);
     (knowledge, scratch)
 }
 
@@ -468,15 +472,14 @@ fn processed_body<C: Class>(
 ) -> (Knowledge<C>, NarrowingScratch) {
     assert_eq!(index.chains[0].root, 2);
     assert_eq!(index.chains[0].ordinary_leaves(), [0, 1]);
+    compact_known(&mut knowledge).neutral_operands.add(0, 2);
     let mut known = compact_mut(&mut knowledge);
     if index.chains[0].disjunction {
         known.never[0] = 0b111;
         known.atom_never[0] = 0b11;
-        known.neutral_operands.add(0, 2);
     } else {
         known.sure[0] = 0b111;
         known.atom_sure[0] = 0b11;
-        known.neutral_operands.add(0, 2);
     }
     known.sure[0] |= 1 << 4;
     known.unknown.decrement(2);
@@ -669,7 +672,7 @@ fn witnessed_units_keep_the_node_and_parent_permits() {
                 if limit == 2 {
                     // The parent read still occurs, but its processed witness
                     // makes another neutral-count update irrelevant.
-                    assert_eq!(expected_known.neutral_operands.get(0), 2);
+                    assert_eq!(compact_known(&mut expected).neutral_operands.get(0), 2);
                     assert!(matches!(result, Ok(Step::Changed)));
                 } else {
                     assert!(result == Err(stop));

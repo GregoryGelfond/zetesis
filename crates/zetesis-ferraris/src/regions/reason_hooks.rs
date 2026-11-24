@@ -7,7 +7,8 @@
 //!
 //! [`Visits`] is the allowance alone, which bounded traversals inside a
 //! kernel need; [`Hooks`] is a closure's whole mode: its visits, its reason
-//! log and how it reads processed neutral counts.
+//! log and how it reads processed neutral counts. A narrowing holds those
+//! counts only as [`NeutralCounts`], whose reads and updates take the mode.
 
 use super::counters::{Count, Counters, Initialized};
 use super::reasons::{Decline, Event, PackedReasons, Refusal};
@@ -88,6 +89,41 @@ pub(super) trait Hooks: Visits {
         chain: usize,
         work: &mut Meter<'_, Q>,
     ) -> Result<usize, Self::Error<Q::Error>>;
+}
+
+/// A narrowing's view of its knowledge's processed neutral operand counts.
+/// Every read and update goes through a mode's [`Hooks`], so a Used replay
+/// reads no cell its pass has not initialized; no kernel can reach a cell
+/// directly. The view is the borrowed counts alone, with no added cost.
+#[repr(transparent)]
+pub(super) struct NeutralCounts<'a, C>(&'a mut Counters<C>);
+
+impl<'a, C> NeutralCounts<'a, C> {
+    pub(super) fn new(counts: &'a mut Counters<C>) -> Self {
+        Self(counts)
+    }
+}
+
+impl<C: Count> NeutralCounts<'_, C> {
+    /// The chain's processed neutral operands, as `hooks` reads them.
+    pub(super) fn read<H: Hooks, Q: Quota + ?Sized>(
+        &mut self,
+        hooks: &mut H,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, H::Error<Q::Error>> {
+        hooks.neutral(self.0, chain, work)
+    }
+
+    /// Count one more processed neutral operand and return the new count.
+    pub(super) fn count<H: Hooks, Q: Quota + ?Sized>(
+        &mut self,
+        hooks: &mut H,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<usize, H::Error<Q::Error>> {
+        hooks.count_neutral(self.0, chain, work)
+    }
 }
 
 /// Ordinary production closure: no reason owner and no optional replay counter.
@@ -344,7 +380,7 @@ impl Hooks for Logged<'_> {
     ) -> Result<(), Refusal<Q::Error>> {
         let Self { probe, log, facts } = self;
         match build(log, &mut probe.scope.event(work), *facts) {
-            Err(Refusal::Declined(Decline::Width | Decline::MissingReason)) => Ok(()),
+            Err(Refusal::Unexplained(_)) => Ok(()),
             result => result,
         }
     }

@@ -6,6 +6,12 @@
 //! neutral operands. Counts never follow from truth masks, whose bits run
 //! ahead of their queued events. Tags are initialization state only: never
 //! facts, assumptions, absorbing witnesses or reason premises.
+//!
+//! Cost: a pass charges one visit per tag word it clears and one per chain it
+//! first touches. A pass that touches every one of `C` chains therefore costs
+//! `ceil(C / 64) + C` visits, against the eager reset's `C`. The tags retain
+//! `8 * ceil(C / 64)` bytes for the whole capture attempt, under its byte
+//! ceiling.
 
 use super::{Count, Counters};
 use zetesis_algebra::words::Words;

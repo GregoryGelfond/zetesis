@@ -6,7 +6,8 @@
 //! Every published cone is sorted and unique. A missing antecedent declines;
 //! it is never the empty cone of an axiom. Only complete copies publish spans.
 //! Spans live in pages of consecutive facts that share the cones' arena and
-//! are allocated on first use, so construction does not visit every fact.
+//! are taken from that arena on first use, so construction does not visit
+//! every fact.
 
 use std::mem::size_of;
 use std::num::NonZeroU32;
@@ -19,19 +20,40 @@ use zetesis_algebra::{Failure, Meter, MeterBytes, MeterBytesError, Quota, Stop};
 mod tests;
 
 /// Optional capture refusal is distinct from its caller's global failure.
+/// An unexplained fact concerns that fact alone; a decline ends the attempt.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Refusal<E> {
+    /// The fact being explained has no complete cone within the row width.
+    /// A logged replay goes on with that fact unexplained, and a requirement
+    /// replacement forgets the slot's weaker cone.
+    Unexplained(Unexplained),
+    /// The capture attempt cannot go on.
     Declined(Decline),
     Global(Failure<E>),
 }
 
+/// Why a fact has no complete cone. Neither exhausts the attempt.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Unexplained {
+    /// The cone does not fit a row: wider than the row width, or, for the
+    /// contradiction's cone, empty.
+    Width,
+    /// The cone would rest on a fact, or a witness leaf, with none.
+    MissingReason,
+}
+
+/// Why a capture attempt ends.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Decline {
+    /// The tier's optional work allowance is spent.
     Work,
+    /// The event's byte ceiling admits no more.
     Bytes,
-    Width,
-    MissingReason,
+    /// Retained storage would have to grow.
     Capacity,
+    /// The contradiction's complete cone names a literal that is not one of
+    /// the region's input decisions.
+    NotInput,
 }
 
 impl<E> From<Failure<E>> for Refusal<E> {
@@ -146,7 +168,11 @@ impl Page {
 /// publication takes the page from the arena and zeroes its spans before the
 /// directory names it. Construction therefore zeroes one directory entry per
 /// page rather than one span per fact, and an untouched page costs nothing
-/// more. An axiom has a complete empty cone, distinct from a missing reason.
+/// more. A replay that publishes on every page costs `ceil(F / 64)` directory
+/// visits plus 64 per page, at least `F` in all. The directory retains
+/// `4 * ceil(F / 64)` bytes, and each taken page 512 bytes of the arena that
+/// would otherwise hold cones, under the same fixed capacity. An axiom has a
+/// complete empty cone, distinct from a missing reason.
 /// Literal and signed fact identities are supplied by the exact-owner caller.
 /// Two fixed union buffers make every rule union transactional without
 /// allocating after construction.
@@ -278,7 +304,7 @@ impl PackedReasons {
             return Ok(());
         }
         if self.width == 0 {
-            return Err(Refusal::Declined(Decline::Width));
+            return Err(Refusal::Unexplained(Unexplained::Width));
         }
         self.left.clear();
         event.visit()?;
@@ -356,6 +382,13 @@ impl PackedReasons {
     /// on an unexplained fact, makes the slot unexplained under one more
     /// visit: the old cone justified only the weaker bound. A refusal of that
     /// visit ends the replay, so no later read sees the old cone.
+    ///
+    /// A forgotten slot reads as never published, so forgetting is sound only
+    /// because of an order: a requirement fact is published without replacing
+    /// it only by its row's seeding axiom (`initial_row_reason`), which every
+    /// closure publishes before it processes any event. A forgotten slot is
+    /// therefore republished only by a replacement that justifies its current
+    /// bound, never by an axiom that would restate the weaker one.
     pub(super) fn replace_with<Q: Quota + ?Sized, F>(
         &mut self,
         fact: usize,
@@ -367,10 +400,7 @@ impl PackedReasons {
     {
         self.existing(fact, event)?;
         let result = self.build_rule(fact, event, build);
-        if matches!(
-            result,
-            Err(Refusal::Declined(Decline::Width | Decline::MissingReason))
-        ) {
+        if let Err(Refusal::Unexplained(_)) = result {
             event.visit()?;
             self.forget(fact)?;
         }
@@ -403,7 +433,7 @@ impl PackedReasons {
 
     fn range<E>(&self, fact: usize) -> Result<Range<usize>, Refusal<E>> {
         self.span(fact)?
-            .ok_or(Refusal::Declined(Decline::MissingReason))
+            .ok_or(Refusal::Unexplained(Unexplained::MissingReason))
     }
 
     /// Reading the span is charged here; callers charge every subsequently
@@ -501,7 +531,7 @@ impl RuleBuilder<'_> {
             event.visit()?;
             let Some(literal) = union.next() else { break };
             if reasons.right.len() == reasons.width {
-                return Err(Refusal::Declined(Decline::Width));
+                return Err(Refusal::Unexplained(Unexplained::Width));
             }
             reasons.right.push(literal);
         }

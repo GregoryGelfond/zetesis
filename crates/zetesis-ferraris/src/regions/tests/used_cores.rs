@@ -501,6 +501,127 @@ fn a_later_classical_refutation_still_attempts_capture() {
     assert_eq!(counts.conflict_explanations.certified, 1);
 }
 
+/// Holding `a`, which no rule produces, is refuted by its support recheck in
+/// the first drain, before any classical fixed point; `a -> b` alone derives
+/// only `b`, so the classical replay finds no contradiction.
+fn unproduced_held_atom() -> (Theory, Narrower, crate::regions::Producers) {
+    let theory = theory(
+        2,
+        vec![Node::atom(0), Node::atom(1), Node::implies(0, 1)],
+        vec![2],
+    );
+    assert!(model(&theory, 0b11));
+    let index = Narrower::new(&theory);
+    let producers = crate::regions::unmarked_producers(
+        &theory,
+        RegionLimits::default(),
+        &Cancellation::default(),
+    )
+    .unwrap()
+    .producers
+    .unwrap();
+    (theory, index, producers)
+}
+
+#[test]
+fn a_surviving_probe_ends_the_attempt_before_any_log() {
+    let (theory, index, producers) = unproduced_held_atom();
+    let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
+    super::super::used_capture::take_trace();
+    let attempt = index.narrow_known(
+        OriginalSubject::carrier(&owner, Some(&producers)),
+        &mut region(2, &[(0, true)]),
+        &mut index.knowledge(),
+        &mut NarrowingScratch::default(),
+        RegionLimits::default(),
+        &Cancellation::default(),
+    );
+    let trace = super::super::used_capture::take_trace();
+    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.statistics.conflict_explanations.attempts, 1);
+    assert_eq!(attempt.statistics.conflict_explanations.declined, 1);
+    assert_eq!(trace.cheap_completed, 1);
+    assert_eq!(trace.cheap_contradictions, 0);
+    // Only a probe contradiction permits the log: nothing is allocated,
+    // replayed or extracted after the probe.
+    assert_eq!(trace.logs_installed, 0);
+    assert_eq!(&trace.work[2..], &[0; 5]);
+}
+
+/// `p` requires a sum of at least 300 and `q` one below 301 over the weights
+/// 200, 201, 202 and 203, so holding both requires exactly 300, which no
+/// subset reaches: the sums cluster near multiples of 200. Ordinary bounds
+/// and residual forcing admit it; only the possible-sum check could refute
+/// it, and its optional allowance of three visits per term runs out first.
+/// Every atom supports only itself, so the foundedness pass refutes a region
+/// holding `p`, `q` and `a`.
+fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
+    let theory = constructed_theory(7, |nodes| {
+        let guards = nodes
+            .push_threshold_family(
+                &[2, 3, 4, 5],
+                &[200, 201, 202, 203],
+                &[300, 301],
+                usize::MAX,
+                usize::MAX,
+            )
+            .unwrap();
+        // The requirements are constraints, so every root keeps a rule shape
+        // and the producers are known: p and not sum >= 140, q and sum >= 141.
+        let falsum = push(nodes, NodeView::False);
+        let below = push(nodes, NodeView::Implies(guards[0], falsum));
+        let short = push(nodes, NodeView::And(&[0, below]));
+        let over = push(nodes, NodeView::And(&[1, guards[1]]));
+        let mut roots = vec![
+            push(nodes, NodeView::Implies(short, falsum)),
+            push(nodes, NodeView::Implies(over, falsum)),
+        ];
+        for atom in 0..7 {
+            roots.push(push(nodes, NodeView::Implies(atom, atom)));
+        }
+        roots
+    });
+    assert!(
+        (0..1_usize << 7)
+            .filter(|mask| mask & 3 == 3)
+            .all(|mask| !model(&theory, mask))
+    );
+    let index = Narrower::new(&theory);
+    let producers = crate::regions::unmarked_producers(
+        &theory,
+        RegionLimits::default(),
+        &Cancellation::default(),
+    )
+    .unwrap()
+    .producers
+    .unwrap();
+    (theory, index, producers)
+}
+
+#[test]
+fn a_declined_possible_sum_check_keeps_the_used_attempt() {
+    let (theory, index, producers) = declined_possible_sum();
+    let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
+    let mut scratch = NarrowingScratch::default();
+    let attempt = index.narrow_known(
+        OriginalSubject::carrier(&owner, Some(&producers)),
+        &mut region(7, &[(0, true), (1, true), (6, true)]),
+        &mut index.knowledge(),
+        &mut scratch,
+        RegionLimits::default(),
+        &Cancellation::default(),
+    );
+    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    // The foundedness pass refuted the region once every queue was empty,
+    // but the declined check left the sum row unchecked: the knowledge was
+    // not classically closed, so the replay is not skipped.
+    assert_eq!(
+        scratch.common.classical_closure,
+        crate::regions::ClassicalClosure::Short
+    );
+    assert_eq!(attempt.statistics.conflict_explanations.attempts, 1);
+}
+
 /// Each visit gets one permit; cancellation refuses the next native grant.
 struct CancelAt {
     cancellation: Cancellation,

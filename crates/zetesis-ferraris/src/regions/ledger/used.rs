@@ -11,7 +11,7 @@ use super::{Compared, ConflictCore, Entry, Ledger, Literals, Retained, Source, r
 use crate::Region;
 use crate::regions::counters::Initialized;
 use crate::regions::reason_hooks::{Probe, Scope};
-use crate::regions::reasons::{Decline, Event, PackedReasons, Refusal};
+use crate::regions::reasons::{Decline, Event, PackedReasons, Refusal, Unexplained};
 use crate::regions::{ConflictLearningStatistics, Meter, Theory, flag_words};
 
 #[cfg(test)]
@@ -71,9 +71,9 @@ impl UsedCapture {
         Ok(())
     }
 
-    /// The tags are read only by the logged closure. Dropping their payload
-    /// lowers live ownership before core extraction and publication; the
-    /// peak already observed is kept.
+    /// No reader of the tags follows the logged closure. Dropping their
+    /// payload lowers live ownership before core extraction and publication;
+    /// the peak already observed is kept.
     pub(in crate::regions) fn release_initialized(&mut self) {
         self.initialized = Initialized::default();
     }
@@ -145,7 +145,7 @@ impl UsedWorkspace {
         let mut event = capture.event(work);
         let cone = self.log.cone(contradiction, &mut event)?;
         if cone.is_empty() || cone.len() > width {
-            return Err(Refusal::Declined(Decline::Width));
+            return Err(Refusal::Unexplained(Unexplained::Width));
         }
         let (held, cut) = region.decision_words();
         let mut previous = None;
@@ -163,7 +163,7 @@ impl UsedWorkspace {
                 .get(atom / 64)
                 .is_none_or(|bits| bits & (1_u64 << (atom % 64)) == 0)
             {
-                return Err(Refusal::Declined(Decline::MissingReason));
+                return Err(Refusal::Declined(Decline::NotInput));
             }
             // Capacity was admitted together with the log; this never grows.
             event.visit()?;
@@ -248,7 +248,8 @@ impl Ledger {
             .max(self.retained_bytes());
         match result {
             Ok(Retained::Added(_)) => counts.certified += 1,
-            Ok(Retained::Subsumed(_) | Retained::Declined) | Err(Refusal::Declined(_)) => {
+            Ok(Retained::Subsumed(_) | Retained::Declined)
+            | Err(Refusal::Declined(_) | Refusal::Unexplained(_)) => {
                 counts.declined += 1;
             }
             Err(Refusal::Global(failure)) => return Err(failure),

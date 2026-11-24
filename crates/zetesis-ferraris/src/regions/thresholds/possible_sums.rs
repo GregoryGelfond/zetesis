@@ -134,7 +134,10 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
         match result {
             Ok(Step::Contradiction) => self.row_contradiction(index, row, work),
             Ok(step) => Ok(step),
-            Err(AttemptFailure::Declined) => Ok(Step::Unchanged),
+            Err(AttemptFailure::Declined) => {
+                self.lists.decline_possible_sum();
+                Ok(Step::Unchanged)
+            }
             Err(AttemptFailure::Stopped(stop)) => Err(stop),
         }
     }

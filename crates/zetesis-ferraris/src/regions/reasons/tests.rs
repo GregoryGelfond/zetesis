@@ -77,12 +77,12 @@ fn missing_reason_is_not_an_axiom() {
     let mut event = Event::new(&mut work, &mut remaining, 65_536, &mut peak);
     assert_eq!(
         log.rule(3, &[2], &mut event),
-        Err(Refusal::Declined(Decline::MissingReason))
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
     );
     assert_eq!(log.span(3), Ok(None));
     assert_eq!(
         log.rule(2, &[2], &mut event),
-        Err(Refusal::Declined(Decline::MissingReason))
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
     );
     log.axiom(2, &mut event).unwrap();
     log.rule(3, &[2], &mut event).unwrap();
@@ -97,7 +97,7 @@ fn a_fact_on_an_untaken_page_is_missing() {
     assert_eq!(log.directory, [log.directory[0], None, None]);
     assert_eq!(
         unlimited(&mut log, &mut work, |log, event| log.rule(1, &[70], event)),
-        Err(Refusal::Declined(Decline::MissingReason))
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
     );
     assert_eq!(log.span(70), Ok(None));
     assert_eq!(log.span(1), Ok(None));
@@ -175,7 +175,7 @@ fn an_overwide_union_keeps_the_target_unpublished() {
     let before = log.arena.len();
     assert_eq!(
         log.rule(4, &[0, 1, 2, 3], &mut event),
-        Err(Refusal::Declined(Decline::Width))
+        Err(Refusal::Unexplained(Unexplained::Width))
     );
     assert_eq!(log.span(4), Ok(None));
     assert_eq!(log.arena.len(), before);
@@ -279,6 +279,12 @@ fn a_tight_arena_takes_only_what_other_owners_leave() {
 #[test]
 fn an_absent_page_is_one_directory_word() {
     assert_eq!(size_of::<Option<Page>>(), size_of::<u32>());
+}
+
+#[test]
+fn absence_reserves_no_page_offset() {
+    // Offsets are stored plus one, so zero to the last word below u32::MAX
+    // all round-trip and only an offset past that is refused.
     assert_eq!(Page::at(0).unwrap().offset(), Ok(0));
     let last = usize::try_from(u32::MAX - 1).unwrap();
     assert_eq!(Page::at(last).unwrap().offset(), Ok(last));
@@ -442,10 +448,20 @@ fn a_cone_that_does_not_fit_on_a_taken_page_declines_unwritten() {
         (log.arena.clone(), log.directory.clone()),
         (before, directory)
     );
-    // An axiom on the taken page needs no arena word and still publishes.
+}
+
+#[test]
+fn an_axiom_still_publishes_on_a_full_taken_page() {
+    // An axiom's empty cone needs no arena word once its page is taken.
+    let mut log = empty(130, 2);
+    let mut work = Meter::local(u64::MAX);
+    unlimited(&mut log, &mut work, |log, event| {
+        log.assumption(70, 5, event)
+    })
+    .unwrap();
+    leave_free(&mut log, 0);
     unlimited(&mut log, &mut work, |log, event| log.axiom(72, event)).unwrap();
     assert_eq!(represented(&log)[72], Some(vec![]));
-    assert_eq!(represented(&log)[71], None);
 }
 
 #[test]
@@ -691,19 +707,21 @@ struct Dense {
 }
 
 impl Dense {
-    fn union(&self, premises: &[usize]) -> Result<BTreeSet<u32>, Decline> {
+    fn union(&self, premises: &[usize]) -> Result<BTreeSet<u32>, Refusal<Stop>> {
         let mut union = BTreeSet::new();
         for &premise in premises {
-            let cone = self.cones[premise].as_ref().ok_or(Decline::MissingReason)?;
+            let cone = self.cones[premise]
+                .as_ref()
+                .ok_or(Refusal::Unexplained(Unexplained::MissingReason))?;
             union.extend(cone);
             if union.len() > self.width {
-                return Err(Decline::Width);
+                return Err(Refusal::Unexplained(Unexplained::Width));
             }
         }
         Ok(union)
     }
 
-    fn publish(&mut self, fact: usize, cone: BTreeSet<u32>) -> Result<(), Decline> {
+    fn publish(&mut self, fact: usize, cone: BTreeSet<u32>) -> Result<(), Refusal<Stop>> {
         let page = fact / PAGE_SPANS;
         let needed = cone.len()
             + if self.pages.contains(&page) {
@@ -712,7 +730,7 @@ impl Dense {
                 PAGE_WORDS
             };
         if self.used + needed > self.capacity {
-            return Err(Decline::Bytes);
+            return Err(Refusal::Declined(Decline::Bytes));
         }
         self.used += needed;
         self.pages.insert(page);
@@ -720,13 +738,13 @@ impl Dense {
         Ok(())
     }
 
-    fn apply(&mut self, request: &Request) -> Result<(), Decline> {
+    fn apply(&mut self, request: &Request) -> Result<(), Refusal<Stop>> {
         match request {
             Request::Assumption { fact, literal } => {
                 if self.cones[*fact].is_some() {
                     Ok(())
                 } else if self.width == 0 {
-                    Err(Decline::Width)
+                    Err(Refusal::Unexplained(Unexplained::Width))
                 } else {
                     self.publish(*fact, BTreeSet::from([*literal]))
                 }
@@ -749,17 +767,17 @@ impl Dense {
             Request::Replace { fact, premises } => match self.union(premises) {
                 Ok(union) => self.publish(*fact, union),
                 // An unexplainable tighter bound makes the slot unexplained.
-                Err(decline @ (Decline::Width | Decline::MissingReason)) => {
+                Err(unexplained @ Refusal::Unexplained(_)) => {
                     self.cones[*fact] = None;
-                    Err(decline)
+                    Err(unexplained)
                 }
-                Err(decline) => Err(decline),
+                Err(refusal) => Err(refusal),
             },
         }
     }
 }
 
-fn issue(log: &mut PackedReasons, request: &Request) -> Result<(), Decline> {
+fn issue(log: &mut PackedReasons, request: &Request) -> Result<(), Refusal<Stop>> {
     let mut work = Meter::local(u64::MAX);
     let result = unlimited(log, &mut work, |log, event| match request {
         Request::Assumption { fact, literal } => log.assumption(*fact, *literal, event),
@@ -768,8 +786,8 @@ fn issue(log: &mut PackedReasons, request: &Request) -> Result<(), Decline> {
         Request::Replace { fact, premises } => log.replace_rule(*fact, premises, event),
     });
     result.map_err(|refusal| match refusal {
-        Refusal::Declined(decline) => decline,
         Refusal::Global(failure) => panic!("an ample event has no global failure: {failure:?}"),
+        refusal => refusal,
     })
 }
 
@@ -863,7 +881,10 @@ fn an_unexplainable_replacement_forgets_the_older_cone() {
     let result = unlimited(&mut log, &mut work, |log, event| {
         log.replace_rule(3, &[3, 5], event)
     });
-    assert_eq!(result, Err(Refusal::Declined(Decline::MissingReason)));
+    assert_eq!(
+        result,
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
+    );
     assert_eq!(log.span(3).unwrap(), None);
     assert_eq!(
         (log.span(0).unwrap(), log.span(4).unwrap(), log.arena.len()),
@@ -888,7 +909,7 @@ fn an_over_width_replacement_forgets_the_older_cone() {
     let result = unlimited(&mut log, &mut work, |log, event| {
         log.replace_rule(3, &[0, 1, 2, 6], event)
     });
-    assert_eq!(result, Err(Refusal::Declined(Decline::Width)));
+    assert_eq!(result, Err(Refusal::Unexplained(Unexplained::Width)));
     assert_eq!(log.span(3).unwrap(), None);
 }
 
@@ -908,14 +929,21 @@ fn forgetting_costs_one_visit_after_the_failed_union() {
         &[5],
         &mut Event::new(&mut work, &mut remaining, 65_536, &mut peak),
     );
-    assert_eq!(result, Err(Refusal::Declined(Decline::MissingReason)));
+    assert_eq!(
+        result,
+        Err(Refusal::Unexplained(Unexplained::MissingReason))
+    );
     assert_eq!((work.charged(), remaining), (3, 0));
     assert_eq!(log.span(3).unwrap(), None);
 }
 
-#[test]
-fn a_refused_forgetting_visit_ends_with_the_slot_unread() {
-    // The replay stops on this refusal, so the old cone is never read again.
+/// Replace fact 3's published cone with one resting on the unexplained fact
+/// 5, with allowance for the lookup and the premise but not the forgetting.
+fn refused_forgetting() -> (
+    Result<(), Refusal<Stop>>,
+    PackedReasons,
+    Option<Range<usize>>,
+) {
     let mut log = seeded();
     let mut work = Meter::local(u64::MAX);
     unlimited(&mut log, &mut work, |log, event| log.rule(3, &[0], event)).unwrap();
@@ -928,6 +956,19 @@ fn a_refused_forgetting_visit_ends_with_the_slot_unread() {
         &[5],
         &mut Event::new(&mut work, &mut remaining, 65_536, &mut peak),
     );
+    (result, log, old)
+}
+
+#[test]
+fn a_refused_forgetting_visit_is_a_work_refusal() {
+    // A work refusal ends the replay (`logged_replay_still_ends_on_exhausted_work`),
+    // so no later read sees the cone this replacement could not forget.
+    let (result, _, _) = refused_forgetting();
     assert_eq!(result, Err(Refusal::Declined(Decline::Work)));
+}
+
+#[test]
+fn a_refused_forgetting_visit_keeps_the_old_cone() {
+    let (_, log, old) = refused_forgetting();
     assert_eq!(log.span(3).unwrap(), old);
 }

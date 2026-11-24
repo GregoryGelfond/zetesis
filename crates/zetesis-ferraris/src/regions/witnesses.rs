@@ -38,7 +38,7 @@ use std::ops::ControlFlow;
 use zetesis_algebra::{Stop, words::Words};
 
 use super::reason_hooks::{Facts, Hooks, NoLog, Scope, Visits};
-use super::reasons::{Decline, Event, Refusal};
+use super::reasons::{Decline, Event, Refusal, Unexplained};
 use super::{Chain, Count, Meter, Narrower, NarrowingState, Step, bit, chain_position, flag_words};
 mod used;
 
@@ -709,7 +709,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
                                 bit(sure, leaf)
                             };
                             if !neutral {
-                                return Err(Refusal::Declined(Decline::MissingReason));
+                                return Err(Refusal::Unexplained(Unexplained::MissingReason));
                             }
                             let mut event =
                                 Event::new(work, scope.remaining, scope.byte_limit, scope.peak);
@@ -719,7 +719,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
                     },
                 )?;
                 if completed.is_break() {
-                    return Err(Refusal::Declined(Decline::MissingReason));
+                    return Err(Refusal::Unexplained(Unexplained::MissingReason));
                 }
                 Ok(())
             })

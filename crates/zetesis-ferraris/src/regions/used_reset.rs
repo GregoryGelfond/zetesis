@@ -1,5 +1,6 @@
 //! Fresh producer-free original closure state in already owned buffers. Every overwritten
-//! cell, source incidence and queue truncation uses the same event Meter.
+//! cell, source incidence and queue truncation uses the same event Meter; truncating a
+//! queue is one visit whatever its length (`clear`).
 //! Failure abandons this already-refuted region's knowledge, never reuses a
 //! partially reset mask as a premise. No operation reserves or grows capacity:
 //! the capture admits its first-touch tags before the first reset.
