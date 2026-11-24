@@ -524,15 +524,16 @@ fn row_allowance(data: &Row) -> u64 {
     u64::try_from(data.terms.len() * size_of::<(usize, i128)>() / size_of::<u64>()).unwrap()
 }
 
-/// What a sweep reached: refutations a narrowing declined inside its scan,
-/// past its preparation, and at the allowance production grants; plans of
-/// more than one word; and residual intervals whose mask is too wide for the
-/// row's allowance.
+/// What a sweep reached, one count per kind of case.
 #[derive(Default)]
 struct Reach {
+    /// Refutations a narrowing declined inside its scan, past its preparation.
     scan_declines: usize,
+    /// Among those, the declines at the allowance production grants.
     granted_declines: usize,
+    /// Plans whose mask spans more than one word.
     multiword_plans: usize,
+    /// Residual intervals whose mask is too wide for the row's allowance.
     too_wide: usize,
 }
 
