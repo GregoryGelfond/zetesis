@@ -2100,7 +2100,9 @@ struct Known<C> {
     /// The count preserves distinct operand-node occurrences, including nodes
     /// that denote the same atom. Repeated identical leaves are coalesced by
     /// chain formation. It is exact until an absorbing witness is processed;
-    /// later operand events leave the now-irrelevant count unchanged.
+    /// later operand events leave the now-irrelevant count unchanged. A Used
+    /// replay reads these cells through first-touch tags
+    /// (`counters::Initialized`), never their abandoned values.
     neutral_operands: Counters<C>,
     /// Per atom, the parents of its nodes not yet known: the split ranking.
     /// A parent is counted once here and taken off once when it is

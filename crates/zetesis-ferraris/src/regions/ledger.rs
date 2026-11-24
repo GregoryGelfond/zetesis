@@ -126,8 +126,9 @@ pub struct LearningLimits {
     /// Conflict discovery, comparison and retention reads over a tier's life.
     pub conflict_work: u64,
     /// Admission ceiling for simultaneous temporary storage of one Used
-    /// capture: accounted headers, reason spans/arena/union buffers, core
-    /// transfer and publication buffers, using actual allocation capacities.
+    /// capture: accounted headers, first-touch counter tags, the reason
+    /// directory, arena and union buffers, core transfer and publication
+    /// buffers, using actual allocation capacities.
     /// A requested excess declines before allocation. Allocator overcapacity
     /// is observed before refusal and remains in the peak receipt.
     ///

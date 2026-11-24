@@ -5318,6 +5318,42 @@ clause. `replacement_exact` equates a covering generic scan with one availabilit
 test at that position. Its Rust correspondent, the clause search's watch
 replacement, was removed with that search; the law remains as a statement.
 
+## Used conflict explanations
+
+A Used core keeps only the original input decisions that a complete classical
+contradiction explanation needs. The proof guide's
+[Used reasons](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/used-reasons.md)
+page walks through the argument; this section names the laws and the Rust
+obligations beside them.
+
+[`ReasonSoundness`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ReasonSoundness.lean)
+composes complete assumption cones and exports a contradiction cone as a row of
+the theory's answer sets (`RefuterReasons.used_refutes`, `used_row`). The hook modules
+`UsedBooleanReasons`, `UsedIntervalReasons`, `UsedThresholdReasons` and
+`UsedPossibleSums` transport cones through each deduction kind under named
+meaning and coverage premises. A replay may leave abandoned state untouched:
+`UsedClassicalProjection.run_same_classical` and
+`UsedRankingProjection.completed_replay_preserves_result` keep the classical
+projection and its result, `UsedNeutralInitialization.first_touch_replay_agrees`
+reads neutral counts through first-touch tags with the eager reset's outcome,
+and `GenerationMarks` keeps witness stamps fresh. `UsedSpanPages` relates the
+paged span directory to a dense fact-to-cone reading, including taking a page
+(`take_page_preserves`), publication (`publish_represents`), refused
+publication (`interrupted_preserves`) and forgetting (`forget_represents`).
+`UsedReplayEligibility.replay_consistent` shows that a region whose narrowing
+already reached a consistent classical fixed point cannot be contradicted by a
+fresh replay, so capture may skip it.
+
+Rust supplies the premises: that `Narrower::close_used` replays the original
+classical closure from a reset of the abandoned knowledge, that every
+neutral-counter access in it passes through `Hooks::neutral` or
+`Hooks::count_neutral`, that `PackedReasons` writes a span and then a new
+page's directory entry after its last admitted visit, that a requirement whose
+tighter bound cannot be explained is forgotten before any later read, and that
+`CommonScratch::classically_closed` is set only when every classical queue is
+empty. Word widths, capacities, the event byte ceiling, the tier work allowance
+and refusal prefixes are tested, not proved.
+
 ## Ordered parallel grounding and witness replay
 
 [`ParallelGrounding`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ParallelGrounding.lean)
