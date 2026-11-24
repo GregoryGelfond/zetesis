@@ -75,6 +75,23 @@ so the same allowance can now reach a later prefix
 no fresh state (`partial_clear_exposes_stale`). Fuel counts completed
 operations, not Meter visits.
 
+## Where the log keeps its cones
+
+[UsedSpanPages](../Zetesis/UsedSpanPages.lean) concerns the storage, not the
+entailment. Its dense reading gives each fact an optional cone; the log keeps it
+as pages of spans in the same append-only arena as the cones, with a directory
+naming each run of facts' page once one of them publishes. `Represents` relates
+the two readings under `Layout`: named pages lie in the arena and do not
+overlap, and every published cone lies in the arena clear of every page.
+Appending words, a zeroed page the directory does not yet name included,
+changes no reason (`append_preserves`); taking a zeroed page and naming it
+changes no lookup, its facts staying missing (`take_page_lookup`,
+`take_page_preserves`). A completed publication changes the reading at its
+fact alone (`publish_represents`), and a refused one, truncated back to its
+starting length with the directory unchanged, changes nothing
+(`interrupted_preserves`). A zero span word is a missing reason; an axiom's
+span names an empty cone (`zero_span_missing`, `empty_cone_published`).
+
 ## Correspondence to the implementation
 
 Rust's original-theory replay supplies signed input-region assumptions and
@@ -103,8 +120,15 @@ bounded closure to pass through the first-touch adapter, with every chain
 identifier indexing both its counter cell and one tag bit. Generation freshness
 needs every stamp reader to follow a traversal start or a complete cone marking.
 
-Packed spans, ordered unions, complete publication, transfer into the existing
-ledger, and original-owner checks remain implementation obligations. So do
+`PackedReasons` must establish `UsedSpanPages`' premises from its own
+representation: `u32` words and their conversions, pages of 64 spans, the
+directory's offset-plus-one encoding, the capacity check that precedes every
+write of a publication, and the order of the final writes, the span and then a
+new page's directory entry, after its last admitted visit. The Lean arena is
+unbounded; capacity and refusal are Rust's.
+
+Ordered unions, complete publication, transfer into the existing ledger, and
+original-owner checks remain implementation obligations. So do
 finite-width arithmetic, allocation capacities, simultaneous owner accounting,
 work and cancellation prefixes, refusal, and retry behavior. These sources
 contain no assertion that an event-byte limit bounds RSS or that a failed
