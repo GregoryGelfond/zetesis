@@ -1024,10 +1024,12 @@ fn vulkan_enumeration_looks_ahead_with_the_same_family() {
 
 fn general_formula_selection(device: GpuApi) {
     let resources = ExecutionResources::with_gpu(&device.context());
+    // A head disjunction alone is tight, checked by its shifted support; the
+    // positive cycle keeps this disjunctive fixture on the general route.
     for (source, oracle) in [
         ("{a}.", Oracle::Countermodel),
         (SEEDED_CYCLE, Oracle::Auto),
-        ("a | b.", Oracle::Auto),
+        ("a | b. a :- b. b :- a.", Oracle::Auto),
     ] {
         let owner = formula(source);
         if oracle == Oracle::Auto {
