@@ -11845,6 +11845,91 @@
     "line": 141
   },
   {
+    "name": "Zetesis.UsedNeutralInitialization.clear_represents_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 72
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.tagged_cell_exact",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 78
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.untagged_count_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 86
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_preserves",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 118
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_reads_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 131
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_local",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 138
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.prepare_preserves",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 148
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.prepare_reads_count",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 156
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.read_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 176
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.increment_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 184
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.increment_fits",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 206
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.typed_prefix_unpublished",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 220
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.access_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 267
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_run_agrees",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 312
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_replay_agrees",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 342
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.completed_first_touch_result",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 357
+  },
+  {
     "name": "Zetesis.UsedPossibleSums.possible_sums_conflict",
     "file": "Zetesis/UsedPossibleSums.lean",
     "line": 41
