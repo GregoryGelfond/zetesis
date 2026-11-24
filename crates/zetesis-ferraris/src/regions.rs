@@ -2225,14 +2225,14 @@ struct CommonScratch {
     /// bounded possible-sum check on the two grounds `thresholds::possible_sums`
     /// states: a witness persists at less precise knowledge, and a refutation
     /// needs no more visits as knowledge grows, a replay paying every visit the
-    /// narrowing pays at equal knowledge. So the region's fresh classical
-    /// closure lies inside this knowledge and cannot contradict
+    /// narrowing pays at equal knowledge. So this knowledge lies inside the
+    /// region's fresh classical closure, which therefore cannot contradict
     /// (`UsedReplayEligibility.replay_consistent`), except after the defensive
-    /// decline that module scopes out, where the skip may forgo an optional
-    /// core and certifies nothing. A Used replay of a region refuted afterwards
-    /// would only repeat that closure, and capture makes no attempt. Keeping
-    /// the flag costs ordinary narrowing one store per narrowing and one per
-    /// learned-row or foundedness step; no visit.
+    /// decline `thresholds::possible_sums` scopes out, where the skip may
+    /// forgo an optional core and certifies nothing. A Used replay of a region
+    /// refuted afterwards would only repeat that closure, and capture makes no
+    /// attempt. Keeping the flag costs ordinary narrowing one store per
+    /// narrowing and one per learned-row or foundedness step; no visit.
     classically_closed: bool,
 }
 

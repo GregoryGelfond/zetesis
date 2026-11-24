@@ -5356,13 +5356,14 @@ classical queue is empty, under classical rules that are monotone as they run.
 For the bounded possible-sum check, monotonicity rests on two grounds: a
 witness persists at less precise knowledge, and a refutation needs no more
 visits as knowledge grows, a replay paying every visit the narrowing pays at
-equal knowledge. A defensive decline for an over-allocating allocator falls outside
-the second ground and can only forgo an optional core. Every neutral-counter
-access in a replay passes through the mode's hooks by construction: a
-narrowing holds the counts only as `NeutralCounts` typed by its own mode, whose
-reads and updates take that mode's hooks, so other hooks do not type-check;
-this discharges `AccessComplete`. Word widths, capacities, the event byte
-ceiling, the tier work allowance and refusal prefixes are tested, not proved.
+equal knowledge. A defensive decline for an over-allocating allocator falls
+outside the second ground; after one, the skip can only forgo an optional core.
+Every neutral-counter access in a replay passes through the mode's hooks by
+construction: a narrowing holds the counts only as `NeutralCounts` typed by its
+own mode, whose reads and updates take that mode's hooks, so other hooks do not
+type-check; this discharges `AccessComplete`. Word widths, capacities, the event
+byte ceiling, the tier work allowance and refusal prefixes are tested, not
+proved.
 
 ## Ordered parallel grounding and witness replay
 

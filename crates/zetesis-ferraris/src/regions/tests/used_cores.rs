@@ -552,9 +552,9 @@ fn a_surviving_probe_ends_the_attempt_before_any_log() {
 /// 200, 201, 202 and 203, so holding both requires exactly 300, which no
 /// subset reaches: the sums cluster near multiples of 200. Ordinary bounds
 /// and residual forcing admit it; only the possible-sum check could refute
-/// it, and its optional allowance of four visits per term runs out first.
-/// Every atom supports only itself, so the foundedness pass refutes a region
-/// holding `p`, `q` and `a`.
+/// it, and its optional allowance, one visit per word of the row's payload,
+/// runs out first. Every atom supports only itself, so the foundedness pass
+/// refutes a region holding `p`, `q` and `a`.
 fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
     let theory = constructed_theory(7, |nodes| {
         let guards = nodes

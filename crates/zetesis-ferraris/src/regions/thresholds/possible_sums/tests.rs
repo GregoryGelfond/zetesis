@@ -524,12 +524,14 @@ fn row_allowance(data: &Row) -> u64 {
     u64::try_from(data.terms.len() * size_of::<(usize, i128)>() / size_of::<u64>()).unwrap()
 }
 
-/// What a sweep reached: refutations a narrowing declined for want of
-/// visits, plans of more than one word, and residual intervals whose mask is
-/// too wide for the row's allowance.
+/// What a sweep reached: refutations a narrowing declined inside its scan,
+/// past its preparation, and at the allowance production grants; plans of
+/// more than one word; and residual intervals whose mask is too wide for the
+/// row's allowance.
 #[derive(Default)]
 struct Reach {
-    declines: usize,
+    scan_declines: usize,
+    granted_declines: usize,
     multiword_plans: usize,
     too_wide: usize,
 }
@@ -562,19 +564,33 @@ fn sweep(weights: &[i128], intervals: &[[i128; 2]], reach: &mut Reach) {
                         continue;
                     }
                     let current = state(&data, more[0], more[1], narrow);
-                    match Plan::for_row(&data, current) {
-                        Some(plan) if plan.words > 1 => reach.multiword_plans += 1,
+                    let plan = Plan::for_row(&data, current);
+                    match plan {
+                        // The sweep's bound is the allowance the plan grants.
+                        Some(plan) => {
+                            assert_eq!(u64::try_from(plan.visits).unwrap(), row_allowance(&data));
+                            if plan.words > 1 {
+                                reach.multiword_plans += 1;
+                            }
+                        }
                         None if current.has_residual_interval() => reach.too_wide += 1,
-                        _ => {}
+                        None => {}
                     }
+                    // A short mask's preparation takes its words and two more
+                    // visits; a decline past that happens inside the scan.
+                    let prepared =
+                        plan.map_or(u64::MAX, |plan| u64::try_from(plan.words + 2).unwrap());
                     let ample = refutes(&data, more, narrow, u64::MAX, false, false);
                     for allowance in 0..=row_allowance(&data) {
                         for fits in [false, true] {
                             if refutes(&data, more, narrow, allowance, false, fits) {
                                 continue;
                             }
-                            if ample {
-                                reach.declines += 1;
+                            if ample && allowance > prepared {
+                                reach.scan_declines += 1;
+                                if allowance == row_allowance(&data) {
+                                    reach.granted_declines += 1;
+                                }
                             }
                             assert!(
                                 !refutes(&data, less, wide, allowance, true, true),
@@ -624,7 +640,27 @@ fn a_replay_refutes_no_row_its_more_precise_narrowing_left_unrefuted() {
         })
         .collect();
     sweep(&[130, 200, 330], &intervals, &mut reach);
-    assert!(reach.declines > 0, "the sweep reaches declines");
+    // A row whose refutation needs more visits than its allowance grants: no
+    // subset of 200, 201, 202 and 203 sums to 300.
+    let endpoints = [1, 300, 301, 402, 807];
+    let intervals: Vec<[i128; 2]> = endpoints
+        .iter()
+        .enumerate()
+        .flat_map(|(start, &lower)| {
+            endpoints[start + 1..]
+                .iter()
+                .map(move |&upper| [lower, upper])
+        })
+        .collect();
+    sweep(&[200, 201, 202, 203], &intervals, &mut reach);
+    assert!(
+        reach.scan_declines > 0,
+        "the sweep reaches declines inside the scan"
+    );
+    assert!(
+        reach.granted_declines > 0,
+        "the sweep reaches declines at the granted allowance"
+    );
     assert!(
         reach.multiword_plans > 0,
         "the sweep reaches multi-word masks"
