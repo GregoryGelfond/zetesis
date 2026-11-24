@@ -95,7 +95,7 @@ pub(super) fn participates(index: &Narrower, chain: usize) -> bool {
 /// A suspended same-kind chain: children before `next_child` were scheduled in
 /// order; the remaining borrowed operands have not been read. Only IDs and an
 /// offset persist, so no borrow or formula authority enters worker scratch.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 struct Frame {
     chain: usize,
     next_child: usize,

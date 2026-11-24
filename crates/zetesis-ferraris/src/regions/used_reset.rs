@@ -1,5 +1,5 @@
 //! Fresh producer-free original closure state in already owned buffers. Every overwritten
-//! cell, source incidence and cleared queue entry uses the same event Meter.
+//! cell, source incidence and queue truncation uses the same event Meter.
 //! Failure abandons this already-refuted region's knowledge, never reuses a
 //! partially reset mask as a premise. No operation reserves or grows capacity:
 //! the capture admits its first-touch tags before the first reset.
@@ -9,13 +9,17 @@ use super::reasons::{Decline, Event, Refusal};
 use super::{CommonScratch, Count, Known, Narrower, flag_words};
 use zetesis_algebra::{Quota, Stop};
 
-pub(super) fn clear<T, Q: Quota + ?Sized>(
+/// Empty a queue of plain entries, keeping its capacity. `Copy` entries have
+/// no destructor, so truncation is one operation whatever the length: one
+/// admitted visit for a nonempty queue and none for an empty one. A refused
+/// visit leaves the queue as it was.
+pub(super) fn clear<T: Copy, Q: Quota + ?Sized>(
     entries: &mut Vec<T>,
     event: &mut Event<'_, '_, Q>,
 ) -> Result<(), Refusal<Q::Error>> {
-    while !entries.is_empty() {
+    if !entries.is_empty() {
         event.visit()?;
-        entries.pop();
+        entries.clear();
     }
     Ok(())
 }

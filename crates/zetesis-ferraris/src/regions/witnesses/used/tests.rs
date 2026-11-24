@@ -71,8 +71,8 @@ fn reset_charges_only_pending_work_and_preserves_marks() {
         pending: Words::new(vec![2]),
     };
     let before = scratch.retained_bytes();
-    let mut remaining = 8;
-    let mut work = Meter::local(8);
+    let mut remaining = 6;
+    let mut work = Meter::local(6);
     reset(&mut scratch, 2, &mut remaining, &mut work).unwrap();
     assert_eq!(scratch.seen, [1, 4, 0, 3]);
     assert_eq!(scratch.generation, 4);
@@ -80,8 +80,9 @@ fn reset_charges_only_pending_work_and_preserves_marks() {
     assert!(scratch.leaves.is_empty() && scratch.candidates.is_empty());
     assert!(scratch.dirty.is_empty());
     assert_eq!(&*scratch.pending, &[0]);
-    // 2 stack + 1 frame + 1 leaf + 2 candidates + 1 dirty + 1 pending word.
-    assert_eq!(work.charged(), 8);
+    // One truncation for each of the five nonempty queues, then one pending
+    // word; entries are plain data, so a queue clears in one operation.
+    assert_eq!(work.charged(), 6);
     assert_eq!(remaining, 0);
     assert_eq!(scratch.retained_bytes(), before);
 }

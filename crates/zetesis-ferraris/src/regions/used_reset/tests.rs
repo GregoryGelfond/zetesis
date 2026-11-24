@@ -4,11 +4,43 @@ use crate::regions::counters::Initialized;
 use zetesis_algebra::Failure;
 
 #[test]
-fn clearing_owns_exactly_each_admitted_pop_and_keeps_capacity() {
+fn clearing_a_queue_costs_one_visit_whatever_its_length() {
+    for length in [1, 2, 1_000] {
+        let mut values = vec![7_u64; length];
+        let capacity = values.capacity();
+        let mut work = Meter::local(u64::MAX);
+        let mut remaining = 5;
+        let mut peak = 0;
+        clear(
+            &mut values,
+            &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+        )
+        .unwrap();
+        assert!(values.is_empty());
+        assert_eq!(values.capacity(), capacity);
+        assert_eq!((work.charged(), remaining), (1, 4));
+    }
+}
+
+#[test]
+fn an_empty_queue_clears_without_a_visit() {
+    let mut values: Vec<usize> = Vec::with_capacity(3);
+    let mut work = Meter::local(0);
+    let mut remaining = 0;
+    let mut peak = 0;
+    clear(
+        &mut values,
+        &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
+    )
+    .unwrap();
+    assert_eq!((work.charged(), values.capacity()), (0, 3));
+}
+
+#[test]
+fn a_refused_clear_leaves_the_queue_intact() {
     let mut values = vec![1, 2, 3];
-    let capacity = values.capacity();
     let mut work = Meter::local(u64::MAX);
-    let mut remaining = 2;
+    let mut remaining = 0;
     let mut peak = 0;
     assert_eq!(
         clear(
@@ -17,19 +49,8 @@ fn clearing_owns_exactly_each_admitted_pop_and_keeps_capacity() {
         ),
         Err(Refusal::Declined(Decline::Work))
     );
-    assert_eq!(values, vec![1]);
-    assert_eq!(values.capacity(), capacity);
-    assert_eq!(work.charged(), 2);
-    assert_eq!(remaining, 0);
-    let mut remaining = 1;
-    clear(
-        &mut values,
-        &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
-    )
-    .unwrap();
-    assert!(values.is_empty());
-    assert_eq!(values.capacity(), capacity);
-    assert_eq!(work.charged(), 3);
+    assert_eq!(values, vec![1, 2, 3]);
+    assert_eq!(work.charged(), 0);
 }
 
 #[test]
