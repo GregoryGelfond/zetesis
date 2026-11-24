@@ -229,3 +229,45 @@ fn steering_leaves_an_optimizing_walk_alone_unless_asked() {
     });
     assert!(scratch.steering(), "steer_objective=1: steering on");
 }
+
+#[test]
+fn elapsed_time_alone_changes_learned_admission() {
+    let atoms = 256;
+    let theory =
+        crate::test_support::theory(atoms, (0..atoms).map(crate::Node::atom).collect(), vec![]);
+    let policy = SmallPolicy::measured();
+    let threshold =
+        u64::try_from(theory.view().len()).unwrap() * u64::try_from(policy.amortize).unwrap();
+    assert!(threshold > 0);
+    assert!(!policy.refinements.has(Refinements::EAGER));
+    for elapsed in [threshold - 1, threshold] {
+        let mut scratch = super::SmallScratch::default();
+        scratch.set_policy(policy);
+        scratch.designate(true);
+        let mut work = Meter::local(u64::MAX);
+        let admitted = scratch
+            .learn_admits_with_elapsed(&theory, None, &policy, &mut work, |_| elapsed)
+            .unwrap();
+        assert_eq!(admitted, elapsed == threshold);
+        assert_eq!(scratch.offered, 1);
+        assert_eq!(scratch.statistics.deferred, u64::from(!admitted));
+        assert_eq!(scratch.shape.is_some(), admitted);
+        assert_eq!(work.charged() > 0, admitted);
+        assert_eq!(scratch.statistics.shape_declined, 0);
+        assert_eq!(scratch.statistics.gated, 0);
+    }
+}
+
+#[test]
+fn elapsed_time_alone_changes_root_probe_affordability() {
+    let mut scratch = super::SmallScratch::default();
+    assert!(scratch.probe_affordable_after(0));
+    scratch.statistics.root_nanos = 25;
+    assert!(!scratch.probe_affordable_after(99));
+    assert!(scratch.probe_affordable_after(100));
+    assert!(scratch.probe_affordable_after(101));
+    // Duplicated learned-time attribution is not an input to this policy.
+    scratch.statistics.learned_nanos = u64::MAX;
+    assert!(!scratch.probe_affordable_after(99));
+    assert!(scratch.probe_affordable_after(100));
+}

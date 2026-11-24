@@ -23,6 +23,7 @@ use super::{
 };
 use crate::formula_ir::HeadIr;
 use crate::formula_support::heads::row_column;
+use crate::grounding_observer::Event;
 
 /// A publication whose workers stage head-key projections.
 pub(crate) struct HeadKeys;
@@ -284,7 +285,9 @@ impl Keyer {
         if !self.keyed {
             return Ok(None);
         }
-        counters.charge_work(self.slots.len() as u128 + 2, limits, location)?;
+        counters.observe_work(Event::SupportKeyInsertionWork, |counters| {
+            counters.charge_work(self.slots.len() as u128 + 2, limits, location)
+        })?;
         self.scratch.clear();
         for slot in self.slots.iter() {
             let (Some(matched), Some(source)) = (

@@ -392,7 +392,8 @@ pub struct SmallStatistics {
     pub core_width: u64,
     /// Nanoseconds spent in enumeration and in the learned search.
     pub enumerated_nanos: u64,
-    /// Nanoseconds spent in the learned search.
+    /// Nanoseconds in learned narrowing plus root solver calls, counted once.
+    /// Root guard staging, completion publication and feedback are excluded.
     pub learned_nanos: u64,
     /// Regions the yield gate kept from the learned search.
     pub gated: u64,
@@ -1440,6 +1441,7 @@ impl SmallScratch {
         let started = Instant::now();
         let exhausted = self.statistics.learned_exhausted;
         let verdict = self.learn(region, policy.learn_conflicts, cancellation, work);
+        self.statistics.learned_nanos += saturate(started.elapsed().as_nanos());
         let probed = (|| {
             if verdict.is_ok()
                 && self.steering()
@@ -1462,7 +1464,6 @@ impl SmallScratch {
         if let Ok(verdict) = &verdict {
             self.record_yield(matches!(verdict, SmallNarrowing::Refuted(_)));
         }
-        self.statistics.learned_nanos += saturate(started.elapsed().as_nanos());
         probed?;
         if policy.adapt_from > 0 {
             match verdict {
@@ -1487,6 +1488,21 @@ impl SmallScratch {
         producers: Option<&Producers>,
         policy: &SmallPolicy,
         work: &mut Meter<'_, Q>,
+    ) -> Result<bool, Failure<Q::Error>> {
+        self.learn_admits_with_elapsed(theory, producers, policy, work, |started| {
+            saturate(started.elapsed().as_nanos())
+        })
+    }
+
+    /// Keep clock acquisition at the admission boundary; tests supply elapsed
+    /// time without sleeping or changing the measured policy.
+    fn learn_admits_with_elapsed<Q: Quota + ?Sized>(
+        &mut self,
+        theory: &Theory,
+        producers: Option<&Producers>,
+        policy: &SmallPolicy,
+        work: &mut Meter<'_, Q>,
+        elapsed: impl FnOnce(Instant) -> u64,
     ) -> Result<bool, Failure<Q::Error>> {
         if policy.main_only
             && !*self
@@ -1520,7 +1536,7 @@ impl SmallScratch {
             let cost = u64::try_from(nodes)
                 .unwrap_or(u64::MAX)
                 .saturating_mul(policy.amortize as u64);
-            if saturate(first_offer.elapsed().as_nanos()) < cost {
+            if elapsed(first_offer) < cost {
                 self.statistics.deferred += 1;
                 return Ok(false);
             }
@@ -1906,6 +1922,10 @@ impl SmallScratch {
         let elapsed = self
             .first_offer
             .map_or(0, |started| saturate(started.elapsed().as_nanos()));
+        self.probe_affordable_after(elapsed)
+    }
+
+    fn probe_affordable_after(&self, elapsed: u64) -> bool {
         self.statistics.root_nanos.saturating_mul(4) <= elapsed
     }
 

@@ -6,6 +6,10 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Changed
 
+- Grounding attribution exposes `support_key_insertion_work`, the already
+  charged head-key insertion tariff, as a nested subset of join work. The
+  library, human output and schema-1 grounding JSON share the field; older
+  records omit it. No existing work total, admission limit or counter changes.
 - Term-order interning uses a shared bounded `intern::Storage` owner for native
   capacities and live generation remaps. `ContentInterner::in_storage` exposes
   that owner, and `Refusal::Storage` reports its byte boundary; exhaustive
