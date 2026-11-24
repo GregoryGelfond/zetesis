@@ -406,6 +406,53 @@ fn optional_declines_do_not_become_refutations() {
     }
 }
 
+/// Visits one complete check charges, with a short or a fitting mask, in an
+/// ordinary closure or a Used replay.
+fn complete_check_visits(fits: bool, replay: bool) -> u64 {
+    let data = row(&[4, 6, 7, 9]);
+    let plan = Plan::for_row(&data, state(&data, 0, 0, [12, 13])).unwrap();
+    let mut words = Words::new(Vec::with_capacity(if fits { plan.words } else { 0 }));
+    let mut work = Meter::local(u64::MAX);
+    let refuted = if replay {
+        let (mut remaining, mut peak) = (u64::MAX, 0);
+        let mut scope = crate::regions::reason_hooks::Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        };
+        let mut allowance = Allowance {
+            hooks: &mut scope,
+            remaining: plan.visits as u64,
+            work: &mut work,
+        };
+        matches!(
+            attempt(&data, &[0], &[0], &mut words, plan, &mut allowance),
+            Ok(Step::Contradiction)
+        )
+    } else {
+        let mut allowance = Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
+            remaining: plan.visits as u64,
+            work: &mut work,
+        };
+        matches!(
+            attempt(&data, &[0], &[0], &mut words, plan, &mut allowance),
+            Ok(Step::Contradiction)
+        )
+    };
+    assert!(refuted);
+    work.charged()
+}
+
+#[test]
+fn a_replay_pays_the_allocation_visit_even_when_its_mask_fits() {
+    // So a replay never needs fewer visits than the ordinary check at the
+    // same knowledge, and cannot complete a check its narrowing declined.
+    let ordinary = complete_check_visits(false, false);
+    assert_eq!(complete_check_visits(true, false), ordinary - 1);
+    assert_eq!(complete_check_visits(true, true), ordinary);
+}
+
 #[test]
 fn global_refusals_keep_their_kind_and_retry_from_zero() {
     let data = row(&[4, 6, 7, 9]);

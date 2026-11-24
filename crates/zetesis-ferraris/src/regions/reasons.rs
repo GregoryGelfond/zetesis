@@ -35,8 +35,7 @@ pub(super) enum Refusal<E> {
 /// Why a fact has no complete cone. Neither exhausts the attempt.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Unexplained {
-    /// The cone does not fit a row: wider than the row width, or, for the
-    /// contradiction's cone, empty.
+    /// The cone would exceed the row width.
     Width,
     /// The cone would rest on a fact, or a witness leaf, with none.
     MissingReason,
@@ -54,6 +53,10 @@ pub(super) enum Decline {
     /// The contradiction's complete cone names a literal that is not one of
     /// the region's input decisions.
     NotInput,
+    /// The contradiction's complete cone is empty: the original theory
+    /// contradicts itself with no input decision, and a row needs one to
+    /// negate.
+    Unconditional,
 }
 
 impl<E> From<Failure<E>> for Refusal<E> {

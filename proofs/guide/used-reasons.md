@@ -134,16 +134,19 @@ split selection to be the ranking's only reader and both ranking traversals of
 a node revisit to be skipped together; skipping the reset alone could underflow
 a checked decrement. `AccessComplete` needs every neutral-counter access of the
 bounded closure to pass through the first-touch adapter; Rust makes that hold by
-construction, since a narrowing holds the counts only as `NeutralCounts`, whose
-reads and updates take the mode's hooks. Every chain identifier must still index
-both its counter cell and one tag bit. Generation freshness
+construction, since a narrowing holds the counts only as `NeutralCounts` typed by
+its own mode, whose reads and updates take that mode's hooks. Every chain
+identifier must still index both its counter cell and one tag bit. Generation freshness
 needs every stamp reader to follow a traversal start or a complete cone marking.
 The replay skip needs the narrowing to record the moment it first enters
 learned-row matching or the possible-foundedness pass, which run only after the
-node, threshold, witness and residual queues are empty, and only when no optional
-possible-sum check has declined before it in that narrowing, so that the
-knowledge is then closed under the classical subjects (`Algebra.Closed`). It
-also needs a replay's contradiction to be an inconsistent joint fixed point.
+node, threshold, witness and residual queues are empty, so that the knowledge is
+then closed under the classical subjects as they run (`Algebra.Closed`). Those
+subjects must be monotone, the bounded possible-sum check included: the visits it
+needs never rise as knowledge grows, and a replay pays every visit the narrowing
+pays at the same knowledge, so a check the narrowing declined cannot refute in
+the replay. It also needs a replay's contradiction to be an inconsistent joint
+fixed point.
 
 `PackedReasons` must establish `UsedSpanPages`' premises from its own
 representation: `u32` words and their conversions, pages of 64 spans, the

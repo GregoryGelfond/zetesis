@@ -121,7 +121,7 @@ fn partial_publication_does_not_rearm_replay() {
     use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, Region};
     fn publication_flags(known: &mut Knowledge) -> (bool, bool, bool) {
         fn flags<C>(known: &mut crate::regions::Known<C>) -> (bool, bool, bool) {
-            let view = known.borrow();
+            let view = known.borrow::<crate::regions::reason_hooks::NoLog>();
             (
                 view.atom_never.contains(0),
                 view.atom_never.contains(1),

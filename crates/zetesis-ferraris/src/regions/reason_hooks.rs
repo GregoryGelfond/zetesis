@@ -8,7 +8,10 @@
 //! [`Visits`] is the allowance alone, which bounded traversals inside a
 //! kernel need; [`Hooks`] is a closure's whole mode: its visits, its reason
 //! log and how it reads processed neutral counts. A narrowing holds those
-//! counts only as [`NeutralCounts`], whose reads and updates take the mode.
+//! counts only as [`NeutralCounts`] typed by its own mode, whose reads and
+//! updates take that mode's hooks.
+
+use std::marker::PhantomData;
 
 use super::counters::{Count, Counters, Initialized};
 use super::reasons::{Decline, Event, PackedReasons, Refusal};
@@ -91,38 +94,45 @@ pub(super) trait Hooks: Visits {
     ) -> Result<usize, Self::Error<Q::Error>>;
 }
 
-/// A narrowing's view of its knowledge's processed neutral operand counts.
-/// Every read and update goes through a mode's [`Hooks`], so a Used replay
-/// reads no cell its pass has not initialized; no kernel can reach a cell
-/// directly. The view is the borrowed counts alone, with no added cost.
+/// A narrowing's view of its knowledge's processed neutral operand counts,
+/// typed by the narrowing's mode `H`. Every read and update takes hooks of
+/// that mode, so inside a Used replay no kernel can read a cell through the
+/// ordinary hooks, or reach it directly, and miss its first-touch tag. The
+/// view is the borrowed counts alone, with no added cost.
 #[repr(transparent)]
-pub(super) struct NeutralCounts<'a, C>(&'a mut Counters<C>);
+pub(super) struct NeutralCounts<'a, C, H> {
+    counts: &'a mut Counters<C>,
+    mode: PhantomData<fn(&mut H)>,
+}
 
-impl<'a, C> NeutralCounts<'a, C> {
+impl<'a, C, H> NeutralCounts<'a, C, H> {
     pub(super) fn new(counts: &'a mut Counters<C>) -> Self {
-        Self(counts)
+        Self {
+            counts,
+            mode: PhantomData,
+        }
     }
 }
 
-impl<C: Count> NeutralCounts<'_, C> {
-    /// The chain's processed neutral operands, as `hooks` reads them.
-    pub(super) fn read<H: Hooks, Q: Quota + ?Sized>(
+impl<C: Count, H: Hooks> NeutralCounts<'_, C, H> {
+    /// The chain's processed neutral operands, as the mode reads them.
+    pub(super) fn read<Q: Quota + ?Sized>(
         &mut self,
         hooks: &mut H,
         chain: usize,
         work: &mut Meter<'_, Q>,
     ) -> Result<usize, H::Error<Q::Error>> {
-        hooks.neutral(self.0, chain, work)
+        hooks.neutral(self.counts, chain, work)
     }
 
     /// Count one more processed neutral operand and return the new count.
-    pub(super) fn count<H: Hooks, Q: Quota + ?Sized>(
+    pub(super) fn count<Q: Quota + ?Sized>(
         &mut self,
         hooks: &mut H,
         chain: usize,
         work: &mut Meter<'_, Q>,
     ) -> Result<usize, H::Error<Q::Error>> {
-        hooks.count_neutral(self.0, chain, work)
+        hooks.count_neutral(self.counts, chain, work)
     }
 }
 

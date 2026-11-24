@@ -69,7 +69,7 @@ fn settled(index: &Narrower, root: usize, value: bool) -> Known<u16> {
     if !value {
         known.neutral_operands.add(0, 2);
     }
-    let mut masks = known.borrow();
+    let mut masks = known.borrow::<NoLog>();
     if value {
         masks.sure[0] = (1 << root) | 3;
         masks.atom_sure[0] = 3;

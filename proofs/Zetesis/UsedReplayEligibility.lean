@@ -27,10 +27,11 @@ premise of its own.
 Rust correspondence, not established here: in `zetesis-ferraris` the narrowing
 records the moment it first enters learned-row matching or the possible-foundedness
 pass, both of which run only after the node, threshold, witness and residual
-queues are empty, unless an optional possible-sum check declined earlier in that
-narrowing and so left its row unchecked; that its knowledge at a recorded moment
-is a closed region of the replay's classical subjects holding the region's
-decisions; and that a Rust contradiction of the replay corresponds to an
+queues are empty; that its knowledge then is a closed region of the replay's
+classical subjects as they run, holding the region's decisions, with each subject
+monotone, a bounded possible-sum check included, since the visits it needs never
+rise as knowledge grows and a replay pays every visit the narrowing pays at the
+same knowledge; and that a Rust contradiction of the replay corresponds to an
 inconsistent joint fixed point.
 -/
 

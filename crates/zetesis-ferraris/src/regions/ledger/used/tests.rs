@@ -2,6 +2,7 @@ use super::*;
 use crate::Node;
 use crate::regions::ledger::{LearningLimits, LearningOwner};
 use crate::test_support::theory;
+use zetesis_algebra::LocalQuota;
 
 fn input(bytes: u64) -> (Theory, Ledger, Region) {
     // Original implication a -> b. Holding a and cutting b is a conflict;
@@ -192,6 +193,40 @@ fn complete_core_transfer_has_nine_independent_visits() {
         ledger.rows[0].row.outputs().collect::<Vec<_>>(),
         vec![(1, true)]
     );
+}
+
+/// Core extraction over `input`'s region after `explain` publishes fact 0.
+fn core_of_fact_zero(
+    explain: impl FnOnce(
+        &mut PackedReasons,
+        &mut Event<'_, '_, LocalQuota>,
+    ) -> Result<(), Refusal<Stop>>,
+) -> Result<(), Refusal<Stop>> {
+    let (theory, mut ledger, region) = input(65_536);
+    let mut counts = ConflictLearningStatistics::default();
+    let mut capture = ledger
+        .begin_used_capture(&theory, &mut counts)
+        .unwrap()
+        .unwrap();
+    let mut work = Meter::local(u64::MAX);
+    let mut workspace = capture.allocate(3, &mut work).unwrap();
+    explain(&mut workspace.log, &mut capture.event(&mut work)).unwrap();
+    workspace
+        .core(0, &region, &mut capture, &mut work)
+        .map(|_| ())
+}
+
+#[test]
+fn a_contradiction_cone_naming_a_non_input_literal_declines() {
+    // Literal 4 is atom 2 false, but the region holds atom 2.
+    let result = core_of_fact_zero(|log, event| log.assumption(0, 4, event));
+    assert_eq!(result, Err(Refusal::Declined(Decline::NotInput)));
+}
+
+#[test]
+fn an_empty_contradiction_cone_declines_as_unconditional() {
+    let result = core_of_fact_zero(|log, event| log.axiom(0, event));
+    assert_eq!(result, Err(Refusal::Declined(Decline::Unconditional)));
 }
 
 #[test]

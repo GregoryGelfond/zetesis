@@ -10,7 +10,10 @@ fn compact<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &Known<u16> {
     }
 }
 
-fn compact_mut<C: zetesis_algebra::Class>(knowledge: &mut Knowledge<C>) -> KnownMut<'_, u16> {
+/// The compact view for an ordinary narrowing or a fixture's mask writes.
+fn compact_mut<C: zetesis_algebra::Class>(
+    knowledge: &mut Knowledge<C>,
+) -> KnownMut<'_, u16, super::reason_hooks::NoLog> {
     compact_known(knowledge).borrow()
 }
 

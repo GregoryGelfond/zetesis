@@ -552,7 +552,7 @@ fn a_surviving_probe_ends_the_attempt_before_any_log() {
 /// 200, 201, 202 and 203, so holding both requires exactly 300, which no
 /// subset reaches: the sums cluster near multiples of 200. Ordinary bounds
 /// and residual forcing admit it; only the possible-sum check could refute
-/// it, and its optional allowance of three visits per term runs out first.
+/// it, and its optional allowance of four visits per term runs out first.
 /// Every atom supports only itself, so the foundedness pass refutes a region
 /// holding `p`, `q` and `a`.
 fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
@@ -567,7 +567,7 @@ fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
             )
             .unwrap();
         // The requirements are constraints, so every root keeps a rule shape
-        // and the producers are known: p and not sum >= 140, q and sum >= 141.
+        // and the producers are known: p and not sum >= 300, q and sum >= 301.
         let falsum = push(nodes, NodeView::False);
         let below = push(nodes, NodeView::Implies(guards[0], falsum));
         let short = push(nodes, NodeView::And(&[0, below]));
@@ -599,27 +599,31 @@ fn declined_possible_sum() -> (Theory, Narrower, crate::regions::Producers) {
 }
 
 #[test]
-fn a_declined_possible_sum_check_keeps_the_used_attempt() {
+fn a_declined_possible_sum_check_does_not_force_a_replay() {
     let (theory, index, producers) = declined_possible_sum();
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
-    let mut scratch = NarrowingScratch::default();
+    // Only the possible-sum check could refute holding p and q classically,
+    // so a classical fixed point there means the check declined.
+    let (classical, _) = close(
+        &index,
+        &owner,
+        &mut region(7, &[(0, true), (1, true)]),
+        &mut NarrowingScratch::default(),
+    );
+    assert!(matches!(classical, Narrowing::Fixed { .. }));
     let attempt = index.narrow_known(
         OriginalSubject::carrier(&owner, Some(&producers)),
         &mut region(7, &[(0, true), (1, true), (6, true)]),
         &mut index.knowledge(),
-        &mut scratch,
+        &mut NarrowingScratch::default(),
         RegionLimits::default(),
         &Cancellation::default(),
     );
     assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
-    // The foundedness pass refuted the region once every queue was empty,
-    // but the declined check left the sum row unchecked: the knowledge was
-    // not classically closed, so the replay is not skipped.
-    assert_eq!(
-        scratch.common.classical_closure,
-        crate::regions::ClassicalClosure::Short
-    );
-    assert_eq!(attempt.statistics.conflict_explanations.attempts, 1);
+    // The foundedness pass refuted the region after its classical fixed
+    // point. A replay needs at least as many visits for the same check at
+    // knowledge no more precise, so it would decline too: no attempt.
+    assert_eq!(attempt.statistics.conflict_explanations.attempts, 0);
 }
 
 /// Each visit gets one permit; cancellation refuses the next native grant.

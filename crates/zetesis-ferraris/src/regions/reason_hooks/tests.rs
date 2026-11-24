@@ -314,9 +314,9 @@ fn logged_replay_continues_past_an_over_width_cone() {
     assert_eq!(result, Ok(()));
 }
 
-/// Every refusal once, by position. Adding a variant fails to compile in
-/// `position` until it is listed in both.
-const REFUSAL_KINDS: usize = 7;
+/// Every refusal once, by position. A new variant fails to compile in
+/// `position`; list it in `refusal` and raise `REFUSAL_KINDS` with it.
+const REFUSAL_KINDS: usize = 8;
 
 fn refusal(kind: usize) -> Refusal<Stop> {
     match kind {
@@ -326,7 +326,8 @@ fn refusal(kind: usize) -> Refusal<Stop> {
         3 => Refusal::Declined(Decline::Bytes),
         4 => Refusal::Declined(Decline::Capacity),
         5 => Refusal::Declined(Decline::NotInput),
-        6 => Refusal::Global(Failure::Stopped(Stop::WorkLimit)),
+        6 => Refusal::Declined(Decline::Unconditional),
+        7 => Refusal::Global(Failure::Stopped(Stop::WorkLimit)),
         _ => unreachable!("{kind} names no refusal"),
     }
 }
@@ -339,7 +340,8 @@ fn position(refusal: &Refusal<Stop>) -> usize {
         Refusal::Declined(Decline::Bytes) => 3,
         Refusal::Declined(Decline::Capacity) => 4,
         Refusal::Declined(Decline::NotInput) => 5,
-        Refusal::Global(_) => 6,
+        Refusal::Declined(Decline::Unconditional) => 6,
+        Refusal::Global(_) => 7,
     }
 }
 

@@ -17,6 +17,16 @@
 //! Its requested mask uses no more bytes than that payload, and the attempt gets
 //! one logical visit per u64 word of the same payload. Local exhaustion declines
 //! the optimization; every actual visit also consumes ordinary narrowing work.
+//!
+//! The visits a check needs never rise as knowledge grows: a narrower residual
+//! interval needs fewer words and stops at a smaller coefficient, and a decided
+//! condition skips its shift. An ordinary check pays one visit to allocate a
+//! short mask; a Used replay pays that visit whether or not its mask is short,
+//! so it never needs fewer visits than an ordinary check at the same knowledge.
+//! A check that declined, or met a witness, in a narrowing therefore cannot
+//! refute at any less precise state of a replay of the same region, which is
+//! what lets capture skip a replay after a classical fixed point
+//! (`UsedReplayEligibility`).
 //! Allocation, global work refusal, cancellation and deadlines remain typed
 //! failures. No condition-dependent result or proof is retained between calls.
 
@@ -134,10 +144,7 @@ impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, 
         match result {
             Ok(Step::Contradiction) => self.row_contradiction(index, row, work),
             Ok(step) => Ok(step),
-            Err(AttemptFailure::Declined) => {
-                self.lists.decline_possible_sum();
-                Ok(Step::Unchanged)
-            }
+            Err(AttemptFailure::Declined) => Ok(Step::Unchanged),
             Err(AttemptFailure::Stopped(stop)) => Err(stop),
         }
     }
@@ -192,8 +199,12 @@ fn prepare<Q: Quota + ?Sized, H: Visits>(
     allowance: &mut Allowance<'_, '_, Q, H>,
 ) -> Result<(), AttemptFailure<H::Error<Q::Error>>> {
     words.storage_mut().clear();
-    if words.capacity() < plan.words {
+    let short = words.capacity() < plan.words;
+    // A replay pays the allocation visit even when its inherited mask fits.
+    if short || H::BOUNDED {
         allowance.tick()?;
+    }
+    if short {
         if H::BOUNDED {
             return Err(AttemptFailure::Stopped(H::declined(
                 crate::regions::reasons::Decline::Capacity,

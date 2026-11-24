@@ -10,8 +10,8 @@
 //! Cost: a pass charges one visit per tag word it clears and one per chain it
 //! first touches. A pass that touches every one of `C` chains therefore costs
 //! `ceil(C / 64) + C` visits, against the eager reset's `C`. The tags retain
-//! `8 * ceil(C / 64)` bytes for the whole capture attempt, under its byte
-//! ceiling.
+//! `8 * ceil(C / 64)` bytes, under the event's byte ceiling, until the logged
+//! closure ends; the attempt's peak keeps them.
 
 use super::{Count, Counters};
 use zetesis_algebra::words::Words;

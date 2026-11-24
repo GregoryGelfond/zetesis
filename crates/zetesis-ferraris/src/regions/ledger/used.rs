@@ -144,7 +144,10 @@ impl UsedWorkspace {
         let width = capture.width;
         let mut event = capture.event(work);
         let cone = self.log.cone(contradiction, &mut event)?;
-        if cone.is_empty() || cone.len() > width {
+        if cone.is_empty() {
+            return Err(Refusal::Declined(Decline::Unconditional));
+        }
+        if cone.len() > width {
             return Err(Refusal::Unexplained(Unexplained::Width));
         }
         let (held, cut) = region.decision_words();

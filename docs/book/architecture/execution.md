@@ -304,9 +304,9 @@ clears the tags a word at a time, and a replay's first read or update of a
 count zeroes that cell and publishes its tag under one admitted visit, so a
 pass charges one visit per 64 chains plus one per chain it touches. A pass
 that touches every chain thus costs one visit per 64 chains more than an eager
-reset of every count, and the tags retain eight bytes per 64 chains for the
-whole attempt. A narrowing reaches the counts only through its mode's hooks,
-so no read bypasses a tag. Tags are not facts or premises, and counts are
+reset of every count, and the tags retain eight bytes per 64 chains until the
+logged closure ends, the attempt's peak keeping them. A narrowing holds the
+counts only through a view typed by its own mode, so no read bypasses a tag. Tags are not facts or premises, and counts are
 never derived from truth masks, whose bits can precede their processed events.
 Signed input-region decisions are the only assumptions; original root
 constraints supply theory premises. The replay has no producer support,
@@ -318,10 +318,11 @@ that reached a classical fixed point without contradiction already held the
 region's fresh classical closure, so a replay could only survive: capture then
 makes no attempt and spends nothing (`UsedReplayEligibility`). The narrowing
 records that point when it first reaches learned-row matching or the
-possible-foundedness pass, which run only once every classical queue is empty,
-unless an optional possible-sum check declined earlier and left its row
-unchecked. Keeping the record costs ordinary narrowing a few flag stores and
-no visit.
+possible-foundedness pass, which run only once every classical queue is empty.
+An optional possible-sum check that declined there cannot refute in a replay
+either: the visits it needs never rise as knowledge grows, and a replay pays
+every visit the ordinary check pays. Keeping the record costs ordinary
+narrowing two flag stores and no visit.
 
 The event owns a page directory, an arena and two union buffers. Each signed
 fact's span names its cone in the arena. Spans live in pages of 64 consecutive
@@ -368,7 +369,8 @@ One attempt and the existing tier-lifetime `conflict_work` allowance (131,072
 visits by default) cover both resets, both replays, explanation construction
 and retention. Each actual admitted visit also consumes the caller's existing
 meter. A work, byte or retained-capacity refusal, or a final cone that is
-missing or too wide, loses this capture only. Global quota, allocation,
+missing, empty, too wide or names a literal that is not an input decision,
+loses this capture only. Global quota, allocation,
 representation, cancellation and deadline failures remain typed failures;
 their admitted work and observed peak are settled before returning. No partial
 explanation proves a new refutation or search exhaustion.

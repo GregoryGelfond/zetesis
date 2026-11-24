@@ -1883,7 +1883,7 @@ impl Narrower {
             .limits()
             .conflict_core;
         if core == ConflictCore::Used {
-            if !bound && scratch.common.classical_closure != ClassicalClosure::Closed {
+            if !bound && !scratch.common.classically_closed {
                 self.capture_used(subject.theory(), region, known, scratch, work, statistics)?;
             }
             return Ok(());
@@ -2217,34 +2217,19 @@ struct CommonScratch {
     matching: bool,
     /// The active carrier's knowledge changed since its last matching step.
     match_dirty: bool,
-    /// How far this narrowing is known to have closed under the classical
-    /// rules. Keeping it costs ordinary narrowing one store per narrowing and
-    /// one load, with at most one store, per learned-row or foundedness step
-    /// and per declined possible-sum check; no visit.
-    classical_closure: ClassicalClosure,
-}
-
-/// A narrowing's classical closure as far as it is known. `Short` and `Closed`
-/// are final for the narrowing: each records the first of the two events.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum ClassicalClosure {
-    /// Neither a classical fixed point nor a declined check has occurred.
-    #[default]
-    Open,
-    /// An optional possible-sum check declined first. Its row left the queue
-    /// unchecked, so the knowledge may stop short of the classical fixed point
-    /// even once every queue is empty.
-    Short,
-    /// The narrowing reached a classical fixed point without contradiction
+    /// This narrowing reached a classical fixed point without contradiction
     /// before a learned-row or possible-foundedness step ran: every classical
-    /// queue was empty and no optional check had declined. Its knowledge was
-    /// then closed under the classical rules and held every decision of the
-    /// region, so the region's fresh classical closure, which those monotone
-    /// rules derive from the decisions alone, lies inside it and cannot
-    /// contradict (`UsedReplayEligibility.replay_consistent`). A Used replay
-    /// of a region refuted afterwards would only repeat that closure; capture
-    /// makes no attempt.
-    Closed,
+    /// queue was empty. Its knowledge was then closed under the classical
+    /// rules as they run, bounded possible-sum checks included, and held every
+    /// decision of the region. Those rules are monotone, a bounded check
+    /// because a replay never needs fewer visits than the narrowing at the
+    /// same knowledge (`thresholds::possible_sums`). So the region's fresh
+    /// classical closure lies inside this knowledge and cannot contradict
+    /// (`UsedReplayEligibility.replay_consistent`): a Used replay of a region
+    /// refuted afterwards would only repeat that closure, and capture makes
+    /// no attempt. Keeping the flag costs ordinary narrowing one store per
+    /// narrowing and one per learned-row or foundedness step; no visit.
+    classically_closed: bool,
 }
 
 /// One candidate learning owner per worker, never inherited by a region.
@@ -2555,27 +2540,10 @@ impl NarrowingScratch {
 }
 
 impl CommonScratch {
-    /// Every classical queue is empty. The knowledge is classically closed
-    /// unless an optional possible-sum check declined earlier in this
-    /// narrowing.
-    fn reach_classical_fixed_point(&mut self) {
-        if self.classical_closure == ClassicalClosure::Open {
-            self.classical_closure = ClassicalClosure::Closed;
-        }
-    }
-
-    /// An optional possible-sum check declined. Once the knowledge was
-    /// closed, a later decline cannot reopen what that moment showed.
-    fn decline_possible_sum(&mut self) {
-        if self.classical_closure == ClassicalClosure::Open {
-            self.classical_closure = ClassicalClosure::Short;
-        }
-    }
-
     /// Discard every entry, keeping the capacity, for a narrowing over
     /// `atoms` atoms.
     fn prepare(&mut self, atoms: usize) {
-        self.classical_closure = ClassicalClosure::Open;
+        self.classically_closed = false;
         self.witnesses.clear();
         for &atom in &self.heads {
             self.pending.remove(atom);
@@ -2696,7 +2664,7 @@ struct NarrowingState<
     C: ReadingClass = AnswerSetsSought,
     H: reason_hooks::Hooks = reason_hooks::NoLog,
 > {
-    known: KnownMut<'a, W>,
+    known: KnownMut<'a, W, H>,
     lists: &'a mut CommonScratch,
     learning: C::Learning<'a>,
     hooks: H,
@@ -2705,7 +2673,7 @@ struct NarrowingState<
 /// Disjoint word views of one knowledge for a narrowing. Mask boundaries are
 /// checked once; the transparent views retain the same borrowed slices and
 /// inline bit operations, with no extra allocation or extent metadata.
-struct KnownMut<'a, C> {
+struct KnownMut<'a, C, H> {
     sure: Words<u64, &'a mut [u64]>,
     never: Words<u64, &'a mut [u64]>,
     atom_sure: Words<u64, &'a mut [u64]>,
@@ -2714,8 +2682,8 @@ struct KnownMut<'a, C> {
     seen: Words<u64, &'a mut [u64]>,
     /// A processed absorbing operand: true for OR, false for AND.
     witnessed: Words<u64, &'a mut [u64]>,
-    /// Read and counted only through the narrowing's hooks.
-    neutral_operands: reason_hooks::NeutralCounts<'a, C>,
+    /// Read and counted only through hooks of the narrowing's mode `H`.
+    neutral_operands: reason_hooks::NeutralCounts<'a, C, H>,
     unknown: &'a mut Counters<C>,
     thresholds: &'a mut [thresholds::State],
     seeded: &'a mut bool,
@@ -2725,7 +2693,7 @@ struct KnownMut<'a, C> {
 }
 
 impl<C> Known<C> {
-    fn borrow(&mut self) -> KnownMut<'_, C> {
+    fn borrow<H>(&mut self) -> KnownMut<'_, C, H> {
         let [sure, never, atom_sure, atom_never, seen, witnessed] = self.masks.split();
         KnownMut {
             sure,
@@ -3151,7 +3119,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 .state()
                 .is_some_and(|_| self.lists.matching && self.lists.match_dirty)
             {
-                self.lists.reach_classical_fixed_point();
+                self.lists.classically_closed = true;
                 // Learned rows read the carrier's knowledge with or without
                 // producers, before possible foundedness tests it.
                 let before = work.charged();
@@ -3161,7 +3129,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 matched?
             } else if let Some(producers) = producers {
                 debug_assert!(frozen.is_none(), "only original subjects have producers");
-                self.lists.reach_classical_fixed_point();
+                self.lists.classically_closed = true;
                 let before = work.charged();
                 let explanation_work = statistics.support_explanations.work;
                 let result = self.founded(
