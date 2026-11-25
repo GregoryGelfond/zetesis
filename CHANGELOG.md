@@ -43,6 +43,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   bindings falls from about 0.58 s to about 0.12 s with fourteen workers. A
   grounding batch's first task runs on the coordinator, and a one-task batch
   never enters the worker pool.
+- Parallel candidate workers no longer write a shared statistics counter that
+  a region leaves unchanged: a zero delta adds nothing and a maximum already
+  reached is not raised again. Each such write took the counter's cache line
+  from every other worker. With fourteen workers, nqueens-n10 falls from about
+  1.10 s to about 1.02 s; every reported count is unchanged.
 - Objective scoring tries the newest contribution key before searching the
   sorted keys and reads the control flags through a retained poll view.
   Scoring 4,194,304 bindings of `#minimize{1@0,X,Y:d(X),e(Y)}` falls from
