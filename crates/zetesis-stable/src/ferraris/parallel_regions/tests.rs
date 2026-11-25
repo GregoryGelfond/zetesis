@@ -325,6 +325,48 @@ fn live_explanation_receipts_add_only_worker_deltas() {
     assert_eq!(live.support_explanations(&coordinator), expected);
 }
 
+/// A worker's learning occupancy; the type admits no literal outside its crate.
+fn occupancy(
+    theory_rows: u64,
+    bound_rows: u64,
+    evicted: u64,
+    peak_bytes: u128,
+) -> LearningOccupancy {
+    let mut occupancy = LearningOccupancy::default();
+    occupancy.theory_rows = theory_rows;
+    occupancy.bound_rows = bound_rows;
+    occupancy.evicted = evicted;
+    occupancy.peak_bytes = peak_bytes;
+    occupancy
+}
+
+#[test]
+fn live_learning_occupancy_keeps_row_maxima_and_adds_evictions() {
+    let live = Live::default();
+    let first = occupancy(3, 1, 2, 40);
+    // Rows may fall as a ledger evicts; the live rows keep the largest seen.
+    let second = occupancy(2, 4, 5, 40);
+    let other_worker = occupancy(5, 0, 1, 24);
+    live.add_learning_occupancy(&LearningOccupancy::default(), &first);
+    live.add_learning_occupancy(&first, &second);
+    live.add_learning_occupancy(&second, &second);
+    live.add_learning_occupancy(&LearningOccupancy::default(), &other_worker);
+    let coordinator = occupancy(4, 2, 1, 32);
+    assert_eq!(live.learning_occupancy(coordinator), occupancy(5, 4, 7, 40));
+}
+
+#[test]
+fn unchanged_learning_occupancy_preserves_its_absolute_peak() {
+    let live = Live::default();
+    let empty = LearningOccupancy::default();
+    live.add_learning_occupancy(&empty, &empty);
+    assert_eq!(live.learning_occupancy(empty), empty);
+
+    let retained = occupancy(2, 0, 0, 112);
+    live.add_learning_occupancy(&retained, &retained);
+    assert_eq!(live.learning_occupancy(empty), retained);
+}
+
 #[test]
 fn raising_a_live_maximum_never_lowers_it() {
     let counter = AtomicU64::new(0);

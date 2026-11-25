@@ -324,11 +324,12 @@ impl LivePhase {
     }
 }
 
-// Every worker publishes after every region, so these counters are shared
-// cache lines. A write that changes nothing is skipped: a read-modify-write
-// takes the line from every other worker even when it adds zero or raises a
-// maximum that is already higher, and at many workers those transfers, not
-// the search, set the pace. Skipping them changes no published value.
+// Every worker publishes after every region, so the cache lines holding these
+// counters are written by every worker. A write that changes nothing is
+// skipped: a read-modify-write takes its line from every other worker even
+// when it adds zero or raises a maximum that is already higher, and when
+// regions are cheap those transfers can set the pace. Skipping them changes no
+// published value.
 impl Live {
     /// Add a worker's delta; a zero delta writes nothing.
     fn add(counter: &AtomicU64, amount: u64) {
