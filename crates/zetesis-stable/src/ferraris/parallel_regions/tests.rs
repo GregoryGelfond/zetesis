@@ -326,6 +326,15 @@ fn live_explanation_receipts_add_only_worker_deltas() {
 }
 
 #[test]
+fn raising_a_live_maximum_never_lowers_it() {
+    let counter = AtomicU64::new(0);
+    for (value, expected) in [(5, 5), (3, 5), (5, 5), (9, 9)] {
+        Live::raise(&counter, value);
+        assert_eq!(Live::read(&counter), expected);
+    }
+}
+
+#[test]
 fn unchanged_explanation_counts_preserve_absolute_peaks() {
     let live = Live::default();
     let empty = SupportExplanationStatistics::default();

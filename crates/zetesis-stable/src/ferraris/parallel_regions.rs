@@ -324,10 +324,27 @@ impl LivePhase {
     }
 }
 
+// Every worker publishes after every region, so these counters are shared
+// cache lines. A write that changes nothing is skipped: a read-modify-write
+// takes the line from every other worker even when it adds zero or raises a
+// maximum that is already higher, and at many workers those transfers, not
+// the search, set the pace. Skipping them changes no published value.
 impl Live {
+    /// Add a worker's delta; a zero delta writes nothing.
     fn add(counter: &AtomicU64, amount: u64) {
-        counter.fetch_add(amount, Ordering::Relaxed);
+        if amount != 0 {
+            counter.fetch_add(amount, Ordering::Relaxed);
+        }
     }
+
+    /// Raise a maximum to `value`. A maximum only grows, so one already at or
+    /// above `value` is left as read, and only a larger observation writes.
+    fn raise(counter: &AtomicU64, value: u64) {
+        if Self::read(counter) < value {
+            counter.fetch_max(value, Ordering::Relaxed);
+        }
+    }
+
     fn read(counter: &AtomicU64) -> u64 {
         counter.load(Ordering::Relaxed)
     }
@@ -365,10 +382,7 @@ impl Live {
                 after.cardinality_refuted,
             ),
         ] {
-            let delta = after - before;
-            if delta != 0 {
-                Self::add(counter, delta);
-            }
+            Self::add(counter, after - before);
         }
     }
 
@@ -410,12 +424,10 @@ impl Live {
             after.matched - before.matched,
         );
         Self::add(&self.support_explanation_cut, after.cut - before.cut);
-        if after.forced != before.forced {
-            Self::add(
-                &self.support_explanation_forced,
-                after.forced - before.forced,
-            );
-        }
+        Self::add(
+            &self.support_explanation_forced,
+            after.forced - before.forced,
+        );
         Self::add(
             &self.support_explanation_refuted,
             after.refuted - before.refuted,
@@ -425,9 +437,9 @@ impl Live {
             after.declined - before.declined,
         );
         Self::add(&self.support_explanation_work, after.work - before.work);
-        self.support_explanation_peak_bytes.fetch_max(
+        Self::raise(
+            &self.support_explanation_peak_bytes,
             u64::try_from(after.peak_bytes).unwrap_or(u64::MAX),
-            Ordering::Relaxed,
         );
     }
 
@@ -558,14 +570,12 @@ impl Live {
         if before == after && after.peak_bytes == 0 {
             return;
         }
-        self.learning_theory_rows
-            .fetch_max(after.theory_rows, Ordering::Relaxed);
-        self.learning_bound_rows
-            .fetch_max(after.bound_rows, Ordering::Relaxed);
+        Self::raise(&self.learning_theory_rows, after.theory_rows);
+        Self::raise(&self.learning_bound_rows, after.bound_rows);
         Self::add(&self.learning_evicted, after.evicted - before.evicted);
-        self.learning_peak_bytes.fetch_max(
+        Self::raise(
+            &self.learning_peak_bytes,
             u64::try_from(after.peak_bytes).unwrap_or(u64::MAX),
-            Ordering::Relaxed,
         );
     }
 
