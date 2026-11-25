@@ -1,5 +1,6 @@
-//! Authored source suppresses no lint outside its named foreign-interface
-//! exceptions. Every `#[allow]` is refused, as is every `#[expect]` the list
+//! Authored source suppresses no lint outside its named exceptions: those a
+//! foreign interface requires, and the forced inlining of per-event closure
+//! kernels. Every `#[allow]` is refused, as is every `#[expect]` the list
 //! below does not name, and every entry naming no present `#[expect]`, so the
 //! list cannot outlive its code. Compiler-generated attributes and procedural
 //! macro expansions are outside this token audit; Rust's deny gate still applies
@@ -12,10 +13,11 @@ use lint_attributes::Suppression;
 
 use crate::support::{authored_sources, repository, source};
 
-/// An `#[expect]` a foreign interface requires: the file, the item it
-/// annotates and the lint, with the interface constraint that requires it, as
-/// CONTRIBUTING asks. Adding one is a change to this audit, reviewed with the
-/// code that needs it.
+/// An `#[expect]` the policy admits: the file, the item it annotates and the
+/// lint, with the constraint that requires it, as CONTRIBUTING asks: a foreign
+/// interface's, or the measured cost of leaving a per-event kernel to the
+/// compiler's inlining. Adding one is a change to this audit, reviewed with
+/// the code that needs it.
 struct Exception {
     file: &'static str,
     item: &'static str,
@@ -24,12 +26,43 @@ struct Exception {
 }
 
 /// The named exceptions.
-const EXCEPTIONS: &[Exception] = &[Exception {
-    file: "crates/zetesis-cli/src/options.rs",
-    item: "read_host_memory",
-    lint: "unsafe_code",
-    constraint: "macOS reports physical memory only through system interfaces (sysctl or Mach host_info), each a foreign call: one sysctlbyname call for hw.memsize into a fixed eight-byte buffer",
-}];
+const EXCEPTIONS: &[Exception] = &[
+    Exception {
+        file: "crates/zetesis-cli/src/options.rs",
+        item: "read_host_memory",
+        lint: "unsafe_code",
+        constraint: "macOS reports physical memory only through system interfaces (sysctl or Mach host_info), each a foreign call: one sysctlbyname call for hw.memsize into a fixed eight-byte buffer",
+    },
+    kernel(REGIONS, "atom"),
+    kernel(REGIONS, "revisit"),
+    kernel(DEDUCTIONS, "node_from"),
+    kernel(DEDUCTIONS, "finish_reasoned_node"),
+    kernel(DEDUCTIONS, "node_axiom"),
+    kernel(DEDUCTIONS, "node_from_node"),
+    kernel(DEDUCTIONS, "node_from_pair"),
+    kernel(DEDUCTIONS, "contradiction_from"),
+    kernel(DEDUCTIONS, "chain_from_all"),
+    kernel(DEDUCTIONS, "chain_unit"),
+    kernel(DEDUCTIONS, "atom_from_node"),
+    kernel(DEDUCTIONS, "assumed_atom"),
+];
+
+const REGIONS: &str = "crates/zetesis-ferraris/src/regions.rs";
+const DEDUCTIONS: &str = "crates/zetesis-ferraris/src/regions/reason_hooks/deductions.rs";
+
+/// Ordinary closure and a Used replay share these per-event kernels, generic
+/// over their hooks. Only inlined into the closure loop do ordinary closure's
+/// no-op hooks fold away, and the compiler declines that unforced at their
+/// size, whatever the hint: measured over the corpus at equal work, the default
+/// path otherwise retires about 7% more instructions.
+const fn kernel(file: &'static str, item: &'static str) -> Exception {
+    Exception {
+        file,
+        item,
+        lint: "clippy::inline_always",
+        constraint: "a per-event closure kernel shared by ordinary closure and Used replay; its ordinary instantiation's no-op hooks fold away only when it is forced inline",
+    }
+}
 
 /// Whether `exception` names `suppression`, found in `file`.
 fn names(exception: &Exception, file: &str, suppression: &Suppression) -> bool {

@@ -3,6 +3,12 @@
 //! A reason is committed before the fact it explains. Opposition combines the
 //! incoming complete cone with the prior opposite cone; no missing reason is
 //! replaced by an axiom. Ordinary `NoLog` instantiations do not execute builders.
+//!
+//! These kernels run on closure events and are forced inline.
+//! Ordinary closure and a Used replay share them, generic over the hooks,
+//! and only inlined into the closure loop do the ordinary instantiation's
+//! no-op hooks fold away; the compiler declines that unforced at this size,
+//! whatever the hint. Each is a named exception of the authored-lint audit.
 
 use super::{Facts, Hooks};
 use crate::regions::reasons::{Event, Refusal, RuleBuilder};
@@ -10,6 +16,11 @@ use crate::regions::{Count, Meter, NarrowingState, ReadingClass, Step};
 use zetesis_algebra::Quota;
 
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn node_from<Q: Quota + ?Sized>(
         &mut self,
         node: usize,
@@ -31,6 +42,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     /// Complete a fact whose cone was already published. The split method
     /// permits a builder to borrow masks while mutating only the disjoint log.
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn finish_reasoned_node<Q: Quota + ?Sized>(
         &mut self,
         node: usize,
@@ -69,6 +85,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     /// Root membership and falsum use explicit theory laws at their call site;
     /// this empty-cone builder is never used as a missing-premise fallback.
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn node_axiom<Q: Quota + ?Sized>(
         &mut self,
         node: usize,
@@ -78,6 +99,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
         self.node_from(node, value, work, |_, _, _| Ok(()))
     }
 
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn node_from_node<Q: Quota + ?Sized>(
         &mut self,
         node: usize,
@@ -91,6 +117,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
         })
     }
 
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn node_from_pair<Q: Quota + ?Sized>(
         &mut self,
         node: usize,
@@ -106,6 +137,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     }
 
     /// A direct contradiction must provide every semantic premise itself.
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn contradiction_from<Q: Quota + ?Sized>(
         &mut self,
         work: &mut Meter<'_, Q>,
@@ -125,6 +161,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 }
 
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn chain_from_all<Q: Quota + ?Sized>(
         &mut self,
         index: &crate::regions::Narrower,
@@ -142,6 +183,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
         })
     }
 
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn chain_unit<Q: Quota + ?Sized>(
         &mut self,
         index: &crate::regions::Narrower,
@@ -162,6 +208,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
         })
     }
 
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn atom_from_node<Q: Quota + ?Sized>(
         &mut self,
         index: &crate::regions::Narrower,
@@ -180,6 +231,11 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 }
 
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     pub(in crate::regions) fn assumed_atom<Q: Quota + ?Sized>(
         &mut self,
         index: &crate::regions::Narrower,

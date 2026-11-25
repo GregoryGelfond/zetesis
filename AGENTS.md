@@ -53,8 +53,9 @@ agents. Apply the same standards to implementation, tests, proofs and tooling.
   Represent absence and incomplete results explicitly.
 - Resolve rustfmt, pedantic Clippy and documentation diagnostics in the code.
   Do not suppress `dead_code`, `unused` or `warnings`, manufacture uses or widen
-  visibility to evade a check. Follow the contributor guide for narrowly
-  justified foreign-interface lint exceptions.
+  visibility to evade a check. Follow the contributor guide for the narrowly
+  justified lint exceptions it admits: foreign interfaces and measured
+  per-event kernel inlining.
 - A test name states one proposition. Split independent claims; put rationale
   in comments. Fifty characters is a review cue, not a length limit. Assertions
   must detect a violation of the claimed behavior, including the execution route

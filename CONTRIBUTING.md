@@ -262,8 +262,8 @@ change that fixes the failure it records.
 zetesis-maintenance's `authored_lints` regression checks literal Rust attributes
 throughout the maintained source roots, including inactive `cfg_attr` branches
 and literal macro templates. Quoted examples are not attributes. It refuses
-every `#[allow]`, and every `#[expect]` its list of named foreign-interface
-exceptions does not name, and every workspace member's manifest that does not
+every `#[allow]`, and every `#[expect]` its list of named exceptions does not
+name, and every workspace member's manifest that does not
 hand its lints to the workspace with `[lints] workspace = true` alone. This
 complements the compiler and review: it does not expand procedural macros, and
 of Cargo configuration it reads only the members' lint tables. Keep
@@ -300,7 +300,16 @@ is admitted on the same terms, and only when the maintainers accept the foreign
 call that needs it: a narrow `expect(unsafe_code)` on the one item that makes
 the call, a `SAFETY` argument at the unsafe block that includes why the
 declaration matches the foreign prototype, and an entry in the audit's exception
-list, which is the register of every such call. A crate holding one denies
+list, which is the register of every such call.
+
+A per-event kernel that ordinary execution shares with an optional mode,
+generic over that mode, folds the ordinary instantiation's no-op operations
+away only when it is inlined into its loop, and the compiler declines to inline
+a large function unforced; an `inline` hint does not change that. Such a kernel
+may be forced inline under a narrow `expect(clippy::inline_always)` that states
+why, with an entry in the audit's exception list, when instructions retired on
+the default path at equal work receipts show the cost it removes. It remains an
+exception, subject to review. A crate holding one denies
 unsafe code rather than forbidding it. The one accepted call reads the host's
 physical memory on macOS (`sysctlbyname` for `hw.memsize`, in zetesis-cli). Avoid
 unbounded recursion on foreign input, unchecked arithmetic and hidden allocation

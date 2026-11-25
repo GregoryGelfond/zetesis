@@ -2818,6 +2818,11 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
     /// it learns the same. Masked occurrences remain falsum independently
     /// of the tested interpretation. A newly held atom has its support
     /// rechecked when producers are known.
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     fn atom<Q: Quota + ?Sized>(
         &mut self,
         index: &Narrower,
@@ -3410,6 +3415,11 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
     /// closure is abandoned with its pending events. Once this event proves a
     /// contradiction, no remaining neighbour can restore the region; leave its
     /// unread tail uncharged and abandon the knowledge with the region.
+    #[expect(
+        clippy::inline_always,
+        reason = "a per-event closure kernel: its ordinary no-op hooks fold away only when inlined"
+    )]
+    #[inline(always)]
     fn revisit<Q: Quota + ?Sized>(
         &mut self,
         subject: Context<'_, C>,
