@@ -2851,13 +2851,6 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
                 )
             })?;
         }
-        if !H::BOUNDED && !present && !opposite {
-            self.hooks.queue(
-                self.lists.learned.len(),
-                self.lists.learned.capacity(),
-                work,
-            )?;
-        }
         let step = if value {
             learn(&mut self.known.atom_sure, &self.known.atom_never, atom)
         } else {
