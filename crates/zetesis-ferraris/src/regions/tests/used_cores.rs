@@ -1073,8 +1073,9 @@ fn capture_with_learned_queue(empty_capacity: bool) -> [u64; 7] {
 
 #[test]
 fn used_replays_need_no_learned_atom_publication_capacity() {
-    // Capacity changes neither replay nor exact phase receipts. On the old
-    // source the zero-capacity call declines in the first Probe atom event.
+    // Capacity changes neither replay nor exact phase receipts: a Used replay
+    // never publishes a learned atom, so the publication queue's capacity is
+    // never read.
     assert_eq!(
         capture_with_learned_queue(true),
         capture_with_learned_queue(false)
