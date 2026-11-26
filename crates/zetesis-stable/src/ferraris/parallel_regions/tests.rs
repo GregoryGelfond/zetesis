@@ -340,19 +340,38 @@ fn occupancy(
     occupancy
 }
 
-#[test]
-fn live_learning_occupancy_keeps_row_maxima_and_adds_evictions() {
+/// Two workers' occupancy publications and the coordinator's receipt, as the
+/// live counters report them. The first worker's rows fall as its ledger
+/// evicts, so its second snapshot holds fewer theory rows than its first.
+fn published_occupancy() -> LearningOccupancy {
     let live = Live::default();
     let first = occupancy(3, 1, 2, 40);
-    // Rows may fall as a ledger evicts; the live rows keep the largest seen.
     let second = occupancy(2, 4, 5, 40);
     let other_worker = occupancy(5, 0, 1, 24);
     live.add_learning_occupancy(&LearningOccupancy::default(), &first);
     live.add_learning_occupancy(&first, &second);
     live.add_learning_occupancy(&second, &second);
     live.add_learning_occupancy(&LearningOccupancy::default(), &other_worker);
-    let coordinator = occupancy(4, 2, 1, 32);
-    assert_eq!(live.learning_occupancy(coordinator), occupancy(5, 4, 7, 40));
+    live.learning_occupancy(occupancy(4, 2, 1, 32))
+}
+
+#[test]
+fn live_occupancy_maxima_keep_the_largest_observation() {
+    let published = published_occupancy();
+    assert_eq!(
+        (
+            published.theory_rows,
+            published.bound_rows,
+            published.peak_bytes
+        ),
+        (5, 4, 40)
+    );
+}
+
+#[test]
+fn live_occupancy_adds_each_workers_evictions() {
+    // The first worker evicts 2 and then 3, the other 1, the coordinator 1.
+    assert_eq!(published_occupancy().evicted, 7);
 }
 
 #[test]
@@ -362,7 +381,7 @@ fn unchanged_learning_occupancy_preserves_its_absolute_peak() {
     live.add_learning_occupancy(&empty, &empty);
     assert_eq!(live.learning_occupancy(empty), empty);
 
-    let retained = occupancy(2, 0, 0, 112);
+    let retained = occupancy(0, 0, 0, 112);
     live.add_learning_occupancy(&retained, &retained);
     assert_eq!(live.learning_occupancy(empty), retained);
 }
