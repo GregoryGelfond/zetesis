@@ -2820,7 +2820,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
     /// rechecked when producers are known.
     #[expect(
         clippy::inline_always,
-        reason = "per-event closure kernel left out of line; forcing it measured to pay"
+        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
     )]
     #[inline(always)]
     fn atom<Q: Quota + ?Sized>(
@@ -3410,7 +3410,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
     /// unread tail uncharged and abandon the knowledge with the region.
     #[expect(
         clippy::inline_always,
-        reason = "per-event closure kernel left out of line; forcing it measured to pay"
+        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
     )]
     #[inline(always)]
     fn revisit<Q: Quota + ?Sized>(
