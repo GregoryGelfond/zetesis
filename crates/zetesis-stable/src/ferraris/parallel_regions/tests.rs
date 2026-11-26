@@ -387,6 +387,18 @@ fn unchanged_learning_occupancy_preserves_its_absolute_peak() {
 }
 
 #[test]
+fn unchanged_learning_occupancy_preserves_its_row_maxima() {
+    let live = Live::default();
+    let empty = LearningOccupancy::default();
+    // A nonzero peak keeps an unchanged snapshot from returning early, so its
+    // rows are published too.
+    let retained = occupancy(2, 1, 0, 112);
+    live.add_learning_occupancy(&retained, &retained);
+    let published = live.learning_occupancy(empty);
+    assert_eq!((published.theory_rows, published.bound_rows), (2, 1));
+}
+
+#[test]
 fn raising_a_live_maximum_never_lowers_it() {
     let counter = AtomicU64::new(0);
     for (value, expected) in [(5, 5), (3, 5), (5, 5), (9, 9)] {
