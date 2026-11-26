@@ -1,6 +1,6 @@
 //! Authored source suppresses no lint outside its named exceptions: those a
-//! foreign interface requires, and the forced inlining of per-event closure
-//! kernels. Every `#[allow]` is refused, as is every `#[expect]` the list
+//! foreign interface requires, and per-event closure kernels forced inline
+//! because forcing them was measured to pay. Every `#[allow]` is refused, as is every `#[expect]` the list
 //! below does not name, and every entry naming no present `#[expect]`, so the
 //! list cannot outlive its code. Compiler-generated attributes and procedural
 //! macro expansions are outside this token audit; Rust's deny gate still applies
@@ -15,9 +15,8 @@ use crate::support::{authored_sources, repository, source};
 
 /// An `#[expect]` the policy admits: the file, the item it annotates and the
 /// lint, with the constraint that requires it, as CONTRIBUTING asks: a foreign
-/// interface's, or the measured cost of leaving a per-event kernel to the
-/// compiler's inlining. Adding one is a change to this audit, reviewed with
-/// the code that needs it.
+/// interface's, or a recorded measurement that forcing a kernel inline pays.
+/// Adding one is a change to this audit, reviewed with the code that needs it.
 struct Exception {
     file: &'static str,
     item: &'static str,
@@ -50,17 +49,17 @@ const EXCEPTIONS: &[Exception] = &[
 const REGIONS: &str = "crates/zetesis-ferraris/src/regions.rs";
 const DEDUCTIONS: &str = "crates/zetesis-ferraris/src/regions/reason_hooks/deductions.rs";
 
-/// Ordinary closure and a Used replay share these per-event kernels, generic
-/// over their hooks. Only inlined into the closure loop do ordinary closure's
-/// no-op hooks fold away, and the compiler declines that unforced at their
-/// size, whatever the hint: measured over the corpus at equal work, the default
-/// path otherwise retires about 7% more instructions.
+/// A per-event closure kernel, shared by ordinary closure and a Used replay,
+/// that the compiler left out of line unforced. The twelve were forced inline as a set
+/// on the measurement "Forced inlining of the closure kernels" in
+/// `docs/book/reference/observations/README.md`, which also states when the
+/// exception reopens.
 const fn kernel(file: &'static str, item: &'static str) -> Exception {
     Exception {
         file,
         item,
         lint: "clippy::inline_always",
-        constraint: "a per-event closure kernel shared by ordinary closure and Used replay; its ordinary instantiation's no-op hooks fold away only when it is forced inline",
+        constraint: "a per-event closure kernel the compiler left out of line unforced; forcing the twelve as a set was measured to pay on the default path (docs/book/reference/observations/README.md)",
     }
 }
 

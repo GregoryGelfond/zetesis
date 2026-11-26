@@ -300,21 +300,27 @@ is admitted on the same terms, and only when the maintainers accept the foreign
 call that needs it: a narrow `expect(unsafe_code)` on the one item that makes
 the call, a `SAFETY` argument at the unsafe block that includes why the
 declaration matches the foreign prototype, and an entry in the audit's exception
-list, which is the register of every such call.
-
-A per-event kernel that ordinary execution shares with an optional mode,
-generic over that mode, folds the ordinary instantiation's no-op operations
-away only when it is inlined into its loop, and the compiler declines to inline
-a large function unforced; an `inline` hint does not change that. Such a kernel
-may be forced inline under a narrow `expect(clippy::inline_always)` that states
-why, with an entry in the audit's exception list, when instructions retired on
-the default path at equal work receipts show the cost it removes. It remains an
-exception, subject to review. A crate holding one denies
+list, which is the register of every such call. A crate holding one denies
 unsafe code rather than forbidding it. The one accepted call reads the host's
 physical memory on macOS (`sysctlbyname` for `hw.memsize`, in zetesis-cli). Avoid
 unbounded recursion on foreign input, unchecked arithmetic and hidden allocation
 or fallback behavior. Make malformed input, cancellation, partial results and
 writer/device failures intelligible typed outcomes.
+
+A per-event kernel the compiler leaves out of line may be forced inline when a
+recorded measurement shows that forcing it pays. The measurement compares
+instructions retired and wall time on the default path at equal work receipts,
+on workloads in the repository, and states its aggregation; it is recorded in
+the [observations reference](docs/book/reference/observations/README.md#forced-inlining-of-the-closure-kernels) with
+the source, toolchain, build profile and host. Kernels forced together are
+admitted on the measurement of the set. Each uses a narrow
+`expect(clippy::inline_always)` that states why and an entry in the audit's
+exception list. Such an exception is admitted only when the maintainers accept
+it, as an unsafe call is, and it reopens when a kernel's code changes beyond its
+comments, or when the toolchain or the release profile changes. The twelve
+closure kernels the audit names were measured under Rust 1.97.1 and the release
+profile (fat LTO, one codegen unit); an `inline` hint left them out of line
+there.
 
 Use `scripts/check.sh portable` for portable Rust tests, lint, strict docs
 and benchmark correctness, including the two maintained standalone Rust packages.

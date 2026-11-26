@@ -2599,6 +2599,65 @@ cells show between two runs of one executable (chain-arithmetic-1000 at
 line for line but the timings, the receipts of the eleven keyed programs
 and the renamed keys, as the fifth hypothesis said.
 
+## Forced inlining of the closure kernels
+
+Three interleaved rounds on 25 November 2026 on the reference host: a
+Mac16,8 with the Apple M4 Pro (ten performance and four efficiency cores),
+48 GiB of memory, macOS 26.6.2 (25G83), on AC power, Rust 1.97.1. Each
+executable is built from a `git archive` of its commit, in its own target
+directory, with
+`env -u CARGO_PROFILE_RELEASE_LTO -u CARGO_PROFILE_RELEASE_CODEGEN_UNITS cargo build --locked --offline --release -p zetesis-cli --no-default-features --bin zetesis`,
+so the release profile applies (fat LTO, one codegen unit): `fc1b45518`
+leaves the twelve closure kernels the authored-lint audit names to the
+compiler (SHA-256
+`a3ec46e7a6fa1b31b271157697398946a4eb87cf8b633b205e28efb6c263279f`), and
+`8021e2932` forces them inline and is otherwise the same code (SHA-256
+`35a0302871107ed9c46b672be4e4808364f79b839e3f31c29f5f1b329ca0a7af`).
+Every program under `examples/` was screened once unforced under a 60 s cap;
+the 15 whose screen took at least 50 ms ran three interleaved rounds of both
+executables as
+`zetesis solve --backend cpu --oracle auto --grounder auto --threads 1 --all --memory 25769803776 --color never --json --stats PROGRAM`
+from the program's directory, each round once the one-minute load average was
+below 2. A program counts when every run completes with equal work receipts
+and equal outcomes. `examples/family-crossing/integrated.lp` does not: its
+learned search engages by elapsed time, so its work differs between runs of
+one executable. [kernel-inlining-8021e2932.json](kernel-inlining-8021e2932.json)
+is the derived record, with each program's digest and both medians. Wall times
+are `/usr/bin/time` real seconds, resolved to 0.01 s.
+
+Medians of the three rounds:
+
+| Program | Wall, unforced → forced (s) | Instructions, unforced → forced | Ratio |
+|---|---:|---:|---:|
+| `examples/vaelii-exact/cover90.lp` | 19.75 → 18.64 | 461.36 G → 430.66 G | 0.9335 |
+| `examples/wide-mastermind/68/mm-68-examples.lp` | 0.90 → 0.89 | 18.67 G → 18.36 G | 0.9836 |
+| `examples/vaelii-exact/cover60.lp` | 0.65 → 0.62 | 15.27 G → 14.31 G | 0.9374 |
+| `examples/vaelii-reconstructed/queens12.lp` | 0.59 → 0.56 | 10.87 G → 10.27 G | 0.9445 |
+| `examples/scalability/poker/draw_poker_tests.lp` | 0.33 → 0.33 | 7.51 G → 7.42 G | 0.9875 |
+| `examples/vaelii-reconstructed/sg1k.lp` | 0.32 → 0.32 | 7.35 G → 7.34 G | 0.9998 |
+| `examples/vaelii-reconstructed/agg10k.lp` | 0.26 → 0.26 | 5.68 G → 5.68 G | 1.0004 |
+| `examples/vaelii-reconstructed/closure10k.lp` | 0.19 → 0.19 | 4.26 G → 4.26 G | 1.0004 |
+| `examples/vaelii-reconstructed/stratrec10k.lp` | 0.14 → 0.14 | 3.13 G → 3.12 G | 0.9988 |
+| `examples/vaelii-reconstructed/arith10k.lp` | 0.12 → 0.12 | 2.69 G → 2.69 G | 0.9992 |
+| `examples/vaelii-exact/pigeonhole9.lp` | 0.10 → 0.10 | 2.52 G → 2.34 G | 0.9282 |
+| `examples/vaelii-reconstructed/naf10k.lp` | 0.10 → 0.10 | 2.18 G → 2.18 G | 0.9989 |
+| `examples/vaelii-reconstructed/firstask10k.lp` | 0.08 → 0.08 | 1.88 G → 1.88 G | 0.9981 |
+| `examples/scalability/mastermind.lp` | 0.05 → 0.05 | 1.06 G → 1.01 G | 0.9500 |
+
+Over the 14 programs the forced executable retires 6.0% fewer instructions in
+total, 2.5% fewer by the geometric mean of the per-program ratios, and takes
+5.0% less wall time in total, 1.2% less by geometric mean. No program retires
+more instructions or takes longer; the gain falls on the programs whose search
+dominates (cover90, cover60, queens12, pigeonhole9, mastermind), and the ones
+grounding dominates are unchanged. An experimental build of `3e8adad0e` with
+`#[inline]` on the same twelve (SHA-256
+`d1720488e20f508cd9e1060e8dabed852ee36c48aa6b8e44fcc2ac67d9ce2425`) stayed
+within 0.3% of the unforced instruction counts on cover60, queens12,
+pigeonhole9 and mastermind, against 5% to 7% fewer when forced. The twelve are
+forced as one set on this measurement. As the contributor guide states, the
+exception reopens when a kernel's code changes beyond its comments, or when
+the toolchain or the release profile changes.
+
 ## Keys renamed since these records
 
 The records above keep the spellings of their day. A later record spells these keys as the second column says.
