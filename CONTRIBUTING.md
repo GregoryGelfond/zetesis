@@ -307,8 +307,8 @@ unbounded recursion on foreign input, unchecked arithmetic and hidden allocation
 or fallback behavior. Make malformed input, cancellation, partial results and
 writer/device failures intelligible typed outcomes.
 
-A per-event kernel may be forced inline, alone or with the set it is forced
-with, when a recorded measurement shows that forcing pays. The measurement
+A per-event kernel may be forced inline, alone or as one of a set measured
+together, when a recorded measurement shows that forcing pays. The measurement
 compares instructions retired, with an instrument the record names, and wall
 time as zetesis-bench measures it, on the default path at equal work receipts,
 on workloads in the repository, and states its aggregation; it is recorded in
@@ -320,7 +320,7 @@ audit's exception list. Such an exception is admitted only when the
 maintainers accept it, as an unsafe call is. It reopens, with the whole set it
 was admitted with, when a kernel's code changes beyond its comments and its
 expectation's reason, or when the toolchain or the release profile changes.
-[The twelve closure kernels the audit names](docs/book/reference/observations/README.md#forced-inlining-of-the-closure-kernels)
+[The closure kernels the audit names](docs/book/reference/observations/README.md#forced-inlining-of-the-closure-kernels)
 are one such set, measured under Rust 1.97.1 and the release profile (fat LTO,
 one codegen unit).
 

@@ -2,10 +2,11 @@
 //! foreign interface requires, and a set of per-event closure kernels forced
 //! inline because forcing the set was measured to pay. Every `#[allow]` is
 //! refused, as is every `#[expect]` the list below does not name, and every
-//! entry naming no present `#[expect]`, so the list cannot outlive its code. Compiler-generated attributes and procedural
-//! macro expansions are outside this token audit; Rust's deny gate still applies
-//! to the compiled code. Nor can a manifest set lints of its own: every
-//! workspace member's `[lints]` table hands its policy to the workspace's.
+//! entry naming no present `#[expect]`, so the list cannot outlive its code.
+//! Compiler-generated attributes and procedural macro expansions are outside
+//! this token audit; Rust's deny gate still applies to the compiled code. Nor
+//! can a manifest set lints of its own: every workspace member's `[lints]`
+//! table hands its policy to the workspace's.
 
 mod lint_attributes;
 
@@ -51,15 +52,16 @@ const REGIONS: &str = "crates/zetesis-ferraris/src/regions.rs";
 const DEDUCTIONS: &str = "crates/zetesis-ferraris/src/regions/reason_hooks/deductions.rs";
 
 /// A per-event closure kernel shared by ordinary closure and a Used replay. The
-/// twelve are forced inline as one set on the measurement "Forced inlining of
-/// the closure kernels" in `docs/book/reference/observations/README.md`;
-/// CONTRIBUTING states when the set reopens.
+/// kernels named here are forced inline as one set on the measurement "Forced
+/// inlining of the closure kernels" in
+/// `docs/book/reference/observations/README.md`; CONTRIBUTING states when the
+/// set reopens.
 const fn kernel(file: &'static str, item: &'static str) -> Exception {
     Exception {
         file,
         item,
         lint: "clippy::inline_always",
-        constraint: "a per-event closure kernel forced inline with the other eleven; forcing the set was measured to pay on the default path (docs/book/reference/observations/README.md)",
+        constraint: "a per-event closure kernel forced inline with the other kernels named here; forcing the set was measured to pay on the default path (docs/book/reference/observations/README.md)",
     }
 }
 

@@ -6,9 +6,9 @@
 //!
 //! These kernels run on closure events, shared by ordinary closure and a Used
 //! replay. With `NarrowingState::revisit` and `::atom` they are forced inline
-//! as one set of twelve, because forcing the set was measured to pay on the
-//! default path; the observations reference records that measurement, and each
-//! kernel is a named exception of the authored-lint audit.
+//! as the one set the authored-lint audit names, because forcing the set was
+//! measured to pay on the default path; the observations reference records
+//! that measurement.
 
 use super::{Facts, Hooks};
 use crate::regions::reasons::{Event, Refusal, RuleBuilder};
@@ -18,7 +18,7 @@ use zetesis_algebra::Quota;
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn node_from<Q: Quota + ?Sized>(
@@ -44,7 +44,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// permits a builder to borrow masks while mutating only the disjoint log.
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn finish_reasoned_node<Q: Quota + ?Sized>(
@@ -87,7 +87,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// this empty-cone builder is never used as a missing-premise fallback.
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn node_axiom<Q: Quota + ?Sized>(
@@ -101,7 +101,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn node_from_node<Q: Quota + ?Sized>(
@@ -119,7 +119,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn node_from_pair<Q: Quota + ?Sized>(
@@ -139,7 +139,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// A direct contradiction must provide every semantic premise itself.
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn contradiction_from<Q: Quota + ?Sized>(
@@ -163,7 +163,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn chain_from_all<Q: Quota + ?Sized>(
@@ -185,7 +185,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn chain_unit<Q: Quota + ?Sized>(
@@ -210,7 +210,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn atom_from_node<Q: Quota + ?Sized>(
@@ -233,7 +233,7 @@ impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
 impl<W: Count, C: ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     #[expect(
         clippy::inline_always,
-        reason = "closure kernel forced with the other eleven; forcing the set measured to pay"
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
     )]
     #[inline(always)]
     pub(in crate::regions) fn assumed_atom<Q: Quota + ?Sized>(
