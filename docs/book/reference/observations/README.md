@@ -2606,20 +2606,25 @@ one set. They were measured at `1401e88b6` on 25 and 26 November 2026 on the
 reference host: a Mac16,8 with the Apple M4 Pro (ten performance and four
 efficiency cores), 48 GiB of memory, macOS 26.6.2 (25G83), on AC power, Rust
 1.97.1. Gregory Gelfond re-admitted the set on this measurement on 26 November
-2026, after a member's code changed at `e14cdfd7c`.
+2026, after a member's code changed at `e14cdfd7c`, and confirmed the
+acceptance on 28 November 2026 on this record, which states the gate that ran
+out.
 
 Each executable is built from a `git archive` of `1401e88b6`, in its own target
 directory, with
 `env -u CARGO_PROFILE_RELEASE_LTO -u CARGO_PROFILE_RELEASE_CODEGEN_UNITS cargo build --locked --offline --release -p zetesis-cli --no-default-features --bin zetesis`,
-so the release profile applies (fat LTO, one codegen unit):
+so the release profile applies (fat LTO, one codegen unit). A kernel's
+attribute pair is its `#[expect(clippy::inline_always, reason = …)]` with its
+`#[inline(always)]`.
 
 | Executable | Source | SHA-256 | `__text` (`size -m`) |
 |---|---|---|---:|
 | forced | `1401e88b6` as committed | `b05bd2df71dfb388e6b7cec8fce2b2332e61b50057945f62fe01771ec89c1199` | 12,326,464 |
-| unforced | the twelve attribute pairs removed (not committed) | `1065e5e9744d7efef1e4a76c79240994d8c426828dac3824e1b262a6c0ded9c7` | 12,006,404 |
-| hint | each pair replaced by `#[inline]` (not committed) | `13780af8d3136b96cc9b75891a875ef5ce3fd2e5f0534a714fc70c9e05f378ae` | 12,006,564 |
+| unforced | every kernel's attribute pair removed (not committed) | `1065e5e9744d7efef1e4a76c79240994d8c426828dac3824e1b262a6c0ded9c7` | 12,006,404 |
+| hint | every kernel's attribute pair replaced by `#[inline]` (not committed) | `13780af8d3136b96cc9b75891a875ef5ce3fd2e5f0534a714fc70c9e05f378ae` | 12,006,564 |
 
-Every program under `examples/` was screened once unforced under a 60 s cap.
+Every one of the 165 programs under `examples/` was screened once unforced
+under a 60 s cap.
 `examples/vaelii-exact/pigeonhole13.lp` reached the cap and is censored; 15
 screens completed in at least 50 ms. A program counts when every run of every
 executable, in both instruments, completes with equal work receipts
@@ -2631,9 +2636,13 @@ Fourteen programs count.
 Wall time is zetesis-bench's timed phase (harness SHA-256
 `0097f4dcb0bd778c576a34d4bbdb2446eacbbb6da378c3ff33c012d621a40fb4`), one
 worker on the default path with every answer, in three rounds of the three
-executables with the order rotated each round, each command after the
-one-minute load average fell below 2 (waiting at most ten minutes); clingo
-5.8.2 qualified every answer in the same commands. Instructions retired are the
+executables with the order rotated each round, each command on AC power after
+a gate that waits up to ten minutes for the one-minute load average to fall
+below 2 and then proceeds. The first command, round 1's unforced, began after
+its gate ran out, at a load of 2.14 after 600 s; its samples are the unforced
+medians of agg10k, arith10k, closure10k, sg1k and stratrec10k. Every other
+command passed its gate. clingo 5.8.2 qualified every answer in the same
+commands. Instructions retired are the
 `instructions retired` line of `/usr/bin/time -l`, which zetesis-bench does not
 measure, taken by a separate runner with the bench's native argv,
 `zetesis solve --backend cpu --oracle auto --grounder auto --threads 1 --all --memory 25769803776 --color never --json --stats PROGRAM`,

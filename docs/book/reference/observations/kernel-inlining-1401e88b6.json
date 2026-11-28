@@ -8,12 +8,12 @@
    "text_bytes": 12326464
   },
   "unforced": {
-   "build": "1401e88b6 with the twelve forced-inline attribute pairs removed (not committed)",
+   "build": "1401e88b6 with each kernel's attribute pair, its #[expect(clippy::inline_always, reason = ...)] with its #[inline(always)], removed (not committed)",
    "sha256": "1065e5e9744d7efef1e4a76c79240994d8c426828dac3824e1b262a6c0ded9c7",
    "text_bytes": 12006404
   },
   "hint": {
-   "build": "1401e88b6 with each attribute pair replaced by #[inline] (not committed)",
+   "build": "1401e88b6 with each kernel's attribute pair replaced by #[inline] (not committed)",
    "sha256": "13780af8d3136b96cc9b75891a875ef5ce3fd2e5f0534a714fc70c9e05f378ae",
    "text_bytes": 12006564
   }
@@ -24,7 +24,73 @@
  "host": "Mac16,8, Apple M4 Pro (ten performance and four efficiency cores), 48 GiB, macOS 26.6.2 (25G83), AC power",
  "wall_time": {
   "instrument": "zetesis-bench (sha256 0097f4dcb0bd778c576a34d4bbdb2446eacbbb6da378c3ff33c012d621a40fb4), the timed phase of each case; clingo 5.8.2 qualified every answer in the same commands",
-  "protocol": "one worker, default path, every answer; three rounds of the three executables, the order rotated each round; each command after the one-minute load average fell below 2 (at most ten minutes) on AC power; per-program median of the three timed samples",
+  "protocol": "one worker, default path, every answer; three rounds of the three executables, the order rotated each round; each command on AC power after a gate that waits, at most ten minutes, for the one-minute load average to fall below 2 and then proceeds; per-program median of the three timed samples",
+  "gates": [
+   {
+    "command": "r1-unforced",
+    "load1": 2.14,
+    "waited_seconds": 600,
+    "ran_out": true
+   },
+   {
+    "command": "r1-hint",
+    "load1": 1.67,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r1-forced",
+    "load1": 1.8,
+    "waited_seconds": 75,
+    "ran_out": false
+   },
+   {
+    "command": "r2-hint",
+    "load1": 1.66,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r2-forced",
+    "load1": 1.82,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r2-unforced",
+    "load1": 1.38,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-forced",
+    "load1": 1.55,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-unforced",
+    "load1": 1.09,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-hint",
+    "load1": 1.37,
+    "waited_seconds": 0,
+    "ran_out": false
+   }
+  ],
+  "gates_ran_out": [
+   "r1-unforced"
+  ],
+  "medians_from_a_command_whose_gate_ran_out": [
+   "examples/vaelii-reconstructed/agg10k.lp",
+   "examples/vaelii-reconstructed/arith10k.lp",
+   "examples/vaelii-reconstructed/closure10k.lp",
+   "examples/vaelii-reconstructed/sg1k.lp",
+   "examples/vaelii-reconstructed/stratrec10k.lp"
+  ],
   "report_sha256": {
    "r1-forced.json": "4f2f968d4d3a58bb68ef9033dbd9ba892cf844fc3bf8bb79c4950ab5836c55e3",
    "r1-hint.json": "1988899932f3842d718b5a25072635ea4037e8bc5aec7fbcc72844e65b992975",
@@ -59,7 +125,9 @@
    "--stats",
    "PROGRAM"
   ],
-  "protocol": "every examples/**/*.lp screened once unforced under a 60 s cap; programs whose screen completed in at least 50 ms run three rounds of the three executables from their own directory, the order rotated each round, each round after the same load gate (no gate ran out); per-program median",
+  "protocol": "every one of the examples/**/*.lp programs screened once unforced under a 60 s cap; programs whose screen completed in at least 50 ms run three rounds of the three executables from their own directory, the order rotated each round, each round after the same load gate; per-program median",
+  "gates_ran_out": 0,
+  "gates": 45,
   "raw_capture_sha256": "1376ca2bda5315ab224b15f37c50b9e5894919dd0c04d601e0e26ed1710bde68"
  },
  "admission": "a program counts when every run of every executable, in both instruments, completes with equal statistics.search.work (absent where a program runs no search) and equal outcome digests",
@@ -71,12 +139,9 @@
  "not_counted": [
   "examples/family-crossing/integrated.lp"
  ],
- "accepted": "re-admitted as one set by Gregory Gelfond on 2026-11-26 on this measurement",
+ "accepted": "re-admitted as one set by Gregory Gelfond on 2026-11-26 on this measurement, and confirmed on 2026-11-28 on this record, which states the gate that ran out",
  "summary": {
   "programs_screened": 165,
-  "screens_censored_at_cap": [
-   "examples/vaelii-exact/pigeonhole13.lp"
-  ],
   "screens_completed_at_least_50ms": 15,
   "programs_counted": 14,
   "hint_instructions_total_ratio": 0.999943551775955,
@@ -95,15 +160,18 @@
    "work": 5112352,
    "unforced": {
     "instructions_median": 1061165419,
-    "wall_seconds_median": 0.050327458
+    "wall_seconds_median": 0.050327458,
+    "wall_median_from": "r3-unforced"
    },
    "hint": {
     "instructions_median": 1058997165,
-    "wall_seconds_median": 0.050292875
+    "wall_seconds_median": 0.050292875,
+    "wall_median_from": "r1-hint"
    },
    "forced": {
     "instructions_median": 1006837233,
-    "wall_seconds_median": 0.047241459
+    "wall_seconds_median": 0.047241459,
+    "wall_median_from": "r1-forced"
    }
   },
   {
@@ -112,15 +180,18 @@
    "work": 38068395,
    "unforced": {
     "instructions_median": 7512055795,
-    "wall_seconds_median": 0.333667833
+    "wall_seconds_median": 0.333667833,
+    "wall_median_from": "r2-unforced"
    },
    "hint": {
     "instructions_median": 7506657114,
-    "wall_seconds_median": 0.33355825
+    "wall_seconds_median": 0.33355825,
+    "wall_median_from": "r2-hint"
    },
    "forced": {
     "instructions_median": 7412432613,
-    "wall_seconds_median": 0.329150792
+    "wall_seconds_median": 0.329150792,
+    "wall_median_from": "r1-forced"
    }
   },
   {
@@ -129,15 +200,18 @@
    "work": 77218518,
    "unforced": {
     "instructions_median": 15256942195,
-    "wall_seconds_median": 0.645681083
+    "wall_seconds_median": 0.645681083,
+    "wall_median_from": "r3-unforced"
    },
    "hint": {
     "instructions_median": 15260185942,
-    "wall_seconds_median": 0.648651083
+    "wall_seconds_median": 0.648651083,
+    "wall_median_from": "r1-hint"
    },
    "forced": {
     "instructions_median": 14323090488,
-    "wall_seconds_median": 0.61100475
+    "wall_seconds_median": 0.61100475,
+    "wall_median_from": "r3-forced"
    }
   },
   {
@@ -146,15 +220,18 @@
    "work": 2723377513,
    "unforced": {
     "instructions_median": 461001135908,
-    "wall_seconds_median": 19.409117083
+    "wall_seconds_median": 19.409117083,
+    "wall_median_from": "r3-unforced"
    },
    "hint": {
     "instructions_median": 461001284870,
-    "wall_seconds_median": 19.346357958
+    "wall_seconds_median": 19.346357958,
+    "wall_median_from": "r3-hint"
    },
    "forced": {
     "instructions_median": 430987951254,
-    "wall_seconds_median": 18.308824209
+    "wall_seconds_median": 18.308824209,
+    "wall_median_from": "r1-forced"
    }
   },
   {
@@ -163,15 +240,18 @@
    "work": 21465793,
    "unforced": {
     "instructions_median": 2522178535,
-    "wall_seconds_median": 0.107400667
+    "wall_seconds_median": 0.107400667,
+    "wall_median_from": "r3-unforced"
    },
    "hint": {
     "instructions_median": 2522001544,
-    "wall_seconds_median": 0.10733975
+    "wall_seconds_median": 0.10733975,
+    "wall_median_from": "r2-hint"
    },
    "forced": {
     "instructions_median": 2343466415,
-    "wall_seconds_median": 0.101341833
+    "wall_seconds_median": 0.101341833,
+    "wall_median_from": "r3-forced"
    }
   },
   {
@@ -180,15 +260,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 5690209571,
-    "wall_seconds_median": 0.2582685
+    "wall_seconds_median": 0.2582685,
+    "wall_median_from": "r1-unforced"
    },
    "hint": {
     "instructions_median": 5681122172,
-    "wall_seconds_median": 0.258318
+    "wall_seconds_median": 0.258318,
+    "wall_median_from": "r1-hint"
    },
    "forced": {
     "instructions_median": 5686107921,
-    "wall_seconds_median": 0.256465583
+    "wall_seconds_median": 0.256465583,
+    "wall_median_from": "r3-forced"
    }
   },
   {
@@ -197,15 +280,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 2697394332,
-    "wall_seconds_median": 0.124960625
+    "wall_seconds_median": 0.124960625,
+    "wall_median_from": "r1-unforced"
    },
    "hint": {
     "instructions_median": 2699558084,
-    "wall_seconds_median": 0.125106417
+    "wall_seconds_median": 0.125106417,
+    "wall_median_from": "r2-hint"
    },
    "forced": {
     "instructions_median": 2694184149,
-    "wall_seconds_median": 0.124969291
+    "wall_seconds_median": 0.124969291,
+    "wall_median_from": "r2-forced"
    }
   },
   {
@@ -214,15 +300,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 4260941298,
-    "wall_seconds_median": 0.195596917
+    "wall_seconds_median": 0.195596917,
+    "wall_median_from": "r1-unforced"
    },
    "hint": {
     "instructions_median": 4265858528,
-    "wall_seconds_median": 0.195867791
+    "wall_seconds_median": 0.195867791,
+    "wall_median_from": "r2-hint"
    },
    "forced": {
     "instructions_median": 4261916905,
-    "wall_seconds_median": 0.194379209
+    "wall_seconds_median": 0.194379209,
+    "wall_median_from": "r1-forced"
    }
   },
   {
@@ -231,15 +320,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 1891839083,
-    "wall_seconds_median": 0.085425583
+    "wall_seconds_median": 0.085425583,
+    "wall_median_from": "r3-unforced"
    },
    "hint": {
     "instructions_median": 1886156969,
-    "wall_seconds_median": 0.086995583
+    "wall_seconds_median": 0.086995583,
+    "wall_median_from": "r1-hint"
    },
    "forced": {
     "instructions_median": 1887138692,
-    "wall_seconds_median": 0.085430458
+    "wall_seconds_median": 0.085430458,
+    "wall_median_from": "r2-forced"
    }
   },
   {
@@ -248,15 +340,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 2187575000,
-    "wall_seconds_median": 0.10097775
+    "wall_seconds_median": 0.10097775,
+    "wall_median_from": "r2-unforced"
    },
    "hint": {
     "instructions_median": 2186665796,
-    "wall_seconds_median": 0.100835958
+    "wall_seconds_median": 0.100835958,
+    "wall_median_from": "r1-hint"
    },
    "forced": {
     "instructions_median": 2186377773,
-    "wall_seconds_median": 0.099315375
+    "wall_seconds_median": 0.099315375,
+    "wall_median_from": "r2-forced"
    }
   },
   {
@@ -265,15 +360,18 @@
    "work": 114521896,
    "unforced": {
     "instructions_median": 10860574065,
-    "wall_seconds_median": 0.576287584
+    "wall_seconds_median": 0.576287584,
+    "wall_median_from": "r2-unforced"
    },
    "hint": {
     "instructions_median": 10848150500,
-    "wall_seconds_median": 0.576983208
+    "wall_seconds_median": 0.576983208,
+    "wall_median_from": "r3-hint"
    },
    "forced": {
     "instructions_median": 10274457091,
-    "wall_seconds_median": 0.551355959
+    "wall_seconds_median": 0.551355959,
+    "wall_median_from": "r2-forced"
    }
   },
   {
@@ -282,15 +380,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 7346360447,
-    "wall_seconds_median": 0.322796667
+    "wall_seconds_median": 0.322796667,
+    "wall_median_from": "r1-unforced"
    },
    "hint": {
     "instructions_median": 7347468929,
-    "wall_seconds_median": 0.320804834
+    "wall_seconds_median": 0.320804834,
+    "wall_median_from": "r3-hint"
    },
    "forced": {
     "instructions_median": 7350340200,
-    "wall_seconds_median": 0.321464333
+    "wall_seconds_median": 0.321464333,
+    "wall_median_from": "r2-forced"
    }
   },
   {
@@ -299,15 +400,18 @@
    "work": null,
    "unforced": {
     "instructions_median": 3123185687,
-    "wall_seconds_median": 0.145041834
+    "wall_seconds_median": 0.145041834,
+    "wall_median_from": "r1-unforced"
    },
    "hint": {
     "instructions_median": 3126314632,
-    "wall_seconds_median": 0.144953875
+    "wall_seconds_median": 0.144953875,
+    "wall_median_from": "r3-hint"
    },
    "forced": {
     "instructions_median": 3129156509,
-    "wall_seconds_median": 0.14355225
+    "wall_seconds_median": 0.14355225,
+    "wall_median_from": "r3-forced"
    }
   },
   {
@@ -316,15 +420,18 @@
    "work": 36739998,
    "unforced": {
     "instructions_median": 18683895083,
-    "wall_seconds_median": 0.892183875
+    "wall_seconds_median": 0.892183875,
+    "wall_median_from": "r2-unforced"
    },
    "hint": {
     "instructions_median": 18674316951,
-    "wall_seconds_median": 0.89484125
+    "wall_seconds_median": 0.89484125,
+    "wall_median_from": "r3-hint"
    },
    "forced": {
     "instructions_median": 18359950620,
-    "wall_seconds_median": 0.861892084
+    "wall_seconds_median": 0.861892084,
+    "wall_median_from": "r3-forced"
    }
   }
  ]
