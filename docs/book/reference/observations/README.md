@@ -2639,8 +2639,9 @@ worker on the default path with every answer, in three rounds of the three
 executables with the order rotated each round, each command on AC power after
 a gate that waits up to ten minutes for the one-minute load average to fall
 below 2 and then proceeds. The first command, round 1's unforced, began after
-its gate ran out, at a load of 2.14 after 600 s; its samples are the unforced
-medians of agg10k, arith10k, closure10k, sg1k and stratrec10k. Every other
+its gate ran out, at a load of 2.14 after 600 s; five of its fourteen samples
+are medians, the unforced medians of agg10k, arith10k, closure10k, sg1k and
+stratrec10k. Every other
 command passed its gate. clingo 5.8.2 qualified every answer in the same
 commands. Instructions retired are the
 `instructions retired` line of `/usr/bin/time -l`, which zetesis-bench does not

@@ -5,10 +5,9 @@
 //! replaced by an axiom. Ordinary `NoLog` instantiations do not execute builders.
 //!
 //! These kernels run on closure events, shared by ordinary closure and a Used
-//! replay. With `NarrowingState::revisit` and `::atom` they are forced inline
-//! as the one set the authored-lint audit names, because forcing the set was
-//! measured to pay on the default path; the observations reference records
-//! that measurement.
+//! replay. They are members of a set forced inline together, which the
+//! authored-lint audit names, because forcing the set was measured to pay on
+//! the default path; the observations reference records that measurement.
 
 use super::{Facts, Hooks};
 use crate::regions::reasons::{Event, Refusal, RuleBuilder};

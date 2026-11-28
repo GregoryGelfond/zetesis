@@ -81,16 +81,20 @@
     "ran_out": false
    }
   ],
-  "gates_ran_out": [
+  "commands_whose_gate_ran_out": [
    "r1-unforced"
   ],
-  "medians_from_a_command_whose_gate_ran_out": [
-   "examples/vaelii-reconstructed/agg10k.lp",
-   "examples/vaelii-reconstructed/arith10k.lp",
-   "examples/vaelii-reconstructed/closure10k.lp",
-   "examples/vaelii-reconstructed/sg1k.lp",
-   "examples/vaelii-reconstructed/stratrec10k.lp"
-  ],
+  "medians_from_commands_whose_gate_ran_out": {
+   "unforced": [
+    "examples/vaelii-reconstructed/agg10k.lp",
+    "examples/vaelii-reconstructed/arith10k.lp",
+    "examples/vaelii-reconstructed/closure10k.lp",
+    "examples/vaelii-reconstructed/sg1k.lp",
+    "examples/vaelii-reconstructed/stratrec10k.lp"
+   ],
+   "hint": [],
+   "forced": []
+  },
   "report_sha256": {
    "r1-forced.json": "4f2f968d4d3a58bb68ef9033dbd9ba892cf844fc3bf8bb79c4950ab5836c55e3",
    "r1-hint.json": "1988899932f3842d718b5a25072635ea4037e8bc5aec7fbcc72844e65b992975",
@@ -126,8 +130,8 @@
    "PROGRAM"
   ],
   "protocol": "every one of the examples/**/*.lp programs screened once unforced under a 60 s cap; programs whose screen completed in at least 50 ms run three rounds of the three executables from their own directory, the order rotated each round, each round after the same load gate; per-program median",
-  "gates_ran_out": 0,
-  "gates": 45,
+  "gate_count": 45,
+  "gates_ran_out_count": 0,
   "raw_capture_sha256": "1376ca2bda5315ab224b15f37c50b9e5894919dd0c04d601e0e26ed1710bde68"
  },
  "admission": "a program counts when every run of every executable, in both instruments, completes with equal statistics.search.work (absent where a program runs no search) and equal outcome digests",
