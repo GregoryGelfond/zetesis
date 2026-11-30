@@ -263,6 +263,21 @@ setup and keyed-group validation. Do not add them to production or to the four
 construction subtotals; the remaining production work includes those excluded
 steps, rule traversal, variants, domain guards and subsequent producer selection.
 
+Within join work, `support_key_insertion_work` exposes the existing prepaid
+head-key insertion tariff: projected slot count plus two for each eligible
+attempt, including duplicates. The charge precedes projection, so a later
+projection refusal or decline retains an admitted tariff. Separate projection,
+transport and freeze charges are excluded. This nested observation adds no work
+debit and changes none of the older counters; do not add it to join, production
+or construction totals. It measures the fixed logical tariff, not native
+interner operations or distinct inserted keys.
+
+The library field and human/JSON key use this same name. The grounding
+attribution object retains schema 1 with this additional work field. Older
+records omit it; absence means unreported, not measured zero. New records use
+zero when no tariff was observed and `null` (`unavailable` in human output) if
+its checked accumulation overflowed or a merged constituent was unavailable.
+
 Subtracting these subtotals from construction work leaves plan preparation,
 initial scheduling, snapshot/query preparation and round control. Preparation
 before this build and later completed-support query setup are outside the total.

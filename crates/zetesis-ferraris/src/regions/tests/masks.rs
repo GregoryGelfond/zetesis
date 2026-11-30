@@ -178,7 +178,7 @@ fn known_views_keep_the_same_disjoint_spans() {
     let pointer = known.masks.words.as_ptr();
     let expected = known.masks.slices().map(|span| (span.as_ptr(), span.len()));
     {
-        let mut view = known.borrow();
+        let mut view = known.borrow::<super::super::reason_hooks::NoLog>();
         let spans = [
             &mut view.sure,
             &mut view.never,
@@ -218,12 +218,18 @@ fn known_view_keeps_the_original_borrowed_record_layout() {
         support_progress: &'a mut support::Progress,
         shortened: &'a mut bool,
     }
-    assert_eq!(size_of::<KnownMut<'_, u16>>(), size_of::<Original<'_>>());
-    assert_eq!(align_of::<KnownMut<'_, u16>>(), align_of::<Original<'_>>());
+    assert_eq!(
+        size_of::<KnownMut<'_, u16, super::super::reason_hooks::NoLog>>(),
+        size_of::<Original<'_>>()
+    );
+    assert_eq!(
+        align_of::<KnownMut<'_, u16, super::super::reason_hooks::NoLog>>(),
+        align_of::<Original<'_>>()
+    );
     macro_rules! offset {
         ($field:ident) => {
             assert_eq!(
-                offset_of!(KnownMut<'_, u16>, $field),
+                offset_of!(KnownMut<'_, u16, super::super::reason_hooks::NoLog>, $field),
                 offset_of!(Original<'_>, $field)
             );
         };

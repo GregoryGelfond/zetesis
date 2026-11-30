@@ -438,3 +438,66 @@ fn documented_two_qbf_evidence_command_selects_qualification() {
         .all(|slot| slot.phase == zetesis_validation::performance::Phase::Qualification)
     );
 }
+
+#[test]
+fn used_core_profiles_keep_explicit_event_bytes_across_workers() {
+    let plan = options(&[
+        "--learning-conflict-core",
+        "used",
+        "--learning-conflict-event-bytes",
+        "65536",
+        "--compare-threads",
+        "1,4,14",
+    ])
+    .plan()
+    .unwrap();
+    assert_eq!(plan.profiles().len(), 3);
+    for profile in plan.profiles() {
+        assert_eq!(
+            profile.conflict_core,
+            Some(zetesis_validation::selected::ConflictCore::Used {
+                event_bytes: 65_536
+            })
+        );
+    }
+}
+
+#[test]
+fn programmatic_used_requests_cannot_omit_the_event_allowance() {
+    let mut request = options(&[]);
+    request.learning_conflict_core = Some(super::ConflictCore::Used);
+    assert!(matches!(
+        request.plan(),
+        Err(zetesis_validation::performance::Error::Configuration(_))
+    ));
+}
+
+#[test]
+fn a_core_event_allowance_cannot_be_silently_ignored() {
+    let request = options(&[
+        "--learning-conflict-core",
+        "full",
+        "--learning-conflict-event-bytes",
+        "65536",
+    ]);
+    assert!(matches!(
+        request.plan(),
+        Err(zetesis_validation::performance::Error::Configuration(_))
+    ));
+}
+
+#[test]
+fn a_zero_event_allowance_is_a_distinct_decline_control() {
+    let plan = options(&[
+        "--learning-conflict-core",
+        "used",
+        "--learning-conflict-event-bytes",
+        "0",
+    ])
+    .plan()
+    .unwrap();
+    assert_eq!(
+        plan.profiles()[0].conflict_core,
+        Some(zetesis_validation::selected::ConflictCore::Used { event_bytes: 0 })
+    );
+}

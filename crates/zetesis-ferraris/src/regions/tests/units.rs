@@ -9,9 +9,9 @@ use crate::{
     Region, RegionLimits, Theory,
 };
 
-use super::super::{Closure, Context, Meter, Step, Width, bit, counters::Count};
+use super::super::{Context, Meter, NarrowingState, Step, Width, bit, counters::Count};
 use super::{
-    compact_mut,
+    compact_known, compact_mut,
     counters::{native, same_knowledge},
 };
 
@@ -47,7 +47,7 @@ fn chain(disjunction: bool) -> Theory {
 
 /// The previous unit loop, retained only at this small dispatch boundary.
 fn scan<C: Count, Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
-    closure: &mut Closure<'_, C>,
+    closure: &mut NarrowingState<'_, C>,
     index: &Narrower,
     work: &mut Meter<'_, Q>,
 ) -> Result<Step, Stop> {
@@ -72,7 +72,7 @@ fn scan<C: Count, Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
 
 /// The complete downward scan before processed totals omitted it.
 fn scan_operands<C: Count, Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
-    closure: &mut Closure<'_, C>,
+    closure: &mut NarrowingState<'_, C>,
     index: &Narrower,
     work: &mut Meter<'_, Q>,
 ) -> Result<Step, Stop> {
@@ -118,6 +118,7 @@ fn state(index: &Narrower, values: [usize; 4]) -> (Knowledge, NarrowingScratch) 
         .common
         .nodes
         .push((root, index.chains[0].disjunction));
+    let mut counted = 0;
     for (operand, value) in values.into_iter().enumerate() {
         match value {
             1 | 2 => known.never[0] |= 1 << operand,
@@ -129,10 +130,13 @@ fn state(index: &Narrower, values: [usize; 4]) -> (Knowledge, NarrowingScratch) 
             2 | 4 if (value == 4) == index.chains[0].disjunction => {
                 known.witnessed[0] |= 1;
             }
-            2 | 4 => known.neutral_operands.add(0, 1),
+            2 | 4 => counted += 1,
             _ => {}
         }
     }
+    compact_known(&mut knowledge)
+        .neutral_operands
+        .add(0, counted);
     (knowledge, scratch)
 }
 
@@ -145,7 +149,7 @@ fn attempt(
     teaching: Teaching,
 ) -> Attempt {
     fn call<C: Count, Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
-        closure: &mut Closure<'_, C>,
+        closure: &mut NarrowingState<'_, C>,
         index: &Narrower,
         scanning: bool,
         work: &mut Meter<'_, Q>,
@@ -176,7 +180,8 @@ fn attempt(
     let mut work = Meter::local(limit);
     let result = match &mut knowledge.width {
         Width::Compact16(known) => call(
-            &mut Closure::<_, zetesis_algebra::AnswerSetsSought> {
+            &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -187,7 +192,8 @@ fn attempt(
             teaching,
         ),
         Width::Compact32(known) => call(
-            &mut Closure::<_, zetesis_algebra::AnswerSetsSought> {
+            &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -198,7 +204,8 @@ fn attempt(
             teaching,
         ),
         Width::Native(known) => call(
-            &mut Closure::<_, zetesis_algebra::AnswerSetsSought> {
+            &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -368,7 +375,8 @@ fn the_last_opposite_event_still_refutes_the_chain() {
         let opposite = if disjunction { 2 } else { 4 };
         let (mut knowledge, mut scratch) =
             state(&index, [opposite, opposite, opposite, opposite - 1]);
-        let mut closure = Closure::<_, zetesis_algebra::AnswerSetsSought> {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -382,7 +390,7 @@ fn the_last_opposite_event_still_refutes_the_chain() {
         assert_eq!(work.charged(), 4);
         assert!(matches!(
             closure
-                .operand_changed(&index, 0, !disjunction, &mut work)
+                .operand_changed(&index, 0, 3, !disjunction, &mut work)
                 .map_err(zetesis_algebra::Failure::into_stop),
             Ok(Step::Contradiction)
         ));
@@ -417,12 +425,13 @@ fn an_absorbing_operand_still_refutes_an_opposite_root() {
         known.sure[0] ^= 1 << 7;
         known.never[0] ^= 1 << 7;
         let mut work = Meter::local(0);
-        let result = Closure::<_, zetesis_algebra::AnswerSetsSought> {
+        let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known,
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
         }
-        .operand_changed(&index, 0, disjunction, &mut work)
+        .operand_changed(&index, 0, 3, disjunction, &mut work)
         .map_err(zetesis_algebra::Failure::into_stop);
         assert!(matches!(result, Ok(Step::Contradiction)));
         assert_eq!(work.charged(), 0);
@@ -463,15 +472,14 @@ fn processed_body<C: Class>(
 ) -> (Knowledge<C>, NarrowingScratch) {
     assert_eq!(index.chains[0].root, 2);
     assert_eq!(index.chains[0].ordinary_leaves(), [0, 1]);
+    compact_known(&mut knowledge).neutral_operands.add(0, 2);
     let mut known = compact_mut(&mut knowledge);
     if index.chains[0].disjunction {
         known.never[0] = 0b111;
         known.atom_never[0] = 0b11;
-        known.neutral_operands.add(0, 2);
     } else {
         known.sure[0] = 0b111;
         known.atom_sure[0] = 0b11;
-        known.neutral_operands.add(0, 2);
     }
     known.sure[0] |= 1 << 4;
     known.unknown.decrement(2);
@@ -498,7 +506,8 @@ fn processed_roots_keep_the_node_and_parent_permits() {
                 let mut expected = knowledge.clone();
                 let mut quota = SinglePermits::new(limit, stop);
                 let mut work = Meter::reserved(&mut quota);
-                let result = Closure::<_, zetesis_algebra::AnswerSetsSought> {
+                let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    hooks: crate::regions::reason_hooks::NoLog,
                     known: compact_mut(&mut knowledge),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,
@@ -553,7 +562,8 @@ fn a_processed_false_body_still_removes_support() {
             .expect("the implication is a producer");
     let subject = Context::from(OriginalSubject::new(&theory, Some(&producers)));
     let (mut knowledge, mut scratch) = processed_body(&index, index.knowledge());
-    let mut closure = Closure::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,
@@ -604,7 +614,8 @@ fn a_frozen_false_root_remains_a_constant() {
     known.unknown.decrement(0);
     known.unknown.decrement(1);
     let mut work = Meter::local(2);
-    let result = Closure::<_, Countermodels> {
+    let result = NarrowingState::<_, Countermodels> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
         learning: (),
@@ -640,7 +651,8 @@ fn witnessed_units_keep_the_node_and_parent_permits() {
                 let mut expected = knowledge.clone();
                 let mut quota = SinglePermits::new(limit, stop);
                 let mut work = Meter::reserved(&mut quota);
-                let result = Closure::<_, zetesis_algebra::AnswerSetsSought> {
+                let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    hooks: crate::regions::reason_hooks::NoLog,
                     known: compact_mut(&mut knowledge),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,
@@ -660,7 +672,7 @@ fn witnessed_units_keep_the_node_and_parent_permits() {
                 if limit == 2 {
                     // The parent read still occurs, but its processed witness
                     // makes another neutral-count update irrelevant.
-                    assert_eq!(expected_known.neutral_operands.get(0), 2);
+                    assert_eq!(compact_known(&mut expected).neutral_operands.get(0), 2);
                     assert!(matches!(result, Ok(Step::Changed)));
                 } else {
                     assert!(result == Err(stop));

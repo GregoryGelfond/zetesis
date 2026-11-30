@@ -7,6 +7,55 @@ use crate::ProgramSite;
 
 use super::GroundingObserver;
 
+/// One operator of a support-completion round, in round order, or of rule
+/// instantiation's parallel emission. Index snapshot, join, dedup, wake and
+/// publication alternate per round; emission stages, then replays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum GroundingOperator {
+    /// Split the round's relation snapshot and build or extend its indices.
+    SupportIndex,
+    /// Run the round's producers: joins, filters and head construction.
+    SupportJoin,
+    /// Order and deduplicate the round's pending atoms.
+    SupportDedup,
+    /// Select the producers the new atoms wake.
+    SupportWake,
+    /// Publish the round's atoms into the support relations.
+    SupportPublish,
+    /// Stage a factored rule's passing component rows in head-row blocks.
+    EmitStage,
+    /// Replay staged rule instances, in head order, into formula nodes.
+    EmitReplay,
+}
+
+impl GroundingOperator {
+    /// Every operator, in round order.
+    pub const ALL: [Self; 7] = [
+        Self::SupportIndex,
+        Self::SupportJoin,
+        Self::SupportDedup,
+        Self::SupportWake,
+        Self::SupportPublish,
+        Self::EmitStage,
+        Self::EmitReplay,
+    ];
+
+    /// Stable machine-readable identifier; no allocation or clock access.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::SupportIndex => "support_index",
+            Self::SupportJoin => "support_join",
+            Self::SupportDedup => "support_dedup",
+            Self::SupportWake => "support_wake",
+            Self::SupportPublish => "support_publish",
+            Self::EmitStage => "emit_stage",
+            Self::EmitReplay => "emit_replay",
+        }
+    }
+}
+
 /// A coarse operation inside formula materialization or certified source evaluation.
 ///
 /// These phases exclude parsing and prepared-IR/observation compilation. Their
@@ -120,6 +169,13 @@ pub struct GroundingWork {
     /// join setup and keyed-group validation. A subset of production work,
     /// disjoint from head work; includes accepted work before refusal or unwind.
     pub support_join_work: Option<u64>,
+    /// Accepted prepaid head-key insertion tariffs: projected slot count plus two
+    /// per eligible attempt, including duplicate keys and accepted charges before
+    /// a later projection failure. A nested subset of join, production and
+    /// construction work; never add it to those totals. Separate projection,
+    /// transport and freeze charges are excluded. This is the fixed logical
+    /// tariff, not a count of native interner operations or inserted identities.
+    pub support_key_insertion_work: Option<u64>,
     /// Resolving, admitting and selecting a derived head. A subset of production
     /// work, disjoint from join work; includes accepted work before refusal or unwind.
     pub support_head_work: Option<u64>,
@@ -236,7 +292,7 @@ pub struct GroundingWork {
     /// Kept expression indexes extended with the rows a later support round appended, instead of rebuilt over its snapshot.
     pub numeric_index_extensions: Option<u64>,
     /// Completed integer-column ordering probes, including empty unions, in
-    /// eager emission or possible-head production. Family evidence is excluded.
+    /// rule instantiation or possible-head production. Family evidence is excluded.
     pub range_probes: Option<u64>,
     /// Source-ordered range-union rows visited before matching and residual
     /// comparisons, already clipped to the occurrence's first-new interval.
@@ -270,6 +326,7 @@ impl Default for GroundingWork {
             support_construction_work: Some(0),
             support_production_work: Some(0),
             support_join_work: Some(0),
+            support_key_insertion_work: Some(0),
             support_head_work: Some(0),
             support_order_work: Some(0),
             support_wake_work: Some(0),
@@ -331,6 +388,7 @@ pub(crate) enum Event {
     SupportConstructionWork(u64),
     SupportProductionWork(u64),
     SupportJoinWork(u64),
+    SupportKeyInsertionWork(u64),
     SupportHeadWork(u64),
     SupportOrderWork(u64),
     SupportWakeWork(u64),
@@ -394,105 +452,77 @@ impl GroundingWork {
     /// performs no timing, allocation, resource admission or semantic check.
     #[must_use]
     pub fn checked_sum(self, other: Self) -> Self {
-        let sum = |left: Option<u64>, right: Option<u64>| {
-            left.and_then(|left| right.and_then(|right| left.checked_add(right)))
-        };
-        Self {
-            support_construction_work: sum(
-                self.support_construction_work,
-                other.support_construction_work,
-            ),
-            support_production_work: sum(
-                self.support_production_work,
-                other.support_production_work,
-            ),
-            support_join_work: sum(self.support_join_work, other.support_join_work),
-            support_head_work: sum(self.support_head_work, other.support_head_work),
-            support_order_work: sum(self.support_order_work, other.support_order_work),
-            support_wake_work: sum(self.support_wake_work, other.support_wake_work),
-            support_publication_work: sum(
-                self.support_publication_work,
-                other.support_publication_work,
-            ),
-            support_rounds: sum(self.support_rounds, other.support_rounds),
-            support_producer_visits: sum(
-                self.support_producer_visits,
-                other.support_producer_visits,
-            ),
-            support_rich_traversals: sum(
-                self.support_rich_traversals,
-                other.support_rich_traversals,
-            ),
-            support_unchanged_visits: sum(
-                self.support_unchanged_visits,
-                other.support_unchanged_visits,
-            ),
-            support_deferred_visits: sum(
-                self.support_deferred_visits,
-                other.support_deferred_visits,
-            ),
-            support_snapshot_preparations: sum(
-                self.support_snapshot_preparations,
-                other.support_snapshot_preparations,
-            ),
-            local_plan_requests: sum(self.local_plan_requests, other.local_plan_requests),
-            local_plan_preparations: sum(
-                self.local_plan_preparations,
-                other.local_plan_preparations,
-            ),
-            local_plan_reuses: sum(self.local_plan_reuses, other.local_plan_reuses),
-            support_atoms: sum(self.support_atoms, other.support_atoms),
-            support_index_entries: sum(self.support_index_entries, other.support_index_entries),
-            join_probes: sum(self.join_probes, other.join_probes),
-            indexed_probes: sum(self.indexed_probes, other.indexed_probes),
-            unindexed_probes: sum(self.unindexed_probes, other.unindexed_probes),
-            table_inapplicable_probes: sum(
-                self.table_inapplicable_probes,
-                other.table_inapplicable_probes,
-            ),
-            table_preparations: sum(self.table_preparations, other.table_preparations),
-            table_reuses: sum(self.table_reuses, other.table_reuses),
-            table_probes: sum(self.table_probes, other.table_probes),
-            table_rows: sum(self.table_rows, other.table_rows),
-            table_prepare_work: sum(self.table_prepare_work, other.table_prepare_work),
-            table_query_work: sum(self.table_query_work, other.table_query_work),
-            table_index_bytes: sum(self.table_index_bytes, other.table_index_bytes),
-            support_peak_bytes: self
-                .support_peak_bytes
-                .zip(other.support_peak_bytes)
-                .map(|(a, b)| a.max(b)),
-            join_rows: sum(self.join_rows, other.join_rows),
-            domain_prepare_work: sum(self.domain_prepare_work, other.domain_prepare_work),
-            domain_guard_rows: sum(self.domain_guard_rows, other.domain_guard_rows),
-            domain_guard_checks: sum(self.domain_guard_checks, other.domain_guard_checks),
-            domain_rejected_rows: sum(self.domain_rejected_rows, other.domain_rejected_rows),
-            domain_excluded_values: sum(self.domain_excluded_values, other.domain_excluded_values),
-            binding_snapshots: sum(self.binding_snapshots, other.binding_snapshots),
-            expression_evaluations: sum(self.expression_evaluations, other.expression_evaluations),
-            expression_nodes: sum(self.expression_nodes, other.expression_nodes),
-            integer_comparisons: sum(self.integer_comparisons, other.integer_comparisons),
-            integer_comparison_declines: sum(
-                self.integer_comparison_declines,
-                other.integer_comparison_declines,
-            ),
-            numeric_index_builds: sum(self.numeric_index_builds, other.numeric_index_builds),
-            numeric_index_declines: sum(self.numeric_index_declines, other.numeric_index_declines),
-            numeric_index_extensions: sum(
-                self.numeric_index_extensions,
-                other.numeric_index_extensions,
-            ),
-            range_probes: sum(self.range_probes, other.range_probes),
-            range_probe_rows: sum(self.range_probe_rows, other.range_probe_rows),
-            expression_key_probes: sum(self.expression_key_probes, other.expression_key_probes),
-            expression_key_rows: sum(self.expression_key_rows, other.expression_key_rows),
-            row_atoms: sum(self.row_atoms, other.row_atoms),
-            row_atom_reuses: sum(self.row_atom_reuses, other.row_atom_reuses),
-            atom_lookups: sum(self.atom_lookups, other.atom_lookups),
-            atoms_inserted: sum(self.atoms_inserted, other.atoms_inserted),
-            node_lookups: sum(self.node_lookups, other.node_lookups),
-            nodes_inserted: sum(self.nodes_inserted, other.nodes_inserted),
-            roots: sum(self.roots, other.roots),
+        // Keep the field inventory exhaustive: every count uses the same checked
+        // addition, while retained support capacity is a peak rather than a sum.
+        macro_rules! sum_counts {
+            ($($field:ident),+ $(,)?) => {
+                Self {
+                    $($field: self.$field
+                        .zip(other.$field)
+                        .and_then(|(left, right)| left.checked_add(right)),)+
+                    support_peak_bytes: self.support_peak_bytes
+                        .zip(other.support_peak_bytes)
+                        .map(|(left, right)| left.max(right)),
+                }
+            };
         }
+        sum_counts!(
+            support_construction_work,
+            support_production_work,
+            support_join_work,
+            support_key_insertion_work,
+            support_head_work,
+            support_order_work,
+            support_wake_work,
+            support_publication_work,
+            support_rounds,
+            support_producer_visits,
+            support_rich_traversals,
+            support_unchanged_visits,
+            support_deferred_visits,
+            support_snapshot_preparations,
+            local_plan_requests,
+            local_plan_preparations,
+            local_plan_reuses,
+            support_atoms,
+            support_index_entries,
+            join_probes,
+            indexed_probes,
+            unindexed_probes,
+            table_inapplicable_probes,
+            table_preparations,
+            table_reuses,
+            table_probes,
+            table_rows,
+            table_prepare_work,
+            table_query_work,
+            table_index_bytes,
+            join_rows,
+            domain_prepare_work,
+            domain_guard_rows,
+            domain_guard_checks,
+            domain_rejected_rows,
+            domain_excluded_values,
+            binding_snapshots,
+            expression_evaluations,
+            expression_nodes,
+            integer_comparisons,
+            integer_comparison_declines,
+            numeric_index_builds,
+            numeric_index_declines,
+            numeric_index_extensions,
+            range_probes,
+            range_probe_rows,
+            expression_key_probes,
+            expression_key_rows,
+            row_atoms,
+            row_atom_reuses,
+            atom_lookups,
+            atoms_inserted,
+            node_lookups,
+            nodes_inserted,
+            roots,
+        )
     }
 
     fn record(&mut self, event: Event) {
@@ -500,6 +530,7 @@ impl GroundingWork {
             Event::SupportConstructionWork(work)
             | Event::SupportProductionWork(work)
             | Event::SupportJoinWork(work)
+            | Event::SupportKeyInsertionWork(work)
             | Event::SupportHeadWork(work)
             | Event::SupportOrderWork(work)
             | Event::SupportWakeWork(work)
@@ -519,6 +550,7 @@ impl GroundingWork {
             Event::SupportConstructionWork(_) => &mut self.support_construction_work,
             Event::SupportProductionWork(_) => &mut self.support_production_work,
             Event::SupportJoinWork(_) => &mut self.support_join_work,
+            Event::SupportKeyInsertionWork(_) => &mut self.support_key_insertion_work,
             Event::SupportHeadWork(_) => &mut self.support_head_work,
             Event::SupportOrderWork(_) => &mut self.support_order_work,
             Event::SupportWakeWork(_) => &mut self.support_wake_work,
@@ -582,9 +614,37 @@ impl GroundingWork {
 /// A future parallel grounder should retain worker-local value counters and merge
 /// their public snapshots, rather than add a global lock to these event sites.
 #[derive(Clone, Default)]
-pub(crate) struct Work(Option<Rc<RefCell<GroundingWork>>>);
+pub(crate) struct Work(
+    Option<Rc<RefCell<GroundingWork>>>,
+    Option<Rc<dyn super::OperatorObserver>>,
+);
 
 impl Work {
+    /// Construct an independent bank on the worker itself. Only its value
+    /// snapshot crosses threads; the coordinator's observer is never shared.
+    pub(crate) fn worker(enabled: bool) -> Self {
+        Self(
+            enabled.then(|| Rc::new(RefCell::new(GroundingWork::default()))),
+            None,
+        )
+    }
+
+    pub(crate) fn snapshot(&self) -> GroundingWork {
+        self.0
+            .as_ref()
+            .map_or_else(GroundingWork::default, |work| *work.borrow())
+    }
+
+    /// Combine operation counts through the same public value reduction. Peak
+    /// fields retain their maximum: they are not a sum of concurrent capacities.
+    /// The coordinator separately accounts the shared output reservation.
+    pub(crate) fn merge(&self, snapshot: &GroundingWork) {
+        if let Some(work) = &self.0 {
+            let mut work = work.borrow_mut();
+            *work = work.checked_sum(*snapshot);
+        }
+    }
+
     pub(crate) fn enabled(&self) -> bool {
         self.0.is_some()
     }
@@ -594,6 +654,32 @@ impl Work {
             work.borrow_mut().record(event);
         }
     }
+
+    /// The operator observer, if one was requested with details.
+    pub(crate) fn operators(&self) -> Option<Rc<dyn super::OperatorObserver>> {
+        self.1.clone()
+    }
+}
+
+/// Bracket `action` as one operator, ending it on return, refusal and unwind.
+pub(crate) fn operator<S, T>(
+    operators: Option<Rc<dyn super::OperatorObserver>>,
+    operator: GroundingOperator,
+    state: S,
+    action: impl FnOnce(S) -> T,
+) -> T {
+    struct End(Rc<dyn super::OperatorObserver>, GroundingOperator);
+    impl Drop for End {
+        fn drop(&mut self) {
+            self.0.operator_exit(self.1);
+        }
+    }
+    let Some(operators) = operators else {
+        return action(state);
+    };
+    operators.operator_enter(operator);
+    let _end = End(operators, operator);
+    action(state)
 }
 
 pub(crate) struct Profile<'a> {
@@ -606,7 +692,10 @@ impl<'a> Profile<'a> {
     pub(crate) fn new(observer: Option<&'a dyn GroundingObserver>) -> Self {
         let source_observer = observer.filter(|observer| observer.domain_diagnostics_enabled());
         let observer = observer.filter(|observer| observer.details_enabled());
-        let work = Work(observer.map(|_| Rc::new(RefCell::new(GroundingWork::default()))));
+        let work = Work(
+            observer.map(|_| Rc::new(RefCell::new(GroundingWork::default()))),
+            observer.and_then(super::GroundingObserver::operators),
+        );
         Self {
             observer,
             source_observer,
@@ -689,6 +778,50 @@ impl Drop for Exit<'_, '_> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn worker_value_snapshots_merge_without_sharing_observers() {
+        let coordinator = Work::worker(true);
+        coordinator.record(Event::JoinRow);
+        let receipt = std::thread::spawn(|| {
+            let worker = Work::worker(true);
+            worker.record(Event::JoinRow);
+            worker.record(Event::JoinRow);
+            worker.record(Event::NodeInserted);
+            worker.snapshot()
+        })
+        .join()
+        .unwrap();
+        assert_eq!(coordinator.snapshot().join_rows, Some(1));
+        coordinator.merge(&receipt);
+        assert_eq!(coordinator.snapshot().join_rows, Some(3));
+        assert_eq!(coordinator.snapshot().nodes_inserted, Some(1));
+    }
+
+    #[test]
+    fn disabled_worker_observation_allocates_no_bank() {
+        let worker = Work::worker(false);
+        worker.record(Event::JoinRow);
+        assert!(worker.0.is_none());
+        assert_eq!(worker.snapshot().join_rows, Some(0));
+    }
+
+    #[test]
+    fn worker_merge_preserves_unavailability_per_field() {
+        let coordinator = Work::worker(true);
+        coordinator.merge(&GroundingWork {
+            join_rows: None,
+            nodes_inserted: Some(7),
+            ..GroundingWork::default()
+        });
+        coordinator.merge(&GroundingWork {
+            join_rows: Some(3),
+            nodes_inserted: Some(2),
+            ..GroundingWork::default()
+        });
+        assert_eq!(coordinator.snapshot().join_rows, None);
+        assert_eq!(coordinator.snapshot().nodes_inserted, Some(9));
+    }
+
     #[derive(Default)]
     struct Observer(RefCell<Vec<(GroundingOutcome, GroundingWork)>>);
 
@@ -757,14 +890,20 @@ mod tests {
     fn support_subdivision_overflow_does_not_change_its_parent_receipt() {
         let mut work = GroundingWork::default();
         assert_eq!(work.support_join_work, Some(0));
+        assert_eq!(work.support_key_insertion_work, Some(0));
         assert_eq!(work.support_head_work, Some(0));
         work.record(Event::SupportProductionWork(11));
-        let events: [fn(u64) -> Event; 2] = [Event::SupportJoinWork, Event::SupportHeadWork];
+        let events: [fn(u64) -> Event; 3] = [
+            Event::SupportJoinWork,
+            Event::SupportKeyInsertionWork,
+            Event::SupportHeadWork,
+        ];
         for event in events {
             work.record(event(u64::MAX));
             work.record(event(1));
         }
         assert_eq!(work.support_join_work, None);
+        assert_eq!(work.support_key_insertion_work, None);
         assert_eq!(work.support_head_work, None);
         assert_eq!(work.support_production_work, Some(11));
         assert_eq!(work.support_order_work, Some(0));

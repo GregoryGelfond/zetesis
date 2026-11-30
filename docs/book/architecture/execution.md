@@ -88,6 +88,27 @@ so this region walk proposes only classical models of the original theory
 that satisfy its active candidate restrictions
 (`FormulaBounds.decided_leaf_models`).
 
+A configured leaf specialization can also refute a generally closed original
+region. It reads necessary conditions through complete packed enumeration or
+bounded conflict learning; the latter builds a clausal/threshold encoding and
+includes active restrictions through guards. Neither a passing completion nor a
+spent local conflict/probe allowance establishes membership: the ordinary region
+walk and original reduct check remain authoritative. Actual admitted visits,
+including preparation, propagation, reasoning and copies, consume the same
+cumulative search-work budget. A resource or control failure retains its prefix
+and supplies no successful leaf verdict. Shared completion copies, steering,
+finite deferral and root probes use this account too. Publication replaces the
+shared payload only after copying every word of a completion; adoption advances its
+cursor only after retaining its local copy. A complete hint can survive a later
+control failure, but it only changes traversal order and cannot refute a region.
+The [frontier permutation law](../../../proofs/Zetesis/Frontier.lean) requires
+coverage to be preserved; the Rust copy, cursor and finite-deferral protocol is
+a separate obligation. Retained scratch capacity includes local completion
+copies but excludes the walk's shared payload. It is not a transient peak, RSS
+measurement or a new hard memory limit. The
+[leaf correspondence](../lean/correspondence.md#candidate-generation-and-query-representation)
+states the necessary-condition and complete-coverage premises.
+
 Support rechecks carry two producer-row positions with the region's inherited
 knowledge. A failed body or competing held head stays unavailable in every
 descendant, so a later recheck skips that proved prefix and rechecks its remaining
@@ -254,10 +275,135 @@ and bounded compaction are admitted before any old row is removed; an
 interrupted attempt preserves the old certificates. Unrelated rows retain their
 order, and an evicted row's position takes the new row. By default the founded
 floor equals the tier's capacity, so a tier full of founded rows stops capturing
-as before. Matching and capture are counted in `support_explanations.work`,
-separately from `founded_work`, and both contribute to total reads.
+as before. Founded capture and row matching are counted in `support_explanations.work`,
+separately from `founded_work`, and both contribute to total reads. Conflict
+capture instead consumes the same total-work meter without adding to that
+support-only field.
 Consolidation changes the physical representation of established consequences,
 not their reduct meaning.
+
+### Conflict cores from original closure
+
+`ConflictCore` selects one source of optional learned rows. `Full` remains the
+default: it records every input decision of a refuted carrier, subject to the
+existing width limit. `Minimized` keeps the existing bounded fresh-carrier
+probes that try dropping decisions. `Off` skips new conflict and objective-bound
+rows. `Used` records only input decisions supporting a fresh classical
+contradiction of the exact original theory; it also skips objective-bound rows.
+Founded capture, certified-row matching and sharing keep their own controls.
+`Minimized` does not yet minimize a Used cone.
+
+Minimized discovery and fresh-carrier deletion probes share the caller's meter
+through `Meter::within` and debit the selected conflict or bound source's
+remaining lifetime work. Retention then spends that same source remainder;
+probe work is not charged again. Exhausting the optional source allowance
+preserves the original refutation without a new row. Caller quota, allocation,
+cancellation and global work failures remain typed failures with their accepted
+prefix. The original subject, deletion order and ordinary closure are unchanged.
+
+Its temporary-storage receipt includes collected literals and named fresh-probe
+owners, including constructor-requested envelopes and actual capacities observed
+after reservation, even when later initialization fails. It is a recorded named
+requirement, not a claim that every byte was allocated or a new byte ceiling.
+Reusable worker scratch remains with its existing owner. Existing retention's
+comparison-mask temporary, allocator overhead and unnamed stack locals are not
+newly inventoried. These observations are neither RSS nor summed worker memory;
+Full's existing retention convention remains unchanged.
+
+Used capture first resets the discarded knowledge and reusable worker scratch,
+then runs the existing closure without a reason log. A reset truncates each
+nonempty queue under one visit, whatever its length. Only an actual
+contradiction permits log allocation. A second reset precedes the same closure
+with reason hooks. Neither reset clears the chains' neutral-operand counts.
+The attempt owns one tag per chain instead, admitted before the first reset; a
+clear tag means a count of zero whatever its abandoned cell holds. Each reset
+clears the tags a word at a time, and a replay's first read or update of a
+count zeroes that cell and publishes its tag under one admitted visit, so a
+pass charges one visit per 64 chains plus one per chain it touches. A pass
+that touches every chain thus costs one visit per 64 chains more than an eager
+reset of every count, and the tags retain eight bytes per 64 chains until the
+logged closure ends, the attempt's peak keeping them. A narrowing holds the
+counts only through a view typed by its own mode, so no read bypasses a tag.
+Tags are not facts or premises, and counts are never derived from truth masks,
+whose bits can precede their processed events. Signed input-region decisions
+are the only assumptions; original root constraints supply theory premises.
+The replay has no producer support, learned rows, objective bound, candidate
+restriction or frozen-reduct mask. Consequently, a region refuted only by those
+other mechanisms may yield no Used row. The original refutation still stands.
+An unsupported or incomplete reason never becomes an axiom or a Full-core
+fallback. A refuting narrowing that reached a classical fixed point without
+contradiction already held the region's fresh classical closure, so a replay
+could only survive: capture then makes no attempt and spends nothing
+(`UsedReplayEligibility`). The narrowing records that point when it first
+reaches learned-row matching or the possible-foundedness pass, which run only
+once every classical queue is empty. A possible-sum check that met a witness
+there leaves that witness for any replay, and one that declined for want of
+visits cannot refute in a replay either: a refutation needs no more visits as
+knowledge grows, and a replay pays every visit the ordinary check pays. A
+defensive decline for an over-allocating allocator falls outside that
+argument; after one, the skip can at worst forgo an optional core. Keeping the
+record costs ordinary narrowing one store per narrowing and one per learned-row
+or foundedness step, and no visit.
+
+The event owns a page directory, an arena and two union buffers. Each signed
+fact's span names its cone in the arena. Spans live in pages of 64 consecutive
+facts, which the first publication among them takes from the same arena,
+zeroing the page's spans before the directory names it. Installing the log
+therefore visits one directory entry per page rather than every fact, and an
+untouched page costs nothing more. A replay that publishes on every page costs
+one directory visit and 64 span visits per page, at least one visit per fact;
+the directory retains four bytes per 64 facts, and each taken page holds 512
+bytes of the arena that cones would otherwise use. Pages and cones share the
+arena the log reserves from the event's remaining bytes; a publication that
+does not fit declines before it writes, and a refused publication leaves every
+published span and cone intact (`UsedSpanPages` states these representation
+laws). The log combines complete antecedent cones through the shared
+ordered-set union; replacing a derived bound never changes an earlier copied
+cone. A missing span is distinct from a complete empty axiom. The final
+nonempty cone must contain only original input decisions and fit
+`conflict_conditions + 1`; one literal becomes the row's opposing output.
+Empty or oversized cones decline. The logged replay does not stop at the first
+fact it cannot explain: a fact whose cone would exceed that width, or would
+need an unexplained fact, stays unexplained, and so does every later cone that
+needs it, while the replay goes on to the contradiction. A numeric requirement
+whose tighter bound cannot be explained forgets its older cone under one more
+visit, so a weaker bound's cone never stands for a stronger one; since each
+row's seeding axiom precedes every event, a forgotten requirement is
+republished only by a replacement that justifies its current bound. Work, byte
+and capacity refusals still end the replay. The same ledger owns retention,
+comparison, sharing and matching for all core modes. All fallible work and
+capacity admission precede row publication, so a refused capture preserves
+earlier rows.
+
+`LearningLimits::conflict_event_bytes` is an explicit event admission ceiling;
+its default zero disables Used capture. It covers accounted headers and actual
+capacities of the neutral-count tags, reason log, core transfer and publication
+buffers while they coexist; the tags are released when the logged closure
+ends. Requested excess declines before allocation; observed allocator
+capacity exceeding the ceiling is retained in the peak before refusal. The
+log drops before retention allocates publication storage. Existing knowledge
+and closure scratch are reused without growth; insufficient retained capacity
+also declines. That existing scratch, retained ledger/store storage and
+allocator metadata are outside the event ceiling. It is not an RSS bound.
+
+One attempt and the existing tier-lifetime `conflict_work` allowance (131,072
+visits by default) cover both resets, both replays, explanation construction
+and retention. Each actual admitted visit also consumes the caller's existing
+meter. A work, byte or retained-capacity refusal, or a final cone that is
+missing, empty, too wide or names a literal that is not an input decision,
+loses this capture only. Global quota, allocation, representation,
+cancellation and deadline failures remain typed failures; their admitted work
+and observed peak are settled before returning. No partial explanation proves
+a new refutation or search exhaustion.
+
+`conflict_explanations.attempts`, `certified` and `declined` describe capture;
+`shrunk` remains literals dropped by minimization and stays zero for Used.
+`support_explanations.work` does not measure Used explanation work. Its existing
+`peak_bytes` observation includes the single-worker ledger baseline plus capture
+workspace; it is neither a sum over workers nor total solver memory. Successful
+complete enumeration, optimum ties and the original reduct membership check
+keep their existing contracts. A finite global limit can stop earlier because
+explanation work shares that limit.
 
 Up to 64 rows, each matching step tests every row. Above that, a step reads an
 occurrence index of every row's condition and output atoms, and tests only the
@@ -390,7 +536,9 @@ frozen-truth checks and target order retain their existing behavior.
 The knowledge of a region holds in every region inside it
 (`FormulaBounds.known_mono`), so a split hands each child a copy of its
 parent's knowledge and the child learns only what the split decided; the
-regions still share nothing. The readings are arrays over the DAG, and the
+regions still share nothing. A pending region far below its worker's newest
+entry gives its copy up and learns every decision afresh when visited
+([retained knowledge](ownership.md)). The readings are arrays over the DAG, and the
 regions partition the space exactly, so generation has the closure route's
 shape: data-parallel work inside a region and share-nothing regions beside
 one another. The node-sure, node-never, atom-sure, atom-never, seen and chain-witness masks
@@ -902,6 +1050,26 @@ tight-program specialization. Refused certificate construction leaves general
 reduct checking available. A completed check under a complete tight certificate
 can refute an unsupported candidate by the support theorem. These are different procedures
 for the same reduct-based membership contract.
+
+The tight certificate also admits a head disjunction of 2 to 16 distinct atoms,
+nested disjunctions flattened. It reads such a root through its shift: each head
+atom gets a producer that supports it only while the body is true and no other
+atom of that head is present (`TightProducerKind::Shifted`). Ranks are derived
+over the same positive body-to-head edges, so an admitted program is tight and
+therefore head-cycle-free. For a head-cycle-free program the shift has the same
+answer sets (Ben-Eliyahu and Dechter), and for the tight shift those are exactly
+its supported models that satisfy the original roots (Fages), so complete
+enumeration, optimum ties and reduct membership are unchanged. The original
+theory is not rewritten; only the support condition reads the other heads. A
+plan with a shifted producer keeps complete evaluation (no readers index) and
+keeps the general device route, since the device support kernel reads producer
+bodies only. A repeated head atom, a non-atom head leaf, a wider head or a
+positive cycle still falls back to general reduct checking. Lean states the
+sufficiency in `ShiftedSupport.ranked_support_stable` (original satisfaction
+plus ranked shifted support gives stability) and the necessity in
+`DisjunctiveSupport.answer_set_supported_with_choices`; that the Rust
+flattening, rank derivation and optimized check refine these definitions
+remains a Rust obligation (see the [Lean theorem guide](../lean/theorems.md)).
 
 The device [ranked-support checker](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-wgpu/src/tight/check.wgsl)
 stores support as one bit per semantic atom in each candidate's row. By default it clears

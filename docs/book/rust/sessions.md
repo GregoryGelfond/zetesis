@@ -23,7 +23,8 @@ already prepared representation and does not retry admission itself.
 
 `prepare_formula_execution` and `prepare_bundle_execution` apply the same
 execution policy as the CLI and native API. Under automatic CPU execution, a
-complete acyclic normal source can be evaluated during preparation, without
+complete stratified normal source (recursive only through certain
+components, never through negation or aggregates) can be evaluated during preparation, without
 constructing formulas. The returned `PreparedExecution` owns either that
 `AcyclicSource` or the selected `GroundedFormula`; `input()` borrows it for a
 session. Explicit grounding and oracle requests retain their ordinary paths.
@@ -78,6 +79,42 @@ allowance and shared search work. It has no separate fixed producer, dependency
 or operation-count cutoff. Each certificate still checks the complete theory;
 unsupported programs or insufficient certificate storage leave general reduct
 checking available. Cancellation and allocation failures interrupt the run.
+
+## Choosing conflict cores
+
+`SolveConfig::conflict_core` uses `zetesis_ferraris::ConflictCore`. Its default
+is `Full`; `conflict_event_bytes` defaults to zero. An embedding selects Used
+with an explicit allowance chosen for its experiment or application:
+
+```rust
+# extern crate zetesis_solve;
+# extern crate zetesis_ferraris;
+use zetesis_ferraris::ConflictCore;
+use zetesis_solve::SolveConfig;
+
+fn with_used_cores(mut config: SolveConfig, event_bytes: u64) -> SolveConfig {
+    config.conflict_core = ConflictCore::Used;
+    config.conflict_event_bytes = event_bytes;
+    config
+}
+```
+
+Direct Ferraris callers use
+`LearningLimits::with_used_conflict_cores(event_bytes)` on their chosen limits
+when creating `LearningOwner::theory`. The helper leaves attempt, work, width
+and sharing allowances unchanged. Zero is a disabled-capture control, not a
+recommended active budget. Disabling learning or the conflict source still
+prevents capture; selecting a mode does not override those controls.
+
+`Off` skips new conflict and objective-bound rows while preserving the other
+learning controls. `Used` currently captures only original classical
+contradictions and also skips objective-bound rows. `Full` and `Minimized`
+retain their existing carrier policies; Minimized is not minimization of Used
+cones. The [execution contract](../architecture/execution.md#conflict-cores-from-original-closure)
+describes optional decline, typed global failures and the event-byte boundary.
+The byte allowance excludes existing reusable closure scratch and retained
+ledger storage and does not constrain process RSS. Complete-family consumption
+and exact reduct membership are unchanged.
 
 ## Pulling and stopping
 
@@ -407,7 +444,7 @@ Their invariant is `core_answers = accepted + rejected + pending`. Core answers
 still buffered by the inner enumerator are excluded. Search statistics and
 device batch receipts describe the retained core. A device-checked core
 answer is counted as an original answer only after complete source acceptance.
-The `region_filter` counters record attempted preparations, region checks,
+The `region_filter` counters (`ConstraintRefutationStatistics`) record attempted preparations, region checks,
 refutations and failures. Those are not core-answer counts. Core membership
 statistics describe surviving proposals; `verified_models()` counts original-program
 answers. Cancellation or a deadline observed during source checking uses
@@ -544,7 +581,7 @@ cargo run --locked -p zetesis-solve --no-default-features --example book-world-v
 
 ### Projected enumeration
 
-`SessionBuilder::projected(ProjectionLimits::default())` requests one full
+`SessionBuilder::projected(ProjectiveLimits::default())` requests one full
 `AnswerSet` per key in the prepared source's explicit `#project` domain. The
 key is the answer's restriction to that fixed atom domain. Hidden atoms remain
 in the returned interpretation; `#show` remains a separate display operation.
@@ -552,7 +589,7 @@ Without this request the library enumerates full answer identities.
 
 The grounder completes the domain with the original source owner.
 `PreparedInput::projection()` exposes that immutable domain. A projected request
-without an explicit declaration returns `ProjectionError::MissingDeclaration`.
+without an explicit declaration returns `ProjectiveError::MissingDeclaration`.
 An explicit empty domain has one class if the selected family is nonempty.
 The source door uses finite formula admission; eager and hybrid owners both
 retain the complete projection domain.
@@ -755,6 +792,16 @@ exact context; the general formula pipeline is not used for support checking.
 The profile includes its exact context and gate projection. It cannot be paired
 with a different device through an independent field. The builder clones shared
 handles, so the original variables need not outlive the session.
+
+At the formula-primitive boundary, `GpuFormulaOracle::from_source_with_kernel`
+accepts a `GpuDeviceSource` and explicit `GpuKernelOptions` with the default gate
+projection. It preserves selected/discovered adapter eligibility, the exact
+retained context and the source's timestamp request. It opens that source and
+compiles once, without constructing an intermediate default oracle. Existing default
+constructors retain Dense propagation. Requested selective propagation still
+uses its existing admission and fallback rules; inspect batch statistics for
+the actual mode. A supplied formula profile remains exact, including its kernel
+options. This constructor adds no device qualification or performance claim.
 
 `ExecutionResources::discovering(&config)` retains no device: for a GPU
 configuration it begins that backend's adapter enumeration on a background

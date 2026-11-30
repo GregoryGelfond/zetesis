@@ -1255,6 +1255,16 @@
     "line": 267
   },
   {
+    "name": "Zetesis.ArithmeticFamilies.absent_nested_outcomes",
+    "file": "Zetesis/ArithmeticFamilies.lean",
+    "line": 274
+  },
+  {
+    "name": "Zetesis.ArithmeticFamilies.absent_nested_preserves_family",
+    "file": "Zetesis/ArithmeticFamilies.lean",
+    "line": 289
+  },
+  {
     "name": "Zetesis.AssociativeWitnesses.disjunction_truth",
     "file": "Zetesis/AssociativeWitnesses.lean",
     "line": 29
@@ -3160,6 +3170,26 @@
     "line": 183
   },
   {
+    "name": "Zetesis.ContentOrderInterning.id_injective_of_law",
+    "file": "Zetesis/ContentOrderInterning.lean",
+    "line": 28
+  },
+  {
+    "name": "Zetesis.ContentOrderInterning.sorted_by_id_is_sorted_by_compare",
+    "file": "Zetesis/ContentOrderInterning.lean",
+    "line": 47
+  },
+  {
+    "name": "Zetesis.ContentOrderInterning.freeze_establishes_law",
+    "file": "Zetesis/ContentOrderInterning.lean",
+    "line": 65
+  },
+  {
+    "name": "Zetesis.ContentOrderInterning.dispatch_eq_compare",
+    "file": "Zetesis/ContentOrderInterning.lean",
+    "line": 104
+  },
+  {
     "name": "Zetesis.sub_refl",
     "file": "Zetesis/Core.lean",
     "line": 22
@@ -3413,6 +3443,31 @@
     "name": "Zetesis.LearnedRegions.falsum_free_countermodel_does_not_refute_superset",
     "file": "Zetesis/CountermodelReuse.lean",
     "line": 107
+  },
+  {
+    "name": "Zetesis.SourceActivity.CyclicRows.selected_occurrences_exact",
+    "file": "Zetesis/CyclicRows.lean",
+    "line": 33
+  },
+  {
+    "name": "Zetesis.SourceActivity.CyclicRows.replay_current_consumer_exact",
+    "file": "Zetesis/CyclicRows.lean",
+    "line": 43
+  },
+  {
+    "name": "Zetesis.SourceActivity.CyclicRows.whole_pass_exact",
+    "file": "Zetesis/CyclicRows.lean",
+    "line": 55
+  },
+  {
+    "name": "Zetesis.SourceActivity.CyclicRows.refinement_trace_exact",
+    "file": "Zetesis/CyclicRows.lean",
+    "line": 68
+  },
+  {
+    "name": "Zetesis.SourceActivity.CyclicRows.rows_do_not_determine_activity",
+    "file": "Zetesis/CyclicRows.lean",
+    "line": 77
   },
   {
     "name": "Zetesis.DagSharing.getD_append_left",
@@ -5045,6 +5100,16 @@
     "line": 123
   },
   {
+    "name": "Zetesis.Pending.outputs_perm",
+    "file": "Zetesis/Frontier.lean",
+    "line": 136
+  },
+  {
+    "name": "Zetesis.Pending.outputs_defer",
+    "file": "Zetesis/Frontier.lean",
+    "line": 149
+  },
+  {
     "name": "Zetesis.GatePositions.rank_fold_eq_blocks",
     "file": "Zetesis/GatePositions.lean",
     "line": 43
@@ -5098,6 +5163,21 @@
     "name": "Zetesis.GateRestrictions.suffix_region_rejected",
     "file": "Zetesis/GateRestrictions.lean",
     "line": 84
+  },
+  {
+    "name": "Zetesis.GenerationMarks.next_generation_is_fresh",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.GenerationMarks.cleared_prefix_stays_bounded",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 48
+  },
+  {
+    "name": "Zetesis.GenerationMarks.completed_wrap_is_fresh",
+    "file": "Zetesis/GenerationMarks.lean",
+    "line": 61
   },
   {
     "name": "Zetesis.GroundGuards.constant_original",
@@ -5378,6 +5458,16 @@
     "name": "Zetesis.HeadContributions.extremum_head_in_context",
     "file": "Zetesis/HeadContributions.lean",
     "line": 221
+  },
+  {
+    "name": "Zetesis.HeadKeyPublication.keyed_suffix_eq_plain",
+    "file": "Zetesis/HeadKeyPublication.lean",
+    "line": 60
+  },
+  {
+    "name": "Zetesis.HeadKeyPublication.keyed_eq_plain",
+    "file": "Zetesis/HeadKeyPublication.lean",
+    "line": 106
   },
   {
     "name": "Zetesis.HeadMeasures.bound_original",
@@ -5750,6 +5840,61 @@
     "line": 105
   },
   {
+    "name": "Zetesis.LeafRefinement.refutation_keeps_outputs",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 57
+  },
+  {
+    "name": "Zetesis.LeafRefinement.necessary_refutes",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 68
+  },
+  {
+    "name": "Zetesis.LeafRefinement.enumeration_exact",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 91
+  },
+  {
+    "name": "Zetesis.LeafRefinement.enumeration_refutes",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 105
+  },
+  {
+    "name": "Zetesis.LeafRefinement.lanes_refute",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 115
+  },
+  {
+    "name": "Zetesis.LeafRefinement.resolvent_sound",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 141
+  },
+  {
+    "name": "Zetesis.LeafRefinement.minimized_sound",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 172
+  },
+  {
+    "name": "Zetesis.LeafRefinement.clause_entails_core",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 198
+  },
+  {
+    "name": "Zetesis.LeafRefinement.learned_refutes",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 211
+  },
+  {
+    "name": "Zetesis.LeafRefinement.core_row",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 226
+  },
+  {
+    "name": "Zetesis.LeafRefinement.core_row_valid",
+    "file": "Zetesis/LeafRefinement.lean",
+    "line": 242
+  },
+  {
     "name": "Zetesis.LearnedRegions.decides_holds",
     "file": "Zetesis/LearnedRegions.lean",
     "line": 65
@@ -5960,6 +6105,46 @@
     "line": 197
   },
   {
+    "name": "Zetesis.NativeSortDepth.ceilLog_le_iff",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 22
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.population_fits",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 35
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.ceilLog_monotone",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 39
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.active_width_iff",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 45
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.run_depth",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 52
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.block_depth",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 55
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.depth_partition",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 59
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.run_capacity",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 65
+  },
+  {
     "name": "Zetesis.Refinement.MixedFormulaGraph.ordinary_fits",
     "file": "Zetesis/MixedFormulaGraph.lean",
     "line": 105
@@ -6043,6 +6228,171 @@
     "name": "Zetesis.ModelSelections.increasing_ranks_decode_unique",
     "file": "Zetesis/ModelSelections.lean",
     "line": 151
+  },
+  {
+    "name": "Zetesis.NativePublication.one_write_extends",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 67
+  },
+  {
+    "name": "Zetesis.NativePublication.extension_transitive",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 75
+  },
+  {
+    "name": "Zetesis.NativePublication.preparation_extends",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 89
+  },
+  {
+    "name": "Zetesis.NativePublication.aborted_prefix_restores",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 108
+  },
+  {
+    "name": "Zetesis.NativePublication.publication_preserves_old_identity",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 135
+  },
+  {
+    "name": "Zetesis.NativePublication.stopped_attempt_preserves_owner_and_receipt",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 155
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizesFuel_sum",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizes_sum",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 61
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizesFuel_member",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 67
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizes_member",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 84
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.indexedSum_bound",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.mergePass_bound",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 120
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.binary_halves",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 36
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.binary_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 47
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.insertion_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 80
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.merge_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 107
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.mergeRounds_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.insertRuns_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 71
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.blockCost_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 108
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.sortCost_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 128
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.sortCost_within_reservation",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.returned_comparisons_fit",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 180
+  },
+  {
+    "name": "Zetesis.NativeSortWordSpec.leading_zeros_gives_depth",
+    "file": "Zetesis/NativeSortWordSpec.lean",
+    "line": 28
+  },
+  {
+    "name": "Zetesis.NativeSortWordSpec.returned_comparisons_fit_word",
+    "file": "Zetesis/NativeSortWordSpec.lean",
+    "line": 47
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_prefix",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 83
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_receipt",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 104
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_admitted",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 124
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.typed_prefix_contract",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 146
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.refused_head_performs_nothing",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 156
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.refused_head_has_no_effect",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 166
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.numeric_refusal_preserves_prefix",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 179
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.comparison_bound_from_layers",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 199
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.reserved_attempt_settles_actual",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 223
   },
   {
     "name": "Zetesis.NegativeEligibility.negative_activity_frozen",
@@ -6965,6 +7315,31 @@
     "line": 163
   },
   {
+    "name": "Zetesis.OrderedNormalization.following_members",
+    "file": "Zetesis/OrderedNormalization.lean",
+    "line": 48
+  },
+  {
+    "name": "Zetesis.OrderedNormalization.coalesce_members",
+    "file": "Zetesis/OrderedNormalization.lean",
+    "line": 63
+  },
+  {
+    "name": "Zetesis.OrderedNormalization.adjacent_pairwise",
+    "file": "Zetesis/OrderedNormalization.lean",
+    "line": 70
+  },
+  {
+    "name": "Zetesis.OrderedNormalization.following_strict",
+    "file": "Zetesis/OrderedNormalization.lean",
+    "line": 89
+  },
+  {
+    "name": "Zetesis.OrderedNormalization.ordered_normalization_exact",
+    "file": "Zetesis/OrderedNormalization.lean",
+    "line": 127
+  },
+  {
     "name": "Zetesis.OrderedProbes.boundary_partitions",
     "file": "Zetesis/OrderedProbes.lean",
     "line": 43
@@ -7628,6 +8003,61 @@
     "name": "Zetesis.PairwiseExclusions.stable_in_context",
     "file": "Zetesis/PairwiseExclusions.lean",
     "line": 167
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.row_tasks_reconstruct",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 42
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.ordered_task_outputs_exact",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 58
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.completed_task_results_exact",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 76
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.task_count_includes_empty",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 88
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.empty_output_partition_fixture",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.completion_order_is_not_source_order",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 102
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.delta_stable_under_disjoint_publication",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 117
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.independent_deltas_merge",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 135
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.covered_delta_merge_exact",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 167
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.unfinished_dependency_blocks",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 220
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.starting_cannot_create_readiness",
+    "file": "Zetesis/ParallelGrounding.lean",
+    "line": 230
   },
   {
     "name": "Zetesis.ParametricReduct.satisfies_original",
@@ -8355,6 +8785,46 @@
     "line": 255
   },
   {
+    "name": "Zetesis.RefuterReasons.assumption_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 24
+  },
+  {
+    "name": "Zetesis.RefuterReasons.root_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 30
+  },
+  {
+    "name": "Zetesis.RefuterReasons.rule_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.RefuterReasons.implication_forward_reason",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 53
+  },
+  {
+    "name": "Zetesis.RefuterReasons.opposed_reasons",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 64
+  },
+  {
+    "name": "Zetesis.RefuterReasons.contradiction_core",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 75
+  },
+  {
+    "name": "Zetesis.RefuterReasons.used_refutes",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 82
+  },
+  {
+    "name": "Zetesis.RefuterReasons.used_row",
+    "file": "Zetesis/ReasonSoundness.lean",
+    "line": 92
+  },
+  {
     "name": "Zetesis.ReductEvaluation.values_correspond",
     "file": "Zetesis/ReductEvaluation.lean",
     "line": 45
@@ -8800,6 +9270,116 @@
     "line": 138
   },
   {
+    "name": "Zetesis.ScopedWork.select_ceiling",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 46
+  },
+  {
+    "name": "Zetesis.ScopedWork.select_outer",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 54
+  },
+  {
+    "name": "Zetesis.ScopedWork.select_equal_inner",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 59
+  },
+  {
+    "name": "Zetesis.ScopedWork.demand_fits_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 73
+  },
+  {
+    "name": "Zetesis.ScopedWork.accepted_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 81
+  },
+  {
+    "name": "Zetesis.ScopedWork.performed_prefix",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 104
+  },
+  {
+    "name": "Zetesis.ScopedWork.prefix_trans",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 123
+  },
+  {
+    "name": "Zetesis.ScopedWork.settlement_exact",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 135
+  },
+  {
+    "name": "Zetesis.ScopedWork.nested_settlement",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 152
+  },
+  {
+    "name": "Zetesis.ScopedWork.nested_suffix",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.ScopedWork.enter_preserves_account",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 193
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_preserves_current",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 198
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_restores_admitted",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 209
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_preserves_partition",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 215
+  },
+  {
+    "name": "Zetesis.ScopedWork.overflow_is_global",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 246
+  },
+  {
+    "name": "Zetesis.ScopedWork.source_boundary",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 255
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_own_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 273
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_decline_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 280
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_foreign_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 295
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_global",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 303
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_external",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 309
+  },
+  {
+    "name": "Zetesis.ScopedWork.zero_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 322
+  },
+  {
     "name": "Zetesis.Region.contains_singleton",
     "file": "Zetesis/Search.lean",
     "line": 40
@@ -8883,6 +9463,11 @@
     "name": "Zetesis.SeedSelections.materialization_exact",
     "file": "Zetesis/SeedSelections.lean",
     "line": 35
+  },
+  {
+    "name": "Zetesis.SelectedProducerComparisons.selected_fold_exact",
+    "file": "Zetesis/SelectedProducerComparisons.lean",
+    "line": 42
   },
   {
     "name": "Zetesis.Semantics.body_mono",
@@ -8988,6 +9573,26 @@
     "name": "Zetesis.SharedRowCharges.accepted_prefix_stays_within",
     "file": "Zetesis/SharedRowCharges.lean",
     "line": 80
+  },
+  {
+    "name": "Zetesis.ShiftedSupport.sole_head_forced",
+    "file": "Zetesis/ShiftedSupport.lean",
+    "line": 67
+  },
+  {
+    "name": "Zetesis.ShiftedSupport.producer_forces_head",
+    "file": "Zetesis/ShiftedSupport.lean",
+    "line": 76
+  },
+  {
+    "name": "Zetesis.ShiftedSupport.ranked_support_contained",
+    "file": "Zetesis/ShiftedSupport.lean",
+    "line": 92
+  },
+  {
+    "name": "Zetesis.ShiftedSupport.ranked_support_stable",
+    "file": "Zetesis/ShiftedSupport.lean",
+    "line": 115
   },
   {
     "name": "Zetesis.SignedHeadElements.operand_original",
@@ -9248,6 +9853,21 @@
     "name": "Zetesis.SingletonHeads.double_negative_singleton_has_no_producer",
     "file": "Zetesis/SingletonHeads.lean",
     "line": 78
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.SingletonPrefix.singleton_prefix_outputs",
+    "file": "Zetesis/SingletonPrefix.lean",
+    "line": 25
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.SingletonPrefix.rejected_prefix_outputs",
+    "file": "Zetesis/SingletonPrefix.lean",
+    "line": 35
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.SingletonPrefix.multiple_prefixes_do_not_commute_with_blocks",
+    "file": "Zetesis/SingletonPrefix.lean",
+    "line": 44
   },
   {
     "name": "Zetesis.SourceActivityReuse.activity_masks_compatible",
@@ -11345,6 +11965,451 @@
     "line": 195
   },
   {
+    "name": "Zetesis.UsedBooleanReasons.widen_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 23
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.transfer_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 34
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.pair_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 41
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equivalent_true_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 55
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equivalent_false_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 61
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_of_false_left",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 70
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_of_true_right",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 78
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_false_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 85
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_forward",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 94
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.implication_backward",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 102
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.false_implication_left",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 111
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.false_implication_right",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 122
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_witness",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 141
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_all_false",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 151
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_down",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_unit",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 173
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_all_true",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 188
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_witness",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 196
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_down",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 206
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.conjunction_unit",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 213
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.original_root",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 229
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.falsum_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 236
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.disjunction_included",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 248
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.contrapositive_reason",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 258
+  },
+  {
+    "name": "Zetesis.UsedBooleanReasons.equal_disjunctions",
+    "file": "Zetesis/UsedBooleanReasons.lean",
+    "line": 268
+  },
+  {
+    "name": "Zetesis.UsedClassicalProjection.run_same_classical",
+    "file": "Zetesis/UsedClassicalProjection.lean",
+    "line": 97
+  },
+  {
+    "name": "Zetesis.UsedClassicalProjection.complete_core_remains_entailed",
+    "file": "Zetesis/UsedClassicalProjection.lean",
+    "line": 128
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.guard_lower",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 27
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.guard_upper",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 34
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.lower_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 44
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.upper_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 53
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.possible_guard",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 63
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.lower_possible_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 73
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.exclusive_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 83
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.prefix_lower",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 93
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.prefix_upper",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 102
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.condition_true",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 112
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.condition_false",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 128
+  },
+  {
+    "name": "Zetesis.UsedIntervalReasons.both_branches_conflict",
+    "file": "Zetesis/UsedIntervalReasons.lean",
+    "line": 141
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.clear_represents_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 74
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.tagged_cell_exact",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 80
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.untagged_count_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 88
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 97
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_preserves",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 120
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_reads_zero",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 133
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_local",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 140
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.prepare_preserves",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 150
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.prepare_reads_count",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 158
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.read_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 178
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.increment_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 186
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.increment_fits",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 208
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.typed_prefix_unpublished",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 222
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.access_corresponds",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 269
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_run_agrees",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 314
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.first_touch_replay_agrees",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 344
+  },
+  {
+    "name": "Zetesis.UsedNeutralInitialization.completed_first_touch_result",
+    "file": "Zetesis/UsedNeutralInitialization.lean",
+    "line": 359
+  },
+  {
+    "name": "Zetesis.UsedPossibleSums.possible_sums_conflict",
+    "file": "Zetesis/UsedPossibleSums.lean",
+    "line": 41
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.completed_replay_preserves_result",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 129
+  },
+  {
+    "name": "Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion",
+    "file": "Zetesis/UsedRankingProjection.lean",
+    "line": 151
+  },
+  {
+    "name": "Zetesis.UsedReplayEligibility.replay_consistent",
+    "file": "Zetesis/UsedReplayEligibility.lean",
+    "line": 60
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.append_old",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 148
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.append_new",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 153
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.writeSpan_other",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 159
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.writeSpan_first",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 165
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.writeSpan_second",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 170
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.contents_appended",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 175
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.contents_congr",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 186
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.untaken_page_missing",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 199
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.empty_cone_published",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 205
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.zero_span_missing",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 212
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.slot_inside",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 219
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.slots_apart",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 231
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.agree_reason",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 258
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.agree_layout",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 283
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.append_preserves",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 311
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.interrupted_preserves",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 327
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.take_page_lookup",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 343
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.take_page_preserves",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 374
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.onPage_represents",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 449
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.publish_represents",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 560
+  },
+  {
+    "name": "Zetesis.UsedSpanPages.forget_represents",
+    "file": "Zetesis/UsedSpanPages.lean",
+    "line": 588
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.mask_compatible",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 31
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.processed_bounds",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 48
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.forced_true",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 64
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.forced_false",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 77
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_conflict",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 91
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_true",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 107
+  },
+  {
+    "name": "Zetesis.UsedThresholdReasons.residue_false",
+    "file": "Zetesis/UsedThresholdReasons.lean",
+    "line": 126
+  },
+  {
     "name": "Zetesis.ValueExtrema.choose_is_input",
     "file": "Zetesis/ValueExtrema.lean",
     "line": 35
@@ -11458,6 +12523,31 @@
     "name": "Zetesis.WeightedHeadActivity.stable_in_context",
     "file": "Zetesis/WeightedHeadActivity.lean",
     "line": 102
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.WitnessReplay.unchanged_prefix_reconstructs",
+    "file": "Zetesis/WitnessReplay.lean",
+    "line": 26
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.WitnessReplay.unchanged_projection_exact",
+    "file": "Zetesis/WitnessReplay.lean",
+    "line": 35
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.WitnessReplay.task_boundary_reset",
+    "file": "Zetesis/WitnessReplay.lean",
+    "line": 43
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.WitnessReplay.unchanged_completion_retained",
+    "file": "Zetesis/WitnessReplay.lean",
+    "line": 49
+  },
+  {
+    "name": "Zetesis.ParallelGrounding.WitnessReplay.unchecked_prefix_is_unsound",
+    "file": "Zetesis/WitnessReplay.lean",
+    "line": 55
   },
   {
     "name": "Zetesis.WorkCharge.repeated_eq_charge",

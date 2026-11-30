@@ -83,7 +83,8 @@ use zetesis_algebra::Meter;
 use zetesis_algebra::region::Region;
 use zetesis_algebra::walk::{self, Counting};
 use zetesis_ferraris::{
-    Interpretation, Narrower, NarrowingScratch, SupportExplanationStatistics, Theory,
+    BoundLearningStatistics, ConflictLearningStatistics, Interpretation, LearningOccupancy,
+    Narrower, NarrowingScratch, SupportExplanationStatistics, Theory,
 };
 
 use super::certified::{self, Certification};
@@ -210,7 +211,7 @@ struct Shared {
     /// What the walk reads of the original theory beyond the theory itself.
     parts: super::regions::OriginalParts,
     certificate: Option<Arc<Certification>>,
-    filter: Option<crate::region_filter::Filter>,
+    filter: Option<crate::constraint_refutation::ConstraintRefuter>,
     restrictions: RwLock<Conditions<Arc<(Theory, Narrower)>>>,
     /// One deque per worker and the walk's termination record. All entry
     /// preparation and evaluation happens outside the deque locks.
@@ -220,6 +221,9 @@ struct Shared {
     inner: InnerDeques,
     /// When a worker's query is published; fixed when the walk begins.
     division: QueryDivision,
+    /// Whether the walk's search optimizes an objective; fixed when the
+    /// walk begins.
+    objective: bool,
     /// The first stop a worker raised; written only on the cold error path,
     /// read by the enumeration once the workers have finished, after their models.
     stopped: Mutex<Option<Incomplete>>,
@@ -235,6 +239,9 @@ struct Shared {
     /// What the workers have done so far, readable while they run, so a
     /// snapshot taken before they finish is current.
     live: Live,
+    /// The completion a learned search's root probe found, which every
+    /// walker may follow. Orders the walks only.
+    completions: Arc<zetesis_ferraris::SmallSharedCompletion>,
 }
 
 /// Counters the workers add to as they go.
@@ -264,6 +271,18 @@ struct Live {
     support_explanation_work: AtomicU64,
     /// Maximum single worker ledger/capture capacity, saturated at `u64::MAX`.
     support_explanation_peak_bytes: AtomicU64,
+    conflict_explanation_attempts: AtomicU64,
+    conflict_explanation_certified: AtomicU64,
+    conflict_explanation_declined: AtomicU64,
+    conflict_explanation_shrunk: AtomicU64,
+    bound_explanation_attempts: AtomicU64,
+    bound_explanation_certified: AtomicU64,
+    bound_explanation_declined: AtomicU64,
+    bound_explanation_shrunk: AtomicU64,
+    learning_theory_rows: AtomicU64,
+    learning_bound_rows: AtomicU64,
+    learning_evicted: AtomicU64,
+    learning_peak_bytes: AtomicU64,
     countermodel_queries: AtomicU64,
     countermodels: AtomicU64,
     /// Queries whose pending regions were published.
@@ -305,10 +324,28 @@ impl LivePhase {
     }
 }
 
+// Every worker publishes after every region, so the cache lines holding these
+// counters are written by every worker. A write that changes nothing is
+// skipped: a read-modify-write takes its line from every other worker even
+// when it adds zero or raises a maximum that is already higher, and when
+// regions are cheap those transfers can set the pace. Skipping them changes no
+// published value.
 impl Live {
+    /// Add a worker's delta; a zero delta writes nothing.
     fn add(counter: &AtomicU64, amount: u64) {
-        counter.fetch_add(amount, Ordering::Relaxed);
+        if amount != 0 {
+            counter.fetch_add(amount, Ordering::Relaxed);
+        }
     }
+
+    /// Raise a maximum to `value`. A maximum only grows, so one already at or
+    /// above `value` is left as read, and only a larger observation writes.
+    fn raise(counter: &AtomicU64, value: u64) {
+        if Self::read(counter) < value {
+            counter.fetch_max(value, Ordering::Relaxed);
+        }
+    }
+
     fn read(counter: &AtomicU64) -> u64 {
         counter.load(Ordering::Relaxed)
     }
@@ -346,10 +383,7 @@ impl Live {
                 after.cardinality_refuted,
             ),
         ] {
-            let delta = after - before;
-            if delta != 0 {
-                Self::add(counter, delta);
-            }
+            Self::add(counter, after - before);
         }
     }
 
@@ -391,12 +425,10 @@ impl Live {
             after.matched - before.matched,
         );
         Self::add(&self.support_explanation_cut, after.cut - before.cut);
-        if after.forced != before.forced {
-            Self::add(
-                &self.support_explanation_forced,
-                after.forced - before.forced,
-            );
-        }
+        Self::add(
+            &self.support_explanation_forced,
+            after.forced - before.forced,
+        );
         Self::add(
             &self.support_explanation_refuted,
             after.refuted - before.refuted,
@@ -406,9 +438,9 @@ impl Live {
             after.declined - before.declined,
         );
         Self::add(&self.support_explanation_work, after.work - before.work);
-        self.support_explanation_peak_bytes.fetch_max(
+        Self::raise(
+            &self.support_explanation_peak_bytes,
             u64::try_from(after.peak_bytes).unwrap_or(u64::MAX),
-            Ordering::Relaxed,
         );
     }
 
@@ -447,6 +479,122 @@ impl Live {
                 .peak_bytes
                 .max(u128::from(Self::read(&self.support_explanation_peak_bytes))),
         }
+    }
+
+    fn add_conflict_explanations(
+        &self,
+        before: &ConflictLearningStatistics,
+        after: &ConflictLearningStatistics,
+    ) {
+        if before == after {
+            return;
+        }
+        Self::add(
+            &self.conflict_explanation_attempts,
+            after.attempts - before.attempts,
+        );
+        Self::add(
+            &self.conflict_explanation_certified,
+            after.certified - before.certified,
+        );
+        Self::add(
+            &self.conflict_explanation_declined,
+            after.declined - before.declined,
+        );
+        Self::add(
+            &self.conflict_explanation_shrunk,
+            after.shrunk - before.shrunk,
+        );
+    }
+
+    fn conflict_explanations(
+        &self,
+        coordinator: ConflictLearningStatistics,
+    ) -> ConflictLearningStatistics {
+        let mut stats = coordinator;
+        stats.attempts = stats
+            .attempts
+            .saturating_add(Self::read(&self.conflict_explanation_attempts));
+        stats.certified = stats
+            .certified
+            .saturating_add(Self::read(&self.conflict_explanation_certified));
+        stats.declined = stats
+            .declined
+            .saturating_add(Self::read(&self.conflict_explanation_declined));
+        stats.shrunk = stats
+            .shrunk
+            .saturating_add(Self::read(&self.conflict_explanation_shrunk));
+        stats
+    }
+
+    fn add_bound_explanations(
+        &self,
+        before: &BoundLearningStatistics,
+        after: &BoundLearningStatistics,
+    ) {
+        if before == after {
+            return;
+        }
+        Self::add(
+            &self.bound_explanation_attempts,
+            after.attempts - before.attempts,
+        );
+        Self::add(
+            &self.bound_explanation_certified,
+            after.certified - before.certified,
+        );
+        Self::add(
+            &self.bound_explanation_declined,
+            after.declined - before.declined,
+        );
+        Self::add(&self.bound_explanation_shrunk, after.shrunk - before.shrunk);
+    }
+
+    fn bound_explanations(&self, coordinator: BoundLearningStatistics) -> BoundLearningStatistics {
+        let mut stats = coordinator;
+        stats.attempts = stats
+            .attempts
+            .saturating_add(Self::read(&self.bound_explanation_attempts));
+        stats.certified = stats
+            .certified
+            .saturating_add(Self::read(&self.bound_explanation_certified));
+        stats.declined = stats
+            .declined
+            .saturating_add(Self::read(&self.bound_explanation_declined));
+        stats.shrunk = stats
+            .shrunk
+            .saturating_add(Self::read(&self.bound_explanation_shrunk));
+        stats
+    }
+
+    fn add_learning_occupancy(&self, before: &LearningOccupancy, after: &LearningOccupancy) {
+        if before == after && after.peak_bytes == 0 {
+            return;
+        }
+        Self::raise(&self.learning_theory_rows, after.theory_rows);
+        Self::raise(&self.learning_bound_rows, after.bound_rows);
+        Self::add(&self.learning_evicted, after.evicted - before.evicted);
+        Self::raise(
+            &self.learning_peak_bytes,
+            u64::try_from(after.peak_bytes).unwrap_or(u64::MAX),
+        );
+    }
+
+    fn learning_occupancy(&self, coordinator: LearningOccupancy) -> LearningOccupancy {
+        let mut occupancy = coordinator;
+        occupancy.theory_rows = occupancy
+            .theory_rows
+            .max(Self::read(&self.learning_theory_rows));
+        occupancy.bound_rows = occupancy
+            .bound_rows
+            .max(Self::read(&self.learning_bound_rows));
+        occupancy.evicted = occupancy
+            .evicted
+            .saturating_add(Self::read(&self.learning_evicted));
+        occupancy.peak_bytes = occupancy
+            .peak_bytes
+            .max(u128::from(Self::read(&self.learning_peak_bytes)));
+        occupancy
     }
 
     /// Add what a worker measured since its last report.
@@ -509,12 +657,17 @@ impl Shared {
         reserve: impl FnOnce(&mut std::collections::VecDeque<Entry>, usize) -> Result<(), Incomplete>,
     ) -> Result<(), Incomplete> {
         let parent = pending.take().expect("publication has a pending parent");
-        match self
-            .frontier
-            .publish_split_with(index, parent, reserve, |parent| {
+        match self.frontier.publish_split_shedding(
+            index,
+            parent,
+            reserve,
+            |parent| {
                 let (cut, held) = parent.split_with(atom, |knowledge| (cut_knowledge, knowledge));
                 ([cut, held], ())
-            }) {
+            },
+            super::region_frontier::KEPT_KNOWLEDGE,
+            super::region_frontier::shed,
+        ) {
             Ok(()) => Ok(()),
             Err((error, parent)) => {
                 *pending = Some(parent);
@@ -740,6 +893,13 @@ impl ParallelRegions {
         let root = Entry::new(root, CandidateKnowledge::default());
         let frontier = RegionFrontier::new(workers.get(), root)?;
         let inner = InnerDeques::new(workers.get())?;
+        // The coordinator's learned search would hold up the workers' start
+        // for its whole length, so only a walk that never engages lets it run;
+        // otherwise worker 0, which continues the coordinator's walk, does.
+        let mut scratch = NarrowingScratch::default();
+        scratch.designate_small_walker(Instant::now().checked_add(delay).is_none());
+        let completions = Arc::new(zetesis_ferraris::SmallSharedCompletion::default());
+        scratch.share_small_completions(Arc::clone(&completions));
         Ok(Self {
             shared: Arc::new(Shared {
                 parts,
@@ -749,6 +909,7 @@ impl ParallelRegions {
                 frontier,
                 inner,
                 division: QueryDivision::default(),
+                objective: false,
                 stopped: Mutex::new(None),
                 budget: SharedBudget::new(limits.search, budget.statistics),
                 limits,
@@ -757,6 +918,7 @@ impl ParallelRegions {
                 timed: false,
                 candidates: AtomicU64::new(0),
                 live: Live::default(),
+                completions,
             }),
             receiver: Some(receiver),
             sender: Some(sender),
@@ -767,19 +929,19 @@ impl ParallelRegions {
             exhausted: false,
             statistics,
             merged: Statistics::default(),
-            scratch: NarrowingScratch::default(),
+            scratch,
         })
     }
 
-    pub(crate) fn set_filter(
+    pub(crate) fn set_refuter(
         &mut self,
-        filter: crate::region_filter::Filter,
+        filter: crate::constraint_refutation::ConstraintRefuter,
     ) -> Result<(), Incomplete> {
         if !matches!(self.record, WalkRecord::NotBegun) {
-            return Err(Incomplete::LateRegionFilter);
+            return Err(Incomplete::LateConstraintRefuter);
         }
         Arc::get_mut(&mut self.shared)
-            .ok_or(Incomplete::LateRegionFilter)?
+            .ok_or(Incomplete::LateConstraintRefuter)?
             .filter = Some(filter);
         Ok(())
     }
@@ -805,6 +967,15 @@ impl ParallelRegions {
 
     /// Divide the walk's queries as `division` says, before the walk begins;
     /// a walk that has begun keeps the division it began with.
+    pub(crate) fn note_objective(&mut self, present: bool) {
+        if matches!(self.record, WalkRecord::NotBegun)
+            && let Some(shared) = Arc::get_mut(&mut self.shared)
+        {
+            shared.objective = present;
+            self.scratch.note_small_objective(present);
+        }
+    }
+
     pub(crate) fn set_query_division(&mut self, division: QueryDivision) {
         if matches!(self.record, WalkRecord::NotBegun)
             && let Some(shared) = Arc::get_mut(&mut self.shared)
@@ -819,7 +990,7 @@ impl ParallelRegions {
         statistics
     }
 
-    pub(crate) fn filter(&self) -> Option<&crate::region_filter::Filter> {
+    pub(crate) fn refuter(&self) -> Option<&crate::constraint_refutation::ConstraintRefuter> {
         self.shared.filter.as_ref()
     }
 
@@ -927,6 +1098,12 @@ impl ParallelRegions {
                     .saturating_add(Live::read(&live.founded_work)),
                 support_explanations: live
                     .support_explanations(&self.statistics.counts.support_explanations),
+                conflict_explanations: live
+                    .conflict_explanations(self.statistics.counts.conflict_explanations),
+                bound_explanations: live
+                    .bound_explanations(self.statistics.counts.bound_explanations),
+                learning_occupancy: live
+                    .learning_occupancy(self.statistics.counts.learning_occupancy),
                 arithmetic: live.arithmetic(self.statistics.counts.arithmetic),
             },
             producers: self.statistics.producers,
@@ -1330,11 +1507,9 @@ impl ParallelRegions {
     ) -> Result<(), Incomplete> {
         self.engage_with(budget, |shared, slot, sender| {
             let original = Arc::clone(index);
-            std::thread::Builder::new()
-                .name("zetesis-region".into())
-                .spawn(move || {
-                    contain_worker(&shared, || worker(&shared, &original, slot, &sender))
-                })
+            zetesis_algebra::threads::spawn("zetesis-region", move || {
+                contain_worker(&shared, || worker(&shared, &original, slot, &sender))
+            })
         })
     }
 
@@ -1709,6 +1884,14 @@ fn worker(
     let mut reported = SearchPhaseTimings::default();
     let mut search = SearchStatistics::default();
     let mut workspaces = Workspaces::new();
+    workspaces.scratch.designate_small_walker(index == 0);
+    workspaces.scratch.note_small_objective(shared.objective);
+    workspaces
+        .scratch
+        .share_small_completions(Arc::clone(&shared.completions));
+    workspaces
+        .scratch
+        .yield_small_search_to(Arc::clone(&shared.frontier.termination.idle_waiters));
     // One lease serves this worker's consecutive regions, so the shared ledger
     // is locked about twice per grant rather than twice per region. It settles
     // before this worker steals or waits for another region and before it sends
@@ -1846,6 +2029,15 @@ fn publish_counts(shared: &Shared, before: &RegionCounts, after: &RegionCounts) 
     shared
         .live
         .add_support_explanations(&before.support_explanations, &after.support_explanations);
+    shared
+        .live
+        .add_conflict_explanations(&before.conflict_explanations, &after.conflict_explanations);
+    shared
+        .live
+        .add_bound_explanations(&before.bound_explanations, &after.bound_explanations);
+    shared
+        .live
+        .add_learning_occupancy(&before.learning_occupancy, &after.learning_occupancy);
 }
 
 /// What a worker takes: a region of the candidate tree, or a region of a
@@ -1903,7 +2095,7 @@ struct Workspaces<'a> {
     tier: super::learned::Tier,
     membership: crate::reduct::State,
     certificate: certified::Workspace,
-    filter: Option<crate::region_filter::Worker<'a>>,
+    filter: Option<crate::constraint_refutation::Worker<'a>>,
     retired_knowledge: Option<CandidateKnowledge>,
 }
 
@@ -1962,7 +2154,7 @@ fn step<'a>(
     let mut check = shared
         .filter
         .as_ref()
-        .map(|filter| crate::region_filter::Check {
+        .map(|filter| crate::constraint_refutation::Check {
             filter,
             worker: &mut workspaces.filter,
             timings: &mut report.statistics.phase_timings,
@@ -2007,6 +2199,9 @@ fn step<'a>(
     );
     publish_counts(shared, &before, &report.regions);
     let narrowing = narrowing?;
+    let Some(entry) = requeue_deferred(shared, index, entry, narrowing)? else {
+        return Ok(Stepped::Split);
+    };
     let atom = match walk::inspect(&entry, narrowing, Counting::Never, false) {
         walk::Step::Refuted => {
             report.regions.refuted += 1;
@@ -2051,6 +2246,34 @@ fn step<'a>(
         return Err(error);
     }
     Ok(Stepped::Split)
+}
+
+/// A region whose narrowing asked to visit it after the others goes back to
+/// the oldest end of this worker's deque, neither resolved nor split
+/// (`None`); any other region, or one alone in an empty deque, is returned.
+fn requeue_deferred(
+    shared: &Shared,
+    index: usize,
+    mut entry: Entry,
+    narrowing: zetesis_algebra::region::Narrowing,
+) -> Result<Option<Entry>, Incomplete> {
+    if !entry.take_deferred()
+        || narrowing == zetesis_algebra::region::Narrowing::Refuted
+        || shared.frontier.queue(index).is_empty()
+    {
+        return Ok(Some(entry));
+    }
+    match shared
+        .frontier
+        .requeue_oldest(index, entry, reserve_regions)
+    {
+        Ok(()) => Ok(None),
+        Err((error, entry)) => {
+            shared.stop(error);
+            drop(entry);
+            Err(error)
+        }
+    }
 }
 
 /// Decide a leaf as the scalar proposer does, unless `publication` publishes

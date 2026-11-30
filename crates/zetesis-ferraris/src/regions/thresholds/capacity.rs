@@ -21,9 +21,9 @@
 //! is reached or exceeded. All runtime visits are charged and cancellable.
 //! Original-only row notifications are coalesced by the existing queue.
 
-use zetesis_algebra::{Failure, Quota};
+use zetesis_algebra::Quota;
 
-use crate::regions::{Chain, Closure, Count, Meter, Narrower, Step};
+use crate::regions::{Chain, Count, Meter, Narrower, NarrowingState, Step};
 use crate::{NodeView, Theory};
 use zetesis_algebra::Stop;
 
@@ -218,13 +218,15 @@ fn aliases(
     Ok(result)
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: crate::regions::reason_hooks::Hooks>
+    NarrowingState<'_, W, C, H>
+{
     pub(in crate::regions) fn threshold_capacity<Q: Quota + ?Sized>(
         &mut self,
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let Some(capacity) = &index.thresholds.capacity else {
             return Ok(Step::Unchanged);
         };
@@ -234,14 +236,14 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         };
         let mut step = Step::Unchanged;
         for &entry in &capacity.by_row[row] {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let required = &capacity.requirements[entry];
             if self.known.never.contains(required.root) {
                 continue;
             }
             let mut minimum = state.known;
             for &condition in &capacity.conditions[required.start..required.end] {
-                work.tick()?;
+                self.hooks.visit(work)?;
                 // known counts processed events. A pending true condition can
                 // make this an underestimate, never an overestimate. Its later
                 // processed event schedules this row again.
@@ -251,7 +253,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 }
             }
             if minimum >= upper {
-                step = step.join(self.never(required.root));
+                step = step.join(self.row_node(index, row, required.root, false, work)?);
                 if step == Step::Contradiction {
                     return Ok(step);
                 }

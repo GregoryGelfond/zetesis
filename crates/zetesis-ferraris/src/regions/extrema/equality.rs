@@ -12,13 +12,16 @@
 //! the logical N+occurrence indexing receipt. The constructor has no independent
 //! cancellation contract.
 
+#[cfg(test)]
+use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 use zetesis_algebra::{Failure, Quota};
 
 use std::ops::Range;
 
 use zetesis_algebra::{Stop, words::Words};
 
-use super::{Closure, Count, Meter, Narrower, Step, push, reserve};
+use super::{Count, Meter, Narrower, NarrowingState, Step, push, reserve};
 use crate::regions::{flag_words, witnesses};
 
 type Signature = (usize, usize, usize, usize);
@@ -125,15 +128,16 @@ impl EqualWitnesses {
             + self.by_chain.capacity() as u128 * size_of::<(usize, usize)>() as u128
     }
 
-    fn members<Q: Quota + ?Sized>(
+    fn members_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&[usize], Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<&[usize], H::Error<Q::Error>> {
         let mut start = 0;
         let mut end = self.by_chain.len();
         while start < end {
-            work.tick()?;
+            hooks.visit(work)?;
             let middle = start + (end - start) / 2;
             match self.by_chain[middle].0.cmp(&chain) {
                 std::cmp::Ordering::Less => start = middle + 1,
@@ -145,6 +149,14 @@ impl EqualWitnesses {
             }
         }
         Ok(&[])
+    }
+    #[cfg(test)]
+    fn members<Q: Quota + ?Sized>(
+        &self,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<&[usize], Failure<Q::Error>> {
+        self.members_with(chain, work, &mut NoLog)
     }
 }
 
@@ -249,7 +261,7 @@ impl Equality {
     }
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// Exact class membership was established once against this admitted owner.
     /// A masked node never contributes a requirement to the common operation;
     /// every target still receives its own original-truth gate.
@@ -259,15 +271,18 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         if !source.disjunction || frozen.is_some_and(|truth| !truth[source.root]) {
             return Ok(Step::Unchanged);
         }
         let value = self.known.sure.contains(source.root);
         let mut step = Step::Unchanged;
-        for &target in index.equal_extrema.members(chain, work)? {
-            work.tick()?;
+        for &target in index
+            .equal_extrema
+            .members_with(chain, work, &mut self.hooks)?
+        {
+            self.hooks.visit(work)?;
             let root = index.chains[target].root;
             if target == chain || frozen.is_some_and(|truth| !truth[root]) {
                 continue;
@@ -278,11 +293,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 self.known.never.contains(root)
             };
             if !already {
-                step = step.join(if value {
-                    self.sure(root)
-                } else {
-                    self.never(root)
-                });
+                step = step.join(self.node_from_node(root, value, source.root, value, work)?);
                 if step == Step::Contradiction {
                     break;
                 }

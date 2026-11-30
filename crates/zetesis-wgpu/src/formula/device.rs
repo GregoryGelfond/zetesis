@@ -3,7 +3,7 @@
 use super::packing::{self, Plan};
 use super::preparation::{Preparation, PreparedGraph};
 use super::transport::Resident;
-use super::{FormulaBatchStats, FormulaCheck, FormulaLimits, GateProjection, GpuFormulaProfile};
+use super::{BinaryNodeKernel, FormulaBatchStats, FormulaCheck, FormulaLimits, GpuFormulaProfile};
 use crate::runtime::{ErrorScopes, Observation, Scopes};
 use crate::timing::{BatchTiming, ComputeTimer};
 use crate::{CheckedSlate, GpuError, GpuErrorKind, GpuInfo, GpuOptions, GpuSelection};
@@ -59,7 +59,7 @@ impl GpuFormulaOracle {
     /// Returns typed adapter, capacity, allocation, validation or device failure.
     /// Selection follows the hard API and physical-device policy.
     pub fn new_selected(options: GpuOptions, selection: GpuSelection) -> Result<Self, GpuError> {
-        Self::new_selected_with_projection(options, selection, GateProjection::default())
+        Self::new_selected_with_node_kernel(options, selection, BinaryNodeKernel::default())
     }
 
     /// Select a native device and request optional compute-pass timestamps.
@@ -87,7 +87,38 @@ impl GpuFormulaOracle {
     /// # Errors
     /// The typed failures of the constructor matching `source`, at the same step.
     pub fn from_source(source: crate::GpuDeviceSource<'_>) -> Result<Self, GpuError> {
-        Ok(Self::with_profile(GpuFormulaProfile::from_source(source)?))
+        Self::from_source_with_kernel(source, crate::GpuKernelOptions::default())
+    }
+
+    /// Construct on `source` with explicit physical kernel options and the
+    /// default gate projection.
+    ///
+    /// Adapter selection, prefetched discovery, context identity and timestamp
+    /// requests follow [`Self::from_source`]. The source is opened once through
+    /// the same formula capability check; no intermediate default kernel or
+    /// generic context is constructed. Kernel options are validated against the
+    /// selected device's granted limits. A retained context is leased and its
+    /// health checked before those options are validated.
+    ///
+    /// Fitted pipelines compile at first use, as [`GpuFormulaProfile`] documents.
+    /// The requested propagation mode can fall back under the existing transport
+    /// admission rules; batch statistics report the actual mode. Construction
+    /// neither dispatches nor changes theory, frozen reduct or dispatch limits.
+    /// Existing default constructors retain their default kernel options.
+    ///
+    /// # Errors
+    /// Returns the source, capability, allocation and compilation failures of
+    /// [`Self::from_source`] in their existing order, including refusal of a
+    /// workgroup size exceeding the device's granted limits. Shader or pipeline
+    /// compilation failure invalidates the context; a fitted pipeline's failure
+    /// occurs at first use.
+    pub fn from_source_with_kernel(
+        source: crate::GpuDeviceSource<'_>,
+        options: crate::GpuKernelOptions,
+    ) -> Result<Self, GpuError> {
+        Ok(Self::with_profile(
+            GpuFormulaProfile::from_source_with_kernel(source, options)?,
+        ))
     }
 
     /// Create an independently owned native device and kernel for this projection.
@@ -101,13 +132,13 @@ impl GpuFormulaOracle {
     ///
     /// # Errors
     /// Returns typed adapter, capacity, allocation, validation or device failure.
-    pub fn new_selected_with_projection(
+    pub fn new_selected_with_node_kernel(
         options: GpuOptions,
         selection: GpuSelection,
-        projection: GateProjection,
+        node_kernel: BinaryNodeKernel,
     ) -> Result<Self, GpuError> {
         Ok(Self::with_profile(
-            GpuFormulaProfile::new_selected_with_projection(options, selection, projection)?,
+            GpuFormulaProfile::new_selected_with_node_kernel(options, selection, node_kernel)?,
         ))
     }
 
@@ -121,7 +152,7 @@ impl GpuFormulaOracle {
     /// Refuses an active or invalidated context, unsupported granted limits,
     /// allocation and shader validation failure. No adapter selection occurs.
     pub fn from_context(context: &crate::GpuContext) -> Result<Self, GpuError> {
-        Self::from_context_with_projection(context, GateProjection::default())
+        Self::from_context_with_node_kernel(context, BinaryNodeKernel::default())
     }
 
     /// Compile the selected implementation's shader on an existing shared context.
@@ -129,12 +160,12 @@ impl GpuFormulaOracle {
     /// # Errors
     /// Reports the same context, capability and compilation failures as
     /// [`Self::from_context`].
-    pub fn from_context_with_projection(
+    pub fn from_context_with_node_kernel(
         context: &crate::GpuContext,
-        projection: GateProjection,
+        node_kernel: BinaryNodeKernel,
     ) -> Result<Self, GpuError> {
         Ok(Self::with_profile(
-            GpuFormulaProfile::from_context_with_projection(context, projection)?,
+            GpuFormulaProfile::from_context_with_node_kernel(context, node_kernel)?,
         ))
     }
 
@@ -186,8 +217,8 @@ impl GpuFormulaOracle {
 
     /// Selected gate implementation; constant-time observation without I/O.
     #[must_use]
-    pub const fn projection(&self) -> GateProjection {
-        self.profile.projection()
+    pub const fn node_kernel(&self) -> BinaryNodeKernel {
+        self.profile.node_kernel()
     }
     /// Identity of the actual selected native adapter.
     #[must_use]

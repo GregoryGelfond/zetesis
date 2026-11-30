@@ -1,4 +1,5 @@
-//! Exact finite source evaluation for a complete signed acyclic normal program.
+//! Exact finite source evaluation for a complete signed stratified normal
+//! program: recursive only through certain components, never through negation.
 //!
 //! The result is a source subject, not a replacement formula theory. Complete
 //! support and original-family arithmetic admission precede the one dependency
@@ -20,7 +21,7 @@ use zetesis_core::AtomCatalog;
 /// original preparation, including all accepted classification charges.
 #[derive(Debug)]
 pub enum SourceAdmission<P> {
-    /// A complete signed acyclic normal source, evaluated exactly once.
+    /// A complete signed stratified normal source, evaluated exactly once.
     Admitted(AcyclicSource),
     /// The original preparation still owns its ordinary grounding/query door.
     NotApplicable(P),
@@ -42,7 +43,9 @@ struct Admitted {
     evaluation: Evaluated,
 }
 
-/// Immutable exact interpretation of one admitted acyclic source program.
+/// Immutable exact interpretation of one admitted source program. The type
+/// keeps its established name; its class also admits recursion through
+/// certain components.
 /// Clones share its original identity and canonical typed atom payload. No
 /// Boolean theory is synthesized and no formula-query contract is changed.
 #[derive(Clone)]
@@ -234,6 +237,7 @@ pub(crate) fn evaluate(
         location,
     } = preparation;
     let profile = Profile::new(observer);
+    let execution = crate::formula_support::SourceExecution::with_workers(options.workers);
     let cancellation = budget.cancellation().cloned();
     accounting.controlled::<_, FormulaFailure>(
         cancellation.as_ref(),
@@ -247,13 +251,14 @@ pub(crate) fn evaluate(
                     location,
                 });
             }
-            let (mut catalog, domains) = crate::formula_ground::complete_support(
+            let (mut catalog, domains) = crate::formula_ground::complete_support_with_executor(
                 &program,
                 catalog,
                 options.domains,
                 &mut budget,
                 &profile,
                 GroundingWork::new(&limits, counters, location),
+                execution.executor(),
             )?;
             // Complete-domain analysis may assist support; exact activity always reads
             // the complete original rows and does not depend on an optional guard.

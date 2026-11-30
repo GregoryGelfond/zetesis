@@ -1,5 +1,4 @@
 //! Fault injection at the production worker accounting and failure boundaries.
-
 use super::*;
 use zetesis_algebra::region::Narrowing;
 
@@ -82,6 +81,7 @@ fn shared_narrowing_never_executes_an_unleased_read() {
             original: zetesis_ferraris::OriginalSubject::new(&theory, None),
             narrower: &narrower,
             arithmetic: None,
+            bound_learning: None,
         },
         &Conditions::<(Theory, Narrower)>::default(),
         &mut entry,
@@ -323,6 +323,88 @@ fn live_explanation_receipts_add_only_worker_deltas() {
     };
     assert_eq!(live.support_explanations(&coordinator), expected);
     assert_eq!(live.support_explanations(&coordinator), expected);
+}
+
+/// A worker's learning occupancy; the type admits no literal outside its crate.
+fn occupancy(
+    theory_rows: u64,
+    bound_rows: u64,
+    evicted: u64,
+    peak_bytes: u128,
+) -> LearningOccupancy {
+    let mut occupancy = LearningOccupancy::default();
+    occupancy.theory_rows = theory_rows;
+    occupancy.bound_rows = bound_rows;
+    occupancy.evicted = evicted;
+    occupancy.peak_bytes = peak_bytes;
+    occupancy
+}
+
+/// Two workers' occupancy publications and the coordinator's receipt, as the
+/// live counters report them. The first worker's rows fall as its ledger
+/// evicts, so its second snapshot holds fewer theory rows than its first.
+fn published_occupancy() -> LearningOccupancy {
+    let live = Live::default();
+    let first = occupancy(3, 1, 2, 40);
+    let second = occupancy(2, 4, 5, 40);
+    let other_worker = occupancy(5, 0, 1, 24);
+    live.add_learning_occupancy(&LearningOccupancy::default(), &first);
+    live.add_learning_occupancy(&first, &second);
+    live.add_learning_occupancy(&second, &second);
+    live.add_learning_occupancy(&LearningOccupancy::default(), &other_worker);
+    live.learning_occupancy(occupancy(4, 2, 1, 32))
+}
+
+#[test]
+fn live_occupancy_maxima_keep_the_largest_observation() {
+    let published = published_occupancy();
+    assert_eq!(
+        (
+            published.theory_rows,
+            published.bound_rows,
+            published.peak_bytes
+        ),
+        (5, 4, 40)
+    );
+}
+
+#[test]
+fn live_occupancy_adds_each_workers_evictions() {
+    // The first worker evicts 2 and then 3, the other 1, the coordinator 1.
+    assert_eq!(published_occupancy().evicted, 7);
+}
+
+#[test]
+fn unchanged_learning_occupancy_preserves_its_absolute_peak() {
+    let live = Live::default();
+    let empty = LearningOccupancy::default();
+    live.add_learning_occupancy(&empty, &empty);
+    assert_eq!(live.learning_occupancy(empty), empty);
+
+    let retained = occupancy(0, 0, 0, 112);
+    live.add_learning_occupancy(&retained, &retained);
+    assert_eq!(live.learning_occupancy(empty), retained);
+}
+
+#[test]
+fn unchanged_learning_occupancy_preserves_its_row_maxima() {
+    let live = Live::default();
+    let empty = LearningOccupancy::default();
+    // A nonzero peak keeps an unchanged snapshot from returning early, so its
+    // rows are published too.
+    let retained = occupancy(2, 1, 0, 112);
+    live.add_learning_occupancy(&retained, &retained);
+    let published = live.learning_occupancy(empty);
+    assert_eq!((published.theory_rows, published.bound_rows), (2, 1));
+}
+
+#[test]
+fn raising_a_live_maximum_never_lowers_it() {
+    let counter = AtomicU64::new(0);
+    for (value, expected) in [(5, 5), (3, 5), (5, 5), (9, 9)] {
+        Live::raise(&counter, value);
+        assert_eq!(Live::read(&counter), expected);
+    }
 }
 
 #[test]

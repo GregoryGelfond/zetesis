@@ -50,7 +50,8 @@ use std::sync::OnceLock;
 
 use zetesis_algebra::region::{Narrowing, Region};
 use zetesis_algebra::{
-    AnswerSetsSought, Cancellation, Class, Countermodels, Failure, Meter, Quota, Stop, words::Words,
+    AnswerSetsSought, Cancellation, Class, Countermodels, Failure, Meter, Metered, Quota, Stop,
+    words::Words,
 };
 
 use crate::{FormulaView, NodeView, Theory};
@@ -72,15 +73,21 @@ mod counters;
 mod extrema;
 mod founded;
 mod ledger;
-pub use ledger::{LearningLimits, LearningOwner, LearningStore};
+pub use ledger::{ConflictCore, LearningClass, LearningLimits, LearningOwner, LearningStore};
 mod generators;
 pub use generators::{
     GeneratorOrder, GeneratorOrderAttempt, GeneratorOrderError, GeneratorOrderLimits,
 };
 mod masks;
+mod minimized;
 mod preference;
+mod reason_hooks;
+mod reasons;
+pub(crate) mod small;
 mod support;
 mod thresholds;
+mod used_capture;
+mod used_reset;
 mod witnesses;
 use adjacency::Adjacency;
 use counters::{Count, Counters, compact_fits};
@@ -149,8 +156,21 @@ impl<'a> OriginalSubject<'a> {
     /// so every row it learns belongs to the owner's class.
     #[must_use]
     pub const fn carrier(owner: &'a LearningOwner, producers: Option<&'a Producers>) -> Self {
+        Self::carrier_for(owner, &owner.theory, producers)
+    }
+
+    /// A carrier that matches and captures `owner`'s class while reading
+    /// `theory`. The theory-class owner reads its own theory; a bound-class
+    /// owner reads the bound restriction, which must use the original
+    /// semantic atom index.
+    #[must_use]
+    pub const fn carrier_for(
+        owner: &'a LearningOwner,
+        theory: &'a Theory,
+        producers: Option<&'a Producers>,
+    ) -> Self {
         Self {
-            theory: &owner.theory,
+            theory,
             producers,
             choices: &NO_CHOICES,
             generator_order: None,
@@ -181,6 +201,54 @@ impl<'a> OriginalSubject<'a> {
     #[must_use]
     pub const fn generator_order(&self) -> Option<&'a GeneratorOrder> {
         self.generator_order
+    }
+
+    /// Narrow a generally closed original region under an explicit work ceiling.
+    /// The outcome retains its admitted work even on cancellation or refusal.
+    /// The region must be closed by general narrowing of this same subject.
+    /// Learned/probed paths also read restrictions and bounds through guards;
+    /// their atoms must use the original theory's semantic index.
+    /// `Open` does not certify a model: a local search allowance may be spent.
+    /// Shape/encoding, propagation, reasoning and enumeration visits consume the
+    /// work ceiling. Global work, allocation and control refusals are errors.
+    pub fn narrow_small(
+        &self,
+        region: &Region,
+        scratch: &mut NarrowingScratch,
+        restrictions: &[&Theory],
+        limits: RegionLimits,
+        cancellation: &Cancellation,
+    ) -> Metered<small::SmallNarrowing, Stop> {
+        cancellation.metered(limits.max_work, |work| {
+            self.narrow_small_reserved(region, scratch, restrictions, cancellation, work)
+                .result
+                .map_err(Failure::into_stop)
+        })
+    }
+
+    /// Narrow using the caller's existing work account. Unused permits are
+    /// refunded on every returned outcome; typed refusals are preserved.
+    /// The reserved meter's quota owns cancellation/deadline polling at refills;
+    /// this boundary also polls on entry and before publishing a successful result.
+    /// An interrupted encoding or search is discarded before scratch reuse.
+    /// `charged` counts only this call's admitted visits; earlier meter charges
+    /// are excluded. This reads the same necessary conditions as `narrow_small`.
+    pub fn narrow_small_reserved<Q: Quota + ?Sized>(
+        &self,
+        region: &Region,
+        scratch: &mut NarrowingScratch,
+        restrictions: &[&Theory],
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+    ) -> Metered<small::SmallNarrowing, Failure<Q::Error>> {
+        scratch.small_scratch().narrow(
+            self.theory,
+            self.producers,
+            restrictions,
+            region,
+            cancellation,
+            work,
+        )
     }
 
     /// The theory read.
@@ -569,9 +637,118 @@ pub struct SupportExplanationStatistics {
     pub declined: u64,
     /// Capture, deduplication and matching reads, including refused prefixes.
     pub work: u64,
-    /// Maximum single-worker ledger and capture workspace bytes observed.
-    /// This is not total solver memory or a sum across workers.
+    /// Maximum recorded single-worker ledger and named capture-storage
+    /// requirement. Constructor observations include requested envelopes before
+    /// allocation and actual capacities afterward, including failed attempts.
+    /// This is not a complete allocation inventory, total solver memory, RSS,
+    /// or a sum across workers.
     pub peak_bytes: u128,
+}
+
+impl SupportExplanationStatistics {
+    /// Combine two snapshots. Peak bytes take the larger observation;
+    /// the other fields sum and overflow as `None`.
+    #[must_use]
+    pub fn checked_add(self, other: Self) -> Option<Self> {
+        Some(Self {
+            attempts: self.attempts.checked_add(other.attempts)?,
+            certified: self.certified.checked_add(other.certified)?,
+            matched: self.matched.checked_add(other.matched)?,
+            cut: self.cut.checked_add(other.cut)?,
+            forced: self.forced.checked_add(other.forced)?,
+            refuted: self.refuted.checked_add(other.refuted)?,
+            declined: self.declined.checked_add(other.declined)?,
+            work: self.work.checked_add(other.work)?,
+            peak_bytes: self.peak_bytes.max(other.peak_bytes),
+        })
+    }
+}
+
+/// Capture and retention counts of the refuted-region conflict source.
+/// Matching hits of those rows still use [`SupportExplanationStatistics`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ConflictLearningStatistics {
+    /// Refuted carrier regions for which a conflict capture was attempted.
+    pub attempts: u64,
+    /// Distinct conflict rows retained by the worker.
+    pub certified: u64,
+    /// Attempts that supplied no new bounded conflict row.
+    pub declined: u64,
+    /// Decided literals dropped by minimization, across attempts.
+    pub shrunk: u64,
+}
+
+impl ConflictLearningStatistics {
+    /// Combine two snapshots. Fields sum and overflow as `None`.
+    #[must_use]
+    pub fn checked_add(self, other: Self) -> Option<Self> {
+        Some(Self {
+            attempts: self.attempts.checked_add(other.attempts)?,
+            certified: self.certified.checked_add(other.certified)?,
+            declined: self.declined.checked_add(other.declined)?,
+            shrunk: self.shrunk.checked_add(other.shrunk)?,
+        })
+    }
+}
+
+/// Capture and retention counts of the objective-bound source.
+/// Matching hits of those rows still use [`SupportExplanationStatistics`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct BoundLearningStatistics {
+    /// Bound-carrier refutations for which a bound capture was attempted.
+    pub attempts: u64,
+    /// Distinct bound rows retained by the worker.
+    pub certified: u64,
+    /// Attempts that supplied no new bounded bound-class row.
+    pub declined: u64,
+    /// Decided literals dropped by minimization, across attempts.
+    pub shrunk: u64,
+}
+
+impl BoundLearningStatistics {
+    /// Combine two snapshots. Fields sum and overflow as `None`.
+    #[must_use]
+    pub fn checked_add(self, other: Self) -> Option<Self> {
+        Some(Self {
+            attempts: self.attempts.checked_add(other.attempts)?,
+            certified: self.certified.checked_add(other.certified)?,
+            declined: self.declined.checked_add(other.declined)?,
+            shrunk: self.shrunk.checked_add(other.shrunk)?,
+        })
+    }
+}
+
+/// Worker-ledger occupancy of the two learning classes, reported as
+/// statistics, not as a receipt.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct LearningOccupancy {
+    /// Theory-class rows on the worker at the snapshot.
+    pub theory_rows: u64,
+    /// Bound-class rows on the worker at the snapshot.
+    pub bound_rows: u64,
+    /// Rows evicted from either class ledger over this worker's life.
+    pub evicted: u64,
+    /// Peak recorded retained-plus-capture requirement of either class ledger.
+    /// Like [`SupportExplanationStatistics::peak_bytes`], capture constructors
+    /// may record a requested envelope before allocation, including failure.
+    pub peak_bytes: u128,
+}
+
+impl LearningOccupancy {
+    /// Combine two snapshots. Row and peak-byte fields take the larger
+    /// observation; evictions sum and overflow as `None`.
+    #[must_use]
+    pub fn checked_add(self, other: Self) -> Option<Self> {
+        Some(Self {
+            theory_rows: self.theory_rows.max(other.theory_rows),
+            bound_rows: self.bound_rows.max(other.bound_rows),
+            evicted: self.evicted.checked_add(other.evicted)?,
+            peak_bytes: self.peak_bytes.max(other.peak_bytes),
+        })
+    }
 }
 
 /// The work one narrowing charged.
@@ -587,6 +764,12 @@ pub struct NarrowingStatistics {
     pub founded_work: u64,
     /// Conditional support deductions, included in the total reading work.
     pub support_explanations: SupportExplanationStatistics,
+    /// Refuted-region conflict capture, not included in support explanations.
+    pub conflict_explanations: ConflictLearningStatistics,
+    /// Objective-bound capture, not included in support explanations.
+    pub bound_explanations: BoundLearningStatistics,
+    /// Occupancy of this worker's theory-class and bound-class ledgers.
+    pub learning_occupancy: LearningOccupancy,
     /// Propagation events: nodes and atoms learned and their neighbours
     /// revisited, atoms whose support was rechecked, and threshold rows whose
     /// residual divisibility or changed requirements were checked.
@@ -1589,7 +1772,13 @@ impl Narrower {
         });
         work.refund();
         statistics.work = work.charged() - before;
-        statistics.support_explanations.peak_bytes = scratch.learning.explanations.peak_bytes();
+        statistics.support_explanations.peak_bytes = scratch.learning_peak_bytes();
+        statistics.learning_occupancy = LearningOccupancy {
+            theory_rows: scratch.learned_rows() as u64,
+            bound_rows: scratch.bound_rows() as u64,
+            evicted: scratch.learned_evictions() + scratch.bound_evictions(),
+            peak_bytes: scratch.learning_peak_bytes(),
+        };
         NarrowingAttempt {
             result,
             statistics,
@@ -1621,21 +1810,25 @@ impl Narrower {
                 .founded
                 .begin_local(subject.theory(), known.founded_closed, work)?;
         }
-        // Only the owner's carrier matches and captures rows. Restriction,
-        // bound and frozen visits suspend the ledger without clearing it.
+        // Only the owner's carrier matches and captures rows. Restriction
+        // and frozen visits suspend the ledger without clearing it. A bound
+        // visit swaps in the bound-class ledger first, then prepares it.
         scratch.common.matching = subject.learning().is_some();
         if let Some(owner) = subject.learning() {
-            scratch.learning.explanations.prepare(owner);
-            scratch.learning.explanations.begin_narrowing();
+            scratch.learning.current().prepare(owner);
+            scratch.learning.current().begin_narrowing();
             scratch.common.match_dirty = true;
             scratch.learning.decided.clear();
         }
-        let mut closure = Closure {
+        let mut closure = NarrowingState {
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: C::borrow_learning(&mut scratch.learning),
+            hooks: reason_hooks::NoLog,
         };
         if closure.close(subject, self, region, work, statistics)? == Step::Contradiction {
+            drop(closure);
+            self.remember_refuted_conflict(subject, region, known, scratch, work, statistics)?;
             return Ok(Narrowing::Refuted);
         }
         // The atoms this closure learned decide the region; the region's own
@@ -1655,6 +1848,98 @@ impl Narrower {
         }
         region.snapshot_decided(&mut closure.known.seen);
         Ok(Narrowing::Fixed { changed })
+    }
+
+    /// Record a conflict or bound row from a carrier region this closure
+    /// just refuted, when no founded or already-matching row explained it.
+    /// Restriction and frozen subjects never reach this: they are not
+    /// carriers. A bound carrier records a bound-class row. Minimization
+    /// probes set `skip_capture` and are ignored.
+    fn remember_refuted_conflict<W: Count, C: ReadingClass, Q: Quota + ?Sized>(
+        &self,
+        subject: Context<'_, C>,
+        region: &Region,
+        known: &mut Known<W>,
+        scratch: &mut NarrowingScratch,
+        work: &mut Meter<'_, Q>,
+        statistics: &mut NarrowingStatistics,
+    ) -> Result<(), Failure<Q::Error>> {
+        if !scratch.common.matching || scratch.learning.skip_capture {
+            return Ok(());
+        }
+        if subject.learning().is_none() {
+            return Ok(());
+        }
+        if statistics.support_explanations.certified != 0
+            || statistics.support_explanations.refuted != 0
+        {
+            return Ok(());
+        }
+        let bound = subject.learning().is_some_and(LearningOwner::is_bound);
+        if bound {
+            if !scratch.learning.current().can_capture_bound() {
+                return Ok(());
+            }
+        } else if !scratch.learning.current().can_capture_conflict() {
+            return Ok(());
+        }
+        let core = subject
+            .learning()
+            .expect("carrier already checked")
+            .limits()
+            .conflict_core;
+        if core == ConflictCore::Used {
+            if !bound && !scratch.common.classically_closed {
+                self.capture_used(subject.theory(), region, known, scratch, work, statistics)?;
+            }
+            return Ok(());
+        }
+        if core == ConflictCore::Minimized
+            && let Some(original) = subject.original_subject()
+        {
+            return self.capture_minimized(original, region, scratch, work, statistics, bound);
+        }
+        let input = ledger::ConflictInput::Region(region);
+        let owner = subject.learning().expect("carrier already checked");
+        if owner.is_bound() {
+            if !scratch.learning.current().can_capture_bound() {
+                return Ok(());
+            }
+            scratch.learning.current().capture_bound(
+                input,
+                work,
+                &mut statistics.bound_explanations,
+            )
+        } else {
+            scratch.learning.current().capture_conflict(
+                input,
+                work,
+                &mut statistics.conflict_explanations,
+            )
+        }
+    }
+
+    /// Replay the original theory's classical closure with the same kernel.
+    /// The caller has reset the discarded knowledge/scratch and controls the
+    /// event lifetime. No producers, objective, learned rows or frozen mask
+    /// enter this context; unsupported explanations never become axioms.
+    fn close_used<W: Count, Q: Quota + ?Sized, H: reason_hooks::Hooks>(
+        &self,
+        theory: &Theory,
+        region: &Region,
+        closure: &mut NarrowingState<'_, W, AnswerSetsSought, H>,
+        work: &mut Meter<'_, Q>,
+        statistics: &mut NarrowingStatistics,
+    ) -> Result<Step, H::Error<Q::Error>> {
+        closure.lists.matching = false;
+        closure.lists.match_dirty = false;
+        closure.close(
+            Context::from(OriginalSubject::new(theory, None)),
+            self,
+            region,
+            work,
+            statistics,
+        )
     }
 }
 
@@ -1713,7 +1998,9 @@ struct Known<C> {
     /// The count preserves distinct operand-node occurrences, including nodes
     /// that denote the same atom. Repeated identical leaves are coalesced by
     /// chain formation. It is exact until an absorbing witness is processed;
-    /// later operand events leave the now-irrelevant count unchanged.
+    /// later operand events leave the now-irrelevant count unchanged. A Used
+    /// replay reads these cells through first-touch tags
+    /// (`counters::Initialized`), never their abandoned values.
     neutral_operands: Counters<C>,
     /// Per atom, the parents of its nodes not yet known: the split ranking.
     /// A parent is counted once here and taken off once when it is
@@ -1788,6 +2075,8 @@ pub struct NarrowingScratch {
     common: CommonScratch,
     learning: LearningScratch,
     arithmetic: arithmetic::runtime::ArithmeticScratch,
+    /// The walker's size-specialized narrowing state ([`small`]).
+    small: Option<Box<small::SmallScratch>>,
 }
 
 /// Worklists shared by original and frozen closure execution.
@@ -1826,6 +2115,23 @@ struct CommonScratch {
     matching: bool,
     /// The active carrier's knowledge changed since its last matching step.
     match_dirty: bool,
+    /// This narrowing reached a classical fixed point without contradiction
+    /// before a learned-row or possible-foundedness step ran: every classical
+    /// queue was empty. Its knowledge was then closed under the classical
+    /// rules as they run, bounded possible-sum checks included, and held every
+    /// decision of the region. Those rules are monotone as they run, the
+    /// bounded possible-sum check on the two grounds `thresholds::possible_sums`
+    /// states: a witness persists at less precise knowledge, and a refutation
+    /// needs no more visits as knowledge grows, a replay paying every visit the
+    /// narrowing pays at equal knowledge. So this knowledge lies inside the
+    /// region's fresh classical closure, which therefore cannot contradict
+    /// (`UsedReplayEligibility.replay_consistent`), except after the defensive
+    /// decline `thresholds::possible_sums` scopes out, where the skip may
+    /// forgo an optional core and certifies nothing. A Used replay of a region
+    /// refuted afterwards would only repeat that closure, and capture makes no
+    /// attempt. Keeping the flag costs ordinary narrowing one store per
+    /// narrowing and one per learned-row or foundedness step; no visit.
+    classically_closed: bool,
 }
 
 /// One candidate learning owner per worker, never inherited by a region.
@@ -1838,11 +2144,152 @@ struct LearningScratch {
     decided: Vec<usize>,
     /// Row positions one matching step tests.
     match_rows: Vec<usize>,
+    /// When true, a contradicted carrier does not capture a founded,
+    /// conflict or bound row. Minimization probes set this so trial
+    /// regions do not learn from their own refutation.
+    skip_capture: bool,
+    /// Bound-class rows, distinct from `explanations` so a bound visit
+    /// cannot adopt a different class over the theory-class tier.
+    bound: ledger::Ledger,
+    /// When true, matching and conflict/bound capture use `bound`.
+    /// Founded capture always uses `explanations`.
+    using_bound: bool,
+}
+
+impl LearningScratch {
+    fn current(&mut self) -> &mut ledger::Ledger {
+        if self.using_bound {
+            &mut self.bound
+        } else {
+            &mut self.explanations
+        }
+    }
 }
 
 impl NarrowingScratch {
-    /// Worklist and pending-mask capacity in bytes; the value's own header is
-    /// counted by its owner.
+    fn small_attempt<T, Q: Quota + ?Sized>(
+        &mut self,
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+        absent: T,
+        operation: impl FnOnce(
+            &mut small::SmallScratch,
+            &mut Meter<'_, Q>,
+        ) -> Result<T, Failure<Q::Error>>,
+    ) -> Metered<T, Failure<Q::Error>> {
+        if let Some(small) = &mut self.small {
+            return small.attempt(cancellation, work, operation);
+        }
+        let result = cancellation
+            .poll()
+            .map(|()| absent)
+            .map_err(Failure::Stopped);
+        work.refund();
+        Metered { result, charged: 0 }
+    }
+
+    /// The size-specialized narrowings this walker made.
+    #[must_use]
+    pub fn small_statistics(&self) -> small::SmallStatistics {
+        self.small
+            .as_ref()
+            .map_or_else(small::SmallStatistics::default, |small| small.statistics)
+    }
+
+    /// The size-specialized state, created on first use.
+    fn small_scratch(&mut self) -> &mut small::SmallScratch {
+        self.small.get_or_insert_with(Box::default)
+    }
+
+    /// Whether a size-specialized narrowing policy is in force: the measured
+    /// default unless `ZETESIS_SMALL_REGIONS` (`off` disables it) or
+    /// [`Self::set_small_policy`] names another.
+    pub fn small_active(&mut self) -> bool {
+        match &mut self.small {
+            Some(small) => small.active(),
+            None => small::SmallPolicy::environment().active(),
+        }
+    }
+
+    /// Whether the walk should visit `region` after the others pending: a
+    /// completion found outside it lies in another pending region.
+    pub fn small_defers<Q: Quota + ?Sized>(
+        &mut self,
+        region: &Region,
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+    ) -> Metered<bool, Failure<Q::Error>> {
+        self.small_attempt(cancellation, work, false, |small, work| {
+            small.defers(region, work)
+        })
+    }
+
+    /// An open atom whose split walks toward a completion the learned search
+    /// found in `region`, if one is remembered.
+    pub fn small_guide<Q: Quota + ?Sized>(
+        &mut self,
+        region: &Region,
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+    ) -> Metered<Option<usize>, Failure<Q::Error>> {
+        self.small_attempt(cancellation, work, None, |small, work| {
+            small.guide(region, work)
+        })
+    }
+
+    /// Tell the size-specialized narrowing that the general narrowing refuted
+    /// `region` (an adapting policy reads its size). Each decision word read uses
+    /// the supplied account. The returned prefix survives refusal, and unused
+    /// grants are refunded; an inactive adaptive policy performs no such reads.
+    pub fn note_general_refutation<Q: Quota + ?Sized>(
+        &mut self,
+        region: &Region,
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+    ) -> Metered<(), Failure<Q::Error>> {
+        self.small_attempt(cancellation, work, (), |small, work| {
+            small.note_refuted(region, work)
+        })
+    }
+
+    /// Say whether this walker is the one that runs the size-specialized
+    /// learned search when only one may: a walk designates the walker that
+    /// carries its depth-first order, so a walker that would hold up the
+    /// start of parallel workers, or a second parallel worker, never builds
+    /// the clausal encoding.
+    pub fn designate_small_walker(&mut self, designated: bool) {
+        self.small_scratch().designate(designated);
+    }
+
+    /// Count of idle peers: while it is nonzero the size-specialized learned
+    /// search starts no search and ends a running one as spent, so its
+    /// region is split and shared rather than held.
+    pub fn yield_small_search_to(&mut self, idle: std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        self.small_scratch().yield_to(idle);
+    }
+
+    /// Share one completion slot among a walk's walkers: a completion one
+    /// walker's root probe finds steers every walker that adopts it.
+    pub fn share_small_completions(&mut self, shared: std::sync::Arc<small::SharedCompletion>) {
+        self.small_scratch().share_completions(shared);
+    }
+
+    /// Say whether the walk this scratch serves optimizes an objective, which
+    /// keeps steering off unless the policy asks for it (`steer_objective`).
+    pub fn note_small_objective(&mut self, present: bool) {
+        self.small_scratch().note_objective(present);
+    }
+
+    /// Fix the size-specialized narrowing policy instead of reading it from
+    /// the environment.
+    pub fn set_small_policy(&mut self, policy: small::SmallPolicy) {
+        self.small_scratch().set_policy(policy);
+    }
+
+    /// Retained scratch capacities, including owned leaf buffers; this value's
+    /// own header is counted by its owner. Shared completion payload belongs
+    /// to its walk owner. LOCAL map entries count addressable payload and owned
+    /// rows; opaque allocator/control metadata and transient copies are excluded.
     #[must_use]
     pub fn retained_bytes(&self) -> u128 {
         (self.common.learned.capacity() + self.common.heads.capacity()) as u128
@@ -1860,6 +2307,11 @@ impl NarrowingScratch {
             + self.common.founded.retained_bytes()
             + self.arithmetic.allocated_bytes()
             + self.learning.explanations.retained_bytes()
+            + self.learning.bound.retained_bytes()
+            + self
+                .small
+                .as_ref()
+                .map_or(0, |small| small.retained_bytes())
             + (self.learning.decided.capacity() + self.learning.match_rows.capacity()) as u128
                 * size_of::<usize>() as u128
     }
@@ -1918,12 +2370,84 @@ impl NarrowingScratch {
     pub fn learned_evictions(&self) -> u64 {
         self.learning.explanations.evicted()
     }
+
+    /// Seed the bound-class ledger from `store` under `owner`.
+    pub fn seed_bound_learning<Q: Quota + ?Sized>(
+        &mut self,
+        owner: &LearningOwner,
+        store: &mut LearningStore,
+        work: &mut Meter<'_, Q>,
+    ) -> LearningAttempt<Failure<Q::Error>> {
+        let before = work.charged();
+        self.learning.bound.prepare(owner);
+        self.common.match_dirty = true;
+        let result = self.learning.bound.seed(store, work);
+        work.refund();
+        LearningAttempt {
+            result,
+            work: work.charged() - before,
+        }
+    }
+
+    /// Deliver the bound-class ledger to `store` under `owner`.
+    pub fn deliver_bound_learning<Q: Quota + ?Sized>(
+        &mut self,
+        owner: &LearningOwner,
+        store: &mut LearningStore,
+        work: &mut Meter<'_, Q>,
+    ) -> LearningAttempt<Failure<Q::Error>> {
+        let before = work.charged();
+        self.learning.bound.prepare(owner);
+        let result = self.learning.bound.deliver(store, work);
+        work.refund();
+        LearningAttempt {
+            result,
+            work: work.charged() - before,
+        }
+    }
+
+    /// Rows the bound-class ledger holds.
+    #[must_use]
+    pub fn bound_rows(&self) -> usize {
+        self.learning.bound.len()
+    }
+
+    /// Bound-class evictions over this scratch's life.
+    #[must_use]
+    pub fn bound_evictions(&self) -> u64 {
+        self.learning.bound.evicted()
+    }
+
+    /// Peak recorded storage requirement of either class ledger, including its
+    /// named capture workspace. Constructor observations may be requested
+    /// envelopes before allocation or actual capacities afterward. This is not
+    /// a complete inventory of worker or ledger temporary allocations.
+    #[must_use]
+    pub fn learning_peak_bytes(&self) -> u128 {
+        self.learning
+            .explanations
+            .peak_bytes()
+            .max(self.learning.bound.peak_bytes())
+    }
+
+    /// Direct matching and conflict/bound capture at the bound-class ledger
+    /// until [`Self::unbind_bound_ledger`]. Founded capture stays on the
+    /// theory-class ledger.
+    pub fn bind_bound_ledger(&mut self) {
+        self.learning.using_bound = true;
+    }
+
+    /// Restore theory-class matching and capture after a bound visit.
+    pub fn unbind_bound_ledger(&mut self) {
+        self.learning.using_bound = false;
+    }
 }
 
 impl CommonScratch {
     /// Discard every entry, keeping the capacity, for a narrowing over
     /// `atoms` atoms.
     fn prepare(&mut self, atoms: usize) {
+        self.classically_closed = false;
         self.witnesses.clear();
         for &atom in &self.heads {
             self.pending.remove(atom);
@@ -2033,18 +2557,27 @@ impl CommonScratch {
     }
 }
 
-/// One narrowing's closure: a region's knowledge and the walker's
-/// worklists, borrowed together for the call.
-struct Closure<'a, W, C: ReadingClass = AnswerSetsSought> {
-    known: KnownMut<'a, W>,
+/// One narrowing's state: a region's knowledge and the walker's worklists,
+/// borrowed together while the call narrows the region toward the joint fixed
+/// point of its subjects (`Algebra.Closed`, `Algebra.joint`). This is search
+/// narrowing, distinct from grounding's possible-support fixed point
+/// (`Least`, `ComponentClosure`).
+struct NarrowingState<
+    'a,
+    W,
+    C: ReadingClass = AnswerSetsSought,
+    H: reason_hooks::Hooks = reason_hooks::NoLog,
+> {
+    known: KnownMut<'a, W, H>,
     lists: &'a mut CommonScratch,
     learning: C::Learning<'a>,
+    hooks: H,
 }
 
 /// Disjoint word views of one knowledge for a narrowing. Mask boundaries are
 /// checked once; the transparent views retain the same borrowed slices and
 /// inline bit operations, with no extra allocation or extent metadata.
-struct KnownMut<'a, C> {
+struct KnownMut<'a, C, H> {
     sure: Words<u64, &'a mut [u64]>,
     never: Words<u64, &'a mut [u64]>,
     atom_sure: Words<u64, &'a mut [u64]>,
@@ -2053,7 +2586,8 @@ struct KnownMut<'a, C> {
     seen: Words<u64, &'a mut [u64]>,
     /// A processed absorbing operand: true for OR, false for AND.
     witnessed: Words<u64, &'a mut [u64]>,
-    neutral_operands: &'a mut Counters<C>,
+    /// Read and counted only through hooks of the narrowing's mode `H`.
+    neutral_operands: reason_hooks::NeutralCounts<'a, C, H>,
     unknown: &'a mut Counters<C>,
     thresholds: &'a mut [thresholds::State],
     seeded: &'a mut bool,
@@ -2063,7 +2597,7 @@ struct KnownMut<'a, C> {
 }
 
 impl<C> Known<C> {
-    fn borrow(&mut self) -> KnownMut<'_, C> {
+    fn borrow<H>(&mut self) -> KnownMut<'_, C, H> {
         let [sure, never, atom_sure, atom_never, seen, witnessed] = self.masks.split();
         KnownMut {
             sure,
@@ -2072,7 +2606,7 @@ impl<C> Known<C> {
             atom_never,
             seen,
             witnessed,
-            neutral_operands: &mut self.neutral_operands,
+            neutral_operands: reason_hooks::NeutralCounts::new(&mut self.neutral_operands),
             unknown: &mut self.unknown,
             thresholds: &mut self.thresholds,
             seeded: &mut self.seeded,
@@ -2151,7 +2685,7 @@ impl<C: Count> Known<C> {
 // The closure's small accessors carry inline hints: hot in the narrowing,
 // left out of line by the compiler, and measured to pay on the candidate
 // generation's retired instructions.
-impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C, H> {
     /// A node learns to hold; it is revisited if that is new.
     // Hot in the narrowing's closure; the hint measured to pay.
     #[inline]
@@ -2169,9 +2703,11 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
     fn never(&mut self, index: usize) -> Step {
         let step = learn(&mut self.known.never, &self.known.sure, index);
         if step == Step::Changed {
-            self.lists.founded.record_false(index);
-            if *self.known.founded_closed && self.lists.founded.may_affect_body(index) {
-                *self.known.founded_closed = false;
+            if !H::BOUNDED {
+                self.lists.founded.record_false(index);
+                if *self.known.founded_closed && self.lists.founded.may_affect_body(index) {
+                    *self.known.founded_closed = false;
+                }
             }
             self.lists.nodes.push((index, false));
         }
@@ -2182,61 +2718,96 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
     /// it learns the same. Masked occurrences remain falsum independently
     /// of the tested interpretation. A newly held atom has its support
     /// rechecked when producers are known.
-    fn atom(
+    #[expect(
+        clippy::inline_always,
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
+    )]
+    #[inline(always)]
+    fn atom<Q: Quota + ?Sized>(
         &mut self,
         index: &Narrower,
         producers: Option<&Producers>,
         frozen: Option<&[bool]>,
         atom: usize,
         value: bool,
-    ) -> Step {
+        work: &mut Meter<'_, Q>,
+    ) -> Result<Step, H::Error<Q::Error>> {
+        let present = if value {
+            self.known.atom_sure.contains(atom)
+        } else {
+            self.known.atom_never.contains(atom)
+        };
+        let opposite = if value {
+            self.known.atom_never.contains(atom)
+        } else {
+            self.known.atom_sure.contains(atom)
+        };
+        if opposite && !present {
+            self.hooks.reason(work, |log, event, facts| {
+                log.rule(
+                    facts.contradiction(),
+                    &[facts.atom(atom, value), facts.atom(atom, !value)],
+                    event,
+                )
+            })?;
+        }
         let step = if value {
             learn(&mut self.known.atom_sure, &self.known.atom_never, atom)
         } else {
             learn(&mut self.known.atom_never, &self.known.atom_sure, atom)
         };
         if step != Step::Changed {
-            return step;
+            return Ok(step);
         }
-        if !value && !self.lists.founded.has_projection() {
+        if !H::BOUNDED && !value && !self.lists.founded.has_projection() {
             *self.known.founded_closed = false;
         }
-        self.lists.learned.push(atom);
+        // Only ordinary narrowing publishes newly learned decisions back to
+        // the Region. Bounded replay consumes the verdict and reason cones;
+        // its immutable input region never drains this publication queue.
+        if !H::BOUNDED {
+            self.lists.learned.push(atom);
+        }
         if let Some(learning) = self.learning.state_mut()
             && self.lists.matching
         {
             self.lists.match_dirty = true;
-            if learning.explanations.records_decisions() {
+            if learning.current().records_decisions() {
                 learning.decided.push(atom);
             }
         }
         let mut step = step;
         for &node in &index.atom_nodes[atom] {
-            if !value {
+            if H::BOUNDED {
+                self.hooks.visit(work)?;
+            }
+            if !H::BOUNDED && !value {
                 self.lists.founded.record_false(node);
             }
             // A false output-only atom removes only itself from the old upper
             // closure. Every included occurrence conservatively invalidates,
             // including an occurrence already blocked before this atom event.
-            if !value && *self.known.founded_closed && self.lists.founded.may_affect_body(node) {
+            if !H::BOUNDED
+                && !value
+                && *self.known.founded_closed
+                && self.lists.founded.may_affect_body(node)
+            {
                 *self.known.founded_closed = false;
             }
             if frozen.is_some_and(|truth| !truth[node]) {
                 continue;
             }
-            step = step.join(if value {
-                self.sure(node)
-            } else {
-                self.never(node)
-            });
+            step = step.join(self.node_from(node, value, work, |rule, event, facts| {
+                rule.include(facts.atom(atom, value), event)
+            })?);
             if step == Step::Contradiction {
-                return step;
+                return Ok(step);
             }
         }
         if value && producers.is_some() {
             self.lists.queue_recheck(atom);
         }
-        step
+        Ok(step)
     }
 
     /// Close the knowledge from the region's decisions, falsum and the
@@ -2254,25 +2825,18 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         region: &Region,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let theory = subject.theory();
         let producers = subject.producers();
         let frozen = subject.frozen();
-        if frozen.is_none() {
-            if index.thresholds.has_relations() {
-                self.lists.prepare_thresholds(index.thresholds.rows.len())?;
-            }
-            if index.thresholds.has_residuals() {
-                self.lists.prepare_residuals(index.thresholds.rows.len())?;
-            }
-        }
-        if !index.witness_chains.is_empty() && (frozen.is_none() || !index.extrema.is_empty()) {
-            self.lists.witnesses.prepare_dirty(index.chains.len())?;
-        }
+        self.prepare_event_queues(index, frozen, work)?;
         let nodes = theory.view();
         let mut step = Step::Unchanged;
         if !*self.known.seeded {
             for node in 0..nodes.len() {
+                if H::BOUNDED {
+                    self.hooks.visit(work)?;
+                }
                 if index.absorbed[node] {
                     continue;
                 }
@@ -2281,7 +2845,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                     NodeView::False
                 ) || frozen.is_some_and(|truth| !truth[node]);
                 if falsum {
-                    step = step.join(self.never(node));
+                    step = step.join(self.node_axiom(node, false, work)?);
                     if step == Step::Contradiction {
                         return Ok(step);
                     }
@@ -2296,7 +2860,10 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 return Ok(step);
             }
             for &root in theory.roots() {
-                step = step.join(self.sure(root));
+                if H::BOUNDED {
+                    self.hooks.visit(work)?;
+                }
+                step = step.join(self.node_axiom(root, true, work)?);
                 if step == Step::Contradiction {
                     return Ok(step);
                 }
@@ -2311,22 +2878,95 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         // Move only the disjoint seen borrow so the iterator leaves
         // `self.atom` free to update the other masks. No words are copied.
         let mut seen = std::mem::replace(&mut self.known.seen, Words::new(&mut []));
-        for (atom, value) in region.decided_since(&seen) {
-            step = step.join(self.atom(index, producers, frozen, atom, value));
-            if step == Step::Contradiction {
-                break;
+        let incorporated: Result<(), H::Error<Q::Error>> = (|| {
+            if H::BOUNDED {
+                let (held, cut) = region.decision_words();
+                'words: for (word, (&held, &cut)) in held.iter().zip(cut).enumerate() {
+                    self.hooks.visit(work)?;
+                    let prior = seen.get(word).copied().unwrap_or(0);
+                    for offset in Words::<u64>::bits((held | cut) & !prior) {
+                        self.hooks.visit(work)?;
+                        let atom = word * 64 + offset;
+                        let value = held & (1u64 << offset) != 0;
+                        step = step
+                            .join(self.assumed_atom(index, producers, frozen, atom, value, work)?);
+                        if step == Step::Contradiction {
+                            break 'words;
+                        }
+                    }
+                }
+            } else {
+                for (atom, value) in region.decided_since(&seen) {
+                    step =
+                        step.join(self.assumed_atom(index, producers, frozen, atom, value, work)?);
+                    if step == Step::Contradiction {
+                        break;
+                    }
+                }
             }
-        }
-        if step != Step::Contradiction {
-            region.snapshot_decided(&mut seen);
-        }
-        // Restore the borrowed storage even when this knowledge is discarded;
-        // only a completed incorporation may record all decisions as seen.
+            if step != Step::Contradiction {
+                if H::BOUNDED {
+                    let (held, cut) = region.decision_words();
+                    for (word, (&held, &cut)) in seen.iter_mut().zip(held.iter().zip(cut)) {
+                        self.hooks.visit(work)?;
+                        *word = held | cut;
+                    }
+                } else {
+                    region.snapshot_decided(&mut seen);
+                }
+            }
+            Ok(())
+        })();
         self.known.seen = seen;
+        incorporated?;
         if step == Step::Contradiction {
             return Ok(step);
         }
         self.close_events(subject, index, work, statistics)
+    }
+
+    /// Prepare the existing relation, residual and witness event queues before
+    /// any seed is read. Bounded replay checks retained capacity without growth.
+    fn prepare_event_queues<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        frozen: Option<&[bool]>,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), H::Error<Q::Error>> {
+        if frozen.is_none() {
+            if index.thresholds.has_relations() {
+                if H::BOUNDED {
+                    self.hooks.visit(work)?;
+                    let rows = index.thresholds.rows.len();
+                    if self.lists.threshold_rows.capacity() < rows
+                        || self.lists.pending_thresholds.len() < flag_words(rows)
+                    {
+                        return Err(H::declined(reasons::Decline::Capacity));
+                    }
+                } else {
+                    self.lists.prepare_thresholds(index.thresholds.rows.len())?;
+                }
+            }
+            if index.thresholds.has_residuals() {
+                if H::BOUNDED {
+                    self.hooks.visit(work)?;
+                    let rows = index.thresholds.rows.len();
+                    if self.lists.residual_rows.capacity() < rows
+                        || self.lists.pending_residuals.len() < flag_words(rows)
+                    {
+                        return Err(H::declined(reasons::Decline::Capacity));
+                    }
+                } else {
+                    self.lists.prepare_residuals(index.thresholds.rows.len())?;
+                }
+            }
+        }
+        if !index.witness_chains.is_empty() && (frozen.is_none() || !index.extrema.is_empty()) {
+            self.lists
+                .witnesses
+                .prepare_dirty_with(index.chains.len(), work, &mut self.hooks)?;
+        }
+        Ok(())
     }
 
     /// Drain ordinary events before testing possible foundedness. New cuts
@@ -2337,7 +2977,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let theory = subject.theory();
         let producers = subject.producers();
         let frozen = subject.frozen();
@@ -2381,6 +3021,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 .state()
                 .is_some_and(|_| self.lists.matching && self.lists.match_dirty)
             {
+                self.lists.classically_closed = true;
                 // Learned rows read the carrier's knowledge with or without
                 // producers, before possible foundedness tests it.
                 let before = work.charged();
@@ -2390,6 +3031,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 matched?
             } else if let Some(producers) = producers {
                 debug_assert!(frozen.is_none(), "only original subjects have producers");
+                self.lists.classically_closed = true;
                 let before = work.charged();
                 let explanation_work = statistics.support_explanations.work;
                 let result = self.founded(
@@ -2427,7 +3069,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         producers: &Producers,
         work: &mut Meter<'_, Q>,
         explanations: &mut SupportExplanationStatistics,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         if *self.known.founded_closed
             || !self.lists.founded.needed(theory, index, producers, work)?
         {
@@ -2451,7 +3093,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         }
         let mut step = Step::Unchanged;
         for word in 0..self.lists.founded.publication_words() {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let missing = self
                 .lists
                 .founded
@@ -2459,7 +3101,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             let mut missing = Words::<u64>::bits(missing);
             while let Some(bit) = missing.next_with(|| work.tick())? {
                 let atom = word * 64 + bit;
-                step = step.join(self.atom(index, Some(producers), None, atom, false));
+                step = step.join(self.atom(index, Some(producers), None, atom, false, work)?);
                 if step == Step::Contradiction {
                     return Ok(step);
                 }
@@ -2486,11 +3128,11 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         producers: &Producers,
         work: &mut Meter<'_, Q>,
         explanations: &mut SupportExplanationStatistics,
-    ) -> Result<(), Failure<Q::Error>> {
+    ) -> Result<(), H::Error<Q::Error>> {
         let Some(learning) = self.learning.state_mut() else {
             return Ok(());
         };
-        if !self.lists.matching || !learning.explanations.can_capture() {
+        if !self.lists.matching || learning.skip_capture || !learning.explanations.can_capture() {
             return Ok(());
         }
         // Prefer a direct contradiction. If none is present, capture one new
@@ -2548,18 +3190,19 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         producers: Option<&Producers>,
         work: &mut Meter<'_, Q>,
         counts: &mut SupportExplanationStatistics,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let Some(learning) = self.learning.state_mut() else {
             return Ok(Step::Unchanged);
         };
         self.lists.match_dirty = false;
         let mut rows = std::mem::take(&mut learning.match_rows);
         let decided = std::mem::take(&mut learning.decided);
-        let gathered = learning.explanations.candidates(&decided, &mut rows, work);
+        let gathered = learning.current().candidates(&decided, &mut rows, work);
         learning.decided = decided;
         learning.decided.clear();
-        let result =
-            gathered.and_then(|()| self.match_candidates(&rows, index, producers, work, counts));
+        let result = gathered
+            .map_err(H::Error::<Q::Error>::from)
+            .and_then(|()| self.match_candidates(&rows, index, producers, work, counts));
         self.learning
             .state_mut()
             .expect("matching has a candidate capability")
@@ -2574,23 +3217,23 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         producers: Option<&Producers>,
         work: &mut Meter<'_, Q>,
         counts: &mut SupportExplanationStatistics,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let mut step = Step::Unchanged;
         for &row in rows {
             match self
                 .learning
                 .state_mut()
                 .expect("matching has a candidate capability")
-                .explanations
+                .current()
                 .deduction(row, &self.known.atom_sure, &self.known.atom_never, work)?
             {
                 ledger::Deduction::None => continue,
                 ledger::Deduction::Require { atom, value } => {
-                    let forced = self.atom(index, producers, None, atom, value);
+                    let forced = self.atom(index, producers, None, atom, value, work)?;
                     self.learning
                         .state_mut()
                         .expect("matching has a candidate capability")
-                        .explanations
+                        .current()
                         .hit(row);
                     counts.forced += 1;
                     counts.matched += 1;
@@ -2608,7 +3251,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 .learning
                 .state_mut()
                 .expect("matching has a candidate capability")
-                .explanations
+                .current()
                 .next_publication_output(
                     row,
                     &mut outputs,
@@ -2626,14 +3269,14 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                     self.learning
                         .state_mut()
                         .expect("matching has a candidate capability")
-                        .explanations
+                        .current()
                         .hit(row);
                     counts.matched += 1;
                     counts.refuted += 1;
                     return Ok(Step::Contradiction);
                 }
                 if !bit(agrees, atom) {
-                    step = step.join(self.atom(index, producers, None, atom, present));
+                    step = step.join(self.atom(index, producers, None, atom, present, work)?);
                     // Founded rows' absences are cuts; no source yet learns a
                     // required presence, which counts only as a match.
                     counts.cut += u64::from(!present);
@@ -2644,7 +3287,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 self.learning
                     .state_mut()
                     .expect("matching has a candidate capability")
-                    .explanations
+                    .current()
                     .hit(row);
                 counts.matched += 1;
             }
@@ -2665,6 +3308,11 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
     /// closure is abandoned with its pending events. Once this event proves a
     /// contradiction, no remaining neighbour can restore the region; leave its
     /// unread tail uncharged and abandon the knowledge with the region.
+    #[expect(
+        clippy::inline_always,
+        reason = "forced with the audit's other named kernels; forcing the set measured to pay"
+    )]
+    #[inline(always)]
     fn revisit<Q: Quota + ?Sized>(
         &mut self,
         subject: Context<'_, C>,
@@ -2672,24 +3320,29 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         node: usize,
         value: bool,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
-        work.tick()?;
+    ) -> Result<Step, H::Error<Q::Error>> {
+        self.hooks.visit(work)?;
         let theory = subject.theory();
         let frozen = subject.frozen();
         let nodes = theory.view();
         let masked = |node: usize| frozen.is_some_and(|truth| !truth[node]);
-        for &atom in &index.atom_operands[node] {
-            self.known.unknown.decrement(atom);
-        }
-        if let Some(chain) = index.chain_of[node] {
-            let chain = &index.chains[chain_position(chain)];
-            if chain.ordinal() {
-                for &operand in chain.leaves(&index.extrema) {
-                    work.tick()?;
-                    if let NodeView::Atom(atom) =
-                        nodes.node(operand).map_err(|_| Stop::InvalidProgram)?
-                    {
-                        self.known.unknown.decrement(atom);
+        // Used replay returns only a classical verdict and never selects a
+        // split. Its abandoned ranking cells stay untouched; semantic neutral
+        // counts and all propagation below still follow the ordinary kernel.
+        if !H::BOUNDED {
+            for &atom in &index.atom_operands[node] {
+                self.known.unknown.decrement(atom);
+            }
+            if let Some(chain) = index.chain_of[node] {
+                let chain = &index.chains[chain_position(chain)];
+                if chain.ordinal() {
+                    for &operand in chain.leaves(&index.extrema) {
+                        self.hooks.visit(work)?;
+                        if let NodeView::Atom(atom) =
+                            nodes.node(operand).map_err(|_| Stop::InvalidProgram)?
+                        {
+                            self.known.unknown.decrement(atom);
+                        }
                     }
                 }
             }
@@ -2713,7 +3366,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             return Ok(step);
         }
         for parent in index.logical_parents(node) {
-            work.tick()?;
+            self.hooks.visit(work)?;
             if masked(parent) {
                 continue;
             }
@@ -2726,7 +3379,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                 if self.known.witnessed.contains(chain) {
                     continue;
                 }
-                let step = self.operand_changed(index, chain, value, work)?;
+                let step = self.operand_changed(index, chain, node, value, work)?;
                 // An absorbing operand supplies a witness and settles its root.
                 // Neither relay nor an expanded unit obligation remains.
                 if step != Step::Contradiction
@@ -2734,11 +3387,13 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                     && witnesses::participates(index, chain)
                     && self.needs_witness_notification(index, chain, frozen)
                 {
-                    self.lists.witnesses.queue_dirty(chain);
+                    self.lists
+                        .witnesses
+                        .queue_dirty_with(chain, work, &mut self.hooks)?;
                 }
                 step
             } else {
-                self.revisit_implication(nodes, parent, node, value)
+                self.revisit_implication(nodes, parent, node, value, work)?
             });
             if step == Step::Contradiction {
                 return Ok(step);
@@ -2756,23 +3411,22 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         &mut self,
         index: &Narrower,
         chain: usize,
+        changed: usize,
         value: bool,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         let (disjunction, root) = (source.disjunction, source.root);
         let operands = source.leaves(&index.extrema);
         let total = operands.len();
         if value == disjunction {
             self.known.witnessed.insert(chain);
-            return Ok(if disjunction {
-                self.sure(root)
-            } else {
-                self.never(root)
-            });
+            return self.node_from_node(root, disjunction, changed, value, work);
         }
-        self.known.neutral_operands.add(chain, 1);
-        let neutral = self.known.neutral_operands.get(chain);
+        let neutral = self
+            .known
+            .neutral_operands
+            .count(&mut self.hooks, chain, work)?;
         // An operand settled and two or more members remain: the open
         // operands, and the chain's own truth while that is unknown. This is
         // what the split ranking weighs (`preference`).
@@ -2781,11 +3435,11 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             *self.known.shortened = true;
         }
         Ok(match disjunction {
-            true if neutral == total => self.never(root),
+            true if neutral == total => self.chain_from_all(index, chain, false, work)?,
             true if self.known.sure.contains(root) && neutral + 1 == total => {
                 self.unit(index, chain, work)?
             }
-            false if neutral == total => self.sure(root),
+            false if neutral == total => self.chain_from_all(index, chain, true, work)?,
             false if self.known.never.contains(root) && neutral + 1 == total => {
                 self.unit(index, chain, work)?
             }
@@ -2807,7 +3461,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         let disjunction = source.disjunction;
         let operands = source.leaves(&index.extrema);
@@ -2818,18 +3472,14 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             return Ok(Step::Unchanged);
         }
         for &operand in operands {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let open = if disjunction {
                 !self.known.never.contains(operand)
             } else {
                 !self.known.sure.contains(operand)
             };
             if open {
-                return Ok(if disjunction {
-                    self.sure(operand)
-                } else {
-                    self.never(operand)
-                });
+                return self.chain_unit(index, chain, operand, work);
             }
         }
         Ok(Step::Unchanged)
@@ -2846,7 +3496,7 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         node: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let theory = subject.theory();
         let producers = subject.producers();
         let frozen = subject.frozen();
@@ -2864,7 +3514,9 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             if witnesses::expands(index, chain)
                 && self.needs_witness_notification(index, chain, frozen)
             {
-                self.lists.witnesses.queue_dirty(chain);
+                self.lists
+                    .witnesses
+                    .queue_dirty_with(chain, work, &mut self.hooks)?;
             }
             let step = step.join(self.extremum_order(index, chain, frozen, work)?);
             if step == Step::Contradiction {
@@ -2896,18 +3548,21 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
                             }
                         }
                     }
-                    self.atom(index, producers, frozen, atom, true)
+                    self.atom_from_node(index, producers, frozen, atom, (node, true), work)?
                 } else if self.known.never.contains(node) {
-                    self.atom(index, producers, frozen, atom, false)
+                    self.atom_from_node(index, producers, frozen, atom, (node, false), work)?
                 } else {
                     Step::Unchanged
                 }
             }
-            NodeView::False if self.known.sure.contains(node) => Step::Contradiction,
+            NodeView::False if self.known.sure.contains(node) => self
+                .contradiction_from(work, |rule, event, _| {
+                    rule.include(reason_hooks::Facts::node(node, true), event)
+                })?,
             NodeView::False | NodeView::And(..) | NodeView::Or(..) | NodeView::ExtremumCut(_) => {
                 Step::Unchanged
             }
-            NodeView::Implies(a, b) => self.teach_implication(node, a, b),
+            NodeView::Implies(a, b) => self.teach_implication(node, a, b, work)?,
             NodeView::Threshold(row) => {
                 self.threshold_guard(index, theory, node, row.bound, frozen, work)?
             }
@@ -2916,24 +3571,30 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
 
     /// The same downward implication rules serve a node's own event and a
     /// known parent's response to an operand. Neither adds a charged visit.
-    fn teach_implication(&mut self, node: usize, a: usize, b: usize) -> Step {
+    fn teach_implication<Q: Quota + ?Sized>(
+        &mut self,
+        node: usize,
+        a: usize,
+        b: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<Step, H::Error<Q::Error>> {
         if self.known.sure.contains(node) {
             return if self.known.sure.contains(a) {
-                self.sure(b)
+                self.node_from_pair(b, true, (node, true), (a, true), work)
             } else if self.known.never.contains(b) {
-                self.never(a)
+                self.node_from_pair(a, false, (node, true), (b, false), work)
             } else {
-                Step::Unchanged
+                Ok(Step::Unchanged)
             };
         }
         if self.known.never.contains(node) {
-            let step = self.sure(a);
+            let step = self.node_from_node(a, true, node, false, work)?;
             if step == Step::Contradiction {
-                return step;
+                return Ok(step);
             }
-            return step.join(self.never(b));
+            return Ok(step.join(self.node_from_node(b, false, node, false, work)?));
         }
-        Step::Unchanged
+        Ok(Step::Unchanged)
     }
 
     /// What a chain's own knowledge leaves its operands. A complete processed
@@ -2947,38 +3608,48 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         let (disjunction, root) = (source.disjunction, source.root);
         let operands = source.leaves(&index.extrema);
         let total = operands.len();
         let mut step = Step::Unchanged;
+        // Each branch reads the count only once the root's own bit selects
+        // it: a replay's first touch is charged where an eager count is read.
         if self.known.sure.contains(root) {
+            let neutral = self
+                .known
+                .neutral_operands
+                .read(&mut self.hooks, chain, work)?;
             if disjunction {
-                if self.known.neutral_operands.get(chain) + 1 == total {
+                if neutral + 1 == total {
                     step = step.join(self.unit(index, chain, work)?);
                 }
-            } else if self.known.neutral_operands.get(chain) != total {
+            } else if neutral != total {
                 for &operand in operands {
-                    work.tick()?;
-                    step = step.join(self.sure(operand));
+                    self.hooks.visit(work)?;
+                    step = step.join(self.node_from_node(operand, true, root, true, work)?);
                     if step == Step::Contradiction {
                         return Ok(step);
                     }
                 }
             }
         } else if self.known.never.contains(root) {
+            let neutral = self
+                .known
+                .neutral_operands
+                .read(&mut self.hooks, chain, work)?;
             if disjunction {
-                if self.known.neutral_operands.get(chain) != total {
+                if neutral != total {
                     for &operand in operands {
-                        work.tick()?;
-                        step = step.join(self.never(operand));
+                        self.hooks.visit(work)?;
+                        step = step.join(self.node_from_node(operand, false, root, false, work)?);
                         if step == Step::Contradiction {
                             return Ok(step);
                         }
                     }
                 }
-            } else if self.known.neutral_operands.get(chain) + 1 == total {
+            } else if neutral + 1 == total {
                 step = step.join(self.unit(index, chain, work)?);
             }
         }
@@ -2991,13 +3662,14 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
     /// or its negation (consequent false). Learn upward first; if the other
     /// operand is open, the parent's knowledge teaches it. A newly learned
     /// parent still has its own queued event and wakeups.
-    fn revisit_implication(
+    fn revisit_implication<Q: Quota + ?Sized>(
         &mut self,
         nodes: FormulaView<'_>,
         node: usize,
         changed: usize,
         value: bool,
-    ) -> Step {
+        work: &mut Meter<'_, Q>,
+    ) -> Result<Step, H::Error<Q::Error>> {
         let NodeView::Implies(a, b) = nodes.node(node).expect("admitted node") else {
             unreachable!("a non-chain parent is an implication");
         };
@@ -3007,9 +3679,8 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         } else {
             self.known.never.contains(changed)
         });
-        // An aliased operand a -> a also takes this branch at either truth.
         if (changed == a && !value) || (changed == b && value) {
-            return self.sure(node);
+            return self.node_from_node(node, true, changed, value, work);
         }
         let other = if changed == a { b } else { a };
         let satisfied = if value {
@@ -3018,7 +3689,8 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             self.known.never.contains(other)
         };
         if satisfied {
-            return self.sure(node);
+            // For a=true it is b=true; for b=false it is a=false.
+            return self.node_from_node(node, true, other, value, work);
         }
         let refuted = if value {
             self.known.never.contains(other)
@@ -3026,24 +3698,14 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
             self.known.sure.contains(other)
         };
         if refuted {
-            return self.never(node);
+            return self.node_from_pair(node, false, (changed, value), (other, !value), work);
         }
-        // The changed operand already has its required bit, and the other
-        // is open. Only the latter can learn from a known parent.
         if self.known.sure.contains(node) {
-            if value {
-                self.sure(other)
-            } else {
-                self.never(other)
-            }
+            self.node_from_pair(other, value, (node, true), (changed, value), work)
         } else if self.known.never.contains(node) {
-            if value {
-                self.never(other)
-            } else {
-                self.sure(other)
-            }
+            self.node_from_node(other, !value, node, false, work)
         } else {
-            Step::Unchanged
+            Ok(Step::Unchanged)
         }
     }
 
@@ -3068,21 +3730,23 @@ impl<W: Count, C: ReadingClass> Closure<'_, W, C> {
         producers: &Producers,
         atom: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         if self.known.atom_never.contains(atom) {
             return Ok(Step::Unchanged);
         }
         let held = self.known.atom_sure.contains(atom);
-        let support = self.known.support_progress.check(
+        let support = self.known.support_progress.check_observed(
             producers,
             atom,
             held,
-            &self.known.never,
-            &self.known.atom_sure,
+            (&self.known.never, &self.known.atom_sure),
             work,
+            &mut |bytes| self.hooks.temporary(bytes),
         )?;
         Ok(match support {
-            support::Support::Unavailable => self.atom(index, Some(producers), None, atom, false),
+            support::Support::Unavailable => {
+                self.atom(index, Some(producers), None, atom, false, work)?
+            }
             support::Support::Sole(Some(body)) if held => self.sure(body),
             support::Support::Sole(_) | support::Support::Possible => Step::Unchanged,
         })

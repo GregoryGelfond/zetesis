@@ -18,12 +18,17 @@
 //! Mandatory propagation drains those decisions before another residual batch.
 //! Every new wave fixes an open condition; no numeric bound or reason is cached.
 
-use zetesis_algebra::{Failure, Quota};
+#[cfg(test)]
+use zetesis_algebra::Failure;
+use zetesis_algebra::Quota;
 
-use crate::regions::{Closure, Count, Meter, Narrower, Step, bit};
+use crate::regions::{Count, Meter, Narrower, NarrowingState, Step, bit};
 use zetesis_algebra::Stop;
 
 use super::State;
+#[cfg(test)]
+use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 
 #[cfg(test)]
 mod tests;
@@ -36,7 +41,7 @@ impl State {
     }
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// Called only for original subjects after all mandatory propagation drains.
     /// Thus every sure/never term has updated the processed sums.
     pub(in crate::regions) fn threshold_residual<Q: Quota + ?Sized>(
@@ -44,7 +49,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let checked = self.threshold_residual_check(index, row, work)?;
         if checked == Step::Contradiction {
             return Ok(checked);
@@ -64,7 +69,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         let mut fitting = false;
         let mut complement = 0;
         for &(condition, weight) in data.terms.iter().rev() {
-            work.tick()?;
+            self.hooks.visit(work)?;
             if !fitting && weight > width {
                 break;
             }
@@ -78,31 +83,32 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             if weight <= width {
                 return Ok(Step::Unchanged);
             }
-            complement = gcd(complement, weight, work)?;
+            complement = gcd_with(complement, weight, work, &mut self.hooks)?;
             if complement > 0 && complement <= width {
                 return Ok(Step::Unchanged);
             }
         }
-        prepare_suffix(
+        prepare_suffix_with(
             &data.terms,
             &self.known.sure,
             &self.known.never,
             &mut self.lists.residual_suffix,
             work,
+            &mut self.hooks,
         )?;
         let upper = upper.checked_sub(1).ok_or(Stop::InvalidProgram)?;
         let mut prefix = 0;
         let mut step = Step::Unchanged;
         for (position, &(condition, weight)) in data.terms.iter().enumerate() {
-            work.tick()?;
+            self.hooks.visit(work)?;
             // Earlier publications touch only earlier, distinct conditions.
             // This condition still has its initial snapshot truth.
             if self.known.sure.contains(condition) || self.known.never.contains(condition) {
                 continue;
             }
             let suffix = self.lists.residual_suffix[data.terms.len() - position - 1];
-            let divisor = gcd(prefix, suffix, work)?;
-            prefix = gcd(prefix, weight, work)?;
+            let divisor = gcd_with(prefix, suffix, work, &mut self.hooks)?;
+            prefix = gcd_with(prefix, weight, work, &mut self.hooks)?;
             // A unit lattice cannot improve the already drained bound rules.
             if divisor == 1 {
                 continue;
@@ -115,19 +121,19 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 .known
                 .checked_add(weight)
                 .ok_or(Stop::InvalidProgram)?;
-            work.tick()?;
+            self.hooks.visit(work)?;
             let false_excluded =
                 branch_misses(state.known, false_maximum, state.lower, upper, divisor)?;
-            work.tick()?;
+            self.hooks.visit(work)?;
             let true_excluded =
                 branch_misses(true_base, state.possible, state.lower, upper, divisor)?;
             if false_excluded && true_excluded {
-                return Ok(Step::Contradiction);
+                return self.row_contradiction(index, row, work);
             }
             let decision = if false_excluded {
-                self.sure(condition)
+                self.row_node(index, row, condition, true, work)?
             } else if true_excluded {
-                self.never(condition)
+                self.row_node(index, row, condition, false, work)?
             } else {
                 Step::Unchanged
             };
@@ -144,17 +150,17 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
     /// every later gcd divides it and retains that point. Reading the small
     /// coefficients first exposes this exit without another immutable order.
     fn threshold_residual_check<Q: Quota + ?Sized>(
-        &self,
+        &mut self,
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let data = &index.thresholds.rows[row];
         // Existing unit-row transport acquires no arithmetic scan or work tick.
         if !data.has_nonunit_coefficient() {
             return Ok(Step::Unchanged);
         }
-        work.tick()?;
+        self.hooks.visit(work)?;
         debug_assert!(
             self.lists.nodes.is_empty()
                 && self.lists.threshold_rows.is_empty()
@@ -168,7 +174,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         let upper = state.upper.expect("two-sided residual interval");
         let lower = state.known.max(state.lower);
         if lower >= upper || lower > state.possible {
-            return Ok(Step::Contradiction);
+            return self.row_contradiction(index, row, work);
         }
         let width = upper.checked_sub(lower).ok_or(Stop::InvalidProgram)?;
         let upper = state
@@ -178,7 +184,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         // Forcing keeps its descending order; this independent reduction reads
         // the same immutable coefficients from the small end.
         for &(condition, weight) in data.terms.iter().rev() {
-            work.tick()?;
+            self.hooks.visit(work)?;
             if self.known.sure.contains(condition) || self.known.never.contains(condition) {
                 continue;
             }
@@ -190,12 +196,12 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 return Ok(Step::Unchanged);
             }
             let previous = divisor;
-            divisor = gcd(divisor, weight, work)?;
+            divisor = gcd_with(divisor, weight, work, &mut self.hooks)?;
             if divisor == 1 {
                 return Ok(Step::Unchanged);
             }
             if divisor != previous {
-                work.tick()?;
+                self.hooks.visit(work)?;
                 if !misses(state.known, lower, upper, divisor)? {
                     return Ok(Step::Unchanged);
                 }
@@ -204,39 +210,46 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         // Every positive divisor was tested when it last changed. Reaching
         // the end means that final progression already missed the interval.
         if divisor != 0 {
-            return Ok(Step::Contradiction);
+            return self.row_contradiction(index, row, work);
         }
-        work.tick()?;
-        Ok(if misses(state.known, lower, upper, divisor)? {
-            Step::Contradiction
+        self.hooks.visit(work)?;
+        if misses(state.known, lower, upper, divisor)? {
+            self.row_contradiction(index, row, work)
         } else {
-            Step::Unchanged
-        })
+            Ok(Step::Unchanged)
+        }
     }
 }
 
 /// Rebuild one reversed reduction from the drained condition masks. Capacity is
 /// retained by the walker, but no truth-dependent entry survives a new batch.
 /// The initial empty suffix and every copied/reduced position are charged.
-fn prepare_suffix<Q: Quota + ?Sized>(
+fn prepare_suffix_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     sure: &[u64],
     never: &[u64],
     suffixes: &mut Vec<i128>,
     work: &mut Meter<'_, Q>,
-) -> Result<(), Failure<Q::Error>> {
+    hooks: &mut H,
+) -> Result<(), H::Error<Q::Error>> {
     suffixes.clear();
     let length = terms.len().checked_add(1).ok_or(Stop::Allocation)?;
-    work.tick()?;
-    suffixes
-        .try_reserve_exact(length)
-        .map_err(|_| Stop::Allocation)?;
+    hooks.visit(work)?;
+    if H::BOUNDED {
+        if suffixes.capacity() < length {
+            return Err(H::declined(crate::regions::reasons::Decline::Capacity));
+        }
+    } else {
+        suffixes
+            .try_reserve_exact(length)
+            .map_err(|_| Stop::Allocation)?;
+    }
     suffixes.push(0);
     let mut suffix = 0;
     for &(condition, weight) in terms.iter().rev() {
-        work.tick()?;
+        hooks.visit(work)?;
         if !bit(sure, condition) && !bit(never, condition) {
-            suffix = gcd(suffix, weight, work)?;
+            suffix = gcd_with(suffix, weight, work, hooks)?;
         }
         suffixes.push(suffix);
     }
@@ -263,16 +276,17 @@ fn branch_misses(
 
 /// Positive grouped coefficients fit i128, even when they exceed u64. Each
 /// Euclidean step strictly decreases the nonnegative right operand.
-fn gcd<Q: Quota + ?Sized>(
+fn gcd_with<Q: Quota + ?Sized, H: Visits>(
     mut left: i128,
     mut right: i128,
     work: &mut Meter<'_, Q>,
-) -> Result<i128, Failure<Q::Error>> {
+    hooks: &mut H,
+) -> Result<i128, H::Error<Q::Error>> {
     if left == 0 || left == right {
         return Ok(right);
     }
     while right != 0 {
-        work.tick()?;
+        hooks.visit(work)?;
         let remainder = left.checked_rem(right).ok_or(Stop::InvalidProgram)?;
         left = right;
         right = remainder;
@@ -295,4 +309,13 @@ fn misses(base: i128, lower: i128, upper: i128, divisor: i128) -> Result<bool, S
     };
     let width = upper.checked_sub(lower).ok_or(Stop::InvalidProgram)?;
     Ok(distance > width)
+}
+
+#[cfg(test)]
+fn gcd<Q: Quota + ?Sized>(
+    left: i128,
+    right: i128,
+    work: &mut Meter<'_, Q>,
+) -> Result<i128, Failure<Q::Error>> {
+    gcd_with(left, right, work, &mut NoLog)
 }

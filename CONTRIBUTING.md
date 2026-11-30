@@ -262,8 +262,8 @@ change that fixes the failure it records.
 zetesis-maintenance's `authored_lints` regression checks literal Rust attributes
 throughout the maintained source roots, including inactive `cfg_attr` branches
 and literal macro templates. Quoted examples are not attributes. It refuses
-every `#[allow]`, and every `#[expect]` its list of named foreign-interface
-exceptions does not name, and every workspace member's manifest that does not
+every `#[allow]`, and every `#[expect]` its list of named exceptions does not
+name, and every workspace member's manifest that does not
 hand its lints to the workspace with `[lints] workspace = true` alone. This
 complements the compiler and review: it does not expand procedural macros, and
 of Cargo configuration it reads only the members' lint tables. Keep
@@ -306,6 +306,23 @@ physical memory on macOS (`sysctlbyname` for `hw.memsize`, in zetesis-cli). Avoi
 unbounded recursion on foreign input, unchecked arithmetic and hidden allocation
 or fallback behavior. Make malformed input, cancellation, partial results and
 writer/device failures intelligible typed outcomes.
+
+A per-event kernel may be forced inline, alone or as one of a set measured
+together, when a recorded measurement shows that forcing pays. The measurement
+compares instructions retired, with an instrument the record names, and wall
+time as zetesis-bench measures it, on the default path at equal work receipts,
+on workloads in the repository, and states its aggregation; it is recorded in
+the [observations reference](docs/book/reference/observations/README.md) with
+the source and executable identities, toolchain, build profile and host.
+Kernels forced together are admitted on the measurement of the set. Each uses a
+narrow `expect(clippy::inline_always)` that states why and an entry in the
+audit's exception list. Such an exception is admitted only when the
+maintainers accept it, as an unsafe call is. It reopens, with the whole set it
+was admitted with, when a kernel's code changes beyond its comments and its
+expectation's reason, or when the toolchain or the release profile changes.
+[The closure kernels the audit names](docs/book/reference/observations/README.md#forced-inlining-of-the-closure-kernels)
+are one such set, measured under Rust 1.97.1 and the release profile (fat LTO,
+one codegen unit).
 
 Use `scripts/check.sh portable` for portable Rust tests, lint, strict docs
 and benchmark correctness, including the two maintained standalone Rust packages.
@@ -407,6 +424,15 @@ trees, treat its checks as provisional and qualify again from a fresh target.
 Matching Cargo artifact filenames do not attest which source tree produced them.
 
 ## Build storage
+
+Workspace development and test builds use `line-tables-only` debug information.
+This retains source locations in backtraces while keeping embedded debug data
+within the validation tools' unchanged 256 MiB executable ceiling on Linux.
+Debug assertions and overflow checks remain enabled. For local variable/type
+inspection, request full debug information explicitly with
+`CARGO_PROFILE_DEV_DEBUG=full` or `CARGO_PROFILE_TEST_DEBUG=full`; the resulting
+executable may exceed that ceiling and cannot qualify a bounded process check.
+Release and benchmark builds retain fat LTO with one codegen unit.
 
 Give each build directory an owner and a retirement point. Reuse an active
 checkout's target for compatible checks; keep distinct source trees and

@@ -110,6 +110,10 @@ pub struct NativeExecution {
     /// executable's default and permits comparison with versions before this flag.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub formula_joins: Option<FormulaJoins>,
+    /// Explicit core-capture request. Omission preserves the executable's
+    /// default and emits no flag for historical executables.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conflict_core: Option<ConflictCore>,
     /// Requested worker threads.
     pub threads: NonZeroUsize,
     /// Explicit named-memory allowance in bytes. Omission requests the sealed
@@ -144,6 +148,23 @@ impl NativeExecution {
                     std::ffi::OsString::from(joins.label()),
                 ]
             }))
+            .chain(self.conflict_core.into_iter().flat_map(|core| {
+                [
+                    std::ffi::OsString::from("--learning-conflict-core"),
+                    std::ffi::OsString::from(core.label()),
+                ]
+            }))
+            .chain(
+                self.conflict_core
+                    .and_then(ConflictCore::event_bytes)
+                    .into_iter()
+                    .flat_map(|bytes| {
+                        [
+                            std::ffi::OsString::from("--learning-conflict-event-bytes"),
+                            std::ffi::OsString::from(bytes.to_string()),
+                        ]
+                    }),
+            )
             .chain(self.time_limit_seconds.into_iter().flat_map(|seconds| {
                 [
                     std::ffi::OsString::from("--time-limit"),
@@ -167,9 +188,47 @@ impl Default for NativeExecution {
             oracle: Oracle::Auto,
             grounder: Grounder::Eager,
             formula_joins: None,
+            conflict_core: None,
             threads: NonZeroUsize::new(1).expect("one is nonzero"),
             memory_bytes: None,
             time_limit_seconds: None,
+        }
+    }
+}
+
+/// A native executable's requested core-capture mode. This is protocol
+/// identity only: the solver's typed learning policy owns admission and meaning.
+/// In particular, Used always carries an explicit event allowance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "mode", rename_all = "snake_case")]
+pub enum ConflictCore {
+    /// Skip conflict and objective-bound core capture.
+    Off,
+    /// Retain all decided literals, under the solver's existing width limit.
+    Full,
+    /// Retain decisions used by a fresh classical original-theory contradiction.
+    Used {
+        /// Maximum accounted simultaneous event bytes. Zero declines capture.
+        event_bytes: u64,
+    },
+    /// Apply the executable's existing bounded core-minimization procedure.
+    Minimized,
+}
+
+impl ConflictCore {
+    const fn label(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Full => "full",
+            Self::Used { .. } => "used",
+            Self::Minimized => "minimized",
+        }
+    }
+
+    const fn event_bytes(self) -> Option<u64> {
+        match self {
+            Self::Used { event_bytes } => Some(event_bytes),
+            Self::Off | Self::Full | Self::Minimized => None,
         }
     }
 }

@@ -583,12 +583,15 @@ fn support_subdivision_sums_preserve_exact_and_unavailable_counts() {
     ] {
         let mut first = GroundingWork::default();
         first.support_join_work = left;
+        first.support_key_insertion_work = left;
         first.support_head_work = left;
         let mut second = GroundingWork::default();
         second.support_join_work = right;
+        second.support_key_insertion_work = right;
         second.support_head_work = right;
         let sum = first.checked_sum(second);
         assert_eq!(sum.support_join_work, expected);
+        assert_eq!(sum.support_key_insertion_work, expected);
         assert_eq!(sum.support_head_work, expected);
         assert_eq!(sum.support_production_work, Some(0));
     }

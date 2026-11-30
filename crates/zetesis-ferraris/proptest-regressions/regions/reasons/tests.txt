@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 171531620cc8d82e1ebf593f83ddab6d1d0f9db2b7993653a9ba122d798112fb # shrinks to (facts, width, words, requests) = (2, 0, 138, [Axiom { fact: 0 }, Replace { fact: 0, premises: [1] }])

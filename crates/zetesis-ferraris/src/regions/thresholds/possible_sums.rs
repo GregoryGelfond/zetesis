@@ -17,15 +17,44 @@
 //! Its requested mask uses no more bytes than that payload, and the attempt gets
 //! one logical visit per u64 word of the same payload. Local exhaustion declines
 //! the optimization; every actual visit also consumes ordinary narrowing work.
+//!
+//! A replay of a region cannot refute a row where its narrowing's check did
+//! not, which is what lets capture skip a replay after a classical fixed point
+//! (`UsedReplayEligibility`). Less precise knowledge has fewer decided
+//! conditions and a wider requirement interval. Two grounds cover the outcomes:
+//!
+//! - A witness persists. A sum that meets the interval at some knowledge meets
+//!   the wider interval of any less precise knowledge, whose open conditions
+//!   include every condition decided since. So a check that met a witness
+//!   cannot refute there. A row with no plan either has only unit coefficients
+//!   or a mask too wide for its allowance, which stay so at less precise
+//!   knowledge, or has an endpoint that is already a witness, which persists.
+//! - A refutation needs no more visits as knowledge grows. It scans every term
+//!   up to the stop: a narrower interval needs fewer words and stops at a
+//!   smaller coefficient, and a decided condition skips its shift. A replay
+//!   pays every visit an ordinary check pays at equal knowledge, the allocation
+//!   visit included even when its inherited mask fits. So a refutation that a
+//!   replay could complete within the row's fixed allowance would have
+//!   completed in the narrowing, and a check the narrowing declined for want of
+//!   visits cannot refute in the replay.
+//!
+//! The defensive decline for an allocator that over-allocates the mask is not a
+//! want of visits, so the second ground does not cover it: a replay may still
+//! refute that row, and the skip can then forgo an optional core, never certify
+//! an unsound one.
+//!
 //! Allocation, global work refusal, cancellation and deadlines remain typed
 //! failures. No condition-dependent result or proof is retained between calls.
 
-use zetesis_algebra::{Failure, Quota};
+#[cfg(test)]
+use zetesis_algebra::Failure;
+use zetesis_algebra::Quota;
 
-use crate::regions::{Closure, Count, Meter, Narrower, Step, bit};
+use crate::regions::{Count, Meter, Narrower, NarrowingState, Step, bit};
 use zetesis_algebra::{Stop, words::Words};
 
 use super::{Row, State};
+use crate::regions::reason_hooks::{Hooks, NoLog, Visits};
 
 const WORD_BITS: usize = u64::BITS as usize;
 
@@ -67,29 +96,28 @@ impl Plan {
 #[derive(Debug, PartialEq, Eq)]
 enum AttemptFailure<E> {
     Declined,
-    Stopped(Failure<E>),
+    Stopped(E),
 }
 
-impl<E> From<Stop> for AttemptFailure<E> {
+impl<E: From<Stop>> From<Stop> for AttemptFailure<E> {
     fn from(stop: Stop) -> Self {
-        Self::Stopped(Failure::Stopped(stop))
+        Self::Stopped(stop.into())
     }
 }
 
-impl<E> From<Failure<E>> for AttemptFailure<E> {
-    fn from(failure: Failure<E>) -> Self {
-        Self::Stopped(failure)
-    }
-}
-
-struct Allowance<'a, 'q, Q: Quota + ?Sized> {
+struct Allowance<'a, 'q, Q: Quota + ?Sized, H: Visits = NoLog> {
     remaining: u64,
     work: &'a mut Meter<'q, Q>,
+    hooks: &'a mut H,
 }
 
-impl<Q: Quota + ?Sized> Allowance<'_, '_, Q> {
-    fn tick(&mut self) -> Result<(), AttemptFailure<Q::Error>> {
-        if self.work.tick_within(&mut self.remaining)? {
+impl<Q: Quota + ?Sized, H: Visits> Allowance<'_, '_, Q, H> {
+    fn tick(&mut self) -> Result<(), AttemptFailure<H::Error<Q::Error>>> {
+        if self
+            .hooks
+            .visit_within(self.work, &mut self.remaining)
+            .map_err(AttemptFailure::Stopped)?
+        {
             Ok(())
         } else {
             Err(AttemptFailure::Declined)
@@ -97,7 +125,7 @@ impl<Q: Quota + ?Sized> Allowance<'_, '_, Q> {
     }
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// Called only when the preceding residual check left all queues drained.
     /// No deductions are published by this operation.
     pub(in crate::regions) fn threshold_possible_sums<Q: Quota + ?Sized>(
@@ -105,7 +133,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let data = &index.thresholds.rows[row];
         let Some(plan) = Plan::for_row(data, self.known.thresholds[row]) else {
             return Ok(Step::Unchanged);
@@ -125,10 +153,12 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             &mut Allowance {
                 remaining: plan.visits as u64,
                 work,
+                hooks: &mut self.hooks,
             },
         );
         self.lists.possible_sums.storage_mut().clear();
         match result {
+            Ok(Step::Contradiction) => self.row_contradiction(index, row, work),
             Ok(step) => Ok(step),
             Err(AttemptFailure::Declined) => Ok(Step::Unchanged),
             Err(AttemptFailure::Stopped(stop)) => Err(stop),
@@ -136,14 +166,14 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
     }
 }
 
-fn attempt<Q: Quota + ?Sized>(
+fn attempt<Q: Quota + ?Sized, H: Visits>(
     row: &Row,
     sure: &[u64],
     never: &[u64],
     words: &mut Words<u64>,
     plan: Plan,
-    allowance: &mut Allowance<'_, '_, Q>,
-) -> Result<Step, AttemptFailure<Q::Error>> {
+    allowance: &mut Allowance<'_, '_, Q, H>,
+) -> Result<Step, AttemptFailure<H::Error<Q::Error>>> {
     prepare(words, plan, allowance)?;
     let mut maximum = 0;
     for term in row.terms.iter().rev() {
@@ -179,14 +209,23 @@ fn attempt<Q: Quota + ?Sized>(
     Ok(Step::Contradiction)
 }
 
-fn prepare<Q: Quota + ?Sized>(
+fn prepare<Q: Quota + ?Sized, H: Visits>(
     words: &mut Words<u64>,
     plan: Plan,
-    allowance: &mut Allowance<'_, '_, Q>,
-) -> Result<(), AttemptFailure<Q::Error>> {
+    allowance: &mut Allowance<'_, '_, Q, H>,
+) -> Result<(), AttemptFailure<H::Error<Q::Error>>> {
     words.storage_mut().clear();
-    if words.capacity() < plan.words {
+    let short = words.capacity() < plan.words;
+    // A replay pays the allocation visit even when its inherited mask fits.
+    if short || H::BOUNDED {
         allowance.tick()?;
+    }
+    if short {
+        if H::BOUNDED {
+            return Err(AttemptFailure::Stopped(H::declined(
+                crate::regions::reasons::Decline::Capacity,
+            )));
+        }
         // These values have no authority outside one attempt. Releasing an
         // undersized allocation first avoids old/replacement payload overlap.
         *words = Words::new(Vec::new());

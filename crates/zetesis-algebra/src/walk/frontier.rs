@@ -29,7 +29,7 @@ use std::collections::VecDeque;
 use std::marker::PhantomData;
 use std::mem::size_of;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering, fence};
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
 use crate::{Cancellation, Stop};
@@ -128,8 +128,9 @@ pub struct Termination {
     /// the walk ends.
     pub gate: Mutex<()>,
     /// The number of idle workers waiting on `idle`: changed only while
-    /// `gate` is held, read by a publication without it.
-    pub idle_waiters: AtomicUsize,
+    /// `gate` is held, read by a publication without it. Shared so a
+    /// worker's long optional work can yield while a peer waits.
+    pub idle_waiters: Arc<AtomicUsize>,
     /// Idle workers wait here for a published region or the end of the walk.
     idle: Condvar,
 }
@@ -149,7 +150,7 @@ impl Termination {
             outstanding: AtomicUsize::new(unresolved),
             closed: AtomicBool::new(false),
             gate: Mutex::new(()),
-            idle_waiters: AtomicUsize::new(0),
+            idle_waiters: Arc::new(AtomicUsize::new(0)),
             idle: Condvar::new(),
         }
     }
@@ -508,6 +509,33 @@ impl<E: Payload, R: From<Stop>> Frontier<E, R> {
         Ok(())
     }
 
+    /// Return a region to the oldest end of worker `index`'s deque without
+    /// changing the count: a region taken, neither resolved nor split, whose
+    /// narrowing asked to visit it after the others. Its owner reaches it
+    /// last and a thief first. Refusal returns the still-owned entry.
+    ///
+    /// # Errors
+    /// Returns the reservation refusal and unchanged entry, without publication.
+    ///
+    /// # Panics
+    /// Panics if `index` is outside the worker deques.
+    pub fn requeue_oldest(
+        &self,
+        index: usize,
+        entry: E,
+        reserve: impl FnOnce(&mut VecDeque<E>, usize) -> Result<(), R>,
+    ) -> Result<(), (R, E)> {
+        let mut queue = self.queue(index);
+        let before = queue.capacity();
+        if let Err(error) = reserve(&mut queue, 1) {
+            return Err((error, entry));
+        }
+        self.resized(before, queue.capacity());
+        self.inserted(&entry);
+        queue.push_front(entry);
+        Ok(())
+    }
+
     /// Take the oldest region of a peer's deque, trying peers in round-robin
     /// order and skipping a busy one, so one owner's growth cannot block
     /// stealing from the others. No two queue locks overlap, and none is
@@ -594,6 +622,38 @@ impl<E: Payload, R: From<Stop>> Frontier<E, R> {
         reserve: impl FnOnce(&mut VecDeque<E>, usize) -> Result<(), R>,
         children: impl FnOnce(E) -> ([E; N], H),
     ) -> Result<H, (R, E)> {
+        self.publish_split_shedding(index, parent, reserve, children, usize::MAX, |_| {})
+    }
+
+    /// [`Self::publish_split_with`], then, under the same deque lock and
+    /// before any waiter is woken, shed the payload of the entries that the
+    /// publication moved more than `window` entries below the newest.
+    ///
+    /// The owner takes its newest entry first and thieves take the oldest, so
+    /// an entry far below the newest waits longest and is the first a peer
+    /// steals. `shed` replaces such an entry's derived payload by one its later
+    /// visit recomputes; it must not change the entry's region. Each
+    /// publication pushes at most two entries, so shedding the two positions
+    /// that fall out of the window keeps every older entry shed, and the deque
+    /// retains at most `window` unshed payloads. The receipts record the
+    /// exchanged payload bytes; the region count is unchanged. Shedding takes
+    /// no second lock, so a waiter trying the deques sees the publication
+    /// exactly as an unshedding one would.
+    ///
+    /// # Errors
+    /// As [`Self::publish_split_with`]; nothing is shed on refusal.
+    ///
+    /// # Panics
+    /// As [`Self::publish_split_with`].
+    pub fn publish_split_shedding<const N: usize, H>(
+        &self,
+        index: usize,
+        parent: E,
+        reserve: impl FnOnce(&mut VecDeque<E>, usize) -> Result<(), R>,
+        children: impl FnOnce(E) -> ([E; N], H),
+        window: usize,
+        mut shed: impl FnMut(&mut E),
+    ) -> Result<H, (R, E)> {
         const {
             assert!(
                 N > 0 && N <= 2,
@@ -613,6 +673,18 @@ impl<E: Payload, R: From<Stop>> Frontier<E, R> {
         for child in children {
             self.inserted(&child);
             queue.push_back(child);
+        }
+        if let Some(end) = queue.len().checked_sub(window) {
+            for position in end.saturating_sub(N)..end {
+                let entry = &mut queue[position];
+                if let Some(accounting) = &self.accounting {
+                    accounting.retained_bytes.subtract(payload_bytes(entry));
+                }
+                shed(entry);
+                if let Some(accounting) = &self.accounting {
+                    accounting.retained_bytes.add(payload_bytes(entry));
+                }
+            }
         }
         // Release the deque before taking the gate: a waiter holds the gate
         // while it tries the deques, and never waits for a queue lock.

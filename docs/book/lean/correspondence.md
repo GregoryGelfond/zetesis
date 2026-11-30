@@ -1417,6 +1417,20 @@ callback lifetime; their buffers own metadata, not logical payload.
 membership. Rust comparison/hash equivalence, index construction and binding
 lifetimes remain implementation obligations.
 
+The shared `zetesis_algebra::operators::Atoms::from_unsorted` conversion checks
+adjacent whole rows while coalescing equal runs. Under the named `Adjacent`,
+`Transitive` and `Antisymmetric` premises,
+`OrderedNormalization.ordered_normalization_exact` proves that this pass keeps
+exactly the input set and yields strict unique order. The supplied relation is
+lexicographic order on decoded integer rows; it need not be ASP term order.
+Rust must establish comparator agreement, equal column lengths and that the
+compacted ordinal prefix selects the first row of each run. On an inversion it
+restores every original ordinal before the ordinary sorting path. The theorem
+covers the successful ordered route; it does not verify that mutable reset,
+allocation or the callback accounting. Exact tests check ordered and unordered
+routes, late inversion, typed refusal and forwarding to the source owner. Each
+discovery comparison remains charged even when sorting follows it.
+
 The current formula join also uses a borrowed `AtomKey` at its indexed fallback
 when every argument of a flat pattern is bound. `AtomKeys.key_identity` and
 `membership_identity` identify the exact tuple; the catalog's unique insertion
@@ -2055,7 +2069,7 @@ and withholding partial certificates. These requests fit u128, and a refused
 charge reports the exact wide `Stop` for work.
 The projection `Work` in `zetesis-solve` retains its explicit poll before
 admission and preserves its native u64 overflow priority: a refused demand
-above `u64::MAX` maps to `ProjectionError::Overflow`, while other refusals
+above `u64::MAX` maps to `ProjectiveError::Overflow`, while other refusals
 retain the exact work-limit payload. Every u64 carry exceeds every u64 ceiling,
 so this mapping occurs before any receipt can change. Each caller retains one
 work counter and its other statistics; no stored meter or duplicate account is
@@ -2312,6 +2326,34 @@ receipt. The local lease clears its grant; the cumulative meter retains its
 charged history. These are different post-settlement states governed by the
 same used/unused partition, not interchangeable admission policies.
 
+`ScopedWork` adds an optional source ceiling over that same cumulative account.
+`DemandFits` is whole-request admission against min(global admitted, source end);
+`ActualWithin` bounds the returned actual receipt by the admitted maximum.
+`performed_prefix` derives a locally bounded step, while `RecordedPrefix` names
+monotonicity and the source end needed by `settlement_exact`. `nested_suffix`
+splits an outer receipt at an inner scope's entry. These laws deduct source
+remainders from one performed count without another global debit.
+
+The model's explicit `leave` restores the previous restriction over the current
+account, preserving valid intervening grants. Equal source ceilings select the
+inner owner; a strictly tighter enclosing source retains its refusal.
+`WordRoom` makes complete-demand representability explicit, and the modeled
+boundary checks global overflow before source exhaustion. `finish_decline_iff`
+converts only the owning marked source failure to optional decline. Unmarked
+global work refusal and caller/control failures remain errors. The zero-source
+law concerns a pure branch independent of the operation result.
+
+The Rust correspondence target is `Meter::within` and the Minimized source token:
+keep callback meter identity, establish every actual-work bound, preserve global
+counter/absorb-poll failure order, settle returned source differences, and restore
+the current admitted balance. Discovery and fresh probes use the scope; existing
+retention spends its remainder after the scope to avoid double source debit.
+Source-class identity and learned-row publication remain separate obligations.
+The laws do not prove Rust guard/drop effects or quota callbacks. An unwound
+bounded kernel has no complete reusable receipt, so no settlement/refund follows.
+They introduce no byte admission and prove no complete temporary inventory,
+layout cost, cancellation latency, solver correctness or liveness.
+
 For `runtime::copy_words`, let `c` be charged work, `L` the admitted cumulative
 limit, with `c <= L <= u64::MAX`, and `n` a nonempty copy run covered by
 `n <= L - c`. The covered-success case of
@@ -2372,6 +2414,23 @@ The caller retains its zero-allowance policy and cumulative receipt publication;
 acquiring, waiting for and dropping a shared grant remain Rust obligations.
 These laws do not verify the callback, the guard's destructor or the concrete
 transaction implementation.
+
+Native interner preparation additionally has an admitted-prefix and publication
+boundary. The [native-work guide](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/native-work.md)
+connects `NativeWorkControl.typed_prefix_contract` to admission before native
+operations and `NativePublication.aborted_prefix_restores` to private arena/table
+preparation. A typed failure can preserve logical ownership while retaining a
+nonzero receipt; capacity need not shrink. For bounded content sorting,
+`NativeSortSchedule.sortCost_within_reservation` derives the RUN16/BLOCK1024
+comparison ceiling from concrete primitive traces, exact chunk populations and
+the doubling schedule. It does not assume the final comparison bound.
+`ReturnsSchedule` still requires the Rust reported count to equal that event sum,
+including every joined task on typed failure. `NativeSortWordSpec` separately
+names the leading-zero primitive contract and imported-plus-reservation machine
+room. The canonical hash presort keeps its zero native-comparison tariff.
+Call order, checked machine arithmetic, task joins, complete remapping and actual
+storage ownership remain executable obligations; no panic receipt, allocator
+latency or complete Rust verification follows from these mathematical laws.
 
 The parallel region walk keeps one lease per worker across its consecutive
 regions and settles it before stealing or waiting for another region and
@@ -2936,6 +2995,27 @@ clear pending scratch before reuse. The earlier exit charges only work actually
 visited; it may establish refutation before a quota would have stopped the old
 trailing scan. This is a semantic justification, not a proof of those Rust
 state-management obligations.
+
+The leaf specializations in `regions/small.rs` use
+`LeafRefinement.necessary_refutes` and `refutation_keeps_outputs`: a refutation of
+conditions necessary for every sought answer removes only an empty subtree.
+Packed enumeration additionally needs `Covers`, `Extensional`, membership of
+each completion in the region, and a completed test of every lane
+(`enumeration_refutes`, `lanes_refute`). A partially read word or unfinished
+later word cannot supply those premises. Learned refutation needs
+`CoreEntailed` and the region's decisions for every core literal
+(`learned_refutes`); `resolvent_sound` and `clause_entails_core` state the logical
+steps under their sound-clause hypotheses. Original roots and producer support
+supply the intended necessary predicate; active learned/probed restrictions
+must remain necessary for the candidates still sought.
+
+These laws do not certify the concrete Rust encoding, watched propagation,
+threshold reasoning, core extraction, deletion, packed lanes or cached-theory
+identity. Runtime work admission, typed refusal, complete-only refutation and
+scratch invalidation are separate obligations. The resource repair admits real
+visits through the existing meter and preserves the failed prefix; spending the
+local conflict allowance yields no refutation, while global refusal is an error.
+No proof or capacity observation establishes a total process-memory ceiling.
 
 The region candidate walk and frozen proper-subset queries share one
 immutable index constructed with the exact original `Theory`, built by its one
@@ -4813,7 +4893,7 @@ compact prefix entry to truth at its stored original atom coordinate. It does
 not identify that coordinate with the compact formula-node position.
 
 The Rust
-[`ObjectivePlan::new_projected`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/objective_bound.rs)
+[`ObjectivePlan::new_read_set`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/objective_bound.rs)
 receives an authenticated `ObjectiveSource` from one admitted source owner. Its
 selector must collect all positive-pattern and closed-condition signed predicates
 and arities, scan that owner's complete catalog, and retain increasing original
@@ -5123,7 +5203,7 @@ owner authentication and preservation of admission remain Rust obligations;
 existing Lean laws do not certify this new execution consumer.
 
 The optional Rust
-[finite totality certificate](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/formula_support/projections/totality.rs)
+[finite totality certificate](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/formula_support/expression_memos/totality.rs)
 adds a separate justification for ordinary row selection. A full positive
 column of the immutable snapshot covers every full binding's value at that
 variable, even when it contains extra values excluded by another argument or
@@ -5282,6 +5362,155 @@ identifies the one position outside two distinct watches in a three-position
 clause. `replacement_exact` equates a covering generic scan with one availability
 test at that position. Its Rust correspondent, the clause search's watch
 replacement, was removed with that search; the law remains as a statement.
+
+## Used conflict explanations
+
+A Used core keeps only the original input decisions that a complete classical
+contradiction explanation needs. The proof guide's
+[Used reasons](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/used-reasons.md)
+page walks through the argument; this section names the laws and the Rust
+obligations beside them.
+
+[`ReasonSoundness`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ReasonSoundness.lean)
+composes complete assumption cones and exports a contradiction cone as a row of
+the theory's answer sets (`RefuterReasons.used_refutes`, `used_row`). The hook modules
+`UsedBooleanReasons`, `UsedIntervalReasons`, `UsedThresholdReasons` and
+`UsedPossibleSums` transport cones through each deduction kind under named
+meaning and coverage premises. A replay may leave abandoned state untouched:
+`UsedClassicalProjection.run_same_classical` and
+`UsedRankingProjection.completed_replay_preserves_result` keep the classical
+projection and its result, `UsedNeutralInitialization.first_touch_replay_agrees`
+reads neutral counts through first-touch tags with the eager reset's outcome,
+and `GenerationMarks` keeps witness stamps fresh. `UsedSpanPages` relates the
+paged span directory to a dense fact-to-cone reading, including taking a page
+(`take_page_preserves`), publication (`publish_represents`), refused
+publication (`interrupted_preserves`) and forgetting (`forget_represents`).
+`UsedReplayEligibility.replay_consistent` shows that a region whose narrowing
+already reached a consistent classical fixed point cannot be contradicted by a
+fresh replay, so capture may skip it.
+
+Rust supplies the premises: that `Narrower::close_used` replays the original
+classical closure from a reset of the abandoned knowledge; that `PackedReasons`
+writes a span and then a new page's directory entry after its last admitted
+visit; that a requirement whose tighter bound cannot be explained is forgotten
+before any later read, and that a requirement fact is published without
+replacement only by its row's seeding axiom, which precedes every event, so a
+forgotten slot is republished only by a replacement that justifies its current
+bound; and that `CommonScratch::classically_closed` is set only when every
+classical queue is empty, under classical rules that are monotone as they run.
+For the bounded possible-sum check, monotonicity rests on two grounds: a
+witness persists at less precise knowledge, and a refutation needs no more
+visits as knowledge grows, a replay paying every visit the narrowing pays at
+equal knowledge. A defensive decline for an over-allocating allocator falls
+outside the second ground; after one, the skip can only forgo an optional core.
+Every neutral-counter access in a replay passes through the mode's hooks by
+construction: a narrowing holds the counts only as `NeutralCounts` typed by its
+own mode, whose reads and updates take that mode's hooks, so other hooks do not
+type-check; this discharges `AccessComplete`. Word widths, capacities, the event
+byte ceiling, the tier work allowance and refusal prefixes are tested, not
+proved.
+
+## Ordered parallel grounding and witness replay
+
+[`ParallelGrounding`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ParallelGrounding.lean)
+proves exact concatenation of contiguous row blocks and their ordered complete
+outputs. `completed_task_results_exact` assumes that each successful task
+computes its complete mathematical emitter. It does not derive that premise
+from Rust task submission or an output count. Empty results still require
+completion; completion-order publication can change the original occurrence
+sequence. The independent-producer equations in this module require complete
+extensional read/write footprints and published delta histories. They preserve
+sets under those premises, not provenance lists, and do not qualify the current
+ready queue as an antichain or implement a component-wave scheduler.
+
+The experimental Rust boundary borrows the already-prepared Join plan and its
+immutable relation epoch through `row_blocks::CursorRows`; workers use the
+existing join/matcher and stage source occurrences. The coordinator consumes
+results in task order. Relating its selected first-probe postings, delta pivot,
+backtracking and any later split depth to a complete ordered partition remains
+a Rust obligation. The fixed-stream equation does not assert that pending-head
+visibility and serial per-row publication visit identical internal witnesses.
+Support-head coalescing, rule origins and objective-family consumers require
+their own concrete correspondence and complete-answer checks.
+
+[`WitnessReplay`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/WitnessReplay.lean)
+requires an authentic unchanged prefix. Its reconstruction and projection laws
+justify the value presented to the existing projection, not a new matcher or
+an effectful canonical writer. Rust `WitnessPlan`, `Batch` and `Replay`
+retain exact source/rule/plan/relation owners and coordinates; the first witness
+of each task must reset its prefix, and unchanged duplicate completions must
+survive. `RowHead` and `RowBinding` still establish the concrete atom/binding
+projection. The coordinator owns interning and consumer publication. Bounds on
+integer coordinates alone do not authenticate a different source owner.
+
+[`SingletonPrefix`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/SingletonPrefix.lean)
+allows a fully bound, matcher-confirmed zero-or-one prefix around the blocks.
+The concrete descriptor must reject an unbound generator and distinguish a
+singleton offered row from a successful match. Every worker still executes the
+ordinary prefix operations. The multiple-prefix counterexample rules out
+commuting an arbitrary prefix-binding loop with block order.
+
+The initial source preparation owns one reusable executor; retained per-answer
+callbacks do not acquire that pool. A worker-local controlled accounting owner
+is separate from immutable shared source data. All completed work, substitution
+and expansion receipts must settle before ordered publication, including
+receipts from failed tasks. Result storage stays covered while publication is
+live. Conservative reservation bounds are not observed physical peaks. The
+existing typed cancellation/refusal, error arbitration, panic cleanup and
+pre-claim serial fallback are implementation contracts, not consequences of
+these list equations. Failed admitted work is not retried with a fresh allowance.
+
+The compiled physical worker count and logical task geometry are private
+experimental choices, distinct from the solver's search-worker setting. These
+modules select no production default, GPU grounding route or resource policy.
+Tests must establish actual dispatch and the full frontend-selected consumer;
+a syntactically eligible objective may later require a different dependency
+path. Complete families, optimal ties, source diagnostics and unchanged reduct
+membership remain required. The named law premises, source-owner tests, refusal
+and cancellation tests, maintained gates and canonical measurements are separate
+evidence. See the [reading guide](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/parallel-grounding.md).
+
+## Selected comparisons and retained producer rows
+
+[`SelectedProducerComparisons`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/SelectedProducerComparisons.lean)
+proves one conditional activity-fold equality. The ordinary producer's selected
+binding must already satisfy every reused ordinary comparison. Other body
+occurrences still read their current Activity. The Rust selected-producer reader
+must establish that the exact original join selected the same source expressions
+and binding, and that ordinary comparisons are the only reused occurrences.
+Generic objective/model-query activity and unselected bindings do not satisfy
+that premise merely because their scalar fields exist. The law does not establish
+equal interner histories, eliminated work, or typed failure order.
+
+[`CyclicRows`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/CyclicRows.lean)
+proves exact ordered selection, replay into the same current state, complete
+producer-pass equality and fixed finite trace equality under explicit row and
+pass agreement. It also proves that identical rows do not justify cached
+Activity. Concrete retained rows therefore require immutable completed support,
+identical source producer and relation owners, stable scalar decisions and
+canonical value identities, duplicate-preserving order, and successful exhaustion
+before sealing. Cold capture must retain the original row/consumer interleaving;
+a failed attempt must never publish a reusable partial family. Warm replay must
+recompute Activity, source bodies, heads and their consumer effects against the
+current round, preserving producer order. Lazy optional retention, actual storage,
+substitution/work charges, refusal and cancellation remain Rust obligations.
+These conditional equations do not establish convergence or exact Rust cache
+construction, and do not change reduct membership or enumeration requirements.
+
+The related `ArithmeticFamilies.absent_nested_outcomes` and
+`absent_nested_preserves_family` laws concern only uniformly empty nested outcome
+families. The Rust `Scopes` classifier must cover aggregates, conditionals and
+projected witness scopes, retain source ownership and reuse absence only after a
+successful complete classification. General objectives and each numeric-row
+worker must still validate enclosing rows and independent scalar fields. A
+nonempty or declined classification continues ordinary validation; one empty
+binding does not establish uniform absence. The laws do not equate work charges
+or cancellation checkpoints.
+
+The [reading guide](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/producer-row-reuse.md)
+explains the mathematical premises. Kernel checks, concrete Rust tests, resource
+qualification and measurements are distinct evidence.
+
 
 ## Read hypotheses as caller obligations
 

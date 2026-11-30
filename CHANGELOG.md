@@ -4,6 +4,212 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 0.9.0 — 2026-11-30
+
+Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs
+resource accounting and publication boundaries, and adds optional Used conflict
+explanations. Full conflict cores remain the default. Complete answer families,
+optimal ties and reduct-defined membership retain their contracts. The separate
+experimental root-search policy is excluded.
+
+### Compatibility and limits
+
+- Rust callers must account for the added `ConflictCore` and storage-refusal
+  variants, changed metered narrowing interfaces, and the additive grounding
+  statistics field described below. Exhaustive matches and struct literals may
+  need changes.
+- More complete work and capacity accounting can refuse at a tighter prefix
+  under an unchanged limit. Named storage observations are not process RSS;
+  cooperative deadlines are not hard wall-clock limits.
+- Optional Used explanations require an explicit event allowance. They are
+  available for original classical contradictions; their measured capture
+  improvements do not select them as the default.
+- The learned search retains time-based engagement, so even single-worker
+  search work can vary between runs. See the source-specific
+  [CPU comparison record](docs/book/reference/cpu-0.9.0-release.md) for measurements and
+  their limits.
+
+### Changed
+
+- Minimized conflict and bound capture accounts for decision discovery, fresh
+  probes and retention under the same caller meter and the source's existing
+  lifetime work allowance. Source exhaustion declines the optional capture;
+  typed global failures preserve their work prefix. Temporary byte receipts
+  include reported constructor requirements and observed capacities, without
+  adding a Minimized byte ceiling. Full remains the default.
+- Source join caches, planning and emission buffers now use the existing source
+  allowance for named headers, retained capacities and replacement overlap.
+  Rank construction, direct writes and reservation admission use the same work
+  account. Leases follow cached loans and transferred binding columns. This
+  covers source-owned storage, not opaque algebra operator internals or RSS;
+  exact receipts and tight-limit stopping points change under unchanged limits.
+- The additive `Meter::within` operation bounds an optional operation on the
+  same performed-work receipt and retains typed caller failures. Scope metadata
+  enlarges the shared Meter owner even outside Minimized; other core modes keep
+  their policies but also carry that layout cost. See the
+  [work and cancellation contract](docs/book/rust/outcomes.md#cancellation-and-deadlines).
+- Learned-search timing counts nested root solver calls once. The reported
+  duration covers learned narrowing and root solving, excluding root guard
+  staging, completion publication and feedback; search scheduling is unchanged.
+- Grounding attribution exposes `support_key_insertion_work`, the already
+  charged head-key insertion tariff, as a nested subset of join work. The
+  library, human output and schema-1 grounding JSON share the field; older
+  records omit it. No existing work total, admission limit or counter changes.
+- Term-order interning uses a shared bounded `intern::Storage` owner for native
+  capacities and live generation remaps. `ContentInterner::in_storage` exposes
+  that owner, and `Refusal::Storage` reports its byte boundary; exhaustive
+  callers must handle the new variant. Ordered head-key publication retains
+  parallel row/key production, then interns in coordinator order within the
+  source's existing publication allowance. Successful allocation capacities
+  and replacement overlap remain observable after a later refusal. These
+  receipts are not RSS. Controlled catalog ordering and head-key freezing now
+  admit native work before execution and retain performed prefixes on typed
+  refusal. The additive `intern::Control`, `ControlledFailure`, controlled
+  interner methods and `AtomRegistry::commit_controlled_with` separate work
+  admission from uncharged cancellation observations. Pooled sorting reserves
+  a conservative comparison ceiling and settles actual joined work; controlled
+  publication stages replacement tables before a fixed commit. Those choices
+  can refuse earlier under unchanged limits. Head-key insertion retains its
+  prepaid fixed per-key tariff; raw APIs retain their documented control scope.
+- Specialized original-region narrowing uses the existing work account for
+  encoding, enumeration and learned-search visits. `narrow_small` now takes
+  `RegionLimits` and returns a `Metered` outcome; `narrow_small_reserved` borrows
+  the caller's meter and preserves typed refusals. Refutation notices and
+  `small_defers`/`small_guide` also take cancellation and the meter and return
+  their charged prefix. Completion copies, root probes and enabled learning
+  refinements use this account too. Exact work totals and tight-limit stopping
+  points change; local conflict/probe allowances remain distinct from global
+  work exhaustion. Owned leaf capacities are included in scratch retention.
+- Workspace development and test builds use line-table debug information,
+  retaining source backtraces without embedding full variable/type information
+  in executables. Debug assertions, overflow checks and validation size limits
+  are unchanged; full debug information remains an explicit local option.
+- The parallel numeric-objective scan reads each weight in place instead of
+  through an owned term key, so its workers no longer contend on one shared
+  reference count. Grounding `#minimize{1@0,X,Y:d(X),e(Y)}` over 2,048 × 2,048
+  bindings falls from about 0.58 s to about 0.12 s with fourteen workers. A
+  grounding batch's first task runs on the coordinator, and a one-task batch
+  never enters the worker pool.
+- Parallel candidate workers no longer write a shared statistics counter that
+  a region leaves unchanged: a zero delta adds nothing and a maximum already
+  reached is not raised again. Each such write took the counter's cache line
+  from every other worker. The change alters no count; counts that depend on
+  the parallel schedule vary between runs as before.
+- Objective scoring tries the newest contribution key before searching the
+  sorted keys and reads the control flags through a retained poll view.
+  Scoring 4,194,304 bindings of `#minimize{1@0,X,Y:d(X),e(Y)}` falls from
+  about 2.9 s to about 0.6 s; cancellation is still observed at every tick.
+- Candidate search keeps the knowledge of only the newest 64 pending regions
+  per worker; older pending regions recompute it when visited. Peak memory
+  no longer grows with search depth times workers: on a 1,000-node coloring
+  with 14 threads it falls from about 1.3 GB to about 0.3 GB.
+- Join ordering defers an independent generator while a remaining connected
+  generator binds one of its variables, instead of first joining it with the
+  whole prefix because it decides a comparison. Arithmetic joins such as
+  `a(C,P) :- edge(C,P), val(C,X), val(P,Y), X > Y + K.` no longer enumerate the
+  product of the two value relations. The set of complete bindings is unchanged.
+- Source preparation can execute eligible join rows in a source-owned CPU pool,
+  retaining ordered canonical construction, provenance and complete enumeration.
+  It honors the caller's host-thread cap: the coordinator participates and the
+  pool has at most one fewer worker than requested; one requested thread uses
+  serial grounding without a worker pool. Logical task partitioning and charged
+  receipts are independent of this worker cap. Task allowances and retained
+  result storage are accounted before publication; partitioned limits can refuse
+  earlier.
+- Reuse source comparisons already established by selected rows, complete
+  immutable producer rows during cyclic activity refinement, and successful
+  absence checks for objective scopes. Replayed rows still read current activity;
+  no prior truth or reduct-membership result is cached. Removing duplicate work
+  also changes its associated resource and cancellation boundaries. See the
+  [source execution contract](docs/book/architecture/source-pipeline.md#ordered-row-execution-and-current-activity-reuse).
+
+### Added
+
+- `zetesis_algebra::operators::Atoms::contains_with` admits each binary-search
+  key comparison through a fallible caller callback before comparing. Ordinary
+  `contains` delegates to it with an infallible callback and keeps its existing
+  result and signature. The borrowed set is unchanged on every exit; empty sets
+  and wrong-width keys require no comparisons.
+
+- Optional `ConflictCore::Used` captures original input decisions supporting a
+  fresh classical contradiction, using the existing learned-row ledger. It
+  requires explicit `conflict_event_bytes`; zero disables capture. The library,
+  native measurement controls and benchmark protocol carry that choice. Used
+  uses no bound, frozen or producer-support premises and shares actual work
+  with the caller's meter. Optional capture refusal preserves the original
+  refutation; global failures retain their prefix. `Off` skips new conflict and
+  objective-bound rows. Full remains the default, and Minimized retains its
+  existing probes; complete enumeration and reduct membership are unchanged.
+  Used makes no attempt for a region whose refuting narrowing had already
+  reached its classical fixed point. A fact the logged replay cannot explain
+  within the row width stays unexplained while the replay goes on; only the
+  contradiction's own cone must be complete.
+
+- The tight-program certificate admits head disjunctions of distinct atoms
+  (head-cycle-free by tightness) through their shift: a head atom is supported
+  only while its body holds and no other atom of the head is present. Tight
+  disjunctive programs then decide membership by original satisfaction and
+  support instead of a general reduct query, with complete enumeration and
+  optimum ties unchanged. The device route still uses general propagation for
+  such plans. Lean proves the shifted-support sufficiency
+  (`ShiftedSupport.ranked_support_stable`).
+- The maintained benchmark corpus adds 13 of 14 reconstructed Vaelii-shaped
+  Datalog workloads (`examples/vaelii-reconstructed`), labeled as
+  reconstructions, and 9 exact Vaelii test programs transcribed from
+  Vaelii's own ASP tests (`examples/vaelii-exact`), for 117 cases in all.
+  The exact programs too slow for the corpus timeout (a 90-vertex weighted
+  cover and 13-pigeon pigeonhole) and the reconstructed `sg1k`, whose answer
+  exceeds the corpus capture limit, stay in the separate
+  `examples/vaelii-slow` supplement.
+- Direct source evaluation admits stratified recursion: recursive
+  Datalog-shaped closures, joins and arithmetic filters, including recursion
+  that negates completed lower strata and negation over their completed
+  relations from later strata, are evaluated from completed support without
+  formula construction, as are assignment aggregates over completed lower
+  relations, such as `N = #count{ Y : e(X,Y) }`. Recursion through default
+  negation or aggregates keeps the ordinary grounding door. See
+  [direct evaluation of stratified recursion](docs/book/architecture/source-pipeline.md#direct-evaluation-of-stratified-recursion).
+- `GpuFormulaOracle::from_source_with_kernel` accepts explicit kernel options
+  while preserving the supplied device source and context. Existing default
+  primitive constructors retain Dense propagation. The current development solve
+  experiment requests ChangedDependencies when no formula profile is supplied;
+  supplied profiles remain exact. Ordinary statistics remain available, while
+  private device-mode diagnostics are omitted. This is an explicit experimental
+  policy, not a release-default selection or a general GPU performance claim.
+
+### Fixed
+
+- Source residual filters charge each candidate visit and executed test,
+  including rows later rejected. Ordered term comparisons and negative-table
+  membership forward their existing comparison tariffs and cancellation through
+  the same source account. A typed refusal retains the performed prefix and
+  discards partial private rows. Complete bindings, retained row order and
+  limits are unchanged; work receipts and tight-limit stopping points change.
+- Constant rule heads retain their successful join witnesses when no head rank
+  lanes remain, including the automatic dependency-grounding route.
+- Reused leaf scratch clears learned cores and guards when its theory changes.
+  Work and control refusal cannot publish a partial packed refutation; interrupted
+  mutable solver, enumeration and steering state is discarded before retry.
+  Shared completion publication and adoption commit only after complete copies;
+  a complete hint surviving a later refusal remains traversal guidance alone.
+
+- Full conflict and objective-bound learning checks its condition limit through
+  packed decisions before allocating literal storage. Discovery and copying
+  consume the source's existing work allowance; interrupted and declined
+  captures retain their observed allocation peak.
+- Columnar equality joins charge matching rows before retaining them, allowing
+  a work refusal to stop a large matching product without first staging every
+  pair. Complete bindings and successful work totals are unchanged.
+- Ordered grounding retries partition refusals even when successful tasks lie
+  between them. Successful results are retained once, all performed work is
+  settled, and the first logical failure still stops later retries.
+- Source equality joins retain the sorting and uniqueness work performed by
+  their atom-set conversions. Work exhaustion and cancellation propagate through
+  positive joins and negative filters instead of becoming optional declines.
+  Already ordered rows combine ordering and duplicate removal in one comparison
+  pass. Unordered rows retain the discovery work before charged sorting, so
+  exact work receipts and tight-limit refusal points reflect the selected path.
+
 ## 0.8.0 — 2026-11-15
 
 Zetesis 0.8.0 reduces repeated grounding, support and candidate-checking work,

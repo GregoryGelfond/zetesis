@@ -2599,6 +2599,86 @@ cells show between two runs of one executable (chain-arithmetic-1000 at
 line for line but the timings, the receipts of the eleven keyed programs
 and the renamed keys, as the fifth hypothesis said.
 
+## Forced inlining of the closure kernels
+
+The twelve closure kernels the authored-lint audit names are forced inline as
+one set. They were measured at `1401e88b6` on 25 and 26 November 2026 on the
+reference host: a Mac16,8 with the Apple M4 Pro (ten performance and four
+efficiency cores), 48 GiB of memory, macOS 26.6.2 (25G83), on AC power, Rust
+1.97.1. Gregory Gelfond re-admitted the set on this measurement on 26 November
+2026, after a member's code changed at `e14cdfd7c`, and confirmed the
+acceptance on 28 November 2026 on this record, which states the gate that ran
+out.
+
+Each executable is built from a `git archive` of `1401e88b6`, in its own target
+directory, with
+`env -u CARGO_PROFILE_RELEASE_LTO -u CARGO_PROFILE_RELEASE_CODEGEN_UNITS cargo build --locked --offline --release -p zetesis-cli --no-default-features --bin zetesis`,
+so the release profile applies (fat LTO, one codegen unit). A kernel's
+attribute pair is its `#[expect(clippy::inline_always, reason = …)]` with its
+`#[inline(always)]`.
+
+| Executable | Source | SHA-256 | `__text` (`size -m`) |
+|---|---|---|---:|
+| forced | `1401e88b6` as committed | `b05bd2df71dfb388e6b7cec8fce2b2332e61b50057945f62fe01771ec89c1199` | 12,326,464 |
+| unforced | every kernel's attribute pair removed (not committed) | `1065e5e9744d7efef1e4a76c79240994d8c426828dac3824e1b262a6c0ded9c7` | 12,006,404 |
+| hint | every kernel's attribute pair replaced by `#[inline]` (not committed) | `13780af8d3136b96cc9b75891a875ef5ce3fd2e5f0534a714fc70c9e05f378ae` | 12,006,564 |
+
+Every one of the 165 programs under `examples/` was screened once unforced
+under a 60 s cap.
+`examples/vaelii-exact/pigeonhole13.lp` reached the cap and is censored; 15
+screens completed in at least 50 ms. A program counts when every run of every
+executable, in both instruments, completes with equal work receipts
+(`statistics.search.work`, absent where a program runs no search) and equal
+outcomes. `examples/family-crossing/integrated.lp` does not: its learned search
+engages by elapsed time, so its work differs between runs of one executable.
+Fourteen programs count.
+
+Wall time is zetesis-bench's timed phase (harness SHA-256
+`0097f4dcb0bd778c576a34d4bbdb2446eacbbb6da378c3ff33c012d621a40fb4`), one
+worker on the default path with every answer, in three rounds of the three
+executables with the order rotated each round, each command on AC power after
+a gate that waits up to ten minutes for the one-minute load average to fall
+below 2 and then proceeds. The first command, round 1's unforced, began after
+its gate ran out, at a load of 2.14 after 600 s; five of its fourteen samples
+are medians, the unforced medians of agg10k, arith10k, closure10k, sg1k and
+stratrec10k. Every other
+command passed its gate. clingo 5.8.2 qualified every answer in the same
+commands. Instructions retired are the
+`instructions retired` line of `/usr/bin/time -l`, which zetesis-bench does not
+measure, taken by a separate runner with the bench's native argv,
+`zetesis solve --backend cpu --oracle auto --grounder auto --threads 1 --all --memory 25769803776 --color never --json --stats PROGRAM`,
+from the program's directory: three rounds, the order rotated each round, each
+round after the same load gate (none ran out). Both report the median of their
+three samples. [kernel-inlining-1401e88b6.json](kernel-inlining-1401e88b6.json)
+is the derived record, with each program's digest, receipt and medians and the
+digests of the raw captures.
+
+| Program | Wall, unforced → forced (s) | Instructions, unforced → forced | Forced / unforced instructions | Hint / unforced instructions |
+|---|---:|---:|---:|---:|
+| `examples/vaelii-exact/cover90.lp` | 19.409 → 18.309 | 461.00 G → 430.99 G | 0.9349 | 1.0000 |
+| `examples/wide-mastermind/68/mm-68-examples.lp` | 0.892 → 0.862 | 18.68 G → 18.36 G | 0.9827 | 0.9995 |
+| `examples/vaelii-exact/cover60.lp` | 0.646 → 0.611 | 15.26 G → 14.32 G | 0.9388 | 1.0002 |
+| `examples/vaelii-reconstructed/queens12.lp` | 0.576 → 0.551 | 10.86 G → 10.27 G | 0.9460 | 0.9989 |
+| `examples/scalability/poker/draw_poker_tests.lp` | 0.334 → 0.329 | 7.51 G → 7.41 G | 0.9867 | 0.9993 |
+| `examples/vaelii-reconstructed/sg1k.lp` | 0.323 → 0.321 | 7.35 G → 7.35 G | 1.0005 | 1.0002 |
+| `examples/vaelii-reconstructed/agg10k.lp` | 0.258 → 0.256 | 5.69 G → 5.69 G | 0.9993 | 0.9984 |
+| `examples/vaelii-reconstructed/closure10k.lp` | 0.196 → 0.194 | 4.26 G → 4.26 G | 1.0002 | 1.0012 |
+| `examples/vaelii-reconstructed/stratrec10k.lp` | 0.145 → 0.144 | 3.12 G → 3.13 G | 1.0019 | 1.0010 |
+| `examples/vaelii-reconstructed/arith10k.lp` | 0.125 → 0.125 | 2.70 G → 2.69 G | 0.9988 | 1.0008 |
+| `examples/vaelii-exact/pigeonhole9.lp` | 0.107 → 0.101 | 2.52 G → 2.34 G | 0.9291 | 0.9999 |
+| `examples/vaelii-reconstructed/naf10k.lp` | 0.101 → 0.099 | 2.19 G → 2.19 G | 0.9995 | 0.9996 |
+| `examples/vaelii-reconstructed/firstask10k.lp` | 0.085 → 0.085 | 1.89 G → 1.89 G | 0.9975 | 0.9970 |
+| `examples/scalability/mastermind.lp` | 0.050 → 0.047 | 1.06 G → 1.01 G | 0.9488 | 0.9980 |
+
+Over the 14 programs the forced executable takes 5.2% less wall time in total
+(2.6% less by the geometric mean of the per-program ratios; no program's ratio
+exceeds 1.0001) and retires 5.9% fewer instructions in total (2.4% fewer by
+geometric mean; three programs retire more, stratrec10k by 0.19%, sg1k by
+0.05% and closure10k by 0.02%). Its `__text` is 2.7% larger. With `#[inline]`
+hints the totals are 0.9976 of the unforced wall time and 0.99994 of its
+instructions. The set is admitted on this measurement; when it reopens is
+stated in the contributor guide.
+
 ## Keys renamed since these records
 
 The records above keep the spellings of their day. A later record spells these keys as the second column says.

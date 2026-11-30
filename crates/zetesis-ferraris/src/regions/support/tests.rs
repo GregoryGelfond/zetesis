@@ -372,3 +372,25 @@ fn every_interrupted_prefix_retains_only_proved_failures() {
         }
     }
 }
+
+#[test]
+fn refused_private_cursor_initialization_reports_temporary_capacity() {
+    let producers = producers(3);
+    let mut progress = Progress::default();
+    let mut work = Meter::local(1);
+    let mut peak = 0;
+    let result = progress.prepare_observed(&producers, &mut work, &mut |bytes| {
+        peak = peak.max(bytes);
+        Ok(())
+    });
+    assert_eq!(
+        result,
+        Err(zetesis_algebra::Failure::Stopped(Stop::WorkLimit))
+    );
+    assert_eq!(progress, Progress::Vacant);
+    assert_eq!(work.charged(), 1);
+    assert!(
+        peak >= size_of::<Vec<[u16; 2]>>() as u128
+            + producers.by_head.len() as u128 * size_of::<[u16; 2]>() as u128
+    );
+}

@@ -2,20 +2,23 @@
 //! read queued bits as processed evidence. Guard and forcing cursors advance
 //! monotonically, so each completed scan position is paid once per branch.
 
-use zetesis_algebra::{Failure, Quota};
+use zetesis_algebra::Quota;
 
 use crate::Theory;
-use crate::regions::{Closure, Count, Meter, Narrower, Step};
+use crate::regions::{Count, Meter, Narrower, NarrowingState, Step};
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: crate::regions::reason_hooks::Hooks>
+    NarrowingState<'_, W, C, H>
+{
     pub(in crate::regions) fn seed_thresholds<Q: Quota + ?Sized>(
         &mut self,
         index: &Narrower,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let mut step = Step::Unchanged;
         for row in 0..index.thresholds.rows.len() {
+            self.initial_row_reason(row, work)?;
             step = step.join(self.threshold_row(index, row, frozen, work)?);
             if step == Step::Contradiction {
                 return Ok(step);
@@ -32,19 +35,21 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         bound: i128,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let row = index.thresholds.row(theory, node);
-        let state = &mut self.known.thresholds[row];
+        let state = self.known.thresholds[row];
         if self.known.sure.contains(node) {
             if state.lower >= bound {
                 return Ok(Step::Unchanged);
             }
-            state.lower = bound;
+            self.row_requirement_from_node(row, false, node, true, work)?;
+            self.known.thresholds[row].lower = bound;
         } else {
             if state.upper.is_some_and(|upper| upper <= bound) {
                 return Ok(Step::Unchanged);
             }
-            state.upper = Some(bound);
+            self.row_requirement_from_node(row, true, node, false, work)?;
+            self.known.thresholds[row].upper = Some(bound);
         }
         if frozen.is_none() && index.thresholds.has_requirement_links(row) {
             self.lists.queue_threshold(row);
@@ -61,10 +66,10 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         value: bool,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let mut step = Step::Unchanged;
         for &edge in index.thresholds.condition(node) {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let edge = index.thresholds.incidences[edge];
             let state = &mut self.known.thresholds[edge.row];
             if value {
@@ -97,15 +102,15 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         row: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
-        work.tick()?;
+    ) -> Result<Step, H::Error<Q::Error>> {
+        self.hooks.visit(work)?;
         let state = self.known.thresholds[row];
         if state.lower > state.possible
             || state
                 .upper
                 .is_some_and(|upper| state.known.max(state.lower) >= upper)
         {
-            return Ok(Step::Contradiction);
+            return self.row_contradiction(index, row, work);
         }
         if frozen.is_none()
             && index.thresholds.rows[row].has_nonunit_coefficient()
@@ -134,7 +139,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         row: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let guards = &index.thresholds.rows[row].guards;
         let mut step = Step::Unchanged;
         loop {
@@ -142,13 +147,13 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             let Some(&(node, bound)) = guards.get(state.sure_guard) else {
                 break;
             };
-            work.tick()?;
+            self.hooks.visit(work)?;
             if bound > state.known.max(state.lower) {
                 break;
             }
             state.sure_guard += 1;
             if frozen.is_none_or(|truth| truth[node]) {
-                step = step.join(self.sure(node));
+                step = step.join(self.row_node(index, row, node, true, work)?);
                 if step == Step::Contradiction {
                     return Ok(step);
                 }
@@ -160,13 +165,13 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 break;
             }
             let (node, bound) = guards[state.never_guard - 1];
-            work.tick()?;
+            self.hooks.visit(work)?;
             if bound <= state.possible && state.upper.is_none_or(|upper| bound < upper) {
                 break;
             }
             state.never_guard -= 1;
             if frozen.is_none_or(|truth| truth[node]) {
-                step = step.join(self.never(node));
+                step = step.join(self.row_node(index, row, node, false, work)?);
                 if step == Step::Contradiction {
                     return Ok(step);
                 }
@@ -184,7 +189,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         row: usize,
         value: bool,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let state = self.known.thresholds[row];
         let cutoff = if value {
             if state.known >= state.lower {
@@ -211,7 +216,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             let Some(&(condition, weight)) = terms.get(*cursor) else {
                 break;
             };
-            work.tick()?;
+            self.hooks.visit(work)?;
             let decided =
                 self.known.sure.contains(condition) || self.known.never.contains(condition);
             if !decided
@@ -226,9 +231,9 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             *cursor += 1;
             if !decided {
                 step = step.join(if value {
-                    self.sure(condition)
+                    self.row_node(index, row, condition, true, work)?
                 } else {
-                    self.never(condition)
+                    self.row_node(index, row, condition, false, work)?
                 });
                 if step == Step::Contradiction {
                     return Ok(step);

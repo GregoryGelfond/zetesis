@@ -133,6 +133,7 @@ fn every_small_completed_mask_matches_independent_subsets() {
                                 &mut words,
                                 plan,
                                 &mut Allowance {
+                                    hooks: &mut crate::regions::reason_hooks::NoLog,
                                     remaining: u64::MAX,
                                     work: &mut work,
                                 },
@@ -180,6 +181,7 @@ fn boundary_offsets_and_nonzero_bases_keep_exact_answers() {
                     &mut Words::new(Vec::new()),
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: u64::MAX,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -205,6 +207,7 @@ fn a_witness_stops_inside_the_current_shift() {
             &mut words,
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut work,
             },
@@ -235,7 +238,8 @@ fn a_witness_publishes_no_knowledge() {
     let masks = known.masks.slices().map(<[u64]>::to_vec);
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(
-        Closure::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -274,6 +278,7 @@ fn optional_refusal_before_a_witness_remains_incomplete() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: limit,
                     work: &mut work,
                 },
@@ -289,6 +294,7 @@ fn optional_refusal_before_a_witness_remains_incomplete() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: plan.visits as u64,
                     work: &mut Meter::local(u64::MAX),
                 },
@@ -315,6 +321,7 @@ fn global_refusal_before_a_witness_keeps_its_kind() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut work,
                     },
@@ -330,6 +337,7 @@ fn global_refusal_before_a_witness_keeps_its_kind() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -353,6 +361,7 @@ fn optional_declines_do_not_become_refutations() {
             &mut Words::new(Vec::new()),
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut complete_work,
             },
@@ -371,6 +380,7 @@ fn optional_declines_do_not_become_refutations() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: limit,
                     work: &mut work,
                 },
@@ -386,6 +396,7 @@ fn optional_declines_do_not_become_refutations() {
                 &mut words,
                 plan,
                 &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                     remaining: plan.visits as u64,
                     work: &mut Meter::local(u64::MAX),
                 },
@@ -393,6 +404,272 @@ fn optional_declines_do_not_become_refutations() {
             Ok(Step::Contradiction)
         ));
     }
+}
+
+/// Visits one complete check charges, with a short or a fitting mask, in an
+/// ordinary closure or a Used replay.
+fn complete_check_visits(fits: bool, replay: bool) -> u64 {
+    let data = row(&[4, 6, 7, 9]);
+    let plan = Plan::for_row(&data, state(&data, 0, 0, [12, 13])).unwrap();
+    let mut words = Words::new(Vec::with_capacity(if fits { plan.words } else { 0 }));
+    let mut work = Meter::local(u64::MAX);
+    let refuted = if replay {
+        let (mut remaining, mut peak) = (u64::MAX, 0);
+        let mut scope = crate::regions::reason_hooks::Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        };
+        let mut allowance = Allowance {
+            hooks: &mut scope,
+            remaining: plan.visits as u64,
+            work: &mut work,
+        };
+        matches!(
+            attempt(&data, &[0], &[0], &mut words, plan, &mut allowance),
+            Ok(Step::Contradiction)
+        )
+    } else {
+        let mut allowance = Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
+            remaining: plan.visits as u64,
+            work: &mut work,
+        };
+        matches!(
+            attempt(&data, &[0], &[0], &mut words, plan, &mut allowance),
+            Ok(Step::Contradiction)
+        )
+    };
+    assert!(refuted);
+    work.charged()
+}
+
+#[test]
+fn a_replay_pays_the_allocation_visit_even_when_its_mask_fits() {
+    // So a replay never needs fewer visits than the ordinary check at the
+    // same knowledge, and cannot complete a check its narrowing declined for
+    // want of visits.
+    let ordinary = complete_check_visits(false, false);
+    assert_eq!(complete_check_visits(true, false), ordinary - 1);
+    assert_eq!(complete_check_visits(true, true), ordinary);
+}
+
+/// Whether one attempt at a row state refutes under `allowance` visits: an
+/// ordinary check with a short or a fitting mask, or a replay's with a mask
+/// that fits. No plan, a witness and a decline all leave the row unrefuted.
+fn refutes(
+    data: &Row,
+    decided: [u64; 2],
+    bounds: [i128; 2],
+    allowance: u64,
+    replay: bool,
+    fits: bool,
+) -> bool {
+    let [sure, never] = decided;
+    let Some(plan) = Plan::for_row(data, state(data, sure, never, bounds)) else {
+        return false;
+    };
+    let mut words = Words::new(Vec::with_capacity(if fits { plan.words } else { 0 }));
+    let mut work = Meter::local(u64::MAX);
+    let step = if replay {
+        let (mut remaining, mut peak) = (u64::MAX, 0);
+        let mut scope = crate::regions::reason_hooks::Scope {
+            remaining: &mut remaining,
+            byte_limit: 0,
+            peak: &mut peak,
+        };
+        let mut budget = Allowance {
+            hooks: &mut scope,
+            remaining: allowance,
+            work: &mut work,
+        };
+        attempt(data, &[sure], &[never], &mut words, plan, &mut budget).ok()
+    } else {
+        let mut budget = Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
+            remaining: allowance,
+            work: &mut work,
+        };
+        attempt(data, &[sure], &[never], &mut words, plan, &mut budget).ok()
+    };
+    step == Some(Step::Contradiction)
+}
+
+/// Every decided extension `[sure, never]` of `decided` over `terms`
+/// conditions, `decided` itself included.
+fn extensions(terms: usize, decided: [u64; 2]) -> Vec<[u64; 2]> {
+    let open: Vec<usize> = (0..terms)
+        .filter(|&term| (decided[0] | decided[1]) & (1 << term) == 0)
+        .collect();
+    let mut all = Vec::new();
+    for code in 0..3_usize.pow(u32::try_from(open.len()).unwrap()) {
+        let [mut sure, mut never] = decided;
+        let mut rest = code;
+        for &term in &open {
+            match rest % 3 {
+                1 => sure |= 1 << term,
+                2 => never |= 1 << term,
+                _ => {}
+            }
+            rest /= 3;
+        }
+        all.push([sure, never]);
+    }
+    all
+}
+
+/// The allowance a row is granted: one visit per `u64` word of its
+/// `(condition, weight)` payload, as `Plan::for_row` computes it.
+fn row_allowance(data: &Row) -> u64 {
+    u64::try_from(data.terms.len() * size_of::<(usize, i128)>() / size_of::<u64>()).unwrap()
+}
+
+/// What a sweep reached, one count per kind of case.
+#[derive(Default)]
+struct Reach {
+    /// Refutations a narrowing declined inside its scan, past its preparation.
+    scan_declines: usize,
+    /// Among those, the declines at the allowance production grants.
+    granted_declines: usize,
+    /// Plans whose mask spans more than one word.
+    multiword_plans: usize,
+    /// Residual intervals whose mask is too wide for the row's allowance.
+    too_wide: usize,
+}
+
+/// Check the replay skip's premise for `weights` on every pair of decided
+/// states, the more precise extending the less, on every pair of
+/// `intervals` nested the same way, and at every allowance up to the row's.
+fn sweep(weights: &[i128], intervals: &[[i128; 2]], reach: &mut Reach) {
+    let data = row(weights);
+    let terms = weights.len();
+    for less in extensions(terms, [0, 0]) {
+        for more in extensions(terms, less) {
+            let known: i128 = (0..terms)
+                .filter(|&t| more[0] & (1 << t) != 0)
+                .map(|t| weights[t])
+                .sum();
+            let possible: i128 = (0..terms)
+                .filter(|&t| more[1] & (1 << t) == 0)
+                .map(|t| weights[t])
+                .sum();
+            for &wide in intervals {
+                for &narrow in intervals
+                    .iter()
+                    .filter(|n| n[0] >= wide[0] && n[1] <= wide[1])
+                {
+                    // Ordinary bounds would already refute a narrowing
+                    // whose sure sum reaches its upper bound or whose
+                    // possible sum misses its lower one.
+                    if known >= narrow[1] || possible < narrow[0] {
+                        continue;
+                    }
+                    let current = state(&data, more[0], more[1], narrow);
+                    let plan = Plan::for_row(&data, current);
+                    match plan {
+                        // The sweep's bound is the allowance the plan grants.
+                        Some(plan) => {
+                            assert_eq!(u64::try_from(plan.visits).unwrap(), row_allowance(&data));
+                            if plan.words > 1 {
+                                reach.multiword_plans += 1;
+                            }
+                        }
+                        None if current.has_residual_interval() => reach.too_wide += 1,
+                        None => {}
+                    }
+                    // A short mask's preparation takes its words and two more
+                    // visits; a decline past that happens inside the scan.
+                    let prepared =
+                        plan.map_or(u64::MAX, |plan| u64::try_from(plan.words + 2).unwrap());
+                    let ample = refutes(&data, more, narrow, u64::MAX, false, false);
+                    for allowance in 0..=row_allowance(&data) {
+                        for fits in [false, true] {
+                            if refutes(&data, more, narrow, allowance, false, fits) {
+                                continue;
+                            }
+                            if ample && allowance > prepared {
+                                reach.scan_declines += 1;
+                                if allowance == row_allowance(&data) {
+                                    reach.granted_declines += 1;
+                                }
+                            }
+                            assert!(
+                                !refutes(&data, less, wide, allowance, true, true),
+                                "{weights:?} replay {less:?} {wide:?} vs narrowing {more:?} {narrow:?} at {allowance}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_replay_refutes_no_row_its_more_precise_narrowing_left_unrefuted() {
+    // The replay skip rests on this. At every allowance up to the one the row
+    // is granted, a replay at less precise knowledge (fewer decided
+    // conditions, a wider interval) refutes only where the narrowing at the
+    // more precise knowledge does, whether the narrowing met a witness, had
+    // no plan or declined for want of visits.
+    let mut reach = Reach::default();
+    for weights in [&[3_i128, 5, 8][..], &[2, 5, 9]] {
+        // Small rows: every interval of a few widths, one-word masks.
+        let total: i128 = weights.iter().sum();
+        let mut intervals = Vec::new();
+        for lower in 1..=total {
+            for width in [1, 2, 4, total + 1 - lower] {
+                if lower + width <= total + 1 {
+                    intervals.push([lower, lower + width]);
+                }
+            }
+        }
+        intervals.dedup();
+        sweep(weights, &intervals, &mut reach);
+    }
+    // A wide row: endpoints at and beside word boundaries give masks of
+    // several words, and the widest intervals need more words than the row's
+    // allowance admits.
+    let endpoints = [1, 64, 65, 129, 200, 330, 449, 661];
+    let intervals: Vec<[i128; 2]> = endpoints
+        .iter()
+        .enumerate()
+        .flat_map(|(start, &lower)| {
+            endpoints[start + 1..]
+                .iter()
+                .map(move |&upper| [lower, upper])
+        })
+        .collect();
+    sweep(&[130, 200, 330], &intervals, &mut reach);
+    // A row whose refutation needs more visits than its allowance grants: no
+    // subset of 200, 201, 202 and 203 sums to 300.
+    let endpoints = [1, 300, 301, 402, 807];
+    let intervals: Vec<[i128; 2]> = endpoints
+        .iter()
+        .enumerate()
+        .flat_map(|(start, &lower)| {
+            endpoints[start + 1..]
+                .iter()
+                .map(move |&upper| [lower, upper])
+        })
+        .collect();
+    sweep(&[200, 201, 202, 203], &intervals, &mut reach);
+    assert!(
+        reach.scan_declines > 0,
+        "the sweep reaches declines inside the scan"
+    );
+    assert!(
+        reach.granted_declines > 0,
+        "the sweep reaches declines at the granted allowance"
+    );
+    assert!(
+        reach.multiword_plans > 0,
+        "the sweep reaches multi-word masks"
+    );
+    assert!(
+        reach.too_wide > 0,
+        "the sweep reaches masks too wide to plan"
+    );
 }
 
 #[test]
@@ -407,6 +684,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
         &mut Words::new(Vec::new()),
         plan,
         &mut Allowance {
+            hooks: &mut crate::regions::reason_hooks::NoLog,
             remaining: plan.visits as u64,
             work: &mut complete_work,
         },
@@ -425,6 +703,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                    hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut work,
                     },
@@ -440,6 +719,7 @@ fn global_refusals_keep_their_kind_and_retry_from_zero() {
                     &mut words,
                     plan,
                     &mut Allowance {
+                        hooks: &mut crate::regions::reason_hooks::NoLog,
                         remaining: plan.visits as u64,
                         work: &mut Meter::local(u64::MAX),
                     },
@@ -476,7 +756,8 @@ fn representation_ineligibility_has_no_work_or_storage() {
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(0);
     assert!(matches!(
-        Closure::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,
@@ -503,6 +784,7 @@ fn allocation_refusal_keeps_typed_failure_and_allows_retry() {
             &mut words,
             impossible,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: u64::MAX,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -519,6 +801,7 @@ fn allocation_refusal_keeps_typed_failure_and_allows_retry() {
             &mut words,
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -659,6 +942,7 @@ fn an_independent_sum_does_not_establish_a_model() {
             &mut Words::new(Vec::new()),
             plan,
             &mut Allowance {
+                hooks: &mut crate::regions::reason_hooks::NoLog,
                 remaining: plan.visits as u64,
                 work: &mut Meter::local(u64::MAX),
             }
@@ -674,4 +958,125 @@ fn an_independent_sum_does_not_establish_a_model() {
         )
         .unwrap()
     }));
+}
+
+fn used_sum_gap_theory() -> crate::Theory {
+    constructed_theory(6, |nodes| {
+        let guards = nodes
+            .push_threshold_family(
+                &[2, 3, 4, 5],
+                &[6, 7, 9, 10],
+                &[11, 12],
+                usize::MAX,
+                usize::MAX,
+            )
+            .unwrap();
+        let falsum = push(nodes, NodeView::False);
+        let upper = push(nodes, NodeView::Implies(guards[1], falsum));
+        vec![
+            push(nodes, NodeView::Implies(0, guards[0])),
+            push(nodes, NodeView::Implies(1, upper)),
+        ]
+    })
+}
+
+#[test]
+fn logged_possible_sum_hook_retains_both_interval_reasons() {
+    use crate::regions::counters::Initialized;
+    use crate::regions::reason_hooks::{Facts, Logged, Probe, Scope};
+    use crate::regions::reasons::{Event, PackedReasons};
+
+    let theory = used_sum_gap_theory();
+    let index = Narrower::new(&theory);
+    assert_eq!(index.thresholds.rows.len(), 1);
+    let data = &index.thresholds.rows[0];
+    let closed = state(data, 0, 0, [11, 12]);
+    // The ordinary interval checks and single-coefficient forcing cannot
+    // refute or decide an open condition in this prepared closed snapshot.
+    assert!(closed.lower <= closed.possible);
+    assert!(closed.known.max(closed.lower) < closed.upper.unwrap());
+    assert!(data.terms.iter().all(|&(_, weight)| {
+        weight <= closed.possible - closed.lower && weight < closed.upper.unwrap() - closed.known
+    }));
+    let mut knowledge = index.knowledge();
+    let Width::Compact16(known) = &mut knowledge.width else {
+        panic!("the small fixture uses compact counters");
+    };
+    known.thresholds[0] = closed;
+    let masks = known.masks.slices().map(<[u64]>::to_vec);
+    let mut scratch = NarrowingScratch::default();
+    // These are reused owner buffers, as in bounded Used replay. No target
+    // fact or contradictory cone is seeded by the test.
+    scratch
+        .common
+        .residual_suffix
+        .reserve_exact(data.terms.len() + 1);
+    scratch.common.possible_sums = Words::new(vec![0]);
+    let facts = Facts::new(theory.nodes().len(), theory.atom_count(), 1).unwrap();
+    let mut work = Meter::local(u64::MAX);
+    let mut remaining = u64::MAX;
+    let mut peak = 0;
+    let bytes = 1 << 20;
+    let mut log = {
+        let mut event = Event::new(&mut work, &mut remaining, bytes, &mut peak);
+        let mut log = PackedReasons::new(facts.len(), 2, &mut event).unwrap();
+        log.assumption(facts.atom(0, true), 1, &mut event).unwrap();
+        log.assumption(facts.atom(1, true), 3, &mut event).unwrap();
+        // The ORIGINAL roots justify these two independent requirement cones.
+        // They are input-dependent rules, not empty-cone axioms.
+        log.rule(
+            facts.requirement(0, false),
+            &[facts.atom(0, true)],
+            &mut event,
+        )
+        .unwrap();
+        log.rule(
+            facts.requirement(0, true),
+            &[facts.atom(1, true)],
+            &mut event,
+        )
+        .unwrap();
+        log
+    };
+    {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought, _> {
+            known: known.borrow(),
+            lists: &mut scratch.common,
+            learning: &mut scratch.learning,
+            hooks: Logged {
+                probe: Probe {
+                    scope: Scope {
+                        remaining: &mut remaining,
+                        byte_limit: bytes,
+                        peak: &mut peak,
+                    },
+                    // Threshold sums read no chain count.
+                    initialized: &mut Initialized::default(),
+                },
+                log: &mut log,
+                facts,
+            },
+        };
+        assert!(matches!(
+            closure.threshold_residual(&index, 0, &mut work).unwrap(),
+            Step::Unchanged
+        ));
+        assert!(closure.lists.nodes.is_empty());
+        assert!(matches!(
+            closure
+                .threshold_possible_sums(&index, 0, &mut work)
+                .unwrap(),
+            Step::Contradiction
+        ));
+    }
+    assert_eq!(known.masks.slices(), masks.each_ref().map(Vec::as_slice));
+    assert_eq!(
+        log.cone(
+            facts.contradiction(),
+            &mut Event::new(&mut work, &mut remaining, bytes, &mut peak)
+        )
+        .unwrap(),
+        &[1, 3]
+    );
+    assert!(scratch.common.possible_sums.is_empty());
 }

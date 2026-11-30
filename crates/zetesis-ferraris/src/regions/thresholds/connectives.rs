@@ -42,7 +42,9 @@
 //! Frozen subjects skip this bridge: these are original-subject consequences,
 //! never an assumption about arbitrary frozen-reduct interpretations.
 
-use zetesis_algebra::{Failure, Quota};
+#[cfg(test)]
+use zetesis_algebra::Failure;
+use zetesis_algebra::Quota;
 
 use zetesis_algebra::words::Words;
 
@@ -51,9 +53,12 @@ use std::num::NonZeroUsize;
 
 use zetesis_algebra::Stop;
 
-use crate::regions::{Chain, Closure, Count, Meter, Narrower, Step, bit, chain_position};
+use crate::regions::{Chain, Count, Meter, Narrower, NarrowingState, Step, bit, chain_position};
 
 use super::{Adjacency, Row, State, reserve};
+#[cfg(test)]
+use crate::regions::reason_hooks::NoLog;
+use crate::regions::reason_hooks::{Hooks, Visits};
 
 #[cfg(test)]
 mod anchors_tests;
@@ -127,12 +132,14 @@ impl Connectives {
     }
 
     /// Find a processed chain's one anchor, charging each reverse-index probe.
-    fn rows<Q: Quota + ?Sized>(
+    fn rows_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&[usize], Failure<Q::Error>> {
-        let Some(position) = find(&self.by_chain, chain, |&(chain, _)| chain, work)? else {
+        hooks: &mut H,
+    ) -> Result<&[usize], H::Error<Q::Error>> {
+        let Some(position) = find_with(&self.by_chain, chain, |&(chain, _)| chain, work, hooks)?
+        else {
             return Ok(&[]);
         };
         Ok(&self.rows[self.by_chain[position].1])
@@ -145,24 +152,28 @@ impl Connectives {
     }
 
     /// A cone node is only a discovery key, not proof of a row relation.
-    fn rows_at<Q: Quota + ?Sized>(
+    fn rows_at_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         node: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&[usize], Failure<Q::Error>> {
-        let Some(anchor) = find(&self.anchors, node, |&condition| condition, work)? else {
+        hooks: &mut H,
+    ) -> Result<&[usize], H::Error<Q::Error>> {
+        let Some(anchor) = find_with(&self.anchors, node, |&condition| condition, work, hooks)?
+        else {
             return Ok(&[]);
         };
         Ok(&self.rows[anchor])
     }
 
     /// Find a native row's anchor, charging each immutable key probe.
-    fn chains<Q: Quota + ?Sized>(
+    fn chains_with<Q: Quota + ?Sized, H: Visits>(
         &self,
         first: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&[usize], Failure<Q::Error>> {
-        let Some(anchor) = find(&self.anchors, first, |&condition| condition, work)? else {
+        hooks: &mut H,
+    ) -> Result<&[usize], H::Error<Q::Error>> {
+        let Some(anchor) = find_with(&self.anchors, first, |&condition| condition, work, hooks)?
+        else {
             return Ok(&[]);
         };
         Ok(&self.chains[anchor])
@@ -238,16 +249,17 @@ fn chain_anchors(
 }
 
 /// A shrinking binary-search interval; charge before reading each candidate.
-fn find<T, Q: Quota + ?Sized>(
+fn find_with<T, Q: Quota + ?Sized, H: Visits>(
     values: &[T],
     wanted: usize,
     key: impl Fn(&T) -> usize,
     work: &mut Meter<'_, Q>,
-) -> Result<Option<usize>, Failure<Q::Error>> {
+    hooks: &mut H,
+) -> Result<Option<usize>, H::Error<Q::Error>> {
     let mut start = 0;
     let mut end = values.len();
     while start < end {
-        work.tick()?;
+        hooks.visit(work)?;
         let middle = start + (end - start) / 2;
         match key(&values[middle]).cmp(&wanted) {
             Ordering::Less => start = middle + 1,
@@ -262,20 +274,21 @@ fn find<T, Q: Quota + ?Sized>(
 /// Distinct leaves at or below the prefix's last condition must all belong to
 /// the prefix, and their count must equal its length. Thus no earlier condition
 /// is missing or replaced by an unrelated leaf. Larger leaves are extensions.
-fn exact_prefix<Q: Quota + ?Sized>(
+fn exact_prefix_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     leaves: &[usize],
     work: &mut Meter<'_, Q>,
-) -> Result<bool, Failure<Q::Error>> {
+    hooks: &mut H,
+) -> Result<bool, H::Error<Q::Error>> {
     let prefix = &terms[..terms.len().min(leaves.len())];
     let Some(&(last, _)) = prefix.last() else {
         return Ok(false);
     };
     let mut matched = 0;
     for &leaf in leaves {
-        work.tick()?;
+        hooks.visit(work)?;
         if leaf <= last {
-            if !contains(prefix, leaf, work)? {
+            if !contains_with(prefix, leaf, work, hooks)? {
                 return Ok(false);
             }
             matched += 1;
@@ -286,12 +299,13 @@ fn exact_prefix<Q: Quota + ?Sized>(
 
 /// The candidate interval shrinks on every comparison. Each actual term read
 /// consumes work, including the comparison that finds or rejects membership.
-fn contains<Q: Quota + ?Sized>(
+fn contains_with<Q: Quota + ?Sized, H: Visits>(
     terms: &[(usize, i128)],
     leaf: usize,
     work: &mut Meter<'_, Q>,
-) -> Result<bool, Failure<Q::Error>> {
-    Ok(find(terms, leaf, |&(condition, _)| condition, work)?.is_some())
+    hooks: &mut H,
+) -> Result<bool, H::Error<Q::Error>> {
+    Ok(find_with(terms, leaf, |&(condition, _)| condition, work, hooks)?.is_some())
 }
 
 /// A row anchor needs ancestor discovery only if it can enter a shared
@@ -305,20 +319,21 @@ fn contains<Q: Quota + ?Sized>(
 /// This is a metered read of existing geometry, not a retained reachability
 /// index. It allocates nothing and leaves coverage/containment authentication
 /// unchanged. An interrupted applicability query changes no logical state.
-fn needs_ancestor_discovery<Q: Quota + ?Sized>(
+fn needs_ancestor_discovery_with<Q: Quota + ?Sized, H: Visits>(
     index: &Narrower,
     anchor: usize,
     work: &mut Meter<'_, Q>,
-) -> Result<bool, Failure<Q::Error>> {
+    hooks: &mut H,
+) -> Result<bool, H::Error<Q::Error>> {
     if index.witness_chains.is_empty() {
         return Ok(false);
     }
-    work.tick()?;
+    hooks.visit(work)?;
     if index.chain_of[anchor].is_some() {
         return Ok(true);
     }
     for parent in index.logical_parents(anchor) {
-        work.tick()?;
+        hooks.visit(work)?;
         if index.chain_of[parent].is_some_and(|link| {
             let chain = crate::regions::chain_position(link);
             index.chains[chain].ordinal() || crate::regions::witnesses::participates(index, chain)
@@ -344,7 +359,7 @@ fn useful_bound(state: &State, value: bool, bound: i128) -> bool {
     }
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// A processed true Boolean prefix supplies a lower bound to its native
     /// extension; a false Boolean extension supplies an exclusive upper bound
     /// to its native prefix. Each candidate is authenticated before transport.
@@ -354,7 +369,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         chain: usize,
         value: bool,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let source = &index.chains[chain];
         if value != source.disjunction {
             // teach_chain already forced every leaf of a true And or false Or.
@@ -377,12 +392,14 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         let rows = if expanded {
             // Each distinct cone node has at most one anchor slot, and each
             // row has one anchor. Thus this temporary join emits no row twice.
-            self.lists.witnesses.cone(index, chain, work)?;
+            self.lists
+                .witnesses
+                .cone_with(index, chain, work, &mut self.hooks)?;
             self.lists.witnesses.clear_candidates();
             for position in 0..self.lists.witnesses.prepared().len() {
                 let node = self.lists.witnesses.prepared()[position];
-                for &row in anchors.rows_at(node, work)? {
-                    work.tick()?;
+                for &row in anchors.rows_at_with(node, work, &mut self.hooks)? {
+                    self.hooks.visit(work)?;
                     let proposed = if value {
                         1
                     } else {
@@ -391,15 +408,17 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                     // Discovery still visits every posting. Charge this extra
                     // state read before retaining only potentially useful IDs;
                     // authentication and its later recheck keep survivor order.
-                    work.tick()?;
+                    self.hooks.visit(work)?;
                     if useful_bound(&self.known.thresholds[row], value, proposed) {
-                        self.lists.witnesses.push_candidate(row)?;
+                        self.lists
+                            .witnesses
+                            .push_candidate_with(row, work, &mut self.hooks)?;
                     }
                 }
             }
             &[][..]
         } else {
-            anchors.rows(chain, work)?
+            anchors.rows_with(chain, work, &mut self.hooks)?
         };
         let count = if expanded {
             self.lists.witnesses.candidates().len()
@@ -417,7 +436,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 rows[position]
             };
             position += 1;
-            work.tick()?;
+            self.hooks.visit(work)?;
             let data = &index.thresholds.rows[row];
             let length = data.terms.len();
             let bound = if expanded && !source.disjunction {
@@ -428,28 +447,16 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             if !useful_bound(&self.known.thresholds[row], value, bound) {
                 continue;
             }
-            let authenticated = if expanded {
-                self.lists
-                    .witnesses
-                    .covered_by(index, chain, work, |node, work| {
-                        contains(&data.terms, node, work)
-                    })?
-            } else {
-                let compatible = if value {
-                    source.leaves(&index.extrema).len() <= length
-                } else {
-                    source.leaves(&index.extrema).len() >= length
-                };
-                compatible && exact_prefix(&data.terms, source.leaves(&index.extrema), work)?
-            };
+            let authenticated =
+                self.connective_matches_row(index, chain, row, expanded, value, work)?;
             if !authenticated {
                 continue;
             }
-            let state = &mut self.known.thresholds[row];
+            self.row_requirement_from_node(row, !value, source.root, value, work)?;
             if value {
-                state.lower = bound;
+                self.known.thresholds[row].lower = bound;
             } else {
-                state.upper = Some(bound);
+                self.known.thresholds[row].upper = Some(bound);
             }
             self.lists.queue_threshold(row);
             step = step.join(self.threshold_row(index, row, None, work)?);
@@ -461,6 +468,44 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         Ok(step)
     }
 
+    /// Authenticate a discovered Boolean witness against the row before its
+    /// requirement is transported. Discovery alone supplies no entailment.
+    fn connective_matches_row<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        row: usize,
+        expanded: bool,
+        value: bool,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<bool, H::Error<Q::Error>> {
+        let source = &index.chains[chain];
+        let data = &index.thresholds.rows[row];
+        let length = data.terms.len();
+        Ok(if expanded {
+            self.lists.witnesses.covered_by_with(
+                index,
+                chain,
+                work,
+                &mut self.hooks,
+                |node, work, hooks| contains_with(&data.terms, node, work, hooks),
+            )?
+        } else {
+            let compatible = if value {
+                source.leaves(&index.extrema).len() <= length
+            } else {
+                source.leaves(&index.extrema).len() >= length
+            };
+            compatible
+                && exact_prefix_with(
+                    &data.terms,
+                    source.leaves(&index.extrema),
+                    work,
+                    &mut self.hooks,
+                )?
+        })
+    }
+
     /// Compose native-prefix transport with Boolean endpoints discovered for
     /// the same dirty requirement. Both consume original row state and stop at
     /// the first contradiction, without charging the remaining neighbours.
@@ -469,7 +514,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
+    ) -> Result<Step, H::Error<Q::Error>> {
         let mut step = self.threshold_prefixes(index, row, work)?;
         if step == Step::Contradiction {
             return Ok(step);
@@ -490,7 +535,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
         if source.lower < 1 && source.upper.is_none_or(|upper| upper > length as i128) {
             return Ok(step);
         }
-        let shared = needs_ancestor_discovery(index, first, work)?;
+        let shared = needs_ancestor_discovery_with(index, first, work, &mut self.hooks)?;
         let chains = if shared {
             // Discovery follows one connective per branch. An irrelevant
             // polarity stays irrelevant along that branch. A known absorbing
@@ -499,19 +544,23 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             // Keep the opposite-known polarity: authentication may refute it.
             let sure = &*self.known.sure;
             let never = &*self.known.never;
-            self.lists
-                .witnesses
-                .parent_chains(index, first, work, |chain| {
+            self.lists.witnesses.parent_chains_with(
+                index,
+                first,
+                work,
+                &mut self.hooks,
+                |chain| {
                     if chain.disjunction {
                         source.lower >= 1 && !bit(sure, chain.root)
                     } else {
                         source.upper.is_some_and(|upper| upper <= length as i128)
                             && !bit(never, chain.root)
                     }
-                })?;
+                },
+            )?;
             &[][..]
         } else {
-            anchors.chains(first, work)?
+            anchors.chains_with(first, work, &mut self.hooks)?
         };
         let count = if shared {
             self.lists.witnesses.candidates().len()
@@ -527,7 +576,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                 chains[position]
             };
             position += 1;
-            work.tick()?;
+            self.hooks.visit(work)?;
             let chain = &index.chains[chain_index];
             // Keep the cheap truth and bound filters before any cone walk.
             let sure =
@@ -540,20 +589,7 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
             }
             let expanded = crate::regions::witnesses::expands(index, chain_index);
             let authenticated = if expanded {
-                self.lists.witnesses.mark_cone(index, chain_index, work)?;
-                let mut contained = 0;
-                for &(condition, _) in &data.terms {
-                    work.tick()?;
-                    contained += usize::from(self.lists.witnesses.visited(condition));
-                }
-                if sure {
-                    contained == length
-                } else {
-                    // A true AND makes every contained row condition true.
-                    // Retain the exact-prefix inference when this native row
-                    // has extra terms but its exclusive upper bound is tight.
-                    source.upper.is_some_and(|upper| upper <= contained as i128)
-                }
+                self.row_cone_matches(index, row, chain_index, source, sure, work)?
             } else {
                 let bound = bound(chain.disjunction, chain.leaves(&index.extrema));
                 let compatible =
@@ -561,20 +597,99 @@ impl<W: Count, C: crate::regions::ReadingClass> Closure<'_, W, C> {
                         || (never
                             && length >= chain.leaves(&index.extrema).len()
                             && source.upper.is_some_and(|upper| upper <= bound));
-                compatible && exact_prefix(&data.terms, chain.leaves(&index.extrema), work)?
+                compatible
+                    && exact_prefix_with(
+                        &data.terms,
+                        chain.leaves(&index.extrema),
+                        work,
+                        &mut self.hooks,
+                    )?
             };
             if !authenticated {
                 continue;
             }
             step = step.join(if sure {
-                self.sure(chain.root)
+                self.row_node(index, row, chain.root, true, work)?
             } else {
-                self.never(chain.root)
+                self.row_node(index, row, chain.root, false, work)?
             });
             if step == Step::Contradiction {
                 return Ok(step);
             }
         }
         Ok(step)
+    }
+
+    /// Authenticate a captured row requirement against an expanded witness
+    /// cone. Every condition read retains its original charge and order.
+    fn row_cone_matches<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        row: usize,
+        chain_index: usize,
+        source: State,
+        sure: bool,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<bool, H::Error<Q::Error>> {
+        let data = &index.thresholds.rows[row];
+        let length = data.terms.len();
+        self.lists
+            .witnesses
+            .mark_cone_with(index, chain_index, work, &mut self.hooks)?;
+        let mut contained = 0;
+        for &(condition, _) in &data.terms {
+            self.hooks.visit(work)?;
+            contained += usize::from(self.lists.witnesses.visited(condition));
+        }
+        Ok(if sure {
+            contained == length
+        } else {
+            // A true AND makes every contained row condition true.
+            // Retain the exact-prefix inference when this native row
+            // has extra terms but its exclusive upper bound is tight.
+            source.upper.is_some_and(|upper| upper <= contained as i128)
+        })
+    }
+}
+
+#[cfg(test)]
+fn exact_prefix<Q: Quota + ?Sized>(
+    terms: &[(usize, i128)],
+    leaves: &[usize],
+    work: &mut Meter<'_, Q>,
+) -> Result<bool, Failure<Q::Error>> {
+    exact_prefix_with(terms, leaves, work, &mut NoLog)
+}
+
+#[cfg(test)]
+fn needs_ancestor_discovery<Q: Quota + ?Sized>(
+    index: &Narrower,
+    anchor: usize,
+    work: &mut Meter<'_, Q>,
+) -> Result<bool, Failure<Q::Error>> {
+    needs_ancestor_discovery_with(index, anchor, work, &mut NoLog)
+}
+#[cfg(test)]
+impl Connectives {
+    fn rows<Q: Quota + ?Sized>(
+        &self,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<&[usize], Failure<Q::Error>> {
+        self.rows_with(chain, work, &mut NoLog)
+    }
+    fn rows_at<Q: Quota + ?Sized>(
+        &self,
+        node: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<&[usize], Failure<Q::Error>> {
+        self.rows_at_with(node, work, &mut NoLog)
+    }
+    fn chains<Q: Quota + ?Sized>(
+        &self,
+        first: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<&[usize], Failure<Q::Error>> {
+        self.chains_with(first, work, &mut NoLog)
     }
 }

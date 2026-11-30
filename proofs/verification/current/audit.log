@@ -249,6 +249,8 @@
 'Zetesis.ArithmeticFamilies.chain_holds_iff' depends on axioms: [propext]
 'Zetesis.ArithmeticFamilies.chain_by_links' depends on axioms: [propext]
 'Zetesis.ArithmeticFamilies.negated_false_link_holds' depends on axioms: [propext]
+'Zetesis.ArithmeticFamilies.absent_nested_outcomes' depends on axioms: [propext, Quot.sound]
+'Zetesis.ArithmeticFamilies.absent_nested_preserves_family' depends on axioms: [propext]
 'Zetesis.AssociativeWitnesses.disjunction_truth' depends on axioms: [propext, Quot.sound]
 'Zetesis.AssociativeWitnesses.conjunction_truth' depends on axioms: [propext, Quot.sound]
 'Zetesis.AssociativeWitnesses.disjunction_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -646,6 +648,10 @@
 'Zetesis.ConstructorPatterns.binding_sound' depends on axioms: [propext, Quot.sound]
 'Zetesis.ConstructorPatterns.acceptance_iff_consistent' depends on axioms: [propext, Quot.sound]
 'Zetesis.ConstructorPatterns.failure_preserves_binding' depends on axioms: [propext]
+'Zetesis.ContentOrderInterning.id_injective_of_law' depends on axioms: [propext, Quot.sound]
+'Zetesis.ContentOrderInterning.sorted_by_id_is_sorted_by_compare' does not depend on any axioms
+'Zetesis.ContentOrderInterning.freeze_establishes_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ContentOrderInterning.dispatch_eq_compare' depends on axioms: [propext]
 'Zetesis.sub_refl' does not depend on any axioms
 'Zetesis.sub_trans' does not depend on any axioms
 'Zetesis.atoms_ext' depends on axioms: [propext, Quot.sound]
@@ -699,6 +705,11 @@
 'Zetesis.LearnedRegions.falsum_free_countermodel_does_not_refute_superset' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Zetesis.SourceActivity.CyclicRows.selected_occurrences_exact' depends on axioms: [Quot.sound]
+'Zetesis.SourceActivity.CyclicRows.replay_current_consumer_exact' does not depend on any axioms
+'Zetesis.SourceActivity.CyclicRows.whole_pass_exact' depends on axioms: [Quot.sound]
+'Zetesis.SourceActivity.CyclicRows.refinement_trace_exact' depends on axioms: [Quot.sound]
+'Zetesis.SourceActivity.CyclicRows.rows_do_not_determine_activity' does not depend on any axioms
 'Zetesis.DagSharing.getD_append_left' depends on axioms: [propext]
 'Zetesis.DagSharing.getD_snoc_end' depends on axioms: [propext, Quot.sound]
 'Zetesis.DagSharing.fold_length' depends on axioms: [propext, Quot.sound]
@@ -1031,6 +1042,8 @@
 'Zetesis.Pending.Step.perm' depends on axioms: [propext]
 'Zetesis.Pending.Walk.perm' depends on axioms: [propext]
 'Zetesis.Pending.Walk.exhausted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Pending.outputs_perm' depends on axioms: [propext, Quot.sound]
+'Zetesis.Pending.outputs_defer' depends on axioms: [propext, Quot.sound]
 'Zetesis.GatePositions.rank_fold_eq_blocks' depends on axioms: [propext]
 'Zetesis.GatePositions.blockOffset_lt_cardinality' depends on axioms: [propext]
 'Zetesis.GatePositions.atoms_exact' depends on axioms: [propext]
@@ -1042,6 +1055,9 @@
 'Zetesis.GateRestrictions.answer_set_avoids' depends on axioms: [propext]
 'Zetesis.GateRestrictions.upward_rejection' depends on axioms: [propext]
 'Zetesis.GateRestrictions.suffix_region_rejected' depends on axioms: [propext]
+'Zetesis.GenerationMarks.next_generation_is_fresh' does not depend on any axioms
+'Zetesis.GenerationMarks.cleared_prefix_stays_bounded' depends on axioms: [propext, Quot.sound]
+'Zetesis.GenerationMarks.completed_wrap_is_fresh' depends on axioms: [propext]
 'Zetesis.GroundGuards.constant_original' depends on axioms: [propext]
 'Zetesis.GroundGuards.constant_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.GroundGuards.constant_head_constraint' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1100,6 +1116,8 @@
 'Zetesis.HeadContributions.extremum_formula_original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.HeadContributions.extremum_bound_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.HeadContributions.extremum_head_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.HeadKeyPublication.keyed_suffix_eq_plain' depends on axioms: [propext]
+'Zetesis.HeadKeyPublication.keyed_eq_plain' depends on axioms: [propext]
 'Zetesis.HeadMeasures.bound_original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.HeadMeasures.bound_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.HeadMeasures.bound_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1174,6 +1192,17 @@
 'Zetesis.LazyRounds.chunk_concatenation' depends on axioms: [propext, Quot.sound]
 'Zetesis.LazyRounds.completed_round_closed' does not depend on any axioms
 'Zetesis.LazyRounds.completed_round_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.LeafRefinement.refutation_keeps_outputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.LeafRefinement.necessary_refutes' does not depend on any axioms
+'Zetesis.LeafRefinement.enumeration_exact' does not depend on any axioms
+'Zetesis.LeafRefinement.enumeration_refutes' does not depend on any axioms
+'Zetesis.LeafRefinement.lanes_refute' depends on axioms: [propext, Quot.sound]
+'Zetesis.LeafRefinement.resolvent_sound' depends on axioms: [propext, Quot.sound]
+'Zetesis.LeafRefinement.minimized_sound' depends on axioms: [propext, Quot.sound]
+'Zetesis.LeafRefinement.clause_entails_core' does not depend on any axioms
+'Zetesis.LeafRefinement.learned_refutes' does not depend on any axioms
+'Zetesis.LeafRefinement.core_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.LeafRefinement.core_row_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.LearnedRegions.decides_holds' does not depend on any axioms
 'Zetesis.LearnedRegions.holds_negate_excludes' does not depend on any axioms
 'Zetesis.LearnedRegions.holds_or_negate' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1216,6 +1245,14 @@
 'Zetesis.LiftedBridge.completed_lazy_stage_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.LiftedBridge.completed_lazy_stage_accept_sound' depends on axioms: [propext, Quot.sound]
 'Zetesis.LiftedBridge.lazy_accept_sound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortDepth.ceilLog_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortDepth.population_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortDepth.ceilLog_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortDepth.active_width_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortDepth.run_depth' does not depend on any axioms
+'Zetesis.NativeSortDepth.block_depth' does not depend on any axioms
+'Zetesis.NativeSortDepth.depth_partition' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortDepth.run_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.Refinement.MixedFormulaGraph.ordinary_fits' depends on axioms: [propext, Quot.sound]
 'Zetesis.Refinement.MixedFormulaGraph.row_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.Refinement.MixedFormulaGraph.layer_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1233,6 +1270,39 @@
 'Zetesis.ModelSelections.rank_coalescing_preserves_interpretation' depends on axioms: [propext, Quot.sound]
 'Zetesis.ModelSelections.rank_order_iff' depends on axioms: [propext, Quot.sound]
 'Zetesis.ModelSelections.increasing_ranks_decode_unique' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativePublication.one_write_extends' depends on axioms: [propext]
+'Zetesis.NativePublication.extension_transitive' depends on axioms: [propext]
+'Zetesis.NativePublication.preparation_extends' depends on axioms: [propext]
+'Zetesis.NativePublication.aborted_prefix_restores' depends on axioms: [propext]
+'Zetesis.NativePublication.publication_preserves_old_identity' depends on axioms: [propext]
+'Zetesis.NativePublication.stopped_attempt_preserves_owner_and_receipt' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortChunks.sizesFuel_sum' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortChunks.sizes_sum' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortChunks.sizesFuel_member' depends on axioms: [propext]
+'Zetesis.NativeSortChunks.sizes_member' depends on axioms: [propext]
+'Zetesis.NativeSortChunks.indexedSum_bound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortChunks.mergePass_bound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortPrimitives.binary_halves' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortPrimitives.binary_bound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortPrimitives.insertion_bound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortPrimitives.merge_bound' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortSchedule.mergeRounds_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortSchedule.insertRuns_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortSchedule.blockCost_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortSchedule.sortCost_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortSchedule.sortCost_within_reservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortSchedule.returned_comparisons_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeSortWordSpec.leading_zeros_gives_depth' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeSortWordSpec.returned_comparisons_fit_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NativeWorkControl.run_prefix' depends on axioms: [propext]
+'Zetesis.NativeWorkControl.run_receipt' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeWorkControl.run_admitted' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeWorkControl.typed_prefix_contract' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeWorkControl.refused_head_performs_nothing' depends on axioms: [propext]
+'Zetesis.NativeWorkControl.refused_head_has_no_effect' depends on axioms: [propext]
+'Zetesis.NativeWorkControl.numeric_refusal_preserves_prefix' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeWorkControl.comparison_bound_from_layers' depends on axioms: [propext, Quot.sound]
+'Zetesis.NativeWorkControl.reserved_attempt_settles_actual' depends on axioms: [propext, Quot.sound]
 'Zetesis.NegativeEligibility.negative_activity_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.NegativeEligibility.double_negative_activity_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.NegativeEligibility.double_negative_gate_is_not_positive' depends on axioms: [propext,
@@ -1431,6 +1501,11 @@
 'Zetesis.OrderedHeadActivity.formula_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.OrderedHeadActivity.measure_predicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.OrderedHeadActivity.bound_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.OrderedNormalization.following_members' depends on axioms: [propext]
+'Zetesis.OrderedNormalization.coalesce_members' depends on axioms: [propext]
+'Zetesis.OrderedNormalization.adjacent_pairwise' depends on axioms: [propext, Quot.sound]
+'Zetesis.OrderedNormalization.following_strict' depends on axioms: [propext, Quot.sound]
+'Zetesis.OrderedNormalization.ordered_normalization_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.OrderedProbes.boundary_partitions' depends on axioms: [propext, Quot.sound]
 'Zetesis.OrderedProbes.complete_match_retained' depends on axioms: [propext, Quot.sound]
 'Zetesis.OrdinalExtrema.empty_measures' does not depend on any axioms
@@ -1580,6 +1655,17 @@
 'Zetesis.PairwiseExclusions.constraints_frozen_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.PairwiseExclusions.frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.PairwiseExclusions.stable_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ParallelGrounding.row_tasks_reconstruct' depends on axioms: [propext]
+'Zetesis.ParallelGrounding.ordered_task_outputs_exact' depends on axioms: [propext]
+'Zetesis.ParallelGrounding.completed_task_results_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.ParallelGrounding.task_count_includes_empty' depends on axioms: [propext]
+'Zetesis.ParallelGrounding.empty_output_partition_fixture' does not depend on any axioms
+'Zetesis.ParallelGrounding.completion_order_is_not_source_order' does not depend on any axioms
+'Zetesis.ParallelGrounding.delta_stable_under_disjoint_publication' does not depend on any axioms
+'Zetesis.ParallelGrounding.independent_deltas_merge' depends on axioms: [propext, Quot.sound]
+'Zetesis.ParallelGrounding.covered_delta_merge_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ParallelGrounding.unfinished_dependency_blocks' does not depend on any axioms
+'Zetesis.ParallelGrounding.starting_cannot_create_readiness' depends on axioms: [propext]
 'Zetesis.ParametricReduct.satisfies_original' does not depend on any axioms
 'Zetesis.ParametricReduct.satisfies_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ParametricReduct.countermodel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1738,6 +1824,14 @@
 'Zetesis.RankedExtrema.guard_agreement' depends on axioms: [propext, Quot.sound]
 'Zetesis.RankedExtrema.original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.RankedExtrema.frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.RefuterReasons.assumption_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.root_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.rule_reason' does not depend on any axioms
+'Zetesis.RefuterReasons.implication_forward_reason' depends on axioms: [propext]
+'Zetesis.RefuterReasons.opposed_reasons' depends on axioms: [propext]
+'Zetesis.RefuterReasons.contradiction_core' does not depend on any axioms
+'Zetesis.RefuterReasons.used_refutes' does not depend on any axioms
+'Zetesis.RefuterReasons.used_row' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.values_correspond' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.values_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ReductEvaluation.value_at' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1831,6 +1925,28 @@
 'Zetesis.ScalarArithmetic.operation_agreement' does not depend on any axioms
 'Zetesis.ScalarArithmetic.first_failure' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.successful_step' depends on axioms: [propext]
+'Zetesis.ScopedWork.select_ceiling' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.select_outer' depends on axioms: [propext]
+'Zetesis.ScopedWork.select_equal_inner' depends on axioms: [propext]
+'Zetesis.ScopedWork.demand_fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ScopedWork.accepted_iff' depends on axioms: [propext]
+'Zetesis.ScopedWork.performed_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ScopedWork.prefix_trans' does not depend on any axioms
+'Zetesis.ScopedWork.settlement_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.nested_settlement' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.nested_suffix' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.enter_preserves_account' does not depend on any axioms
+'Zetesis.ScopedWork.leave_preserves_current' does not depend on any axioms
+'Zetesis.ScopedWork.leave_restores_admitted' does not depend on any axioms
+'Zetesis.ScopedWork.leave_preserves_partition' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.overflow_is_global' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.source_boundary' depends on axioms: [propext, Quot.sound]
+'Zetesis.ScopedWork.finish_own_source' depends on axioms: [propext]
+'Zetesis.ScopedWork.finish_decline_iff' depends on axioms: [propext]
+'Zetesis.ScopedWork.finish_foreign_source' depends on axioms: [propext]
+'Zetesis.ScopedWork.finish_global' depends on axioms: [propext]
+'Zetesis.ScopedWork.finish_external' depends on axioms: [propext]
+'Zetesis.ScopedWork.zero_source' depends on axioms: [propext]
 'Zetesis.Region.contains_singleton' depends on axioms: [propext, Quot.sound]
 'Zetesis.Region.contains_splitFalse' does not depend on any axioms
 'Zetesis.Region.contains_splitTrue' does not depend on any axioms
@@ -1848,6 +1964,7 @@
 'Zetesis.rejected_sample_does_not_refute_region' does not depend on any axioms
 'Zetesis.accepted_sample_does_not_exhaust_region' does not depend on any axioms
 'Zetesis.SeedSelections.materialization_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.SelectedProducerComparisons.selected_fold_exact' depends on axioms: [propext]
 'Zetesis.Semantics.body_mono' does not depend on any axioms
 'Zetesis.Semantics.consequence_mono' does not depend on any axioms
 'Zetesis.Semantics.constraints_down' does not depend on any axioms
@@ -1869,6 +1986,10 @@
 'Zetesis.SharedRowCharges.total_owner_le' depends on axioms: [propext, Quot.sound]
 'Zetesis.SharedRowCharges.common_terms_preserved' depends on axioms: [propext, Quot.sound]
 'Zetesis.SharedRowCharges.accepted_prefix_stays_within' depends on axioms: [propext, Quot.sound]
+'Zetesis.ShiftedSupport.sole_head_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ShiftedSupport.producer_forces_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ShiftedSupport.ranked_support_contained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ShiftedSupport.ranked_support_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.SignedHeadElements.operand_original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.SignedHeadElements.operand_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.SignedHeadElements.double_negative_differs_from_positive' depends on axioms: [propext,
@@ -1931,6 +2052,9 @@
 'Zetesis.SingletonHeads.double_negative_singleton_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.SingletonHeads.negative_singleton_has_no_producer' depends on axioms: [propext, Quot.sound]
 'Zetesis.SingletonHeads.double_negative_singleton_has_no_producer' depends on axioms: [propext, Quot.sound]
+'Zetesis.ParallelGrounding.SingletonPrefix.singleton_prefix_outputs' depends on axioms: [propext, Quot.sound]
+'Zetesis.ParallelGrounding.SingletonPrefix.rejected_prefix_outputs' depends on axioms: [propext, Quot.sound]
+'Zetesis.ParallelGrounding.SingletonPrefix.multiple_prefixes_do_not_commute_with_blocks' does not depend on any axioms
 'Zetesis.SourceActivityReuse.activity_masks_compatible' depends on axioms: [propext]
 'Zetesis.SourceActivityReuse.threshold_covers' depends on axioms: [propext, Quot.sound]
 'Zetesis.SourceActivityReuse.bounds_equal_of_occurrence_agreement' depends on axioms: [propext]
@@ -2378,6 +2502,95 @@
 'Zetesis.UniversalConditionals.erasing_true_antecedent_changes_frozen_truth' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Zetesis.UsedBooleanReasons.widen_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.transfer_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.pair_reason' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.equivalent_true_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.equivalent_false_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_of_false_left' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_of_true_right' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.implication_false_reason' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.implication_forward' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.implication_backward' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.false_implication_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedBooleanReasons.false_implication_right' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_witness' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_all_false' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_down' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_unit' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.conjunction_all_true' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_witness' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_down' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.conjunction_unit' depends on axioms: [propext]
+'Zetesis.UsedBooleanReasons.original_root' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.falsum_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.disjunction_included' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.contrapositive_reason' does not depend on any axioms
+'Zetesis.UsedBooleanReasons.equal_disjunctions' does not depend on any axioms
+'Zetesis.UsedClassicalProjection.run_same_classical' does not depend on any axioms
+'Zetesis.UsedClassicalProjection.complete_core_remains_entailed' does not depend on any axioms
+'Zetesis.UsedIntervalReasons.guard_lower' does not depend on any axioms
+'Zetesis.UsedIntervalReasons.guard_upper' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.lower_guard' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.upper_guard' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.possible_guard' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.lower_possible_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.exclusive_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.prefix_lower' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.prefix_upper' depends on axioms: [propext]
+'Zetesis.UsedIntervalReasons.condition_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedIntervalReasons.condition_false' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedIntervalReasons.both_branches_conflict' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.clear_represents_zero' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.tagged_cell_exact' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.untagged_count_zero' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.partial_clear_exposes_stale' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.first_touch_preserves' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.first_touch_reads_zero' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.first_touch_local' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.prepare_preserves' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.prepare_reads_count' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.read_corresponds' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.increment_corresponds' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.increment_fits' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.typed_prefix_unpublished' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.access_corresponds' depends on axioms: [propext]
+'Zetesis.UsedNeutralInitialization.first_touch_run_agrees' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedNeutralInitialization.first_touch_replay_agrees' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedNeutralInitialization.completed_first_touch_result' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedPossibleSums.possible_sums_conflict' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedRankingProjection.ranking_maintenance_preserves_prefix' depends on axioms: [propext]
+'Zetesis.UsedRankingProjection.completed_replay_preserves_result' depends on axioms: [propext]
+'Zetesis.UsedRankingProjection.same_budget_need_not_preserve_completion' does not depend on any axioms
+'Zetesis.UsedReplayEligibility.replay_consistent' does not depend on any axioms
+'Zetesis.UsedSpanPages.append_old' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedSpanPages.append_new' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedSpanPages.writeSpan_other' depends on axioms: [propext]
+'Zetesis.UsedSpanPages.writeSpan_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.writeSpan_second' depends on axioms: [propext]
+'Zetesis.UsedSpanPages.contents_appended' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedSpanPages.contents_congr' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedSpanPages.untaken_page_missing' depends on axioms: [propext]
+'Zetesis.UsedSpanPages.empty_cone_published' depends on axioms: [propext]
+'Zetesis.UsedSpanPages.zero_span_missing' depends on axioms: [propext]
+'Zetesis.UsedSpanPages.slot_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.slots_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.agree_reason' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.agree_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.append_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.interrupted_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.take_page_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.take_page_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.onPage_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.publish_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedSpanPages.forget_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.UsedThresholdReasons.mask_compatible' depends on axioms: [propext]
+'Zetesis.UsedThresholdReasons.processed_bounds' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.forced_true' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.forced_false' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.residue_conflict' depends on axioms: [propext]
+'Zetesis.UsedThresholdReasons.residue_true' depends on axioms: [propext, Quot.sound]
+'Zetesis.UsedThresholdReasons.residue_false' depends on axioms: [propext, Quot.sound]
 'Zetesis.ValueExtrema.choose_is_input' depends on axioms: [propext]
 'Zetesis.ValueExtrema.extreme_none_iff' depends on axioms: [propext]
 'Zetesis.ValueExtrema.extreme_some_mem' depends on axioms: [propext]
@@ -2401,6 +2614,11 @@
 'Zetesis.WeightedHeadActivity.same_rows_preserve_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.WeightedHeadActivity.bound_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.WeightedHeadActivity.stable_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.ParallelGrounding.WitnessReplay.unchanged_prefix_reconstructs' does not depend on any axioms
+'Zetesis.ParallelGrounding.WitnessReplay.unchanged_projection_exact' does not depend on any axioms
+'Zetesis.ParallelGrounding.WitnessReplay.task_boundary_reset' depends on axioms: [propext]
+'Zetesis.ParallelGrounding.WitnessReplay.unchanged_completion_retained' depends on axioms: [propext]
+'Zetesis.ParallelGrounding.WitnessReplay.unchecked_prefix_is_unsound' does not depend on any axioms
 'Zetesis.WorkCharge.repeated_eq_charge' depends on axioms: [propext, Quot.sound]
 'Zetesis.WorkCharge.exhausted_records_limit' depends on axioms: [propext]
 'Zetesis.WorkCharge.accepted_within_limit' depends on axioms: [propext, Quot.sound]

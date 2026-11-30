@@ -15,15 +15,20 @@
 
 mod certified;
 mod constant_divisors;
+mod scopes;
 
-use crate::formula_support::{Context, GroundingWork};
+pub(super) use scopes::Scopes;
+#[cfg(test)]
+pub(super) use scopes::reference_scopes;
+
+use crate::formula_support::Context;
 
 use crate::ProgramSite;
 
 use crate::expansion::Budget;
 use crate::formula_binding::Binding;
 use crate::formula_conditional_ir::{Consequent, ConsequentOperand};
-use crate::formula_ir::{HeadIr, LiteralIr, Prepared, Projection, RuleIr};
+use crate::formula_ir::{AnonymousWitnesses, HeadIr, LiteralIr, Prepared, RuleIr};
 use crate::formula_support::family::{Evidence, Warnings};
 use crate::formula_support::{Computation, Counters, Ir, Join, Support};
 use crate::{FormulaFailure, FormulaLimits};
@@ -33,7 +38,7 @@ enum Continue<'a> {
     None,
     Head(&'a HeadIr),
     Consequent(&'a Consequent),
-    Projection(&'a Projection),
+    Anonymous(&'a AnonymousWitnesses),
 }
 
 struct Frame<'a, 'source> {
@@ -158,6 +163,10 @@ fn affected<'source>(
                 prepared,
                 Context::new(&*computation, limits, counters, rule.location),
             )?
+            && !divisors_exclude_zero(
+                rule,
+                Context::new(&*computation, limits, counters, rule.location),
+            )?
             && !certified::family(
                 prepared,
                 rule.location,
@@ -199,39 +208,6 @@ fn earlier_partial(
         }
     }
     Ok(false)
-}
-
-/// Objective rows use the same independent nested-scope evidence before their
-/// priority, weight and tuple expressions complete the enclosing family.
-pub(super) fn body<'source>(
-    literals: &'source [LiteralIr],
-    binding: &Binding,
-    support: &Support<'source>,
-    budget: &mut Budget,
-    warnings: &mut Warnings,
-    context: Context<'_, &mut Computation<'_, 'source>>,
-) -> Result<(), FormulaFailure> {
-    let Context {
-        computation,
-        work:
-            GroundingWork {
-                limits,
-                counters,
-                location,
-            },
-    } = context;
-    let mut scan = Scan {
-        support,
-        computation,
-        limits,
-        budget,
-        counters,
-        warnings,
-        stack: Vec::new(),
-    };
-    scan.children(literals, binding, location)?;
-    scan.run()?;
-    Ok(())
 }
 
 impl<'a, 'source> Scan<'a, 'source, '_, '_> {
@@ -369,7 +345,8 @@ impl<'a, 'source> Scan<'a, 'source, '_, '_> {
         body: &'source [LiteralIr],
         binding: &Binding,
         location: ProgramSite,
-    ) -> Result<(), FormulaFailure> {
+    ) -> Result<bool, FormulaFailure> {
+        let mut nested = false;
         for literals in body.chunk_by(|left, right| {
             matches!(
                 (left, right),
@@ -380,6 +357,7 @@ impl<'a, 'source> Scan<'a, 'source, '_, '_> {
             self.counters.work(self.limits, location)?;
             match &literals[0] {
                 LiteralIr::Aggregate(aggregate) => {
+                    nested = true;
                     for elements in aggregate
                         .elements
                         .chunk_by(|left, right| left.family == right.family)
@@ -398,6 +376,7 @@ impl<'a, 'source> Scan<'a, 'source, '_, '_> {
                     }
                 }
                 LiteralIr::Conditional(_) => {
+                    nested = true;
                     let group = self.group(location)?;
                     for literal in literals {
                         let LiteralIr::Conditional(conditional) = literal else {
@@ -413,37 +392,47 @@ impl<'a, 'source> Scan<'a, 'source, '_, '_> {
                         )?;
                     }
                 }
-                LiteralIr::ProjectedAtom(_, projection) => {
-                    self.projection(projection, binding, location)?;
+                LiteralIr::AnonymousAtom(_, witnesses) => {
+                    nested |= self.anonymous(witnesses, binding, location)?;
                 }
-                _ => {}
+                LiteralIr::Atom(..)
+                | LiteralIr::PatternAtom(_)
+                | LiteralIr::Compare(_)
+                | LiteralIr::ArgumentCheck(_)
+                | LiteralIr::TupleCompare(..)
+                | LiteralIr::Guard(_)
+                | LiteralIr::HeadGuard(_)
+                | LiteralIr::Bind { .. }
+                | LiteralIr::Range { .. } => {}
             }
         }
-        Ok(())
+        Ok(nested)
     }
 
-    fn projection(
+    fn anonymous(
         &mut self,
-        projection: &'source Projection,
+        witnesses: &'source AnonymousWitnesses,
         binding: &Binding,
         location: ProgramSite,
-    ) -> Result<(), FormulaFailure> {
-        if let Projection::Witnesses {
-            bindings,
-            variables,
-            inputs,
-            ..
-        } = projection
-        {
-            self.local(
+    ) -> Result<bool, FormulaFailure> {
+        match witnesses {
+            AnonymousWitnesses::Arguments { .. } => Ok(false),
+            AnonymousWitnesses::Witnesses {
                 bindings,
-                &binding.prefix(*inputs),
-                *variables,
-                Continue::None,
-                location,
-            )?;
+                variables,
+                inputs,
+                ..
+            } => {
+                self.local(
+                    bindings,
+                    &binding.prefix(*inputs),
+                    *variables,
+                    Continue::None,
+                    location,
+                )?;
+                Ok(true)
+            }
         }
-        Ok(())
     }
 
     fn continue_with(
@@ -455,14 +444,14 @@ impl<'a, 'source> Scan<'a, 'source, '_, '_> {
     ) -> Result<(), FormulaFailure> {
         match continuation {
             Continue::None | Continue::Consequent(Consequent::Guard(_)) => {}
-            Continue::Projection(projection) => self.projection(projection, binding, location)?,
+            Continue::Anonymous(witnesses) => {
+                self.anonymous(witnesses, binding, location)?;
+            }
             Continue::Head(head) => self.head(head, binding, location)?,
             Continue::Consequent(Consequent::Atoms(_, alternatives)) => {
                 for alternative in alternatives {
                     let continuation = match &alternative.operand {
-                        ConsequentOperand::Projection(projection) => {
-                            Continue::Projection(projection)
-                        }
+                        ConsequentOperand::Anonymous(witnesses) => Continue::Anonymous(witnesses),
                         ConsequentOperand::Atom(_) => Continue::None,
                     };
                     self.local_fragment(
@@ -583,6 +572,117 @@ enum Syntax<'a> {
     Continued(Continue<'a>),
 }
 
+/// A Mod or Div divisor whose binder-range lower bound is a positive
+/// constant, or whose upper bound is a negative constant, never takes
+/// the value zero: every generated integer of that range sits strictly
+/// on one side of zero, or the range is empty. The family evidence scan
+/// has no zero-divisor to discover and must not walk the filter-only
+/// product of such a body.
+fn divisors_exclude_zero(
+    rule: &RuleIr,
+    mut context: Context<'_, &Computation<'_, '_>>,
+) -> Result<bool, FormulaFailure> {
+    let mut safe_slots = std::collections::BTreeSet::new();
+    for literal in &rule.body {
+        context
+            .work
+            .counters
+            .work(context.work.limits, context.work.location)?;
+        let LiteralIr::Range {
+            target,
+            lower,
+            upper,
+            binder: true,
+        } = literal
+        else {
+            continue;
+        };
+        if let Some(lo) = constant_number(lower, &mut context)?
+            && lo >= 1
+        {
+            safe_slots.insert(*target);
+        }
+        if let Some(hi) = constant_number(upper, &mut context)?
+            && hi <= -1
+        {
+            safe_slots.insert(*target);
+        }
+    }
+    let mut saw_divisor = false;
+    for literal in &rule.body {
+        context
+            .work
+            .counters
+            .work(context.work.limits, context.work.location)?;
+        let expressions: Box<dyn Iterator<Item = &crate::formula_ir::Expression>> = match literal {
+            LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) => {
+                Box::new([comparison.left(), comparison.right()].into_iter())
+            }
+            LiteralIr::TupleCompare(left, _, right) => Box::new(left.iter().chain(right)),
+            LiteralIr::Guard(guard) | LiteralIr::HeadGuard(guard) => Box::new(guard.expressions()),
+            LiteralIr::Bind { value, .. } => Box::new(std::iter::once(value)),
+            LiteralIr::Range { lower, upper, .. } => Box::new([lower, upper].into_iter()),
+            _ => continue,
+        };
+        for expression in expressions {
+            if !divisors_of(expression, &safe_slots, &mut saw_divisor, &mut context)? {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(saw_divisor)
+}
+
+fn divisors_of(
+    expression: &crate::formula_ir::Expression,
+    safe_slots: &std::collections::BTreeSet<usize>,
+    saw_divisor: &mut bool,
+    context: &mut Context<'_, &Computation<'_, '_>>,
+) -> Result<bool, FormulaFailure> {
+    for node in &expression.nodes {
+        context
+            .work
+            .counters
+            .work(context.work.limits, context.work.location)?;
+        let crate::formula_ir::Operation::Binary(
+            themelios_program::term::BinaryOp::Div | themelios_program::term::BinaryOp::Mod,
+            _,
+            right,
+        ) = node
+        else {
+            continue;
+        };
+        *saw_divisor = true;
+        let Some(crate::formula_ir::Operation::Variable(slot)) = expression.nodes.get(*right)
+        else {
+            return Ok(false);
+        };
+        if !safe_slots.contains(slot) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn constant_number(
+    expression: &crate::formula_ir::Expression,
+    context: &mut Context<'_, &Computation<'_, '_>>,
+) -> Result<Option<i32>, FormulaFailure> {
+    let [crate::formula_ir::Operation::Constant(value)] = expression.nodes.as_slice() else {
+        return Ok(None);
+    };
+    let term = context.computation.static_scalar(
+        *value,
+        context.work.limits,
+        context.work.counters,
+        context.work.location,
+    )?;
+    match term.descriptor() {
+        zetesis_core::ValueNodeRef::Number(number) => Ok(Some(number)),
+        _ => Ok(None),
+    }
+}
+
 fn contains_partial(
     rule: &RuleIr,
     limits: &FormulaLimits,
@@ -693,8 +793,8 @@ impl<'a> SyntaxScan<'a, '_> {
                         &conditional.consequent,
                     )))?;
                 }
-                LiteralIr::ProjectedAtom(_, projection) => {
-                    self.push(Syntax::Continued(Continue::Projection(projection)))?;
+                LiteralIr::AnonymousAtom(_, witnesses) => {
+                    self.push(Syntax::Continued(Continue::Anonymous(witnesses)))?;
                 }
                 _ => {}
             }
@@ -729,8 +829,8 @@ impl<'a> SyntaxScan<'a, '_> {
             Syntax::Continued(Continue::Consequent(Consequent::Atoms(_, alternatives))) => {
                 for alternative in alternatives {
                     self.push(Syntax::Body(&alternative.bindings))?;
-                    if let ConsequentOperand::Projection(projection) = &alternative.operand {
-                        self.push(Syntax::Continued(Continue::Projection(projection)))?;
+                    if let ConsequentOperand::Anonymous(witnesses) = &alternative.operand {
+                        self.push(Syntax::Continued(Continue::Anonymous(witnesses)))?;
                     }
                 }
             }
@@ -742,7 +842,10 @@ impl<'a> SyntaxScan<'a, '_> {
                     self.push(Syntax::Body(&alternative.bindings))?;
                 }
             }
-            Syntax::Continued(Continue::Projection(Projection::Witnesses { bindings, .. })) => {
+            Syntax::Continued(Continue::Anonymous(AnonymousWitnesses::Witnesses {
+                bindings,
+                ..
+            })) => {
                 self.push(Syntax::Body(bindings))?;
             }
             Syntax::Continued(_) => {}

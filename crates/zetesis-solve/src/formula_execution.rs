@@ -464,13 +464,21 @@ impl Execution {
         observations: &mut impl ExecutionSink,
     ) -> Result<Self, SolveError> {
         let source = resources.device_source(options).map_err(SolveError::Gpu)?;
-        if let Some(plan) = tight_plan {
+        // The device support kernel reads producer bodies only; a plan that
+        // shifts head disjunctions keeps the general device route.
+        if let Some(plan) = tight_plan.filter(|plan| !plan.shifts_disjunctions()) {
             return Self::tight(options, source, plan, control, observations);
         }
         // A supplied profile is used exactly, with its shader and pipelines.
         let oracle = match resources.formula_profile() {
             Some(profile) => zetesis_wgpu::GpuFormulaOracle::from_profile(profile),
-            None => zetesis_wgpu::GpuFormulaOracle::from_source(source),
+            None => zetesis_wgpu::GpuFormulaOracle::from_source_with_kernel(
+                source,
+                zetesis_wgpu::GpuKernelOptions {
+                    propagation: zetesis_wgpu::GpuPropagation::ChangedDependencies,
+                    ..zetesis_wgpu::GpuKernelOptions::default()
+                },
+            ),
         }
         .map_err(SolveError::Gpu)?;
         let adapter = format!(
@@ -481,7 +489,7 @@ impl Execution {
         );
         observations.record(Event::DeviceFormula {
             adapter: oracle.info().metadata(),
-            projection: oracle.projection(),
+            node_kernel: oracle.node_kernel(),
             grounder: options.grounder,
             batch_size: options.batch_size,
             completion_workers: options.completion_workers,

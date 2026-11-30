@@ -5,7 +5,7 @@ mod plan;
 
 use std::fmt;
 use zetesis_algebra::{Cancellation, Stop};
-use zetesis_core::atom_interner::{AtomInterner, ClosedCatalog};
+use zetesis_core::atom_registry::{AtomRegistry, ClosedCatalog};
 use zetesis_core::{Model, ModelFailure, UnificationError};
 
 use super::{TerminalFormula, storage::Work};
@@ -378,11 +378,21 @@ fn extend<'a>(
     publish(&mut writer, &mut work)
 }
 
-fn publish(writer: &mut AtomInterner, work: &mut Work<'_>) -> Result<Model, ReconstructionError> {
+fn publish(writer: &mut AtomRegistry, work: &mut Work<'_>) -> Result<Model, ReconstructionError> {
     let limits = work.limits;
     let location = work.location;
     work.atoms(writer, |writer, bound, counters| {
-        writer.commit_with(bound, || counters.work(limits, location))
+        let cancellation = counters.cancellation().cloned();
+        writer.commit_controlled_with(
+            bound,
+            || counters.work(limits, location),
+            || {
+                cancellation
+                    .as_ref()
+                    .map_or(Ok(()), zetesis_algebra::Cancellation::poll)
+                    .map_err(|reason| FormulaFailure::Interrupted { reason, location })
+            },
+        )
     })?;
     let order = work.atoms(writer, |writer, bound, counters| {
         writer.ordered_ids_with(bound, || counters.work(limits, location))

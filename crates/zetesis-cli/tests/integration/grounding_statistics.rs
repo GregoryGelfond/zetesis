@@ -43,7 +43,7 @@ fn json_attribution_preserves_typed_measurements() {
     for phase in GroundingPhase::ALL {
         let json = &view["measurements"][phase.label()];
         let measurement = typed.get(phase).unwrap();
-        assert_eq!(json["work"].as_object().unwrap().len(), 54);
+        assert_eq!(json["work"].as_object().unwrap().len(), 55);
         assert_eq!(
             json["elapsed_ns"].as_u64().map(u128::from),
             measurement.elapsed.map(|value| value.as_nanos())
@@ -56,6 +56,30 @@ fn json_attribution_preserves_typed_measurements() {
         }
         assert_work_fields(json, &measurement.work);
     }
+    let operators = view["operators"].as_object().unwrap();
+    assert_eq!(operators.len(), zetesis_cli::GroundingOperator::ALL.len());
+    let completion = typed
+        .get(GroundingPhase::SupportCompletion)
+        .unwrap()
+        .elapsed
+        .unwrap();
+    let mut inside = std::time::Duration::ZERO;
+    for operator in zetesis_cli::GroundingOperator::ALL {
+        let duration = typed.operator(operator).unwrap();
+        assert_eq!(
+            operators[operator.label()].as_u64().map(u128::from),
+            Some(duration.as_nanos())
+        );
+        inside += duration;
+    }
+    // Every operator runs inside support completion and they do not overlap.
+    assert!(inside <= completion);
+    assert!(
+        typed
+            .operator(zetesis_cli::GroundingOperator::SupportJoin)
+            .unwrap()
+            > std::time::Duration::ZERO
+    );
     assert!(
         std::str::from_utf8(&diagnostics)
             .unwrap()
@@ -68,6 +92,10 @@ fn assert_work_fields(json: &Value, work: &zetesis_themelios::GroundingWork) {
         ("support_construction_work", work.support_construction_work),
         ("support_production_work", work.support_production_work),
         ("support_join_work", work.support_join_work),
+        (
+            "support_key_insertion_work",
+            work.support_key_insertion_work,
+        ),
         ("support_head_work", work.support_head_work),
         ("support_order_work", work.support_order_work),
         ("support_wake_work", work.support_wake_work),
