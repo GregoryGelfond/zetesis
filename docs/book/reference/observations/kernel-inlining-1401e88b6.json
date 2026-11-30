@@ -1,0 +1,442 @@
+{
+ "what": "The twelve closure kernels the authored-lint audit names, forced inline as one set, against the same code unforced and with #[inline] hints",
+ "source": "1401e88b6",
+ "executables": {
+  "forced": {
+   "build": "1401e88b6 as committed",
+   "sha256": "b05bd2df71dfb388e6b7cec8fce2b2332e61b50057945f62fe01771ec89c1199",
+   "text_bytes": 12326464
+  },
+  "unforced": {
+   "build": "1401e88b6 with each kernel's attribute pair, its #[expect(clippy::inline_always, reason = ...)] with its #[inline(always)], removed (not committed)",
+   "sha256": "1065e5e9744d7efef1e4a76c79240994d8c426828dac3824e1b262a6c0ded9c7",
+   "text_bytes": 12006404
+  },
+  "hint": {
+   "build": "1401e88b6 with each kernel's attribute pair replaced by #[inline] (not committed)",
+   "sha256": "13780af8d3136b96cc9b75891a875ef5ce3fd2e5f0534a714fc70c9e05f378ae",
+   "text_bytes": 12006564
+  }
+ },
+ "text_bytes_instrument": "size -m, Section __text",
+ "toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14), cargo 1.97.1 (c980f4866 2026-06-30)",
+ "build": "git archive of the source, edited as stated for the two experiments; env -u CARGO_PROFILE_RELEASE_LTO -u CARGO_PROFILE_RELEASE_CODEGEN_UNITS cargo build --locked --offline --release -p zetesis-cli --no-default-features --bin zetesis (release profile: lto = \"fat\", codegen-units = 1), each in its own target directory",
+ "host": "Mac16,8, Apple M4 Pro (ten performance and four efficiency cores), 48 GiB, macOS 26.6.2 (25G83), AC power",
+ "wall_time": {
+  "instrument": "zetesis-bench (sha256 0097f4dcb0bd778c576a34d4bbdb2446eacbbb6da378c3ff33c012d621a40fb4), the timed phase of each case; clingo 5.8.2 qualified every answer in the same commands",
+  "protocol": "one worker, default path, every answer; three rounds of the three executables, the order rotated each round; each command on AC power after a gate that waits, at most ten minutes, for the one-minute load average to fall below 2 and then proceeds; per-program median of the three timed samples",
+  "gates": [
+   {
+    "command": "r1-unforced",
+    "load1": 2.14,
+    "waited_seconds": 600,
+    "ran_out": true
+   },
+   {
+    "command": "r1-hint",
+    "load1": 1.67,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r1-forced",
+    "load1": 1.8,
+    "waited_seconds": 75,
+    "ran_out": false
+   },
+   {
+    "command": "r2-hint",
+    "load1": 1.66,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r2-forced",
+    "load1": 1.82,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r2-unforced",
+    "load1": 1.38,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-forced",
+    "load1": 1.55,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-unforced",
+    "load1": 1.09,
+    "waited_seconds": 0,
+    "ran_out": false
+   },
+   {
+    "command": "r3-hint",
+    "load1": 1.37,
+    "waited_seconds": 0,
+    "ran_out": false
+   }
+  ],
+  "commands_whose_gate_ran_out": [
+   "r1-unforced"
+  ],
+  "medians_from_commands_whose_gate_ran_out": {
+   "unforced": [
+    "examples/vaelii-reconstructed/agg10k.lp",
+    "examples/vaelii-reconstructed/arith10k.lp",
+    "examples/vaelii-reconstructed/closure10k.lp",
+    "examples/vaelii-reconstructed/sg1k.lp",
+    "examples/vaelii-reconstructed/stratrec10k.lp"
+   ],
+   "hint": [],
+   "forced": []
+  },
+  "report_sha256": {
+   "r1-forced.json": "4f2f968d4d3a58bb68ef9033dbd9ba892cf844fc3bf8bb79c4950ab5836c55e3",
+   "r1-hint.json": "1988899932f3842d718b5a25072635ea4037e8bc5aec7fbcc72844e65b992975",
+   "r1-unforced.json": "73dc1fda30d14b819e178c8c0e0b70b72bfe9a0ab2e731687bd5af82c914bf99",
+   "r2-forced.json": "309bff9968777de6063547886727cd557cb8cb361a7bd384e33cc7582c106f7a",
+   "r2-hint.json": "81a4945081cc6036e71636493a92f12a2dcfbd7703a562597b2a2770ad9095ad",
+   "r2-unforced.json": "3f85036c79d55275473a0ff1c045be82f8ba2f8b03c57612ba2d78e7065126da",
+   "r3-forced.json": "c9845c23e546f9cc00acd80e7c0eb5af922ed9546901dce90d08b3f32cf99901",
+   "r3-hint.json": "0029b77081921bbd5f4a4d3727ef3200701fc84b374a6b1f6e7f67a4f6dd68a2",
+   "r3-unforced.json": "c606b6c56c443f503a0e7d8b62490928db9fddd51b0897e858660d431687ff30"
+  }
+ },
+ "instructions": {
+  "instrument": "the \"instructions retired\" line of /usr/bin/time -l (zetesis-bench has no instructions instrument)",
+  "argv": [
+   "zetesis",
+   "solve",
+   "--backend",
+   "cpu",
+   "--oracle",
+   "auto",
+   "--grounder",
+   "auto",
+   "--threads",
+   "1",
+   "--all",
+   "--memory",
+   "25769803776",
+   "--color",
+   "never",
+   "--json",
+   "--stats",
+   "PROGRAM"
+  ],
+  "protocol": "every one of the examples/**/*.lp programs screened once unforced under a 60 s cap; programs whose screen completed in at least 50 ms run three rounds of the three executables from their own directory, the order rotated each round, each round after the same load gate; per-program median",
+  "gate_count": 45,
+  "gates_ran_out_count": 0,
+  "raw_capture_sha256": "1376ca2bda5315ab224b15f37c50b9e5894919dd0c04d601e0e26ed1710bde68"
+ },
+ "admission": "a program counts when every run of every executable, in both instruments, completes with equal statistics.search.work (absent where a program runs no search) and equal outcome digests",
+ "censored": {
+  "screen_cap_60s": [
+   "examples/vaelii-exact/pigeonhole13.lp"
+  ]
+ },
+ "not_counted": [
+  "examples/family-crossing/integrated.lp"
+ ],
+ "accepted": "re-admitted as one set by Gregory Gelfond on 2026-11-26 on this measurement, and confirmed on 2026-11-28 on this record, which states the gate that ran out",
+ "summary": {
+  "programs_screened": 165,
+  "screens_completed_at_least_50ms": 15,
+  "programs_counted": 14,
+  "hint_instructions_total_ratio": 0.999943551775955,
+  "hint_instructions_geomean_ratio": 0.9995577051888314,
+  "forced_instructions_total_ratio": 0.9408338290424296,
+  "forced_instructions_geomean_ratio": 0.9756504138215542,
+  "hint_wall_total_ratio": 0.9975556057066715,
+  "hint_wall_geomean_ratio": 1.0011935367347153,
+  "forced_wall_total_ratio": 0.9478940226092859,
+  "forced_wall_geomean_ratio": 0.9738140981107976
+ },
+ "programs": [
+  {
+   "path": "examples/scalability/mastermind.lp",
+   "sha256": "960f9642bafb44faae41205295fb436d8b78ed2ac46ce54356bb835402c75020",
+   "work": 5112352,
+   "unforced": {
+    "instructions_median": 1061165419,
+    "wall_seconds_median": 0.050327458,
+    "wall_median_from": "r3-unforced"
+   },
+   "hint": {
+    "instructions_median": 1058997165,
+    "wall_seconds_median": 0.050292875,
+    "wall_median_from": "r1-hint"
+   },
+   "forced": {
+    "instructions_median": 1006837233,
+    "wall_seconds_median": 0.047241459,
+    "wall_median_from": "r1-forced"
+   }
+  },
+  {
+   "path": "examples/scalability/poker/draw_poker_tests.lp",
+   "sha256": "3d0f76216569de5dd65f789edfb354ce59b5c08ddea6a098cea2467b2628fc4a",
+   "work": 38068395,
+   "unforced": {
+    "instructions_median": 7512055795,
+    "wall_seconds_median": 0.333667833,
+    "wall_median_from": "r2-unforced"
+   },
+   "hint": {
+    "instructions_median": 7506657114,
+    "wall_seconds_median": 0.33355825,
+    "wall_median_from": "r2-hint"
+   },
+   "forced": {
+    "instructions_median": 7412432613,
+    "wall_seconds_median": 0.329150792,
+    "wall_median_from": "r1-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-exact/cover60.lp",
+   "sha256": "93fbda1a9a2ffc389d982505a7a13c530e136ac3a405418cf63cff0ef6ef8989",
+   "work": 77218518,
+   "unforced": {
+    "instructions_median": 15256942195,
+    "wall_seconds_median": 0.645681083,
+    "wall_median_from": "r3-unforced"
+   },
+   "hint": {
+    "instructions_median": 15260185942,
+    "wall_seconds_median": 0.648651083,
+    "wall_median_from": "r1-hint"
+   },
+   "forced": {
+    "instructions_median": 14323090488,
+    "wall_seconds_median": 0.61100475,
+    "wall_median_from": "r3-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-exact/cover90.lp",
+   "sha256": "2f96d1432eff2fbc1976be17984a0901d53dcbed72d7b95f1bea525332890273",
+   "work": 2723377513,
+   "unforced": {
+    "instructions_median": 461001135908,
+    "wall_seconds_median": 19.409117083,
+    "wall_median_from": "r3-unforced"
+   },
+   "hint": {
+    "instructions_median": 461001284870,
+    "wall_seconds_median": 19.346357958,
+    "wall_median_from": "r3-hint"
+   },
+   "forced": {
+    "instructions_median": 430987951254,
+    "wall_seconds_median": 18.308824209,
+    "wall_median_from": "r1-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-exact/pigeonhole9.lp",
+   "sha256": "3d27bfe4c43db9315ffe69dc8d4ba3eec4d7e9cfe9b06f58ed55cfa0b0ba47f3",
+   "work": 21465793,
+   "unforced": {
+    "instructions_median": 2522178535,
+    "wall_seconds_median": 0.107400667,
+    "wall_median_from": "r3-unforced"
+   },
+   "hint": {
+    "instructions_median": 2522001544,
+    "wall_seconds_median": 0.10733975,
+    "wall_median_from": "r2-hint"
+   },
+   "forced": {
+    "instructions_median": 2343466415,
+    "wall_seconds_median": 0.101341833,
+    "wall_median_from": "r3-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/agg10k.lp",
+   "sha256": "8129d4df3e9dc3afeddc1f6ef32925c82abd064fc638d056bafe817f3e9c8ba6",
+   "work": null,
+   "unforced": {
+    "instructions_median": 5690209571,
+    "wall_seconds_median": 0.2582685,
+    "wall_median_from": "r1-unforced"
+   },
+   "hint": {
+    "instructions_median": 5681122172,
+    "wall_seconds_median": 0.258318,
+    "wall_median_from": "r1-hint"
+   },
+   "forced": {
+    "instructions_median": 5686107921,
+    "wall_seconds_median": 0.256465583,
+    "wall_median_from": "r3-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/arith10k.lp",
+   "sha256": "da2cf4a96cf9a8dcee9a647c06695ade4414f2fcf475a4875d6461ae89f3f564",
+   "work": null,
+   "unforced": {
+    "instructions_median": 2697394332,
+    "wall_seconds_median": 0.124960625,
+    "wall_median_from": "r1-unforced"
+   },
+   "hint": {
+    "instructions_median": 2699558084,
+    "wall_seconds_median": 0.125106417,
+    "wall_median_from": "r2-hint"
+   },
+   "forced": {
+    "instructions_median": 2694184149,
+    "wall_seconds_median": 0.124969291,
+    "wall_median_from": "r2-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/closure10k.lp",
+   "sha256": "5bb1e4d860a8bd7ea9cedba21cbfcc675c260af4d6681ed3741504a2d655f57f",
+   "work": null,
+   "unforced": {
+    "instructions_median": 4260941298,
+    "wall_seconds_median": 0.195596917,
+    "wall_median_from": "r1-unforced"
+   },
+   "hint": {
+    "instructions_median": 4265858528,
+    "wall_seconds_median": 0.195867791,
+    "wall_median_from": "r2-hint"
+   },
+   "forced": {
+    "instructions_median": 4261916905,
+    "wall_seconds_median": 0.194379209,
+    "wall_median_from": "r1-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/firstask10k.lp",
+   "sha256": "a85526b3fb5b0d2755aa534329d51f5bb2d289f022e60a3964fce251e5634fc6",
+   "work": null,
+   "unforced": {
+    "instructions_median": 1891839083,
+    "wall_seconds_median": 0.085425583,
+    "wall_median_from": "r3-unforced"
+   },
+   "hint": {
+    "instructions_median": 1886156969,
+    "wall_seconds_median": 0.086995583,
+    "wall_median_from": "r1-hint"
+   },
+   "forced": {
+    "instructions_median": 1887138692,
+    "wall_seconds_median": 0.085430458,
+    "wall_median_from": "r2-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/naf10k.lp",
+   "sha256": "c41c6d4c928ae2b55bf7c1e8442b024ddc76d86417cf1f3742c5d77bc467aaed",
+   "work": null,
+   "unforced": {
+    "instructions_median": 2187575000,
+    "wall_seconds_median": 0.10097775,
+    "wall_median_from": "r2-unforced"
+   },
+   "hint": {
+    "instructions_median": 2186665796,
+    "wall_seconds_median": 0.100835958,
+    "wall_median_from": "r1-hint"
+   },
+   "forced": {
+    "instructions_median": 2186377773,
+    "wall_seconds_median": 0.099315375,
+    "wall_median_from": "r2-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/queens12.lp",
+   "sha256": "8982af37388dfd4fcd26886ca472e424862123aa629825ce88af3ef54ebe8b0e",
+   "work": 114521896,
+   "unforced": {
+    "instructions_median": 10860574065,
+    "wall_seconds_median": 0.576287584,
+    "wall_median_from": "r2-unforced"
+   },
+   "hint": {
+    "instructions_median": 10848150500,
+    "wall_seconds_median": 0.576983208,
+    "wall_median_from": "r3-hint"
+   },
+   "forced": {
+    "instructions_median": 10274457091,
+    "wall_seconds_median": 0.551355959,
+    "wall_median_from": "r2-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/sg1k.lp",
+   "sha256": "131c865ac8d84f2679eb53fc88e54e1d4413c924ad83c4f557299e21dbaa4d25",
+   "work": null,
+   "unforced": {
+    "instructions_median": 7346360447,
+    "wall_seconds_median": 0.322796667,
+    "wall_median_from": "r1-unforced"
+   },
+   "hint": {
+    "instructions_median": 7347468929,
+    "wall_seconds_median": 0.320804834,
+    "wall_median_from": "r3-hint"
+   },
+   "forced": {
+    "instructions_median": 7350340200,
+    "wall_seconds_median": 0.321464333,
+    "wall_median_from": "r2-forced"
+   }
+  },
+  {
+   "path": "examples/vaelii-reconstructed/stratrec10k.lp",
+   "sha256": "1886e783ac13c1a2c1ab84c7db948bc8f99a48acf99b928f93de97eb782460e0",
+   "work": null,
+   "unforced": {
+    "instructions_median": 3123185687,
+    "wall_seconds_median": 0.145041834,
+    "wall_median_from": "r1-unforced"
+   },
+   "hint": {
+    "instructions_median": 3126314632,
+    "wall_seconds_median": 0.144953875,
+    "wall_median_from": "r3-hint"
+   },
+   "forced": {
+    "instructions_median": 3129156509,
+    "wall_seconds_median": 0.14355225,
+    "wall_median_from": "r3-forced"
+   }
+  },
+  {
+   "path": "examples/wide-mastermind/68/mm-68-examples.lp",
+   "sha256": "7d201478242b35de73ed5e671388738eeffebb108044fc297bf513e302b93000",
+   "work": 36739998,
+   "unforced": {
+    "instructions_median": 18683895083,
+    "wall_seconds_median": 0.892183875,
+    "wall_median_from": "r2-unforced"
+   },
+   "hint": {
+    "instructions_median": 18674316951,
+    "wall_seconds_median": 0.89484125,
+    "wall_median_from": "r3-hint"
+   },
+   "forced": {
+    "instructions_median": 18359950620,
+    "wall_seconds_median": 0.861892084,
+    "wall_median_from": "r3-forced"
+   }
+  }
+ ]
+}

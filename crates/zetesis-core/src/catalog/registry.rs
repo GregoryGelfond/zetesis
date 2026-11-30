@@ -482,7 +482,23 @@ impl AtomRegistry {
     pub fn commit_with<E>(
         &mut self,
         limits: Limits,
+        before: impl FnMut() -> Result<(), E>,
+    ) -> Result<(), Failure<E>> {
+        self.commit_controlled_with(limits, before, || Ok(()))
+    }
+
+    /// Publish with the same nonrefundable operation permits and a separate
+    /// uncharged cancellation/deadline observation. Native term ordering polls
+    /// inside data-sized copies and sorts; no partial suffix is published.
+    /// Existing debit-only callers can continue using [`Self::commit_with`].
+    /// # Errors
+    /// Returns the exact caller stop or typed catalog/resource refusal. All
+    /// admitted native operations remain charged on a later refusal.
+    pub fn commit_controlled_with<E>(
+        &mut self,
+        limits: Limits,
         mut before: impl FnMut() -> Result<(), E>,
+        mut poll: impl FnMut() -> Result<(), E>,
     ) -> Result<(), Failure<E>> {
         let live = self.storage_bytes();
         admit(live, limits)?;
@@ -511,8 +527,9 @@ impl AtomRegistry {
         // The commit is a semantic boundary: the round's new terms receive
         // content-order identities before publication seals them, so no
         // pending interner handle reaches a published segment.
-        self.appender()
-            .import(limits, |store| store.order_terms(&mut before))?;
+        self.appender().import(limits, |store| {
+            store.order_terms_controlled(&mut before, &mut poll)
+        })?;
         let mut checked = || before().map_err(Failure::Stopped);
         for _ in 0..self
             .store

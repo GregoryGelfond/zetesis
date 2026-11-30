@@ -61,14 +61,14 @@ dependencies = [
 
 [[package]]
 name = "zetesis-algebra"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "rayon",
 ]
 
 [[package]]
 name = "zetesis-core"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "hashbrown",
  "zetesis-algebra",
@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "zetesis-ferraris"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "zetesis-algebra",
  "zetesis-core",

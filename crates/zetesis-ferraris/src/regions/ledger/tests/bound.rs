@@ -220,3 +220,38 @@ fn bound_core_width_refusal_uses_only_its_own_allowance() {
     assert_eq!(ledger.peak_bytes(), 0);
     assert_eq!(ledger.len(), 0);
 }
+
+#[test]
+fn minimized_bound_rows_cannot_survive_a_relaxed_theory_class() {
+    let bound = program(LearningLimits {
+        conflict_core: ConflictCore::Minimized,
+        ..founding_disabled()
+    });
+    let mut scratch = crate::NarrowingScratch::default();
+    let (result, counts) = bound.close(
+        &mut region(&dead_end()),
+        &mut bound.index.knowledge(),
+        &mut scratch,
+    );
+    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(counts.bound_explanations.certified, 1);
+    let mut store = LearningStore::new();
+    let result = crate::test_support::stop_learning(&scratch.deliver_learning(
+        &bound.owner,
+        &mut store,
+        &mut Meter::reserved(&mut unlimited()),
+    ));
+    assert_eq!(result.result, Ok(()));
+    assert_eq!(store.source_rows(), (0, 0, 1));
+    let plain = Program::new(false);
+    let mut ordinary = crate::NarrowingScratch::default();
+    let result = crate::test_support::stop_learning(&ordinary.seed_learning(
+        &plain.owner,
+        &mut store,
+        &mut Meter::reserved(&mut unlimited()),
+    ));
+    assert_eq!(result.result, Ok(()));
+    assert_eq!(ordinary.learned_rows(), 0);
+    store.drop_bound_class();
+    assert!(store.is_empty());
+}

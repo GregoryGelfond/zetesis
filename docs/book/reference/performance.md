@@ -2,8 +2,20 @@
 
 Use a **solver benchmark** to compare the time and memory needed to answer a
 program. The [README overview](https://github.com/GregoryGelfond/zetesis/blob/main/README.md#performance-at-a-glance)
-summarizes the latest complete CPU corpus comparison. The studies below retain
+links source-specific CPU corpus comparisons. The studies below retain
 their own source revisions, workloads and measurement conditions.
+
+## Current 0.9.0 accounting candidate
+
+The [release accounting CPU comparison](cpu-0.9.0-release.md) retains all
+419 positions / 414 identities at one and fourteen Zetesis workers. Its
+414-identity scores are **263 wins / 11 within 5% / 114 losses / 26 unavailable**
+at one worker and **265 / 12 / 111 / 26** at fourteen. It gives every panel,
+case data, concrete seconds and separate RSS, plus three-round accounting
+regressions and explicit-Minimized controls. The full corpus has one timing
+and one RSS sample per case, not repeated-run medians. Full is default, root
+experiments are excluded, and Linux qualification is deferred. CPU timing
+does not establish GPU performance.
 
 ## CPU release build profile
 
@@ -53,6 +65,12 @@ fat LTO    d54b261b40dc78bf30130379ac589e811bd59d5e048503d77ae722eb0ea5cf25
 ```
 
 ## Recorded comparisons
+
+The [0.9.0 development CPU comparison](cpu-0.9.0.md) distinguishes the
+full-corpus source from later focused confirmations. It retains every selected
+position, incomplete reference and resource refusal, and separates the Full
+default from optional Used measurements. The recorded source revisions and
+populations must be compared before inferring a release-to-release change.
 
 The [0.8.0 CPU comparison](cpu-0.8.0.md) accounts for all 315 distinct inputs
 at 14 zetesis workers and one clingo worker. The 299 complete paired timings

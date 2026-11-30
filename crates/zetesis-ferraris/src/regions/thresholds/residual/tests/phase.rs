@@ -62,6 +62,7 @@ fn residual_checks_wait_for_witness_events() {
     scratch.common.queue_residual(0);
     scratch.common.witnesses.queue_dirty(chain);
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,

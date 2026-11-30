@@ -37,7 +37,10 @@ use std::ops::ControlFlow;
 
 use zetesis_algebra::{Stop, words::Words};
 
-use super::{Chain, Count, Meter, Narrower, NarrowingState, Step, chain_position, flag_words};
+use super::reason_hooks::{Facts, Hooks, NoLog, Scope, Visits};
+use super::reasons::{Decline, Event, Refusal, Unexplained};
+use super::{Chain, Count, Meter, Narrower, NarrowingState, Step, bit, chain_position, flag_words};
+mod used;
 
 const EXPAND: u8 = 1;
 const DIRTY: u8 = 2;
@@ -92,7 +95,7 @@ pub(super) fn participates(index: &Narrower, chain: usize) -> bool {
 /// A suspended same-kind chain: children before `next_child` were scheduled in
 /// order; the remaining borrowed operands have not been read. Only IDs and an
 /// offset persist, so no borrow or formula authority enters worker scratch.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 struct Frame {
     chain: usize,
     next_child: usize,
@@ -169,16 +172,56 @@ impl Scratch {
         Some(chain)
     }
 
+    pub(super) fn prepare_dirty_with<Q: Quota + ?Sized, H: Visits>(
+        &mut self,
+        chains: usize,
+        work: &mut Meter<'_, Q>,
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
+        if H::BOUNDED {
+            hooks.visit(work)?;
+            if self.dirty.capacity() < chains || self.pending.len() < flag_words(chains) {
+                return Err(H::declined(Decline::Capacity));
+            }
+            Ok(())
+        } else {
+            self.prepare_dirty(chains).map_err(Into::into)
+        }
+    }
+
+    pub(super) fn queue_dirty_with<Q: Quota + ?Sized, H: Visits>(
+        &mut self,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
+        if !self.pending.contains(chain) {
+            hooks.queue(self.dirty.len(), self.dirty.capacity(), work)?;
+        }
+        self.queue_dirty(chain);
+        Ok(())
+    }
+
+    pub(super) fn push_candidate_with<Q: Quota + ?Sized, H: Visits>(
+        &mut self,
+        candidate: usize,
+        work: &mut Meter<'_, Q>,
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
+        push_with(&mut self.candidates, candidate, work, hooks)
+    }
+
     /// Borrow the ordinary leaves or prepare one expanded view. Every view has
     /// distinct node IDs in first left-to-right occurrence order. A shared child
     /// may occur on several paths, but its descendants are expanded only once.
-    pub(super) fn read<'a, Q: Quota + ?Sized>(
+    pub(super) fn read_with<'a, Q: Quota + ?Sized, H: Visits>(
         &'a mut self,
         index: &'a Narrower,
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<&'a [usize], Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<&'a [usize], H::Error<Q::Error>> {
         if !expands(index, chain) {
             return Ok(index.chains[chain].leaves(&index.extrema));
         }
@@ -187,10 +230,11 @@ impl Scratch {
         // every outcome, including a refused walk or fallible leaf push.
         let mut leaves = std::mem::take(&mut self.leaves);
         leaves.clear();
-        let result = self.visit_expanded(index, chain, frozen, work, |leaf, _| {
-            push(&mut leaves, leaf)?;
-            Ok(ControlFlow::Continue(()))
-        });
+        let result =
+            self.visit_expanded_with(index, chain, frozen, work, hooks, |leaf, work, hooks| {
+                push_with(&mut leaves, leaf, work, hooks)?;
+                Ok(ControlFlow::Continue(()))
+            });
         self.leaves = leaves;
         result.map(|_| ())?;
         Ok(&self.leaves)
@@ -206,24 +250,36 @@ impl Scratch {
     /// Frames use O(D) scratch for active depth D, counted at actual capacity.
     /// Breaks and errors may leave frames; the next walk clears them and advances
     /// the same generation marks. A fold never allocates a leaf-result vector.
-    fn visit_expanded<Q: Quota + ?Sized>(
+    fn visit_expanded_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-        mut leaf: impl FnMut(usize, &mut Meter<'_, Q>) -> Result<ControlFlow<()>, Failure<Q::Error>>,
-    ) -> Result<ControlFlow<()>, Failure<Q::Error>> {
-        self.visit_nodes(index, chain, frozen, work, |node, branch, work| {
-            if branch {
-                Ok(Visit::Descend)
-            } else {
-                leaf(node, work).map(|flow| match flow {
-                    ControlFlow::Continue(()) => Visit::Prune,
-                    ControlFlow::Break(()) => Visit::Stop,
-                })
-            }
-        })
+        hooks: &mut H,
+        mut leaf: impl FnMut(
+            usize,
+            &mut Meter<'_, Q>,
+            &mut H,
+        ) -> Result<ControlFlow<()>, H::Error<Q::Error>>,
+    ) -> Result<ControlFlow<()>, H::Error<Q::Error>> {
+        self.visit_nodes_with(
+            index,
+            chain,
+            frozen,
+            work,
+            hooks,
+            |node, branch, work, hooks| {
+                if branch {
+                    Ok(Visit::Descend)
+                } else {
+                    leaf(node, work, hooks).map(|flow| match flow {
+                        ControlFlow::Continue(()) => Visit::Prune,
+                        ControlFlow::Break(()) => Visit::Stop,
+                    })
+                }
+            },
+        )
     }
 
     /// Visit distinct nodes in first-occurrence depth-first order. A branch is
@@ -232,40 +288,50 @@ impl Scratch {
     /// serves witness folds, cover authentication and complete cone collection.
     /// Every encountered node and consumed edge is charged, including duplicate
     /// node encounters. Failure leaves only scratch; the next begin discards it.
-    fn visit_nodes<Q: Quota + ?Sized>(
+    fn visit_nodes_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-        mut visit: impl FnMut(usize, bool, &mut Meter<'_, Q>) -> Result<Visit, Failure<Q::Error>>,
-    ) -> Result<ControlFlow<()>, Failure<Q::Error>> {
-        self.begin(index.parents.len(), work)?;
+        hooks: &mut H,
+        mut visit: impl FnMut(
+            usize,
+            bool,
+            &mut Meter<'_, Q>,
+            &mut H,
+        ) -> Result<Visit, H::Error<Q::Error>>,
+    ) -> Result<ControlFlow<()>, H::Error<Q::Error>> {
+        self.begin_with(index.parents.len(), work, hooks)?;
         let mut node = index.chains[chain].root;
         let disjunction = index.chains[chain].disjunction;
         loop {
-            work.tick()?;
+            hooks.visit(work)?;
             if !self.visited(node) {
                 self.seen[node] = self.generation;
                 let inner = index.chain_of[node].map(chain_position).filter(|&inner| {
                     index.chains[inner].disjunction == disjunction
                         && frozen.is_none_or(|truth| truth[node])
                 });
-                match visit(node, inner.is_some(), work)? {
+                match visit(node, inner.is_some(), work, hooks)? {
                     Visit::Descend => {
                         if let Some(inner) = inner {
-                            self.frames.try_reserve(1).map_err(|_| Stop::Allocation)?;
-                            self.frames.push(Frame {
-                                chain: inner,
-                                next_child: 0,
-                            });
+                            push_with(
+                                &mut self.frames,
+                                Frame {
+                                    chain: inner,
+                                    next_child: 0,
+                                },
+                                work,
+                                hooks,
+                            )?;
                         }
                     }
                     Visit::Prune => {}
                     Visit::Stop => return Ok(ControlFlow::Break(())),
                 }
             }
-            let Some(next) = self.next_child(index, work)? else {
+            let Some(next) = self.next_child_with(index, work, hooks)? else {
                 return Ok(ControlFlow::Continue(()));
             };
             node = next;
@@ -275,18 +341,22 @@ impl Scratch {
     /// Resume the deepest unfinished chain, discarding completed frames.
     /// Each advance consumes one previously unread edge; a completed frame is
     /// popped once. A refusal precedes the edge read and leaves its cursor intact.
-    fn next_child<Q: Quota + ?Sized>(
+    fn next_child_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Option<usize>, Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<Option<usize>, H::Error<Q::Error>> {
         while let Some(frame) = self.frames.last_mut() {
             let children = index.chains[frame.chain].leaves(&index.extrema);
             if frame.next_child == children.len() {
+                if H::BOUNDED {
+                    hooks.visit(work)?;
+                }
                 self.frames.pop();
                 continue;
             }
-            work.tick()?;
+            hooks.visit(work)?;
             let child = children[frame.next_child];
             frame.next_child += 1;
             return Ok(Some(child));
@@ -302,10 +372,6 @@ impl Scratch {
         self.candidates.clear();
     }
 
-    pub(super) fn push_candidate(&mut self, candidate: usize) -> Result<(), Stop> {
-        push(&mut self.candidates, candidate)
-    }
-
     pub(super) fn candidates(&self) -> &[usize] {
         &self.candidates
     }
@@ -313,19 +379,21 @@ impl Scratch {
     /// Collect the same-kind cone, including compound conditions and its root.
     /// A native row can name a cut through this cone, rather than just its
     /// opaque or fully unfolded boundary. Distinct nodes occur once.
-    pub(super) fn cone<Q: Quota + ?Sized>(
+    pub(super) fn cone_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<(), Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
         // Keep the collecting allocation observable even after a refused walk.
         let mut nodes = std::mem::take(&mut self.leaves);
         nodes.clear();
-        let result = self.visit_nodes(index, chain, None, work, |node, _, _| {
-            push(&mut nodes, node)?;
-            Ok(Visit::Descend)
-        });
+        let result =
+            self.visit_nodes_with(index, chain, None, work, hooks, |node, _, work, hooks| {
+                push_with(&mut nodes, node, work, hooks)?;
+                Ok(Visit::Descend)
+            });
         self.leaves = nodes;
         result.map(|_| ())
     }
@@ -334,14 +402,17 @@ impl Scratch {
     /// Membership-only consumers use the same traversal, generation marks and
     /// node/edge receipt as `cone`; no result-vector capacity is requested.
     /// The next walk invalidates these marks, including after a refused prefix.
-    pub(super) fn mark_cone<Q: Quota + ?Sized>(
+    pub(super) fn mark_cone_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<(), Failure<Q::Error>> {
-        self.visit_nodes(index, chain, None, work, |_, _, _| Ok(Visit::Descend))
-            .map(|_| ())
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
+        self.visit_nodes_with(index, chain, None, work, hooks, |_, _, _, _| {
+            Ok(Visit::Descend)
+        })
+        .map(|_| ())
     }
 
     pub(super) fn visited(&self, node: usize) -> bool {
@@ -353,22 +424,30 @@ impl Scratch {
     /// An uncovered opaque endpoint refutes this structural implication only.
     /// Its unread siblings are neither scheduled nor charged. Complete coverage
     /// retains the previous node/edge receipt and first-occurrence callback order.
-    pub(super) fn covered_by<Q: Quota + ?Sized>(
+    pub(super) fn covered_by_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         chain: usize,
         work: &mut Meter<'_, Q>,
-        mut covers: impl FnMut(usize, &mut Meter<'_, Q>) -> Result<bool, Failure<Q::Error>>,
-    ) -> Result<bool, Failure<Q::Error>> {
-        self.visit_nodes(index, chain, None, work, |node, branch, work| {
-            Ok(if covers(node, work)? {
-                Visit::Prune
-            } else if branch {
-                Visit::Descend
-            } else {
-                Visit::Stop
-            })
-        })
+        hooks: &mut H,
+        mut covers: impl FnMut(usize, &mut Meter<'_, Q>, &mut H) -> Result<bool, H::Error<Q::Error>>,
+    ) -> Result<bool, H::Error<Q::Error>> {
+        self.visit_nodes_with(
+            index,
+            chain,
+            None,
+            work,
+            hooks,
+            |node, branch, work, hooks| {
+                Ok(if covers(node, work, hooks)? {
+                    Visit::Prune
+                } else if branch {
+                    Visit::Descend
+                } else {
+                    Visit::Stop
+                })
+            },
+        )
         .map(|flow| flow.is_continue())
     }
 
@@ -380,26 +459,27 @@ impl Scratch {
     /// a branch only when no same-kind ancestor needs this requirement: either
     /// its polarity is irrelevant, or this root already has the absorbing truth
     /// that ordinary node events propagate to every same-kind ancestor.
-    pub(super) fn parent_chains<Q: Quota + ?Sized>(
+    pub(super) fn parent_chains_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         index: &Narrower,
         condition: usize,
         work: &mut Meter<'_, Q>,
+        hooks: &mut H,
         mut relevant: impl FnMut(&Chain) -> bool,
-    ) -> Result<(), Failure<Q::Error>> {
-        self.begin(index.parents.len(), work)?;
+    ) -> Result<(), H::Error<Q::Error>> {
+        self.begin_with(index.parents.len(), work, hooks)?;
         self.candidates.clear();
         if index.chain_of[condition].is_some() {
-            push(&mut self.stack, condition)?;
+            push_with(&mut self.stack, condition, work, hooks)?;
         }
         for parent in index.logical_parents(condition).rev() {
-            work.tick()?;
+            hooks.visit(work)?;
             if index.chain_of[parent].is_some() {
-                push(&mut self.stack, parent)?;
+                push_with(&mut self.stack, parent, work, hooks)?;
             }
         }
         while let Some(node) = self.stack.pop() {
-            work.tick()?;
+            hooks.visit(work)?;
             if self.visited(node) {
                 continue;
             }
@@ -408,38 +488,46 @@ impl Scratch {
             if !relevant(&index.chains[chain]) {
                 continue;
             }
-            self.push_candidate(chain)?;
+            self.push_candidate_with(chain, work, hooks)?;
             for parent in index.logical_parents(node).rev() {
-                work.tick()?;
+                hooks.visit(work)?;
                 if let Some(link) = index.chain_of[parent]
                     && index.chains[chain_position(link)].disjunction
                         == index.chains[chain].disjunction
                 {
-                    push(&mut self.stack, parent)?;
+                    push_with(&mut self.stack, parent, work, hooks)?;
                 }
             }
         }
         Ok(())
     }
 
-    fn begin<Q: Quota + ?Sized>(
+    fn begin_with<Q: Quota + ?Sized, H: Visits>(
         &mut self,
         nodes: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<(), Failure<Q::Error>> {
+        hooks: &mut H,
+    ) -> Result<(), H::Error<Q::Error>> {
         self.stack.clear();
         self.frames.clear();
         self.leaves.clear();
-        self.seen
-            .try_reserve_exact(nodes.saturating_sub(self.seen.len()))
-            .map_err(|_| Stop::Allocation)?;
+        if H::BOUNDED {
+            hooks.visit(work)?;
+            if self.seen.capacity() < nodes {
+                return Err(H::declined(Decline::Capacity));
+            }
+        } else {
+            self.seen
+                .try_reserve_exact(nodes.saturating_sub(self.seen.len()))
+                .map_err(|_| Stop::Allocation)?;
+        }
         while self.seen.len() < nodes {
-            work.tick()?;
+            hooks.visit(work)?;
             self.seen.push(0);
         }
         if self.generation == u32::MAX {
             for seen in &mut self.seen {
-                work.tick()?;
+                hooks.visit(work)?;
                 *seen = 0;
             }
             self.generation = 0;
@@ -449,13 +537,22 @@ impl Scratch {
     }
 }
 
-fn push(values: &mut Vec<usize>, value: usize) -> Result<(), Stop> {
-    values.try_reserve(1).map_err(|_| Stop::Allocation)?;
+fn push_with<T, Q: Quota + ?Sized, H: Visits>(
+    values: &mut Vec<T>,
+    value: T,
+    work: &mut Meter<'_, Q>,
+    hooks: &mut H,
+) -> Result<(), H::Error<Q::Error>> {
+    if H::BOUNDED {
+        hooks.queue(values.len(), values.capacity(), work)?;
+    } else {
+        values.try_reserve(1).map_err(|_| Stop::Allocation)?;
+    }
     values.push(value);
     Ok(())
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: Hooks> NarrowingState<'_, W, C, H> {
     /// Select a change that can still inform a shared ancestor or establish
     /// an expanded unit consequence. Counts describe processed events, so callers
     /// first account for a changed operand. Truth bits may precede their events:
@@ -500,8 +597,8 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
         chain: usize,
         frozen: Option<&[bool]>,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
-        work.tick()?;
+    ) -> Result<Step, H::Error<Q::Error>> {
+        self.hooks.visit(work)?;
         let source = &index.chains[chain];
         if frozen.is_some_and(|truth| !truth[source.root]) {
             return Ok(Step::Unchanged);
@@ -512,13 +609,15 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
         // must relay a change in its possible witnesses through the shared DAG.
         if !self.known.sure.contains(source.root) && !self.known.never.contains(source.root) {
             for parent in index.logical_parents(source.root) {
-                work.tick()?;
+                self.hooks.visit(work)?;
                 if let Some(link) = index.chain_of[parent] {
                     let parent = chain_position(link);
                     if index.chains[parent].disjunction == source.disjunction
                         && self.needs_witness_notification(index, parent, frozen)
                     {
-                        self.lists.witnesses.queue_dirty(parent);
+                        self.lists
+                            .witnesses
+                            .queue_dirty_with(parent, work, &mut self.hooks)?;
                     }
                 }
             }
@@ -535,37 +634,178 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
         }
         let mut candidate = None;
         let known = &self.known;
-        let outcome =
-            self.lists
-                .witnesses
-                .visit_expanded(index, chain, frozen, work, |leaf, work| {
-                    work.tick()?;
-                    let (witness, neutral) = if source.disjunction {
-                        (known.sure.contains(leaf), known.never.contains(leaf))
-                    } else {
-                        (known.never.contains(leaf), known.sure.contains(leaf))
-                    };
-                    if witness {
+        let outcome = self.lists.witnesses.visit_expanded_with(
+            index,
+            chain,
+            frozen,
+            work,
+            &mut self.hooks,
+            |leaf, work, hooks| {
+                hooks.visit(work)?;
+                let (witness, neutral) = if source.disjunction {
+                    (known.sure.contains(leaf), known.never.contains(leaf))
+                } else {
+                    (known.never.contains(leaf), known.sure.contains(leaf))
+                };
+                if witness {
+                    return Ok(ControlFlow::Break(()));
+                }
+                if !neutral {
+                    if candidate.is_some() {
                         return Ok(ControlFlow::Break(()));
                     }
-                    if !neutral {
-                        if candidate.is_some() {
-                            return Ok(ControlFlow::Break(()));
-                        }
-                        candidate = Some(leaf);
-                    }
-                    Ok(ControlFlow::Continue(()))
-                })?;
+                    candidate = Some(leaf);
+                }
+                Ok(ControlFlow::Continue(()))
+            },
+        )?;
         if outcome.is_break() {
             return Ok(Step::Unchanged);
         }
-        Ok(match candidate {
-            None => Step::Contradiction,
-            Some(leaf) if source.disjunction => self.sure(leaf),
-            Some(leaf) => self.never(leaf),
-        })
+        self.finish_witness_change(index, chain, frozen, candidate, work)
+    }
+
+    /// Publish the complete witness antecedents only after the first traversal
+    /// established zero or one candidate on these unchanged masks.
+    fn finish_witness_change<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        frozen: Option<&[bool]>,
+        candidate: Option<usize>,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<Step, H::Error<Q::Error>> {
+        let source = &index.chains[chain];
+        // The first complete traversal established zero or one candidate.
+        // Only Logged repeats that same traversal to copy actual antecedent
+        // cones. NoLog and Probe do not construct this explanation.
+        let witnesses = &mut self.lists.witnesses;
+        let sure = &*self.known.sure;
+        let never = &*self.known.never;
+        self.hooks.reason(work, |log, event, facts| {
+            let target = candidate.map_or(facts.contradiction(), |leaf| {
+                Facts::node(leaf, source.disjunction)
+            });
+            log.rule_with(target, event, |rule, event| {
+                rule.include(Facts::node(source.root, source.disjunction), event)?;
+                let (work, remaining, byte_limit, peak) = event.parts();
+                let mut scope = Scope {
+                    remaining,
+                    byte_limit,
+                    peak,
+                };
+                let completed = witnesses.visit_expanded_with(
+                    index,
+                    chain,
+                    frozen,
+                    work,
+                    &mut scope,
+                    |leaf, work, scope| {
+                        scope.visit(work)?;
+                        if Some(leaf) != candidate {
+                            let neutral = if source.disjunction {
+                                bit(never, leaf)
+                            } else {
+                                bit(sure, leaf)
+                            };
+                            if !neutral {
+                                return Err(Refusal::Unexplained(Unexplained::MissingReason));
+                            }
+                            let mut event =
+                                Event::new(work, scope.remaining, scope.byte_limit, scope.peak);
+                            rule.include(Facts::node(leaf, !source.disjunction), &mut event)?;
+                        }
+                        Ok(ControlFlow::Continue(()))
+                    },
+                )?;
+                if completed.is_break() {
+                    return Err(Refusal::Unexplained(Unexplained::MissingReason));
+                }
+                Ok(())
+            })
+        })?;
+        match candidate {
+            None => Ok(Step::Contradiction),
+            Some(leaf) => self.finish_reasoned_node(leaf, source.disjunction, work),
+        }
     }
 }
 
 #[cfg(test)]
 mod tests;
+
+impl Scratch {
+    pub(super) fn read<'a, Q: Quota + ?Sized>(
+        &'a mut self,
+        index: &'a Narrower,
+        chain: usize,
+        frozen: Option<&[bool]>,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<&'a [usize], Failure<Q::Error>> {
+        self.read_with(index, chain, frozen, work, &mut NoLog)
+    }
+    #[cfg(test)]
+    fn visit_expanded<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        frozen: Option<&[bool]>,
+        work: &mut Meter<'_, Q>,
+        mut leaf: impl FnMut(usize, &mut Meter<'_, Q>) -> Result<ControlFlow<()>, Failure<Q::Error>>,
+    ) -> Result<ControlFlow<()>, Failure<Q::Error>> {
+        self.visit_expanded_with(index, chain, frozen, work, &mut NoLog, |node, work, _| {
+            leaf(node, work)
+        })
+    }
+    #[cfg(test)]
+    pub(super) fn cone<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Failure<Q::Error>> {
+        self.cone_with(index, chain, work, &mut NoLog)
+    }
+    #[cfg(test)]
+    fn mark_cone<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Failure<Q::Error>> {
+        self.mark_cone_with(index, chain, work, &mut NoLog)
+    }
+    #[cfg(test)]
+    fn covered_by<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        chain: usize,
+        work: &mut Meter<'_, Q>,
+        mut covers: impl FnMut(usize, &mut Meter<'_, Q>) -> Result<bool, Failure<Q::Error>>,
+    ) -> Result<bool, Failure<Q::Error>> {
+        self.covered_by_with(index, chain, work, &mut NoLog, |node, work, _| {
+            covers(node, work)
+        })
+    }
+    #[cfg(test)]
+    fn parent_chains<Q: Quota + ?Sized>(
+        &mut self,
+        index: &Narrower,
+        condition: usize,
+        work: &mut Meter<'_, Q>,
+        relevant: impl FnMut(&Chain) -> bool,
+    ) -> Result<(), Failure<Q::Error>> {
+        self.parent_chains_with(index, condition, work, &mut NoLog, relevant)
+    }
+}
+
+#[cfg(test)]
+impl Scratch {
+    fn begin<Q: Quota + ?Sized>(
+        &mut self,
+        nodes: usize,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Failure<Q::Error>> {
+        self.begin_with(nodes, work, &mut NoLog)
+    }
+}

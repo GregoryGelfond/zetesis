@@ -10,7 +10,9 @@
 //! requirements between arguments, overrides, missing-value and conditional
 //! defaults and environment fallbacks are not rendered. The hidden measurement
 //! disable flags use a missing-value default so a present flag turns the
-//! named policy off; the CLI uses none of the other unrendered features.
+//! named policy off. The Used-core event allowance has a conditional requirement,
+//! covered by the option-parsing tests. The CLI uses none of the other
+//! unrendered features.
 
 use super::command;
 use clap::{Arg, Command};

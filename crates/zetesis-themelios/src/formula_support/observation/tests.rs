@@ -32,11 +32,12 @@ impl GroundingObserver for Observer {
     }
 }
 
-fn amounts(work: &GroundingWork) -> [Option<u64>; 7] {
+fn amounts(work: &GroundingWork) -> [Option<u64>; 8] {
     [
         work.support_construction_work,
         work.support_production_work,
         work.support_join_work,
+        work.support_key_insertion_work,
         work.support_head_work,
         work.support_order_work,
         work.support_wake_work,
@@ -46,10 +47,11 @@ fn amounts(work: &GroundingWork) -> [Option<u64>; 7] {
 
 #[test]
 fn every_work_scope_retains_only_accepted_charges() {
-    let events: [fn(u64) -> Event; 7] = [
+    let events: [fn(u64) -> Event; 8] = [
         Event::SupportConstructionWork,
         Event::SupportProductionWork,
         Event::SupportJoinWork,
+        Event::SupportKeyInsertionWork,
         Event::SupportHeadWork,
         Event::SupportOrderWork,
         Event::SupportWakeWork,
@@ -88,7 +90,7 @@ fn every_work_scope_retains_only_accepted_charges() {
         let records = observer.0.borrow();
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].0, GroundingOutcome::Failed);
-        let mut expected = [Some(0); 7];
+        let mut expected = [Some(0); 8];
         expected[index] = Some(2);
         assert_eq!(amounts(&records[0].1), expected);
     }
@@ -113,9 +115,11 @@ fn unwinding_records_inner_and_total_accepted_work() {
                 counters.observe_work(Event::SupportConstructionWork, |counters| {
                     counters.observe_work(Event::SupportProductionWork, |counters| {
                         counters.observe_work(Event::SupportJoinWork, |counters| {
-                            counters
-                                .work(&FormulaLimits::default(), location())
-                                .unwrap();
+                            counters.observe_work(Event::SupportKeyInsertionWork, |counters| {
+                                counters
+                                    .work(&FormulaLimits::default(), location())
+                                    .unwrap();
+                            });
                         });
                         counters.observe_work(Event::SupportHeadWork, |counters| {
                             counters
@@ -138,6 +142,7 @@ fn unwinding_records_inner_and_total_accepted_work() {
         [
             Some(2),
             Some(2),
+            Some(1),
             Some(1),
             Some(1),
             Some(0),

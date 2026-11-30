@@ -137,6 +137,7 @@ pub(crate) fn search_limits(options: &SolveConfig) -> zetesis_stable::Limits {
                 let mut limits =
                     zetesis_ferraris::LearningLimits::for_allowance(options.max_candidate_bytes);
                 limits.conflict_core = options.conflict_core;
+                limits.conflict_event_bytes = options.conflict_event_bytes;
                 if !options.scale_learning_attempts.is_enabled() {
                     let defaults = zetesis_ferraris::LearningLimits::DEFAULT;
                     limits.founded_attempts = defaults.founded_attempts;

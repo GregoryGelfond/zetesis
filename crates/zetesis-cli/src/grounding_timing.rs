@@ -6,11 +6,15 @@ use crate::{
 use std::io::{self, Write};
 
 /// Shared field vocabulary for the human and JSON views of the same data.
-pub(crate) fn work_fields(work: &GroundingWork) -> [(&'static str, Option<u64>); 54] {
+pub(crate) fn work_fields(work: &GroundingWork) -> [(&'static str, Option<u64>); 55] {
     [
         ("support_construction_work", work.support_construction_work),
         ("support_production_work", work.support_production_work),
         ("support_join_work", work.support_join_work),
+        (
+            "support_key_insertion_work",
+            work.support_key_insertion_work,
+        ),
         ("support_head_work", work.support_head_work),
         ("support_order_work", work.support_order_work),
         ("support_wake_work", work.support_wake_work),

@@ -169,6 +169,13 @@ pub struct GroundingWork {
     /// join setup and keyed-group validation. A subset of production work,
     /// disjoint from head work; includes accepted work before refusal or unwind.
     pub support_join_work: Option<u64>,
+    /// Accepted prepaid head-key insertion tariffs: projected slot count plus two
+    /// per eligible attempt, including duplicate keys and accepted charges before
+    /// a later projection failure. A nested subset of join, production and
+    /// construction work; never add it to those totals. Separate projection,
+    /// transport and freeze charges are excluded. This is the fixed logical
+    /// tariff, not a count of native interner operations or inserted identities.
+    pub support_key_insertion_work: Option<u64>,
     /// Resolving, admitting and selecting a derived head. A subset of production
     /// work, disjoint from join work; includes accepted work before refusal or unwind.
     pub support_head_work: Option<u64>,
@@ -319,6 +326,7 @@ impl Default for GroundingWork {
             support_construction_work: Some(0),
             support_production_work: Some(0),
             support_join_work: Some(0),
+            support_key_insertion_work: Some(0),
             support_head_work: Some(0),
             support_order_work: Some(0),
             support_wake_work: Some(0),
@@ -380,6 +388,7 @@ pub(crate) enum Event {
     SupportConstructionWork(u64),
     SupportProductionWork(u64),
     SupportJoinWork(u64),
+    SupportKeyInsertionWork(u64),
     SupportHeadWork(u64),
     SupportOrderWork(u64),
     SupportWakeWork(u64),
@@ -443,105 +452,77 @@ impl GroundingWork {
     /// performs no timing, allocation, resource admission or semantic check.
     #[must_use]
     pub fn checked_sum(self, other: Self) -> Self {
-        let sum = |left: Option<u64>, right: Option<u64>| {
-            left.and_then(|left| right.and_then(|right| left.checked_add(right)))
-        };
-        Self {
-            support_construction_work: sum(
-                self.support_construction_work,
-                other.support_construction_work,
-            ),
-            support_production_work: sum(
-                self.support_production_work,
-                other.support_production_work,
-            ),
-            support_join_work: sum(self.support_join_work, other.support_join_work),
-            support_head_work: sum(self.support_head_work, other.support_head_work),
-            support_order_work: sum(self.support_order_work, other.support_order_work),
-            support_wake_work: sum(self.support_wake_work, other.support_wake_work),
-            support_publication_work: sum(
-                self.support_publication_work,
-                other.support_publication_work,
-            ),
-            support_rounds: sum(self.support_rounds, other.support_rounds),
-            support_producer_visits: sum(
-                self.support_producer_visits,
-                other.support_producer_visits,
-            ),
-            support_rich_traversals: sum(
-                self.support_rich_traversals,
-                other.support_rich_traversals,
-            ),
-            support_unchanged_visits: sum(
-                self.support_unchanged_visits,
-                other.support_unchanged_visits,
-            ),
-            support_deferred_visits: sum(
-                self.support_deferred_visits,
-                other.support_deferred_visits,
-            ),
-            support_snapshot_preparations: sum(
-                self.support_snapshot_preparations,
-                other.support_snapshot_preparations,
-            ),
-            local_plan_requests: sum(self.local_plan_requests, other.local_plan_requests),
-            local_plan_preparations: sum(
-                self.local_plan_preparations,
-                other.local_plan_preparations,
-            ),
-            local_plan_reuses: sum(self.local_plan_reuses, other.local_plan_reuses),
-            support_atoms: sum(self.support_atoms, other.support_atoms),
-            support_index_entries: sum(self.support_index_entries, other.support_index_entries),
-            join_probes: sum(self.join_probes, other.join_probes),
-            indexed_probes: sum(self.indexed_probes, other.indexed_probes),
-            unindexed_probes: sum(self.unindexed_probes, other.unindexed_probes),
-            table_inapplicable_probes: sum(
-                self.table_inapplicable_probes,
-                other.table_inapplicable_probes,
-            ),
-            table_preparations: sum(self.table_preparations, other.table_preparations),
-            table_reuses: sum(self.table_reuses, other.table_reuses),
-            table_probes: sum(self.table_probes, other.table_probes),
-            table_rows: sum(self.table_rows, other.table_rows),
-            table_prepare_work: sum(self.table_prepare_work, other.table_prepare_work),
-            table_query_work: sum(self.table_query_work, other.table_query_work),
-            table_index_bytes: sum(self.table_index_bytes, other.table_index_bytes),
-            support_peak_bytes: self
-                .support_peak_bytes
-                .zip(other.support_peak_bytes)
-                .map(|(a, b)| a.max(b)),
-            join_rows: sum(self.join_rows, other.join_rows),
-            domain_prepare_work: sum(self.domain_prepare_work, other.domain_prepare_work),
-            domain_guard_rows: sum(self.domain_guard_rows, other.domain_guard_rows),
-            domain_guard_checks: sum(self.domain_guard_checks, other.domain_guard_checks),
-            domain_rejected_rows: sum(self.domain_rejected_rows, other.domain_rejected_rows),
-            domain_excluded_values: sum(self.domain_excluded_values, other.domain_excluded_values),
-            binding_snapshots: sum(self.binding_snapshots, other.binding_snapshots),
-            expression_evaluations: sum(self.expression_evaluations, other.expression_evaluations),
-            expression_nodes: sum(self.expression_nodes, other.expression_nodes),
-            integer_comparisons: sum(self.integer_comparisons, other.integer_comparisons),
-            integer_comparison_declines: sum(
-                self.integer_comparison_declines,
-                other.integer_comparison_declines,
-            ),
-            numeric_index_builds: sum(self.numeric_index_builds, other.numeric_index_builds),
-            numeric_index_declines: sum(self.numeric_index_declines, other.numeric_index_declines),
-            numeric_index_extensions: sum(
-                self.numeric_index_extensions,
-                other.numeric_index_extensions,
-            ),
-            range_probes: sum(self.range_probes, other.range_probes),
-            range_probe_rows: sum(self.range_probe_rows, other.range_probe_rows),
-            expression_key_probes: sum(self.expression_key_probes, other.expression_key_probes),
-            expression_key_rows: sum(self.expression_key_rows, other.expression_key_rows),
-            row_atoms: sum(self.row_atoms, other.row_atoms),
-            row_atom_reuses: sum(self.row_atom_reuses, other.row_atom_reuses),
-            atom_lookups: sum(self.atom_lookups, other.atom_lookups),
-            atoms_inserted: sum(self.atoms_inserted, other.atoms_inserted),
-            node_lookups: sum(self.node_lookups, other.node_lookups),
-            nodes_inserted: sum(self.nodes_inserted, other.nodes_inserted),
-            roots: sum(self.roots, other.roots),
+        // Keep the field inventory exhaustive: every count uses the same checked
+        // addition, while retained support capacity is a peak rather than a sum.
+        macro_rules! sum_counts {
+            ($($field:ident),+ $(,)?) => {
+                Self {
+                    $($field: self.$field
+                        .zip(other.$field)
+                        .and_then(|(left, right)| left.checked_add(right)),)+
+                    support_peak_bytes: self.support_peak_bytes
+                        .zip(other.support_peak_bytes)
+                        .map(|(left, right)| left.max(right)),
+                }
+            };
         }
+        sum_counts!(
+            support_construction_work,
+            support_production_work,
+            support_join_work,
+            support_key_insertion_work,
+            support_head_work,
+            support_order_work,
+            support_wake_work,
+            support_publication_work,
+            support_rounds,
+            support_producer_visits,
+            support_rich_traversals,
+            support_unchanged_visits,
+            support_deferred_visits,
+            support_snapshot_preparations,
+            local_plan_requests,
+            local_plan_preparations,
+            local_plan_reuses,
+            support_atoms,
+            support_index_entries,
+            join_probes,
+            indexed_probes,
+            unindexed_probes,
+            table_inapplicable_probes,
+            table_preparations,
+            table_reuses,
+            table_probes,
+            table_rows,
+            table_prepare_work,
+            table_query_work,
+            table_index_bytes,
+            join_rows,
+            domain_prepare_work,
+            domain_guard_rows,
+            domain_guard_checks,
+            domain_rejected_rows,
+            domain_excluded_values,
+            binding_snapshots,
+            expression_evaluations,
+            expression_nodes,
+            integer_comparisons,
+            integer_comparison_declines,
+            numeric_index_builds,
+            numeric_index_declines,
+            numeric_index_extensions,
+            range_probes,
+            range_probe_rows,
+            expression_key_probes,
+            expression_key_rows,
+            row_atoms,
+            row_atom_reuses,
+            atom_lookups,
+            atoms_inserted,
+            node_lookups,
+            nodes_inserted,
+            roots,
+        )
     }
 
     fn record(&mut self, event: Event) {
@@ -549,6 +530,7 @@ impl GroundingWork {
             Event::SupportConstructionWork(work)
             | Event::SupportProductionWork(work)
             | Event::SupportJoinWork(work)
+            | Event::SupportKeyInsertionWork(work)
             | Event::SupportHeadWork(work)
             | Event::SupportOrderWork(work)
             | Event::SupportWakeWork(work)
@@ -568,6 +550,7 @@ impl GroundingWork {
             Event::SupportConstructionWork(_) => &mut self.support_construction_work,
             Event::SupportProductionWork(_) => &mut self.support_production_work,
             Event::SupportJoinWork(_) => &mut self.support_join_work,
+            Event::SupportKeyInsertionWork(_) => &mut self.support_key_insertion_work,
             Event::SupportHeadWork(_) => &mut self.support_head_work,
             Event::SupportOrderWork(_) => &mut self.support_order_work,
             Event::SupportWakeWork(_) => &mut self.support_wake_work,
@@ -907,14 +890,20 @@ mod tests {
     fn support_subdivision_overflow_does_not_change_its_parent_receipt() {
         let mut work = GroundingWork::default();
         assert_eq!(work.support_join_work, Some(0));
+        assert_eq!(work.support_key_insertion_work, Some(0));
         assert_eq!(work.support_head_work, Some(0));
         work.record(Event::SupportProductionWork(11));
-        let events: [fn(u64) -> Event; 2] = [Event::SupportJoinWork, Event::SupportHeadWork];
+        let events: [fn(u64) -> Event; 3] = [
+            Event::SupportJoinWork,
+            Event::SupportKeyInsertionWork,
+            Event::SupportHeadWork,
+        ];
         for event in events {
             work.record(event(u64::MAX));
             work.record(event(1));
         }
         assert_eq!(work.support_join_work, None);
+        assert_eq!(work.support_key_insertion_work, None);
         assert_eq!(work.support_head_work, None);
         assert_eq!(work.support_production_work, Some(11));
         assert_eq!(work.support_order_work, Some(0));

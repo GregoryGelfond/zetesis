@@ -45,7 +45,12 @@
 //! sorts fixed-size blocks and merges them pairwise, so its comparison count
 //! is independent of pool size. The caller fixes its logical request order or
 //! separate tariff and settles the tally against its work/control boundary.
-//! This API does not poll cancellation or enforce a work limit.
+//! The ordinary methods do not poll cancellation or enforce a work limit.
+//! [`Control`] separates nonrefundable per-operation admission from uncharged
+//! polls. Controlled insertion and serial freeze admit operations before they
+//! execute; metered freeze reserves the comparison bound and settles actual
+//! joined work on every typed outcome. No recovery receipt is promised for an
+//! unwinding bounded operation; its meter must not be reused or refunded.
 //!
 //! # Storage
 //! [`ContentInterner::in_storage`] uses one shared [`Storage`] account for the
@@ -58,9 +63,15 @@
 //! metadata. The fixed shared-owner allocation retains Rust's infallible
 //! allocation boundary. [`ContentInterner::new`] supplies no caller byte ceiling.
 //! Empty freeze can still allocate staging and a generation header. Byte
-//! admission is separate from the caller's delayed work/control settlement.
+//! admission is separate from work admission. Controlled freeze stages tables
+//! alongside their previous owners so a typed stop can restore open coordinates;
+//! ordinary freeze retains direct no-failure table publication.
 
+mod control;
+mod freeze;
+mod insertion;
 mod sort;
+pub use control::{Control, ControlledFailure};
 mod storage;
 pub use storage::Storage;
 use storage::{Scratch, capacity};
@@ -71,7 +82,6 @@ use std::cmp::Ordering;
 use std::sync::{Mutex, PoisonError};
 
 use hashbrown::HashTable;
-use zetesis_algebra::threads::Pool;
 
 pub use sort::{BLOCK, sort_by_content};
 
@@ -221,17 +231,6 @@ impl Arena {
 
     fn len(&self) -> usize {
         self.starts.len()
-    }
-
-    fn push(&mut self, content: &[u32], storage: &Storage) -> Result<u32, Refusal> {
-        let entry = u32::try_from(self.starts.len()).map_err(|_| Refusal::Exhausted)?;
-        let start = u32::try_from(self.words.len()).map_err(|_| Refusal::Exhausted)?;
-        u32::try_from(self.words.len() + content.len()).map_err(|_| Refusal::Exhausted)?;
-        storage.reserve(&mut self.starts, 1, false)?;
-        storage.reserve(&mut self.words, content.len(), false)?;
-        self.starts.push(start);
-        self.words.extend_from_slice(content);
-        Ok(entry)
     }
 
     fn bytes(&self) -> u128 {
@@ -417,50 +416,6 @@ impl<O: ContentOrder> ContentInterner<O> {
             .map(|&id| Id(id))
     }
 
-    /// Intern `content`: its final identity if frozen, else its provisional
-    /// coordinate, added under its shard's lock if new.
-    ///
-    /// # Errors
-    /// Refuses when the identity space or a reservation is exhausted; the
-    /// content is unchanged; successfully grown capacity remains owned and
-    /// charged even when its observed overlap refuses.
-    ///
-    /// # Panics
-    /// Never: the shard count fits `u32`.
-    pub fn intern(&self, content: &[u32], work: &mut Work) -> Result<Handle, Refusal> {
-        let hash = Self::hash(content, work);
-        if let Some(id) = self.lookup_hashed(content, hash, work) {
-            return Ok(Handle::Final(id));
-        }
-        let shard = Self::shard(hash);
-        let mut open = self.shards[shard]
-            .open
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let Open {
-            arena,
-            table,
-            hashes,
-        } = &mut *open;
-        work.probes += 1;
-        let found = table.find(hash, |&local| {
-            work.compares += 1;
-            arena.get(local as usize) == content
-        });
-        let shard = u32::try_from(shard).expect("shard count fits u32");
-        if let Some(&local) = found {
-            return Ok(Handle::Pending(Pending { shard, local }));
-        }
-        self.storage.reserve(hashes, 1, false)?;
-        self.storage
-            .table(table, 1, |&local| hashes[local as usize])?;
-        let local = arena.push(content, &self.storage)?;
-        hashes.push(hash);
-        table.insert_unique(hash, local, |&local| hashes[local as usize]);
-        work.written += content.len() as u64 + 1;
-        Ok(Handle::Pending(Pending { shard, local }))
-    }
-
     /// The content of a provisional coordinate in the open generation.
     ///
     /// # Panics
@@ -488,151 +443,6 @@ impl<O: ContentOrder> ContentInterner<O> {
                     .len()
             })
             .sum()
-    }
-
-    /// End the open generation: sort its content once by the one order and
-    /// give it dense final identities in that order, after all earlier ones.
-    /// `pool` runs the sort's blocks and the shards' table updates; `None`
-    /// runs them on the calling thread with identical results and work.
-    ///
-    /// # Errors
-    /// Refuses when the identity space or a reservation is exhausted. On
-    /// refusal the open generation's content is unchanged. Successfully grown
-    /// capacity remains owned and charged. `Storage::peak_bytes` retains every
-    /// completed allocation, including temporary scratch already released.
-    ///
-    /// # Panics
-    /// Never: identities are checked against `u32` before assignment.
-    pub fn freeze(&mut self, pool: Option<&Pool>, work: &mut Work) -> Result<Generation, Refusal> {
-        let storage = self.storage.clone();
-        let mut shards = OpenGeneration {
-            scratch: Scratch::new(&storage, self.shards.len())?,
-            storage: &storage,
-        };
-        for shard in &mut self.shards {
-            shards.scratch.values.push(std::mem::take(
-                shard.open.get_mut().unwrap_or_else(PoisonError::into_inner),
-            ));
-        }
-        let result = self.freeze_open(&shards.scratch.values, pool, work);
-        match result {
-            Ok(generation) => Ok(generation),
-            Err(error) => {
-                // Every fallible reservation precedes frozen membership writes.
-                // Grown frozen capacities stay owned and charged; open entries
-                // are returned unchanged and can be retried.
-                for (shard, open) in self.shards.iter_mut().zip(shards.scratch.values.drain(..)) {
-                    *shard.open.get_mut().unwrap_or_else(PoisonError::into_inner) = open;
-                }
-                Err(error)
-            }
-        }
-    }
-
-    fn freeze_open(
-        &mut self,
-        shards: &[Open],
-        pool: Option<&Pool>,
-        work: &mut Work,
-    ) -> Result<Generation, Refusal> {
-        let storage = self.storage.clone();
-        let count: usize = shards.iter().map(|open| open.arena.len()).sum();
-        let base = self.arena.len();
-        u32::try_from(base + count).map_err(|_| Refusal::Exhausted)?;
-        let mut generation = Generation::new(base, storage.clone())?;
-        if count == 0 {
-            return Ok(generation);
-        }
-        let mut entries = Scratch::new(&storage, count)?;
-        for (shard, open) in shards.iter().enumerate() {
-            let shard = u32::try_from(shard).expect("shard count fits u32");
-            entries
-                .values
-                .extend((0..open.arena.len()).map(|local| Pending {
-                    shard,
-                    local: u32::try_from(local).expect("arena entries fit u32"),
-                }));
-        }
-        let frozen = self.frozen();
-        let content =
-            |entry: &Pending| shards[entry.shard as usize].arena.get(entry.local as usize);
-        let hash = |entry: &Pending| shards[entry.shard as usize].hashes[entry.local as usize];
-        entries.values.sort_unstable_by(|left, right| {
-            hash(left)
-                .cmp(&hash(right))
-                .then_with(|| self.order.compare(frozen, content(left), content(right)))
-        });
-        work.written += count as u64;
-        let mut scratch = Scratch::new(&storage, count)?;
-        scratch.values.extend_from_slice(&entries.values);
-        work.compares += sort::sort_with_scratch(
-            &mut entries.values,
-            &mut scratch.values,
-            pool,
-            |left, right| self.order.compare(frozen, content(left), content(right)),
-        );
-        drop(scratch);
-        storage.reserve(&mut generation.remap, shards.len(), true)?;
-        for open in shards {
-            generation.remap.push(Vec::new());
-            let remap = generation.remap.last_mut().expect("new remap lane");
-            storage.reserve(remap, open.arena.len(), true)?;
-            remap.resize(open.arena.len(), Id(0));
-        }
-        let total_words: usize = shards.iter().map(|open| open.arena.words.len()).sum();
-        u32::try_from(
-            self.arena
-                .words
-                .len()
-                .checked_add(total_words)
-                .ok_or(Refusal::Exhausted)?,
-        )
-        .map_err(|_| Refusal::Exhausted)?;
-        storage.reserve(&mut self.arena.words, total_words, true)?;
-        storage.reserve(&mut self.arena.starts, count, true)?;
-        storage.reserve(&mut self.generations, 1, false)?;
-        let arena = &self.arena;
-        for (shard, open) in self.shards.iter_mut().zip(shards) {
-            storage.table(&mut shard.frozen, open.arena.len(), |&id| {
-                hash_of(arena.get(id as usize))
-            })?;
-        }
-        // From here through publication there are no allocations or refusals.
-        for (offset, entry) in entries.values.iter().enumerate() {
-            let id = Id(u32::try_from(base + offset).expect("checked identity space"));
-            let pushed = self
-                .arena
-                .push(content(entry), &storage)
-                .expect("reserved arena");
-            debug_assert_eq!(pushed, id.0);
-            generation.remap[entry.shard as usize][entry.local as usize] = id;
-            work.written += 1;
-        }
-        let arena = &self.arena;
-        let update = |(shard, (open, remap)): (&mut Shard, (&Open, &Vec<Id>))| {
-            for (local, id) in remap.iter().enumerate() {
-                shard.frozen.insert_unique(open.hashes[local], id.0, |&id| {
-                    hash_of(arena.get(id as usize))
-                });
-            }
-        };
-        let pairs = self
-            .shards
-            .iter_mut()
-            .zip(shards.iter().zip(generation.remap.iter()));
-        match pool {
-            Some(pool) => pool.scope(|scope| {
-                let update = &update;
-                for pair in pairs {
-                    scope.spawn(move |_| update(pair));
-                }
-            }),
-            None => pairs.for_each(update),
-        }
-        work.written += count as u64;
-        self.generations
-            .push(u32::try_from(base + count).expect("checked identity space"));
-        Ok(generation)
     }
 
     /// Every final identity in content order: the generations' sorted runs

@@ -140,6 +140,7 @@ fn finish_pending(
         panic!("the small prefix fixture uses compact counters");
     };
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,
         learning: &mut scratch.learning,

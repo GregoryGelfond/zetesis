@@ -765,6 +765,9 @@ const UNSEEDED_CYCLE: &str = "a :- b. b :- a.";
 // The seed is chosen, so no atom it reaches is certain and grounding leaves
 // the a/b dependency cycle intact for general checking.
 const SEEDED_CYCLE: &str = "{seed}. a :- seed. b :- a. a :- b.";
+// A head disjunction alone is tight, checked by its shifted support; the
+// positive cycle keeps this disjunctive program on the general route.
+const DISJUNCTIVE_CYCLE: &str = "a | b. a :- b. b :- a.";
 // With a fact for its seed every atom of the cycle is certain: grounding
 // reads each body as true and the theory is three facts.
 const CERTAIN_CYCLE: &str = "seed. a :- seed. b :- a. a :- b.";
@@ -838,6 +841,20 @@ fn seeded_cycle_keeps_its_nontight_general_class() {
         ),
         Err(zetesis_ferraris::PositiveError::UnsupportedRoot { .. })
     ));
+    assert!(matches!(
+        zetesis_ferraris::TightPlan::compile(
+            owner.theory(),
+            zetesis_ferraris::TightPlanLimits::default(),
+            &Cancellation::default(),
+        ),
+        Err(zetesis_ferraris::TightError::PositiveCycle { .. })
+    ));
+}
+
+#[test]
+fn disjunctive_cycle_keeps_its_nontight_general_class() {
+    let owner = formula(DISJUNCTIVE_CYCLE);
+    assert_eq!(owner.theory().atom_count(), 2);
     assert!(matches!(
         zetesis_ferraris::TightPlan::compile(
             owner.theory(),
@@ -1027,7 +1044,7 @@ fn general_formula_selection(device: GpuApi) {
     for (source, oracle) in [
         ("{a}.", Oracle::Countermodel),
         (SEEDED_CYCLE, Oracle::Auto),
-        ("a | b.", Oracle::Auto),
+        (DISJUNCTIVE_CYCLE, Oracle::Auto),
     ] {
         let owner = formula(source);
         if oracle == Oracle::Auto {

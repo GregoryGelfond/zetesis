@@ -927,6 +927,12 @@ impl fmt::Display for Profile<'_> {
                 write!(f, ", completion scratch limit={bytes} bytes")?;
             }
         }
+        if let Some(mode) = self.0["conflict_core"]["mode"].as_str() {
+            write!(f, ", conflict cores={mode}")?;
+            if let Some(bytes) = self.0["conflict_core"]["event_bytes"].as_u64() {
+                write!(f, ", conflict event allowance={bytes} bytes")?;
+            }
+        }
         if let Some(seconds) = self.0["time_limit_seconds"].as_u64() {
             write!(f, ", time limit={seconds} s")?;
         }

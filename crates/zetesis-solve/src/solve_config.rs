@@ -152,7 +152,17 @@ pub struct SolveConfig {
     /// is lost.
     pub learning: bool,
     /// How a refuted region's decided literals are reduced to a core.
+    /// Full is the default. Used captures only original-theory classical
+    /// contradictions; Used and Off disable new objective-bound core capture.
+    /// Founded capture and matching keep their separate controls. See
+    /// [`zetesis_ferraris::ConflictCore`] for scope and refusal semantics.
     pub conflict_core: zetesis_ferraris::ConflictCore,
+    /// Admission ceiling for an optional Used-core event's simultaneous
+    /// accounted storage; see [`zetesis_ferraris::LearningLimits::conflict_event_bytes`].
+    /// Zero disables capture before an attempt or log allocation. Full and
+    /// Minimized ignore this allowance. Existing reusable closure scratch and
+    /// retained learned-row storage are separate; this is not a process RSS limit.
+    pub conflict_event_bytes: u64,
     /// When [`LearningSwitch::Disabled`], the conflict source does not capture.
     /// Measurement use.
     pub conflict_learning: LearningSwitch,

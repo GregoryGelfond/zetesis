@@ -490,10 +490,17 @@ impl Admission<'_> {
         let outer = self.total(location)? as u128 - self.catalog.owner.storage_bytes();
         let checked = owner_limits(limits, outer, location)?;
         self.catalog.owner.restart_storage_peak();
-        let result = self
-            .catalog
-            .owner
-            .commit_with(checked, || counters.work(limits, location));
+        let cancellation = counters.cancellation().cloned();
+        let result = self.catalog.owner.commit_controlled_with(
+            checked,
+            || counters.work(limits, location),
+            || {
+                cancellation
+                    .as_ref()
+                    .map_or(Ok(()), zetesis_algebra::Cancellation::poll)
+                    .map_err(|reason| super::interrupted(reason, location))
+            },
+        );
         let observed = self.owner_observed(outer, limits, counters, location);
         result.map_err(|error| atom_failure(error, limits, outer, location))?;
         observed?;

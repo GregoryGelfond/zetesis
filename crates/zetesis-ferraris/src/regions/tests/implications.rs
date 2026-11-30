@@ -115,12 +115,15 @@ fn compare_transition(
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(2);
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut actual),
         lists: &mut lists.common,
         learning: &mut lists.learning,
     };
     let result = if let Some((changed, value)) = event {
-        closure.revisit_implication(theory.view(), 2, changed, value)
+        closure
+            .revisit_implication(theory.view(), 2, changed, value, &mut Meter::local(0))
+            .unwrap()
     } else {
         let subject = Context::from(crate::OriginalSubject::new(theory, None));
         // Teaching an implication introduces no extra charged visit, even
@@ -207,6 +210,7 @@ fn implication_parent_keeps_two_charged_visits() {
             let mut quota = SinglePermits::new(limit, failure);
             let mut work = Meter::reserved(&mut quota);
             let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut actual),
                 lists: &mut lists.common,
                 learning: &mut lists.learning,
@@ -256,6 +260,7 @@ fn implication_events_preserve_frozen_boundaries() {
             lists.common.prepare(2);
             let mut work = Meter::local(2);
             let result = NarrowingState::<_, zetesis_algebra::Countermodels> {
+                hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut actual),
                 lists: &mut lists.common,
                 learning: (),

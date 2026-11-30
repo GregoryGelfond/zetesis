@@ -13,6 +13,8 @@
 //! work tariffs; each row also prepays the existing fixed key insertion tariff.
 //! `proofs/Zetesis/HeadKeyPublication.lean` states the unchanged skip law.
 
+mod control;
+
 use zetesis_core::TemplateTerm;
 use zetesis_core::atom_registry::RowColumn;
 use zetesis_core::intern::{ContentInterner, Generation, Handle, Pending, Storage, Words, Work};
@@ -23,6 +25,7 @@ use super::{
 };
 use crate::formula_ir::HeadIr;
 use crate::formula_support::heads::row_column;
+use crate::grounding_observer::Event;
 
 /// A publication whose workers stage head-key projections.
 pub(crate) struct HeadKeys;
@@ -35,7 +38,7 @@ impl HeadKeys {
     /// Intern complete staged batches in their publication order. The caller
     /// passes the reduced publication allowance while keeping worker output
     /// reservations live. Storage refusals retain the actual capacity peak and
-    /// reach the existing final freeze-work charge before propagating.
+    /// retain every completed native freeze operation before propagating.
     pub(crate) fn seen<'batch, 'plan: 'batch, 'source: 'plan, I>(
         batches: impl Fn() -> I,
         pool: Option<&zetesis_algebra::threads::Pool>,
@@ -125,9 +128,12 @@ where
         pending.slice_mut(),
         &mut freeze_work,
         map,
-        location,
+        GroundingWork {
+            limits,
+            counters,
+            location,
+        },
     );
-    let charged = counters.charge_work(u128::from(freeze_work.total()), limits, location);
     let observed = computation.storage_peak(
         &lease,
         header as u128 + storage.peak_bytes(),
@@ -144,7 +150,6 @@ where
     });
     // Settle capacity even when the next work/control boundary refused.
     let retained = retained.and_then(|bytes| lease.observe(bytes, location));
-    charged?;
     observed?;
     retained?;
     Ok(Some(Seen {
@@ -157,7 +162,8 @@ where
 }
 
 /// Intern in one fixed staged order. Its fixed row tariff was prepaid by the
-/// workers; the returned freeze tally is settled by the coordinator.
+/// workers; freeze receives an exclusive source grant and settles its exact
+/// performed prefix before returning, including on typed failure.
 fn intern_rows<'keys>(
     batches: impl Iterator<Item = KeyRows<'keys>>,
     pool: Option<&zetesis_algebra::threads::Pool>,
@@ -165,8 +171,15 @@ fn intern_rows<'keys>(
     pending: &mut [Option<Pending>],
     work: &mut Work,
     map: impl Fn(zetesis_core::intern::Refusal) -> FormulaFailure + Copy,
-    location: crate::ProgramSite,
+    source: GroundingWork<'_>,
 ) -> Result<Generation, FormulaFailure> {
+    let location = source.location;
+    source.counters.poll(location)?;
+    let cancellation = source.counters.cancellation().cloned();
+    let mut prepaid = Prepaid {
+        cancellation: cancellation.as_ref(),
+        location,
+    };
     let mut interner = ContentInterner::in_storage(Words, storage.clone()).map_err(map)?;
     let mut at = 0;
     for batch in batches {
@@ -184,7 +197,12 @@ fn intern_rows<'keys>(
                 // The worker's fixed key tariff covers this insertion.
                 // Freeze retains its independent content-determined tally.
                 let mut tariff = Work::default();
-                let handle = interner.intern(key, &mut tariff).map_err(map)?;
+                let handle = interner
+                    .intern_controlled(key, &mut prepaid, &mut tariff)
+                    .map_err(|error| match error {
+                        zetesis_core::intern::ControlledFailure::Native(error) => map(error),
+                        zetesis_core::intern::ControlledFailure::Control(error) => error,
+                    })?;
                 let Handle::Pending(id) = handle else {
                     return Err(owner(location));
                 };
@@ -193,9 +211,27 @@ fn intern_rows<'keys>(
         }
         at += rows;
     }
-    interner.freeze(pool, work).map_err(map)
+    control::freeze(&mut interner, pool, source, work, map)
     // Only the returned remap is needed for publication. The frozen
     // arena and tables drop here, after their peak has been retained.
+}
+
+/// Worker charges already admitted these inserts. Control may stop their real
+/// traversal, but no second insertion debit is introduced.
+struct Prepaid<'a> {
+    cancellation: Option<&'a zetesis_algebra::Cancellation>,
+    location: crate::ProgramSite,
+}
+impl zetesis_core::intern::Control for Prepaid<'_> {
+    type Error = FormulaFailure;
+    fn admit(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
+    fn poll(&mut self) -> Result<(), Self::Error> {
+        self.cancellation
+            .map_or(Ok(()), zetesis_algebra::Cancellation::poll)
+            .map_err(|reason| crate::formula_support::interrupted(reason, self.location))
+    }
 }
 
 fn refusal(
@@ -284,7 +320,9 @@ impl Keyer {
         if !self.keyed {
             return Ok(None);
         }
-        counters.charge_work(self.slots.len() as u128 + 2, limits, location)?;
+        counters.observe_work(Event::SupportKeyInsertionWork, |counters| {
+            counters.charge_work(self.slots.len() as u128 + 2, limits, location)
+        })?;
         self.scratch.clear();
         for slot in self.slots.iter() {
             let (Some(matched), Some(source)) = (

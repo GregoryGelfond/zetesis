@@ -11,6 +11,10 @@
 //! Copies own their arrays independently; no width changes the arithmetic
 //! count, propagation work or region's split ranking.
 
+mod used;
+
+pub(super) use used::Initialized;
+
 use std::fmt::Debug;
 use std::mem::size_of;
 
@@ -100,6 +104,11 @@ impl<C: Clone> Clone for Counters<C> {
 }
 
 impl<C: Count> Counters<C> {
+    /// Adopt a completely initialized, privately admitted cell array.
+    pub(super) fn from_cells(cells: Box<[C]>) -> Self {
+        Self(cells)
+    }
+
     /// Allocation remains the existing infallible Knowledge construction
     /// contract.
     pub(super) fn zeros(length: usize) -> Self {

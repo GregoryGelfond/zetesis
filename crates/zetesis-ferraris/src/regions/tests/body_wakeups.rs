@@ -125,6 +125,7 @@ fn a_false_body_event_owns_its_support_wakeup() {
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(3);
     let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        hooks: crate::regions::reason_hooks::NoLog,
         known: super::compact_mut(&mut knowledge),
         lists: &mut lists.common,
         learning: &mut lists.learning,
@@ -138,7 +139,9 @@ fn a_false_body_event_owns_its_support_wakeup() {
             .unwrap();
     }
     assert!(matches!(
-        closure.atom(&index, Some(&producers), None, 0, true),
+        closure
+            .atom(&index, Some(&producers), None, 0, true, &mut work)
+            .unwrap(),
         Step::Changed
     ));
     assert_eq!(closure.lists.nodes.pop(), Some((0, true)));

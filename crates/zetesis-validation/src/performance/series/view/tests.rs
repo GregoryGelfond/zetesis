@@ -115,3 +115,18 @@ fn historical_and_ordinary_profile_identities_remain_distinct() {
     .unwrap();
     assert_ne!(old, new);
 }
+
+#[test]
+fn used_profiles_show_their_explicit_event_allowance() {
+    let profile = serde_json::to_value(crate::selected::NativeExecution {
+        conflict_core: Some(crate::selected::ConflictCore::Used {
+            event_bytes: 65_536,
+        }),
+        ..Default::default()
+    })
+    .unwrap();
+    assert_eq!(
+        super::Profile(&profile).to_string(),
+        "backend=cpu, grounder=eager, oracle=auto, requested policy=ordinary, threads=1, memory allowance=executable default, conflict cores=used, conflict event allowance=65536 bytes"
+    );
+}

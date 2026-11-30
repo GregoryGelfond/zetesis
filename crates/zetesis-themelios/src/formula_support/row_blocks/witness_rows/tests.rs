@@ -585,14 +585,19 @@ fn assert_staging_receipts(keyed: bool) {
     };
     let mut complete = Accounting::default();
     let mut complete_peak = None;
+    let mut key_work = None;
     let batch = complete
         .controlled(None, Work::worker(true), rule.location, |local| {
             let result = stage_for_receipt(&plan, &append, &limits, local, keyed);
             complete_peak = local.observed.snapshot().support_peak_bytes;
+            key_work = local.observed.snapshot().support_key_insertion_work;
             result
         })
         .unwrap();
     assert_eq!(batch.len(), 4);
+    // JOIN derives four rows, each with two projected head slots. The existing
+    // insertion tariff is four per row; projection/transport/freeze are separate.
+    assert_eq!(key_work, Some(if keyed { 4 * (2 + 2) } else { 0 }));
     if keyed {
         assert_eq!(batch.key_width, 2);
         assert_eq!(
@@ -904,6 +909,8 @@ struct Grounded {
     atoms: Vec<Atom>,
     work: u64,
     head_work: Option<u64>,
+    key_insertion_work: Option<u64>,
+    join_work: Option<u64>,
     peak_bytes: Option<u64>,
     tasks: usize,
 }
@@ -936,6 +943,8 @@ fn ground(source: &str, workers: Option<usize>) -> Grounded {
     let catalog = result.unwrap();
     let profile = counters.observed.snapshot();
     let head_work = profile.support_head_work;
+    let key_insertion_work = profile.support_key_insertion_work;
+    let join_work = profile.support_join_work;
     let peak_bytes = profile.support_peak_bytes;
     let work = counters.accounting.work - before;
     let snapshot = catalog
@@ -952,6 +961,8 @@ fn ground(source: &str, workers: Option<usize>) -> Grounded {
         atoms,
         work,
         head_work,
+        key_insertion_work,
+        join_work,
         peak_bytes,
         tasks,
     }
@@ -971,6 +982,12 @@ fn keyed_support_publication_is_serial_exact_and_receipt_identical_across_worker
         let first = first.get_or_insert_with(|| ground(source, Some(1)));
         assert_eq!(actual.work, first.work, "workers={workers}");
         assert_eq!(actual.head_work, first.head_work, "workers={workers}");
+        assert_eq!(
+            actual.key_insertion_work, first.key_insertion_work,
+            "workers={workers}"
+        );
+        assert!(actual.key_insertion_work.unwrap() > 0);
+        assert!(actual.key_insertion_work.unwrap() <= actual.join_work.unwrap());
         assert_eq!(actual.peak_bytes, first.peak_bytes, "workers={workers}");
     }
 }

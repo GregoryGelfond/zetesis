@@ -48,6 +48,8 @@
 # Performance and testing
 
 - [Performance results](reference/performance.md)
+  - [0.9.0 release accounting CPU comparison](reference/cpu-0.9.0-release.md)
+  - [Historical 0.9.0 development CPU comparison](reference/cpu-0.9.0.md)
   - [0.8.0 CPU comparisons](reference/cpu-0.8.0.md)
   - [0.7.0 CPU comparisons](reference/cpu-0.7.0.md)
   - [Final 0.6.0 CPU check](reference/cpu-corpus-final-20261014.md)
@@ -70,7 +72,7 @@
 - [Validating an implementation change](reference/validation.md)
   - [Measurement protocols](reference/measurement-protocols.md)
   - [Source revision identities](reference/source-revisions.md)
-  - [Coverage and Metal qualification](reference/coverage-0.8.0.md)
+  - [Version 0.8.0 coverage and Metal qualification](reference/coverage-0.8.0.md)
   - [Version 0.7.0 coverage](reference/coverage-0.7.0.md)
   - [Version 0.6.0 coverage](reference/coverage-0.6.0.md)
   - [Version 0.5.0 coverage](reference/coverage-0.5.0.md)

@@ -24,7 +24,9 @@ mod incremental_tests;
 mod possible_sums;
 mod prefixes;
 mod propagate;
+mod reasons;
 mod residual;
+mod used;
 
 #[derive(Clone, Debug)]
 pub(super) struct Thresholds {
@@ -295,6 +297,18 @@ impl Thresholds {
             row.guards.iter().flat_map(move |&(parent, _)| {
                 row.terms.iter().map(move |&(child, _)| (child, parent))
             })
+        })
+    }
+
+    pub(super) fn try_knowledge<Q: zetesis_algebra::Quota + ?Sized>(
+        &self,
+        work: &mut zetesis_algebra::Meter<'_, Q>,
+        temporary: &mut super::minimized::Temporary,
+    ) -> Result<Box<[State]>, zetesis_algebra::Failure<Q::Error>> {
+        super::minimized::boxed(self.rows.len(), work, temporary, |position, work| {
+            // The same eight field assignments as reset_used, admitted as
+            // one constant kernel before any assignment executes.
+            work.bounded(8, || (self.rows[position].state(), 8))
         })
     }
 

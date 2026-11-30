@@ -15,7 +15,7 @@
 //! row length K and E grouped terms, and leaves the existing logical index
 //! receipt unchanged. It creates neither guard pairs nor new formula nodes.
 
-use zetesis_algebra::{Failure, Quota};
+use zetesis_algebra::Quota;
 
 use zetesis_algebra::Stop;
 
@@ -86,7 +86,9 @@ fn links(rows: &[Row]) -> Result<Vec<(usize, usize)>, Stop> {
     Ok(links)
 }
 
-impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
+impl<W: Count, C: crate::regions::ReadingClass, H: crate::regions::reason_hooks::Hooks>
+    NarrowingState<'_, W, C, H>
+{
     /// Consume one dirty row and its actual neighbour visits. Tightening a
     /// requirement queues the target even when it has no guard at that bound;
     /// absent intermediate guards therefore cannot interrupt transitive closure.
@@ -99,25 +101,27 @@ impl<W: Count, C: crate::regions::ReadingClass> NarrowingState<'_, W, C> {
         index: &Narrower,
         row: usize,
         work: &mut Meter<'_, Q>,
-    ) -> Result<Step, Failure<Q::Error>> {
-        work.tick()?;
+    ) -> Result<Step, H::Error<Q::Error>> {
+        self.hooks.visit(work)?;
         let source = self.known.thresholds[row];
         let length = index.thresholds.rows[row].terms.len();
         let mut step = Step::Unchanged;
         for &target in index.thresholds.related(row) {
-            work.tick()?;
+            self.hooks.visit(work)?;
             let target_length = index.thresholds.rows[target].terms.len();
-            let state = &mut self.known.thresholds[target];
+            let state = self.known.thresholds[target];
             let mut changed = false;
             if length <= target_length && state.lower < source.lower {
-                state.lower = source.lower;
+                self.row_requirement_from_row(target, row, false, work)?;
+                self.known.thresholds[target].lower = source.lower;
                 changed = true;
             }
             if length >= target_length
                 && let Some(upper) = source.upper
                 && state.upper.is_none_or(|prior| upper < prior)
             {
-                state.upper = Some(upper);
+                self.row_requirement_from_row(target, row, true, work)?;
+                self.known.thresholds[target].upper = Some(upper);
                 changed = true;
             }
             if changed {

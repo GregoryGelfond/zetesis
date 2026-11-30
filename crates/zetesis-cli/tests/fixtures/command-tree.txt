@@ -67,9 +67,13 @@ command zetesis | An answer-set solver
       index=None action=Set num_args=Some(0) value_names=Some(["DISABLE_LEARNING"]) delimiter=None terminator=None parser=HiddenDisable flags=[] conflicts=[]
       help "Disable every learned-row source. Answers are unchanged; only pruning is lost. Measurement use"
       long ""
-    arg learning_conflict_core long=Some("learning-conflict-core") short=None aliases=None values=["full", "minimized"] defaults=["full"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
+    arg learning_conflict_core long=Some("learning-conflict-core") short=None aliases=None values=["off", "used", "full", "minimized"] defaults=["full"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
       index=None action=Set num_args=Some(1) value_names=Some(["LEARNING_CONFLICT_CORE"]) delimiter=None terminator=None parser=ConflictCore flags=[] conflicts=[]
       help "How a refuted region's decided literals are reduced to a core. Measurement use; the default records a full decided-literal core"
+      long ""
+    arg learning_conflict_event_bytes long=Some("learning-conflict-event-bytes") short=None aliases=None values=[] defaults=[] hidden=true short_help_hidden=false heading=Some("Advanced controls")
+      index=None action=Set num_args=Some(1) value_names=Some(["BYTES"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
+      help "Optional Used-core event allowance in bytes; required explicitly with Used. Zero declines explanation capture. Not a process RSS limit"
       long ""
     arg disable_conflict_learning long=Some("disable-conflict-learning") short=None aliases=None values=[] defaults=["false"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
       index=None action=Set num_args=Some(0) value_names=Some(["DISABLE_CONFLICT_LEARNING"]) delimiter=None terminator=None parser=HiddenDisable flags=[] conflicts=[]
@@ -408,9 +412,13 @@ command zetesis | An answer-set solver
       index=None action=Set num_args=Some(0) value_names=Some(["DISABLE_LEARNING"]) delimiter=None terminator=None parser=HiddenDisable flags=[] conflicts=[]
       help "Disable every learned-row source. Answers are unchanged; only pruning is lost. Measurement use"
       long ""
-    arg learning_conflict_core long=Some("learning-conflict-core") short=None aliases=None values=["full", "minimized"] defaults=["full"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
+    arg learning_conflict_core long=Some("learning-conflict-core") short=None aliases=None values=["off", "used", "full", "minimized"] defaults=["full"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
       index=None action=Set num_args=Some(1) value_names=Some(["LEARNING_CONFLICT_CORE"]) delimiter=None terminator=None parser=ConflictCore flags=[] conflicts=[]
       help "How a refuted region's decided literals are reduced to a core. Measurement use; the default records a full decided-literal core"
+      long ""
+    arg learning_conflict_event_bytes long=Some("learning-conflict-event-bytes") short=None aliases=None values=[] defaults=[] hidden=true short_help_hidden=false heading=Some("Advanced controls")
+      index=None action=Set num_args=Some(1) value_names=Some(["BYTES"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
+      help "Optional Used-core event allowance in bytes; required explicitly with Used. Zero declines explanation capture. Not a process RSS limit"
       long ""
     arg disable_conflict_learning long=Some("disable-conflict-learning") short=None aliases=None values=[] defaults=["false"] hidden=true short_help_hidden=false heading=Some("Advanced controls")
       index=None action=Set num_args=Some(0) value_names=Some(["DISABLE_CONFLICT_LEARNING"]) delimiter=None terminator=None parser=HiddenDisable flags=[] conflicts=[]

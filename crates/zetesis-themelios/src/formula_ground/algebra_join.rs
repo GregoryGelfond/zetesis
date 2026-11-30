@@ -17,7 +17,8 @@
 //! support atom.
 
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+mod storage;
+use storage::{Columns, Map, OwnedBindings, Resources, Vector};
 
 use themelios_program::program::{DefaultNegation, Relation};
 use zetesis_algebra::{Atoms, Bindings, JoinMethod, JoinStats, join};
@@ -26,7 +27,9 @@ use zetesis_core::catalog::{CatalogRead, PredicateRef, TermKey, TermRef};
 
 use crate::formula_binding::Binding;
 use crate::formula_ir::{Expression, HeadIr, LiteralIr, Operation, RuleIr};
-use crate::formula_support::{Computation, Counters, Support};
+use crate::formula_support::{
+    Computation, Context, Counters, GroundingWork, StorageLease, Support,
+};
 use crate::{FormulaFailure, FormulaLimits, ProgramSite};
 
 /// Realized as a sorted merge. Hash join was measured earlier and is not
@@ -41,14 +44,15 @@ fn method() -> JoinMethod {
 /// new rows. `TermRef` cannot be stored here, because `Support` is recreated
 /// each round; `TermKey` is reborrowed through the current `CatalogRead`.
 struct InternCache {
-    keys: HashMap<i32, TermKey>,
-    bodies: HashMap<usize, CachedBody>,
+    keys: Map<i32, TermKey>,
+    bodies: Map<usize, CachedBody>,
     /// Keys in `TermRef` order, grown by merging keys first seen at emit.
-    sorted_keys: Vec<i32>,
+    sorted_keys: Vector<i32>,
     /// Dense ranks of `sorted_keys`. Relative order is `TermRef` order, so
     /// ranks over a superset of one visit's output keys still sort that
     /// visit correctly.
     rank: RankTable,
+    header: Option<StorageLease>,
 }
 
 /// Rank of each interned key, indexed by the key's catalog position when
@@ -57,8 +61,8 @@ struct InternCache {
 enum RankTable {
     #[default]
     Empty,
-    Dense(Vec<u32>),
-    Sparse(HashMap<i32, u32>),
+    Dense(Vector<u32>),
+    Sparse(Map<i32, u32>),
 }
 
 impl RankTable {
@@ -67,26 +71,36 @@ impl RankTable {
     /// Build from keys in rank order. Dense when the largest position is
     /// at most four times the key count plus a small floor, so the vector
     /// never costs much more than the hash map it replaces.
-    fn from_sorted(keys: &[i32]) -> Self {
+    fn from_sorted(
+        keys: &[i32],
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Self, FormulaFailure> {
         if keys.is_empty() {
-            return Self::Empty;
+            return Ok(Self::Empty);
         }
-        let max = keys.iter().map(|&key| key_index(key)).max().unwrap_or(0);
+        let mut max = 0;
+        for &key in keys {
+            resources.charge(1)?;
+            max = max.max(key_index(key));
+        }
         if max <= keys.len().saturating_mul(4).saturating_add(4096) {
-            let mut dense = vec![Self::ABSENT; max + 1];
+            let mut dense = Vector::default();
+            dense.resize(max + 1, Self::ABSENT, resources)?;
             for (rank, &key) in keys.iter().enumerate() {
+                resources.charge(1)?;
                 dense[key_index(key)] = u32::try_from(rank).expect("intern-cache rank fits in u32");
             }
-            Self::Dense(dense)
+            Ok(Self::Dense(dense))
         } else {
-            let mut sparse = HashMap::with_capacity(keys.len());
+            let mut sparse = Map::default();
             for (rank, &key) in keys.iter().enumerate() {
                 sparse.insert(
                     key,
                     u32::try_from(rank).expect("intern-cache rank fits in u32"),
-                );
+                    resources,
+                )?;
             }
-            Self::Sparse(sparse)
+            Ok(Self::Sparse(sparse))
         }
     }
 
@@ -97,7 +111,7 @@ impl RankTable {
                 .get(key_index(key))
                 .copied()
                 .filter(|&rank| rank != Self::ABSENT),
-            Self::Sparse(sparse) => sparse.get(&key).copied(),
+            Self::Sparse(sparse) => sparse.values.get(&key).copied(),
         }
     }
 
@@ -111,19 +125,36 @@ fn key_index(key: i32) -> usize {
     u32::from_ne_bytes(key.to_ne_bytes()) as usize
 }
 
+#[derive(Default)]
 struct CachedBody {
     rows: usize,
-    columns: Vec<Vec<i32>>,
+    columns: Columns,
+}
+
+struct BodyLoan {
+    body: CachedBody,
+    header: StorageLease,
 }
 
 impl InternCache {
     fn new() -> Self {
         Self {
-            keys: HashMap::new(),
-            bodies: HashMap::new(),
-            sorted_keys: Vec::new(),
+            keys: Map::default(),
+            bodies: Map::default(),
+            sorted_keys: Vector::default(),
             rank: RankTable::Empty,
+            header: None,
         }
+    }
+    fn admit(&mut self, resources: &Resources<'_, '_, '_>) -> Result<(), FormulaFailure> {
+        if let Some(header) = &self.header {
+            resources
+                .computation
+                .allowance(header, resources.limits, resources.location)?;
+        } else {
+            self.header = Some(resources.header(size_of::<Self>())?);
+        }
+        Ok(())
     }
 }
 
@@ -181,7 +212,7 @@ pub(crate) fn body_repeats_head(rule: &RuleIr, support: &Support<'_>) -> bool {
 /// Columnar bindings together with the interned terms their keys denote.
 pub(crate) struct Evaluated<'a> {
     /// Projected body variables, keyed by interned catalog identity.
-    pub(crate) bindings: Bindings,
+    pub(crate) bindings: OwnedBindings,
     terms: TermMap<'a>,
 }
 
@@ -200,14 +231,15 @@ impl Evaluated<'_> {
         row: usize,
         buffer: &mut [i32],
     ) -> Result<(), FormulaFailure> {
+        let resources = Resources::new(computation, limits, counters, location);
         self.bindings.row_into(row, buffer);
         for (slot, &key) in buffer.iter().enumerate() {
             let term = self
                 .terms
-                .get(key)
+                .get(key, &resources)?
                 .expect("join keys are interned from the snapshot");
-            assignment.set_term_with(slot, term, computation.read(), location, || {
-                counters.work(limits, location)
+            assignment.set_term_with(slot, term, resources.computation.read(), location, || {
+                resources.charge(1)
             })?;
         }
         Ok(())
@@ -224,70 +256,86 @@ impl Evaluated<'_> {
     /// Ranks are maintained incrementally in the support-run intern cache
     /// (only new keys are TermRef-sorted and merged). The decorated row
     /// keys are then radix-sorted as integers.
-    pub(crate) fn emission_order(&self, rule: &RuleIr, support: &Support<'_>) -> Vec<usize> {
-        let mut rows: Vec<usize> = self.bindings.row_range().collect();
+    pub(crate) fn emission_order(
+        &self,
+        rule: &RuleIr,
+        support: &Support<'_>,
+        computation: &Computation<'_, '_>,
+        limits: &FormulaLimits,
+        counters: &mut Counters,
+    ) -> Result<Vector<usize>, FormulaFailure> {
+        let resources = Resources::new(computation, limits, counters, rule.location);
+        let mut rows = Vector::new(&resources)?;
+        rows.reserve(self.bindings.len(), &resources)?;
+        for row in self.bindings.row_range() {
+            rows.push(row, &resources)?;
+        }
         let HeadIr::Normal(Some(head)) = &rule.head else {
-            return rows;
+            return Ok(rows);
         };
         let Some(view) = support.components() else {
-            return rows;
+            return Ok(rows);
         };
         let Some(pattern) = head.resolve(view) else {
-            return rows;
+            return Ok(rows);
         };
         let width = self.bindings.width();
-        let mut slots = Vec::with_capacity(pattern.predicate().arity());
+        let mut columns = Vector::new(&resources)?;
         for index in 0..pattern.predicate().arity() {
+            resources.charge(1)?;
             match pattern.terms().at(index) {
-                Some(TemplateTerm::Variable(slot)) if slot < width => slots.push(Some(slot)),
-                Some(TemplateTerm::Constant(_)) => slots.push(None),
-                _ => return rows,
+                Some(TemplateTerm::Variable(slot)) if slot < width => {
+                    columns.push(self.bindings.column(slot), &resources)?;
+                }
+                Some(TemplateTerm::Constant(_)) => {}
+                _ => return Ok(rows),
             }
         }
-        // Rank interned keys once by TermRef order, then sort rows by
-        // integer ranks. Repeated structural compares were dominating
-        // support time, especially on sg at many threads.
-        let columns: Vec<Option<&[i32]>> = slots
-            .iter()
-            .map(|slot| slot.map(|slot| self.bindings.column(slot)))
-            .collect();
-        let ranks = self
-            .terms
-            .ranks_incremental(columns.iter().copied().flatten(), rows.len());
-        let rank = |key: i32| {
+        let ranks =
+            self.terms
+                .ranks_incremental(columns.iter().copied(), rows.len(), &resources)?;
+        let rank = |key| {
             ranks
                 .table
                 .get(key)
                 .expect("join keys are interned from the snapshot")
         };
-        let columns: Vec<&[i32]> = columns.into_iter().flatten().collect();
         let arity = columns.len();
         if arity > MAX_HEAD || u32::try_from(rows.len()).is_err() {
-            rows.sort_by(|&left, &right| {
-                for column in &columns {
-                    match rank(column[left]).cmp(&rank(column[right])) {
-                        std::cmp::Ordering::Equal => {}
-                        ordering => return ordering,
+            let mut scratch = Vector::new(&resources)?;
+            scratch.resize(rows.len(), 0, &resources)?;
+            zetesis_core::checked_sort::sort(
+                &mut rows,
+                &mut scratch,
+                |cells, left, right, permit| {
+                    for column in columns.iter() {
+                        permit()?;
+                        let ordering = rank(column[cells[left]]).cmp(&rank(column[cells[right]]));
+                        if !ordering.is_eq() {
+                            return Ok(ordering);
+                        }
                     }
-                }
-                left.cmp(&right)
-            });
-            return rows;
+                    permit()?;
+                    Ok(cells[left].cmp(&cells[right]))
+                },
+                &mut || resources.charge(1),
+            )?;
+            return Ok(rows);
         }
-        // Decorate once with row-width keys (`arity` ranks per row), then
-        // integer-sort row positions. HashMap lookups inside a comparator
-        // were dominating support time because each comparison re-probed
-        // ranks.
-        let mut keys = Vec::with_capacity(rows.len() * arity);
-        for &row in &rows {
-            for column in &columns {
-                keys.push(rank(column[row]));
+        let mut keys = Vector::new(&resources)?;
+        for &row in rows.iter() {
+            for column in columns.iter() {
+                resources.charge(1)?;
+                keys.push(rank(column[row]), &resources)?;
             }
         }
-        radix_sort_keys(&keys, arity, ranks.sorted_len, rows.len())
-            .into_iter()
-            .map(|position| rows[position as usize])
-            .collect()
+        let order = radix_sort_keys(&keys, arity, ranks.sorted_len, rows.len(), &resources)?;
+        let mut sorted = Vector::new(&resources)?;
+        sorted.reserve(order.len(), &resources)?;
+        for &position in order.iter() {
+            sorted.push(rows[position as usize], &resources)?;
+        }
+        Ok(sorted)
     }
 }
 
@@ -295,25 +343,42 @@ impl Evaluated<'_> {
 pub(crate) fn evaluate<'a>(
     rule: &'a RuleIr,
     support: &'a Support<'_>,
-    limits: &FormulaLimits,
-    counters: &mut Counters,
-    location: ProgramSite,
+    context: Context<'_, &Computation<'_, '_>>,
     allow_negation: bool,
     pending: &[usize],
 ) -> Result<Option<Evaluated<'a>>, FormulaFailure> {
-    let Some(plan) = plan(rule, support) else {
+    let Context {
+        computation,
+        work:
+            GroundingWork {
+                limits,
+                counters,
+                location,
+            },
+    } = context;
+    let resources = Resources::new(computation, limits, counters, location);
+    let Some(plan) = plan(rule, support, &resources)? else {
         return Ok(None);
     };
+
     // `allow_negation` is computed by the hook from decided() plus the
     // defining component's reached (N1) or settled (N2) stage. Without
     // that gate, an empty snapshot is not evidence of completeness.
     if !plan.negated.is_empty() && !allow_negation {
         return Ok(None);
     }
-    let mut account = |amount: u64| charge(counters, limits, location, amount);
-    let mut terms = TermMap::for_support(support);
-    let deltas = delta_atoms(rule, support, &plan.atoms);
-    let Some(projected) = semi_naive(&plan, &deltas, support, &mut terms, &mut account)? else {
+    let mut account = |amount: u64| resources.charge(amount);
+    let mut terms = TermMap::for_support(support, &resources)?;
+    let deltas = delta_atoms(rule, support, &plan.atoms, &resources)?;
+    let Some(projected) = semi_naive(
+        &plan,
+        &deltas,
+        support,
+        &mut terms,
+        &mut account,
+        &resources,
+    )?
+    else {
         return Ok(None);
     };
     let Some(filtered) = apply_residuals(
@@ -323,10 +388,13 @@ pub(crate) fn evaluate<'a>(
         &mut terms,
         pending,
         &mut account,
+        &resources,
     )?
     else {
         return Ok(None);
     };
+    #[cfg(test)]
+    TEST_EVALUATIONS.with(|count| count.set(count.get() + 1));
     Ok(Some(Evaluated {
         bindings: filtered,
         terms,
@@ -345,55 +413,70 @@ fn load_slice<'a>(
     terms: &mut TermMap<'a>,
     from_row: usize,
     until_row: Option<usize>,
-) -> Option<Vec<Vec<i32>>> {
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<Columns>, FormulaFailure> {
     let count = support.row_count(predicate);
     let position = predicate.canonical_position();
+    // The map retains its entry capacity while this separate stack owner lends
+    // the body. Column payload leases move with the body, including on refusal.
+    let header = resources.header(size_of::<BodyLoan>())?;
+    resources.charge(1)?;
     let cached = position
-        .and_then(|position| INTERN.with(|cell| cell.borrow_mut().bodies.remove(&position)));
-    let (from, mut columns) = match cached {
-        Some(cached) if cached.rows <= count && cached.columns.len() == arity => {
-            (cached.rows, cached.columns)
-        }
-        _ => (0, vec![Vec::with_capacity(count); arity]),
+        .and_then(|position| INTERN.with(|cell| cell.borrow_mut().bodies.values.remove(&position)));
+    let mut loan = BodyLoan {
+        body: cached.unwrap_or_default(),
+        header,
     };
-    if from == 0 && columns.iter().any(|column| !column.is_empty()) {
-        columns = vec![Vec::with_capacity(count); arity];
+    if loan.body.rows > count || loan.body.columns.len() != arity {
+        loan.body = CachedBody::default();
     }
+    while loan.body.columns.len() < arity {
+        loan.body.columns.push_empty(resources)?;
+    }
+    let from = loan.body.rows;
     for row in support.rows_from(predicate, from) {
-        for (column, values) in columns.iter_mut().enumerate() {
-            let key = terms.insert(row.value(column)?)?;
-            values.push(key);
+        for column in 0..arity {
+            let Some(term) = row.value(column) else {
+                return Ok(None);
+            };
+            let Some(key) = terms.insert(term, resources)? else {
+                return Ok(None);
+            };
+            loan.body.columns.push_cell(column, key, resources)?;
         }
     }
-    if columns
+    if loan
+        .body
+        .columns
         .iter()
-        .any(|column| column.len() != columns[0].len())
+        .any(|column| column.len() != loan.body.columns[0].len())
     {
-        return None;
+        return Ok(None);
     }
-    let slice = slice_raw(&columns, from_row, until_row);
+    loan.body.rows = loan.body.columns.first().map_or(0, Vec::len);
+    let slice = slice_raw(&loan.body.columns, from_row, until_row, resources)?;
     if let Some(position) = position {
-        INTERN.with(|cell| {
-            cell.borrow_mut().bodies.insert(
-                position,
-                CachedBody {
-                    rows: columns.first().map_or(0, Vec::len),
-                    columns,
-                },
-            );
-        });
+        let BodyLoan { body, header } = loan;
+        INTERN.with(|cell| cell.borrow_mut().bodies.insert(position, body, resources))?;
+        drop(header);
     }
-    Some(slice)
+    Ok(Some(slice))
 }
 
-fn slice_raw(columns: &[Vec<i32>], from: usize, until: Option<usize>) -> Vec<Vec<i32>> {
+fn slice_raw(
+    columns: &[Vec<i32>],
+    from: usize,
+    until: Option<usize>,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Columns, FormulaFailure> {
     let len = columns.first().map_or(0, Vec::len);
     let until = until.unwrap_or(len).min(len);
     let from = from.min(until);
-    columns
-        .iter()
-        .map(|column| column[from..until].to_vec())
-        .collect()
+    let mut slice = Columns::new(resources)?;
+    for column in columns {
+        slice.copy_column(&column[from..until], resources)?;
+    }
+    Ok(slice)
 }
 
 fn semi_naive<'a>(
@@ -402,98 +485,129 @@ fn semi_naive<'a>(
     support: &'a Support<'_>,
     terms: &mut TermMap<'a>,
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
-) -> Result<Option<Bindings>, FormulaFailure> {
-    let mut bounds_list = delta_bounds(&plan.atoms, support, deltas);
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<OwnedBindings>, FormulaFailure> {
+    let mut bounds_list = delta_bounds(&plan.atoms, support, deltas, resources)?;
     if bounds_list.is_empty() {
-        bounds_list.push(vec![(0, None); plan.atoms.len()]);
-        // No delta and no full fallback: a visit with no new rows in any
-        // body relation should emit nothing, not rejoin the snapshot.
         if !deltas.is_empty() {
-            return Ok(Some(Bindings::empty(plan.width)));
+            let mut empty = Columns::new(resources)?;
+            for _ in 0..plan.width {
+                empty.push_empty(resources)?;
+            }
+            return empty.bindings(resources);
+        }
+        let mut bounds = Vector::new(resources)?;
+        bounds.resize(plan.atoms.len(), (0, None), resources)?;
+        bounds_list.reserve(1, resources)?;
+        bounds_list.push(bounds.embedded(resources.location)?, resources)?;
+    }
+    let mut rows = Columns::new(resources)?;
+    for bounds in bounds_list.iter() {
+        let Some((table, slots)) =
+            join_atoms(&plan.atoms, bounds, support, terms, account, resources)?
+        else {
+            return Ok(None);
+        };
+        let Some(projected) = project_slots(&table, &slots, plan.width, account, resources)? else {
+            return Ok(None);
+        };
+        for row in projected.row_range() {
+            rows.push_empty(resources)?;
+            let index = rows.len() - 1;
+            rows.reserve_column(index, projected.width(), resources)?;
+            for column in 0..projected.width() {
+                rows.push_cell(index, projected.column(column)[row], resources)?;
+            }
         }
     }
-    let mut rows = Vec::new();
-    for bounds in &bounds_list {
-        let Some((table, slots)) = join_atoms(&plan.atoms, bounds, support, terms, account)? else {
-            return Ok(None);
-        };
-        let Some(projected) = project_slots(&table, &slots, plan.width, account)? else {
-            return Ok(None);
-        };
-        rows.extend(projected.to_rows());
+    let mut columns = Columns::new(resources)?;
+    for _ in 0..plan.width {
+        columns.push_empty(resources)?;
     }
-    let mut columns = vec![Vec::with_capacity(rows.len()); plan.width];
-    for row in &rows {
+    for row in rows.iter() {
         account(1)?;
-        for (column, &value) in columns.iter_mut().zip(row.iter()) {
-            column.push(value);
+        for (column, &value) in row.iter().enumerate() {
+            columns.push_cell(column, value, resources)?;
         }
     }
-    match Bindings::from_columns(columns) {
-        Ok(bindings) => Ok(Some(bindings)),
-        Err(_) => Ok(None),
-    }
+    columns.bindings(resources)
 }
 
-fn recursive_atoms(rule: &RuleIr, support: &Support<'_>, atoms: &[PlannedAtom<'_>]) -> Vec<usize> {
+fn recursive_atoms(
+    rule: &RuleIr,
+    support: &Support<'_>,
+    atoms: &[PlannedAtom<'_>],
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Vector<usize>, FormulaFailure> {
+    let mut recursive = Vector::new(resources)?;
     let HeadIr::Normal(Some(head)) = &rule.head else {
-        return Vec::new();
+        return Ok(recursive);
     };
     let Some(view) = support.components() else {
-        return Vec::new();
+        return Ok(recursive);
     };
     let Some(pattern) = head.resolve(view) else {
-        return Vec::new();
+        return Ok(recursive);
     };
     let predicate = pattern.predicate();
-    atoms
-        .iter()
-        .enumerate()
-        .filter(|(_, atom)| atom.predicate == predicate)
-        .map(|(index, _)| index)
-        .collect()
+    for (index, atom) in atoms.iter().enumerate() {
+        resources.charge(1)?;
+        if atom.predicate == predicate {
+            recursive.push(index, resources)?;
+        }
+    }
+    Ok(recursive)
 }
 
-/// Body occurrences semi-naive evaluation takes a delta of: every
-/// occurrence of the head predicate, and every other occurrence whose
-/// relation grew since the previous round. A derived partner (a lower
-/// component, or any rule's head under a positive-flat plan) can grow
-/// after the recursive rule's first visit; its new rows must still meet
-/// the recursive relation's old rows, or the fixpoint stops short.
-/// Partners that did not grow have no new rows, so they add no part.
-fn delta_atoms(rule: &RuleIr, support: &Support<'_>, atoms: &[PlannedAtom<'_>]) -> Vec<usize> {
-    let recursive = recursive_atoms(rule, support, atoms);
-    atoms
-        .iter()
-        .enumerate()
-        .filter(|&(index, atom)| {
-            recursive.contains(&index)
-                || support.old_rows(atom.predicate) < support.row_count(atom.predicate)
-        })
-        .map(|(index, _)| index)
-        .collect()
+/// Same recursive-or-grown occurrence set and original occurrence order.
+fn delta_atoms(
+    rule: &RuleIr,
+    support: &Support<'_>,
+    atoms: &[PlannedAtom<'_>],
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Vector<usize>, FormulaFailure> {
+    let recursive = recursive_atoms(rule, support, atoms, resources)?;
+    let mut deltas = Vector::new(resources)?;
+    for (index, atom) in atoms.iter().enumerate() {
+        resources.charge(1)?;
+        if recursive.contains(&index)
+            || support.old_rows(atom.predicate) < support.row_count(atom.predicate)
+        {
+            deltas.push(index, resources)?;
+        }
+    }
+    Ok(deltas)
 }
+
+type RowBounds = (usize, Option<usize>);
+type DeltaBounds = Vector<Vector<RowBounds>>;
 
 fn delta_bounds(
     atoms: &[PlannedAtom<'_>],
     support: &Support<'_>,
     deltas: &[usize],
-) -> Vec<Vec<(usize, Option<usize>)>> {
-    let mut parts = Vec::new();
+    resources: &Resources<'_, '_, '_>,
+) -> Result<DeltaBounds, FormulaFailure> {
+    let mut parts = Vector::new(resources)?;
     for (k, &index) in deltas.iter().enumerate() {
+        resources.charge(1)?;
         let old = support.old_rows(atoms[index].predicate);
         let count = support.row_count(atoms[index].predicate);
         if old >= count {
             continue;
         }
-        let mut bounds = vec![(0, None); atoms.len()];
+        let mut bounds = Vector::new(resources)?;
+        bounds.resize(atoms.len(), (0, None), resources)?;
         for &previous in deltas.iter().take(k) {
+            resources.charge(1)?;
             bounds[previous] = (0, Some(support.old_rows(atoms[previous].predicate)));
         }
+        resources.charge(1)?;
         bounds[index] = (old, None);
-        parts.push(bounds);
+        parts.reserve(1, resources)?;
+        parts.push(bounds.embedded(resources.location)?, resources)?;
     }
-    parts
+    Ok(parts)
 }
 
 fn join_atoms<'a>(
@@ -502,25 +616,32 @@ fn join_atoms<'a>(
     support: &'a Support<'_>,
     terms: &mut TermMap<'a>,
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
-) -> Result<Option<(Atoms, Vec<usize>)>, FormulaFailure> {
-    let mut current: Option<(Atoms, Vec<usize>)> = None;
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<(Atoms, Vector<usize>)>, FormulaFailure> {
+    let mut current: Option<(Atoms, Vector<usize>)> = None;
     for (atom, &(from_row, until_row)) in atoms.iter().zip(bounds) {
         let Some(table) = term_table(
             support,
             atom.predicate,
-            from_row,
-            until_row,
+            (from_row, until_row),
             atom.arity,
             terms,
             account,
+            resources,
         )?
         else {
             return Ok(None);
         };
         current = Some(match current {
-            None => (table, atom.slots.clone()),
+            None => {
+                let mut slots = Vector::new(resources)?;
+                slots.copy_from_slice(&atom.slots, resources)?;
+                (table, slots)
+            }
             Some((left, left_slots)) => {
-                let Some((left_keys, right_keys)) = key_columns(&left_slots, &atom.slots) else {
+                let Some((left_keys, right_keys)) =
+                    key_columns(&left_slots, &atom.slots, resources)?
+                else {
                     return Ok(None);
                 };
                 let mut stats = JoinStats::default();
@@ -536,8 +657,10 @@ fn join_atoms<'a>(
                 else {
                     return Ok(None);
                 };
-                let slots = [left_slots.as_slice(), atom.slots.as_slice()].concat();
-                (bindings_to_atoms(&joined, account)?, slots)
+                let mut slots = Vector::new(resources)?;
+                slots.copy_from_slice(&left_slots, resources)?;
+                slots.copy_from_slice(&atom.slots, resources)?;
+                (bindings_to_atoms(&joined, account, resources)?, slots)
             }
         });
     }
@@ -554,77 +677,131 @@ fn join_atoms<'a>(
 struct TermMap<'a> {
     witness: Option<TermRef<'a>>,
     read: Option<CatalogRead<'a>>,
-    resolved: RefCell<HashMap<i32, TermRef<'a>>>,
+    resolved: RefCell<Map<i32, TermRef<'a>>>,
+    _header: StorageLease,
 }
 
 impl<'a> TermMap<'a> {
-    fn for_support(support: &'a Support<'_>) -> Self {
-        Self {
+    fn for_support(
+        support: &'a Support<'_>,
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Self, FormulaFailure> {
+        INTERN.with(|cell| cell.borrow_mut().admit(resources))?;
+        Ok(Self {
             witness: None,
             read: support.catalog_read(),
-            resolved: RefCell::new(HashMap::new()),
-        }
+            resolved: RefCell::new(Map::default()),
+            _header: resources.header(size_of::<Self>())?,
+        })
     }
 
-    fn insert(&mut self, term: TermRef<'a>) -> Option<i32> {
-        let key = term_key(term)?;
+    fn insert(
+        &mut self,
+        term: TermRef<'a>,
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Option<i32>, FormulaFailure> {
+        let Some(key) = term_key(term) else {
+            return Ok(None);
+        };
         if let Some(witness) = self.witness {
             if witness.same_vocabulary(term) != Some(true) {
-                return None;
+                return Ok(None);
             }
         } else {
             self.witness = Some(term);
         }
-        self.resolved.get_mut().entry(key).or_insert(term);
+        self.resolved.get_mut().insert(key, term, resources)?;
         if let Some(read) = self.read {
             if let Ok(tk) = read.term_key(term) {
-                INTERN.with(|cell| {
-                    cell.borrow_mut().keys.insert(key, tk);
-                });
+                INTERN.with(|cell| cell.borrow_mut().keys.insert(key, tk, resources))?;
             } else {
-                // A foreign key means the cache still holds a previous
-                // program's vocabulary. Drop it; this visit keeps the
-                // TermRef in `resolved` and later visits start clean.
                 reset_intern_cache();
+                INTERN.with(|cell| cell.borrow_mut().admit(resources))?;
                 if let Ok(tk) = read.term_key(term) {
-                    INTERN.with(|cell| {
-                        cell.borrow_mut().keys.insert(key, tk);
-                    });
+                    INTERN.with(|cell| cell.borrow_mut().keys.insert(key, tk, resources))?;
                 }
             }
         }
-        Some(key)
+        Ok(Some(key))
     }
 
-    fn get(&self, key: i32) -> Option<TermRef<'a>> {
-        if let Some(term) = self.resolved.borrow().get(&key).copied() {
-            return Some(term);
+    fn get(
+        &self,
+        key: i32,
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Option<TermRef<'a>>, FormulaFailure> {
+        resources.charge(1)?;
+        if let Some(term) = self.resolved.borrow().values.get(&key).copied() {
+            return Ok(Some(term));
         }
-        let term = self.reborrow(key)?;
-        self.resolved.borrow_mut().insert(key, term);
-        Some(term)
+        let Some(term) = self.reborrow(key) else {
+            return Ok(None);
+        };
+        self.resolved.borrow_mut().insert(key, term, resources)?;
+        Ok(Some(term))
     }
 
     fn reborrow(&self, key: i32) -> Option<TermRef<'a>> {
         let read = self.read?;
-        INTERN.with(|cell| {
-            let intern = cell.borrow();
-            let key = intern.keys.get(&key)?;
-            read.term(key).ok()
-        })
+        INTERN.with(|cell| read.term(cell.borrow().keys.values.get(&key)?).ok())
     }
 
-    /// Dense semantic ranks for the keys that appear in `columns`.
-    ///
-    /// Only keys not already in the support-run intern cache are
-    /// TermRef-sorted; they are merged into the cached order. The cached
-    /// order and table are moved out (not cloned) and moved back when the
-    /// returned `Ranks` drops.
+    fn compare_keys(
+        &self,
+        left: i32,
+        right: i32,
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<std::cmp::Ordering, FormulaFailure> {
+        let order = match (self.get(left, resources)?, self.get(right, resources)?) {
+            (Some(left), Some(right)) => left.compare_ref_with(right, || resources.charge(1))?,
+            (left, right) => {
+                resources.charge(1)?;
+                left.cmp(&right)
+            }
+        };
+        if order.is_eq() {
+            resources.charge(1)?;
+            Ok(left.cmp(&right))
+        } else {
+            Ok(order)
+        }
+    }
+
+    fn sorted_keys(
+        &self,
+        keys: &Vector<i32>,
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Vector<i32>, FormulaFailure> {
+        let mut order = Vector::new(resources)?;
+        order.reserve(keys.len(), resources)?;
+        for position in 0..keys.len() {
+            order.push(position, resources)?;
+        }
+        let mut scratch = Vector::new(resources)?;
+        scratch.resize(keys.len(), 0, resources)?;
+        zetesis_core::checked_sort::sort(
+            &mut order,
+            &mut scratch,
+            |cells, left, right, _| {
+                self.compare_keys(keys[cells[left]], keys[cells[right]], resources)
+            },
+            &mut || resources.charge(1),
+        )?;
+        let mut sorted = Vector::new(resources)?;
+        sorted.reserve(keys.len(), resources)?;
+        for &position in order.iter() {
+            sorted.push(keys[position], resources)?;
+        }
+        Ok(sorted)
+    }
+
     fn ranks_incremental<'c>(
         &self,
         columns: impl Iterator<Item = &'c [i32]>,
         rows: usize,
-    ) -> Ranks {
+        resources: &Resources<'_, '_, '_>,
+    ) -> Result<Ranks, FormulaFailure> {
+        let header = resources.header(size_of::<Ranks>())?;
         let (sorted_keys, table) = INTERN.with(|cell| {
             let mut intern = cell.borrow_mut();
             (
@@ -632,66 +809,70 @@ impl<'a> TermMap<'a> {
                 std::mem::take(&mut intern.rank),
             )
         });
-        let mut fresh: Vec<i32> = Vec::new();
-        let mut seen: HashSet<i32> = HashSet::new();
+        let mut ranks = Ranks {
+            sorted_len: sorted_keys.len(),
+            sorted_keys,
+            table,
+            valid: true,
+            _header: header,
+        };
+        let mut fresh = Vector::new(resources)?;
+        let mut seen = Map::new(resources)?;
         for column in columns {
-            let end = rows.min(column.len());
-            for &key in &column[..end] {
-                if !table.contains(key) && seen.insert(key) {
-                    fresh.push(key);
+            for &key in &column[..rows.min(column.len())] {
+                resources.charge(1)?;
+                if !ranks.table.contains(key) && seen.insert(key, (), resources)?.is_none() {
+                    fresh.push(key, resources)?;
                 }
             }
         }
         if fresh.is_empty() {
-            return Ranks::new(sorted_keys, table);
+            return Ok(ranks);
         }
-        drop(table);
-        fresh.sort_by(|left, right| self.get(*left).cmp(&self.get(*right)).then(left.cmp(right)));
-        let mut merged = Vec::with_capacity(sorted_keys.len() + fresh.len());
-        let mut old = sorted_keys.iter().copied().peekable();
-        let mut new = fresh.iter().copied().peekable();
-        while let (Some(&left), Some(&right)) = (old.peek(), new.peek()) {
-            if self.get(left).cmp(&self.get(right)).then(left.cmp(&right))
-                == std::cmp::Ordering::Greater
+        ranks.valid = false;
+        ranks.table = RankTable::Empty;
+        let fresh = self.sorted_keys(&fresh, resources)?;
+        let mut merged = Vector::new(resources)?;
+        merged.reserve(ranks.sorted_keys.len() + fresh.len(), resources)?;
+        let (mut old, mut new) = (0, 0);
+        while old < ranks.sorted_keys.len() && new < fresh.len() {
+            if self
+                .compare_keys(ranks.sorted_keys[old], fresh[new], resources)?
+                .is_gt()
             {
-                merged.push(right);
-                new.next();
+                merged.push(fresh[new], resources)?;
+                new += 1;
             } else {
-                merged.push(left);
-                old.next();
+                merged.push(ranks.sorted_keys[old], resources)?;
+                old += 1;
             }
         }
-        merged.extend(old);
-        merged.extend(new);
-        drop(sorted_keys);
-        let table = RankTable::from_sorted(&merged);
-        Ranks::new(merged, table)
+        merged.copy_from_slice(&ranks.sorted_keys[old..], resources)?;
+        merged.copy_from_slice(&fresh[new..], resources)?;
+        ranks.sorted_keys = merged.embedded(resources.location)?;
+        ranks.sorted_len = ranks.sorted_keys.len();
+        ranks.table = RankTable::from_sorted(&ranks.sorted_keys, resources)?;
+        ranks.valid = true;
+        Ok(ranks)
     }
 }
 
-/// The support-run rank order, on loan from the intern cache for one
-/// emission. Dropping it returns the order and table to the cache.
+/// Payload leases follow this loan; the cache still owns its empty headers.
+/// An interrupted rebuild never returns a mismatched key/rank cache.
 struct Ranks {
-    sorted_keys: Vec<i32>,
+    sorted_keys: Vector<i32>,
     sorted_len: usize,
     table: RankTable,
+    valid: bool,
+    _header: StorageLease,
 }
-
-impl Ranks {
-    fn new(sorted_keys: Vec<i32>, table: RankTable) -> Self {
-        Self {
-            sorted_len: sorted_keys.len(),
-            sorted_keys,
-            table,
-        }
-    }
-}
-
 impl Drop for Ranks {
     fn drop(&mut self) {
+        if !self.valid {
+            return;
+        }
         let sorted_keys = std::mem::take(&mut self.sorted_keys);
         let table = std::mem::take(&mut self.table);
-        // During thread teardown the cache may already be gone.
         let _ = INTERN.try_with(|cell| {
             if let Ok(mut intern) = cell.try_borrow_mut() {
                 intern.sorted_keys = sorted_keys;
@@ -717,32 +898,53 @@ const MAX_HEAD: usize = 8;
 /// on `(ranks, row)`. Only the bytes that ranks below `bound` can use are
 /// sorted. The row count stays explicit because constant-only heads have
 /// zero rank lanes but still have one head emission per joined body row.
-fn radix_sort_keys(keys: &[u32], arity: usize, bound: usize, len: usize) -> Vec<u32> {
+fn radix_sort_keys(
+    keys: &[u32],
+    arity: usize,
+    bound: usize,
+    len: usize,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Vector<u32>, FormulaFailure> {
     debug_assert_eq!(len.checked_mul(arity), Some(keys.len()));
-    let mut order: Vec<u32> = (0..len)
-        .map(|position| u32::try_from(position).expect("checked by the caller"))
-        .collect();
+    let mut order = Vector::new(resources)?;
+    order.reserve(len, resources)?;
+    for position in 0..len {
+        order.push(
+            u32::try_from(position).expect("checked by caller"),
+            resources,
+        )?;
+    }
     if len <= 1 || arity == 0 {
-        return order;
+        return Ok(order);
     }
     let bytes = (usize::BITS - bound.saturating_sub(1).leading_zeros()).div_ceil(8);
-    let mut scratch = vec![0u32; len];
+    let mut scratch = Vector::new(resources)?;
+    scratch.resize(len, 0, resources)?;
+    let _counts = if bytes > 0 {
+        Some(resources.header(size_of::<[usize; 256]>())?)
+    } else {
+        None
+    };
     for lane in (0..arity).rev() {
         for pass in 0..bytes {
             let shift = pass * 8;
             let digit =
                 |position: u32| ((keys[position as usize * arity + lane] >> shift) & 0xff) as usize;
+            resources.group(256)?;
             let mut counts = [0usize; 256];
-            for &position in &order {
+            for &position in order.iter() {
+                resources.charge(1)?;
                 counts[digit(position)] += 1;
             }
             let mut sum = 0;
             for count in &mut counts {
+                resources.charge(1)?;
                 let next = sum + *count;
                 *count = sum;
                 sum = next;
             }
-            for &position in &order {
+            for &position in order.iter() {
+                resources.charge(1)?;
                 let bucket = digit(position);
                 scratch[counts[bucket]] = position;
                 counts[bucket] += 1;
@@ -750,112 +952,114 @@ fn radix_sort_keys(keys: &[u32], arity: usize, bound: usize, len: usize) -> Vec<
             std::mem::swap(&mut order, &mut scratch);
         }
     }
-    order
+    Ok(order)
 }
 
 struct Plan<'a> {
     width: usize,
-    atoms: Vec<PlannedAtom<'a>>,
-    compares: Vec<Compare>,
-    negated: Vec<Negated<'a>>,
+    atoms: Vector<PlannedAtom<'a>>,
+    compares: Vector<Compare>,
+    negated: Vector<Negated<'a>>,
+    _header: StorageLease,
 }
-
-#[derive(Clone)]
 struct PlannedAtom<'a> {
     predicate: PredicateRef<'a>,
     arity: usize,
-    /// Slot index for each column, or `usize::MAX` for a constant already
-    /// applied as a filter when the table was loaded (not used: constants
-    /// decline in v1).
-    slots: Vec<usize>,
+    slots: Vector<usize>,
 }
-
 struct Compare {
     left: usize,
     right: usize,
     relation: Relation,
 }
-
 struct Negated<'a> {
     occurrence: usize,
     predicate: PredicateRef<'a>,
-    slots: Vec<usize>,
+    slots: Vector<usize>,
 }
 
-fn plan<'a>(rule: &'a RuleIr, support: &'a Support<'_>) -> Option<Plan<'a>> {
-    if !matches!(rule.head, HeadIr::Normal(Some(_))) {
-        return None;
-    }
-    let view = support.components()?;
-    let (atoms, compares, negated) = body_parts(rule, view)?;
-    if atoms.len() < 2 || !connected(&atoms) {
-        return None;
-    }
-    // Reorder into a connected left-deep sequence so each binary step has
-    // a shared-variable key and is not a cross product.
-    let atoms = order_connected(atoms)?;
-    residuals_are_bound(&atoms, &compares, &negated)?;
-    Some(Plan {
-        width: rule.body_variables,
-        atoms,
-        compares,
-        negated,
-    })
-}
-
-fn body_parts<'a>(
+fn plan<'a>(
     rule: &'a RuleIr,
-    view: zetesis_core::TemplateComponentsRef<'a>,
-) -> Option<(Vec<PlannedAtom<'a>>, Vec<Compare>, Vec<Negated<'a>>)> {
-    let mut atoms = Vec::new();
-    let mut compares = Vec::new();
-    let mut negated = Vec::new();
+    support: &'a Support<'_>,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<Plan<'a>>, FormulaFailure> {
+    if !matches!(rule.head, HeadIr::Normal(Some(_))) {
+        return Ok(None);
+    }
+    let Some(view) = support.components() else {
+        return Ok(None);
+    };
+    let mut plan = Plan {
+        width: rule.body_variables,
+        atoms: Vector::default(),
+        compares: Vector::default(),
+        negated: Vector::default(),
+        _header: resources.header(size_of::<Plan<'_>>())?,
+    };
     for (occurrence, literal) in rule.body.iter().enumerate() {
+        resources.charge(1)?;
         match literal {
             LiteralIr::Atom(DefaultNegation::None, pattern) => {
-                let pattern = pattern.resolve(view)?;
+                let Some(pattern) = pattern.resolve(view) else {
+                    return Ok(None);
+                };
                 if pattern.predicate().arity() == 0 {
-                    return None;
+                    return Ok(None);
                 }
-                let mut slots = Vec::with_capacity(pattern.predicate().arity());
+                plan.atoms.push(
+                    PlannedAtom {
+                        predicate: pattern.predicate(),
+                        arity: pattern.predicate().arity(),
+                        slots: Vector::default(),
+                    },
+                    resources,
+                )?;
+                let atom = plan.atoms.last_mut().expect("appended");
                 for index in 0..pattern.predicate().arity() {
-                    match pattern.terms().at(index)? {
-                        TemplateTerm::Variable(slot) => slots.push(slot),
-                        TemplateTerm::Constant(_) => return None,
-                    }
+                    resources.charge(1)?;
+                    let Some(TemplateTerm::Variable(slot)) = pattern.terms().at(index) else {
+                        return Ok(None);
+                    };
+                    atom.slots.push(slot, resources)?;
                 }
-                if repeated_slot(&slots) {
-                    return None;
+                if repeated_slot(&atom.slots, resources)? {
+                    return Ok(None);
                 }
-                atoms.push(PlannedAtom {
-                    predicate: pattern.predicate(),
-                    arity: pattern.predicate().arity(),
-                    slots,
-                });
             }
             LiteralIr::Atom(DefaultNegation::Not, pattern) => {
-                let pattern = pattern.resolve(view)?;
-                let mut slots = Vec::with_capacity(pattern.predicate().arity());
+                let Some(pattern) = pattern.resolve(view) else {
+                    return Ok(None);
+                };
+                plan.negated.push(
+                    Negated {
+                        occurrence,
+                        predicate: pattern.predicate(),
+                        slots: Vector::default(),
+                    },
+                    resources,
+                )?;
+                let atom = plan.negated.last_mut().expect("appended");
                 for index in 0..pattern.predicate().arity() {
-                    match pattern.terms().at(index)? {
-                        TemplateTerm::Variable(slot) => slots.push(slot),
-                        TemplateTerm::Constant(_) => return None,
-                    }
+                    resources.charge(1)?;
+                    let Some(TemplateTerm::Variable(slot)) = pattern.terms().at(index) else {
+                        return Ok(None);
+                    };
+                    atom.slots.push(slot, resources)?;
                 }
-                negated.push(Negated {
-                    occurrence,
-                    predicate: pattern.predicate(),
-                    slots,
-                });
             }
             LiteralIr::Compare(comparison) => {
-                let left = slot(comparison.left())?;
-                let right = slot(comparison.right())?;
-                compares.push(Compare {
-                    left,
-                    right,
-                    relation: comparison.relation(),
-                });
+                let (Some(left), Some(right)) = (slot(comparison.left()), slot(comparison.right()))
+                else {
+                    return Ok(None);
+                };
+                plan.compares.push(
+                    Compare {
+                        left,
+                        right,
+                        relation: comparison.relation(),
+                    },
+                    resources,
+                )?;
             }
             LiteralIr::Atom(..)
             | LiteralIr::PatternAtom(_)
@@ -867,91 +1071,154 @@ fn body_parts<'a>(
             | LiteralIr::Conditional(_)
             | LiteralIr::Aggregate(_)
             | LiteralIr::Bind { .. }
-            | LiteralIr::Range { .. } => return None,
+            | LiteralIr::Range { .. } => return Ok(None),
         }
     }
-    Some((atoms, compares, negated))
+    finish_plan(plan, resources)
 }
 
-fn repeated_slot(slots: &[usize]) -> bool {
-    slots
-        .iter()
-        .enumerate()
-        .any(|(index, slot)| slots[..index].contains(slot))
+fn finish_plan<'a>(
+    mut plan: Plan<'a>,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<Plan<'a>>, FormulaFailure> {
+    if plan.atoms.len() < 2 {
+        return Ok(None);
+    }
+    // One deterministic connected-order pass replaces the old duplicate pass
+    // and clone. Borrowed slot membership needs no unfallible tree allocation.
+    let Some(atoms) = order_connected(std::mem::take(&mut plan.atoms), resources)? else {
+        return Ok(None);
+    };
+    plan.atoms = atoms.embedded(resources.location)?;
+    if !residuals_are_bound(&plan.atoms, &plan.compares, &plan.negated, resources)? {
+        return Ok(None);
+    }
+    Ok(Some(plan))
+}
+
+fn repeated_slot(
+    slots: &[usize],
+    resources: &Resources<'_, '_, '_>,
+) -> Result<bool, FormulaFailure> {
+    for (index, slot) in slots.iter().enumerate() {
+        for previous in &slots[..index] {
+            resources.charge(1)?;
+            if previous == slot {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+fn has_slot(
+    atoms: &[PlannedAtom<'_>],
+    slot: usize,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<bool, FormulaFailure> {
+    for atom in atoms {
+        for &bound in atom.slots.iter() {
+            resources.charge(1)?;
+            if bound == slot {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 fn residuals_are_bound(
     atoms: &[PlannedAtom<'_>],
     compares: &[Compare],
     negated: &[Negated<'_>],
-) -> Option<()> {
-    let bound: std::collections::BTreeSet<usize> = atoms
-        .iter()
-        .flat_map(|atom| atom.slots.iter().copied())
-        .collect();
-    if compares
-        .iter()
-        .any(|compare| !bound.contains(&compare.left) || !bound.contains(&compare.right))
-    {
-        return None;
-    }
-    if negated
-        .iter()
-        .any(|atom| atom.slots.iter().any(|slot| !bound.contains(slot)))
-    {
-        return None;
-    }
-    Some(())
-}
-
-fn connected(atoms: &[PlannedAtom<'_>]) -> bool {
-    order_connected(atoms.to_vec()).is_some()
-}
-
-fn order_connected(mut atoms: Vec<PlannedAtom<'_>>) -> Option<Vec<PlannedAtom<'_>>> {
-    if atoms.is_empty() {
-        return None;
-    }
-    let mut ordered = vec![atoms.remove(0)];
-    while !atoms.is_empty() {
-        let bound: std::collections::BTreeSet<usize> = ordered
-            .iter()
-            .flat_map(|atom| atom.slots.iter().copied())
-            .collect();
-        let index = atoms
-            .iter()
-            .position(|atom| atom.slots.iter().any(|slot| bound.contains(slot)))?;
-        ordered.push(atoms.remove(index));
-    }
-    Some(ordered)
-}
-
-fn key_columns(left_slots: &[usize], right_slots: &[usize]) -> Option<(Vec<usize>, Vec<usize>)> {
-    let mut left_keys = Vec::new();
-    let mut right_keys = Vec::new();
-    for (right_col, slot) in right_slots.iter().enumerate() {
-        if let Some(left_col) = left_slots.iter().position(|left| left == slot) {
-            left_keys.push(left_col);
-            right_keys.push(right_col);
+    resources: &Resources<'_, '_, '_>,
+) -> Result<bool, FormulaFailure> {
+    for compare in compares {
+        if !has_slot(atoms, compare.left, resources)? || !has_slot(atoms, compare.right, resources)?
+        {
+            return Ok(false);
         }
     }
-    if left_keys.is_empty() {
+    for atom in negated {
+        for &slot in atom.slots.iter() {
+            if !has_slot(atoms, slot, resources)? {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(true)
+}
+
+fn order_connected<'a>(
+    mut atoms: Vector<PlannedAtom<'a>>,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<Vector<PlannedAtom<'a>>>, FormulaFailure> {
+    if atoms.is_empty() {
+        return Ok(None);
+    }
+    let mut ordered = Vector::new(resources)?;
+    resources.group(atoms.len() as u128)?;
+    ordered.push(atoms.values.remove(0), resources)?;
+    while !atoms.is_empty() {
+        let mut selected = None;
+        'candidate: for (index, atom) in atoms.iter().enumerate() {
+            for &slot in atom.slots.iter() {
+                if has_slot(&ordered, slot, resources)? {
+                    selected = Some(index);
+                    break 'candidate;
+                }
+            }
+        }
+        let Some(index) = selected else {
+            return Ok(None);
+        };
+        // Removal preserves the remaining occurrence order. Admit its shifted
+        // cells and removed visit atomically before Vec performs the move.
+        resources.group((atoms.len() - index) as u128)?;
+        ordered.push(atoms.values.remove(index), resources)?;
+    }
+    Ok(Some(ordered))
+}
+
+type KeyColumns = (Vector<usize>, Vector<usize>);
+
+fn key_columns(
+    left_slots: &[usize],
+    right_slots: &[usize],
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<KeyColumns>, FormulaFailure> {
+    let mut left_keys = Vector::new(resources)?;
+    let mut right_keys = Vector::new(resources)?;
+    for (right_col, slot) in right_slots.iter().enumerate() {
+        for (left_col, left) in left_slots.iter().enumerate() {
+            resources.charge(1)?;
+            if left == slot {
+                left_keys.push(left_col, resources)?;
+                right_keys.push(right_col, resources)?;
+                break;
+            }
+        }
+    }
+    Ok(if left_keys.is_empty() {
         None
     } else {
         Some((left_keys, right_keys))
-    }
+    })
 }
 
 fn term_table<'a>(
     support: &'a Support<'_>,
     predicate: PredicateRef<'_>,
-    from_row: usize,
-    until_row: Option<usize>,
+    (from_row, until_row): (usize, Option<usize>),
     arity: usize,
     terms: &mut TermMap<'a>,
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
+    resources: &Resources<'_, '_, '_>,
 ) -> Result<Option<Atoms>, FormulaFailure> {
-    let Some(columns) = load_slice(support, predicate, arity, terms, from_row, until_row) else {
+    let Some(columns) = load_slice(
+        support, predicate, arity, terms, from_row, until_row, resources,
+    )?
+    else {
         return Ok(None);
     };
     if columns
@@ -968,12 +1235,12 @@ fn term_table<'a>(
 fn bindings_to_atoms(
     bindings: &Bindings,
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
+    resources: &Resources<'_, '_, '_>,
 ) -> Result<Atoms, FormulaFailure> {
-    // Joining paid for its own comparisons; sorting and uniquing this retained
-    // intermediate is a separate operation on the same source account.
-    let columns: Vec<Vec<i32>> = (0..bindings.width())
-        .map(|index| bindings.column(index).to_vec())
-        .collect();
+    let mut columns = Columns::new(resources)?;
+    for index in 0..bindings.width() {
+        columns.copy_column(bindings.column(index), resources)?;
+    }
     match Atoms::from_unsorted(&columns, account)? {
         Ok(atoms) => Ok(atoms),
         Err(_) => unreachable!("join output columns have equal length"),
@@ -985,13 +1252,19 @@ fn project_slots(
     slots: &[usize],
     width: usize,
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
-) -> Result<Option<Bindings>, FormulaFailure> {
-    if width == 0 {
-        return Ok(Some(Bindings::empty(0)));
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<OwnedBindings>, FormulaFailure> {
+    let mut columns = Columns::new(resources)?;
+    for _ in 0..width {
+        columns.push_empty(resources)?;
     }
-    let mut columns = vec![Vec::with_capacity(table.len()); width];
-    let mut map = vec![None; width];
+    if width == 0 {
+        return columns.bindings(resources);
+    }
+    let mut map = Vector::new(resources)?;
+    map.resize(width, None, resources)?;
     for (column, slot) in slots.iter().copied().enumerate() {
+        resources.charge(1)?;
         if slot >= width {
             return Ok(None);
         }
@@ -1005,14 +1278,14 @@ fn project_slots(
     for row in 0..table.len() {
         account(1)?;
         for slot in 0..width {
-            let column = map[slot].expect("checked");
-            columns[slot].push(table.column(column)[row]);
+            columns.push_cell(
+                slot,
+                table.column(map[slot].expect("checked"))[row],
+                resources,
+            )?;
         }
     }
-    match Bindings::from_columns(columns) {
-        Ok(bindings) => Ok(Some(bindings)),
-        Err(_) => Ok(None),
-    }
+    columns.bindings(resources)
 }
 
 fn apply_residuals<'a>(
@@ -1022,23 +1295,42 @@ fn apply_residuals<'a>(
     terms: &mut TermMap<'a>,
     pending: &[usize],
     account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
-) -> Result<Option<Bindings>, FormulaFailure> {
-    let mut rows = bindings.to_rows();
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<OwnedBindings>, FormulaFailure> {
+    // The shared algebra Filter tariff is one candidate visit and one
+    // executed residual test. Admit the candidate before copying its row;
+    // rejected candidates therefore retain their completed work receipt.
+    let mut rows = Columns::new(resources)?;
     let mut comparable = true;
-    rows.retain(|row| {
-        plan.compares.iter().all(|compare| {
-            if let Some(holds) = residual(compare, row, terms) {
-                holds
-            } else {
-                comparable = false;
-                false
+    for index in bindings.row_range() {
+        account(1)?;
+        let mut row = Vector::new(resources)?;
+        row.resize(bindings.width(), 0, resources)?;
+        bindings.row_into(index, &mut row);
+        let mut keep = true;
+        for compare in plan.compares.iter() {
+            account(1)?;
+            match residual(compare, &row, terms, account, resources)? {
+                Some(true) => {}
+                Some(false) => {
+                    keep = false;
+                    break;
+                }
+                None => {
+                    comparable = false;
+                    keep = false;
+                    break;
+                }
             }
-        })
-    });
+        }
+        if keep {
+            rows.push_vector(row, resources)?;
+        }
+    }
     if !comparable {
         return Ok(None);
     }
-    for negated in &plan.negated {
+    for negated in plan.negated.iter() {
         if pending.contains(&negated.occurrence) {
             // Settled, not reached: snapshot is incomplete. The hook
             // anti-joins against snapshot ∪ pending after bind.
@@ -1047,42 +1339,83 @@ fn apply_residuals<'a>(
         let Some(table) = term_table(
             support,
             negated.predicate,
-            0,
-            None,
+            (0, None),
             negated.slots.len(),
             terms,
             account,
+            resources,
         )?
         else {
             return Ok(None);
         };
-        rows.retain(|row| {
-            let key: Vec<i32> = negated.slots.iter().map(|&slot| row[slot]).collect();
-            !table.contains(&key)
-        });
+        // Each anti-join visits its remaining candidates in the same order
+        // as before. A key comparison uses the join's one-comparison tariff;
+        // no table probe or candidate copy occurs after a refused permit.
+        retain_rows(&mut rows.values, account, |row, account| {
+            account(1)?;
+            let mut key = Vector::new(resources)?;
+            for &slot in negated.slots.iter() {
+                key.push(row[slot], resources)?;
+            }
+            Ok(!table.contains_with(&key, account)?)
+        })?;
+        rows.truncate(rows.len(), resources)?;
     }
-    let mut columns = vec![Vec::with_capacity(rows.len()); plan.width];
-    for row in &rows {
+    let mut columns = Columns::new(resources)?;
+    for _ in 0..plan.width {
+        columns.push_empty(resources)?;
+    }
+    for row in rows.iter() {
         account(1)?;
-        for (column, &value) in columns.iter_mut().zip(row.iter()) {
-            column.push(value);
+        for (column, &value) in row.iter().enumerate() {
+            columns.push_cell(column, value, resources)?;
         }
     }
-    match Bindings::from_columns(columns) {
-        Ok(bindings) => Ok(Some(bindings)),
-        Err(_) => Ok(None),
-    }
+    columns.bindings(resources)
 }
 
-fn residual(compare: &Compare, row: &[i32], terms: &TermMap<'_>) -> Option<bool> {
+/// Compact retained rows in their original order. Each successful swap
+/// advances the retained prefix; refusal discards this private partial result.
+fn retain_rows(
+    rows: &mut Vec<Vec<i32>>,
+    account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
+    mut keep: impl FnMut(
+        &[i32],
+        &mut dyn FnMut(u64) -> Result<(), FormulaFailure>,
+    ) -> Result<bool, FormulaFailure>,
+) -> Result<(), FormulaFailure> {
+    let mut retained = 0;
+    for index in 0..rows.len() {
+        if keep(&rows[index], account)? {
+            rows.swap(retained, index);
+            retained += 1;
+        }
+    }
+    rows.truncate(retained);
+    Ok(())
+}
+
+fn residual(
+    compare: &Compare,
+    row: &[i32],
+    terms: &TermMap<'_>,
+    account: &mut impl FnMut(u64) -> Result<(), FormulaFailure>,
+    resources: &Resources<'_, '_, '_>,
+) -> Result<Option<bool>, FormulaFailure> {
     let left = row[compare.left];
     let right = row[compare.right];
-    match compare.relation {
+    Ok(match compare.relation {
         Relation::Eq => Some(left == right),
         Relation::Neq => Some(left != right),
         Relation::Lt | Relation::Le | Relation::Gt | Relation::Ge => {
-            // Catalog identity order is not term order.
-            let ord = terms.get(left)?.cmp(&terms.get(right)?);
+            // Catalog identity order is not term order. Forward the existing
+            // structural comparison permits, including an unneeded-suffix stop.
+            let (Some(left), Some(right)) =
+                (terms.get(left, resources)?, terms.get(right, resources)?)
+            else {
+                return Ok(None);
+            };
+            let ord = left.compare_ref_with(right, || account(1))?;
             Some(match compare.relation {
                 Relation::Lt => ord.is_lt(),
                 Relation::Le => ord.is_le(),
@@ -1091,7 +1424,7 @@ fn residual(compare: &Compare, row: &[i32], terms: &TermMap<'_>) -> Option<bool>
                 Relation::Eq | Relation::Neq => unreachable!("ordered residual"),
             })
         }
-    }
+    })
 }
 
 fn slot(expression: &Expression) -> Option<usize> {
@@ -1117,3 +1450,13 @@ pub(crate) fn charge(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod accounting_tests;
+
+#[cfg(test)]
+thread_local! {
+    // The hook intentionally executes on the coordinator for every worker count.
+    // This private witness distinguishes its family tests from declined routes.
+    static TEST_EVALUATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}

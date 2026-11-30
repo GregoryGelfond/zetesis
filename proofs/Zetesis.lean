@@ -149,6 +149,17 @@ import Zetesis.PossibleFoundedness
 import Zetesis.PossibleFoundednessPublication
 import Zetesis.LearnedRegions
 import Zetesis.LeafRefinement
+import Zetesis.ReasonSoundness
+import Zetesis.UsedBooleanReasons
+import Zetesis.UsedIntervalReasons
+import Zetesis.UsedThresholdReasons
+import Zetesis.UsedPossibleSums
+import Zetesis.UsedClassicalProjection
+import Zetesis.UsedRankingProjection
+import Zetesis.UsedNeutralInitialization
+import Zetesis.GenerationMarks
+import Zetesis.UsedSpanPages
+import Zetesis.UsedReplayEligibility
 import Zetesis.AggregateBodyWitnesses
 import Zetesis.GateRestrictions
 import Zetesis.PackedQueryLiterals
@@ -159,6 +170,7 @@ import Zetesis.BytePeak
 import Zetesis.DeltaJoins
 import Zetesis.DeltaRounds
 import Zetesis.WorkPermits
+import Zetesis.ScopedWork
 import Zetesis.AtomKeys
 import Zetesis.SeedSelections
 import Zetesis.RegionBounds
@@ -233,3 +245,10 @@ import Zetesis.SharedRowCharges
 import Zetesis.OriginalRowCharges
 import Zetesis.ContentOrderInterning
 import Zetesis.HeadKeyPublication
+import Zetesis.NativeWorkControl
+import Zetesis.NativePublication
+import Zetesis.LogDepth
+import Zetesis.NativeSortChunks
+import Zetesis.NativeSortPrimitives
+import Zetesis.NativeSortSchedule
+import Zetesis.NativeSortWordSpec

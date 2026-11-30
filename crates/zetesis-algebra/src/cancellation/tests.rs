@@ -2,6 +2,7 @@ mod counts;
 mod quota;
 mod receipt;
 mod reservation;
+mod within;
 
 use super::*;
 use std::thread;
@@ -62,6 +63,7 @@ fn charge_from(
         limit,
         poll: Some(cancellation.polling()),
         quota: None,
+        scope: None,
     };
     let result = meter.charge();
     (result, meter.charged())

@@ -163,6 +163,15 @@ pub struct Options {
         hide = true
     )]
     pub learning_conflict_core: zetesis_ferraris::ConflictCore,
+    /// Optional Used-core event allowance in bytes; required explicitly with
+    /// Used. Zero declines explanation capture. Not a process RSS limit.
+    #[arg(
+        long = "learning-conflict-event-bytes",
+        hide = true,
+        value_name = "BYTES",
+        required_if_eq("learning_conflict_core", "used")
+    )]
+    pub learning_conflict_event_bytes: Option<u64>,
     /// Disable the refuted-region conflict source. Measurement use.
     #[arg(
         long = "disable-conflict-learning",
@@ -368,6 +377,7 @@ impl From<&Options> for crate::SolveConfig {
             models: options.models,
             learning: !options.disable_learning.is_set(),
             conflict_core: options.learning_conflict_core,
+            conflict_event_bytes: options.learning_conflict_event_bytes.unwrap_or(0),
             conflict_learning: if options.disable_conflict_learning.is_set() {
                 zetesis_solve::LearningSwitch::Disabled
             } else {
@@ -431,6 +441,15 @@ fn formula_joins_parser() -> impl TypedValueParser<Value = zetesis_themelios::Jo
 fn conflict_core_parser() -> impl TypedValueParser<Value = zetesis_ferraris::ConflictCore> {
     use zetesis_ferraris::ConflictCore;
     policy_parser([
+        (
+            ConflictCore::Off,
+            PossibleValue::new("off").help("Skip conflict and objective-bound core capture."),
+        ),
+        (
+            ConflictCore::Used,
+            PossibleValue::new("used")
+                .help("Retain the input decisions used by a fresh original-theory contradiction."),
+        ),
         (
             ConflictCore::Full,
             PossibleValue::new("full").help("Record every decided literal of a refuted region."),

@@ -88,25 +88,36 @@ impl Progress {
         }
     }
 
+    #[cfg(test)]
     fn prepare<Q: Quota + ?Sized>(
         &mut self,
         producers: &Producers,
         work: &mut Meter<'_, Q>,
     ) -> Result<(), Failure<Q::Error>> {
+        self.prepare_observed(producers, work, &mut |_| Ok(()))
+    }
+
+    fn prepare_observed<Q: Quota + ?Sized>(
+        &mut self,
+        producers: &Producers,
+        work: &mut Meter<'_, Q>,
+        observe: &mut impl FnMut(u128) -> Result<(), Failure<Q::Error>>,
+    ) -> Result<(), Failure<Q::Error>> {
         if matches!(self, Self::Vacant) {
             let atoms = producers.by_head.len();
             let bound = producers.rules.len();
             *self = if u16::try_from(bound).is_ok() && size_of::<u16>() < size_of::<usize>() {
-                Self::Small(zeros(atoms, work)?)
+                Self::Small(zeros(atoms, work, observe)?)
             } else if u32::try_from(bound).is_ok() && size_of::<u32>() < size_of::<usize>() {
-                Self::Medium(zeros(atoms, work)?)
+                Self::Medium(zeros(atoms, work, observe)?)
             } else {
-                Self::Wide(zeros(atoms, work)?)
+                Self::Wide(zeros(atoms, work, observe)?)
             };
         }
         Ok(())
     }
 
+    #[cfg(test)]
     pub(super) fn check<Q: Quota + ?Sized>(
         &mut self,
         producers: &Producers,
@@ -116,9 +127,24 @@ impl Progress {
         atom_sure: &[u64],
         work: &mut Meter<'_, Q>,
     ) -> Result<Support, Failure<Q::Error>> {
+        self.check_observed(producers, atom, held, (never, atom_sure), work, &mut |_| {
+            Ok(())
+        })
+    }
+
+    pub(super) fn check_observed<Q: Quota + ?Sized>(
+        &mut self,
+        producers: &Producers,
+        atom: usize,
+        held: bool,
+        masks: (&[u64], &[u64]),
+        work: &mut Meter<'_, Q>,
+        observe: &mut impl FnMut(u128) -> Result<(), Failure<Q::Error>>,
+    ) -> Result<Support, Failure<Q::Error>> {
+        let (never, atom_sure) = masks;
         let rows = &producers.by_head[atom];
         if rows.len() > 2 {
-            self.prepare(producers, work)?;
+            self.prepare_observed(producers, work, observe)?;
         }
         let mut possible = |position: usize| -> Result<bool, Failure<Q::Error>> {
             work.tick()?;
@@ -155,13 +181,18 @@ impl Progress {
 fn zeros<C: Count, Q: Quota + ?Sized>(
     atoms: usize,
     work: &mut Meter<'_, Q>,
+    observe: &mut impl FnMut(u128) -> Result<(), Failure<Q::Error>>,
 ) -> Result<Vec<[C; 2]>, Failure<Q::Error>> {
     // No allocation occurs after a refused initial work request. Only the
     // completed private vector becomes a source of inherited cursor authority.
     work.tick()?;
     let mut rows = Vec::new();
+    observe(size_of::<Vec<[C; 2]>>() as u128)?;
     rows.try_reserve_exact(atoms)
         .map_err(|_| Stop::Allocation)?;
+    observe(
+        size_of::<Vec<[C; 2]>>() as u128 + rows.capacity() as u128 * size_of::<[C; 2]>() as u128,
+    )?;
     for _ in 0..atoms {
         work.tick()?;
         rows.push([C::default(); 2]);

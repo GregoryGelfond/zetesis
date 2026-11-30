@@ -136,14 +136,56 @@ publication remain coordinator-owned; separately enabled row execution follows
 the [ordered execution boundary](#ordered-row-execution-and-current-activity-reuse)
 below. See the [table API and its preservation boundary](../rust/finite-tables.md).
 
+## Residual filter and membership work
+
+Source joins admit each candidate visit and each executed residual test before
+performing it. Rejected rows keep their performed-work prefix. Ordered term
+comparisons forward the existing structural comparison permits; negative-table
+filters use `zetesis_algebra::operators::Atoms::contains_with` to admit one work
+unit before each lexicographic key comparison. An empty set or wrong-width key
+performs no membership comparisons. `contains_with` borrows the set without
+allocation or mutation and returns the first callback error before the refused
+comparison. Ordinary `contains` delegates with an infallible callback and retains
+its signature and results.
+
+These operations use the existing source work account and cancellation path.
+A typed refusal discards private partial rows while retaining the performed
+prefix; it does not become an empty result or optional fallback. Complete
+bindings and retained row order are unchanged. Limits are unchanged, but the
+additional accounted work changes receipts and tight-limit stopping points.
+
+## Source-owned join storage and emission
+
+Eligible recursive joins keep source leases with interned body columns, term
+resolution and rank caches, planning and delta buffers, source-created projection
+columns, and emission-order scratch. A cache loan moves its payload lease; a
+binding result that adopts source columns keeps the same allocation and lease.
+Growth checks the current source allowance before reservation, then observes
+actual retained capacity and replacement overlap. Requested excess is not an
+actual peak; allocator overcapacity is recorded before refusal. The existing
+reserve policy may choose exact capacity when geometric spare capacity does not
+fit, so an observed unconstrained peak need not be the minimum required limit.
+
+Named visits, structural comparisons and direct writes use the existing source
+work account. Whole initialization groups are admitted before their effects;
+refusal adds none of that group to the receipt. Vector and map relocation
+charges remain reservation-admission tariffs, not measured allocator copies.
+Hash-map bytes count addressable entry capacity. Shared algebra constructors and
+join operators can allocate internal result or sort tables outside this finite
+source-owner boundary; allocator metadata and process RSS are also outside it.
+These changes preserve complete bindings, row order and typed failures, while
+changing logical receipts and tight-limit stopping points.
+
 ## Ordered row execution and current-activity reuse
 
-The experimental source executor belongs to one initial preparation, spanning
-possible-support completion, formula emission and objective activation. Its
-physical worker selection is separate from the solver's search-worker count;
-the current private configuration is not a public grounding default. Retained
-per-answer callbacks do not acquire this pool. The executor neither selects a
-new source semantics nor changes reduct membership.
+The source executor belongs to one initial preparation, spanning possible-support
+completion, formula emission and objective activation. It honors the caller's
+host-thread request (`--threads`): the coordinating caller participates, with at
+most one fewer pool worker than requested. One requested thread uses serial
+grounding without a source worker pool. The fixed logical task geometry
+(`TASKS = 14`) is independent of this physical worker cap. Retained per-answer
+callbacks do not acquire this pool. The executor neither selects a new source
+semantics nor changes reduct membership.
 
 Eligible operations borrow the existing Join plan and immutable relation epoch.
 They partition an admitted probe into contiguous blocks, use the original
@@ -218,15 +260,15 @@ thread safety, pool liveness, source matching, resource accounting or complete
 frontend route selection. This implementation provides CPU row execution, not
 device grounding or a general parallel component-wave scheduler.
 
-### Measuring the development worker configuration
+### Measuring source worker execution
 
-The current development build attempts a source-owned pool with 14 physical
-workers and a logical task ceiling of 14. This setting is separate from the
-solver's search-worker count: `--threads` does not select source workers. A
-smaller admitted row interval can create fewer blocks. Pool initialization may
-select the ordinary path, and the clean ordinary output does not report source
-task counts or physical occupancy. A configured worker count therefore does not
-establish observed concurrency.
+The current source-owned pool respects `--threads`; the request counts the
+coordinator and pool workers together. With no explicit request it uses available
+host parallelism. At one thread it spawns no pool. Logical `TASKS = 14` remains
+fixed across worker counts, and a smaller admitted row interval can create fewer
+blocks. Pool initialization may select the ordinary path, and the clean ordinary
+output does not report source task counts or physical occupancy. A configured
+worker count therefore does not establish observed concurrency.
 
 Worker eligibility does not establish profitability. Much of a program may
 remain outside the row certificate, and admitted workers do not take ownership
@@ -284,13 +326,17 @@ The cause of the numeric 4-versus-14 behavior remains unmeasured: actual source
 occupancy, scheduling and contention were not recorded. Exact source admission
 and resource failures remain results rather than reasons to increase limits.
 
-Use the [maintained benchmark protocol](../reference/benchmarking.md) for
-reproduction. Source-worker comparisons currently require separately built
-copies differing only in the private `PHYSICAL_WORKERS` constant in
-`crates/zetesis-themelios/src/formula_support/parallel_executor.rs`; keep the
-logical task ceiling fixed at 14. From each source copy, build the CPU executable
-with the same toolchain and profile, using a distinct target directory outside
-any synchronized source tree:
+Use the [maintained benchmark protocol](../reference/benchmarking.md) for new
+measurements. The November 16 screen's separate builds varied the then-private
+`PHYSICAL_WORKERS` constant while keeping search fixed at 14; that is a
+historical build strategy, not the current worker-selection interface.
+
+For current reruns, freeze **one current CPU executable** with a recorded source,
+toolchain and profile, then use CLI `--threads 1`, `--threads 4` and `--threads 14`
+with identical workloads and limits. These requests cap source preparation and
+search; they are not an exact reproduction of the old fixed-search,
+separate-source-build experiment. Logical task geometry remains fixed. Build the
+one CPU executable in its own target directory outside synchronized source:
 
 ```sh
 cargo +1.97.1 build --release -p zetesis-cli --bin zetesis \
@@ -301,15 +347,17 @@ Prepare the three input files shown above, using endpoints 512, 1024 and 2048.
 Declare each as an authored case in a version-2 `--workloads` manifest named
 `numeric-objective.json`, with its actual byte hash, an optimal-family contract
 of one model, and the corresponding costs 262144, 1048576 and 4194304. Keep the
-manifest and source bytes identical across worker configurations. For each
-frozen executable, substitute its path and a fresh report name in the same
-canonical command; the following names are placeholders, not installed tools:
+manifest and source bytes identical across worker requests. Substitute the one
+frozen executable's path in the canonical command below. Repeat it with
+`--threads 4` and `--threads 14`, using fresh reports `source-4.json` and
+`source-14.json`; do not overwrite the t1 report. The executable and report names
+below are placeholders, not installed tools:
 
 ```sh
 zetesis-bench run examples/correctness \
-  --workloads numeric-objective.json --zetesis ./zetesis-source-1 \
+  --workloads numeric-objective.json --zetesis ./zetesis-current \
   --clingo clingo --native-interface solve --backend cpu \
-  --grounder auto --oracle auto --threads 14 --clingo-threads 1 \
+  --grounder auto --oracle auto --threads 1 --clingo-threads 1 \
   --warmups 1 --repetitions 3 --memory-runs 1 \
   --timeout-seconds 120 --campaign-seconds 7200 --memory 25769803776 \
   --sample-bytes 134217728 --answer-bytes 134217728 \
