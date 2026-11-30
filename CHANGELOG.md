@@ -4,7 +4,7 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
-## 0.9.0 — 2026-11-29
+## 0.9.0 — 2026-11-30
 
 Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs
 resource accounting and publication boundaries, and adds optional Used conflict
@@ -26,7 +26,7 @@ experimental root-search policy is excluded.
   improvements do not select them as the default.
 - The learned search retains time-based engagement, so even single-worker
   search work can vary between runs. See the source-specific
-  [CPU comparison record](docs/book/reference/cpu-0.9.0.md) for measurements and
+  [CPU comparison record](docs/book/reference/cpu-0.9.0-release.md) for measurements and
   their limits.
 
 ### Changed
@@ -110,9 +110,12 @@ experimental root-search policy is excluded.
   product of the two value relations. The set of complete bindings is unchanged.
 - Source preparation can execute eligible join rows in a source-owned CPU pool,
   retaining ordered canonical construction, provenance and complete enumeration.
-  The current development configuration requests 14 source workers, separately
-  from the solver's search-worker setting. Task allowances and retained result
-  storage are accounted before publication; partitioned limits can refuse earlier.
+  It honors the caller's host-thread cap: the coordinator participates and the
+  pool has at most one fewer worker than requested; one requested thread uses
+  serial grounding without a worker pool. Logical task partitioning and charged
+  receipts are independent of this worker cap. Task allowances and retained
+  result storage are accounted before publication; partitioned limits can refuse
+  earlier.
 - Reuse source comparisons already established by selected rows, complete
   immutable producer rows during cyclic activity refinement, and successful
   absence checks for objective scopes. Replayed rows still read current activity;

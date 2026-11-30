@@ -5,6 +5,18 @@ program. The [README overview](https://github.com/GregoryGelfond/zetesis/blob/ma
 links source-specific CPU corpus comparisons. The studies below retain
 their own source revisions, workloads and measurement conditions.
 
+## Current 0.9.0 accounting candidate
+
+The [release accounting CPU comparison](cpu-0.9.0-release.md) retains all
+419 positions / 414 identities at one and fourteen Zetesis workers. Its
+414-identity scores are **263 wins / 11 within 5% / 114 losses / 26 unavailable**
+at one worker and **265 / 12 / 111 / 26** at fourteen. It gives every panel,
+case data, concrete seconds and separate RSS, plus three-round accounting
+regressions and explicit-Minimized controls. The full corpus has one timing
+and one RSS sample per case, not repeated-run medians. Full is default, root
+experiments are excluded, and Linux qualification is deferred. CPU timing
+does not establish GPU performance.
+
 ## CPU release build profile
 
 Two builds of Zetesis at `949bc942d67d860ce965d44edd0a519aeee60c0d` used

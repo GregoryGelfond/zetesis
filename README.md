@@ -6,7 +6,7 @@
 [![Latest source release](https://img.shields.io/github/v/release/GregoryGelfond/zetesis?label=source&style=flat-square)](https://github.com/GregoryGelfond/zetesis/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-orange?style=flat-square)
-[![0.8.0 line coverage: 92.80% (portable)](https://img.shields.io/badge/0.8.0%20coverage-92.80%25%20%28portable%29-brightgreen?style=flat-square)](docs/book/reference/coverage-0.8.0.md)
+[![0.9.0 workspace line coverage: 94.13% (macOS)](https://img.shields.io/badge/0.9.0%20workspace%20coverage-94.13%25%20%28macOS%29-brightgreen?style=flat-square)](docs/book/reference/cpu-0.9.0-release.md#qualification-and-remaining-scope)
 
 **[Read the zetesis Book](https://gregorygelfond.github.io/zetesis/book/)**
 
@@ -14,13 +14,14 @@ zetesis is an experimental answer-set solver written in Rust. It finds solutions
 to logic programs and checks them against the program's reduct. It supports
 lazy grounding, parallel CPU execution and optional GPU computation.
 
-The [0.9.0 development CPU scorecard](docs/book/reference/cpu-0.9.0.md)
-compares complete answer families with clingo at one and fourteen Zetesis
-workers. Its full-corpus executable is the Used-core development source
-`8021e2932`, before the later native-control and residual-accounting repairs.
-It retains all selected cases and incomplete comparisons; those runs do not
-measure the repaired release candidate. Full conflict cores remain the default;
-Used is opt-in. The separate experimental root-search policy is excluded.
+The [current 0.9.0 accounting-candidate CPU scorecard](docs/book/reference/cpu-0.9.0-release.md)
+accounts for **419 positions / 414 workload identities** at one and fourteen
+Zetesis workers against single-threaded clingo. Across unique identities it
+records **263 wins / 11 within 5% / 114 losses / 26 unavailable** at one worker
+and **265 / 12 / 111 / 26** at fourteen. These are one-sample observations;
+the full report retains every result, memory observation and accounting-cost
+regression. Full conflict cores remain default, Used is opt-in, and root-search
+experiments are excluded. Linux qualification is deferred.
 
 zetesis uses [themelios](https://github.com/GregoryGelfond/themelios) for parsing,
 program representation and analysis. Its construction, solve and query APIs are
@@ -140,16 +141,37 @@ output options.
 
 ## Performance at a glance
 
-The historical [full-corpus CPU report](docs/book/reference/cpu-0.9.0.md), measured at `8021e2932`, covers all 21 panels: **419 scheduled positions representing 414 workload identities**, plus two unscheduled historical contracts. Counting each identity once, the dated single-sample comparison against single-threaded clingo gives:
+The [current release accounting-candidate report](docs/book/reference/cpu-0.9.0-release.md)
+covers all **21 panels**, including five repeated positions and two additional
+unscheduled contracts. The complete **414-identity** score, using a descriptive
+5% timing band against one-worker clingo, is:
 
-| Mode | Zetesis workers | Wins >5% | Within 5% | Losses >5% | Timing censored | Total identities |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full (default) | 1 | 265 | 10 | 114 | 25 | 414 |
-| Full (default) | 14 | 260 | 17 | 111 | 26 | 414 |
-| Used (optional) | 1 | 266 | 9 | 113 | 26 | 414 |
-| Used (optional) | 14 | 262 | 12 | 114 | 26 | 414 |
+| Mode | Zetesis workers | Wins | Within 5% | Losses | Unavailable | Total identities |
+|---|---:|---:|---:|---:|---:|---:|
+| Full (default) | 1 | 263 | 11 | 114 | 26 | 414 |
+| Full (default) | 14 | 265 | 12 | 111 | 26 | 414 |
 
-The report separately labels the **419-position** scorecard, including five repeated positions. Across the **393 scheduled positions** timed in every arm, default Full totaled 326.27 seconds versus clingo’s 251.11 at one worker, and 152.26 versus 243.99 at fourteen workers. The report includes every panel, per-case data, peak memory, incomplete results and the separate repeated subset. These are dated source-specific samples, not repeated-run medians or fresh measurements of the release tip.
+An available comparison requires all qualification, timing and separate-memory
+phases to pass. There are **388 comparable identities / 393 comparable
+positions** at each worker count. The 419-position totals are **268 / 11 / 114 /
+26** at one worker and **270 / 12 / 111 / 26** at fourteen. Unavailable cases
+remain visible; they are not presumed wins or wrong answers. Each full-corpus
+case has **one timing and one RSS sample**, not a repeated-run median.
+
+The report gives every panel and case in concrete seconds beside clingo, RSS,
+source/executable identities, unavailable causes and a separate three-round
+accounting-cost comparison. The repairs regress on sg1k, closure and aggregate
+controls; planner readings vary. This is not a universal speedup or a GPU timing
+claim. Final-source macOS checks include **59 physical Metal tests in 11 groups**;
+Linux/Vulkan qualification is deferred.
+
+### Historical 0.9.0 development comparison
+
+The earlier [Used development scorecard](docs/book/reference/cpu-0.9.0.md) and
+[case data](docs/book/reference/cpu-0.9.0-cases.json) remain intact.
+They compare Full and optional Used at source `8021e2932`, before the accounting
+repairs. Their single samples and repeated subsets are labeled by their own
+source and population; they are not substituted for the current candidate.
 
 ### Historical 0.8.0 comparison
 

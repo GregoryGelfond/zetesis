@@ -48,7 +48,8 @@
 # Performance and testing
 
 - [Performance results](reference/performance.md)
-  - [0.9.0 development CPU comparison](reference/cpu-0.9.0.md)
+  - [0.9.0 release accounting CPU comparison](reference/cpu-0.9.0-release.md)
+  - [Historical 0.9.0 development CPU comparison](reference/cpu-0.9.0.md)
   - [0.8.0 CPU comparisons](reference/cpu-0.8.0.md)
   - [0.7.0 CPU comparisons](reference/cpu-0.7.0.md)
   - [Final 0.6.0 CPU check](reference/cpu-corpus-final-20261014.md)
