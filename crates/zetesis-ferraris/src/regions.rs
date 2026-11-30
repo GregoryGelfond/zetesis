@@ -79,14 +79,15 @@ pub use generators::{
     GeneratorOrder, GeneratorOrderAttempt, GeneratorOrderError, GeneratorOrderLimits,
 };
 mod masks;
+mod minimized;
 mod preference;
+mod reason_hooks;
+mod reasons;
 pub(crate) mod small;
 mod support;
 mod thresholds;
-mod reason_hooks;
-mod reasons;
-mod used_reset;
 mod used_capture;
+mod used_reset;
 mod witnesses;
 use adjacency::Adjacency;
 use counters::{Count, Counters, compact_fits};
@@ -636,8 +637,11 @@ pub struct SupportExplanationStatistics {
     pub declined: u64,
     /// Capture, deduplication and matching reads, including refused prefixes.
     pub work: u64,
-    /// Maximum single-worker ledger and capture workspace bytes observed.
-    /// This is not total solver memory or a sum across workers.
+    /// Maximum recorded single-worker ledger and named capture-storage
+    /// requirement. Constructor observations include requested envelopes before
+    /// allocation and actual capacities afterward, including failed attempts.
+    /// This is not a complete allocation inventory, total solver memory, RSS,
+    /// or a sum across workers.
     pub peak_bytes: u128,
 }
 
@@ -727,7 +731,9 @@ pub struct LearningOccupancy {
     pub bound_rows: u64,
     /// Rows evicted from either class ledger over this worker's life.
     pub evicted: u64,
-    /// Peak retained-plus-capture bytes of either class ledger on this worker.
+    /// Peak recorded retained-plus-capture requirement of either class ledger.
+    /// Like [`SupportExplanationStatistics::peak_bytes`], capture constructors
+    /// may record a requested envelope before allocation, including failure.
     pub peak_bytes: u128,
 }
 
@@ -1888,20 +1894,12 @@ impl Narrower {
             }
             return Ok(());
         }
-        let minimized;
-        let input = if core == ConflictCore::Minimized
+        if core == ConflictCore::Minimized
             && let Some(original) = subject.original_subject()
         {
-            let decided: Vec<(usize, bool)> = region.decided().collect();
-            if decided.is_empty() {
-                return Ok(());
-            }
-            minimized =
-                self.minimize_conflict_core(original, decided, scratch, work, statistics)?;
-            ledger::ConflictInput::Minimized(&minimized)
-        } else {
-            ledger::ConflictInput::Region(region)
-        };
+            return self.capture_minimized(original, region, scratch, work, statistics, bound);
+        }
+        let input = ledger::ConflictInput::Region(region);
         let owner = subject.learning().expect("carrier already checked");
         if owner.is_bound() {
             if !scratch.learning.current().can_capture_bound() {
@@ -1942,106 +1940,6 @@ impl Narrower {
             work,
             statistics,
         )
-    }
-
-    /// Drop decided literals that a fresh carrier narrowing still refutes
-    /// without. Each probe reuses this worker's scratch and ledger but does
-    /// not capture. A literal that a probe does not refute is kept. The
-    /// original set is returned if it is already a singleton.
-    fn minimize_conflict_core<Q: Quota + ?Sized>(
-        &self,
-        subject: OriginalSubject<'_>,
-        mut decided: Vec<(usize, bool)>,
-        scratch: &mut NarrowingScratch,
-        work: &mut Meter<'_, Q>,
-        statistics: &mut NarrowingStatistics,
-    ) -> Result<Vec<(usize, bool)>, Failure<Q::Error>> {
-        let atoms = subject.theory().atom_count();
-        let context = Context::from(subject);
-        let before = decided.len();
-        let mut index = 0;
-        scratch.learning.skip_capture = true;
-        let result = (|| {
-            while index < decided.len() && decided.len() > 1 {
-                work.poll().map_err(Failure::from)?;
-                let mut trial_set = decided.clone();
-                trial_set.remove(index);
-                let mut trial = Region::all_open(atoms);
-                for &(atom, value) in &trial_set {
-                    if value {
-                        if !trial.hold(atom) {
-                            return Err(Failure::from(Stop::InvalidProgram));
-                        }
-                    } else if !trial.cut(atom) {
-                        return Err(Failure::from(Stop::InvalidProgram));
-                    }
-                }
-                let mut knowledge = self.knowledge();
-                let refuted = match &mut knowledge.width {
-                    Width::Compact16(known) => {
-                        self.conflict_probe(context, &mut trial, known, scratch, work)?
-                    }
-                    Width::Compact32(known) => {
-                        self.conflict_probe(context, &mut trial, known, scratch, work)?
-                    }
-                    Width::Native(known) => {
-                        self.conflict_probe(context, &mut trial, known, scratch, work)?
-                    }
-                };
-                if refuted {
-                    decided.remove(index);
-                } else {
-                    index += 1;
-                }
-            }
-            Ok(())
-        })();
-        scratch.learning.skip_capture = false;
-        result?;
-        let dropped = (before - decided.len()) as u64;
-        if subject.learning.is_some_and(LearningOwner::is_bound) {
-            statistics.bound_explanations.shrunk += dropped;
-        } else {
-            statistics.conflict_explanations.shrunk += dropped;
-        }
-        Ok(decided)
-    }
-
-    /// One minimization probe: close the trial region under a fresh knowledge
-    /// without selecting a split and without capturing. Does not refund the
-    /// caller's meter.
-    fn conflict_probe<W: Count, C: ReadingClass, Q: Quota + ?Sized>(
-        &self,
-        subject: Context<'_, C>,
-        region: &mut Region,
-        known: &mut Known<W>,
-        scratch: &mut NarrowingScratch,
-        work: &mut Meter<'_, Q>,
-    ) -> Result<bool, Failure<Q::Error>> {
-        scratch.common.prepare(subject.theory().atom_count());
-        scratch.common.founded.end_local();
-        if subject.producers().is_some() && subject.frozen().is_none() {
-            scratch.common.founded.forget_foreign(subject.theory());
-            scratch
-                .common
-                .founded
-                .begin_local(subject.theory(), known.founded_closed, work)?;
-        }
-        scratch.common.matching = subject.learning().is_some();
-        if let Some(owner) = subject.learning() {
-            scratch.learning.current().prepare(owner);
-            scratch.learning.current().begin_narrowing();
-            scratch.common.match_dirty = true;
-            scratch.learning.decided.clear();
-        }
-        let mut closure = NarrowingState {
-            known: known.borrow(),
-            lists: &mut scratch.common,
-            learning: C::borrow_learning(&mut scratch.learning),
-            hooks: reason_hooks::NoLog,
-        };
-        let mut unused = NarrowingStatistics::default();
-        Ok(closure.close(subject, self, region, work, &mut unused)? == Step::Contradiction)
     }
 }
 
@@ -2520,8 +2418,10 @@ impl NarrowingScratch {
         self.learning.bound.evicted()
     }
 
-    /// Peak bytes of either class ledger on this scratch, including capture
-    /// workspace already recorded on each ledger.
+    /// Peak recorded storage requirement of either class ledger, including its
+    /// named capture workspace. Constructor observations may be requested
+    /// envelopes before allocation or actual capacities afterward. This is not
+    /// a complete inventory of worker or ledger temporary allocations.
     #[must_use]
     pub fn learning_peak_bytes(&self) -> u128 {
         self.learning
@@ -3835,13 +3735,13 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
             return Ok(Step::Unchanged);
         }
         let held = self.known.atom_sure.contains(atom);
-        let support = self.known.support_progress.check(
+        let support = self.known.support_progress.check_observed(
             producers,
             atom,
             held,
-            &self.known.never,
-            &self.known.atom_sure,
+            (&self.known.never, &self.known.atom_sure),
             work,
+            &mut |bytes| self.hooks.temporary(bytes),
         )?;
         Ok(match support {
             support::Support::Unavailable => {

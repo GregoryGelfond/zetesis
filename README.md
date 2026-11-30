@@ -6,7 +6,7 @@
 [![Latest source release](https://img.shields.io/github/v/release/GregoryGelfond/zetesis?label=source&style=flat-square)](https://github.com/GregoryGelfond/zetesis/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-orange?style=flat-square)
-[![Line coverage: 92.80% (portable)](https://img.shields.io/badge/coverage-92.80%25%20%28portable%29-brightgreen?style=flat-square)](docs/book/reference/coverage-0.8.0.md)
+[![0.8.0 line coverage: 92.80% (portable)](https://img.shields.io/badge/0.8.0%20coverage-92.80%25%20%28portable%29-brightgreen?style=flat-square)](docs/book/reference/coverage-0.8.0.md)
 
 **[Read the zetesis Book](https://gregorygelfond.github.io/zetesis/book/)**
 
@@ -14,11 +14,13 @@ zetesis is an experimental answer-set solver written in Rust. It finds solutions
 to logic programs and checks them against the program's reduct. It supports
 lazy grounding, parallel CPU execution and optional GPU computation.
 
-**Latest CPU scorecard: 214 zetesis wins, 9 close and 76 clingo wins** across
-299 complete paired comparisons; 16 further workloads have unavailable
-reference timings. The [full 315-workload report](docs/book/reference/cpu-0.8.0.md)
-covers 14 zetesis workers against one clingo worker, with every result and
-reproduction details.
+The [0.9.0 development CPU scorecard](docs/book/reference/cpu-0.9.0.md)
+compares complete answer families with clingo at one and fourteen Zetesis
+workers. Its full-corpus executable is the Used-core development source
+`8021e2932`, before the later native-control and residual-accounting repairs.
+It retains all selected cases and incomplete comparisons; those runs do not
+measure the repaired release candidate. Full conflict cores remain the default;
+Used is opt-in. The separate experimental root-search policy is excluded.
 
 zetesis uses [themelios](https://github.com/GregoryGelfond/themelios) for parsing,
 program representation and analysis. Its construction, solve and query APIs are
@@ -137,6 +139,19 @@ See `zetesis help solve`, or `zetesis solve --help-all` for all execution and
 output options.
 
 ## Performance at a glance
+
+The historical [full-corpus CPU report](docs/book/reference/cpu-0.9.0.md), measured at `8021e2932`, covers all 21 panels: **419 scheduled positions representing 414 workload identities**, plus two unscheduled historical contracts. Counting each identity once, the dated single-sample comparison against single-threaded clingo gives:
+
+| Mode | Zetesis workers | Wins >5% | Within 5% | Losses >5% | Timing censored | Total identities |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full (default) | 1 | 265 | 10 | 114 | 25 | 414 |
+| Full (default) | 14 | 260 | 17 | 111 | 26 | 414 |
+| Used (optional) | 1 | 266 | 9 | 113 | 26 | 414 |
+| Used (optional) | 14 | 262 | 12 | 114 | 26 | 414 |
+
+The report separately labels the **419-position** scorecard, including five repeated positions. Across the **393 scheduled positions** timed in every arm, default Full totaled 326.27 seconds versus clingo’s 251.11 at one worker, and 152.26 versus 243.99 at fourteen workers. The report includes every panel, per-case data, peak memory, incomplete results and the separate repeated subset. These are dated source-specific samples, not repeated-run medians or fresh measurements of the release tip.
+
+### Historical 0.8.0 comparison
 
 The **0.8.0 candidate** was compared with clingo on **315 distinct workloads**
 on an Apple M4 Pro: **14 CPU workers for zetesis, one worker for clingo 5.8.2**.

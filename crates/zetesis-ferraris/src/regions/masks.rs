@@ -16,6 +16,38 @@ pub(super) struct Masks {
 }
 
 impl Masks {
+    /// Adopt the same six-mask shape after private fallible initialization.
+    pub(super) fn from_storage(
+        nodes: usize,
+        atoms: usize,
+        chains: usize,
+        storage: Box<[u64]>,
+    ) -> Result<Self, zetesis_algebra::Stop> {
+        let node_words = flag_words(nodes);
+        let atom_words = flag_words(atoms);
+        let expected = Self::word_count(nodes, atoms, chains)?;
+        if storage.len() != expected {
+            return Err(zetesis_algebra::Stop::InvalidProgram);
+        }
+        Ok(Self {
+            words: storage.into(),
+            node_words,
+            atom_words,
+        })
+    }
+
+    pub(super) fn word_count(
+        nodes: usize,
+        atoms: usize,
+        chains: usize,
+    ) -> Result<usize, zetesis_algebra::Stop> {
+        flag_words(nodes)
+            .checked_mul(2)
+            .and_then(|nodes| flag_words(atoms).checked_mul(3)?.checked_add(nodes))
+            .and_then(|words| words.checked_add(flag_words(chains)))
+            .ok_or(zetesis_algebra::Stop::Allocation)
+    }
+
     pub(super) fn empty(nodes: usize, atoms: usize, chains: usize) -> Self {
         let node_words = flag_words(nodes);
         let atom_words = flag_words(atoms);

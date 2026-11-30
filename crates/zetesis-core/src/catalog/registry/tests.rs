@@ -1,10 +1,11 @@
 //! Exact denotation, discovery identity, transaction refusal and scoped prefix controls.
 
-mod probes;
+mod closed_tests;
 mod discovery_tests;
+mod native_control;
 mod ordering_tests;
 mod prepared_tests;
-mod closed_tests;
+mod probes;
 mod publication_tests;
 mod typed_order;
 

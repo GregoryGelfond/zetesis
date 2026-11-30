@@ -69,11 +69,29 @@ impl Hasher for KeyHasher {
 
 pub(super) struct Work<'a, E> {
     before: &'a mut dyn FnMut() -> Result<(), E>,
+    poll: Option<&'a mut dyn FnMut() -> Result<(), E>>,
 }
 
 impl<'a, E> Work<'a, E> {
     pub(super) fn new(before: &'a mut dyn FnMut() -> Result<(), E>) -> Self {
-        Self { before }
+        Self { before, poll: None }
+    }
+
+    pub(super) fn controlled(
+        before: &'a mut dyn FnMut() -> Result<(), E>,
+        poll: &'a mut dyn FnMut() -> Result<(), E>,
+    ) -> Self {
+        Self {
+            before,
+            poll: Some(poll),
+        }
+    }
+
+    pub(super) fn poll(&mut self) -> Result<(), Failure<E>> {
+        self.poll
+            .as_mut()
+            .map_or(Ok(()), |poll| poll())
+            .map_err(Failure::Stopped)
     }
 
     pub(super) fn step(&mut self) -> Result<(), Failure<E>> {
@@ -235,6 +253,16 @@ pub(super) fn uncontrolled<T>(
         Ok(value) => Ok(value),
         Err(Failure::Storage(error)) => Err(error),
         Err(Failure::Stopped(never)) => match never {},
+    }
+}
+
+impl<E> crate::intern::Control for Work<'_, E> {
+    type Error = Failure<E>;
+    fn admit(&mut self) -> Result<(), Self::Error> {
+        self.step()
+    }
+    fn poll(&mut self) -> Result<(), Self::Error> {
+        Work::poll(self)
     }
 }
 

@@ -293,6 +293,23 @@ contradiction of the exact original theory; it also skips objective-bound rows.
 Founded capture, certified-row matching and sharing keep their own controls.
 `Minimized` does not yet minimize a Used cone.
 
+Minimized discovery and fresh-carrier deletion probes share the caller's meter
+through `Meter::within` and debit the selected conflict or bound source's
+remaining lifetime work. Retention then spends that same source remainder;
+probe work is not charged again. Exhausting the optional source allowance
+preserves the original refutation without a new row. Caller quota, allocation,
+cancellation and global work failures remain typed failures with their accepted
+prefix. The original subject, deletion order and ordinary closure are unchanged.
+
+Its temporary-storage receipt includes collected literals and named fresh-probe
+owners, including constructor-requested envelopes and actual capacities observed
+after reservation, even when later initialization fails. It is a recorded named
+requirement, not a claim that every byte was allocated or a new byte ceiling.
+Reusable worker scratch remains with its existing owner. Existing retention's
+comparison-mask temporary, allocator overhead and unnamed stack locals are not
+newly inventoried. These observations are neither RSS nor summed worker memory;
+Full's existing retention convention remains unchanged.
+
 Used capture first resets the discarded knowledge and reusable worker scratch,
 then runs the existing closure without a reason log. A reset truncates each
 nonempty queue under one visit, whatever its length. Only an actual

@@ -9,6 +9,7 @@ use std::time::Instant;
 mod bytes;
 mod permits;
 mod slot;
+mod within;
 
 pub use bytes::{MeterBytes, MeterBytesError};
 use permits::{Counted, State as _};
@@ -302,6 +303,8 @@ pub struct Meter<'a, Q: Quota + ?Sized = LocalQuota> {
     limit: u64,
     poll: Option<CancellationPoll<'a>>,
     quota: Option<&'a mut Q>,
+    /// Optional source ceiling; the original admitted balance stays owned.
+    scope: Option<within::Scope>,
 }
 
 /// A count whose neighbouring words are its own padding.
@@ -513,6 +516,7 @@ impl Meter<'static> {
             limit,
             poll: None,
             quota: None,
+            scope: None,
         }
     }
 }
@@ -528,6 +532,7 @@ impl<'a> Meter<'a> {
             limit,
             poll: Some(poll),
             quota: None,
+            scope: None,
         }
     }
 
@@ -547,7 +552,7 @@ impl<'a> Meter<'a> {
         })
     }
 
-    /// The local operation's original work limit.
+    /// The current local work bound, narrowed by an active [`Self::within`] scope.
     #[must_use]
     #[inline]
     pub const fn limit(&self) -> u64 {
@@ -571,6 +576,8 @@ impl<'a> Meter<'a> {
         );
         if taken < nested {
             self.poll().map_err(ChargeError::Stopped)?;
+            within::check(&mut self.scope, self.count.value, nested - taken)
+                .map_err(|_| ChargeError::WorkLimit)?;
             return Err(ChargeError::WorkLimit);
         }
         Ok(())
@@ -594,6 +601,7 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
             limit: 0,
             poll: None,
             quota: Some(quota),
+            scope: None,
         }
     }
 
@@ -627,12 +635,15 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
             limit,
             poll,
             quota,
+            scope,
         } = self;
         let mut state = Counted {
             charged: &mut count.value,
             admitted: limit,
         };
-        permits::tick(&mut state, |state| Self::admit(state, quota, poll.as_ref()))
+        permits::tick(&mut state, |state| {
+            Self::admit(state, quota, poll.as_ref(), scope)
+        })
     }
 
     /// Admit a local optional visit before charging the global account.
@@ -686,13 +697,20 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
     /// harmless and retain the account's existing zero-refund behavior.
     pub fn refund(&mut self) {
         if let Some(quota) = &mut self.quota {
+            let admitted = self
+                .scope
+                .as_mut()
+                .map_or(&mut self.limit, |scope| &mut scope.admitted);
             permits::settle(
                 &mut Counted {
                     charged: &mut self.count.value,
-                    admitted: &mut self.limit,
+                    admitted,
                 },
                 |prior| quota.refund(prior.unused()),
             );
+            if self.scope.is_some() {
+                self.limit = self.count.value;
+            }
         }
     }
 
@@ -724,7 +742,9 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
         state: &mut Counted<'_>,
         quota: &mut Option<&mut Q>,
         poll: Option<&CancellationPoll<'_>>,
+        scope: &mut Option<within::Scope>,
     ) -> Result<(), Failure<Q::Error>> {
+        within::check(scope, *state.charged, 1)?;
         let Some(quota) = quota else {
             poll.map_or(Ok(()), CancellationPoll::poll_deadline)?;
             return Err(Stop::WorkLimit.into());
@@ -740,7 +760,12 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
         // The per-read boundary preserves the existing account contract:
         // its cumulative granted count must remain representable. Bounded
         // top-ups below additionally limit each request by representability.
-        *state.admitted += granted;
+        if let Some(scope) = scope {
+            scope.admitted += granted;
+            *state.admitted = scope.effective();
+        } else {
+            *state.admitted += granted;
+        }
         Ok(())
     }
 
@@ -762,7 +787,12 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
             .value
             .checked_add(minimum)
             .ok_or(Stop::WorkLimit)?;
-        let mut unused = self.remaining();
+        within::check(&mut self.scope, self.count.value, minimum)?;
+        let mut unused = self
+            .scope
+            .as_ref()
+            .map_or(self.limit, |scope| scope.admitted)
+            - self.count.value;
         if unused >= minimum {
             return Ok(());
         }
@@ -776,11 +806,18 @@ impl<'a, Q: Quota + ?Sized> Meter<'a, Q> {
             // belongs to this account and must return before local refusal.
             quota.refund(unused);
             self.limit = self.count.value;
+            if let Some(scope) = &mut self.scope {
+                scope.admitted = self.count.value;
+            }
             return Err(Stop::InvalidProgram.into());
         }
         // A refused replacement may have returned the old borrow. Publish its
         // new ownership before transporting either outcome, so refund is exact.
         self.limit = self.count.value + unused;
+        if let Some(scope) = &mut self.scope {
+            scope.admitted = self.limit;
+            self.limit = scope.effective();
+        }
         result?;
         if unused < minimum {
             return Err(Stop::InvalidProgram.into());

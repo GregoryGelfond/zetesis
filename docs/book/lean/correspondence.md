@@ -2326,6 +2326,34 @@ receipt. The local lease clears its grant; the cumulative meter retains its
 charged history. These are different post-settlement states governed by the
 same used/unused partition, not interchangeable admission policies.
 
+`ScopedWork` adds an optional source ceiling over that same cumulative account.
+`DemandFits` is whole-request admission against min(global admitted, source end);
+`ActualWithin` bounds the returned actual receipt by the admitted maximum.
+`performed_prefix` derives a locally bounded step, while `RecordedPrefix` names
+monotonicity and the source end needed by `settlement_exact`. `nested_suffix`
+splits an outer receipt at an inner scope's entry. These laws deduct source
+remainders from one performed count without another global debit.
+
+The model's explicit `leave` restores the previous restriction over the current
+account, preserving valid intervening grants. Equal source ceilings select the
+inner owner; a strictly tighter enclosing source retains its refusal.
+`WordRoom` makes complete-demand representability explicit, and the modeled
+boundary checks global overflow before source exhaustion. `finish_decline_iff`
+converts only the owning marked source failure to optional decline. Unmarked
+global work refusal and caller/control failures remain errors. The zero-source
+law concerns a pure branch independent of the operation result.
+
+The Rust correspondence target is `Meter::within` and the Minimized source token:
+keep callback meter identity, establish every actual-work bound, preserve global
+counter/absorb-poll failure order, settle returned source differences, and restore
+the current admitted balance. Discovery and fresh probes use the scope; existing
+retention spends its remainder after the scope to avoid double source debit.
+Source-class identity and learned-row publication remain separate obligations.
+The laws do not prove Rust guard/drop effects or quota callbacks. An unwound
+bounded kernel has no complete reusable receipt, so no settlement/refund follows.
+They introduce no byte admission and prove no complete temporary inventory,
+layout cost, cancellation latency, solver correctness or liveness.
+
 For `runtime::copy_words`, let `c` be charged work, `L` the admitted cumulative
 limit, with `c <= L <= u64::MAX`, and `n` a nonempty copy run covered by
 `n <= L - c`. The covered-success case of
@@ -2386,6 +2414,23 @@ The caller retains its zero-allowance policy and cumulative receipt publication;
 acquiring, waiting for and dropping a shared grant remain Rust obligations.
 These laws do not verify the callback, the guard's destructor or the concrete
 transaction implementation.
+
+Native interner preparation additionally has an admitted-prefix and publication
+boundary. The [native-work guide](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/native-work.md)
+connects `NativeWorkControl.typed_prefix_contract` to admission before native
+operations and `NativePublication.aborted_prefix_restores` to private arena/table
+preparation. A typed failure can preserve logical ownership while retaining a
+nonzero receipt; capacity need not shrink. For bounded content sorting,
+`NativeSortSchedule.sortCost_within_reservation` derives the RUN16/BLOCK1024
+comparison ceiling from concrete primitive traces, exact chunk populations and
+the doubling schedule. It does not assume the final comparison bound.
+`ReturnsSchedule` still requires the Rust reported count to equal that event sum,
+including every joined task on typed failure. `NativeSortWordSpec` separately
+names the leading-zero primitive contract and imported-plus-reservation machine
+room. The canonical hash presort keeps its zero native-comparison tariff.
+Call order, checked machine arithmetic, task joins, complete remapping and actual
+storage ownership remain executable obligations; no panic receipt, allocator
+latency or complete Rust verification follows from these mathematical laws.
 
 The parallel region walk keeps one lease per worker across its consecutive
 regions and settles it before stealing or waiting for another region and

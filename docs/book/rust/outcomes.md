@@ -446,6 +446,23 @@ exhausted allowance. The library's fixed-ceiling route (`Narrower::narrow_known`
 control once, before its first read, and refuses its ceiling without observing
 control again. Its unpolled local meter keeps that boundary.
 
+`Meter::within` runs an optional operation on the same meter under a source's
+remaining work allowance. It returns `None` without calling the operation when
+that allowance is zero, and converts only its own marked source exhaustion to
+`None`. Other typed failures propagate. Every returned outcome deducts the
+performed-count difference from the source remainder; unused global grants stay
+with the meter. A nested scope debits each containing allowance, and equal
+nested ceilings belong to the inner scope. The callback must retain the meter's
+identity and propagate a refusal before attempting further work. Ordinary
+unwinding does not manufacture a reusable completed receipt or refund a bounded
+operation whose actual work was never returned.
+
+While scoped, `remaining` and a local meter's `limit` expose the effective bound.
+Leaving the scope adds no poll, reservation or refund. Its metadata is part of the
+shared Meter's stack layout even when no optional scope is active, so that owner
+cost also applies to Full, Off and Used callers. Pure receipt helpers such as
+`Meter::check_receipt` construct no Meter and do not acquire this state.
+
 Reserved operations return `Failure::Refused(error)` for the caller's original
 typed error and `Failure::Stopped(stop)` for a local stop. The solver returns
 caller errors unchanged, including storage sizes and limits. Every completed or

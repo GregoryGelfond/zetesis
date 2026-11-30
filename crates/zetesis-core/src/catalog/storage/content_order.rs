@@ -135,6 +135,7 @@ fn content(read: Read<'_>, identity: u32, pending: &mut Vec<TermId>) -> [u32; KE
 
 impl Store {
     /// [`Self::order_terms_with`] under a caller's work boundary.
+    #[cfg(test)]
     pub(crate) fn order_terms<E>(
         &mut self,
         mut before: impl FnMut() -> Result<(), E>,
@@ -142,14 +143,23 @@ impl Store {
         self.order_terms_with(&mut Work::new(&mut before))
     }
 
+    /// Order the tail with independent, uncharged control observations.
+    pub(crate) fn order_terms_controlled<E>(
+        &mut self,
+        before: &mut dyn FnMut() -> Result<(), E>,
+        poll: &mut dyn FnMut() -> Result<(), E>,
+    ) -> Result<(), Failure<E>> {
+        self.order_terms_with(&mut Work::controlled(before, poll))
+    }
+
     /// Give the unsealed vocabulary tail's terms their content-order
     /// identities. A no-op for a frozen vocabulary, an empty tail or a tail
     /// already ordered. Source buffers and the native interner receive disjoint
-    /// portions of the existing byte allowance. Native work is tallied and
-    /// charged through the caller's work boundary after construction; there is
-    /// no cancellation poll before every native insertion or freeze step. If
-    /// that settlement refuses, its charged prefix need not include every
-    /// already-performed native operation.
+    /// portions of the existing byte allowance. Native operations are admitted
+    /// individually before execution. A controlled
+    /// commit supplies independent cancellation observations through uncharged
+    /// comparisons, copies and preparation. Accepted work remains charged when
+    /// a later native operation refuses; no aggregate debit is replayed.
     pub(super) fn order_terms_with<E>(&mut self, work: &mut Work<'_, E>) -> Result<(), Failure<E>> {
         let Vocabulary::Growing(growing) = &self.vocabulary else {
             return Ok(());
@@ -219,6 +229,7 @@ fn build_order<E>(
     work: &mut Work<'_, E>,
 ) -> Result<Vec<u32>, Failure<E>> {
     work.step()?;
+    work.poll()?;
     let mut handles = Vec::new();
     let mut pending = Vec::new();
     let mut order = Vec::new();
@@ -238,10 +249,17 @@ fn build_order<E>(
         outside,
     };
     let mut tally = InternWork::default();
-    let result = (|| {
+    let failed = |error| match error {
+        crate::intern::ControlledFailure::Native(error) => {
+            Failure::Storage(refusal(error, outside, receipt.budget.limit))
+        }
+        crate::intern::ControlledFailure::Control(error) => error,
+    };
+    (|| {
         let mut interner = ContentInterner::in_storage(Typed(read), receipt.storage.clone())
             .map_err(|error| refusal(error, outside, receipt.budget.limit))?;
         for local in 0..count {
+            work.poll()?;
             let identity = u32::try_from(start + local).map_err(|_| Fault::IdExhausted)?;
             let term = read
                 .term(TermId::from_word(identity))
@@ -251,16 +269,22 @@ fn build_order<E>(
             } else {
                 Some(
                     interner
-                        .intern(&content(read, identity, &mut pending), &mut tally)
-                        .map_err(|error| refusal(error, outside, receipt.budget.limit))?,
+                        .intern_controlled(&content(read, identity, &mut pending), work, &mut tally)
+                        .map_err(&failed)?,
                 )
             });
         }
         let generation = interner
-            .freeze(None, &mut tally)
-            .map_err(|error| refusal(error, outside, receipt.budget.limit))?;
+            .freeze_controlled(work, &mut tally)
+            .map_err(&failed)?;
         let base = generation.base();
-        for handle in handles {
+        for (index, handle) in handles.into_iter().enumerate() {
+            if index.is_multiple_of(
+                usize::try_from(zetesis_algebra::POLL_INTERVAL)
+                    .expect("the polling interval fits every supported pointer width"),
+            ) {
+                work.poll()?;
+            }
             order.push(match handle {
                 Some(handle) => {
                     debug_assert!(matches!(handle, Handle::Pending(_)));
@@ -273,11 +297,8 @@ fn build_order<E>(
                 None => UNORDERED,
             });
         }
-        Ok::<_, Fault>(order)
-    })();
-    // A failed reservation does not discard the work preceding it.
-    work.steps(usize::try_from(tally.total()).map_err(|_| Fault::Overflow)?)?;
-    result.map_err(Failure::Storage)
+        Ok::<_, Failure<E>>(order)
+    })()
 }
 
 fn refusal(refusal: crate::intern::Refusal, outside: u128, limit: usize) -> Fault {

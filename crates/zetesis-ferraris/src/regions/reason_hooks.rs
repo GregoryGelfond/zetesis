@@ -66,6 +66,13 @@ pub(super) trait Visits {
 /// Static operations needed by the shared closure kernels. Lazy reason builders
 /// run only in `Logged`; `NoLog` and `Probe` do not evaluate their premise scans.
 pub(super) trait Hooks: Visits {
+    /// A probe-owned temporary allocation before it is published or dropped.
+    /// Ordinary and Used closure keep their existing storage owners.
+    #[inline]
+    fn temporary<E>(&mut self, _: u128) -> Result<(), Failure<E>> {
+        Ok(())
+    }
+
     fn reason<Q: Quota + ?Sized>(
         &mut self,
         work: &mut Meter<'_, Q>,

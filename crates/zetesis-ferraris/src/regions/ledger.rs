@@ -23,6 +23,7 @@ use super::founded::explanations::{self, Explanation, Input, Limits};
 use crate::regions::{Meter, SupportExplanationStatistics, Theory};
 use zetesis_algebra::{Stop, words::Words};
 
+mod minimized;
 mod row;
 mod used;
 pub(in crate::regions) use used::{UsedCapture, UsedWorkspace};
@@ -397,7 +398,9 @@ impl LearningStore {
         self.classes.iter().map(Ledger::evicted).sum()
     }
 
-    /// Peak retained bytes observed on any class ledger.
+    /// Maximum recorded named-storage requirement of any class ledger.
+    /// Includes reported temporary requirements and retained row capacities;
+    /// this is neither a complete allocation inventory nor summed worker RSS.
     #[must_use]
     pub fn peak_bytes(&self) -> u128 {
         self.classes
@@ -522,9 +525,6 @@ impl Literals {
             ConflictInput::Region(region) => {
                 Self::from_region(region, max_conditions, remaining, work, peak)
             }
-            ConflictInput::Minimized(decided) => {
-                Self::from_conflict(decided, max_conditions, peak).map_err(Failure::from)
-            }
         }
     }
 
@@ -584,32 +584,6 @@ impl Literals {
             outputs,
         }))
     }
-
-    /// One decided literal becomes a negated output; the rest are conditions.
-    /// The set must be non-empty and no wider than `max_conditions` plus that
-    /// output. Literals are sorted and de-duplicated by atom.
-    fn from_conflict(
-        decided: &[(usize, bool)],
-        max_conditions: usize,
-        peak: &mut u128,
-    ) -> Result<Option<Self>, Stop> {
-        let mut literals = Vec::new();
-        literals
-            .try_reserve_exact(decided.len())
-            .map_err(|_| Stop::Allocation)?;
-        literals.extend_from_slice(decided);
-        literals.sort_unstable_by_key(|&(atom, _)| atom);
-        literals.dedup();
-        *peak = (*peak).max(literals.capacity() as u128 * size_of::<(usize, bool)>() as u128);
-        if literals.is_empty() || literals.len() - 1 > max_conditions {
-            return Ok(None);
-        }
-        let (atom, value) = literals.pop().expect("a non-empty conflict has an output");
-        Ok(Some(Self {
-            conditions: literals,
-            outputs: vec![(atom, !value)],
-        }))
-    }
 }
 
 /// Which source learned a row. The founded floor protects founded rows.
@@ -622,12 +596,11 @@ pub(in crate::regions) enum Source {
     Bound,
 }
 
-/// A complete refuted region, or the result of the optional minimization.
+/// A complete refuted region; Minimized transfers its already owned core.
 /// The full path reads packed masks before admitting any literal storage.
 #[derive(Clone, Copy)]
 pub(in crate::regions) enum ConflictInput<'a> {
     Region(&'a crate::Region),
-    Minimized(&'a [(usize, bool)]),
 }
 
 /// A retained row with what eviction and sharing read about it.

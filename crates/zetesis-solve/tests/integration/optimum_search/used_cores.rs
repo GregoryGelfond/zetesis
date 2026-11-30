@@ -5,9 +5,10 @@
 use super::*;
 use zetesis_ferraris::ConflictCore;
 
-const POLICIES: [(ConflictCore, u64); 4] = [
+const POLICIES: [(ConflictCore, u64); 5] = [
     (ConflictCore::Off, 0),
     (ConflictCore::Full, 0),
+    (ConflictCore::Minimized, 0),
     (ConflictCore::Used, 0),
     (ConflictCore::Used, 1 << 20),
 ];

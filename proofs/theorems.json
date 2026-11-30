@@ -6105,6 +6105,46 @@
     "line": 197
   },
   {
+    "name": "Zetesis.NativeSortDepth.ceilLog_le_iff",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 22
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.population_fits",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 35
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.ceilLog_monotone",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 39
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.active_width_iff",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 45
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.run_depth",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 52
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.block_depth",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 55
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.depth_partition",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 59
+  },
+  {
+    "name": "Zetesis.NativeSortDepth.run_capacity",
+    "file": "Zetesis/LogDepth.lean",
+    "line": 65
+  },
+  {
     "name": "Zetesis.Refinement.MixedFormulaGraph.ordinary_fits",
     "file": "Zetesis/MixedFormulaGraph.lean",
     "line": 105
@@ -6188,6 +6228,171 @@
     "name": "Zetesis.ModelSelections.increasing_ranks_decode_unique",
     "file": "Zetesis/ModelSelections.lean",
     "line": 151
+  },
+  {
+    "name": "Zetesis.NativePublication.one_write_extends",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 67
+  },
+  {
+    "name": "Zetesis.NativePublication.extension_transitive",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 75
+  },
+  {
+    "name": "Zetesis.NativePublication.preparation_extends",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 89
+  },
+  {
+    "name": "Zetesis.NativePublication.aborted_prefix_restores",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 108
+  },
+  {
+    "name": "Zetesis.NativePublication.publication_preserves_old_identity",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 135
+  },
+  {
+    "name": "Zetesis.NativePublication.stopped_attempt_preserves_owner_and_receipt",
+    "file": "Zetesis/NativePublication.lean",
+    "line": 155
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizesFuel_sum",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizes_sum",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 61
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizesFuel_member",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 67
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.sizes_member",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 84
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.indexedSum_bound",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 95
+  },
+  {
+    "name": "Zetesis.NativeSortChunks.mergePass_bound",
+    "file": "Zetesis/NativeSortChunks.lean",
+    "line": 120
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.binary_halves",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 36
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.binary_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 47
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.insertion_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 80
+  },
+  {
+    "name": "Zetesis.NativeSortPrimitives.merge_bound",
+    "file": "Zetesis/NativeSortPrimitives.lean",
+    "line": 107
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.mergeRounds_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 38
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.insertRuns_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 71
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.blockCost_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 108
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.sortCost_bound",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 128
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.sortCost_within_reservation",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.NativeSortSchedule.returned_comparisons_fit",
+    "file": "Zetesis/NativeSortSchedule.lean",
+    "line": 180
+  },
+  {
+    "name": "Zetesis.NativeSortWordSpec.leading_zeros_gives_depth",
+    "file": "Zetesis/NativeSortWordSpec.lean",
+    "line": 28
+  },
+  {
+    "name": "Zetesis.NativeSortWordSpec.returned_comparisons_fit_word",
+    "file": "Zetesis/NativeSortWordSpec.lean",
+    "line": 47
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_prefix",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 83
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_receipt",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 104
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.run_admitted",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 124
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.typed_prefix_contract",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 146
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.refused_head_performs_nothing",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 156
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.refused_head_has_no_effect",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 166
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.numeric_refusal_preserves_prefix",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 179
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.comparison_bound_from_layers",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 199
+  },
+  {
+    "name": "Zetesis.NativeWorkControl.reserved_attempt_settles_actual",
+    "file": "Zetesis/NativeWorkControl.lean",
+    "line": 223
   },
   {
     "name": "Zetesis.NegativeEligibility.negative_activity_frozen",
@@ -9063,6 +9268,116 @@
     "name": "Zetesis.ScalarArithmetic.successful_step",
     "file": "Zetesis/ScalarArithmetic.lean",
     "line": 138
+  },
+  {
+    "name": "Zetesis.ScopedWork.select_ceiling",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 46
+  },
+  {
+    "name": "Zetesis.ScopedWork.select_outer",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 54
+  },
+  {
+    "name": "Zetesis.ScopedWork.select_equal_inner",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 59
+  },
+  {
+    "name": "Zetesis.ScopedWork.demand_fits_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 73
+  },
+  {
+    "name": "Zetesis.ScopedWork.accepted_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 81
+  },
+  {
+    "name": "Zetesis.ScopedWork.performed_prefix",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 104
+  },
+  {
+    "name": "Zetesis.ScopedWork.prefix_trans",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 123
+  },
+  {
+    "name": "Zetesis.ScopedWork.settlement_exact",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 135
+  },
+  {
+    "name": "Zetesis.ScopedWork.nested_settlement",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 152
+  },
+  {
+    "name": "Zetesis.ScopedWork.nested_suffix",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 162
+  },
+  {
+    "name": "Zetesis.ScopedWork.enter_preserves_account",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 193
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_preserves_current",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 198
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_restores_admitted",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 209
+  },
+  {
+    "name": "Zetesis.ScopedWork.leave_preserves_partition",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 215
+  },
+  {
+    "name": "Zetesis.ScopedWork.overflow_is_global",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 246
+  },
+  {
+    "name": "Zetesis.ScopedWork.source_boundary",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 255
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_own_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 273
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_decline_iff",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 280
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_foreign_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 295
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_global",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 303
+  },
+  {
+    "name": "Zetesis.ScopedWork.finish_external",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 309
+  },
+  {
+    "name": "Zetesis.ScopedWork.zero_source",
+    "file": "Zetesis/ScopedWork.lean",
+    "line": 322
   },
   {
     "name": "Zetesis.Region.contains_singleton",

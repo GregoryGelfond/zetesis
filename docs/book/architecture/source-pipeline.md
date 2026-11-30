@@ -136,6 +136,46 @@ publication remain coordinator-owned; separately enabled row execution follows
 the [ordered execution boundary](#ordered-row-execution-and-current-activity-reuse)
 below. See the [table API and its preservation boundary](../rust/finite-tables.md).
 
+## Residual filter and membership work
+
+Source joins admit each candidate visit and each executed residual test before
+performing it. Rejected rows keep their performed-work prefix. Ordered term
+comparisons forward the existing structural comparison permits; negative-table
+filters use `zetesis_algebra::operators::Atoms::contains_with` to admit one work
+unit before each lexicographic key comparison. An empty set or wrong-width key
+performs no membership comparisons. `contains_with` borrows the set without
+allocation or mutation and returns the first callback error before the refused
+comparison. Ordinary `contains` delegates with an infallible callback and retains
+its signature and results.
+
+These operations use the existing source work account and cancellation path.
+A typed refusal discards private partial rows while retaining the performed
+prefix; it does not become an empty result or optional fallback. Complete
+bindings and retained row order are unchanged. Limits are unchanged, but the
+additional accounted work changes receipts and tight-limit stopping points.
+
+## Source-owned join storage and emission
+
+Eligible recursive joins keep source leases with interned body columns, term
+resolution and rank caches, planning and delta buffers, source-created projection
+columns, and emission-order scratch. A cache loan moves its payload lease; a
+binding result that adopts source columns keeps the same allocation and lease.
+Growth checks the current source allowance before reservation, then observes
+actual retained capacity and replacement overlap. Requested excess is not an
+actual peak; allocator overcapacity is recorded before refusal. The existing
+reserve policy may choose exact capacity when geometric spare capacity does not
+fit, so an observed unconstrained peak need not be the minimum required limit.
+
+Named visits, structural comparisons and direct writes use the existing source
+work account. Whole initialization groups are admitted before their effects;
+refusal adds none of that group to the receipt. Vector and map relocation
+charges remain reservation-admission tariffs, not measured allocator copies.
+Hash-map bytes count addressable entry capacity. Shared algebra constructors and
+join operators can allocate internal result or sort tables outside this finite
+source-owner boundary; allocator metadata and process RSS are also outside it.
+These changes preserve complete bindings, row order and typed failures, while
+changing logical receipts and tight-limit stopping points.
+
 ## Ordered row execution and current-activity reuse
 
 The experimental source executor belongs to one initial preparation, spanning

@@ -29,9 +29,23 @@ impl SupportCatalog {
         let atom_bound = atom_limit < checked.max_bytes;
         checked.max_bytes = checked.max_bytes.min(atom_limit);
         self.owner.restart_storage_peak();
-        let result = self
-            .owner
-            .publish_selection_with(positions, checked, || counters.work(limits, location));
+        let cancellation = counters.cancellation().cloned();
+        let result = (|| {
+            self.owner.commit_controlled_with(
+                checked,
+                || counters.work(limits, location),
+                || {
+                    cancellation
+                        .as_ref()
+                        .map_or(Ok(()), zetesis_algebra::Cancellation::poll)
+                        .map_err(|reason| super::super::interrupted(reason, location))
+                },
+            )?;
+            // The controlled commit sealed the tail. This wrapper's internal
+            // commit is now an empty no-op, with no native freeze to poll.
+            self.owner
+                .publish_selection_with(positions, checked, || counters.work(limits, location))
+        })();
         counters.record(Event::SupportPeakBytes(
             outer + self.owner.storage_peak_bytes(),
         ));

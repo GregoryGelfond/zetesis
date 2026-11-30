@@ -4,8 +4,50 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 0.9.0 — 2026-11-29
+
+Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs
+resource accounting and publication boundaries, and adds optional Used conflict
+explanations. Full conflict cores remain the default. Complete answer families,
+optimal ties and reduct-defined membership retain their contracts. The separate
+experimental root-search policy is excluded.
+
+### Compatibility and limits
+
+- Rust callers must account for the added `ConflictCore` and storage-refusal
+  variants, changed metered narrowing interfaces, and the additive grounding
+  statistics field described below. Exhaustive matches and struct literals may
+  need changes.
+- More complete work and capacity accounting can refuse at a tighter prefix
+  under an unchanged limit. Named storage observations are not process RSS;
+  cooperative deadlines are not hard wall-clock limits.
+- Optional Used explanations require an explicit event allowance. They are
+  available for original classical contradictions; their measured capture
+  improvements do not select them as the default.
+- The learned search retains time-based engagement, so even single-worker
+  search work can vary between runs. See the source-specific
+  [CPU comparison record](docs/book/reference/cpu-0.9.0.md) for measurements and
+  their limits.
+
 ### Changed
 
+- Minimized conflict and bound capture accounts for decision discovery, fresh
+  probes and retention under the same caller meter and the source's existing
+  lifetime work allowance. Source exhaustion declines the optional capture;
+  typed global failures preserve their work prefix. Temporary byte receipts
+  include reported constructor requirements and observed capacities, without
+  adding a Minimized byte ceiling. Full remains the default.
+- Source join caches, planning and emission buffers now use the existing source
+  allowance for named headers, retained capacities and replacement overlap.
+  Rank construction, direct writes and reservation admission use the same work
+  account. Leases follow cached loans and transferred binding columns. This
+  covers source-owned storage, not opaque algebra operator internals or RSS;
+  exact receipts and tight-limit stopping points change under unchanged limits.
+- The additive `Meter::within` operation bounds an optional operation on the
+  same performed-work receipt and retains typed caller failures. Scope metadata
+  enlarges the shared Meter owner even outside Minimized; other core modes keep
+  their policies but also carry that layout cost. See the
+  [work and cancellation contract](docs/book/rust/outcomes.md#cancellation-and-deadlines).
 - Learned-search timing counts nested root solver calls once. The reported
   duration covers learned narrowing and root solving, excluding root guard
   staging, completion publication and feedback; search scheduling is unchanged.
@@ -20,10 +62,15 @@ Notable changes by release. Versions follow Semantic Versioning.
   parallel row/key production, then interns in coordinator order within the
   source's existing publication allowance. Successful allocation capacities
   and replacement overlap remain observable after a later refusal. These
-  receipts are not RSS. Catalog native-work and head-key freeze tallies still
-  settle after their operations finish; prompt cancellation and complete
-  failed-work accounting within those operations remain separate obligations.
-  Head-key insertion retains its prepaid fixed per-key tariff.
+  receipts are not RSS. Controlled catalog ordering and head-key freezing now
+  admit native work before execution and retain performed prefixes on typed
+  refusal. The additive `intern::Control`, `ControlledFailure`, controlled
+  interner methods and `AtomRegistry::commit_controlled_with` separate work
+  admission from uncharged cancellation observations. Pooled sorting reserves
+  a conservative comparison ceiling and settles actual joined work; controlled
+  publication stages replacement tables before a fixed commit. Those choices
+  can refuse earlier under unchanged limits. Head-key insertion retains its
+  prepaid fixed per-key tariff; raw APIs retain their documented control scope.
 - Specialized original-region narrowing uses the existing work account for
   encoding, enumeration and learned-search visits. `narrow_small` now takes
   `RegionLimits` and returns a `Metered` outcome; `narrow_small_reserved` borrows
@@ -75,6 +122,12 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Added
 
+- `zetesis_algebra::operators::Atoms::contains_with` admits each binary-search
+  key comparison through a fallible caller callback before comparing. Ordinary
+  `contains` delegates to it with an infallible callback and keeps its existing
+  result and signature. The borrowed set is unchanged on every exit; empty sets
+  and wrong-width keys require no comparisons.
+
 - Optional `ConflictCore::Used` captures original input decisions supporting a
   fresh classical contradiction, using the existing learned-row ledger. It
   requires explicit `conflict_event_bytes`; zero disables capture. The library,
@@ -123,6 +176,12 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Fixed
 
+- Source residual filters charge each candidate visit and executed test,
+  including rows later rejected. Ordered term comparisons and negative-table
+  membership forward their existing comparison tariffs and cancellation through
+  the same source account. A typed refusal retains the performed prefix and
+  discards partial private rows. Complete bindings, retained row order and
+  limits are unchanged; work receipts and tight-limit stopping points change.
 - Constant rule heads retain their successful join witnesses when no head rank
   lanes remain, including the automatic dependency-grounding route.
 - Reused leaf scratch clears learned cores and guards when its theory changes.

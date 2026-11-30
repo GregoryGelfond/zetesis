@@ -190,6 +190,41 @@ The bounded
 [`atom_interning` example](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/examples/README.md#appendable-atom-interning-probe)
 checks typed identities and append rounds, and reports work and storage separately.
 
+## Controlling native content ordering
+
+`intern::Control` separates admission of the next counted operation from an
+uncharged control observation. `ContentInterner::intern_controlled` and
+`freeze_controlled` return `ControlledFailure`, distinguishing native storage
+or identity refusal from the caller's original error. The catalog-level
+`AtomRegistry::commit_controlled_with` accepts these two callbacks separately.
+The ordinary raw interner and debit-only registry adapters remain available;
+they do not promise an independent cancellation observation.
+
+`ContentInterner::freeze_metered` uses the existing algebraic `Meter` and its
+quota. Before a pooled content sort, it reserves a conservative comparison
+ceiling; every started task joins, and settlement counts only its performed
+comparisons, including a typed stopped prefix. A reservation can refuse even
+when the unknown actual count would have fit. Serial debit-only sorting admits
+comparisons individually. Successful counts use fixed logical partitions and
+are independent of worker count; an interrupted prefix can depend on when
+workers observe the stop.
+
+Controlled publication retains replacement tables alongside the old generation
+and writes a private arena suffix. A typed failure restores pending coordinates
+and removes only that unpublished suffix; acquired capacity remains observable.
+The final swap has no allocation, callback or other fallible operation. Earlier
+generations and complete committed identities remain valid. Staging can require
+more named storage than ordinary direct publication. The shared byte account
+includes that overlap; it does not measure process RSS.
+
+Copies and preparation observe control in chunks of at most 256 elements.
+Comparators, allocator calls, table primitives and mutex acquisition must
+terminate themselves; this is cooperative cancellation, not a wall-clock
+latency guarantee. A panicking bounded operation supplies no reusable receipt:
+the meter and interner must not be refunded or reused after catching that
+unwind. See the [native work and publication proof guide](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/native-work.md)
+for the named laws and the remaining Rust correspondence obligations.
+
 ## Sharing a closed catalog
 
 `AtomRegistry::into_closed_with` consumes a writer into a `ClosedCatalog`, retaining

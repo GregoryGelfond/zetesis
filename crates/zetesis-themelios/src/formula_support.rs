@@ -60,18 +60,18 @@ pub(crate) use range_selection::Prepared as RangeSelection;
 pub(crate) use range_selection::selection_enabled as range_selection_enabled;
 mod order;
 pub(crate) use order::comparison_depth;
+pub(crate) mod component_plan;
+mod parallel_executor;
 #[cfg(test)]
 mod postings;
 mod prepared;
-pub(crate) mod component_plan;
 mod probe_selection;
 mod producers;
-mod parallel_executor;
 #[cfg(test)]
 pub(crate) use parallel_executor::with_source_workers;
 pub(crate) use parallel_executor::{Executor, SourceExecution};
-pub(crate) mod row_blocks;
 mod expression_memos;
+pub(crate) mod row_blocks;
 pub(crate) use expression_memos::supports_column_totality;
 mod queries;
 mod relations;
@@ -1353,9 +1353,7 @@ fn derive_algebra_join_variants<'source>(
     let Some(evaluated) = crate::formula_ground::algebra_join::evaluate(
         rule,
         support,
-        limits,
-        counters,
-        rule.location,
+        Context::new(computation, limits, counters, rule.location),
         allow_negation,
         pending.as_slice(),
     )?
@@ -1386,9 +1384,28 @@ fn derive_algebra_join_variants<'source>(
                 derivation.counters,
                 rule.location,
             )?;
-            let mut buffer = vec![0i32; evaluated.bindings.width()];
-            let rows = evaluated.emission_order(rule, support);
-            for row in rows {
+            let mut buffer = Buffer::new(
+                derivation.computation,
+                limits,
+                derivation.counters,
+                rule.location,
+            )?;
+            buffer.resize(
+                evaluated.bindings.width(),
+                0i32,
+                derivation.computation,
+                limits,
+                derivation.counters,
+                rule.location,
+            )?;
+            let rows = evaluated.emission_order(
+                rule,
+                support,
+                derivation.computation,
+                limits,
+                derivation.counters,
+            )?;
+            for &row in rows.iter() {
                 evaluated.bind_row(
                     (
                         derivation.computation,
@@ -1398,7 +1415,7 @@ fn derive_algebra_join_variants<'source>(
                     ),
                     &mut assignment,
                     row,
-                    &mut buffer,
+                    buffer.slice_mut(),
                 )?;
                 derivation.normal_head(*head, &assignment, rule.location)?;
             }

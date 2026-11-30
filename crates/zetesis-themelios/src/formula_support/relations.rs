@@ -381,11 +381,17 @@ impl SupportCatalog {
         let workspace = counters.accounting.workspace.bytes() as u128;
         let outer = self.bytes(location)? as u128 - owner_bytes + workspace;
         self.owner.restart_storage_peak();
-        let committed = self
-            .owner
-            .commit_with(owner_limits(limits, outer, location)?, || {
-                counters.work(limits, location)
-            });
+        let cancellation = counters.cancellation().cloned();
+        let committed = self.owner.commit_controlled_with(
+            owner_limits(limits, outer, location)?,
+            || counters.work(limits, location),
+            || {
+                cancellation
+                    .as_ref()
+                    .map_or(Ok(()), zetesis_algebra::Cancellation::poll)
+                    .map_err(|reason| super::interrupted(reason, location))
+            },
+        );
         record_owner_peak(self.owner.storage_peak_bytes(), outer, counters);
         committed.map_err(|error| atom_failure(error, limits, outer, location))?;
         *self.growth.get_mut() = 0;

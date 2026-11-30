@@ -2,7 +2,7 @@
 
 Use a **solver benchmark** to compare the time and memory needed to answer a
 program. The [README overview](https://github.com/GregoryGelfond/zetesis/blob/main/README.md#performance-at-a-glance)
-summarizes the latest complete CPU corpus comparison. The studies below retain
+links source-specific CPU corpus comparisons. The studies below retain
 their own source revisions, workloads and measurement conditions.
 
 ## CPU release build profile
@@ -53,6 +53,12 @@ fat LTO    d54b261b40dc78bf30130379ac589e811bd59d5e048503d77ae722eb0ea5cf25
 ```
 
 ## Recorded comparisons
+
+The [0.9.0 development CPU comparison](cpu-0.9.0.md) distinguishes the
+full-corpus source from later focused confirmations. It retains every selected
+position, incomplete reference and resource refusal, and separates the Full
+default from optional Used measurements. The recorded source revisions and
+populations must be compared before inferring a release-to-release change.
 
 The [0.8.0 CPU comparison](cpu-0.8.0.md) accounts for all 315 distinct inputs
 at 14 zetesis workers and one clingo worker. The 299 complete paired timings

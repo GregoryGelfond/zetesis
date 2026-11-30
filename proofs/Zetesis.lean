@@ -170,6 +170,7 @@ import Zetesis.BytePeak
 import Zetesis.DeltaJoins
 import Zetesis.DeltaRounds
 import Zetesis.WorkPermits
+import Zetesis.ScopedWork
 import Zetesis.AtomKeys
 import Zetesis.SeedSelections
 import Zetesis.RegionBounds
@@ -244,3 +245,10 @@ import Zetesis.SharedRowCharges
 import Zetesis.OriginalRowCharges
 import Zetesis.ContentOrderInterning
 import Zetesis.HeadKeyPublication
+import Zetesis.NativeWorkControl
+import Zetesis.NativePublication
+import Zetesis.LogDepth
+import Zetesis.NativeSortChunks
+import Zetesis.NativeSortPrimitives
+import Zetesis.NativeSortSchedule
+import Zetesis.NativeSortWordSpec

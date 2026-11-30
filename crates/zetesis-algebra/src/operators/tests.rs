@@ -525,3 +525,52 @@ fn atom_layout_failures_do_not_invoke_the_comparison_account() {
         assert_eq!(calls, 0);
     }
 }
+
+#[test]
+fn membership_receipts_match_binary_interval_visits() {
+    let table = Atoms::from_sorted_unique(vec![vec![1, 2, 3, 4, 5]]).unwrap();
+    for (key, expected, comparisons) in [(3, true, 1), (1, true, 3), (0, false, 3), (6, false, 2)] {
+        let mut charged = 0;
+        let found = table
+            .contains_with(&[key], &mut |amount| {
+                charged += amount;
+                Ok::<(), ()>(())
+            })
+            .unwrap();
+        assert_eq!(found, expected);
+        assert_eq!(charged, comparisons);
+        assert_eq!(table.contains(&[key]), expected);
+    }
+}
+
+#[test]
+fn membership_returns_the_first_refusal_without_mutation() {
+    let table = Atoms::from_sorted_unique(vec![vec![1, 2, 3, 4, 5]]).unwrap();
+    let before = table.clone();
+    let mut calls = 0;
+    let result = table.contains_with(&[0], &mut |_| {
+        calls += 1;
+        if calls == 2 {
+            Err("second comparison refused")
+        } else {
+            Ok(())
+        }
+    });
+    assert_eq!(result, Err("second comparison refused"));
+    assert_eq!(calls, 2);
+    assert_eq!(table, before);
+}
+
+#[test]
+fn membership_empty_and_wrong_width_do_not_charge() {
+    let empty = Atoms::empty(1);
+    let table = Atoms::from_sorted_unique(vec![vec![1, 2, 3]]).unwrap();
+    assert_eq!(
+        empty.contains_with(&[1], &mut |_| Err("unexpected comparison")),
+        Ok(false)
+    );
+    assert_eq!(
+        table.contains_with(&[], &mut |_| Err("unexpected comparison")),
+        Ok(false)
+    );
+}

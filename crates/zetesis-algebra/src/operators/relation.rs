@@ -163,20 +163,43 @@ impl Atoms {
     /// True when `row` is in the set. Uses binary search on the sorted keys.
     #[must_use]
     pub fn contains(&self, row: &[i32]) -> bool {
+        match self.contains_with(row, &mut |_| Ok::<(), std::convert::Infallible>(())) {
+            Ok(found) => found,
+            Err(never) => match never {},
+        }
+    }
+
+    /// True when `row` belongs to this set, admitting each binary-search
+    /// key comparison through `account` first. The tariff is one unit per
+    /// lexicographic key comparison, as in [`super::join`]. No allocation
+    /// occurs. Empty sets and a row of the wrong width return false without
+    /// charging. The search interval strictly shrinks after a nonmatching
+    /// comparison, so at most `len().ilog2() + 1` comparisons are reached
+    /// for a nonempty set.
+    ///
+    /// # Errors
+    /// Returns the first callback error before the refused comparison. The
+    /// relation is borrowed throughout and remains unchanged on every exit.
+    pub fn contains_with<E>(
+        &self,
+        row: &[i32],
+        account: &mut (impl FnMut(u64) -> Result<(), E> + ?Sized),
+    ) -> Result<bool, E> {
         if row.len() != self.width() || self.is_empty() {
-            return false;
+            return Ok(false);
         }
         let mut low = 0;
         let mut high = self.len();
         while low < high {
             let mid = low + (high - low) / 2;
+            account(1)?;
             match cmp_key(&self.columns, mid, row) {
-                Ordering::Equal => return true,
+                Ordering::Equal => return Ok(true),
                 Ordering::Less => low = mid + 1,
                 Ordering::Greater => high = mid,
             }
         }
-        false
+        Ok(false)
     }
 
     pub(super) fn from_checked(columns: Vec<Vec<i32>>) -> Self {
