@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -287,7 +287,7 @@ objective presence and signed totals, without rebuilding joins or tuple keys.
 The caller must still establish complete catalog coverage and answer-set
 membership. Equal-looking theories are distinct owners.</p>
 <p><code>AdmittedFormula</code>, <code>AdmittedFormulaBundle</code> and <code>StreamedCore</code> supply an
-<code>ObjectiveSource</code> borrow for <code>ObjectivePlan::new_projected</code>. The handle ties the
+<code>ObjectiveSource</code> borrow for <code>ObjectivePlan::new_read_set</code>. The handle ties the
 original theory, complete atom catalog and objectives to the same admitted
 owner. Source interning and publication establish unique catalog coordinates;
 arbitrary catalogs cannot mint this handle. The ordinary <code>ObjectivePlan::new</code>
@@ -305,9 +305,9 @@ selected-position storage and the shared index’s preparation storage. It count
 headers, actual vector capacities and live replacement/sort overlap; existing
 limits still govern formula DAGs, joins, tuple keys and priority rows. It is not
 a total process-memory ceiling. Preparation charges scans, identity comparisons,
-shifts and copies to the same work allowance. <code>new_projected</code> returns an
-<code>ObjectiveProjectionAttempt</code>: <code>into_parts</code> separates the completed plan or small
-typed refusal from its <code>ObjectiveProjectionReceipt</code>. The receipt retains actual
+shifts and copies to the same work allowance. <code>new_read_set</code> returns an
+<code>ObjectiveReadSetAttempt</code>: <code>into_parts</code> separates the completed plan or small
+typed refusal from its <code>ObjectiveReadSetReceipt</code>. The receipt retains actual
 work and observed projection capacity on both success and refusal. Before
 consuming the attempt, <code>error()</code> provides the typed refusal with its active
 objective template, performed-work statistics and observed projection peak.

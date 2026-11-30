@@ -419,117 +419,174 @@
 <a href=#419 id=419 data-nosnippet>419</a>        location: ProgramSite,
 <a href=#420 id=420 data-nosnippet>420</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), ExpansionFailure&gt; {
 <a href=#421 id=421 data-nosnippet>421</a>        <span class="self">self</span>.poll(location)<span class="question-mark">?</span>;
-<a href=#422 id=422 data-nosnippet>422</a>        <span class="kw">let </span>(used, ceiling) = <span class="kw">match </span>resource {
-<a href=#423 id=423 data-nosnippet>423</a>            ExpansionResource::TermWork =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.work, <span class="self">self</span>.limits.max_term_work),
-<a href=#424 id=424 data-nosnippet>424</a>            ExpansionResource::Templates =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.templates, <span class="self">self</span>.limits.max_templates),
-<a href=#425 id=425 data-nosnippet>425</a>            ExpansionResource::Values =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.values, <span class="self">self</span>.limits.max_values),
-<a href=#426 id=426 data-nosnippet>426</a>            ExpansionResource::ScalarBytes =&gt; {
-<a href=#427 id=427 data-nosnippet>427</a>                (<span class="kw-2">&amp;mut </span><span class="self">self</span>.scalar_bytes, <span class="self">self</span>.limits.max_scalar_bytes)
-<a href=#428 id=428 data-nosnippet>428</a>            }
-<a href=#429 id=429 data-nosnippet>429</a>            ExpansionResource::Origins =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.origins, <span class="self">self</span>.limits.max_origin_locations),
-<a href=#430 id=430 data-nosnippet>430</a>            ExpansionResource::Constants
-<a href=#431 id=431 data-nosnippet>431</a>            | ExpansionResource::MetadataStatements
-<a href=#432 id=432 data-nosnippet>432</a>            | ExpansionResource::FamilyBytes =&gt; {
-<a href=#433 id=433 data-nosnippet>433</a>                <span class="macro">unreachable!</span>(<span class="string">"source occurrence and family bounds are checked directly"</span>)
-<a href=#434 id=434 data-nosnippet>434</a>            }
-<a href=#435 id=435 data-nosnippet>435</a>        };
-<a href=#436 id=436 data-nosnippet>436</a>        <span class="kw">let </span>observed = <span class="kw">if </span><span class="macro">matches!</span>(resource, ExpansionResource::TermWork) {
-<a href=#437 id=437 data-nosnippet>437</a>            zetesis_algebra::Meter::check_wide_receipt(<span class="kw-2">*</span>used, amount, ceiling <span class="kw">as </span>u128).map_err(
-<a href=#438 id=438 data-nosnippet>438</a>                |error| ExpansionFailure::Limit {
-<a href=#439 id=439 data-nosnippet>439</a>                    resource,
-<a href=#440 id=440 data-nosnippet>440</a>                    observed: <span class="kw">match </span>error {
-<a href=#441 id=441 data-nosnippet>441</a>                        zetesis_algebra::MeterWorkError::Limit { observed, .. } =&gt; observed,
-<a href=#442 id=442 data-nosnippet>442</a>                        zetesis_algebra::MeterWorkError::Overflow =&gt; u128::MAX,
-<a href=#443 id=443 data-nosnippet>443</a>                    },
-<a href=#444 id=444 data-nosnippet>444</a>                    limit: ceiling <span class="kw">as </span>u128,
-<a href=#445 id=445 data-nosnippet>445</a>                    location,
-<a href=#446 id=446 data-nosnippet>446</a>                },
-<a href=#447 id=447 data-nosnippet>447</a>            )<span class="question-mark">?
-<a href=#448 id=448 data-nosnippet>448</a>        </span>} <span class="kw">else </span>{
-<a href=#449 id=449 data-nosnippet>449</a>            zetesis_algebra::Meter::check_wide_count(<span class="kw-2">*</span>used, amount, ceiling <span class="kw">as </span>u128).map_err(
-<a href=#450 id=450 data-nosnippet>450</a>                |error| ExpansionFailure::Limit {
-<a href=#451 id=451 data-nosnippet>451</a>                    resource,
-<a href=#452 id=452 data-nosnippet>452</a>                    observed: <span class="kw">match </span>error {
-<a href=#453 id=453 data-nosnippet>453</a>                        zetesis_algebra::MeterWideCountError::Limit { observed, .. } =&gt; observed,
-<a href=#454 id=454 data-nosnippet>454</a>                        zetesis_algebra::MeterWideCountError::Overflow =&gt; u128::MAX,
-<a href=#455 id=455 data-nosnippet>455</a>                    },
-<a href=#456 id=456 data-nosnippet>456</a>                    limit: ceiling <span class="kw">as </span>u128,
-<a href=#457 id=457 data-nosnippet>457</a>                    location,
-<a href=#458 id=458 data-nosnippet>458</a>                },
-<a href=#459 id=459 data-nosnippet>459</a>            )<span class="question-mark">?
-<a href=#460 id=460 data-nosnippet>460</a>        </span>};
-<a href=#461 id=461 data-nosnippet>461</a>        <span class="kw">if </span><span class="macro">matches!</span>(resource, ExpansionResource::ScalarBytes)
-<a href=#462 id=462 data-nosnippet>462</a>            &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(allowance) = <span class="kw-2">&amp;mut </span><span class="self">self</span>.allowance
-<a href=#463 id=463 data-nosnippet>463</a>        {
-<a href=#464 id=464 data-nosnippet>464</a>            allowance.scalar(amount);
-<a href=#465 id=465 data-nosnippet>465</a>        }
-<a href=#466 id=466 data-nosnippet>466</a>        <span class="kw-2">*</span>used = observed;
-<a href=#467 id=467 data-nosnippet>467</a>        <span class="prelude-val">Ok</span>(())
-<a href=#468 id=468 data-nosnippet>468</a>    }
-<a href=#469 id=469 data-nosnippet>469</a>
-<a href=#470 id=470 data-nosnippet>470</a>    <span class="doccomment">/// Output headroom for an optional rewrite before it commits a family.
-<a href=#471 id=471 data-nosnippet>471</a>    /// Original compilation charges stay spent; replacement compilation will
-<a href=#472 id=472 data-nosnippet>472</a>    /// charge each accepted template normally.
-<a href=#473 id=473 data-nosnippet>473</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_templates(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
-<a href=#474 id=474 data-nosnippet>474</a>        usize::try_from((<span class="self">self</span>.limits.max_templates <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.templates))
-<a href=#475 id=475 data-nosnippet>475</a>            .expect(<span class="string">"remaining templates do not exceed a usize limit"</span>)
-<a href=#476 id=476 data-nosnippet>476</a>    }
-<a href=#477 id=477 data-nosnippet>477</a>
-<a href=#478 id=478 data-nosnippet>478</a>    <span class="doccomment">/// Unspent copied-payload allowance; a closed product can admit its complete
-<a href=#479 id=479 data-nosnippet>479</a>    /// copy traffic without visiting every row when that traffic fits.
-<a href=#480 id=480 data-nosnippet>480</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_scalar_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u128 {
-<a href=#481 id=481 data-nosnippet>481</a>        (<span class="self">self</span>.limits.max_scalar_bytes <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.scalar_bytes)
-<a href=#482 id=482 data-nosnippet>482</a>    }
-<a href=#483 id=483 data-nosnippet>483</a>
-<a href=#484 id=484 data-nosnippet>484</a>    <span class="doccomment">/// The term work still allowed under the ceiling, for a reading that
-<a href=#485 id=485 data-nosnippet>485</a>    /// bounds itself by it before it starts.
-<a href=#486 id=486 data-nosnippet>486</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_term_work(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u64 {
-<a href=#487 id=487 data-nosnippet>487</a>        u64::try_from((<span class="self">self</span>.limits.max_term_work <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.work))
-<a href=#488 id=488 data-nosnippet>488</a>            .unwrap_or(u64::MAX)
-<a href=#489 id=489 data-nosnippet>489</a>    }
-<a href=#490 id=490 data-nosnippet>490</a>
-<a href=#491 id=491 data-nosnippet>491</a>    <span class="doccomment">/// The charges accepted so far. Each is at most its ceiling.
-<a href=#492 id=492 data-nosnippet>492</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>usage(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; ExpansionUsage {
-<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span>narrow = |charged: u128| {
-<a href=#494 id=494 data-nosnippet>494</a>            usize::try_from(charged).expect(<span class="string">"an accepted charge is at most its usize ceiling"</span>)
-<a href=#495 id=495 data-nosnippet>495</a>        };
-<a href=#496 id=496 data-nosnippet>496</a>        ExpansionUsage {
-<a href=#497 id=497 data-nosnippet>497</a>            term_work: narrow(<span class="self">self</span>.work),
-<a href=#498 id=498 data-nosnippet>498</a>            templates: narrow(<span class="self">self</span>.templates),
-<a href=#499 id=499 data-nosnippet>499</a>            values: narrow(<span class="self">self</span>.values),
-<a href=#500 id=500 data-nosnippet>500</a>            scalar_bytes: narrow(<span class="self">self</span>.scalar_bytes),
-<a href=#501 id=501 data-nosnippet>501</a>            origin_locations: narrow(<span class="self">self</span>.origins),
-<a href=#502 id=502 data-nosnippet>502</a>        }
-<a href=#503 id=503 data-nosnippet>503</a>    }
-<a href=#504 id=504 data-nosnippet>504</a>}
-<a href=#505 id=505 data-nosnippet>505</a>
-<a href=#506 id=506 data-nosnippet>506</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>check(
-<a href=#507 id=507 data-nosnippet>507</a>    resource: ExpansionResource,
-<a href=#508 id=508 data-nosnippet>508</a>    observed: u128,
-<a href=#509 id=509 data-nosnippet>509</a>    ceiling: usize,
-<a href=#510 id=510 data-nosnippet>510</a>    location: ProgramSite,
-<a href=#511 id=511 data-nosnippet>511</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ExpansionFailure&gt; {
-<a href=#512 id=512 data-nosnippet>512</a>    zetesis_algebra::Meter::check_wide_count(observed, <span class="number">0</span>, ceiling <span class="kw">as </span>u128)
-<a href=#513 id=513 data-nosnippet>513</a>        .map(|<span class="kw">_</span>| ())
-<a href=#514 id=514 data-nosnippet>514</a>        .map_err(|<span class="kw">_</span>| ExpansionFailure::Limit {
-<a href=#515 id=515 data-nosnippet>515</a>            resource,
-<a href=#516 id=516 data-nosnippet>516</a>            limit: ceiling <span class="kw">as </span>u128,
-<a href=#517 id=517 data-nosnippet>517</a>            observed,
-<a href=#518 id=518 data-nosnippet>518</a>            location,
-<a href=#519 id=519 data-nosnippet>519</a>        })
-<a href=#520 id=520 data-nosnippet>520</a>}
-<a href=#521 id=521 data-nosnippet>521</a>
-<a href=#522 id=522 data-nosnippet>522</a><span class="doccomment">/// Settlement does not reset enforcement history or retain runtime control.
-<a href=#523 id=523 data-nosnippet>523</a></span><span class="kw">struct </span>ScalarReceipt&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span><span class="kw-2">mut </span>Budget);
-<a href=#524 id=524 data-nosnippet>524</a>
-<a href=#525 id=525 data-nosnippet>525</a><span class="kw">impl </span>Drop <span class="kw">for </span>ScalarReceipt&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#526 id=526 data-nosnippet>526</a>    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
-<a href=#527 id=527 data-nosnippet>527</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(allowance) = <span class="kw-2">&amp;mut </span><span class="self">self</span>.<span class="number">0</span>.allowance {
-<a href=#528 id=528 data-nosnippet>528</a>            allowance.settle();
-<a href=#529 id=529 data-nosnippet>529</a>        }
-<a href=#530 id=530 data-nosnippet>530</a>    }
-<a href=#531 id=531 data-nosnippet>531</a>}
-<a href=#532 id=532 data-nosnippet>532</a>
-<a href=#533 id=533 data-nosnippet>533</a><span class="attr">#[cfg(test)]
-<a href=#534 id=534 data-nosnippet>534</a></span><span class="kw">mod </span>tests;
+<a href=#422 id=422 data-nosnippet>422</a>        <span class="self">self</span>.record_charge(resource, amount, location)
+<a href=#423 id=423 data-nosnippet>423</a>    }
+<a href=#424 id=424 data-nosnippet>424</a>
+<a href=#425 id=425 data-nosnippet>425</a>    <span class="doccomment">/// Record admitted work without a new interruption boundary. Ordinary
+<a href=#426 id=426 data-nosnippet>426</a>    /// admission polls first; joined workers have already performed this work.
+<a href=#427 id=427 data-nosnippet>427</a>    </span><span class="kw">fn </span>record_charge(
+<a href=#428 id=428 data-nosnippet>428</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#429 id=429 data-nosnippet>429</a>        resource: ExpansionResource,
+<a href=#430 id=430 data-nosnippet>430</a>        amount: u128,
+<a href=#431 id=431 data-nosnippet>431</a>        location: ProgramSite,
+<a href=#432 id=432 data-nosnippet>432</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), ExpansionFailure&gt; {
+<a href=#433 id=433 data-nosnippet>433</a>        <span class="kw">let </span>(used, ceiling) = <span class="kw">match </span>resource {
+<a href=#434 id=434 data-nosnippet>434</a>            ExpansionResource::TermWork =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.work, <span class="self">self</span>.limits.max_term_work),
+<a href=#435 id=435 data-nosnippet>435</a>            ExpansionResource::Templates =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.templates, <span class="self">self</span>.limits.max_templates),
+<a href=#436 id=436 data-nosnippet>436</a>            ExpansionResource::Values =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.values, <span class="self">self</span>.limits.max_values),
+<a href=#437 id=437 data-nosnippet>437</a>            ExpansionResource::ScalarBytes =&gt; {
+<a href=#438 id=438 data-nosnippet>438</a>                (<span class="kw-2">&amp;mut </span><span class="self">self</span>.scalar_bytes, <span class="self">self</span>.limits.max_scalar_bytes)
+<a href=#439 id=439 data-nosnippet>439</a>            }
+<a href=#440 id=440 data-nosnippet>440</a>            ExpansionResource::Origins =&gt; (<span class="kw-2">&amp;mut </span><span class="self">self</span>.origins, <span class="self">self</span>.limits.max_origin_locations),
+<a href=#441 id=441 data-nosnippet>441</a>            ExpansionResource::Constants
+<a href=#442 id=442 data-nosnippet>442</a>            | ExpansionResource::MetadataStatements
+<a href=#443 id=443 data-nosnippet>443</a>            | ExpansionResource::FamilyBytes =&gt; {
+<a href=#444 id=444 data-nosnippet>444</a>                <span class="macro">unreachable!</span>(<span class="string">"source occurrence and family bounds are checked directly"</span>)
+<a href=#445 id=445 data-nosnippet>445</a>            }
+<a href=#446 id=446 data-nosnippet>446</a>        };
+<a href=#447 id=447 data-nosnippet>447</a>        <span class="kw">let </span>observed = <span class="kw">if </span><span class="macro">matches!</span>(resource, ExpansionResource::TermWork) {
+<a href=#448 id=448 data-nosnippet>448</a>            zetesis_algebra::Meter::check_wide_receipt(<span class="kw-2">*</span>used, amount, ceiling <span class="kw">as </span>u128).map_err(
+<a href=#449 id=449 data-nosnippet>449</a>                |error| ExpansionFailure::Limit {
+<a href=#450 id=450 data-nosnippet>450</a>                    resource,
+<a href=#451 id=451 data-nosnippet>451</a>                    observed: <span class="kw">match </span>error {
+<a href=#452 id=452 data-nosnippet>452</a>                        zetesis_algebra::MeterWorkError::Limit { observed, .. } =&gt; observed,
+<a href=#453 id=453 data-nosnippet>453</a>                        zetesis_algebra::MeterWorkError::Overflow =&gt; u128::MAX,
+<a href=#454 id=454 data-nosnippet>454</a>                    },
+<a href=#455 id=455 data-nosnippet>455</a>                    limit: ceiling <span class="kw">as </span>u128,
+<a href=#456 id=456 data-nosnippet>456</a>                    location,
+<a href=#457 id=457 data-nosnippet>457</a>                },
+<a href=#458 id=458 data-nosnippet>458</a>            )<span class="question-mark">?
+<a href=#459 id=459 data-nosnippet>459</a>        </span>} <span class="kw">else </span>{
+<a href=#460 id=460 data-nosnippet>460</a>            zetesis_algebra::Meter::check_wide_count(<span class="kw-2">*</span>used, amount, ceiling <span class="kw">as </span>u128).map_err(
+<a href=#461 id=461 data-nosnippet>461</a>                |error| ExpansionFailure::Limit {
+<a href=#462 id=462 data-nosnippet>462</a>                    resource,
+<a href=#463 id=463 data-nosnippet>463</a>                    observed: <span class="kw">match </span>error {
+<a href=#464 id=464 data-nosnippet>464</a>                        zetesis_algebra::MeterWideCountError::Limit { observed, .. } =&gt; observed,
+<a href=#465 id=465 data-nosnippet>465</a>                        zetesis_algebra::MeterWideCountError::Overflow =&gt; u128::MAX,
+<a href=#466 id=466 data-nosnippet>466</a>                    },
+<a href=#467 id=467 data-nosnippet>467</a>                    limit: ceiling <span class="kw">as </span>u128,
+<a href=#468 id=468 data-nosnippet>468</a>                    location,
+<a href=#469 id=469 data-nosnippet>469</a>                },
+<a href=#470 id=470 data-nosnippet>470</a>            )<span class="question-mark">?
+<a href=#471 id=471 data-nosnippet>471</a>        </span>};
+<a href=#472 id=472 data-nosnippet>472</a>        <span class="kw">if </span><span class="macro">matches!</span>(resource, ExpansionResource::ScalarBytes)
+<a href=#473 id=473 data-nosnippet>473</a>            &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(allowance) = <span class="kw-2">&amp;mut </span><span class="self">self</span>.allowance
+<a href=#474 id=474 data-nosnippet>474</a>        {
+<a href=#475 id=475 data-nosnippet>475</a>            allowance.scalar(amount);
+<a href=#476 id=476 data-nosnippet>476</a>        }
+<a href=#477 id=477 data-nosnippet>477</a>        <span class="kw-2">*</span>used = observed;
+<a href=#478 id=478 data-nosnippet>478</a>        <span class="prelude-val">Ok</span>(())
+<a href=#479 id=479 data-nosnippet>479</a>    }
+<a href=#480 id=480 data-nosnippet>480</a>
+<a href=#481 id=481 data-nosnippet>481</a>    <span class="doccomment">/// Divide only the unspent cumulative allowances between ordered tasks.
+<a href=#482 id=482 data-nosnippet>482</a>    /// Input and per-family ceilings still describe each original source object;
+<a href=#483 id=483 data-nosnippet>483</a>    /// they are not a shared consumable balance. No worker receives past usage.
+<a href=#484 id=484 data-nosnippet>484</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>worker_limits(<span class="kw-2">&amp;</span><span class="self">self</span>, tasks: usize, index: usize) -&gt; ExpansionLimits {
+<a href=#485 id=485 data-nosnippet>485</a>        <span class="macro">assert!</span>(tasks != <span class="number">0 </span>&amp;&amp; index &lt; tasks);
+<a href=#486 id=486 data-nosnippet>486</a>        <span class="kw">let </span>share = |ceiling: usize, used: u128| {
+<a href=#487 id=487 data-nosnippet>487</a>            <span class="kw">let </span>remaining = usize::try_from((ceiling <span class="kw">as </span>u128).saturating_sub(used))
+<a href=#488 id=488 data-nosnippet>488</a>                .expect(<span class="string">"remaining source allowance fits its ceiling"</span>);
+<a href=#489 id=489 data-nosnippet>489</a>            remaining / tasks + usize::from(index &lt; remaining % tasks)
+<a href=#490 id=490 data-nosnippet>490</a>        };
+<a href=#491 id=491 data-nosnippet>491</a>        ExpansionLimits {
+<a href=#492 id=492 data-nosnippet>492</a>            max_term_work: share(<span class="self">self</span>.limits.max_term_work, <span class="self">self</span>.work),
+<a href=#493 id=493 data-nosnippet>493</a>            max_templates: share(<span class="self">self</span>.limits.max_templates, <span class="self">self</span>.templates),
+<a href=#494 id=494 data-nosnippet>494</a>            max_values: share(<span class="self">self</span>.limits.max_values, <span class="self">self</span>.values),
+<a href=#495 id=495 data-nosnippet>495</a>            max_scalar_bytes: share(<span class="self">self</span>.limits.max_scalar_bytes, <span class="self">self</span>.scalar_bytes),
+<a href=#496 id=496 data-nosnippet>496</a>            max_origin_locations: share(<span class="self">self</span>.limits.max_origin_locations, <span class="self">self</span>.origins),
+<a href=#497 id=497 data-nosnippet>497</a>            ..<span class="self">self</span>.limits
+<a href=#498 id=498 data-nosnippet>498</a>        }
+<a href=#499 id=499 data-nosnippet>499</a>    }
+<a href=#500 id=500 data-nosnippet>500</a>
+<a href=#501 id=501 data-nosnippet>501</a>    <span class="doccomment">/// Settle a joined task whose grant came from `worker_limits`. Retain every
+<a href=#502 id=502 data-nosnippet>502</a>    /// performed dimension before observing cancellation, including the scalar
+<a href=#503 id=503 data-nosnippet>503</a>    /// receipt's shared owner. The sum of these grants fits the parent ceiling.
+<a href=#504 id=504 data-nosnippet>504</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>absorb(
+<a href=#505 id=505 data-nosnippet>505</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#506 id=506 data-nosnippet>506</a>        usage: ExpansionUsage,
+<a href=#507 id=507 data-nosnippet>507</a>        location: ProgramSite,
+<a href=#508 id=508 data-nosnippet>508</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), ExpansionFailure&gt; {
+<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">let </span><span class="kw-2">mut </span>first = <span class="prelude-val">None</span>;
+<a href=#510 id=510 data-nosnippet>510</a>        <span class="kw">for </span>(resource, amount) <span class="kw">in </span>[
+<a href=#511 id=511 data-nosnippet>511</a>            (ExpansionResource::TermWork, usage.term_work),
+<a href=#512 id=512 data-nosnippet>512</a>            (ExpansionResource::Templates, usage.templates),
+<a href=#513 id=513 data-nosnippet>513</a>            (ExpansionResource::Values, usage.values),
+<a href=#514 id=514 data-nosnippet>514</a>            (ExpansionResource::ScalarBytes, usage.scalar_bytes),
+<a href=#515 id=515 data-nosnippet>515</a>            (ExpansionResource::Origins, usage.origin_locations),
+<a href=#516 id=516 data-nosnippet>516</a>        ] {
+<a href=#517 id=517 data-nosnippet>517</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error) = <span class="self">self</span>.record_charge(resource, amount <span class="kw">as </span>u128, location)
+<a href=#518 id=518 data-nosnippet>518</a>                &amp;&amp; first.is_none()
+<a href=#519 id=519 data-nosnippet>519</a>            {
+<a href=#520 id=520 data-nosnippet>520</a>                first = <span class="prelude-val">Some</span>(error);
+<a href=#521 id=521 data-nosnippet>521</a>            }
+<a href=#522 id=522 data-nosnippet>522</a>        }
+<a href=#523 id=523 data-nosnippet>523</a>        <span class="self">self</span>.poll(location)<span class="question-mark">?</span>;
+<a href=#524 id=524 data-nosnippet>524</a>        first.map_or(<span class="prelude-val">Ok</span>(()), <span class="prelude-val">Err</span>)
+<a href=#525 id=525 data-nosnippet>525</a>    }
+<a href=#526 id=526 data-nosnippet>526</a>
+<a href=#527 id=527 data-nosnippet>527</a>    <span class="doccomment">/// Output headroom for an optional rewrite before it commits a family.
+<a href=#528 id=528 data-nosnippet>528</a>    /// Original compilation charges stay spent; replacement compilation will
+<a href=#529 id=529 data-nosnippet>529</a>    /// charge each accepted template normally.
+<a href=#530 id=530 data-nosnippet>530</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_templates(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#531 id=531 data-nosnippet>531</a>        usize::try_from((<span class="self">self</span>.limits.max_templates <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.templates))
+<a href=#532 id=532 data-nosnippet>532</a>            .expect(<span class="string">"remaining templates do not exceed a usize limit"</span>)
+<a href=#533 id=533 data-nosnippet>533</a>    }
+<a href=#534 id=534 data-nosnippet>534</a>
+<a href=#535 id=535 data-nosnippet>535</a>    <span class="doccomment">/// Unspent copied-payload allowance; a closed product can admit its complete
+<a href=#536 id=536 data-nosnippet>536</a>    /// copy traffic without visiting every row when that traffic fits.
+<a href=#537 id=537 data-nosnippet>537</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_scalar_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u128 {
+<a href=#538 id=538 data-nosnippet>538</a>        (<span class="self">self</span>.limits.max_scalar_bytes <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.scalar_bytes)
+<a href=#539 id=539 data-nosnippet>539</a>    }
+<a href=#540 id=540 data-nosnippet>540</a>
+<a href=#541 id=541 data-nosnippet>541</a>    <span class="doccomment">/// The term work still allowed under the ceiling, for a reading that
+<a href=#542 id=542 data-nosnippet>542</a>    /// bounds itself by it before it starts.
+<a href=#543 id=543 data-nosnippet>543</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>remaining_term_work(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u64 {
+<a href=#544 id=544 data-nosnippet>544</a>        u64::try_from((<span class="self">self</span>.limits.max_term_work <span class="kw">as </span>u128).saturating_sub(<span class="self">self</span>.work))
+<a href=#545 id=545 data-nosnippet>545</a>            .unwrap_or(u64::MAX)
+<a href=#546 id=546 data-nosnippet>546</a>    }
+<a href=#547 id=547 data-nosnippet>547</a>
+<a href=#548 id=548 data-nosnippet>548</a>    <span class="doccomment">/// The charges accepted so far. Each is at most its ceiling.
+<a href=#549 id=549 data-nosnippet>549</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>usage(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; ExpansionUsage {
+<a href=#550 id=550 data-nosnippet>550</a>        <span class="kw">let </span>narrow = |charged: u128| {
+<a href=#551 id=551 data-nosnippet>551</a>            usize::try_from(charged).expect(<span class="string">"an accepted charge is at most its usize ceiling"</span>)
+<a href=#552 id=552 data-nosnippet>552</a>        };
+<a href=#553 id=553 data-nosnippet>553</a>        ExpansionUsage {
+<a href=#554 id=554 data-nosnippet>554</a>            term_work: narrow(<span class="self">self</span>.work),
+<a href=#555 id=555 data-nosnippet>555</a>            templates: narrow(<span class="self">self</span>.templates),
+<a href=#556 id=556 data-nosnippet>556</a>            values: narrow(<span class="self">self</span>.values),
+<a href=#557 id=557 data-nosnippet>557</a>            scalar_bytes: narrow(<span class="self">self</span>.scalar_bytes),
+<a href=#558 id=558 data-nosnippet>558</a>            origin_locations: narrow(<span class="self">self</span>.origins),
+<a href=#559 id=559 data-nosnippet>559</a>        }
+<a href=#560 id=560 data-nosnippet>560</a>    }
+<a href=#561 id=561 data-nosnippet>561</a>}
+<a href=#562 id=562 data-nosnippet>562</a>
+<a href=#563 id=563 data-nosnippet>563</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>check(
+<a href=#564 id=564 data-nosnippet>564</a>    resource: ExpansionResource,
+<a href=#565 id=565 data-nosnippet>565</a>    observed: u128,
+<a href=#566 id=566 data-nosnippet>566</a>    ceiling: usize,
+<a href=#567 id=567 data-nosnippet>567</a>    location: ProgramSite,
+<a href=#568 id=568 data-nosnippet>568</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ExpansionFailure&gt; {
+<a href=#569 id=569 data-nosnippet>569</a>    zetesis_algebra::Meter::check_wide_count(observed, <span class="number">0</span>, ceiling <span class="kw">as </span>u128)
+<a href=#570 id=570 data-nosnippet>570</a>        .map(|<span class="kw">_</span>| ())
+<a href=#571 id=571 data-nosnippet>571</a>        .map_err(|<span class="kw">_</span>| ExpansionFailure::Limit {
+<a href=#572 id=572 data-nosnippet>572</a>            resource,
+<a href=#573 id=573 data-nosnippet>573</a>            limit: ceiling <span class="kw">as </span>u128,
+<a href=#574 id=574 data-nosnippet>574</a>            observed,
+<a href=#575 id=575 data-nosnippet>575</a>            location,
+<a href=#576 id=576 data-nosnippet>576</a>        })
+<a href=#577 id=577 data-nosnippet>577</a>}
+<a href=#578 id=578 data-nosnippet>578</a>
+<a href=#579 id=579 data-nosnippet>579</a><span class="doccomment">/// Settlement does not reset enforcement history or retain runtime control.
+<a href=#580 id=580 data-nosnippet>580</a></span><span class="kw">struct </span>ScalarReceipt&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span><span class="kw-2">mut </span>Budget);
+<a href=#581 id=581 data-nosnippet>581</a>
+<a href=#582 id=582 data-nosnippet>582</a><span class="kw">impl </span>Drop <span class="kw">for </span>ScalarReceipt&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#583 id=583 data-nosnippet>583</a>    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+<a href=#584 id=584 data-nosnippet>584</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(allowance) = <span class="kw-2">&amp;mut </span><span class="self">self</span>.<span class="number">0</span>.allowance {
+<a href=#585 id=585 data-nosnippet>585</a>            allowance.settle();
+<a href=#586 id=586 data-nosnippet>586</a>        }
+<a href=#587 id=587 data-nosnippet>587</a>    }
+<a href=#588 id=588 data-nosnippet>588</a>}
+<a href=#589 id=589 data-nosnippet>589</a>
+<a href=#590 id=590 data-nosnippet>590</a><span class="attr">#[cfg(test)]
+<a href=#591 id=591 data-nosnippet>591</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

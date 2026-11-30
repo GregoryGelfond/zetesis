@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -238,7 +238,8 @@ retain the contracts documented in the themelios manual.</p>
 <tr><td>Key values by canonical atom identity per row scope</td><td><code>catalog::AtomIdentityMap</code></td><td><a href="models.html#scoped-term-workspaces">Scoped term workspaces</a></td></tr>
 <tr><td>Construct derived terms over immutable input owners</td><td><code>catalog::{DerivedTerms, DeclaredConstructor}</code></td><td><a href="models.html#scoped-term-workspaces">Scoped term workspaces</a></td></tr>
 <tr><td>Look up complete typed atoms</td><td><code>Model::lookup</code>, <code>AtomIndex</code>, <code>CatalogIndex</code>, <code>AtomLookup</code>, <code>AtomPattern::key</code>, <code>BindingView</code></td><td><a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/examples/README.md#checked-atom-lookup-probe">Checked lookup example</a></td></tr>
-<tr><td>Build an append-only atom catalog</td><td><code>atom_interner::{AtomInterner, CommittedAtoms, AtomAppender}</code></td><td><a href="models.html#building-a-catalog-during-grounding">Catalog construction</a></td></tr>
+<tr><td>Build an append-only atom catalog</td><td><code>atom_registry::{AtomRegistry, CommittedAtoms, AtomAppender}</code></td><td><a href="models.html#building-a-catalog-during-grounding">Catalog construction</a></td></tr>
+<tr><td>Intern content and order identities under explicit work, control and byte boundaries</td><td><code>zetesis_core::intern::{ContentInterner, ContentOrder, Id, Handle, Generation, Storage, Control, ControlledFailure}</code></td><td><a href="models.html#controlling-native-content-ordering">Native content ordering</a>, <a href="https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ContentOrderInterning.lean">content-order law</a></td></tr>
 <tr><td>Select equality matches in one relation</td><td><code>zetesis_core::relation::{Relation, Query, Selection, Mask}</code></td><td><a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/relation.rs">Core relation API</a></td></tr>
 <tr><td>Restrict rows and project finite domains</td><td><code>zetesis_core::table::{Table, Domain, Selection}</code></td><td><a href="finite-tables.html">Finite tables</a></td></tr>
 <tr><td>Inspect source domains and keyed relations</td><td><code>zetesis_domain</code></td><td><a href="source.html">Source preparation</a></td></tr>
@@ -433,7 +434,7 @@ alongside the callback. See <a href="source.html#optional-numeric-analysis-and-d
 <p>Replace <code>zetesis_wgpu::{GpuOracle, GpuTightOracle, GpuFormulaOracle}::new_metal</code>
 with <code>new_selected(options, GpuSelection { api: GpuApi::Metal })</code>.
 For <code>GpuFormulaOracle::new_metal_with_projection</code>, use
-<code>new_selected_with_projection</code> with the same selection and projection.
+<code>new_selected_with_node_kernel</code> with the same selection and node kernel.
 <code>zetesis_core::catalog::CatalogRead::constructor_of_predicate</code> is removed.</p>
 <p>The former <code>zetesis-cpu</code> closure helpers <code>CONSTRAINT_HEAD</code> and <code>InstanceAtomIter</code>
 were removed with that route. The following helpers were public in 0.5.0 and

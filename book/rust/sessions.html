@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -276,7 +276,8 @@ source driver provides automatic profile selection; <code>Session</code> receive
 already prepared representation and does not retry admission itself.</p>
 <p><code>prepare_formula_execution</code> and <code>prepare_bundle_execution</code> apply the same
 execution policy as the CLI and native API. Under automatic CPU execution, a
-complete acyclic normal source can be evaluated during preparation, without
+complete stratified normal source (recursive only through certain
+components, never through negation or aggregates) can be evaluated during preparation, without
 constructing formulas. The returned <code>PreparedExecution</code> owns either that
 <code>AcyclicSource</code> or the selected <code>GroundedFormula</code>; <code>input()</code> borrows it for a
 session. Explicit grounding and oracle requests retain their ordinary paths.
@@ -326,6 +327,38 @@ allowance and shared search work. It has no separate fixed producer, dependency
 or operation-count cutoff. Each certificate still checks the complete theory;
 unsupported programs or insufficient certificate storage leave general reduct
 checking available. Cancellation and allocation failures interrupt the run.</p>
+<h2 id="choosing-conflict-cores"><a class="header" href="#choosing-conflict-cores">Choosing conflict cores</a></h2>
+<p><code>SolveConfig::conflict_core</code> uses <code>zetesis_ferraris::ConflictCore</code>. Its default
+is <code>Full</code>; <code>conflict_event_bytes</code> defaults to zero. An embedding selects Used
+with an explicit allowance chosen for its experiment or application:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate zetesis_solve;
+</span><span class="boring">extern crate zetesis_ferraris;
+</span>use zetesis_ferraris::ConflictCore;
+use zetesis_solve::SolveConfig;
+
+fn with_used_cores(mut config: SolveConfig, event_bytes: u64) -&gt; SolveConfig {
+    config.conflict_core = ConflictCore::Used;
+    config.conflict_event_bytes = event_bytes;
+    config
+}
+<span class="boring">}</span></code></pre>
+<p>Direct Ferraris callers use
+<code>LearningLimits::with_used_conflict_cores(event_bytes)</code> on their chosen limits
+when creating <code>LearningOwner::theory</code>. The helper leaves attempt, work, width
+and sharing allowances unchanged. Zero is a disabled-capture control, not a
+recommended active budget. Disabling learning or the conflict source still
+prevents capture; selecting a mode does not override those controls.</p>
+<p><code>Off</code> skips new conflict and objective-bound rows while preserving the other
+learning controls. <code>Used</code> currently captures only original classical
+contradictions and also skips objective-bound rows. <code>Full</code> and <code>Minimized</code>
+retain their existing carrier policies; Minimized is not minimization of Used
+cones. The <a href="../architecture/execution.html#conflict-cores-from-original-closure">execution contract</a>
+describes optional decline, typed global failures and the event-byte boundary.
+The byte allowance excludes existing reusable closure scratch and retained
+ledger storage and does not constrain process RSS. Complete-family consumption
+and exact reduct membership are unchanged.</p>
 <h2 id="pulling-and-stopping"><a class="header" href="#pulling-and-stopping">Pulling and stopping</a></h2>
 <p><code>Session</code> is a fused iterator of <code>Result&lt;AnswerSet, SolveFailure&gt;</code>. Each
 privately constructed <code>AnswerSet</code> retains its <code>Original</code>, complete interpretation and optional
@@ -627,7 +660,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     assert_eq!(checked.pending, 0);
     let regions = outcome
         .countermodel_statistics()
-        .and_then(|statistics| statistics.region_filter)
+        .and_then(|statistics| statistics.constraint_refutation)
         .ok_or("missing source region receipt")?;
     // Source consequences prevent the forbidden combinations before splitting.
     assert_eq!(regions.refuted, 0);
@@ -675,7 +708,7 @@ Their invariant is <code>core_answers = accepted + rejected + pending</code>. Co
 still buffered by the inner enumerator are excluded. Search statistics and
 device batch receipts describe the retained core. A device-checked core
 answer is counted as an original answer only after complete source acceptance.
-The <code>region_filter</code> counters record attempted preparations, region checks,
+The <code>region_filter</code> counters (<code>ConstraintRefutationStatistics</code>) record attempted preparations, region checks,
 refutations and failures. Those are not core-answer counts. Core membership
 statistics describe surviving proposals; <code>verified_models()</code> counts original-program
 answers. Cancellation or a deadline observed during source checking uses
@@ -865,14 +898,14 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 </code></pre>
 <h2 id="reuse-and-identity"><a class="header" href="#reuse-and-identity">Reuse and identity</a></h2>
 <h3 id="projected-enumeration"><a class="header" href="#projected-enumeration">Projected enumeration</a></h3>
-<p><code>SessionBuilder::projected(ProjectionLimits::default())</code> requests one full
+<p><code>SessionBuilder::projected(ProjectiveLimits::default())</code> requests one full
 <code>AnswerSet</code> per key in the prepared source’s explicit <code>#project</code> domain. The
 key is the answer’s restriction to that fixed atom domain. Hidden atoms remain
 in the returned interpretation; <code>#show</code> remains a separate display operation.
 Without this request the library enumerates full answer identities.</p>
 <p>The grounder completes the domain with the original source owner.
 <code>PreparedInput::projection()</code> exposes that immutable domain. A projected request
-without an explicit declaration returns <code>ProjectionError::MissingDeclaration</code>.
+without an explicit declaration returns <code>ProjectiveError::MissingDeclaration</code>.
 An explicit empty domain has one class if the selected family is nonempty.
 The source door uses finite formula admission; eager and hybrid owners both
 retain the complete projection domain.</p>
@@ -915,7 +948,7 @@ not erase the full interpretations or merge their projection keys.</p>
 use std::num::NonZeroUsize;
 use zetesis_algebra::Cancellation;
 use zetesis_solve::{
-    Backend, PreparedInput, ProjectionLimits, Session, SolveConfig, WorldViewLimits,
+    Backend, PreparedInput, ProjectiveLimits, Session, SolveConfig, WorldViewLimits,
 };
 use zetesis_themelios::{AdmissionOptions, ExpansionLimits, FormulaLimits, admit_formula};
 
@@ -940,7 +973,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     assert_eq!(full.len(), 4);
 
     let mut projected = Session::builder(input, config, Cancellation::default())
-        .projected(ProjectionLimits::default())
+        .projected(ProjectiveLimits::default())
         .start()?;
     let mut keys = BTreeSet::new();
     for answer in projected.by_ref() {
@@ -951,7 +984,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
                 .any(|original| { original.interpretation() == answer.interpretation() })
         );
         let key: Vec&lt;_&gt; = owner
-            .projection()
+            .projective_domain()
             .atoms()
             .iter()
             .filter(|atom| answer.interpretation().contains(*atom))
@@ -960,7 +993,9 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     }
     assert_eq!(keys.len(), 2);
     let outcome = projected.outcome().expect("finished enumeration");
-    let receipt = outcome.projection().expect("explicit projection");
+    let receipt = outcome
+        .projective_statistics()
+        .expect("explicit projection");
     assert_eq!(receipt.representatives, 2);
     assert_eq!(receipt.duplicates, 2);
     assert!(receipt.complete);
@@ -1204,6 +1239,15 @@ exact context; the general formula pipeline is not used for support checking.
 The profile includes its exact context and gate projection. It cannot be paired
 with a different device through an independent field. The builder clones shared
 handles, so the original variables need not outlive the session.</p>
+<p>At the formula-primitive boundary, <code>GpuFormulaOracle::from_source_with_kernel</code>
+accepts a <code>GpuDeviceSource</code> and explicit <code>GpuKernelOptions</code> with the default gate
+projection. It preserves selected/discovered adapter eligibility, the exact
+retained context and the source’s timestamp request. It opens that source and
+compiles once, without constructing an intermediate default oracle. Existing default
+constructors retain Dense propagation. Requested selective propagation still
+uses its existing admission and fallback rules; inspect batch statistics for
+the actual mode. A supplied formula profile remains exact, including its kernel
+options. This constructor adds no device qualification or performance claim.</p>
 <p><code>ExecutionResources::discovering(&amp;config)</code> retains no device: for a GPU
 configuration it begins that backend’s adapter enumeration on a background
 thread, which the command line does after validating its configuration and

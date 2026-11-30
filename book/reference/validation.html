@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -214,6 +214,13 @@ new executable.</p>
 known answer families; it does not replace the full hardware gate. Likewise,
 a proof build establishes its stated mathematical results, not correctness of
 the Rust implementation or shaders.</p>
+<p>Workspace development and test builds retain line tables for source backtraces,
+with debug assertions and overflow checks enabled. Full variable/type debug
+information is opt-in; it can make a Linux executable exceed the validation
+tools’ 256 MiB input ceiling. Qualification uses the declared workspace profile
+without debug-profile environment overrides. Run deadline-sensitive checks at
+normal process priority; background scheduling can exhaust their elapsed-time
+allowances without exposing a program defect. Keep the allowances unchanged.</p>
 <h2 id="prepare-verification-tools"><a class="header" href="#prepare-verification-tools">Prepare verification tools</a></h2>
 <p>The shell checks target macOS and Linux. Install Git and
 <a href="https://doc.rust-lang.org/book/ch01-01-installation.html">Rust’s native prerequisites</a>,

@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>                observation,
 <a href=#98 id=98 data-nosnippet>98</a>                Event::KeyAnalysisStopped(<span class="kw">_</span>)
 <a href=#99 id=99 data-nosnippet>99</a>                    | Event::ObjectiveUnavailable(<span class="kw">_</span>)
-<a href=#100 id=100 data-nosnippet>100</a>                    | Event::ObjectiveProjectionUnavailable(<span class="kw">_</span>)
+<a href=#100 id=100 data-nosnippet>100</a>                    | Event::ObjectiveReadSetUnavailable(<span class="kw">_</span>)
 <a href=#101 id=101 data-nosnippet>101</a>                    | Event::ChoiceObjectiveBoundUnavailable(<span class="kw">_</span>)
 <a href=#102 id=102 data-nosnippet>102</a>                    | Event::ObjectiveBoundStopped(<span class="kw">_</span>)
 <a href=#103 id=103 data-nosnippet>103</a>                    | Event::ObjectiveTheoryMismatch
@@ -279,7 +279,7 @@
 <a href=#279 id=279 data-nosnippet>279</a>            Event::StratifiedMembership =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Membership: stratified normal theory; direct evaluation with original constraints"</span>),
 <a href=#280 id=280 data-nosnippet>280</a>            Event::GeneralMembership(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Membership: general reduct; optional class certificate refused: {error}"</span>),
 <a href=#281 id=281 data-nosnippet>281</a>            Event::ObjectiveUnavailable(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Objective preparation unavailable: {error}; detailed scoring is subject to the remaining objective allowance"</span>),
-<a href=#282 id=282 data-nosnippet>282</a>            Event::ObjectiveProjectionUnavailable(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Objective projection unavailable: {error}; detailed scoring is subject to the remaining objective allowance"</span>),
+<a href=#282 id=282 data-nosnippet>282</a>            Event::ObjectiveReadSetUnavailable(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Objective projection unavailable: {error}; detailed scoring is subject to the remaining objective allowance"</span>),
 <a href=#283 id=283 data-nosnippet>283</a>            Event::ChoiceObjectiveBoundUnavailable(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Required-choice objective bound unavailable: {error}; exact objective bounds remain available"</span>),
 <a href=#284 id=284 data-nosnippet>284</a>            Event::ObjectiveBoundStopped(error) =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Objective pruning stopped: {error}; exact search continues"</span>),
 <a href=#285 id=285 data-nosnippet>285</a>            Event::ObjectiveTheoryMismatch =&gt; <span class="macro">writeln!</span>(<span class="self">self</span>, <span class="string">"Objective pruning stopped: original theory mismatch; exact search continues"</span>),

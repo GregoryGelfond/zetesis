@@ -27,7 +27,7 @@
 <a href=#27 id=27 data-nosnippet>27</a><span class="kw">use </span>zetesis_core::ValueNodeRef;
 <a href=#28 id=28 data-nosnippet>28</a>
 <a href=#29 id=29 data-nosnippet>29</a><span class="kw">use </span><span class="kw">super</span>::multiples::{Divisor, number, positive_factors, remainder};
-<a href=#30 id=30 data-nosnippet>30</a><span class="kw">use super</span>::{Computation, Context, Counters, Join, keys, projections};
+<a href=#30 id=30 data-nosnippet>30</a><span class="kw">use super</span>::{Computation, Context, Counters, Join, expression_memos, keys};
 <a href=#31 id=31 data-nosnippet>31</a><span class="kw">use </span><span class="kw">crate</span>::formula_binding::Binding;
 <a href=#32 id=32 data-nosnippet>32</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{HeadIr, LiteralIr, Operation, RuleIr};
 <a href=#33 id=33 data-nosnippet>33</a><span class="kw">use crate</span>::{FormulaFailure, FormulaLimits};
@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>            Divisor::Constant(<span class="kw">_</span>) =&gt; <span class="prelude-val">None</span>,
 <a href=#98 id=98 data-nosnippet>98</a>            Divisor::Variable(slot) =&gt; <span class="prelude-val">Some</span>(slot),
 <a href=#99 id=99 data-nosnippet>99</a>        };
-<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw">if </span>!projections::range_body(
+<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw">if </span>!expression_memos::range_body(
 <a href=#101 id=101 data-nosnippet>101</a>            rule,
 <a href=#102 id=102 data-nosnippet>102</a>            <span class="self">self</span>.support,
 <a href=#103 id=103 data-nosnippet>103</a>            candidate.target,

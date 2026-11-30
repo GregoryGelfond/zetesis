@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["JoinMethod","LayoutError","Schedule","TemplateError"],"fn":["bind","filter","join","least","project","rows","union"],"struct":["Atoms","Bindings","ColumnLayout","Cpu","EnumerationStats","JoinStats","Template"],"trait":["RelationalOps"]};

@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -219,6 +219,7 @@ The maintained full index is
 <tr><td>When may a constraint over a keyed value ask for the one atom the key admits?</td><td><code>KeyedConstraints.one_value</code>, <code>digit_carry_asked</code>, <code>asked_constraints_preserve</code></td><td>The relation is keyed in every answer set of the rest of the program; truncating division; the digit’s and the carry’s ranges</td></tr>
 <tr><td>When may a fixed constraint block lose repeated witnesses?</td><td><a href="https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/FixedWitnessConstraints.lean"><code>FixedWitnessConstraints.bodies_fire_together</code></a>, <code>KeyedConstraints.asked_constraints_preserve</code></td><td>Complete correlated projection, true fixed conditions on answer sets of the unchanged rest, and residual bodies depending only on retained keys; producer coverage, typed substitution and diagnostics remain Rust obligations</td></tr>
 <tr><td>Why may a region of formula candidates be narrowed by the readings, and why is a leaf a classical model?</td><td><code>FormulaBounds.read_sound</code>, <code>never_root_refutes</code>, <code>known_sound</code>, <code>unsupported_cut</code>, <code>decided_leaf_models</code></td><td>The Rust readings agree with <code>read</code>; the support cut needs the covered producer fragment</td></tr>
+<tr><td>When may a bounded leaf specialization refute a region?</td><td><code>LeafRefinement.necessary_refutes</code>, <code>enumeration_refutes</code>, <code>lanes_refute</code>, <code>learned_refutes</code></td><td>A necessary predicate; complete covering enumeration, or an entailed core decided by the region. Rust encoding, work admission and interrupted-state handling remain obligations</td></tr>
 <tr><td>Why may a clause or a body be narrowed as one node over its operands, by counters?</td><td><code>FormulaBounds.disj_chain_unit</code>, <code>conj_chain_unit</code> and the sure and never chain laws, in <code>FormulaChains.lean</code></td><td>Each chain rule is a sequence of the binary <code>Known</code> rules; the Rust chains are trees of one connective</td></tr>
 <tr><td>Why may an atomic choice be read as a producer, and a producer be blocked by what propagation knows?</td><td><code>FormulaBounds.unsupported_cut_with_choices</code>, <code>sole_rule_forces_with_choices</code>, <code>sole_choice_forces</code>, <code>known_blocked_no_support</code></td><td>The covered fragment with its choices; a stable model is a classical model, where the knowledge is sound</td></tr>
 <tr><td>Why may a restriction, an objective bound or the support restriction, narrow a region without producers?</td><td><code>FormulaBounds.restriction_forces</code>, <code>restriction_cuts</code>, <code>restricted_stable_narrowing</code></td><td>Every model still sought satisfies the restriction; the theory’s and the restriction’s knowledge are each carried on their own</td></tr>
@@ -248,6 +249,7 @@ The maintained full index is
 <tr><td>Can dependency order change original formula evaluation?</td><td><code>DependencySchedule.observed_roots_equal</code></td><td>Initial agreement, ready dependency reads, reference equations and covered roots; packed levels and concurrent execution remain separate</td></tr>
 <tr><td>Can a stored mask evaluate a reduct?</td><td><code>Ferraris.masked_eval_iff_reduct</code> in <code>FerrarisMask</code></td><td>Mask agrees with original truth at every formula; arbitrary tested interpretation</td></tr>
 <tr><td>Can joins be decomposed?</td><td><code>Lifted.composition_exact</code></td><td>Binding, filtering, gates and projection denote the supplied template</td></tr>
+<tr><td>Can ordered rows be normalized in one pass?</td><td><code>OrderedNormalization.ordered_normalization_exact</code></td><td>Adjacent order, transitivity and antisymmetry preserve the row set in strict unique order</td></tr>
 <tr><td>When may equality columns prefilter full matches?</td><td><code>ColumnRelations.full_matches_preserved</code></td><td>Exact dictionary/columns, supplied rows and a total matcher entailing the equalities</td></tr>
 <tr><td>When does table projection preserve complete rows?</td><td><code>FiniteTables.narrowing_preserves_rows</code></td><td>Original coherent row occurrences and complete domains; no ASP source-completeness claim</td></tr>
 <tr><td>Can table preselection preserve positive binding families?</td><td><code>TableBindings.indexed_matches_preserved</code>, <code>join_family_preserved</code></td><td>Exact row bits, successful flat-match domain necessity and the same finite join schedule; ordered source/row witnesses and bindings are retained</td></tr>
@@ -273,6 +275,10 @@ The maintained full index is
 <tr><td>Does a formula’s truth depend only on its atoms?</td><td><code>Ferraris.satisfies_congr</code>, <code>models_congr</code></td><td>Interpretations agree on a set containing every mentioned atom</td></tr>
 <tr><td>When does an atom’s completion hold in an answer set?</td><td><code>DisjunctiveSupport.answer_set_completion</code></td><td>Complete inventory; every producer of the atom a normal rule with it as sole head; no choice of it</td></tr>
 <tr><td>When do algebraic consequences force an atom or exclude a region?</td><td><code>AlgebraicRows.equation_sum</code>, <code>equation_isolates</code>, <code>equation_forces_true</code>, <code>equation_forces_false</code>, <code>equation_excludes</code>, <code>excludes_region</code></td><td>Equations of a consequence class in an abelian group; literals giving every other atom its value; <code>LearnedRegions</code> carries the forced row into a region</td></tr>
+<tr><td>Which input decisions justify a classical conflict row?</td><td><code>RefuterReasons.used_refutes</code>, <code>used_row</code>; <code>UsedBooleanReasons</code>, <code>UsedIntervalReasons</code>, <code>UsedThresholdReasons</code>, <code>UsedPossibleSums</code></td><td>Complete cones for every antecedent; original-theory entailment and coverage premises per deduction kind; a missing reason is never an empty cone</td></tr>
+<tr><td>May a Used replay leave abandoned state untouched?</td><td><code>UsedClassicalProjection.run_same_classical</code>, <code>UsedRankingProjection.completed_replay_preserves_result</code>, <code>UsedNeutralInitialization.first_touch_replay_agrees</code>, <code>GenerationMarks.next_generation_is_fresh</code></td><td>The next operation reads only the classical projection; counters are read only through the first-touch adapter</td></tr>
+<tr><td>Does a paged reason log represent the dense reasons?</td><td><code>UsedSpanPages.publish_represents</code>, <code>interrupted_preserves</code>, <code>forget_represents</code></td><td>The page layout: named pages inside the arena and disjoint, cones clear of every page</td></tr>
+<tr><td>When is a Used replay unnecessary?</td><td><code>UsedReplayEligibility.replay_consistent</code></td><td>A consistent region inside the start that every subject of the family leaves unchanged</td></tr>
 <tr><td>When do bounds exclude a class or a region?</td><td><code>AlgebraicRows.double_count_excludes</code>, <code>double_count_excludes_region</code>, <code>cut_excludes_region</code>, <code>double_count_groups</code></td><td>Families covering the same terms in an ordered commutative monoid, with positive weights for the region forms; for a cut, the shared, missed and remaining terms</td></tr>
 <tr><td>When may a decided guard strengthen regional count bounds?</td><td><code>Algebra.guardedLower_sound</code>, <code>guardedUpper_sound</code>, <code>guardedLower_mono</code>, <code>guardedUpper_antitone</code></td><td>The guarded bound holds for the class; held and possible natural measures bound each contained interpretation. Region refinement preserves guard decisions and tightens these bounds</td></tr>
 <tr><td>Can one cached count contribution be replaced exactly?</td><td><code>AlgebraicRows.counting_replace_occurrence</code></td><td>The old value is a summand of the complete natural fold. Subtracting that occurrence does not truncate; finite-width representability remains separate</td></tr>
@@ -285,6 +291,7 @@ The maintained full index is
 <tr><td>Can empty world masks prune joins?</td><td><code>WorldMasks.masked_scan_covers_world</code></td><td>Membership belongs to the current immutable snapshots; no future-carrier conclusion</td></tr>
 <tr><td>Is reused join storage semantically harmless?</td><td><code>JoinFrames.retained_frames_irrelevant</code></td><td>Root reset and child overwrites follow the defined schedule</td></tr>
 <tr><td>Can a class certificate replace a subset query?</td><td><code>TightPlans.ranked_support_stable</code></td><td>Complete original producers, rank, original-model truth and support</td></tr>
+<tr><td>Can a tight head disjunction be checked by shifted support?</td><td><code>ShiftedSupport.ranked_support_stable</code>; necessity <code>DisjunctiveSupport.answer_set_supported_with_choices</code></td><td>Complete original producers including positive head disjunctions, a rank placing every unnegated body atom below every head atom, original-model truth and support by a true body whose head has no other present atom; Rust flattening and the optimized check (<code>TightProducerKind::Shifted</code>) are not proved to refine it</td></tr>
 <tr><td>When does positive recursion need only least consequences?</td><td><code>PositiveTheory.stable_iff_least_constraints</code></td><td>Positive atomic-head producers and positive constraints; no acyclicity premise</td></tr>
 <tr><td>Can arbitrary constraints supply additional support?</td><td><code>ConstrainedPositive.positive_stable_iff</code></td><td>Positive producer theory, complete original constraint list and exact satisfaction at least consequences</td></tr>
 <tr><td>When do positive definitions uniquely extend a base answer set?</td><td><code>TerminalDefinitions.stable_iff</code>, <code>unique_stable_extension</code></td><td>Disjoint base/derived atoms, arbitrary base theory, all derived producers retained and positive base-only definition bodies; source recognition and runtime reconstruction remain separate</td></tr>
@@ -293,6 +300,10 @@ The maintained full index is
 <tr><td>Does packed query storage preserve literal truth?</td><td><code>PackedQueryLiterals.packed_truth</code></td><td>Defined encode/decode operations; machine bounds remain separate</td></tr>
 <tr><td>Can payload work be charged as one amount?</td><td><code>WorkCharge.repeated_eq_charge</code></td><td>Unchanged control during the compared bookkeeping operations</td></tr>
 <tr><td>When is a whole work request admitted without changing a refused receipt?</td><td><code>AtomicWork.accepts_iff_fits</code>, <code>accepted_additive</code>, <code>accepted_within_limit</code>, <code>refused_preserves_prefix</code>, <code>above_new_limit_refused</code>, <code>charge_zero</code>, <code>accepted_composition</code></td><td>Natural-number complete-demand admission, including imported receipts above a new limit; composition requires both requests to succeed under the same ceiling, and does not combine control observations</td></tr>
+<tr><td>Can an optional source restrict one meter without a second charge?</td><td><code>ScopedWork.demand_fits_iff</code>, <code>performed_prefix</code>, <code>settlement_exact</code>, <code>nested_suffix</code>, <code>leave_preserves_current</code>, <code>finish_decline_iff</code>, <code>overflow_is_global</code>, <code>zero_source</code></td><td>Named whole-demand, actual-work and monotone-prefix bounds; explicit scope transitions and refusal origins. Rust refinement, unwind receipts, byte admission and liveness remain separate</td></tr>
+<tr><td>Which native operations belong to a stopped receipt?</td><td><code>NativeWorkControl.typed_prefix_contract</code>, <code>reserved_attempt_settles_actual</code></td><td>Finite occurrence trace; typed admission before execution; conserved reservation and actual work within it; no unwind receipt</td></tr>
+<tr><td>Can a refused native publication preserve identities and retain work?</td><td><code>NativePublication.aborted_prefix_restores</code>, <code>publication_preserves_old_identity</code>, <code>stopped_attempt_preserves_owner_and_receipt</code></td><td>Preparatory arena/table writes only; logical content rather than capacity; old identities remain in the visible prefix</td></tr>
+<tr><td>Does the fixed native sort fit its comparison reservation?</td><td><code>NativeSortSchedule.sortCost_bound</code>, <code>sortCost_within_reservation</code>, <code>returned_comparisons_fit</code>; <code>NativeSortWordSpec.leading_zeros_gives_depth</code>, <code>returned_comparisons_fit_word</code></td><td>Derived binary-search, consuming-merge, chunk and doubling bounds; reported-event schedule equality, leading-zero primitive specification and checked machine receipt room remain explicit correspondences</td></tr>
 <tr><td>What peak is retained after a byte observation succeeds or fails?</td><td><code>BytePeak.accepted_iff</code>, <code>refused_iff</code>, <code>receipt_eq_max</code>, <code>receipt_covers_inputs</code>, <code>observe_zero</code>, <code>acceptance_independent_of_previous</code>, <code>successive_receipts</code></td><td>Natural-number observation: only the supplied total is checked, both outcomes retain its maximum with the historical peak; receipt composition neither combines decisions nor authorizes continuing after refusal</td></tr>
 <tr><td>Can workers reserve work without counting it as spent?</td><td><code>WorkPermits.grant_conserves</code>, <code>settle_conserves</code></td><td>Grants are covered, settlement partitions used and unused permits</td></tr>
 <tr><td>Does batched enumeration cover the requested family?</td><td><code>BatchAccounting.completed_results_exact</code></td><td>Candidate coverage, sound committed classification and exhaustion</td></tr>
@@ -344,6 +355,33 @@ three-valued activity refinement. <code>changing_round_decreases</code> provides
 unknown-count bound when a round resolves at least one optional entry. These
 activity laws serve objective and projection preparation; they do not establish
 that every possible atom occurs in an answer set or prove Rust producer coverage.</p>
+<p><code>ParallelGrounding.row_tasks_reconstruct</code> and <code>ordered_task_outputs_exact</code>
+preserve complete ordered row occurrences and their emitted outputs across a
+contiguous partition. <code>completed_task_results_exact</code> exposes the required
+agreement of each successful task with that emitter. The separate producer-delta
+laws require complete read/write footprints; queued work does not establish
+completed publication or component readiness.
+<code>ParallelGrounding.WitnessReplay.unchanged_prefix_reconstructs</code> and
+<code>unchanged_projection_exact</code> require the actual shared-prefix premise and retain
+task-boundary reset. <code>ParallelGrounding.SingletonPrefix.singleton_prefix_outputs</code>
+composes the ordered partition with one fixed binding; its counterexample rules
+out commuting multiple prefix bindings with block order. The
+<a href="https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/parallel-grounding.md">parallel-grounding guide</a>
+separates these conditional equations from source ownership, Rust execution,
+resource settlement and unselected experiment policies.</p>
+<p><code>SelectedProducerComparisons.selected_fold_exact</code> preserves the complete activity
+conjunction when each reused comparison is already required at the selected
+binding. <code>SourceActivity.CyclicRows.selected_occurrences_exact</code> preserves the
+ordered selected stream, including duplicates, from equal source occurrences and
+scalar decisions. Its replay, whole-pass and finite-trace laws keep the same
+current-state consumer; <code>rows_do_not_determine_activity</code> rules out caching truth
+merely because rows are equal. The <a href="https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/producer-row-reuse.md">producer-row reuse guide</a>
+separates these premises from concrete Rust ownership, coverage and resource
+obligations.</p>
+<p><code>ArithmeticFamilies.absent_nested_outcomes</code> requires uniform absence under a
+sound nested-scope classifier; <code>absent_nested_preserves_family</code> preserves
+admission and warnings when that empty family is omitted. Neither permits
+skipping independent enclosing-row or scalar-field validation.</p>
 <p><code>WeightedHeadActivity.formula_original</code> extends that independent tuple activity
 to signed sums over a complete, duplicate-free key carrier.
 <code>WeightedHeadActivity.bound_frozen</code> shows why the activated bound constrains

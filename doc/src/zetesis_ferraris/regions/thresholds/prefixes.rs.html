@@ -15,11 +15,11 @@
 <a href=#15 id=15 data-nosnippet>15</a>//! row length K and E grouped terms, and leaves the existing logical index
 <a href=#16 id=16 data-nosnippet>16</a>//! receipt unchanged. It creates neither guard pairs nor new formula nodes.
 <a href=#17 id=17 data-nosnippet>17</a>
-<a href=#18 id=18 data-nosnippet>18</a></span><span class="kw">use </span>zetesis_algebra::{Failure, Quota};
+<a href=#18 id=18 data-nosnippet>18</a></span><span class="kw">use </span>zetesis_algebra::Quota;
 <a href=#19 id=19 data-nosnippet>19</a>
 <a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span>zetesis_algebra::Stop;
 <a href=#21 id=21 data-nosnippet>21</a>
-<a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span><span class="kw">crate</span>::regions::{Closure, Count, Meter, Narrower, Step};
+<a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span><span class="kw">crate</span>::regions::{Count, Meter, Narrower, NarrowingState, Step};
 <a href=#23 id=23 data-nosnippet>23</a>
 <a href=#24 id=24 data-nosnippet>24</a><span class="kw">use super</span>::{Adjacency, Row, reserve};
 <a href=#25 id=25 data-nosnippet>25</a>
@@ -86,50 +86,54 @@
 <a href=#86 id=86 data-nosnippet>86</a>    <span class="prelude-val">Ok</span>(links)
 <a href=#87 id=87 data-nosnippet>87</a>}
 <a href=#88 id=88 data-nosnippet>88</a>
-<a href=#89 id=89 data-nosnippet>89</a><span class="kw">impl</span>&lt;W: Count, C: <span class="kw">crate</span>::regions::ReadingClass&gt; Closure&lt;<span class="lifetime">'_</span>, W, C&gt; {
-<a href=#90 id=90 data-nosnippet>90</a>    <span class="doccomment">/// Consume one dirty row and its actual neighbour visits. Tightening a
-<a href=#91 id=91 data-nosnippet>91</a>    /// requirement queues the target even when it has no guard at that bound;
-<a href=#92 id=92 data-nosnippet>92</a>    /// absent intermediate guards therefore cannot interrupt transitive closure.
-<a href=#93 id=93 data-nosnippet>93</a>    /// Each value comes from a processed guard and moves monotonically, so each
-<a href=#94 id=94 data-nosnippet>94</a>    /// guard requirement can successfully tighten a target across each edge at
-<a href=#95 id=95 data-nosnippet>95</a>    /// most once per direction; neighbour visits may repeat.
-<a href=#96 id=96 data-nosnippet>96</a>    /// No arithmetic is needed, including for extreme admitted i128 bounds.
-<a href=#97 id=97 data-nosnippet>97</a>    </span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::regions) <span class="kw">fn </span>threshold_prefixes&lt;Q: Quota + <span class="question-mark">?</span>Sized&gt;(
-<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#99 id=99 data-nosnippet>99</a>        index: <span class="kw-2">&amp;</span>Narrower,
-<a href=#100 id=100 data-nosnippet>100</a>        row: usize,
-<a href=#101 id=101 data-nosnippet>101</a>        work: <span class="kw-2">&amp;mut </span>Meter&lt;<span class="lifetime">'_</span>, Q&gt;,
-<a href=#102 id=102 data-nosnippet>102</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Step, Failure&lt;Q::Error&gt;&gt; {
-<a href=#103 id=103 data-nosnippet>103</a>        work.tick()<span class="question-mark">?</span>;
-<a href=#104 id=104 data-nosnippet>104</a>        <span class="kw">let </span>source = <span class="self">self</span>.known.thresholds[row];
-<a href=#105 id=105 data-nosnippet>105</a>        <span class="kw">let </span>length = index.thresholds.rows[row].terms.len();
-<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span><span class="kw-2">mut </span>step = Step::Unchanged;
-<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>target <span class="kw">in </span>index.thresholds.related(row) {
-<a href=#108 id=108 data-nosnippet>108</a>            work.tick()<span class="question-mark">?</span>;
-<a href=#109 id=109 data-nosnippet>109</a>            <span class="kw">let </span>target_length = index.thresholds.rows[target].terms.len();
-<a href=#110 id=110 data-nosnippet>110</a>            <span class="kw">let </span>state = <span class="kw-2">&amp;mut </span><span class="self">self</span>.known.thresholds[target];
-<a href=#111 id=111 data-nosnippet>111</a>            <span class="kw">let </span><span class="kw-2">mut </span>changed = <span class="bool-val">false</span>;
-<a href=#112 id=112 data-nosnippet>112</a>            <span class="kw">if </span>length &lt;= target_length &amp;&amp; state.lower &lt; source.lower {
-<a href=#113 id=113 data-nosnippet>113</a>                state.lower = source.lower;
-<a href=#114 id=114 data-nosnippet>114</a>                changed = <span class="bool-val">true</span>;
-<a href=#115 id=115 data-nosnippet>115</a>            }
-<a href=#116 id=116 data-nosnippet>116</a>            <span class="kw">if </span>length &gt;= target_length
-<a href=#117 id=117 data-nosnippet>117</a>                &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(upper) = source.upper
-<a href=#118 id=118 data-nosnippet>118</a>                &amp;&amp; state.upper.is_none_or(|prior| upper &lt; prior)
-<a href=#119 id=119 data-nosnippet>119</a>            {
-<a href=#120 id=120 data-nosnippet>120</a>                state.upper = <span class="prelude-val">Some</span>(upper);
-<a href=#121 id=121 data-nosnippet>121</a>                changed = <span class="bool-val">true</span>;
-<a href=#122 id=122 data-nosnippet>122</a>            }
-<a href=#123 id=123 data-nosnippet>123</a>            <span class="kw">if </span>changed {
-<a href=#124 id=124 data-nosnippet>124</a>                <span class="self">self</span>.lists.queue_threshold(target);
-<a href=#125 id=125 data-nosnippet>125</a>                step = step.join(<span class="self">self</span>.threshold_row(index, target, <span class="prelude-val">None</span>, work)<span class="question-mark">?</span>);
-<a href=#126 id=126 data-nosnippet>126</a>                <span class="kw">if </span>step == Step::Contradiction {
-<a href=#127 id=127 data-nosnippet>127</a>                    <span class="kw">return </span><span class="prelude-val">Ok</span>(step);
-<a href=#128 id=128 data-nosnippet>128</a>                }
-<a href=#129 id=129 data-nosnippet>129</a>                step = Step::Changed;
-<a href=#130 id=130 data-nosnippet>130</a>            }
-<a href=#131 id=131 data-nosnippet>131</a>        }
-<a href=#132 id=132 data-nosnippet>132</a>        <span class="prelude-val">Ok</span>(step)
-<a href=#133 id=133 data-nosnippet>133</a>    }
-<a href=#134 id=134 data-nosnippet>134</a>}
+<a href=#89 id=89 data-nosnippet>89</a><span class="kw">impl</span>&lt;W: Count, C: <span class="kw">crate</span>::regions::ReadingClass, H: <span class="kw">crate</span>::regions::reason_hooks::Hooks&gt;
+<a href=#90 id=90 data-nosnippet>90</a>    NarrowingState&lt;<span class="lifetime">'_</span>, W, C, H&gt;
+<a href=#91 id=91 data-nosnippet>91</a>{
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="doccomment">/// Consume one dirty row and its actual neighbour visits. Tightening a
+<a href=#93 id=93 data-nosnippet>93</a>    /// requirement queues the target even when it has no guard at that bound;
+<a href=#94 id=94 data-nosnippet>94</a>    /// absent intermediate guards therefore cannot interrupt transitive closure.
+<a href=#95 id=95 data-nosnippet>95</a>    /// Each value comes from a processed guard and moves monotonically, so each
+<a href=#96 id=96 data-nosnippet>96</a>    /// guard requirement can successfully tighten a target across each edge at
+<a href=#97 id=97 data-nosnippet>97</a>    /// most once per direction; neighbour visits may repeat.
+<a href=#98 id=98 data-nosnippet>98</a>    /// No arithmetic is needed, including for extreme admitted i128 bounds.
+<a href=#99 id=99 data-nosnippet>99</a>    </span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::regions) <span class="kw">fn </span>threshold_prefixes&lt;Q: Quota + <span class="question-mark">?</span>Sized&gt;(
+<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#101 id=101 data-nosnippet>101</a>        index: <span class="kw-2">&amp;</span>Narrower,
+<a href=#102 id=102 data-nosnippet>102</a>        row: usize,
+<a href=#103 id=103 data-nosnippet>103</a>        work: <span class="kw-2">&amp;mut </span>Meter&lt;<span class="lifetime">'_</span>, Q&gt;,
+<a href=#104 id=104 data-nosnippet>104</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Step, H::Error&lt;Q::Error&gt;&gt; {
+<a href=#105 id=105 data-nosnippet>105</a>        <span class="self">self</span>.hooks.visit(work)<span class="question-mark">?</span>;
+<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span>source = <span class="self">self</span>.known.thresholds[row];
+<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">let </span>length = index.thresholds.rows[row].terms.len();
+<a href=#108 id=108 data-nosnippet>108</a>        <span class="kw">let </span><span class="kw-2">mut </span>step = Step::Unchanged;
+<a href=#109 id=109 data-nosnippet>109</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>target <span class="kw">in </span>index.thresholds.related(row) {
+<a href=#110 id=110 data-nosnippet>110</a>            <span class="self">self</span>.hooks.visit(work)<span class="question-mark">?</span>;
+<a href=#111 id=111 data-nosnippet>111</a>            <span class="kw">let </span>target_length = index.thresholds.rows[target].terms.len();
+<a href=#112 id=112 data-nosnippet>112</a>            <span class="kw">let </span>state = <span class="self">self</span>.known.thresholds[target];
+<a href=#113 id=113 data-nosnippet>113</a>            <span class="kw">let </span><span class="kw-2">mut </span>changed = <span class="bool-val">false</span>;
+<a href=#114 id=114 data-nosnippet>114</a>            <span class="kw">if </span>length &lt;= target_length &amp;&amp; state.lower &lt; source.lower {
+<a href=#115 id=115 data-nosnippet>115</a>                <span class="self">self</span>.row_requirement_from_row(target, row, <span class="bool-val">false</span>, work)<span class="question-mark">?</span>;
+<a href=#116 id=116 data-nosnippet>116</a>                <span class="self">self</span>.known.thresholds[target].lower = source.lower;
+<a href=#117 id=117 data-nosnippet>117</a>                changed = <span class="bool-val">true</span>;
+<a href=#118 id=118 data-nosnippet>118</a>            }
+<a href=#119 id=119 data-nosnippet>119</a>            <span class="kw">if </span>length &gt;= target_length
+<a href=#120 id=120 data-nosnippet>120</a>                &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(upper) = source.upper
+<a href=#121 id=121 data-nosnippet>121</a>                &amp;&amp; state.upper.is_none_or(|prior| upper &lt; prior)
+<a href=#122 id=122 data-nosnippet>122</a>            {
+<a href=#123 id=123 data-nosnippet>123</a>                <span class="self">self</span>.row_requirement_from_row(target, row, <span class="bool-val">true</span>, work)<span class="question-mark">?</span>;
+<a href=#124 id=124 data-nosnippet>124</a>                <span class="self">self</span>.known.thresholds[target].upper = <span class="prelude-val">Some</span>(upper);
+<a href=#125 id=125 data-nosnippet>125</a>                changed = <span class="bool-val">true</span>;
+<a href=#126 id=126 data-nosnippet>126</a>            }
+<a href=#127 id=127 data-nosnippet>127</a>            <span class="kw">if </span>changed {
+<a href=#128 id=128 data-nosnippet>128</a>                <span class="self">self</span>.lists.queue_threshold(target);
+<a href=#129 id=129 data-nosnippet>129</a>                step = step.join(<span class="self">self</span>.threshold_row(index, target, <span class="prelude-val">None</span>, work)<span class="question-mark">?</span>);
+<a href=#130 id=130 data-nosnippet>130</a>                <span class="kw">if </span>step == Step::Contradiction {
+<a href=#131 id=131 data-nosnippet>131</a>                    <span class="kw">return </span><span class="prelude-val">Ok</span>(step);
+<a href=#132 id=132 data-nosnippet>132</a>                }
+<a href=#133 id=133 data-nosnippet>133</a>                step = Step::Changed;
+<a href=#134 id=134 data-nosnippet>134</a>            }
+<a href=#135 id=135 data-nosnippet>135</a>        }
+<a href=#136 id=136 data-nosnippet>136</a>        <span class="prelude-val">Ok</span>(step)
+<a href=#137 id=137 data-nosnippet>137</a>    }
+<a href=#138 id=138 data-nosnippet>138</a>}
 </code></pre></div></section></main></body></html>

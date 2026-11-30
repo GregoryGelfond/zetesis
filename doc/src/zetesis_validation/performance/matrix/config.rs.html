@@ -206,7 +206,7 @@
 <a href=#206 id=206 data-nosnippet>206</a>    </span><span class="kw">pub const fn </span>memory_runs(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
 <a href=#207 id=207 data-nosnippet>207</a>        <span class="self">self</span>.memory_runs
 <a href=#208 id=208 data-nosnippet>208</a>    }
-<a href=#209 id=209 data-nosnippet>209</a>    <span class="doccomment">/// Run exactly `paths`, one through 95 distinct relative entry paths of
+<a href=#209 id=209 data-nosnippet>209</a>    <span class="doccomment">/// Run exactly `paths`, one through 117 distinct relative entry paths of
 <a href=#210 id=210 data-nosnippet>210</a>    /// the plan's suite, in the order given, instead of the whole suite.
 <a href=#211 id=211 data-nosnippet>211</a>    /// The ordinary matrix runner selects corpus cases. When
 <a href=#212 id=212 data-nosnippet>212</a>    /// [`super::super::command::run`] expands the corpus or series, paths name workload
@@ -248,7 +248,7 @@
 <a href=#248 id=248 data-nosnippet>248</a>        reference: <span class="prelude-ty">Option</span>&lt;ReferencePolicy&gt;,
 <a href=#249 id=249 data-nosnippet>249</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;Slot&gt;, Error&gt; {
 <a href=#250 id=250 data-nosnippet>250</a>        <span class="kw">if </span>!(<span class="number">1</span>..=MAX_CASES).contains(<span class="kw-2">&amp;</span>cases) {
-<a href=#251 id=251 data-nosnippet>251</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Configuration(<span class="string">"matrix cases must be 1..=95"</span>));
+<a href=#251 id=251 data-nosnippet>251</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Configuration(<span class="string">"matrix cases must be 1..=117"</span>));
 <a href=#252 id=252 data-nosnippet>252</a>        }
 <a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">let </span>width = <span class="self">self</span>.profiles.len() + <span class="number">1</span>;
 <a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">let </span><span class="kw-2">mut </span>slots = Vec::with_capacity(

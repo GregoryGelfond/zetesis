@@ -482,14 +482,14 @@
 <a href=#482 id=482 data-nosnippet>482</a>                push(<span class="kw-2">&amp;mut </span>selected, position, context)<span class="question-mark">?</span>;
 <a href=#483 id=483 data-nosnippet>483</a>            }
 <a href=#484 id=484 data-nosnippet>484</a>        }
-<a href=#485 id=485 data-nosnippet>485</a>        sort::by(
+<a href=#485 id=485 data-nosnippet>485</a>        sort::by_key(
 <a href=#486 id=486 data-nosnippet>486</a>            selected.slice_mut(),
 <a href=#487 id=487 data-nosnippet>487</a>            GroundingWork::new(
 <a href=#488 id=488 data-nosnippet>488</a>                context.work.limits,
 <a href=#489 id=489 data-nosnippet>489</a>                context.work.counters,
 <a href=#490 id=490 data-nosnippet>490</a>                context.work.location,
 <a href=#491 id=491 data-nosnippet>491</a>            ),
-<a href=#492 id=492 data-nosnippet>492</a>            |left, right, <span class="kw">_</span>| <span class="prelude-val">Ok</span>(left.cmp(right)),
+<a href=#492 id=492 data-nosnippet>492</a>            |<span class="kw-2">&amp;</span>position| position,
 <a href=#493 id=493 data-nosnippet>493</a>        )<span class="question-mark">?</span>;
 <a href=#494 id=494 data-nosnippet>494</a>        <span class="prelude-val">Ok</span>(selected)
 <a href=#495 id=495 data-nosnippet>495</a>    }
@@ -651,14 +651,14 @@
 <a href=#651 id=651 data-nosnippet>651</a>        )<span class="question-mark">?</span>;
 <a href=#652 id=652 data-nosnippet>652</a>        push(<span class="kw-2">&amp;mut </span>entries, (value, position), context)<span class="question-mark">?</span>;
 <a href=#653 id=653 data-nosnippet>653</a>    }
-<a href=#654 id=654 data-nosnippet>654</a>    sort::by(
+<a href=#654 id=654 data-nosnippet>654</a>    sort::by_key(
 <a href=#655 id=655 data-nosnippet>655</a>        entries.slice_mut(),
 <a href=#656 id=656 data-nosnippet>656</a>        GroundingWork::new(
 <a href=#657 id=657 data-nosnippet>657</a>            context.work.limits,
 <a href=#658 id=658 data-nosnippet>658</a>            context.work.counters,
 <a href=#659 id=659 data-nosnippet>659</a>            context.work.location,
 <a href=#660 id=660 data-nosnippet>660</a>        ),
-<a href=#661 id=661 data-nosnippet>661</a>        |left, right, <span class="kw">_</span>| <span class="prelude-val">Ok</span>(left.cmp(right)),
+<a href=#661 id=661 data-nosnippet>661</a>        |<span class="kw-2">&amp;</span>entry| entry,
 <a href=#662 id=662 data-nosnippet>662</a>    )<span class="question-mark">?</span>;
 <a href=#663 id=663 data-nosnippet>663</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(entries))
 <a href=#664 id=664 data-nosnippet>664</a>}

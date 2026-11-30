@@ -76,7 +76,7 @@
 <a href=#76 id=76 data-nosnippet>76</a>    <span class="doccomment">/// Consumed core-answer accounting cannot represent another answer.
 <a href=#77 id=77 data-nosnippet>77</a>    </span>HybridStatisticsOverflow,
 <a href=#78 id=78 data-nosnippet>78</a>    <span class="doccomment">/// Fixed-domain projected enumeration failed with full membership retained.
-<a href=#79 id=79 data-nosnippet>79</a>    </span>Projection(zetesis_solve::ProjectionError),
+<a href=#79 id=79 data-nosnippet>79</a>    </span>AnswerProjection(zetesis_solve::ProjectiveError),
 <a href=#80 id=80 data-nosnippet>80</a>    <span class="doccomment">/// Reading a bounded standard-input source failed before semantic admission.
 <a href=#81 id=81 data-nosnippet>81</a>    </span>Input(io::Error),
 <a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// The requested process deadline cannot be represented by the host clock.
@@ -189,7 +189,7 @@
 <a href=#189 id=189 data-nosnippet>189</a>            <span class="self">Self</span>::ConstraintFailureMissing =&gt; f.write_str(<span class="string">"source region check stopped without its failure receipt"</span>),
 <a href=#190 id=190 data-nosnippet>190</a>            <span class="self">Self</span>::HybridStatisticsOverflow =&gt; f.write_str(<span class="string">"hybrid answer accounting overflow"</span>),
 <a href=#191 id=191 data-nosnippet>191</a>            <span class="self">Self</span>::Executor(error) =&gt; error.fmt(f),
-<a href=#192 id=192 data-nosnippet>192</a>            <span class="self">Self</span>::Projection(error) =&gt; error.fmt(f),
+<a href=#192 id=192 data-nosnippet>192</a>            <span class="self">Self</span>::AnswerProjection(error) =&gt; error.fmt(f),
 <a href=#193 id=193 data-nosnippet>193</a>            <span class="self">Self</span>::Input(error) =&gt; <span class="macro">write!</span>(f, <span class="string">"standard input ('-'): {error}"</span>),
 <a href=#194 id=194 data-nosnippet>194</a>            <span class="self">Self</span>::TimeLimitRange { seconds } =&gt; <span class="macro">write!</span>(f, <span class="string">"--time-limit {seconds}: time limit exceeds the platform clock range"</span>),
 <a href=#195 id=195 data-nosnippet>195</a>            <span class="self">Self</span>::DeadlineTimer(error) =&gt; <span class="macro">write!</span>(f, <span class="string">"--time-limit: the deadline timer could not be started: {error}"</span>),
@@ -329,7 +329,7 @@
 <a href=#329 id=329 data-nosnippet>329</a>        <span class="kw">match </span><span class="self">self </span>{
 <a href=#330 id=330 data-nosnippet>330</a>            <span class="self">Self</span>::Reconstruction(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#331 id=331 data-nosnippet>331</a>            <span class="self">Self</span>::Constraint(error) =&gt; <span class="prelude-val">Some</span>(error),
-<a href=#332 id=332 data-nosnippet>332</a>            <span class="self">Self</span>::Projection(error) =&gt; <span class="prelude-val">Some</span>(error),
+<a href=#332 id=332 data-nosnippet>332</a>            <span class="self">Self</span>::AnswerProjection(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#333 id=333 data-nosnippet>333</a>            <span class="self">Self</span>::Input(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#334 id=334 data-nosnippet>334</a>            <span class="self">Self</span>::BundleLoad(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#335 id=335 data-nosnippet>335</a>            <span class="self">Self</span>::CompletionPool(error) =&gt; <span class="prelude-val">Some</span>(error),
@@ -840,7 +840,7 @@
 <a href=#840 id=840 data-nosnippet>840</a>            SolveError::ConstraintFailureMissing =&gt; <span class="self">Self</span>::ConstraintFailureMissing,
 <a href=#841 id=841 data-nosnippet>841</a>            SolveError::HybridStatisticsOverflow =&gt; <span class="self">Self</span>::HybridStatisticsOverflow,
 <a href=#842 id=842 data-nosnippet>842</a>            SolveError::Executor(error) =&gt; <span class="self">Self</span>::Executor(error),
-<a href=#843 id=843 data-nosnippet>843</a>            SolveError::Projection(error) =&gt; <span class="self">Self</span>::Projection(error),
+<a href=#843 id=843 data-nosnippet>843</a>            SolveError::AnswerProjection(error) =&gt; <span class="self">Self</span>::AnswerProjection(error),
 <a href=#844 id=844 data-nosnippet>844</a>            SolveError::CompletionPool(error) =&gt; <span class="self">Self</span>::CompletionPool(error),
 <a href=#845 id=845 data-nosnippet>845</a>            SolveError::BackendUnavailable =&gt; <span class="self">Self</span>::BackendUnavailable,
 <a href=#846 id=846 data-nosnippet>846</a>            SolveError::ModelStatisticsOverflow =&gt; <span class="self">Self</span>::ModelStatisticsOverflow,

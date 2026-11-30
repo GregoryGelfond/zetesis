@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -261,7 +261,7 @@ and earlier models belong to their separate owners. See
 for the exact callback, capacity and final allocation boundaries, and the
 <a href="../lean/correspondence.html">rank correspondence</a> for the semantic assumptions.</p>
 <h2 id="building-a-catalog-during-grounding"><a class="header" href="#building-a-catalog-during-grounding">Building a catalog during grounding</a></h2>
-<p><code>zetesis_core::atom_interner::AtomInterner</code> combines one canonical store with
+<p><code>zetesis_core::atom_registry::AtomRegistry</code> combines one canonical store with
 committed and pending discovery maps. Lookup returns an existing discovery
 position or a checked vacant entry. Insertion imports missing canonical
 components before publishing the new discovery position. An inverse index maps
@@ -313,7 +313,7 @@ semantic descent in two target-sized words and replay links without repeating
 comparisons. Occupied entries do not change mutation scratch. The certificates
 add only fixed owner metadata; both indexes still contain one node per discovered
 atom, and the inverse needs no array spanning undiscovered canonical identities. These paths share the same checked insertion and publication in
-<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/interner.rs"><code>AtomAppender</code></a>.</p>
+<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/registry.rs"><code>AtomAppender</code></a>.</p>
 <p><code>AtomAppender::order_selected_with</code> orders a unique selection of committed or
 pending discovery positions through that same semantic index. It validates the
 selection, marks it in a temporary bitset, and filters the index’s ordered
@@ -341,13 +341,43 @@ order. Consuming an interner transfers its discovery map and shares the sealed
 canonical prefix with the immutable catalog; it releases construction indexes. Positions
 belong to their owner and must not be compared across unrelated catalogs as
 semantic identities. The
-<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/interner.rs"><code>implementation</code></a>
+<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/registry.rs"><code>implementation</code></a>
 documents the entry, borrowing, allocation and final-transfer contracts.
 The bounded
 <a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/examples/README.md#appendable-atom-interning-probe"><code>atom_interning</code> example</a>
 checks typed identities and append rounds, and reports work and storage separately.</p>
+<h2 id="controlling-native-content-ordering"><a class="header" href="#controlling-native-content-ordering">Controlling native content ordering</a></h2>
+<p><code>intern::Control</code> separates admission of the next counted operation from an
+uncharged control observation. <code>ContentInterner::intern_controlled</code> and
+<code>freeze_controlled</code> return <code>ControlledFailure</code>, distinguishing native storage
+or identity refusal from the caller’s original error. The catalog-level
+<code>AtomRegistry::commit_controlled_with</code> accepts these two callbacks separately.
+The ordinary raw interner and debit-only registry adapters remain available;
+they do not promise an independent cancellation observation.</p>
+<p><code>ContentInterner::freeze_metered</code> uses the existing algebraic <code>Meter</code> and its
+quota. Before a pooled content sort, it reserves a conservative comparison
+ceiling; every started task joins, and settlement counts only its performed
+comparisons, including a typed stopped prefix. A reservation can refuse even
+when the unknown actual count would have fit. Serial debit-only sorting admits
+comparisons individually. Successful counts use fixed logical partitions and
+are independent of worker count; an interrupted prefix can depend on when
+workers observe the stop.</p>
+<p>Controlled publication retains replacement tables alongside the old generation
+and writes a private arena suffix. A typed failure restores pending coordinates
+and removes only that unpublished suffix; acquired capacity remains observable.
+The final swap has no allocation, callback or other fallible operation. Earlier
+generations and complete committed identities remain valid. Staging can require
+more named storage than ordinary direct publication. The shared byte account
+includes that overlap; it does not measure process RSS.</p>
+<p>Copies and preparation observe control in chunks of at most 256 elements.
+Comparators, allocator calls, table primitives and mutex acquisition must
+terminate themselves; this is cooperative cancellation, not a wall-clock
+latency guarantee. A panicking bounded operation supplies no reusable receipt:
+the meter and interner must not be refunded or reused after catching that
+unwind. See the <a href="https://github.com/GregoryGelfond/zetesis/blob/main/proofs/guide/native-work.md">native work and publication proof guide</a>
+for the named laws and the remaining Rust correspondence obligations.</p>
 <h2 id="sharing-a-closed-catalog"><a class="header" href="#sharing-a-closed-catalog">Sharing a closed catalog</a></h2>
-<p><code>AtomInterner::into_closed_with</code> consumes a writer into a <code>ClosedCatalog</code>, retaining
+<p><code>AtomRegistry::into_closed_with</code> consumes a writer into a <code>ClosedCatalog</code>, retaining
 its canonical rows, vocabulary and exact lookup index. <code>for_closed_catalog</code>
 creates an independent writer over that shared base. Its discovery set starts
 empty; later discoveries may select an existing base row or append a new row
@@ -373,7 +403,7 @@ accounts for external owners separately. <code>prior_publication_metadata_bytes<
 authenticates a publication from the original writer and reports only its
 independent metadata. Equal content or a shared vocabulary is insufficient to
 deduct shared storage. See the
-<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/interner/closed.rs"><code>closed-catalog API</code></a>
+<a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-core/src/catalog/registry/closed.rs"><code>closed-catalog API</code></a>
 and <a href="../lean/correspondence.html"><code>lookup correspondence</code></a>.</p>
 <h2 id="borrowing-and-explicit-copies"><a class="header" href="#borrowing-and-explicit-copies">Borrowing and explicit copies</a></h2>
 <p><code>model.atoms()</code> returns <code>ModelAtoms</code>, an immutable semantic collection view.

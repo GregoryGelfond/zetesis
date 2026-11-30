@@ -56,10 +56,10 @@
 <a href=#56 id=56 data-nosnippet>56</a>    <span class="kw">if </span>config.mode == PublicationMode::Count {
 <a href=#57 id=57 data-nosnippet>57</a>        request = request.counting();
 <a href=#58 id=58 data-nosnippet>58</a>    } <span class="kw">else if </span>input
-<a href=#59 id=59 data-nosnippet>59</a>        .projection()
-<a href=#60 id=60 data-nosnippet>60</a>        .is_some_and(zetesis_themelios::PreparedProjection::is_explicit)
+<a href=#59 id=59 data-nosnippet>59</a>        .projective_domain()
+<a href=#60 id=60 data-nosnippet>60</a>        .is_some_and(zetesis_themelios::ProjectiveDomain::is_explicit)
 <a href=#61 id=61 data-nosnippet>61</a>    {
-<a href=#62 id=62 data-nosnippet>62</a>        request = request.projected(zetesis_solve::ProjectionLimits {
+<a href=#62 id=62 data-nosnippet>62</a>        request = request.projected(zetesis_solve::ProjectiveLimits {
 <a href=#63 id=63 data-nosnippet>63</a>            max_keys: usize::try_from(config.solve.max_projection_entries).unwrap_or(usize::MAX),
 <a href=#64 id=64 data-nosnippet>64</a>            max_bytes: config.solve.max_projection_bytes,
 <a href=#65 id=65 data-nosnippet>65</a>            max_work: config.solve.max_search_work,
@@ -171,7 +171,7 @@
 <a href=#171 id=171 data-nosnippet>171</a>    <span class="kw">let </span>result = (|| {
 <a href=#172 id=172 data-nosnippet>172</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(projection) = progress
 <a href=#173 id=173 data-nosnippet>173</a>            .semantic()
-<a href=#174 id=174 data-nosnippet>174</a>            .and_then(<span class="kw">crate</span>::SemanticOutcome::projection)
+<a href=#174 id=174 data-nosnippet>174</a>            .and_then(<span class="kw">crate</span>::SemanticOutcome::projective_statistics)
 <a href=#175 id=175 data-nosnippet>175</a>        {
 <a href=#176 id=176 data-nosnippet>176</a>            diagnostics.information(<span class="macro">format_args!</span>(
 <a href=#177 id=177 data-nosnippet>177</a>                <span class="string">"Projection: {} representatives, {} duplicate answers, complete={}"</span>,

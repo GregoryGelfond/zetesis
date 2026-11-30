@@ -10,14 +10,14 @@
 <a href=#10 id=10 data-nosnippet>10</a>
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use super</span>::{Context, signature};
 <a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">crate</span>::formula_conditional_ir::{Alternative, Consequent, ConsequentOperand};
-<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateElementIr, AggregateKey, LiteralIr, Projection};
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateElementIr, AggregateKey, AnonymousWitnesses, LiteralIr};
 <a href=#14 id=14 data-nosnippet>14</a><span class="kw">use crate</span>::{ExpansionResource, FormulaFailure};
 <a href=#15 id=15 data-nosnippet>15</a>
 <a href=#16 id=16 data-nosnippet>16</a><span class="kw">enum </span>Frame&lt;<span class="lifetime">'a</span>&gt; {
 <a href=#17 id=17 data-nosnippet>17</a>    Literals(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[LiteralIr]),
 <a href=#18 id=18 data-nosnippet>18</a>    Elements(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[AggregateElementIr]),
 <a href=#19 id=19 data-nosnippet>19</a>    Alternatives(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[Alternative]),
-<a href=#20 id=20 data-nosnippet>20</a>    Projection(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>Projection),
+<a href=#20 id=20 data-nosnippet>20</a>    Anonymous(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>AnonymousWitnesses),
 <a href=#21 id=21 data-nosnippet>21</a>    Atom(Pattern),
 <a href=#22 id=22 data-nosnippet>22</a>    Predicate(Predicate),
 <a href=#23 id=23 data-nosnippet>23</a>}
@@ -82,21 +82,21 @@
 <a href=#82 id=82 data-nosnippet>82</a>                    }
 <a href=#83 id=83 data-nosnippet>83</a>                    <span class="kw">match </span><span class="kw-2">&amp;</span>alternative.operand {
 <a href=#84 id=84 data-nosnippet>84</a>                        ConsequentOperand::Atom(atom) =&gt; add(Frame::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>,
-<a href=#85 id=85 data-nosnippet>85</a>                        ConsequentOperand::Projection(projection) =&gt; {
-<a href=#86 id=86 data-nosnippet>86</a>                            add(Frame::Projection(projection))<span class="question-mark">?</span>;
+<a href=#85 id=85 data-nosnippet>85</a>                        ConsequentOperand::Anonymous(witnesses) =&gt; {
+<a href=#86 id=86 data-nosnippet>86</a>                            add(Frame::Anonymous(witnesses))<span class="question-mark">?</span>;
 <a href=#87 id=87 data-nosnippet>87</a>                        }
 <a href=#88 id=88 data-nosnippet>88</a>                    }
 <a href=#89 id=89 data-nosnippet>89</a>                    add(Frame::Literals(<span class="kw-2">&amp;</span>alternative.bindings))<span class="question-mark">?</span>;
 <a href=#90 id=90 data-nosnippet>90</a>                }
-<a href=#91 id=91 data-nosnippet>91</a>                Frame::Projection(projection) =&gt; {
-<a href=#92 id=92 data-nosnippet>92</a>                    <span class="kw">if let </span>Projection::Witnesses { bindings, .. } = projection {
+<a href=#91 id=91 data-nosnippet>91</a>                Frame::Anonymous(witnesses) =&gt; {
+<a href=#92 id=92 data-nosnippet>92</a>                    <span class="kw">if let </span>AnonymousWitnesses::Witnesses { bindings, .. } = witnesses {
 <a href=#93 id=93 data-nosnippet>93</a>                        add(Frame::Literals(bindings))<span class="question-mark">?</span>;
 <a href=#94 id=94 data-nosnippet>94</a>                    }
-<a href=#95 id=95 data-nosnippet>95</a>                    <span class="kw">match </span>projection {
-<a href=#96 id=96 data-nosnippet>96</a>                        Projection::Arguments { predicate, .. } =&gt; {
+<a href=#95 id=95 data-nosnippet>95</a>                    <span class="kw">match </span>witnesses {
+<a href=#96 id=96 data-nosnippet>96</a>                        AnonymousWitnesses::Arguments { predicate, .. } =&gt; {
 <a href=#97 id=97 data-nosnippet>97</a>                            add(Frame::Predicate(<span class="kw-2">*</span>predicate))<span class="question-mark">?</span>;
 <a href=#98 id=98 data-nosnippet>98</a>                        }
-<a href=#99 id=99 data-nosnippet>99</a>                        Projection::Witnesses { atom, .. } =&gt; add(Frame::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>,
+<a href=#99 id=99 data-nosnippet>99</a>                        AnonymousWitnesses::Witnesses { atom, .. } =&gt; add(Frame::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>,
 <a href=#100 id=100 data-nosnippet>100</a>                    }
 <a href=#101 id=101 data-nosnippet>101</a>                }
 <a href=#102 id=102 data-nosnippet>102</a>                Frame::Atom(pattern) =&gt; {
@@ -149,8 +149,8 @@
 <a href=#149 id=149 data-nosnippet>149</a>        LiteralIr::PatternAtom(pattern) =&gt; {
 <a href=#150 id=150 data-nosnippet>150</a>            add(Frame::Atom(pattern.atom))<span class="question-mark">?</span>;
 <a href=#151 id=151 data-nosnippet>151</a>        }
-<a href=#152 id=152 data-nosnippet>152</a>        LiteralIr::ProjectedAtom(<span class="kw">_</span>, projection) =&gt; {
-<a href=#153 id=153 data-nosnippet>153</a>            add(Frame::Projection(projection))<span class="question-mark">?</span>;
+<a href=#152 id=152 data-nosnippet>152</a>        LiteralIr::AnonymousAtom(<span class="kw">_</span>, witnesses) =&gt; {
+<a href=#153 id=153 data-nosnippet>153</a>            add(Frame::Anonymous(witnesses))<span class="question-mark">?</span>;
 <a href=#154 id=154 data-nosnippet>154</a>        }
 <a href=#155 id=155 data-nosnippet>155</a>        LiteralIr::Aggregate(aggregate) =&gt; {
 <a href=#156 id=156 data-nosnippet>156</a>            add(Frame::Elements(<span class="kw-2">&amp;</span>aggregate.elements))<span class="question-mark">?</span>;

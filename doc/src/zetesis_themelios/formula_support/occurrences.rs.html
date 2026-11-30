@@ -9,16 +9,16 @@
 <a href=#9 id=9 data-nosnippet>9</a></span><span class="kw">use </span><span class="kw">super</span>::components::{Pattern, Predicate};
 <a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">crate</span>::FormulaFailure;
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span><span class="kw">crate</span>::formula_conditional_ir::{Consequent, ConsequentOperand};
-<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateKey, HeadIr, LiteralIr, Projection, RuleIr};
+<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateKey, AnonymousWitnesses, HeadIr, LiteralIr, RuleIr};
 <a href=#13 id=13 data-nosnippet>13</a>
 <a href=#14 id=14 data-nosnippet>14</a><span class="doccomment">/// One atom occurrence, by its compiled coordinate.
 <a href=#15 id=15 data-nosnippet>15</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 <a href=#16 id=16 data-nosnippet>16</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">enum </span>Occurrence {
 <a href=#17 id=17 data-nosnippet>17</a>    <span class="doccomment">/// An atom pattern of either sign: a body atom, a structural occurrence,
 <a href=#18 id=18 data-nosnippet>18</a>    /// an aggregate element's atom key, a conditional literal's atom, or a
-<a href=#19 id=19 data-nosnippet>19</a>    /// projection's witness atom.
+<a href=#19 id=19 data-nosnippet>19</a>    /// anonymous's witness atom.
 <a href=#20 id=20 data-nosnippet>20</a>    </span>Atom(Pattern),
-<a href=#21 id=21 data-nosnippet>21</a>    <span class="doccomment">/// The predicate an argument projection reads.
+<a href=#21 id=21 data-nosnippet>21</a>    <span class="doccomment">/// The predicate an argument anonymous reads.
 <a href=#22 id=22 data-nosnippet>22</a>    </span>Projected(Predicate),
 <a href=#23 id=23 data-nosnippet>23</a>}
 <a href=#24 id=24 data-nosnippet>24</a>
@@ -63,7 +63,7 @@
 <a href=#63 id=63 data-nosnippet>63</a>            <span class="kw">match </span>literal {
 <a href=#64 id=64 data-nosnippet>64</a>                LiteralIr::Atom(<span class="kw">_</span>, atom) =&gt; visitor.occurrence(Occurrence::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>,
 <a href=#65 id=65 data-nosnippet>65</a>                LiteralIr::PatternAtom(atom) =&gt; visitor.occurrence(Occurrence::Atom(atom.atom))<span class="question-mark">?</span>,
-<a href=#66 id=66 data-nosnippet>66</a>                LiteralIr::ProjectedAtom(<span class="kw">_</span>, value) =&gt; projection(value, visitor, <span class="kw-2">&amp;mut </span>pending)<span class="question-mark">?</span>,
+<a href=#66 id=66 data-nosnippet>66</a>                LiteralIr::AnonymousAtom(<span class="kw">_</span>, value) =&gt; anonymous(value, visitor, <span class="kw-2">&amp;mut </span>pending)<span class="question-mark">?</span>,
 <a href=#67 id=67 data-nosnippet>67</a>                LiteralIr::Conditional(value) =&gt; {
 <a href=#68 id=68 data-nosnippet>68</a>                    pending.push(<span class="kw-2">&amp;</span>value.condition);
 <a href=#69 id=69 data-nosnippet>69</a>                    <span class="kw">match </span><span class="kw-2">&amp;</span>value.consequent {
@@ -74,8 +74,8 @@
 <a href=#74 id=74 data-nosnippet>74</a>                                    ConsequentOperand::Atom(atom) =&gt; {
 <a href=#75 id=75 data-nosnippet>75</a>                                        visitor.occurrence(Occurrence::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>;
 <a href=#76 id=76 data-nosnippet>76</a>                                    }
-<a href=#77 id=77 data-nosnippet>77</a>                                    ConsequentOperand::Projection(value) =&gt; {
-<a href=#78 id=78 data-nosnippet>78</a>                                        projection(value, visitor, <span class="kw-2">&amp;mut </span>pending)<span class="question-mark">?</span>;
+<a href=#77 id=77 data-nosnippet>77</a>                                    ConsequentOperand::Anonymous(value) =&gt; {
+<a href=#78 id=78 data-nosnippet>78</a>                                        anonymous(value, visitor, <span class="kw-2">&amp;mut </span>pending)<span class="question-mark">?</span>;
 <a href=#79 id=79 data-nosnippet>79</a>                                    }
 <a href=#80 id=80 data-nosnippet>80</a>                                }
 <a href=#81 id=81 data-nosnippet>81</a>                            }
@@ -112,16 +112,16 @@
 <a href=#112 id=112 data-nosnippet>112</a>    <span class="prelude-val">Ok</span>(())
 <a href=#113 id=113 data-nosnippet>113</a>}
 <a href=#114 id=114 data-nosnippet>114</a>
-<a href=#115 id=115 data-nosnippet>115</a><span class="kw">fn </span>projection&lt;<span class="lifetime">'ir</span>&gt;(
-<a href=#116 id=116 data-nosnippet>116</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'ir </span>Projection,
+<a href=#115 id=115 data-nosnippet>115</a><span class="kw">fn </span>anonymous&lt;<span class="lifetime">'ir</span>&gt;(
+<a href=#116 id=116 data-nosnippet>116</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'ir </span>AnonymousWitnesses,
 <a href=#117 id=117 data-nosnippet>117</a>    visitor: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>Visitor,
 <a href=#118 id=118 data-nosnippet>118</a>    pending: <span class="kw-2">&amp;mut </span>Vec&lt;<span class="kw-2">&amp;</span><span class="lifetime">'ir </span>[LiteralIr]&gt;,
 <a href=#119 id=119 data-nosnippet>119</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), FormulaFailure&gt; {
 <a href=#120 id=120 data-nosnippet>120</a>    <span class="kw">match </span>value {
-<a href=#121 id=121 data-nosnippet>121</a>        Projection::Arguments { predicate, .. } =&gt; {
+<a href=#121 id=121 data-nosnippet>121</a>        AnonymousWitnesses::Arguments { predicate, .. } =&gt; {
 <a href=#122 id=122 data-nosnippet>122</a>            visitor.occurrence(Occurrence::Projected(<span class="kw-2">*</span>predicate))<span class="question-mark">?</span>;
 <a href=#123 id=123 data-nosnippet>123</a>        }
-<a href=#124 id=124 data-nosnippet>124</a>        Projection::Witnesses { atom, bindings, .. } =&gt; {
+<a href=#124 id=124 data-nosnippet>124</a>        AnonymousWitnesses::Witnesses { atom, bindings, .. } =&gt; {
 <a href=#125 id=125 data-nosnippet>125</a>            visitor.occurrence(Occurrence::Atom(<span class="kw-2">*</span>atom))<span class="question-mark">?</span>;
 <a href=#126 id=126 data-nosnippet>126</a>            pending.push(bindings);
 <a href=#127 id=127 data-nosnippet>127</a>        }

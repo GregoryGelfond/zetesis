@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AssignedFailure","Failure"],"struct":["AtomAppender","AtomEntry","AtomRegistry","CloseFailure","ClosedCatalog","CommittedAtoms","Limits","PreparedFacts","PreparedPattern","PreparedRows","RowColumn","TermLookup"]};

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["Cause","Domain","MeteredCause","Resource"],"struct":["Failure","Limits","MeteredFailure","Projection","Selection","Statistics","Table","Values"]};
+window.SIDEBAR_ITEMS = {"enum":["Cause","Domain","MeteredCause","Resource"],"struct":["DomainSupport","Failure","Limits","MeteredFailure","Selection","Statistics","Table","Values"]};

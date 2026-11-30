@@ -10,13 +10,13 @@
 <a href=#10 id=10 data-nosnippet>10</a></span><span class="kw">mod </span>bound;
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">mod </span>choices;
 <a href=#12 id=12 data-nosnippet>12</a><span class="kw">mod </span>join;
-<a href=#13 id=13 data-nosnippet>13</a><span class="kw">mod </span>projected;
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">mod </span>read_set;
 <a href=#14 id=14 data-nosnippet>14</a><span class="kw">mod </span>score;
 <a href=#15 id=15 data-nosnippet>15</a><span class="attr">#[cfg(test)]
 <a href=#16 id=16 data-nosnippet>16</a></span><span class="kw">mod </span>tests;
-<a href=#17 id=17 data-nosnippet>17</a><span class="kw">pub use </span>projected::{
-<a href=#18 id=18 data-nosnippet>18</a>    ObjectiveProjectionAttempt, ObjectiveProjectionError, ObjectiveProjectionErrorKind,
-<a href=#19 id=19 data-nosnippet>19</a>    ObjectiveProjectionReceipt, ObjectiveSource,
+<a href=#17 id=17 data-nosnippet>17</a><span class="kw">pub use </span>read_set::{
+<a href=#18 id=18 data-nosnippet>18</a>    ObjectiveReadSetAttempt, ObjectiveReadSetError, ObjectiveReadSetErrorKind,
+<a href=#19 id=19 data-nosnippet>19</a>    ObjectiveReadSetReceipt, ObjectiveSource,
 <a href=#20 id=20 data-nosnippet>20</a>};
 <a href=#21 id=21 data-nosnippet>21</a><span class="kw">pub use </span>score::{ObjectiveScore, ObjectiveScoreError, ObjectiveScoreErrorKind};
 <a href=#22 id=22 data-nosnippet>22</a>
@@ -34,7 +34,7 @@
 <a href=#34 id=34 data-nosnippet>34</a></span><span class="attr">#[derive(Clone, Copy, Debug)]
 <a href=#35 id=35 data-nosnippet>35</a></span><span class="kw">pub struct </span>ObjectivePlanLimits {
 <a href=#36 id=36 data-nosnippet>36</a>    <span class="doccomment">/// Supplied original semantic atoms for [`ObjectivePlan::new`], or selected
-<a href=#37 id=37 data-nosnippet>37</a>    /// objective-readable atoms for [`ObjectivePlan::new_projected`]. Also bounds the requested lengths of
+<a href=#37 id=37 data-nosnippet>37</a>    /// objective-readable atoms for [`ObjectivePlan::new_read_set`]. Also bounds the requested lengths of
 <a href=#38 id=38 data-nosnippet>38</a>    /// two integer lookup orders and one reusable merge-scratch vector. Each
 <a href=#39 id=39 data-nosnippet>39</a>    /// reservation is fallible; allocator slack and atom payload are not a
 <a href=#40 id=40 data-nosnippet>40</a>    /// process memory ceiling.
@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 <a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">pub enum </span>ObjectiveBoundResource {
 <a href=#99 id=99 data-nosnippet>99</a>    <span class="doccomment">/// Semantic atom count under the selected constructor: the whole supplied
-<a href=#100 id=100 data-nosnippet>100</a>    /// catalog for `new`, or objective-readable rows for `new_projected`.
+<a href=#100 id=100 data-nosnippet>100</a>    /// catalog for `new`, or objective-readable rows for `new_read_set`.
 <a href=#101 id=101 data-nosnippet>101</a>    </span>Atoms,
 <a href=#102 id=102 data-nosnippet>102</a>    <span class="doccomment">/// Complete join rows.
 <a href=#103 id=103 data-nosnippet>103</a>    </span>Bindings,
@@ -297,13 +297,13 @@
 <a href=#297 id=297 data-nosnippet>297</a>    /// The returned attempt retains a receipt on success and refusal. Its small
 <a href=#298 id=298 data-nosnippet>298</a>    /// typed outcome contains a completed plan, an existing compiler refusal or
 <a href=#299 id=299 data-nosnippet>299</a>    /// a projection byte refusal. No partially prepared plan is published.
-<a href=#300 id=300 data-nosnippet>300</a>    </span><span class="kw">pub fn </span>new_projected(
+<a href=#300 id=300 data-nosnippet>300</a>    </span><span class="kw">pub fn </span>new_read_set(
 <a href=#301 id=301 data-nosnippet>301</a>        source: ObjectiveSource&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#302 id=302 data-nosnippet>302</a>        limits: ObjectivePlanLimits,
 <a href=#303 id=303 data-nosnippet>303</a>        max_projection_bytes: u128,
 <a href=#304 id=304 data-nosnippet>304</a>        cancellation: <span class="kw-2">&amp;</span>Cancellation,
-<a href=#305 id=305 data-nosnippet>305</a>    ) -&gt; ObjectiveProjectionAttempt {
-<a href=#306 id=306 data-nosnippet>306</a>        projected::compile(source, limits, max_projection_bytes, cancellation)
+<a href=#305 id=305 data-nosnippet>305</a>    ) -&gt; ObjectiveReadSetAttempt {
+<a href=#306 id=306 data-nosnippet>306</a>        read_set::compile(source, limits, max_projection_bytes, cancellation)
 <a href=#307 id=307 data-nosnippet>307</a>    }
 <a href=#308 id=308 data-nosnippet>308</a>    <span class="doccomment">/// Original theory instance, unchanged by planning.
 <a href=#309 id=309 data-nosnippet>309</a>    </span><span class="attr">#[must_use]

@@ -56,7 +56,7 @@
 <a href=#56 id=56 data-nosnippet>56</a></span><span class="kw">pub struct </span>PreparedInput&lt;<span class="lifetime">'a</span>&gt; {
 <a href=#57 id=57 data-nosnippet>57</a>    input: Prepared&lt;<span class="lifetime">'a</span>&gt;,
 <a href=#58 id=58 data-nosnippet>58</a>    metadata: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>SourceMetadata&gt;,
-<a href=#59 id=59 data-nosnippet>59</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>zetesis_themelios::PreparedProjection&gt;,
+<a href=#59 id=59 data-nosnippet>59</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>zetesis_themelios::ProjectiveDomain&gt;,
 <a href=#60 id=60 data-nosnippet>60</a>}
 <a href=#61 id=61 data-nosnippet>61</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; PreparedInput&lt;<span class="lifetime">'a</span>&gt; {
 <a href=#62 id=62 data-nosnippet>62</a>    <span class="doccomment">/// Borrow a certified normal source program without materializing formulas.
@@ -101,7 +101,7 @@
 <a href=#101 id=101 data-nosnippet>101</a>        <span class="self">Self </span>{
 <a href=#102 id=102 data-nosnippet>102</a>            input: Prepared::Hybrid(owner),
 <a href=#103 id=103 data-nosnippet>103</a>            metadata: <span class="prelude-val">Some</span>(owner.metadata()),
-<a href=#104 id=104 data-nosnippet>104</a>            projection: <span class="prelude-val">Some</span>(owner.projection()),
+<a href=#104 id=104 data-nosnippet>104</a>            projection: <span class="prelude-val">Some</span>(owner.projective_domain()),
 <a href=#105 id=105 data-nosnippet>105</a>        }
 <a href=#106 id=106 data-nosnippet>106</a>    }
 <a href=#107 id=107 data-nosnippet>107</a>
@@ -123,7 +123,7 @@
 <a href=#123 id=123 data-nosnippet>123</a>                ),
 <a href=#124 id=124 data-nosnippet>124</a>            }),
 <a href=#125 id=125 data-nosnippet>125</a>            metadata: <span class="prelude-val">Some</span>(owner.metadata()),
-<a href=#126 id=126 data-nosnippet>126</a>            projection: <span class="prelude-val">Some</span>(owner.projection()),
+<a href=#126 id=126 data-nosnippet>126</a>            projection: <span class="prelude-val">Some</span>(owner.projective_domain()),
 <a href=#127 id=127 data-nosnippet>127</a>        }
 <a href=#128 id=128 data-nosnippet>128</a>    }
 <a href=#129 id=129 data-nosnippet>129</a>    <span class="doccomment">/// Reuse a formula bundle with its original metadata and objective program.
@@ -144,7 +144,7 @@
 <a href=#144 id=144 data-nosnippet>144</a>                ),
 <a href=#145 id=145 data-nosnippet>145</a>            }),
 <a href=#146 id=146 data-nosnippet>146</a>            metadata: <span class="prelude-val">Some</span>(owner.metadata()),
-<a href=#147 id=147 data-nosnippet>147</a>            projection: <span class="prelude-val">Some</span>(owner.projection()),
+<a href=#147 id=147 data-nosnippet>147</a>            projection: <span class="prelude-val">Some</span>(owner.projective_domain()),
 <a href=#148 id=148 data-nosnippet>148</a>        }
 <a href=#149 id=149 data-nosnippet>149</a>    }
 <a href=#150 id=150 data-nosnippet>150</a>    <span class="doccomment">/// Representation used for strategy compatibility checks.
@@ -166,7 +166,7 @@
 <a href=#166 id=166 data-nosnippet>166</a>    <span class="doccomment">/// Fixed source projection domain compiled with this coherent input.
 <a href=#167 id=167 data-nosnippet>167</a>    /// An absent or implicit domain leaves ordinary full enumeration unchanged.
 <a href=#168 id=168 data-nosnippet>168</a>    </span><span class="attr">#[must_use]
-<a href=#169 id=169 data-nosnippet>169</a>    </span><span class="kw">pub const fn </span>projection(<span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>zetesis_themelios::PreparedProjection&gt; {
+<a href=#169 id=169 data-nosnippet>169</a>    </span><span class="kw">pub const fn </span>projective_domain(<span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>zetesis_themelios::ProjectiveDomain&gt; {
 <a href=#170 id=170 data-nosnippet>170</a>        <span class="self">self</span>.projection
 <a href=#171 id=171 data-nosnippet>171</a>    }
 <a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>original(<span class="self">self</span>) -&gt; Original {
@@ -328,7 +328,7 @@
 <a href=#328 id=328 data-nosnippet>328</a>    selection: AnswerSelection,
 <a href=#329 id=329 data-nosnippet>329</a>    resources: ExecutionResources,
 <a href=#330 id=330 data-nosnippet>330</a>    measurements: <span class="prelude-ty">Option</span>&lt;<span class="kw">crate</span>::SolveMeasurements&gt;,
-<a href=#331 id=331 data-nosnippet>331</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw">crate</span>::ProjectionLimits&gt;,
+<a href=#331 id=331 data-nosnippet>331</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw">crate</span>::ProjectiveLimits&gt;,
 <a href=#332 id=332 data-nosnippet>332</a>    counting: bool,
 <a href=#333 id=333 data-nosnippet>333</a>}
 <a href=#334 id=334 data-nosnippet>334</a>
@@ -357,7 +357,7 @@
 <a href=#357 id=357 data-nosnippet>357</a>    /// explicit projection domain; history limits are independent of search.
 <a href=#358 id=358 data-nosnippet>358</a>    /// Counting mode ignores this request and keeps full answer identities.
 <a href=#359 id=359 data-nosnippet>359</a>    </span><span class="attr">#[must_use]
-<a href=#360 id=360 data-nosnippet>360</a>    </span><span class="kw">pub const fn </span>projected(<span class="kw-2">mut </span><span class="self">self</span>, limits: <span class="kw">crate</span>::ProjectionLimits) -&gt; <span class="self">Self </span>{
+<a href=#360 id=360 data-nosnippet>360</a>    </span><span class="kw">pub const fn </span>projected(<span class="kw-2">mut </span><span class="self">self</span>, limits: <span class="kw">crate</span>::ProjectiveLimits) -&gt; <span class="self">Self </span>{
 <a href=#361 id=361 data-nosnippet>361</a>        <span class="self">self</span>.projection = <span class="prelude-val">Some</span>(limits);
 <a href=#362 id=362 data-nosnippet>362</a>        <span class="self">self
 <a href=#363 id=363 data-nosnippet>363</a>    </span>}
@@ -499,16 +499,16 @@
 <a href=#499 id=499 data-nosnippet>499</a>                <span class="kw">let </span>_solving = phases.stage(<span class="kw">crate</span>::SolveStage::Solving);
 <a href=#500 id=500 data-nosnippet>500</a>                <span class="self">self</span>.cancellation
 <a href=#501 id=501 data-nosnippet>501</a>                    .poll()
-<a href=#502 id=502 data-nosnippet>502</a>                    .map_err(<span class="kw">crate</span>::ProjectionError::Control)<span class="question-mark">?</span>;
+<a href=#502 id=502 data-nosnippet>502</a>                    .map_err(<span class="kw">crate</span>::ProjectiveError::Control)<span class="question-mark">?</span>;
 <a href=#503 id=503 data-nosnippet>503</a>                <span class="kw">let </span>domain = <span class="self">self
 <a href=#504 id=504 data-nosnippet>504</a>                    </span>.input
-<a href=#505 id=505 data-nosnippet>505</a>                    .projection()
-<a href=#506 id=506 data-nosnippet>506</a>                    .ok_or(<span class="kw">crate</span>::ProjectionError::MissingDeclaration)<span class="question-mark">?</span>;
-<a href=#507 id=507 data-nosnippet>507</a>                <span class="kw">crate</span>::projection::Projection::new(domain, limits)
+<a href=#505 id=505 data-nosnippet>505</a>                    .projective_domain()
+<a href=#506 id=506 data-nosnippet>506</a>                    .ok_or(<span class="kw">crate</span>::ProjectiveError::MissingDeclaration)<span class="question-mark">?</span>;
+<a href=#507 id=507 data-nosnippet>507</a>                <span class="kw">crate</span>::projective::ProjectiveHistory::new(domain, limits)
 <a href=#508 id=508 data-nosnippet>508</a>            })
 <a href=#509 id=509 data-nosnippet>509</a>            .transpose()
 <a href=#510 id=510 data-nosnippet>510</a>            .map_err(|error| {
-<a href=#511 id=511 data-nosnippet>511</a>                <span class="kw">let </span><span class="kw-2">mut </span>failure = SolveFailure::from(SolveError::Projection(error));
+<a href=#511 id=511 data-nosnippet>511</a>                <span class="kw">let </span><span class="kw-2">mut </span>failure = SolveFailure::from(SolveError::AnswerProjection(error));
 <a href=#512 id=512 data-nosnippet>512</a>                failure.original = <span class="prelude-val">Some</span>(<span class="self">self</span>.input.original());
 <a href=#513 id=513 data-nosnippet>513</a>                failure.phase_timings = phases.snapshot().map(Box::new);
 <a href=#514 id=514 data-nosnippet>514</a>                failure
@@ -587,7 +587,7 @@
 <a href=#587 id=587 data-nosnippet>587</a>    cancellation: Cancellation,
 <a href=#588 id=588 data-nosnippet>588</a>    phases: <span class="kw">crate</span>::SolveMeasurements,
 <a href=#589 id=589 data-nosnippet>589</a>    original: Original,
-<a href=#590 id=590 data-nosnippet>590</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw">crate</span>::projection::Projection&lt;<span class="lifetime">'a</span>&gt;&gt;,
+<a href=#590 id=590 data-nosnippet>590</a>    projection: <span class="prelude-ty">Option</span>&lt;<span class="kw">crate</span>::projective::ProjectiveHistory&lt;<span class="lifetime">'a</span>&gt;&gt;,
 <a href=#591 id=591 data-nosnippet>591</a>    projected_limit: usize,
 <a href=#592 id=592 data-nosnippet>592</a>    projection_done: bool,
 <a href=#593 id=593 data-nosnippet>593</a>}
@@ -865,7 +865,7 @@
 <a href=#865 id=865 data-nosnippet>865</a>        outcome.projection = <span class="self">self
 <a href=#866 id=866 data-nosnippet>866</a>            </span>.projection
 <a href=#867 id=867 data-nosnippet>867</a>            .as_ref()
-<a href=#868 id=868 data-nosnippet>868</a>            .map(<span class="kw">crate</span>::projection::Projection::statistics);
+<a href=#868 id=868 data-nosnippet>868</a>            .map(<span class="kw">crate</span>::projective::ProjectiveHistory::statistics);
 <a href=#869 id=869 data-nosnippet>869</a>        <span class="kw">if </span><span class="self">self</span>.projection_done
 <a href=#870 id=870 data-nosnippet>870</a>            &amp;&amp; <span class="self">self</span>.projected_limit != <span class="number">0
 <a href=#871 id=871 data-nosnippet>871</a>            </span>&amp;&amp; outcome
@@ -921,82 +921,83 @@
 <a href=#921 id=921 data-nosnippet>921</a>                        }
 <a href=#922 id=922 data-nosnippet>922</a>                        <span class="prelude-val">Err</span>(error) =&gt; {
 <a href=#923 id=923 data-nosnippet>923</a>                            <span class="self">self</span>.projection_done = <span class="bool-val">true</span>;
-<a href=#924 id=924 data-nosnippet>924</a>                            <span class="kw">let </span><span class="kw-2">mut </span>failure = SolveFailure::from(SolveError::Projection(error));
-<a href=#925 id=925 data-nosnippet>925</a>                            failure.original = <span class="prelude-val">Some</span>(<span class="self">self</span>.original.clone());
-<a href=#926 id=926 data-nosnippet>926</a>                            failure.semantic = <span class="prelude-val">Some</span>(Box::new(<span class="self">self</span>.progress()));
-<a href=#927 id=927 data-nosnippet>927</a>                            failure.phase_timings = <span class="self">self</span>.phase_timings().map(Box::new);
-<a href=#928 id=928 data-nosnippet>928</a>                            <span class="kw">return </span><span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(failure));
-<a href=#929 id=929 data-nosnippet>929</a>                        }
-<a href=#930 id=930 data-nosnippet>930</a>                    }
-<a href=#931 id=931 data-nosnippet>931</a>                }
-<a href=#932 id=932 data-nosnippet>932</a>                <span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(error)) =&gt; {
-<a href=#933 id=933 data-nosnippet>933</a>                    <span class="self">self</span>.projection_done = <span class="bool-val">true</span>;
-<a href=#934 id=934 data-nosnippet>934</a>                    <span class="kw">return </span><span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(error));
-<a href=#935 id=935 data-nosnippet>935</a>                }
-<a href=#936 id=936 data-nosnippet>936</a>                <span class="prelude-val">None </span>=&gt; {
-<a href=#937 id=937 data-nosnippet>937</a>                    <span class="self">self</span>.projection_done = <span class="bool-val">true</span>;
-<a href=#938 id=938 data-nosnippet>938</a>                    <span class="kw">let </span>complete =
-<a href=#939 id=939 data-nosnippet>939</a>                        <span class="self">self</span>.current_evidence().completion() == <span class="prelude-val">Some</span>(<span class="kw">crate</span>::Completion::Exhausted);
-<a href=#940 id=940 data-nosnippet>940</a>                    <span class="self">self</span>.projection
-<a href=#941 id=941 data-nosnippet>941</a>                        .as_mut()
-<a href=#942 id=942 data-nosnippet>942</a>                        .expect(<span class="string">"projected stream"</span>)
-<a href=#943 id=943 data-nosnippet>943</a>                        .finish(complete);
-<a href=#944 id=944 data-nosnippet>944</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
-<a href=#945 id=945 data-nosnippet>945</a>                }
-<a href=#946 id=946 data-nosnippet>946</a>            }
-<a href=#947 id=947 data-nosnippet>947</a>        }
-<a href=#948 id=948 data-nosnippet>948</a>    }
-<a href=#949 id=949 data-nosnippet>949</a>
-<a href=#950 id=950 data-nosnippet>950</a>    <span class="kw">fn </span>pull_original(
-<a href=#951 id=951 data-nosnippet>951</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#952 id=952 data-nosnippet>952</a>        observations: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>ExecutionSink,
-<a href=#953 id=953 data-nosnippet>953</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Result</span>&lt;AnswerSet, SolveFailure&gt;&gt; {
-<a href=#954 id=954 data-nosnippet>954</a>        <span class="kw">let </span>solving = <span class="self">self</span>.phases.stage(<span class="kw">crate</span>::SolveStage::Solving);
-<a href=#955 id=955 data-nosnippet>955</a>        <span class="kw">let </span>next = <span class="kw">match </span><span class="kw-2">&amp;mut </span><span class="self">self</span>.state {
-<a href=#956 id=956 data-nosnippet>956</a>            State::Source(state) =&gt; {
-<a href=#957 id=957 data-nosnippet>957</a>                state.next(<span class="kw-2">&amp;</span><span class="self">self</span>.config, <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation, <span class="self">self</span>.phases.recorder())
-<a href=#958 id=958 data-nosnippet>958</a>            }
-<a href=#959 id=959 data-nosnippet>959</a>            State::Formula(state) =&gt; state.next(
-<a href=#960 id=960 data-nosnippet>960</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
-<a href=#961 id=961 data-nosnippet>961</a>                observations,
-<a href=#962 id=962 data-nosnippet>962</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
-<a href=#963 id=963 data-nosnippet>963</a>                <span class="self">self</span>.phases.recorder(),
-<a href=#964 id=964 data-nosnippet>964</a>            ),
-<a href=#965 id=965 data-nosnippet>965</a>            State::Hybrid(state) =&gt; state.next(
-<a href=#966 id=966 data-nosnippet>966</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
-<a href=#967 id=967 data-nosnippet>967</a>                observations,
-<a href=#968 id=968 data-nosnippet>968</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
-<a href=#969 id=969 data-nosnippet>969</a>                <span class="self">self</span>.phases.recorder(),
-<a href=#970 id=970 data-nosnippet>970</a>            ),
-<a href=#971 id=971 data-nosnippet>971</a>            State::TerminalDefinitions(state) =&gt; state.next(
-<a href=#972 id=972 data-nosnippet>972</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
-<a href=#973 id=973 data-nosnippet>973</a>                observations,
-<a href=#974 id=974 data-nosnippet>974</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
-<a href=#975 id=975 data-nosnippet>975</a>                <span class="self">self</span>.phases.recorder(),
-<a href=#976 id=976 data-nosnippet>976</a>            ),
-<a href=#977 id=977 data-nosnippet>977</a>            State::Stopped(<span class="kw">_</span>) =&gt; <span class="prelude-val">None</span>,
-<a href=#978 id=978 data-nosnippet>978</a>        };
-<a href=#979 id=979 data-nosnippet>979</a>        drop(solving);
-<a href=#980 id=980 data-nosnippet>980</a>        next.map(|result| <span class="kw">match </span>result {
-<a href=#981 id=981 data-nosnippet>981</a>            <span class="prelude-val">Ok</span>((interpretation, score)) =&gt; <span class="prelude-val">Ok</span>(AnswerSet {
-<a href=#982 id=982 data-nosnippet>982</a>                original: <span class="self">self</span>.original.clone(),
-<a href=#983 id=983 data-nosnippet>983</a>                interpretation,
-<a href=#984 id=984 data-nosnippet>984</a>                score,
-<a href=#985 id=985 data-nosnippet>985</a>            }),
-<a href=#986 id=986 data-nosnippet>986</a>            <span class="prelude-val">Err</span>(error) =&gt; {
-<a href=#987 id=987 data-nosnippet>987</a>                <span class="kw">let </span><span class="kw-2">mut </span>failure = SolveFailure::from(error);
-<a href=#988 id=988 data-nosnippet>988</a>                failure.semantic = <span class="prelude-val">Some</span>(Box::new(<span class="self">self</span>.progress()));
-<a href=#989 id=989 data-nosnippet>989</a>                failure.phase_timings = <span class="self">self</span>.phases.snapshot().map(Box::new);
-<a href=#990 id=990 data-nosnippet>990</a>                <span class="prelude-val">Err</span>(failure)
-<a href=#991 id=991 data-nosnippet>991</a>            }
-<a href=#992 id=992 data-nosnippet>992</a>        })
-<a href=#993 id=993 data-nosnippet>993</a>    }
-<a href=#994 id=994 data-nosnippet>994</a>}
-<a href=#995 id=995 data-nosnippet>995</a><span class="kw">impl </span>Iterator <span class="kw">for </span>Session&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#996 id=996 data-nosnippet>996</a>    <span class="kw">type </span>Item = <span class="prelude-ty">Result</span>&lt;AnswerSet, SolveFailure&gt;;
-<a href=#997 id=997 data-nosnippet>997</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
-<a href=#998 id=998 data-nosnippet>998</a>        <span class="self">self</span>.pull(<span class="kw-2">&amp;mut </span>Ignore)
-<a href=#999 id=999 data-nosnippet>999</a>    }
-<a href=#1000 id=1000 data-nosnippet>1000</a>}
-<a href=#1001 id=1001 data-nosnippet>1001</a><span class="kw">impl </span>std::iter::FusedIterator <span class="kw">for </span>Session&lt;<span class="lifetime">'_</span>&gt; {}
+<a href=#924 id=924 data-nosnippet>924</a>                            <span class="kw">let </span><span class="kw-2">mut </span>failure =
+<a href=#925 id=925 data-nosnippet>925</a>                                SolveFailure::from(SolveError::AnswerProjection(error));
+<a href=#926 id=926 data-nosnippet>926</a>                            failure.original = <span class="prelude-val">Some</span>(<span class="self">self</span>.original.clone());
+<a href=#927 id=927 data-nosnippet>927</a>                            failure.semantic = <span class="prelude-val">Some</span>(Box::new(<span class="self">self</span>.progress()));
+<a href=#928 id=928 data-nosnippet>928</a>                            failure.phase_timings = <span class="self">self</span>.phase_timings().map(Box::new);
+<a href=#929 id=929 data-nosnippet>929</a>                            <span class="kw">return </span><span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(failure));
+<a href=#930 id=930 data-nosnippet>930</a>                        }
+<a href=#931 id=931 data-nosnippet>931</a>                    }
+<a href=#932 id=932 data-nosnippet>932</a>                }
+<a href=#933 id=933 data-nosnippet>933</a>                <span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(error)) =&gt; {
+<a href=#934 id=934 data-nosnippet>934</a>                    <span class="self">self</span>.projection_done = <span class="bool-val">true</span>;
+<a href=#935 id=935 data-nosnippet>935</a>                    <span class="kw">return </span><span class="prelude-val">Some</span>(<span class="prelude-val">Err</span>(error));
+<a href=#936 id=936 data-nosnippet>936</a>                }
+<a href=#937 id=937 data-nosnippet>937</a>                <span class="prelude-val">None </span>=&gt; {
+<a href=#938 id=938 data-nosnippet>938</a>                    <span class="self">self</span>.projection_done = <span class="bool-val">true</span>;
+<a href=#939 id=939 data-nosnippet>939</a>                    <span class="kw">let </span>complete =
+<a href=#940 id=940 data-nosnippet>940</a>                        <span class="self">self</span>.current_evidence().completion() == <span class="prelude-val">Some</span>(<span class="kw">crate</span>::Completion::Exhausted);
+<a href=#941 id=941 data-nosnippet>941</a>                    <span class="self">self</span>.projection
+<a href=#942 id=942 data-nosnippet>942</a>                        .as_mut()
+<a href=#943 id=943 data-nosnippet>943</a>                        .expect(<span class="string">"projected stream"</span>)
+<a href=#944 id=944 data-nosnippet>944</a>                        .finish(complete);
+<a href=#945 id=945 data-nosnippet>945</a>                    <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#946 id=946 data-nosnippet>946</a>                }
+<a href=#947 id=947 data-nosnippet>947</a>            }
+<a href=#948 id=948 data-nosnippet>948</a>        }
+<a href=#949 id=949 data-nosnippet>949</a>    }
+<a href=#950 id=950 data-nosnippet>950</a>
+<a href=#951 id=951 data-nosnippet>951</a>    <span class="kw">fn </span>pull_original(
+<a href=#952 id=952 data-nosnippet>952</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#953 id=953 data-nosnippet>953</a>        observations: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>ExecutionSink,
+<a href=#954 id=954 data-nosnippet>954</a>    ) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Result</span>&lt;AnswerSet, SolveFailure&gt;&gt; {
+<a href=#955 id=955 data-nosnippet>955</a>        <span class="kw">let </span>solving = <span class="self">self</span>.phases.stage(<span class="kw">crate</span>::SolveStage::Solving);
+<a href=#956 id=956 data-nosnippet>956</a>        <span class="kw">let </span>next = <span class="kw">match </span><span class="kw-2">&amp;mut </span><span class="self">self</span>.state {
+<a href=#957 id=957 data-nosnippet>957</a>            State::Source(state) =&gt; {
+<a href=#958 id=958 data-nosnippet>958</a>                state.next(<span class="kw-2">&amp;</span><span class="self">self</span>.config, <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation, <span class="self">self</span>.phases.recorder())
+<a href=#959 id=959 data-nosnippet>959</a>            }
+<a href=#960 id=960 data-nosnippet>960</a>            State::Formula(state) =&gt; state.next(
+<a href=#961 id=961 data-nosnippet>961</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
+<a href=#962 id=962 data-nosnippet>962</a>                observations,
+<a href=#963 id=963 data-nosnippet>963</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
+<a href=#964 id=964 data-nosnippet>964</a>                <span class="self">self</span>.phases.recorder(),
+<a href=#965 id=965 data-nosnippet>965</a>            ),
+<a href=#966 id=966 data-nosnippet>966</a>            State::Hybrid(state) =&gt; state.next(
+<a href=#967 id=967 data-nosnippet>967</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
+<a href=#968 id=968 data-nosnippet>968</a>                observations,
+<a href=#969 id=969 data-nosnippet>969</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
+<a href=#970 id=970 data-nosnippet>970</a>                <span class="self">self</span>.phases.recorder(),
+<a href=#971 id=971 data-nosnippet>971</a>            ),
+<a href=#972 id=972 data-nosnippet>972</a>            State::TerminalDefinitions(state) =&gt; state.next(
+<a href=#973 id=973 data-nosnippet>973</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config,
+<a href=#974 id=974 data-nosnippet>974</a>                observations,
+<a href=#975 id=975 data-nosnippet>975</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.cancellation,
+<a href=#976 id=976 data-nosnippet>976</a>                <span class="self">self</span>.phases.recorder(),
+<a href=#977 id=977 data-nosnippet>977</a>            ),
+<a href=#978 id=978 data-nosnippet>978</a>            State::Stopped(<span class="kw">_</span>) =&gt; <span class="prelude-val">None</span>,
+<a href=#979 id=979 data-nosnippet>979</a>        };
+<a href=#980 id=980 data-nosnippet>980</a>        drop(solving);
+<a href=#981 id=981 data-nosnippet>981</a>        next.map(|result| <span class="kw">match </span>result {
+<a href=#982 id=982 data-nosnippet>982</a>            <span class="prelude-val">Ok</span>((interpretation, score)) =&gt; <span class="prelude-val">Ok</span>(AnswerSet {
+<a href=#983 id=983 data-nosnippet>983</a>                original: <span class="self">self</span>.original.clone(),
+<a href=#984 id=984 data-nosnippet>984</a>                interpretation,
+<a href=#985 id=985 data-nosnippet>985</a>                score,
+<a href=#986 id=986 data-nosnippet>986</a>            }),
+<a href=#987 id=987 data-nosnippet>987</a>            <span class="prelude-val">Err</span>(error) =&gt; {
+<a href=#988 id=988 data-nosnippet>988</a>                <span class="kw">let </span><span class="kw-2">mut </span>failure = SolveFailure::from(error);
+<a href=#989 id=989 data-nosnippet>989</a>                failure.semantic = <span class="prelude-val">Some</span>(Box::new(<span class="self">self</span>.progress()));
+<a href=#990 id=990 data-nosnippet>990</a>                failure.phase_timings = <span class="self">self</span>.phases.snapshot().map(Box::new);
+<a href=#991 id=991 data-nosnippet>991</a>                <span class="prelude-val">Err</span>(failure)
+<a href=#992 id=992 data-nosnippet>992</a>            }
+<a href=#993 id=993 data-nosnippet>993</a>        })
+<a href=#994 id=994 data-nosnippet>994</a>    }
+<a href=#995 id=995 data-nosnippet>995</a>}
+<a href=#996 id=996 data-nosnippet>996</a><span class="kw">impl </span>Iterator <span class="kw">for </span>Session&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#997 id=997 data-nosnippet>997</a>    <span class="kw">type </span>Item = <span class="prelude-ty">Result</span>&lt;AnswerSet, SolveFailure&gt;;
+<a href=#998 id=998 data-nosnippet>998</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
+<a href=#999 id=999 data-nosnippet>999</a>        <span class="self">self</span>.pull(<span class="kw-2">&amp;mut </span>Ignore)
+<a href=#1000 id=1000 data-nosnippet>1000</a>    }
+<a href=#1001 id=1001 data-nosnippet>1001</a>}
+<a href=#1002 id=1002 data-nosnippet>1002</a><span class="kw">impl </span>std::iter::FusedIterator <span class="kw">for </span>Session&lt;<span class="lifetime">'_</span>&gt; {}
 </code></pre></div></section></main></body></html>

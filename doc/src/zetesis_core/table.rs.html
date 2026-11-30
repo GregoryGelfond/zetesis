@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/zetesis-core/src/table.rs`."><title>table.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="zetesis_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">zetesis_core/</div>table.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Exact finite-table selection and projection over an immutable typed relation.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/zetesis-core/src/table.rs`."><title>table.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="zetesis_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">zetesis_core/</div>table.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Exact finite-table selection and domain support over an immutable typed relation.
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! A surviving row is a tuple in the supplied table, not an ASP producer, a
 <a href=#4 id=4 data-nosnippet>4</a>//! true atom, or an answer set. Source completeness and reduct membership remain
@@ -194,12 +194,12 @@
 <a href=#194 id=194 data-nosnippet>194</a>    statistics: Statistics,
 <a href=#195 id=195 data-nosnippet>195</a>}
 <a href=#196 id=196 data-nosnippet>196</a>
-<a href=#197 id=197 data-nosnippet>197</a><span class="doccomment">/// A complete finite-table projection for one supplied domain family.
+<a href=#197 id=197 data-nosnippet>197</a><span class="doccomment">/// The complete finite-table domain support for one supplied domain family.
 <a href=#198 id=198 data-nosnippet>198</a>///
 <a href=#199 id=199 data-nosnippet>199</a>/// Rows retain their original relation positions. A value is retained exactly
 <a href=#200 id=200 data-nosnippet>200</a>/// when a surviving complete row carries it. Empty rows mean that this finite
 <a href=#201 id=201 data-nosnippet>201</a>/// table/domain intersection is empty, not that an ASP program is inconsistent.
-<a href=#202 id=202 data-nosnippet>202</a></span><span class="kw">pub struct </span>Projection&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
+<a href=#202 id=202 data-nosnippet>202</a></span><span class="kw">pub struct </span>DomainSupport&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
 <a href=#203 id=203 data-nosnippet>203</a>    table: <span class="kw-2">&amp;</span><span class="lifetime">'table </span>Table&lt;<span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;,
 <a href=#204 id=204 data-nosnippet>204</a>    rows: Words&lt;u32&gt;,
 <a href=#205 id=205 data-nosnippet>205</a>    supported: Vec&lt;bool&gt;,
@@ -213,7 +213,7 @@
 <a href=#213 id=213 data-nosnippet>213</a>}
 <a href=#214 id=214 data-nosnippet>214</a>
 <a href=#215 id=215 data-nosnippet>215</a><span class="kw">impl</span>&lt;<span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; Table&lt;<span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="doccomment">/// Prepare a borrowed relation for repeated exact domain projection.
+<a href=#216 id=216 data-nosnippet>216</a>    <span class="doccomment">/// Prepare a borrowed relation for repeated exact domain support.
 <a href=#217 id=217 data-nosnippet>217</a>    ///
 <a href=#218 id=218 data-nosnippet>218</a>    /// # Errors
 <a href=#219 id=219 data-nosnippet>219</a>    /// Refuses malformed scope, finite limits, allocation failure or interrupted
@@ -230,7 +230,7 @@
 <a href=#230 id=230 data-nosnippet>230</a>    /// let table = Table::prepare(&amp;relation, &amp;[0, 1], Limits::default(), &amp;Cancellation::default())?;
 <a href=#231 id=231 data-nosnippet>231</a>    /// let first = [Value::Number(1), Value::Number(3)];
 <a href=#232 id=232 data-nosnippet>232</a>    /// let second = [Value::Number(2)];
-<a href=#233 id=233 data-nosnippet>233</a>    /// let projected = table.project(&amp;[&amp;first, &amp;second], Limits::default(), &amp;Cancellation::default())?;
+<a href=#233 id=233 data-nosnippet>233</a>    /// let projected = table.support(&amp;[&amp;first, &amp;second], Limits::default(), &amp;Cancellation::default())?;
 <a href=#234 id=234 data-nosnippet>234</a>    /// assert!(projected.contains(0));
 <a href=#235 id=235 data-nosnippet>235</a>    /// assert_eq!(projected.domain(0).unwrap().collect::&lt;Vec&lt;_&gt;&gt;(), vec![TermRef::from(&amp;Value::Number(1))]);
 <a href=#236 id=236 data-nosnippet>236</a>    /// # Ok::&lt;(), Box&lt;dyn std::error::Error&gt;&gt;(())
@@ -360,7 +360,7 @@
 <a href=#360 id=360 data-nosnippet>360</a>    ///
 <a href=#361 id=361 data-nosnippet>361</a>    /// This ingress adapter borrows each owned value through [`TermRef`]; it
 <a href=#362 id=362 data-nosnippet>362</a>    /// neither copies values nor builds another dictionary. Canonical domain
-<a href=#363 id=363 data-nosnippet>363</a>    /// references use [`Self::project_domains`]. Duplicates have set meaning;
+<a href=#363 id=363 data-nosnippet>363</a>    /// references use [`Self::support_domains`]. Duplicates have set meaning;
 <a href=#364 id=364 data-nosnippet>364</a>    /// absent values have no support. Every call recomputes from the
 <a href=#365 id=365 data-nosnippet>365</a>    /// immutable base, including after domain widening. For K variables, D
 <a href=#366 id=366 data-nosnippet>366</a>    /// supplied domain values, V indexed entries, A allowed entries and W row
@@ -372,13 +372,13 @@
 <a href=#372 id=372 data-nosnippet>372</a>    /// # Errors
 <a href=#373 id=373 data-nosnippet>373</a>    /// Refuses a wrong domain count, finite limits, allocation failure or
 <a href=#374 id=374 data-nosnippet>374</a>    /// interrupted control. Existing projections and the table remain unchanged.
-<a href=#375 id=375 data-nosnippet>375</a>    </span><span class="kw">pub fn </span>project(
+<a href=#375 id=375 data-nosnippet>375</a>    </span><span class="kw">pub fn </span>support(
 <a href=#376 id=376 data-nosnippet>376</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#377 id=377 data-nosnippet>377</a>        domains: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>[Value]],
 <a href=#378 id=378 data-nosnippet>378</a>        limits: Limits,
 <a href=#379 id=379 data-nosnippet>379</a>        cancellation: <span class="kw-2">&amp;</span>Cancellation,
-<a href=#380 id=380 data-nosnippet>380</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Projection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
-<a href=#381 id=381 data-nosnippet>381</a>        <span class="self">self</span>.project_inner(
+<a href=#380 id=380 data-nosnippet>380</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;DomainSupport&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
+<a href=#381 id=381 data-nosnippet>381</a>        <span class="self">self</span>.support_inner(
 <a href=#382 id=382 data-nosnippet>382</a>            domains
 <a href=#383 id=383 data-nosnippet>383</a>                .iter()
 <a href=#384 id=384 data-nosnippet>384</a>                .map(|domain| Domain::Finite((<span class="kw-2">*</span>domain).into())),
@@ -389,7 +389,7 @@
 <a href=#389 id=389 data-nosnippet>389</a>
 <a href=#390 id=390 data-nosnippet>390</a>    <span class="doccomment">/// Project borrowed finite, singleton or unrestricted domains.
 <a href=#391 id=391 data-nosnippet>391</a>    ///
-<a href=#392 id=392 data-nosnippet>392</a>    /// This shares row restriction and value projection with [`Self::project`].
+<a href=#392 id=392 data-nosnippet>392</a>    /// This shares row restriction and value projection with [`Self::support`].
 <a href=#393 id=393 data-nosnippet>393</a>    /// The result borrows the prepared table, not the supplied domain storage.
 <a href=#394 id=394 data-nosnippet>394</a>    /// An unrestricted variable permits every indexed value; a singleton needs
 <a href=#395 id=395 data-nosnippet>395</a>    /// one typed lookup and no union scratch. Finite lists retain set meaning.
@@ -397,28 +397,28 @@
 <a href=#397 id=397 data-nosnippet>397</a>    /// # Errors
 <a href=#398 id=398 data-nosnippet>398</a>    /// Refuses invalid domain count, finite limits, allocation failure or
 <a href=#399 id=399 data-nosnippet>399</a>    /// interrupted control without publishing a partial projection.
-<a href=#400 id=400 data-nosnippet>400</a>    </span><span class="kw">pub fn </span>project_domains(
+<a href=#400 id=400 data-nosnippet>400</a>    </span><span class="kw">pub fn </span>support_domains(
 <a href=#401 id=401 data-nosnippet>401</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#402 id=402 data-nosnippet>402</a>        domains: <span class="kw-2">&amp;</span>[Domain&lt;<span class="lifetime">'_</span>&gt;],
 <a href=#403 id=403 data-nosnippet>403</a>        limits: Limits,
 <a href=#404 id=404 data-nosnippet>404</a>        cancellation: <span class="kw-2">&amp;</span>Cancellation,
-<a href=#405 id=405 data-nosnippet>405</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Projection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
-<a href=#406 id=406 data-nosnippet>406</a>        <span class="self">self</span>.project_inner(domains.iter().copied(), limits, cancellation)
+<a href=#405 id=405 data-nosnippet>405</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;DomainSupport&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
+<a href=#406 id=406 data-nosnippet>406</a>        <span class="self">self</span>.support_inner(domains.iter().copied(), limits, cancellation)
 <a href=#407 id=407 data-nosnippet>407</a>    }
 <a href=#408 id=408 data-nosnippet>408</a>
-<a href=#409 id=409 data-nosnippet>409</a>    <span class="kw">fn </span>project_inner&lt;<span class="lifetime">'domain</span>&gt;(
+<a href=#409 id=409 data-nosnippet>409</a>    <span class="kw">fn </span>support_inner&lt;<span class="lifetime">'domain</span>&gt;(
 <a href=#410 id=410 data-nosnippet>410</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#411 id=411 data-nosnippet>411</a>        domains: <span class="kw">impl </span>ExactSizeIterator&lt;Item = Domain&lt;<span class="lifetime">'domain</span>&gt;&gt;,
 <a href=#412 id=412 data-nosnippet>412</a>        limits: Limits,
 <a href=#413 id=413 data-nosnippet>413</a>        cancellation: <span class="kw-2">&amp;</span>Cancellation,
-<a href=#414 id=414 data-nosnippet>414</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Projection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
+<a href=#414 id=414 data-nosnippet>414</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;DomainSupport&lt;<span class="lifetime">'_</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt;, Failure&gt; {
 <a href=#415 id=415 data-nosnippet>415</a>        <span class="kw">let </span>external = <span class="self">self</span>.retained_inputs()<span class="question-mark">?</span>;
 <a href=#416 id=416 data-nosnippet>416</a>        <span class="kw">let </span>scratch_header = size_of::&lt;Words&lt;u32&gt;&gt;();
 <a href=#417 id=417 data-nosnippet>417</a>        <span class="kw">let </span><span class="kw-2">mut </span>work = Work::new(
 <a href=#418 id=418 data-nosnippet>418</a>            limits,
 <a href=#419 id=419 data-nosnippet>419</a>            control(cancellation),
 <a href=#420 id=420 data-nosnippet>420</a>            external,
-<a href=#421 id=421 data-nosnippet>421</a>            size_of::&lt;Projection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt;&gt;() + scratch_header,
+<a href=#421 id=421 data-nosnippet>421</a>            size_of::&lt;DomainSupport&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt;&gt;() + scratch_header,
 <a href=#422 id=422 data-nosnippet>422</a>        )
 <a href=#423 id=423 data-nosnippet>423</a>        .map_err(unmetered)<span class="question-mark">?</span>;
 <a href=#424 id=424 data-nosnippet>424</a>        <span class="kw">let </span>result = (|| {
@@ -430,11 +430,11 @@
 <a href=#430 id=430 data-nosnippet>430</a>            <span class="kw">for </span>(entry, allowed) <span class="kw">in </span>supported.iter_mut().enumerate() {
 <a href=#431 id=431 data-nosnippet>431</a>                work.tick(<span class="number">1</span>)<span class="question-mark">?</span>;
 <a href=#432 id=432 data-nosnippet>432</a>                <span class="kw">if </span><span class="kw-2">*</span>allowed {
-<a href=#433 id=433 data-nosnippet>433</a>                    <span class="kw-2">*</span>allowed = intersects(<span class="kw-2">&amp;</span>rows, <span class="self">self</span>.support(entry), <span class="kw-2">&amp;mut </span>work)<span class="question-mark">?</span>;
+<a href=#433 id=433 data-nosnippet>433</a>                    <span class="kw-2">*</span>allowed = intersects(<span class="kw-2">&amp;</span>rows, <span class="self">self</span>.entry_support(entry), <span class="kw-2">&amp;mut </span>work)<span class="question-mark">?</span>;
 <a href=#434 id=434 data-nosnippet>434</a>                }
 <a href=#435 id=435 data-nosnippet>435</a>            }
 <a href=#436 id=436 data-nosnippet>436</a>            work.release_bytes(scratch_header);
-<a href=#437 id=437 data-nosnippet>437</a>            <span class="prelude-val">Ok</span>(Projection {
+<a href=#437 id=437 data-nosnippet>437</a>            <span class="prelude-val">Ok</span>(DomainSupport {
 <a href=#438 id=438 data-nosnippet>438</a>                table: <span class="self">self</span>,
 <a href=#439 id=439 data-nosnippet>439</a>                rows,
 <a href=#440 id=440 data-nosnippet>440</a>                supported,
@@ -519,7 +519,7 @@
 <a href=#519 id=519 data-nosnippet>519</a>        <span class="prelude-val">Ok</span>(())
 <a href=#520 id=520 data-nosnippet>520</a>    }
 <a href=#521 id=521 data-nosnippet>521</a>
-<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">fn </span>support(<span class="kw-2">&amp;</span><span class="self">self</span>, entry: usize) -&gt; <span class="kw-2">&amp;</span>[u32] {
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">fn </span>entry_support(<span class="kw-2">&amp;</span><span class="self">self</span>, entry: usize) -&gt; <span class="kw-2">&amp;</span>[u32] {
 <a href=#523 id=523 data-nosnippet>523</a>        <span class="kw">let </span>start = entry * <span class="self">self</span>.coherent.len();
 <a href=#524 id=524 data-nosnippet>524</a>        <span class="kw-2">&amp;</span><span class="self">self</span>.supports[start..start + <span class="self">self</span>.coherent.len()]
 <a href=#525 id=525 data-nosnippet>525</a>    }
@@ -543,7 +543,7 @@
 <a href=#543 id=543 data-nosnippet>543</a>    }
 <a href=#544 id=544 data-nosnippet>544</a>}
 <a href=#545 id=545 data-nosnippet>545</a>
-<a href=#546 id=546 data-nosnippet>546</a><span class="kw">impl</span>&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; Projection&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
+<a href=#546 id=546 data-nosnippet>546</a><span class="kw">impl</span>&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; DomainSupport&lt;<span class="lifetime">'table</span>, <span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
 <a href=#547 id=547 data-nosnippet>547</a>    <span class="doccomment">/// Prepared owner whose row positions and value references this result uses.
 <a href=#548 id=548 data-nosnippet>548</a>    </span><span class="attr">#[must_use]
 <a href=#549 id=549 data-nosnippet>549</a>    </span><span class="kw">pub const fn </span>table(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'table </span>Table&lt;<span class="lifetime">'owner</span>, <span class="lifetime">'source</span>&gt; {
@@ -574,7 +574,7 @@
 <a href=#574 id=574 data-nosnippet>574</a>        })
 <a href=#575 id=575 data-nosnippet>575</a>    }
 <a href=#576 id=576 data-nosnippet>576</a>
-<a href=#577 id=577 data-nosnippet>577</a>    <span class="doccomment">/// Projection work and retained result capacity, excluding prepared inputs.
+<a href=#577 id=577 data-nosnippet>577</a>    <span class="doccomment">/// Domain-support work and retained result capacity, excluding prepared inputs.
 <a href=#578 id=578 data-nosnippet>578</a>    </span><span class="attr">#[must_use]
 <a href=#579 id=579 data-nosnippet>579</a>    </span><span class="kw">pub const fn </span>statistics(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Statistics {
 <a href=#580 id=580 data-nosnippet>580</a>        <span class="self">self</span>.statistics

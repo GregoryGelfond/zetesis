@@ -20,7 +20,7 @@
 <a href=#20 id=20 data-nosnippet>20</a>    <span class="doccomment">/// Explicit batch executor selection, protocol, or original external failure.
 <a href=#21 id=21 data-nosnippet>21</a>    </span>Executor(<span class="kw">crate</span>::ExecutorError),
 <a href=#22 id=22 data-nosnippet>22</a>    <span class="doccomment">/// Fixed-domain answer projection failed after preserving full membership.
-<a href=#23 id=23 data-nosnippet>23</a>    </span>Projection(<span class="kw">crate</span>::ProjectionError),
+<a href=#23 id=23 data-nosnippet>23</a>    </span>AnswerProjection(<span class="kw">crate</span>::ProjectiveError),
 <a href=#24 id=24 data-nosnippet>24</a>    <span class="doccomment">/// The exact-completion worker pool could not be constructed.
 <a href=#25 id=25 data-nosnippet>25</a>    </span>CompletionPool(rayon::ThreadPoolBuildError),
 <a href=#26 id=26 data-nosnippet>26</a>    <span class="doccomment">/// The requested device backend was not compiled.
@@ -76,7 +76,7 @@
 <a href=#76 id=76 data-nosnippet>76</a>                formatter.write_str(<span class="string">"hybrid answer accounting overflow"</span>)
 <a href=#77 id=77 data-nosnippet>77</a>            }
 <a href=#78 id=78 data-nosnippet>78</a>            <span class="self">Self</span>::Executor(error) =&gt; error.fmt(formatter),
-<a href=#79 id=79 data-nosnippet>79</a>            <span class="self">Self</span>::Projection(error) =&gt; error.fmt(formatter),
+<a href=#79 id=79 data-nosnippet>79</a>            <span class="self">Self</span>::AnswerProjection(error) =&gt; error.fmt(formatter),
 <a href=#80 id=80 data-nosnippet>80</a>            <span class="self">Self</span>::CompletionPool(error) =&gt; <span class="macro">write!</span>(formatter, <span class="string">"completion worker pool: {error}"</span>),
 <a href=#81 id=81 data-nosnippet>81</a>            <span class="self">Self</span>::BackendUnavailable =&gt; {
 <a href=#82 id=82 data-nosnippet>82</a>                formatter.write_str(<span class="string">"GPU support was not compiled into this build"</span>)
@@ -121,7 +121,7 @@
 <a href=#121 id=121 data-nosnippet>121</a>            <span class="self">Self</span>::Reconstruction(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#122 id=122 data-nosnippet>122</a>            <span class="self">Self</span>::Constraint(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#123 id=123 data-nosnippet>123</a>            <span class="self">Self</span>::Executor(error) =&gt; <span class="prelude-val">Some</span>(error),
-<a href=#124 id=124 data-nosnippet>124</a>            <span class="self">Self</span>::Projection(error) =&gt; <span class="prelude-val">Some</span>(error),
+<a href=#124 id=124 data-nosnippet>124</a>            <span class="self">Self</span>::AnswerProjection(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#125 id=125 data-nosnippet>125</a>            <span class="self">Self</span>::CompletionPool(error) =&gt; <span class="prelude-val">Some</span>(error),
 <a href=#126 id=126 data-nosnippet>126</a>            <span class="self">Self</span>::ExecutionObservation(error) =&gt; <span class="prelude-val">Some</span>(error.as_ref()),
 <a href=#127 id=127 data-nosnippet>127</a>            <span class="attr">#[cfg(feature = <span class="string">"gpu"</span>)]

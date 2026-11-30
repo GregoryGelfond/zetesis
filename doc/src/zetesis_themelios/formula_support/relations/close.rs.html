@@ -3,7 +3,7 @@
 <a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use </span><span class="kw">crate</span>::ProgramSite;
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span>zetesis_core::{
 <a href=#5 id=5 data-nosnippet>5</a>    TemplateComponents,
-<a href=#6 id=6 data-nosnippet>6</a>    atom_interner::{<span class="self">self</span>, ClosedCatalog},
+<a href=#6 id=6 data-nosnippet>6</a>    atom_registry::{<span class="self">self</span>, ClosedCatalog},
 <a href=#7 id=7 data-nosnippet>7</a>};
 <a href=#8 id=8 data-nosnippet>8</a>
 <a href=#9 id=9 data-nosnippet>9</a><span class="kw">use super</span>::{SupportCatalog, atom_failure, owner_limits};
@@ -142,7 +142,7 @@
 <a href=#142 id=142 data-nosnippet>142</a>            <span class="prelude-val">Err</span>(error) =&gt; {
 <a href=#143 id=143 data-nosnippet>143</a>                <span class="kw">let </span>(error, peak) = error.into_parts();
 <a href=#144 id=144 data-nosnippet>144</a>                <span class="kw">let </span>failure = <span class="kw">match </span>error {
-<a href=#145 id=145 data-nosnippet>145</a>                    atom_interner::Failure::Bytes { required, .. } <span class="kw">if </span>atom_bound =&gt; {
+<a href=#145 id=145 data-nosnippet>145</a>                    atom_registry::Failure::Bytes { required, .. } <span class="kw">if </span>atom_bound =&gt; {
 <a href=#146 id=146 data-nosnippet>146</a>                        FormulaFailure::Limit {
 <a href=#147 id=147 data-nosnippet>147</a>                            resource: FormulaResource::AtomStorageBytes,
 <a href=#148 id=148 data-nosnippet>148</a>                            observed: required,

@@ -34,10 +34,10 @@
 <a href=#34 id=34 data-nosnippet>34</a>                Term::Variable(Variable::Named(name)) =&gt; !local.named.contains_key(name.as_str()),
 <a href=#35 id=35 data-nosnippet>35</a>                <span class="kw">_ </span>=&gt; <span class="bool-val">false</span>,
 <a href=#36 id=36 data-nosnippet>36</a>            });
-<a href=#37 id=37 data-nosnippet>37</a>        <span class="kw">let </span>operand = <span class="kw">if let </span><span class="prelude-val">Some</span>(LiteralIr::ProjectedAtom(<span class="kw">_</span>, projection)) =
-<a href=#38 id=38 data-nosnippet>38</a>            <span class="self">self</span>.projected_atom(atom, negation, <span class="kw-2">&amp;mut </span>local, <span class="kw-2">&amp;mut </span>bindings)<span class="question-mark">?
+<a href=#37 id=37 data-nosnippet>37</a>        <span class="kw">let </span>operand = <span class="kw">if let </span><span class="prelude-val">Some</span>(LiteralIr::AnonymousAtom(<span class="kw">_</span>, witnesses)) =
+<a href=#38 id=38 data-nosnippet>38</a>            <span class="self">self</span>.anonymous_atom(atom, negation, <span class="kw-2">&amp;mut </span>local, <span class="kw-2">&amp;mut </span>bindings)<span class="question-mark">?
 <a href=#39 id=39 data-nosnippet>39</a>        </span>{
-<a href=#40 id=40 data-nosnippet>40</a>            ConsequentOperand::Projection(projection)
+<a href=#40 id=40 data-nosnippet>40</a>            ConsequentOperand::Anonymous(witnesses)
 <a href=#41 id=41 data-nosnippet>41</a>        } <span class="kw">else if </span>missing &amp;&amp; negation == DefaultNegation::None {
 <a href=#42 id=42 data-nosnippet>42</a>            ConsequentOperand::Atom(<span class="self">self</span>.positive_atom_key(atom, <span class="kw-2">&amp;mut </span>local, <span class="kw-2">&amp;mut </span>bindings)<span class="question-mark">?</span>)
 <a href=#43 id=43 data-nosnippet>43</a>        } <span class="kw">else </span>{

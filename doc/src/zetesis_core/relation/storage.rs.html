@@ -260,18 +260,52 @@
 <a href=#260 id=260 data-nosnippet>260</a>            </span>{
 <a href=#261 id=261 data-nosnippet>261</a>                <span class="kw">return </span><span class="prelude-val">Ok</span>(equality);
 <a href=#262 id=262 data-nosnippet>262</a>            }
-<a href=#263 id=263 data-nosnippet>263</a>            <span class="kw">crate</span>::ordered_index::search(
-<a href=#264 id=264 data-nosnippet>264</a>                <span class="kw-2">&amp;</span>index.order.nodes,
-<a href=#265 id=265 data-nosnippet>265</a>                index.order.root,
-<a href=#266 id=266 data-nosnippet>266</a>                |id| {
-<a href=#267 id=267 data-nosnippet>267</a>                    before()<span class="question-mark">?</span>;
-<a href=#268 id=268 data-nosnippet>268</a>                    value.compare_ref_with(layout.dictionary[id].value(source)<span class="question-mark">?</span>, <span class="kw-2">&amp;mut *</span>before)
-<a href=#269 id=269 data-nosnippet>269</a>                },
-<a href=#270 id=270 data-nosnippet>270</a>                |<span class="kw">_</span>| {},
-<a href=#271 id=271 data-nosnippet>271</a>            )<span class="question-mark">?
-<a href=#272 id=272 data-nosnippet>272</a>            </span>.map(|id| u32::try_from(id).map_err(|<span class="kw">_</span>| Failure::Overflow.into()))
-<a href=#273 id=273 data-nosnippet>273</a>            .transpose()
-<a href=#274 id=274 data-nosnippet>274</a>        }
-<a href=#275 id=275 data-nosnippet>275</a>    }
-<a href=#276 id=276 data-nosnippet>276</a>}
+<a href=#263 id=263 data-nosnippet>263</a>            <span class="kw">if </span>index.terms {
+<a href=#264 id=264 data-nosnippet>264</a>                <span class="kw">return </span>foreign_term(layout, source, value, before);
+<a href=#265 id=265 data-nosnippet>265</a>            }
+<a href=#266 id=266 data-nosnippet>266</a>            <span class="comment">// Hashing reads every payload word once and is charged as such.
+<a href=#267 id=267 data-nosnippet>267</a>            </span><span class="kw">let </span>bytes = value.canonical_bytes_with(<span class="kw-2">&amp;mut *</span>before)<span class="question-mark">?</span>;
+<a href=#268 id=268 data-nosnippet>268</a>            <span class="kw">let </span>hash_work = <span class="kw">super</span>::dictionary::Content::hash_work(value.expanded_nodes(), bytes);
+<a href=#269 id=269 data-nosnippet>269</a>            <span class="kw">for _ in </span><span class="number">0</span>..hash_work {
+<a href=#270 id=270 data-nosnippet>270</a>                before()<span class="question-mark">?</span>;
+<a href=#271 id=271 data-nosnippet>271</a>            }
+<a href=#272 id=272 data-nosnippet>272</a>            <span class="kw">let </span>hash = <span class="kw">super</span>::dictionary::Content::hash(value);
+<a href=#273 id=273 data-nosnippet>273</a>            index.content.find(hash, |id| {
+<a href=#274 id=274 data-nosnippet>274</a>                before()<span class="question-mark">?</span>;
+<a href=#275 id=275 data-nosnippet>275</a>                <span class="prelude-val">Ok</span>(value
+<a href=#276 id=276 data-nosnippet>276</a>                    .compare_ref_with(layout.dictionary[id <span class="kw">as </span>usize].value(source)<span class="question-mark">?</span>, <span class="kw-2">&amp;mut *</span>before)<span class="question-mark">?
+<a href=#277 id=277 data-nosnippet>277</a>                    </span>.is_eq())
+<a href=#278 id=278 data-nosnippet>278</a>            })
+<a href=#279 id=279 data-nosnippet>279</a>        }
+<a href=#280 id=280 data-nosnippet>280</a>    }
+<a href=#281 id=281 data-nosnippet>281</a>}
+<a href=#282 id=282 data-nosnippet>282</a>
+<a href=#283 id=283 data-nosnippet>283</a><span class="doccomment">/// A value an interned owner's read cannot name is compared with each stored
+<a href=#284 id=284 data-nosnippet>284</a>/// cell in row order. Equal content shares one identity in the read, so the
+<a href=#285 id=285 data-nosnippet>285</a>/// first equal cell supplies the only possible ID. Supported inputs are
+<a href=#286 id=286 data-nosnippet>286</a>/// always named by the read; this keeps foreign values exact, not fast.
+<a href=#287 id=287 data-nosnippet>287</a></span><span class="kw">fn </span>foreign_term&lt;E: From&lt;Failure&gt;&gt;(
+<a href=#288 id=288 data-nosnippet>288</a>    layout: <span class="kw-2">&amp;</span>Layout,
+<a href=#289 id=289 data-nosnippet>289</a>    source: <span class="kw-2">&amp;</span>Source&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#290 id=290 data-nosnippet>290</a>    value: TermRef&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#291 id=291 data-nosnippet>291</a>    before: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#292 id=292 data-nosnippet>292</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;u32&gt;, E&gt; {
+<a href=#293 id=293 data-nosnippet>293</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(read) = source.read() <span class="kw">else </span>{
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#295 id=295 data-nosnippet>295</a>    };
+<a href=#296 id=296 data-nosnippet>296</a>    <span class="kw">for </span>column <span class="kw">in </span><span class="kw-2">&amp;</span>layout.columns {
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">let </span>column = column.view();
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">for </span>row <span class="kw">in </span><span class="number">0</span>..column.len() {
+<a href=#299 id=299 data-nosnippet>299</a>            before()<span class="question-mark">?</span>;
+<a href=#300 id=300 data-nosnippet>300</a>            <span class="kw">let </span>id = column.get(row).ok_or(Failure::CatalogIndex)<span class="question-mark">?</span>;
+<a href=#301 id=301 data-nosnippet>301</a>            <span class="kw">let </span>stored = read
+<a href=#302 id=302 data-nosnippet>302</a>                .resolved_term(<span class="kw">crate</span>::catalog::storage::TermId::from_word(id))
+<a href=#303 id=303 data-nosnippet>303</a>                .ok_or(Failure::CatalogIndex)<span class="question-mark">?</span>;
+<a href=#304 id=304 data-nosnippet>304</a>            <span class="kw">if </span>value.compare_ref_with(stored, <span class="kw-2">&amp;mut *</span>before)<span class="question-mark">?</span>.is_eq() {
+<a href=#305 id=305 data-nosnippet>305</a>                <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(id));
+<a href=#306 id=306 data-nosnippet>306</a>            }
+<a href=#307 id=307 data-nosnippet>307</a>        }
+<a href=#308 id=308 data-nosnippet>308</a>    }
+<a href=#309 id=309 data-nosnippet>309</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>)
+<a href=#310 id=310 data-nosnippet>310</a>}
 </code></pre></div></section></main></body></html>

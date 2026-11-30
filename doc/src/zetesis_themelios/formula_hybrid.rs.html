@@ -26,7 +26,7 @@
 <a href=#26 id=26 data-nosnippet>26</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{HeadIr, LiteralIr, RuleIr};
 <a href=#27 id=27 data-nosnippet>27</a><span class="kw">use </span><span class="kw">crate</span>::formula_owner::Owner;
 <a href=#28 id=28 data-nosnippet>28</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::{
-<a href=#29 id=29 data-nosnippet>29</a>    Accounting, CompletedSupport, Counters, PositiveRows, PreparedRule, RowFilter,
+<a href=#29 id=29 data-nosnippet>29</a>    Accounting, BindRestriction, CompletedSupport, Counters, PositiveRows, PreparedRule,
 <a href=#30 id=30 data-nosnippet>30</a>};
 <a href=#31 id=31 data-nosnippet>31</a><span class="kw">use crate</span>::{
 <a href=#32 id=32 data-nosnippet>32</a>    ConstraintAllowance, ExpansionLimits, FormulaFailure, FormulaLimits, ProgramSite, SourceBundle,
@@ -181,7 +181,7 @@
 <a href=#181 id=181 data-nosnippet>181</a>
 <a href=#182 id=182 data-nosnippet>182</a>    <span class="doccomment">/// Complete original projection domain, independent of candidate truth.
 <a href=#183 id=183 data-nosnippet>183</a>    </span><span class="attr">#[must_use]
-<a href=#184 id=184 data-nosnippet>184</a>    </span><span class="kw">pub fn </span>projection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::PreparedProjection {
+<a href=#184 id=184 data-nosnippet>184</a>    </span><span class="kw">pub fn </span>projective_domain(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::ProjectiveDomain {
 <a href=#185 id=185 data-nosnippet>185</a>        <span class="kw-2">&amp;</span><span class="self">self</span>.<span class="number">0</span>.core.<span class="number">0</span>.compiled.projection
 <a href=#186 id=186 data-nosnippet>186</a>    }
 <a href=#187 id=187 data-nosnippet>187</a>
@@ -1218,7 +1218,7 @@
 <a href=#1218 id=1218 data-nosnippet>1218</a>            prepared.prepare_rule(rule_index, budget, counters)<span class="question-mark">?</span>;
 <a href=#1219 id=1219 data-nosnippet>1219</a>            <span class="kw">let </span>model_selection;
 <a href=#1220 id=1220 data-nosnippet>1220</a>            <span class="kw">let </span>region_selection;
-<a href=#1221 id=1221 data-nosnippet>1221</a>            <span class="kw">let </span>filter: <span class="kw-2">&amp;</span><span class="kw">dyn </span>RowFilter = <span class="kw">match </span>candidate {
+<a href=#1221 id=1221 data-nosnippet>1221</a>            <span class="kw">let </span>filter: <span class="kw-2">&amp;</span><span class="kw">dyn </span>BindRestriction = <span class="kw">match </span>candidate {
 <a href=#1222 id=1222 data-nosnippet>1222</a>                Candidate::Model(model) =&gt; {
 <a href=#1223 id=1223 data-nosnippet>1223</a>                    model_selection = ModelSelection {
 <a href=#1224 id=1224 data-nosnippet>1224</a>                        rows: prepared.rows.as_ref().expect(<span class="string">"prepared before model scan"</span>),
@@ -1280,7 +1280,7 @@
 <a href=#1280 id=1280 data-nosnippet>1280</a>        &amp;&amp; rule.body.iter().all(|literal| {
 <a href=#1281 id=1281 data-nosnippet>1281</a>            !<span class="macro">matches!</span>(
 <a href=#1282 id=1282 data-nosnippet>1282</a>                literal,
-<a href=#1283 id=1283 data-nosnippet>1283</a>                LiteralIr::ProjectedAtom(..) | LiteralIr::Conditional(<span class="kw">_</span>) | LiteralIr::Aggregate(<span class="kw">_</span>)
+<a href=#1283 id=1283 data-nosnippet>1283</a>                LiteralIr::AnonymousAtom(..) | LiteralIr::Conditional(<span class="kw">_</span>) | LiteralIr::Aggregate(<span class="kw">_</span>)
 <a href=#1284 id=1284 data-nosnippet>1284</a>            )
 <a href=#1285 id=1285 data-nosnippet>1285</a>        })
 <a href=#1286 id=1286 data-nosnippet>1286</a>}
@@ -1393,7 +1393,7 @@
 <a href=#1393 id=1393 data-nosnippet>1393</a>        | LiteralIr::HeadGuard(<span class="kw">_</span>)
 <a href=#1394 id=1394 data-nosnippet>1394</a>        | LiteralIr::Bind { .. }
 <a href=#1395 id=1395 data-nosnippet>1395</a>        | LiteralIr::Range { .. } =&gt; <span class="prelude-val">None</span>,
-<a href=#1396 id=1396 data-nosnippet>1396</a>        LiteralIr::ProjectedAtom(..) | LiteralIr::Conditional(<span class="kw">_</span>) | LiteralIr::Aggregate(<span class="kw">_</span>) =&gt; {
+<a href=#1396 id=1396 data-nosnippet>1396</a>        LiteralIr::AnonymousAtom(..) | LiteralIr::Conditional(<span class="kw">_</span>) | LiteralIr::Aggregate(<span class="kw">_</span>) =&gt; {
 <a href=#1397 id=1397 data-nosnippet>1397</a>            <span class="macro">unreachable!</span>(<span class="string">"only admitted ordinary constraints are streamed"</span>)
 <a href=#1398 id=1398 data-nosnippet>1398</a>        }
 <a href=#1399 id=1399 data-nosnippet>1399</a>    }

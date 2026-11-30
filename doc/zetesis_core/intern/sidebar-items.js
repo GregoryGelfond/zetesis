@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BLOCK","SHARDS"],"enum":["ControlledFailure","Handle","Refusal"],"fn":["sort_by_content"],"struct":["ContentInterner","Frozen","Generation","Id","Pending","Storage","Words","Work"],"trait":["ContentOrder","Control"]};

@@ -54,41 +54,46 @@
 <a href=#54 id=54 data-nosnippet>54</a><span class="kw">pub use </span>oracle::{Check, Limits, Statistics, Verdict, check, models, models_reduct};
 <a href=#55 id=55 data-nosnippet>55</a><span class="kw">pub use </span>reduct::FrozenReduct;
 <a href=#56 id=56 data-nosnippet>56</a><span class="kw">pub use </span>regions::ParityKnowledge;
-<a href=#57 id=57 data-nosnippet>57</a><span class="kw">pub use </span>regions::{
-<a href=#58 id=58 data-nosnippet>58</a>    ArithmeticAttempt, CardinalityKnowledge, CardinalityStatistics, CardinalitySystem, ChoiceHeads,
-<a href=#59 id=59 data-nosnippet>59</a>    ClosedQuery, Extraction, FrozenPreparation, FrozenPreparationAttempt, FrozenPreparationLimits,
-<a href=#60 id=60 data-nosnippet>60</a>    FrozenPreparationStatistics, FrozenSubject, GeneratorOrder, GeneratorOrderAttempt,
-<a href=#61 id=61 data-nosnippet>61</a>    GeneratorOrderError, GeneratorOrderLimits, Knowledge, LearningAttempt, LearningLimits,
-<a href=#62 id=62 data-nosnippet>62</a>    LearningOwner, LearningStore, NARROWING_BATCH, Narrower, NarrowingAttempt, NarrowingScratch,
-<a href=#63 id=63 data-nosnippet>63</a>    NarrowingStatistics, OriginalSubject, ParityStatistics, ParitySystem, PreferenceAttempt,
-<a href=#64 id=64 data-nosnippet>64</a>    PreparationAttempt, PreparationError, PreparationLimits, PreparationStatus, PreparationWork,
-<a href=#65 id=65 data-nosnippet>65</a>    Producers, RegionLimits, RootImageStatistics, RootPreparation, SupportExplanationStatistics,
-<a href=#66 id=66 data-nosnippet>66</a>    producers,
-<a href=#67 id=67 data-nosnippet>67</a>};
-<a href=#68 id=68 data-nosnippet>68</a><span class="kw">pub use </span>slate::{SlateId, SlateRef};
-<a href=#69 id=69 data-nosnippet>69</a><span class="kw">pub use </span>theory::{
-<a href=#70 id=70 data-nosnippet>70</a>    AdmissionError, AdmissionLimits, ContributionRow, ExtremumCutDescriptor, FormulaParts,
-<a href=#71 id=71 data-nosnippet>71</a>    FormulaSuffix, FormulaTransaction, FormulaView, Interpretation, InterpretationWords, Node,
-<a href=#72 id=72 data-nosnippet>72</a>    NodeView, NumericDomain, NumericRow, OperandSpan, Theory, TheoryAdmission, Threshold,
-<a href=#73 id=73 data-nosnippet>73</a>    ThresholdDescriptor,
-<a href=#74 id=74 data-nosnippet>74</a>};
-<a href=#75 id=75 data-nosnippet>75</a><span class="kw">pub use </span>zetesis_algebra::region::{Narrowing, Region};
-<a href=#76 id=76 data-nosnippet>76</a>
-<a href=#77 id=77 data-nosnippet>77</a><span class="kw">pub use </span>tight::{
-<a href=#78 id=78 data-nosnippet>78</a>    TightAttempt, TightCheck, TightCheckLimits, TightError, TightPlan, TightPlanLimits,
-<a href=#79 id=79 data-nosnippet>79</a>    TightPlanStatistics, TightProducer, TightProducerKind, TightResource, TightVerdict,
-<a href=#80 id=80 data-nosnippet>80</a>    TightWorkspace,
-<a href=#81 id=81 data-nosnippet>81</a>};
-<a href=#82 id=82 data-nosnippet>82</a>
-<a href=#83 id=83 data-nosnippet>83</a><span class="kw">pub use </span>support::{SupportAttempt, SupportError, SupportLimits, support_restriction};
-<a href=#84 id=84 data-nosnippet>84</a>
-<a href=#85 id=85 data-nosnippet>85</a><span class="kw">pub use </span>positive::{
-<a href=#86 id=86 data-nosnippet>86</a>    PositiveAttempt, PositiveError, PositivePlan, PositivePlanLimits, PositivePlanStatistics,
-<a href=#87 id=87 data-nosnippet>87</a>    PositiveResource,
-<a href=#88 id=88 data-nosnippet>88</a>};
+<a href=#57 id=57 data-nosnippet>57</a><span class="kw">pub use </span>regions::small::{
+<a href=#58 id=58 data-nosnippet>58</a>    Refinements <span class="kw">as </span>SmallRefinements, SharedCompletion <span class="kw">as </span>SmallSharedCompletion, SmallNarrowing,
+<a href=#59 id=59 data-nosnippet>59</a>    SmallPolicy, SmallStatistics, Variant <span class="kw">as </span>SmallVariant,
+<a href=#60 id=60 data-nosnippet>60</a>};
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">pub use </span>regions::{
+<a href=#62 id=62 data-nosnippet>62</a>    ArithmeticAttempt, BoundLearningStatistics, CardinalityKnowledge, CardinalityStatistics,
+<a href=#63 id=63 data-nosnippet>63</a>    CardinalitySystem, ChoiceHeads, ClosedQuery, ConflictCore, ConflictLearningStatistics,
+<a href=#64 id=64 data-nosnippet>64</a>    Extraction, FrozenPreparation, FrozenPreparationAttempt, FrozenPreparationLimits,
+<a href=#65 id=65 data-nosnippet>65</a>    FrozenPreparationStatistics, FrozenSubject, GeneratorOrder, GeneratorOrderAttempt,
+<a href=#66 id=66 data-nosnippet>66</a>    GeneratorOrderError, GeneratorOrderLimits, Knowledge, LearningAttempt, LearningClass,
+<a href=#67 id=67 data-nosnippet>67</a>    LearningLimits, LearningOccupancy, LearningOwner, LearningStore, NARROWING_BATCH, Narrower,
+<a href=#68 id=68 data-nosnippet>68</a>    NarrowingAttempt, NarrowingScratch, NarrowingStatistics, OriginalSubject, ParityStatistics,
+<a href=#69 id=69 data-nosnippet>69</a>    ParitySystem, PreferenceAttempt, PreparationAttempt, PreparationError, PreparationLimits,
+<a href=#70 id=70 data-nosnippet>70</a>    PreparationStatus, PreparationWork, Producers, RegionLimits, RootImageStatistics,
+<a href=#71 id=71 data-nosnippet>71</a>    RootPreparation, SupportExplanationStatistics, producers,
+<a href=#72 id=72 data-nosnippet>72</a>};
+<a href=#73 id=73 data-nosnippet>73</a><span class="kw">pub use </span>slate::{SlateId, SlateRef};
+<a href=#74 id=74 data-nosnippet>74</a><span class="kw">pub use </span>theory::{
+<a href=#75 id=75 data-nosnippet>75</a>    AdmissionError, AdmissionLimits, ContributionRow, ExtremumCutDescriptor, FormulaParts,
+<a href=#76 id=76 data-nosnippet>76</a>    FormulaSuffix, FormulaTransaction, FormulaView, Interpretation, InterpretationWords, Node,
+<a href=#77 id=77 data-nosnippet>77</a>    NodeView, NumericDomain, NumericRow, OperandSpan, Theory, TheoryAdmission, Threshold,
+<a href=#78 id=78 data-nosnippet>78</a>    ThresholdDescriptor,
+<a href=#79 id=79 data-nosnippet>79</a>};
+<a href=#80 id=80 data-nosnippet>80</a><span class="kw">pub use </span>zetesis_algebra::region::{Narrowing, Region};
+<a href=#81 id=81 data-nosnippet>81</a>
+<a href=#82 id=82 data-nosnippet>82</a><span class="kw">pub use </span>tight::{
+<a href=#83 id=83 data-nosnippet>83</a>    TightAttempt, TightCheck, TightCheckLimits, TightError, TightPlan, TightPlanLimits,
+<a href=#84 id=84 data-nosnippet>84</a>    TightPlanStatistics, TightProducer, TightProducerKind, TightResource, TightVerdict,
+<a href=#85 id=85 data-nosnippet>85</a>    TightWorkspace,
+<a href=#86 id=86 data-nosnippet>86</a>};
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub use </span>support::{SupportAttempt, SupportError, SupportLimits, support_restriction};
 <a href=#89 id=89 data-nosnippet>89</a>
-<a href=#90 id=90 data-nosnippet>90</a><span class="kw">pub use </span>stratified::{
-<a href=#91 id=91 data-nosnippet>91</a>    StratifiedAttempt, StratifiedError, StratifiedPlan, StratifiedPlanLimits,
-<a href=#92 id=92 data-nosnippet>92</a>    StratifiedPlanStatistics, StratifiedResource,
+<a href=#90 id=90 data-nosnippet>90</a><span class="kw">pub use </span>positive::{
+<a href=#91 id=91 data-nosnippet>91</a>    PositiveAttempt, PositiveError, PositivePlan, PositivePlanLimits, PositivePlanStatistics,
+<a href=#92 id=92 data-nosnippet>92</a>    PositiveResource,
 <a href=#93 id=93 data-nosnippet>93</a>};
+<a href=#94 id=94 data-nosnippet>94</a>
+<a href=#95 id=95 data-nosnippet>95</a><span class="kw">pub use </span>stratified::{
+<a href=#96 id=96 data-nosnippet>96</a>    StratifiedAttempt, StratifiedError, StratifiedPlan, StratifiedPlanLimits,
+<a href=#97 id=97 data-nosnippet>97</a>    StratifiedPlanStatistics, StratifiedResource,
+<a href=#98 id=98 data-nosnippet>98</a>};
 </code></pre></div></section></main></body></html>

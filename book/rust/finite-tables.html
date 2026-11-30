@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -262,7 +262,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 
     let departures = [Value::Number(1), Value::Number(2)];
     let arrivals = [Value::Number(3)];
-    let restricted = table.project(&amp;[&amp;departures, &amp;arrivals], Limits::default(), &amp;cancellation)?;
+    let restricted = table.support(&amp;[&amp;departures, &amp;arrivals], Limits::default(), &amp;cancellation)?;
     assert_eq!(
         restricted.domain(0).unwrap().collect::&lt;Vec&lt;_&gt;&gt;(),
         vec![Value::Number(1)]
@@ -271,7 +271,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     assert!(!restricted.contains(0));
 
     let arrivals = [Value::Number(2), Value::Number(3), Value::Number(4)];
-    let restored = table.project(&amp;[&amp;departures, &amp;arrivals], Limits::default(), &amp;cancellation)?;
+    let restored = table.support(&amp;[&amp;departures, &amp;arrivals], Limits::default(), &amp;cancellation)?;
     assert_eq!(
         restored.domain(0).unwrap().collect::&lt;Vec&lt;_&gt;&gt;(),
         departures.to_vec()
@@ -294,7 +294,7 @@ columns. The same whole row must witness all its columns; independently
 occurring values cannot create a new tuple.</p>
 <h2 id="positive-joins-in-eager-formula-grounding"><a class="header" href="#positive-joins-in-eager-formula-grounding">Positive joins in eager formula grounding</a></h2>
 <p>On a <code>PreparedFormula</code> or <code>PreparedFormulaBundle</code>,
-<code>with_grounding_options(GroundingOptions { joins: JoinStrategy::Table })</code> selects
+<code>with_grounding_options(GroundingOptions { joins: JoinStrategy::Table, ..Default::default() })</code> selects
 the table strategy. <code>JoinStrategy::Indexed</code> is the default for ordinary probes.
 A separately certified computed equality can supply finite domains to the same
 selector under either strategy, as described below. These execution choices
@@ -353,7 +353,10 @@ fn ground(
         ExpansionLimits::default(),
         FormulaLimits::default(),
     )?
-    .with_grounding_options(GroundingOptions { joins })
+    .with_grounding_options(GroundingOptions {
+        joins,
+        ..GroundingOptions::default()
+    })
     .ground_with_observer(observer)
 }
 

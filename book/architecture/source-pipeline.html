@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,12 +181,14 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="source-preparation-and-grounding-modules"><a class="header" href="#source-preparation-and-grounding-modules">Source preparation and grounding modules</a></h1>
+<!-- A dated record: its commands keep the spellings of the binaries it records. -->
 <p><code>zetesis-themelios</code> has two materialization boundaries. Relational admission
 returns templates for lazy or eager normal-rule execution. Formula preparation
 returns scoped instructions; grounding consumes them to construct a finite
 Ferraris theory. Automatic CPU solving can instead certify and directly evaluate
-a complete acyclic normal source, retaining its original program and canonical
-interpretation without a formula graph. None of these preparation paths searches
+a complete stratified normal source, retaining its original program and canonical
+interpretation without a formula graph. Such a source may be
+<a href="#direct-evaluation-of-stratified-recursion">recursive through certain components</a>. None of these preparation paths searches
 candidate regions.</p>
 <p>This chapter maps the implementation for readers extending the source language.
 The <a href="../rust/source.html">source API guide</a> describes the public entry points;
@@ -196,6 +198,51 @@ head at a time in source order. Formula admission consumes that head directly. C
 validation and logical expansion limits precede emission. This removes temporary
 range columns and per-statement template vectors, without changing duplicates,
 provenance or arithmetic diagnostics.</p>
+<h2 id="direct-evaluation-of-stratified-recursion"><a class="header" href="#direct-evaluation-of-stratified-recursion">Direct evaluation of stratified recursion</a></h2>
+<p>Datalog-shaped programs (closures, joins and arithmetic filters, with negation
+over completed lower strata) take the direct route. A dependency component is
+<em>certain</em> when each atom its rules negate lies in a strictly lower certain
+component, and each atom they read positively lies in it or in a lower certain
+component. Its bodies are flat atoms and comparisons, so its predicates are
+certain in the sense of
+<a href="grounding.html#completed-possible-support">completed possible support</a>: every
+negation it reads is decided, support completion passes over the rows a
+decided negation falsifies, and the remaining rules form a definite program
+whose least model is exactly their completed support
+(<a href="../lean/theorems.html"><code>CertainAtoms.derived_stable</code></a>). A certain component may
+therefore be recursive. In a complete normal source without negative or
+aggregate cycles every component is certain, by induction along the ranks.</p>
+<p>The plan ranks components as before. A non-recursive component that negates
+is folded once against the completed lower activity, as an acyclic one is. A
+<em>saturated</em> rank (recursive, or free of default negation) re-joins each rule
+once over completed support, which also repeats the original key validation,
+skips the rows a decided negation falsifies, as support completion did, and
+stages every remaining row’s head as required without folding its body;
+same-rank atoms are never read before they are published. Before that, it
+checks that support completion decided every default negation of the rule; a
+disagreement between the plan and support refuses the evaluation rather than
+publishing. Its heads are collected in a deferred source batch and merged into
+the local selection when the rank ends, by one sorted linear merge rather than
+one shifting insertion per atom. A negative or aggregate cycle declines the
+class, retaining the ordinary grounding door and every accepted charge.</p>
+<p>A rule may also hold an assignment aggregate, such as
+<code>c(X,N) :- n(X), N = #count{ Y : e(X,Y) }.</code>, whose elements read only positive
+atoms of strictly lower certain components and comparisons. Every tuple such
+an element yields over completed support is required, so the assignment’s
+carrier is the single exact value that support completion proposes, and the
+head predicate stays certain. Its rank is saturated: the rows support offers
+are published without a fold, which has no aggregate reading. Evaluation
+again first checks that support completion listed every element as required.
+Any other aggregate, or an element with negation or a nested literal, keeps
+the ordinary door.</p>
+<p>The resulting rank structure is a stratification in the sense of
+<a href="../lean/theorems.html"><code>StratifiedEvaluation</code></a>: positive dependencies stay
+within a rank and frozen gates read lower ranks. Strict ranks use the one-pass
+scan of <code>AcyclicEvaluation</code>; saturated ranks use the complete positive closure,
+filtered by decided gates, that support completion has already computed.
+Constraints and opposite classical signs then decide membership, as before.
+Component recognition, the support fixed point and the Rust execution remain
+separate correspondence obligations, as for the acyclic class.</p>
 <h2 id="follow-the-owned-objects"><a class="header" href="#follow-the-owned-objects">Follow the owned objects</a></h2>
 <pre><code class="language-text">original source catalog → parsed and raised themelios program ┐
 canonical Arc&lt;Program&gt; → bounded logical inspection           ┴
@@ -248,10 +295,220 @@ positive witnesses. Table membership never replaces a source atom with truth.</p
 snapshot, index, scratch and mask capacities to the existing source limits.
 Refused capacity, allocation and work retain logical scope and any real source
 coordinates; a failed table operation is not an indexed fallback or an empty program. These
-objects are not a process-memory ceiling. The source builder remains sequential:
-an immutable index can serve independent callers, but selecting this strategy
-launches neither Rayon grounding nor a GPU kernel. See the
-<a href="../rust/finite-tables.html">table API and its preservation boundary</a>.</p>
+objects are not a process-memory ceiling. Selecting the table strategy itself
+launches neither Rayon grounding nor a GPU kernel. Canonical construction and
+publication remain coordinator-owned; separately enabled row execution follows
+the <a href="#ordered-row-execution-and-current-activity-reuse">ordered execution boundary</a>
+below. See the <a href="../rust/finite-tables.html">table API and its preservation boundary</a>.</p>
+<h2 id="residual-filter-and-membership-work"><a class="header" href="#residual-filter-and-membership-work">Residual filter and membership work</a></h2>
+<p>Source joins admit each candidate visit and each executed residual test before
+performing it. Rejected rows keep their performed-work prefix. Ordered term
+comparisons forward the existing structural comparison permits; negative-table
+filters use <code>zetesis_algebra::operators::Atoms::contains_with</code> to admit one work
+unit before each lexicographic key comparison. An empty set or wrong-width key
+performs no membership comparisons. <code>contains_with</code> borrows the set without
+allocation or mutation and returns the first callback error before the refused
+comparison. Ordinary <code>contains</code> delegates with an infallible callback and retains
+its signature and results.</p>
+<p>These operations use the existing source work account and cancellation path.
+A typed refusal discards private partial rows while retaining the performed
+prefix; it does not become an empty result or optional fallback. Complete
+bindings and retained row order are unchanged. Limits are unchanged, but the
+additional accounted work changes receipts and tight-limit stopping points.</p>
+<h2 id="source-owned-join-storage-and-emission"><a class="header" href="#source-owned-join-storage-and-emission">Source-owned join storage and emission</a></h2>
+<p>Eligible recursive joins keep source leases with interned body columns, term
+resolution and rank caches, planning and delta buffers, source-created projection
+columns, and emission-order scratch. A cache loan moves its payload lease; a
+binding result that adopts source columns keeps the same allocation and lease.
+Growth checks the current source allowance before reservation, then observes
+actual retained capacity and replacement overlap. Requested excess is not an
+actual peak; allocator overcapacity is recorded before refusal. The existing
+reserve policy may choose exact capacity when geometric spare capacity does not
+fit, so an observed unconstrained peak need not be the minimum required limit.</p>
+<p>Named visits, structural comparisons and direct writes use the existing source
+work account. Whole initialization groups are admitted before their effects;
+refusal adds none of that group to the receipt. Vector and map relocation
+charges remain reservation-admission tariffs, not measured allocator copies.
+Hash-map bytes count addressable entry capacity. Shared algebra constructors and
+join operators can allocate internal result or sort tables outside this finite
+source-owner boundary; allocator metadata and process RSS are also outside it.
+These changes preserve complete bindings, row order and typed failures, while
+changing logical receipts and tight-limit stopping points.</p>
+<h2 id="ordered-row-execution-and-current-activity-reuse"><a class="header" href="#ordered-row-execution-and-current-activity-reuse">Ordered row execution and current-activity reuse</a></h2>
+<p>The source executor belongs to one initial preparation, spanning possible-support
+completion, formula emission and objective activation. It honors the caller’s
+host-thread request (<code>--threads</code>): the coordinating caller participates, with at
+most one fewer pool worker than requested. One requested thread uses serial
+grounding without a source worker pool. The fixed logical task geometry
+(<code>TASKS = 14</code>) is independent of this physical worker cap. Retained per-answer
+callbacks do not acquire this pool. The executor neither selects a new source
+semantics nor changes reduct membership.</p>
+<p>Eligible operations borrow the existing Join plan and immutable relation epoch.
+They partition an admitted probe into contiguous blocks, use the original
+matcher and scalar filters, and return ordered source witnesses. A fully bound
+prefix may precede that probe only when its ordinary matcher proves a zero-or-one
+row prefix without binding new variables. Workers still execute those prefix
+reads. An expanding-generator check prevents creating staging work for a join
+with no useful varying suffix; it does not establish profitability.</p>
+<p>The coordinator consumes successful blocks in source order and retains canonical
+term and atom construction, provenance, formula emission and objective-family
+publication. Support execution preserves the first-new delta pivot and serial
+publication barriers. An immutable published snapshot does not imply that the
+pending-head prefix is constant: earlier committed rows can suppress later
+support witnesses. Therefore fixed-stream list equality alone does not prove
+that staging visits the same internal witness count as per-row serial emission.
+The public requirement is preserved complete source meaning and output; the
+actual performed work remains accounted.</p>
+<p>Each consumer authenticates its own shape and current cursor state. The
+source-activity producer consumer admits normal positive flat patterns with
+comparison operands that are single constants or variables. It does not admit
+general arithmetic by borrowing this rule. Completed table-query consumers,
+retained selections, generated values, rich scopes or other unsupported states
+keep their existing traversal when the descriptor cannot establish eligibility.
+A syntactically eligible objective may select a different dependency-analysis
+path; actual dispatch must be established at the final consumer.</p>
+<p>One source-owned pool serves bounded tasks without nested pools. Each task has
+its own budget and counters; all performed receipts, including those of failed
+tasks, settle before outcome arbitration and ordered publication. Storage
+reservations remain live while the coordinator consumes results. This can cause
+earlier refusal under a partitioned allowance. A descriptor or pool that declines
+before claiming the cursor can select the ordinary path; an admitted stopped
+attempt cannot retry with a fresh allowance. Actual cancellation and typed
+resource failures retain their existing owners. Reservations describe admitted
+logical storage, not a measured process-memory peak. The authored source-buffer
+byte ledger excludes Rayon’s pool/registry allocations, OS thread stacks and
+per-spawn heap jobs. These infrastructure costs belong in process-time and
+memory observations; the ledger does not claim their exact allocation size or
+recovery from an allocator abort. Whole-child RSS does not isolate those costs.</p>
+<p>Source activity can avoid a comparison only for a binding whose actual Join or
+authenticated replay already established that same ordinary comparison. Atom
+activity and guards still read the current table. Generic model-query and
+objective activity have no such permission merely because their fields exist.
+Removing the redundant arithmetic also removes its work, intermediate-value
+admissions and polling points; exact resource boundaries can consequently move.</p>
+<p>During cyclic activity refinement, a producer may retain one completed immutable
+row family over the same completed support. Its first pass records a row and
+immediately runs the original consumer. Only complete exhaustion and successful
+consumers seal the family; failure cannot publish a reusable partial stream.
+Replay authenticates the source producer, relation epoch and canonical values,
+keeps occurrence order and duplicates, and recomputes current Activity, bodies
+and heads. It never caches a previous round’s truth. An empty completed family
+is valid. Retention storage starts lazily at the first eligible capture and stays
+charged while live. The combined route tries sealed replay, then eligible cold
+capture, then row workers, then the ordinary traversal; these savings overlap.</p>
+<p>Objective scope validation also retains a smaller fact: only a successful full
+scan proving no nested aggregate, conditional or projected-witness obligation
+allows that immutable fragment’s later bindings to skip another empty scan.
+Rich scopes remain pending even if one binding has no descendants. Enclosing
+row validation and independent scalar fields remain required. General objectives
+have one such owner per scan; parallel numeric blocks each have their own.</p>
+<p>The <a href="../lean/correspondence.html#ordered-parallel-grounding-and-witness-replay">ordered execution correspondence</a>
+and <a href="../lean/correspondence.html#selected-comparisons-and-retained-producer-rows">comparison/row-reuse correspondence</a>
+state the separate Lean premises and Rust obligations. These laws do not prove
+thread safety, pool liveness, source matching, resource accounting or complete
+frontend route selection. This implementation provides CPU row execution, not
+device grounding or a general parallel component-wave scheduler.</p>
+<h3 id="measuring-source-worker-execution"><a class="header" href="#measuring-source-worker-execution">Measuring source worker execution</a></h3>
+<p>The current source-owned pool respects <code>--threads</code>; the request counts the
+coordinator and pool workers together. With no explicit request it uses available
+host parallelism. At one thread it spawns no pool. Logical <code>TASKS = 14</code> remains
+fixed across worker counts, and a smaller admitted row interval can create fewer
+blocks. Pool initialization may select the ordinary path, and the clean ordinary
+output does not report source task counts or physical occupancy. A configured
+worker count therefore does not establish observed concurrency.</p>
+<p>Worker eligibility does not establish profitability. Much of a program may
+remain outside the row certificate, and admitted workers do not take ownership
+of canonical formula construction, current Activity or semantic round
+publication. For example, a headless negative transitivity constraint and
+arithmetic choice constraints remain outside the normal positive-flat emission
+worker. A cyclic objective with double-negated conditions requires the general
+objective path, rather than the lifted numeric scan. A dependent reachability
+chain can repeatedly offer a narrow stream while later rounds still wait for
+publication. These are distinct limits; more threads do not remove them.</p>
+<p>A targeted source family exercises the lifted numeric class directly:</p>
+<pre><code class="language-asp">d(1..512).
+e(1..512).
+#minimize { 1@0,X,Y : d(X), e(Y) }.
+</code></pre>
+<p>Replacing both endpoints by <code>N</code> gives <code>N*N</code> distinct objective contributions,
+with one complete answer and optimum <code>N*N</code>. The formula’s fact domains grow
+linearly, while complete objective evaluation grows with their product. The
+positive-flat condition, constant priority/weight and independent variables
+meet the numeric-row certificate without a source-eligibility query or cyclic
+retention.</p>
+<p>On 2026-11-16, a development screen on an Apple M4 Pro compared separately
+frozen CPU-only builds with configured source workers 1, 4 and 14. Rust 1.97.1
+built the release profile with fat LTO and one codegen unit; search was fixed at
+14 workers, clingo 5.8.2 used one worker, and the native allowance was 24 GiB.
+The maintained benchmark engine ran one warmup, three timed repetitions and
+one separate whole-child memory reading per point, with a 120-second child
+limit. Complete optimal families and costs were checked. Initial-grounding
+medians, in milliseconds, were:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">N</th><th style="text-align: right">Configured source 1</th><th style="text-align: right">Configured source 4</th><th style="text-align: right">Configured source 14</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">512</td><td style="text-align: right">38.419</td><td style="text-align: right">16.590</td><td style="text-align: right">38.151</td></tr>
+<tr><td style="text-align: right">1,024</td><td style="text-align: right">149.735</td><td style="text-align: right">74.623</td><td style="text-align: right">150.226</td></tr>
+<tr><td style="text-align: right">2,048</td><td style="text-align: right">601.167</td><td style="text-align: right">283.204</td><td style="text-align: right">582.218</td></tr>
+</tbody>
+</table>
+</div>
+<p>Four workers reduced this phase by about 2–2.3 times; fourteen did not retain
+that benefit. At <code>N=2048</code>, total process medians were 3.406, 3.166 and 3.480
+seconds: the best observed total reduction was about 7%, because later objective
+scoring/retention still took roughly 2.8 seconds. Whole-child native peak RSS
+was about 341, 346 and 343 MiB, respectively. Those peaks do not isolate pool,
+retention or grounding allocations. All named grounding work/outcome records
+and published Formula counts agreed across these settings; the observed gain
+was in elapsed execution, not fewer counted bindings or arithmetic operations.</p>
+<p>This is a narrow, ordered three-sample screen, not a general worker default.
+The broader size controls exposed substantial serial-facing work, and the
+reachability-chain control became slower with more configured source workers.
+The cause of the numeric 4-versus-14 behavior remains unmeasured: actual source
+occupancy, scheduling and contention were not recorded. Exact source admission
+and resource failures remain results rather than reasons to increase limits.</p>
+<p>Use the <a href="../reference/benchmarking.html">maintained benchmark protocol</a> for new
+measurements. The November 16 screen’s separate builds varied the then-private
+<code>PHYSICAL_WORKERS</code> constant while keeping search fixed at 14; that is a
+historical build strategy, not the current worker-selection interface.</p>
+<p>For current reruns, freeze <strong>one current CPU executable</strong> with a recorded source,
+toolchain and profile, then use CLI <code>--threads 1</code>, <code>--threads 4</code> and <code>--threads 14</code>
+with identical workloads and limits. These requests cap source preparation and
+search; they are not an exact reproduction of the old fixed-search,
+separate-source-build experiment. Logical task geometry remains fixed. Build the
+one CPU executable in its own target directory outside synchronized source:</p>
+<pre><code class="language-sh">cargo +1.97.1 build --release -p zetesis-cli --bin zetesis \
+  --no-default-features --locked --offline
+</code></pre>
+<p>Prepare the three input files shown above, using endpoints 512, 1024 and 2048.
+Declare each as an authored case in a version-2 <code>--workloads</code> manifest named
+<code>numeric-objective.json</code>, with its actual byte hash, an optimal-family contract
+of one model, and the corresponding costs 262144, 1048576 and 4194304. Keep the
+manifest and source bytes identical across worker requests. Substitute the one
+frozen executable’s path in the canonical command below. Repeat it with
+<code>--threads 4</code> and <code>--threads 14</code>, using fresh reports <code>source-4.json</code> and
+<code>source-14.json</code>; do not overwrite the t1 report. The executable and report names
+below are placeholders, not installed tools:</p>
+<pre><code class="language-sh">zetesis-bench run examples/correctness \
+  --workloads numeric-objective.json --zetesis ./zetesis-current \
+  --clingo clingo --native-interface solve --backend cpu \
+  --grounder auto --oracle auto --threads 1 --clingo-threads 1 \
+  --warmups 1 --repetitions 3 --memory-runs 1 \
+  --timeout-seconds 120 --campaign-seconds 7200 --memory 25769803776 \
+  --sample-bytes 134217728 --answer-bytes 134217728 \
+  --native-report-bytes 134217728 --native-atoms 4194304 \
+  --native-value-nodes 8388608 --capture-bytes 2147483648 \
+  --report-bytes 4294967296 --report source-1.json --json --color never
+</code></pre>
+<p>Preserve full family/cost qualification, timed ranges, actual grounding mode
+and fresh reference measurements. Report initial grounding and later
+objective/validation work separately: overlapping phase clocks are not an
+additive wall-time decomposition. These dated measurements belong to their
+frozen CPU builds, not later source revisions or a GPU configuration. They do
+not replace full-corpus comparisons or choose a CPU/GPU production policy.</p>
 <h2 id="locate-the-operation"><a class="header" href="#locate-the-operation">Locate the operation</a></h2>
 <p>The names below are modules under
 <a href="https://github.com/GregoryGelfond/zetesis/tree/main/crates/zetesis-themelios/src"><code>crates/zetesis-themelios/src</code></a>.
@@ -273,8 +530,8 @@ those instructions rather than interpreting the plan as new program semantics.</
 <tr><td>Formula preparation</td><td><code>formula</code>, <code>formula::preparation</code>, <code>formula_ir</code></td><td>Public owned preparation, scoped rule/objective IR and cumulative budgets</td></tr>
 <tr><td>Canonical input inspection</td><td><code>program_limits</code>, <code>formula_program_check</code></td><td>Bounded borrowed traversal before relational compilation or formula normalization</td></tr>
 <tr><td>Counted occurrences and alternatives</td><td><code>formula_ir</code>, <code>formula_pool</code></td><td>Canonical counted entries, bounded pool alternatives and expanded Boolean identities</td></tr>
-<tr><td>Upstream analysis</td><td><code>formula_analysis</code>, <code>formula_conditional_projection</code></td><td>Bounded pool-free input and an explicit analysis basis</td></tr>
-<tr><td>Value and pattern lowering</td><td><code>formula_value_ir</code>, <code>formula_range_ir</code>, <code>formula_pattern_ir</code>, <code>formula_projection_ir</code></td><td>Shared bounded value/range fold, structural captures and anonymous negative projection</td></tr>
+<tr><td>Upstream analysis</td><td><code>formula_analysis</code>, <code>formula_conditional_unpool</code></td><td>Bounded pool-free input and an explicit analysis basis</td></tr>
+<tr><td>Value and pattern lowering</td><td><code>formula_value_ir</code>, <code>formula_range_ir</code>, <code>formula_pattern_ir</code>, <code>formula_anonymous_ir</code></td><td>Shared bounded value/range fold, structural captures and anonymous negative projection</td></tr>
 <tr><td>Scalar bindings</td><td><code>formula_binding_ir</code>, <code>formula_binding_guard</code>, <code>formula_binding_plan</code></td><td>Safe producers, finite envelopes and dependency order; original guards remain</td></tr>
 <tr><td>Aggregate bindings</td><td><code>formula_aggregate_ir</code>, <code>formula_assignment_ir</code>, <code>formula_assignment_plan</code></td><td>Element scopes, assignment applicability and required/produced inputs</td></tr>
 <tr><td>Binding execution</td><td><code>formula_binding_cursor</code>, <code>formula_assignment</code></td><td>Bounded scalar/range and aggregate proposals over complete relational rows</td></tr>
@@ -293,6 +550,9 @@ those instructions rather than interpreting the plan as new program semantics.</
 <tr><td>Projection declarations</td><td><code>formula_project_ir</code>, <code>formula_ground::projection</code>, <code>metadata::projection</code></td><td>Fixed complete projection domain; no change to original theory or displayed atoms</td></tr>
 <tr><td>Observation and metadata</td><td><code>metadata</code>, <code>observation</code></td><td>Source directives and views of a supplied full model</td></tr>
 <tr><td>Objective bounds</td><td><code>objective_bound</code></td><td>Optional score bounds with their own admission and work limits</td></tr>
+<tr><td>Ordered row execution</td><td><code>formula_support::parallel_executor</code>, <code>formula_support::row_blocks</code></td><td>One initial preparation owner, authenticated ordered witness staging and settled task receipts; consumer-specific admission</td></tr>
+<tr><td>Source-activity reuse</td><td><code>formula_source_activity::parallel</code>, <code>formula_source_activity::retained</code></td><td>Selected bindings and sealed immutable row families; current Activity and canonical consumers remain coordinator-owned</td></tr>
+<tr><td>Objective scope absence</td><td><code>formula_ground::arithmetic::Scopes</code></td><td>Successful complete syntax absence, not a cached result for one binding</td></tr>
 <tr><td>Measurement</td><td><code>grounding_observer</code></td><td>Injected phase/work observations, separate from semantic completion</td></tr>
 <tr><td>Public composition</td><td><code>lib</code>, <code>formula</code>, <code>formula_owner</code>, <code>program_site</code></td><td>Source/logical admission, retained original program and explicit statement identity</td></tr>
 </tbody>

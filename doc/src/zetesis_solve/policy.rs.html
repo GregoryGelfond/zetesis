@@ -123,4 +123,33 @@
 <a href=#123 id=123 data-nosnippet>123</a>        }
 <a href=#124 id=124 data-nosnippet>124</a>    }
 <a href=#125 id=125 data-nosnippet>125</a>}
+<a href=#126 id=126 data-nosnippet>126</a>
+<a href=#127 id=127 data-nosnippet>127</a><span class="doccomment">/// Whether an optional learning source or attempt-scaling policy is in force.
+<a href=#128 id=128 data-nosnippet>128</a>/// The ordinary policy, [`Self::DEFAULT`], is [`Self::Enabled`].
+<a href=#129 id=129 data-nosnippet>129</a></span><span class="attr">#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+<a href=#130 id=130 data-nosnippet>130</a>#[non_exhaustive]
+<a href=#131 id=131 data-nosnippet>131</a></span><span class="kw">pub enum </span>LearningSwitch {
+<a href=#132 id=132 data-nosnippet>132</a>    <span class="doccomment">/// The named policy is applied.
+<a href=#133 id=133 data-nosnippet>133</a>    </span>Enabled,
+<a href=#134 id=134 data-nosnippet>134</a>    <span class="doccomment">/// The named policy is not applied. Measurement use: isolate a source
+<a href=#135 id=135 data-nosnippet>135</a>    /// or keep attempt caps at [`zetesis_ferraris::LearningLimits::DEFAULT`].
+<a href=#136 id=136 data-nosnippet>136</a>    </span>Disabled,
+<a href=#137 id=137 data-nosnippet>137</a>}
+<a href=#138 id=138 data-nosnippet>138</a>
+<a href=#139 id=139 data-nosnippet>139</a><span class="kw">impl </span>LearningSwitch {
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="doccomment">/// The ordinary policy, [`Self::Enabled`]; [`Default`] returns it.
+<a href=#141 id=141 data-nosnippet>141</a>    </span><span class="kw">pub const </span>DEFAULT: <span class="self">Self </span>= <span class="self">Self</span>::Enabled;
+<a href=#142 id=142 data-nosnippet>142</a>
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="doccomment">/// Whether the named policy is applied.
+<a href=#144 id=144 data-nosnippet>144</a>    </span><span class="attr">#[must_use]
+<a href=#145 id=145 data-nosnippet>145</a>    </span><span class="kw">pub const fn </span>is_enabled(<span class="self">self</span>) -&gt; bool {
+<a href=#146 id=146 data-nosnippet>146</a>        <span class="macro">matches!</span>(<span class="self">self</span>, <span class="self">Self</span>::Enabled)
+<a href=#147 id=147 data-nosnippet>147</a>    }
+<a href=#148 id=148 data-nosnippet>148</a>}
+<a href=#149 id=149 data-nosnippet>149</a>
+<a href=#150 id=150 data-nosnippet>150</a><span class="kw">impl </span>Default <span class="kw">for </span>LearningSwitch {
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">fn </span>default() -&gt; <span class="self">Self </span>{
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="self">Self</span>::DEFAULT
+<a href=#153 id=153 data-nosnippet>153</a>    }
+<a href=#154 id=154 data-nosnippet>154</a>}
 </code></pre></div></section></main></body></html>

@@ -279,7 +279,7 @@
 <a href=#279 id=279 data-nosnippet>279</a>        <span class="kw">let </span>source_state = <span class="macro">matches!</span>(
 <a href=#280 id=280 data-nosnippet>280</a>            state,
 <a href=#281 id=281 data-nosnippet>281</a>            <span class="prelude-val">Some</span>(SearchState::Interrupted(Interruption::Countermodel(
-<a href=#282 id=282 data-nosnippet>282</a>                zetesis_stable::Incomplete::RegionFilter
+<a href=#282 id=282 data-nosnippet>282</a>                zetesis_stable::Incomplete::ConstraintRefutation
 <a href=#283 id=283 data-nosnippet>283</a>            )))
 <a href=#284 id=284 data-nosnippet>284</a>        );
 <a href=#285 id=285 data-nosnippet>285</a>        <span class="comment">// A source marker still needs its precise recorded cause. Any other
@@ -287,7 +287,7 @@
 <a href=#287 id=287 data-nosnippet>287</a>        // taking the slot above still settles the source's retained receipt.
 <a href=#288 id=288 data-nosnippet>288</a>        </span><span class="kw">if </span>!<span class="macro">matches!</span>(state, <span class="prelude-val">Some</span>(SearchState::Interrupted(<span class="kw">_</span>))) || source_state {
 <a href=#289 id=289 data-nosnippet>289</a>            error = error.or_else(|| source_failure.map(SolveError::Constraint));
-<a href=#290 id=290 data-nosnippet>290</a>            <span class="kw">if </span>(stopped == <span class="prelude-val">Err</span>(zetesis_stable::Incomplete::RegionFilter) || source_state)
+<a href=#290 id=290 data-nosnippet>290</a>            <span class="kw">if </span>(stopped == <span class="prelude-val">Err</span>(zetesis_stable::Incomplete::ConstraintRefutation) || source_state)
 <a href=#291 id=291 data-nosnippet>291</a>                &amp;&amp; error.is_none()
 <a href=#292 id=292 data-nosnippet>292</a>            {
 <a href=#293 id=293 data-nosnippet>293</a>                error = <span class="prelude-val">Some</span>(SolveError::ConstraintFailureMissing);

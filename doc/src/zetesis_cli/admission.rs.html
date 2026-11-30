@@ -379,20 +379,21 @@
 <a href=#379 id=379 data-nosnippet>379</a><span class="kw">fn </span>grounding_options(options: <span class="kw-2">&amp;</span>Options) -&gt; zetesis_themelios::GroundingOptions {
 <a href=#380 id=380 data-nosnippet>380</a>    zetesis_themelios::GroundingOptions {
 <a href=#381 id=381 data-nosnippet>381</a>        joins: options.formula_joins,
-<a href=#382 id=382 data-nosnippet>382</a>    }
-<a href=#383 id=383 data-nosnippet>383</a>}
-<a href=#384 id=384 data-nosnippet>384</a>
-<a href=#385 id=385 data-nosnippet>385</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>formula_limits(options: <span class="kw-2">&amp;</span>Options) -&gt; zetesis_themelios::FormulaLimits {
-<a href=#386 id=386 data-nosnippet>386</a>    options.resources().formula_limits()
-<a href=#387 id=387 data-nosnippet>387</a>}
-<a href=#388 id=388 data-nosnippet>388</a>
-<a href=#389 id=389 data-nosnippet>389</a><span class="kw">fn </span>bundle_options(options: <span class="kw-2">&amp;</span>Options) -&gt; BundleAdmissionOptions {
-<a href=#390 id=390 data-nosnippet>390</a>    <span class="kw">let </span>admission = options.resources().admission_options();
-<a href=#391 id=391 data-nosnippet>391</a>    BundleAdmissionOptions {
-<a href=#392 id=392 data-nosnippet>392</a>        max_syntax_nodes: admission.max_syntax_nodes,
-<a href=#393 id=393 data-nosnippet>393</a>        max_syntax_depth: admission.max_syntax_depth,
-<a href=#394 id=394 data-nosnippet>394</a>        max_body_elements: admission.max_body_elements,
-<a href=#395 id=395 data-nosnippet>395</a>        core_limits: admission.core_limits,
-<a href=#396 id=396 data-nosnippet>396</a>    }
-<a href=#397 id=397 data-nosnippet>397</a>}
+<a href=#382 id=382 data-nosnippet>382</a>        workers: <span class="prelude-val">Some</span>(options.workers),
+<a href=#383 id=383 data-nosnippet>383</a>    }
+<a href=#384 id=384 data-nosnippet>384</a>}
+<a href=#385 id=385 data-nosnippet>385</a>
+<a href=#386 id=386 data-nosnippet>386</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>formula_limits(options: <span class="kw-2">&amp;</span>Options) -&gt; zetesis_themelios::FormulaLimits {
+<a href=#387 id=387 data-nosnippet>387</a>    options.resources().formula_limits()
+<a href=#388 id=388 data-nosnippet>388</a>}
+<a href=#389 id=389 data-nosnippet>389</a>
+<a href=#390 id=390 data-nosnippet>390</a><span class="kw">fn </span>bundle_options(options: <span class="kw-2">&amp;</span>Options) -&gt; BundleAdmissionOptions {
+<a href=#391 id=391 data-nosnippet>391</a>    <span class="kw">let </span>admission = options.resources().admission_options();
+<a href=#392 id=392 data-nosnippet>392</a>    BundleAdmissionOptions {
+<a href=#393 id=393 data-nosnippet>393</a>        max_syntax_nodes: admission.max_syntax_nodes,
+<a href=#394 id=394 data-nosnippet>394</a>        max_syntax_depth: admission.max_syntax_depth,
+<a href=#395 id=395 data-nosnippet>395</a>        max_body_elements: admission.max_body_elements,
+<a href=#396 id=396 data-nosnippet>396</a>        core_limits: admission.core_limits,
+<a href=#397 id=397 data-nosnippet>397</a>    }
+<a href=#398 id=398 data-nosnippet>398</a>}
 </code></pre></div></section></main></body></html>

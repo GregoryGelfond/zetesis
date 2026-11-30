@@ -57,11 +57,11 @@
 <a href=#57 id=57 data-nosnippet>57</a>    <span class="doccomment">/// The streamed constraints' region check stopped. Its typed receipt is
 <a href=#58 id=58 data-nosnippet>58</a>    /// retained by [`crate::StreamedConstraints::take_failure`]; this never
 <a href=#59 id=59 data-nosnippet>59</a>    /// means exhaustion.
-<a href=#60 id=60 data-nosnippet>60</a>    </span>RegionFilter,
+<a href=#60 id=60 data-nosnippet>60</a>    </span>ConstraintRefutation,
 <a href=#61 id=61 data-nosnippet>61</a>    <span class="doccomment">/// A region check returned a decision for an atom that is not open.
 <a href=#62 id=62 data-nosnippet>62</a>    </span>InvalidRegionConsequence,
 <a href=#63 id=63 data-nosnippet>63</a>    <span class="doccomment">/// Streamed constraints cannot be installed after candidate traversal began.
-<a href=#64 id=64 data-nosnippet>64</a>    </span>LateRegionFilter,
+<a href=#64 id=64 data-nosnippet>64</a>    </span>LateConstraintRefuter,
 <a href=#65 id=65 data-nosnippet>65</a>    <span class="doccomment">/// Candidate bounds cannot be declared after candidate traversal began:
 <a href=#66 id=66 data-nosnippet>66</a>    /// the producers' frontier order is fixed for the whole stream.
 <a href=#67 id=67 data-nosnippet>67</a>    </span>LateCandidateBounds,
@@ -72,7 +72,7 @@
 <a href=#72 id=72 data-nosnippet>72</a>    /// bound's, so it could readmit candidates that bound pruned.
 <a href=#73 id=73 data-nosnippet>73</a>    </span>CandidateBoundNotImproving,
 <a href=#74 id=74 data-nosnippet>74</a>    <span class="doccomment">/// Installed streamed constraints cannot be replaced.
-<a href=#75 id=75 data-nosnippet>75</a>    </span>RegionFilterAlreadySet,
+<a href=#75 id=75 data-nosnippet>75</a>    </span>ConstraintRefuterAlreadySet,
 <a href=#76 id=76 data-nosnippet>76</a>    <span class="doccomment">/// A learned-row store cannot be installed after candidate traversal
 <a href=#77 id=77 data-nosnippet>77</a>    /// began.
 <a href=#78 id=78 data-nosnippet>78</a>    </span>LateLearnedStore,
@@ -118,13 +118,13 @@
 <a href=#118 id=118 data-nosnippet>118</a>            | <span class="self">Self</span>::RestrictionUniverse { .. }
 <a href=#119 id=119 data-nosnippet>119</a>            | <span class="self">Self</span>::ClosedEnumerator
 <a href=#120 id=120 data-nosnippet>120</a>            | <span class="self">Self</span>::LateCertificate
-<a href=#121 id=121 data-nosnippet>121</a>            | <span class="self">Self</span>::RegionFilter
+<a href=#121 id=121 data-nosnippet>121</a>            | <span class="self">Self</span>::ConstraintRefutation
 <a href=#122 id=122 data-nosnippet>122</a>            | <span class="self">Self</span>::InvalidRegionConsequence
-<a href=#123 id=123 data-nosnippet>123</a>            | <span class="self">Self</span>::LateRegionFilter
+<a href=#123 id=123 data-nosnippet>123</a>            | <span class="self">Self</span>::LateConstraintRefuter
 <a href=#124 id=124 data-nosnippet>124</a>            | <span class="self">Self</span>::LateCandidateBounds
 <a href=#125 id=125 data-nosnippet>125</a>            | <span class="self">Self</span>::CandidateBoundPlan
 <a href=#126 id=126 data-nosnippet>126</a>            | <span class="self">Self</span>::CandidateBoundNotImproving
-<a href=#127 id=127 data-nosnippet>127</a>            | <span class="self">Self</span>::RegionFilterAlreadySet
+<a href=#127 id=127 data-nosnippet>127</a>            | <span class="self">Self</span>::ConstraintRefuterAlreadySet
 <a href=#128 id=128 data-nosnippet>128</a>            | <span class="self">Self</span>::LateLearnedStore
 <a href=#129 id=129 data-nosnippet>129</a>            | <span class="self">Self</span>::LearnedStoreAlreadySet
 <a href=#130 id=130 data-nosnippet>130</a>            | <span class="self">Self</span>::InvalidWitness
@@ -179,13 +179,13 @@
 <a href=#179 id=179 data-nosnippet>179</a>            <span class="self">Self</span>::LateCertificate =&gt; {
 <a href=#180 id=180 data-nosnippet>180</a>                f.write_str(<span class="string">"certificate configuration requires an unstarted candidate stream"</span>)
 <a href=#181 id=181 data-nosnippet>181</a>            }
-<a href=#182 id=182 data-nosnippet>182</a>            <span class="self">Self</span>::RegionFilter =&gt; {
+<a href=#182 id=182 data-nosnippet>182</a>            <span class="self">Self</span>::ConstraintRefutation =&gt; {
 <a href=#183 id=183 data-nosnippet>183</a>                f.write_str(<span class="string">"candidate-region filter failed; inspect its receipt"</span>)
 <a href=#184 id=184 data-nosnippet>184</a>            }
 <a href=#185 id=185 data-nosnippet>185</a>            <span class="self">Self</span>::InvalidRegionConsequence =&gt; {
 <a href=#186 id=186 data-nosnippet>186</a>                f.write_str(<span class="string">"candidate-region consequence does not decide an open atom"</span>)
 <a href=#187 id=187 data-nosnippet>187</a>            }
-<a href=#188 id=188 data-nosnippet>188</a>            <span class="self">Self</span>::LateRegionFilter =&gt; {
+<a href=#188 id=188 data-nosnippet>188</a>            <span class="self">Self</span>::LateConstraintRefuter =&gt; {
 <a href=#189 id=189 data-nosnippet>189</a>                f.write_str(<span class="string">"candidate-region filtering requires an unstarted stream"</span>)
 <a href=#190 id=190 data-nosnippet>190</a>            }
 <a href=#191 id=191 data-nosnippet>191</a>            <span class="self">Self</span>::LateCandidateBounds =&gt; {
@@ -197,7 +197,7 @@
 <a href=#197 id=197 data-nosnippet>197</a>            <span class="self">Self</span>::CandidateBoundNotImproving =&gt; {
 <a href=#198 id=198 data-nosnippet>198</a>                f.write_str(<span class="string">"a candidate bound's score must strictly improve on the active bound's"</span>)
 <a href=#199 id=199 data-nosnippet>199</a>            }
-<a href=#200 id=200 data-nosnippet>200</a>            <span class="self">Self</span>::RegionFilterAlreadySet =&gt; {
+<a href=#200 id=200 data-nosnippet>200</a>            <span class="self">Self</span>::ConstraintRefuterAlreadySet =&gt; {
 <a href=#201 id=201 data-nosnippet>201</a>                f.write_str(<span class="string">"candidate-region filter is already installed"</span>)
 <a href=#202 id=202 data-nosnippet>202</a>            }
 <a href=#203 id=203 data-nosnippet>203</a>            <span class="self">Self</span>::LateLearnedStore =&gt; {

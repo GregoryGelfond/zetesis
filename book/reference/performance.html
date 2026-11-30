@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,8 +183,18 @@
                         <h1 id="benchmarks-and-comparisons"><a class="header" href="#benchmarks-and-comparisons">Benchmarks and comparisons</a></h1>
 <p>Use a <strong>solver benchmark</strong> to compare the time and memory needed to answer a
 program. The <a href="https://github.com/GregoryGelfond/zetesis/blob/main/README.md#performance-at-a-glance">README overview</a>
-summarizes the latest complete CPU corpus comparison. The studies below retain
+links source-specific CPU corpus comparisons. The studies below retain
 their own source revisions, workloads and measurement conditions.</p>
+<h2 id="current-090-accounting-candidate"><a class="header" href="#current-090-accounting-candidate">Current 0.9.0 accounting candidate</a></h2>
+<p>The <a href="cpu-0.9.0-release.html">release accounting CPU comparison</a> retains all
+419 positions / 414 identities at one and fourteen Zetesis workers. Its
+414-identity scores are <strong>263 wins / 11 within 5% / 114 losses / 26 unavailable</strong>
+at one worker and <strong>265 / 12 / 111 / 26</strong> at fourteen. It gives every panel,
+case data, concrete seconds and separate RSS, plus three-round accounting
+regressions and explicit-Minimized controls. The full corpus has one timing
+and one RSS sample per case, not repeated-run medians. Full is default, root
+experiments are excluded, and Linux qualification is deferred. CPU timing
+does not establish GPU performance.</p>
 <h2 id="cpu-release-build-profile"><a class="header" href="#cpu-release-build-profile">CPU release build profile</a></h2>
 <p>Two builds of Zetesis at <code>949bc942d67d860ce965d44edd0a519aeee60c0d</code> used
 Rust 1.97.1 on an Apple M4 Pro running macOS 26.6.2. Both used
@@ -231,6 +241,11 @@ set <code>n = 16</code>, retain <code>exists = 2</code>, <code>stable = 1</code>
 fat LTO    d54b261b40dc78bf30130379ac589e811bd59d5e048503d77ae722eb0ea5cf25
 </code></pre>
 <h2 id="recorded-comparisons"><a class="header" href="#recorded-comparisons">Recorded comparisons</a></h2>
+<p>The <a href="cpu-0.9.0.html">0.9.0 development CPU comparison</a> distinguishes the
+full-corpus source from later focused confirmations. It retains every selected
+position, incomplete reference and resource refusal, and separates the Full
+default from optional Used measurements. The recorded source revisions and
+populations must be compared before inferring a release-to-release change.</p>
 <p>The <a href="cpu-0.8.0.html">0.8.0 CPU comparison</a> accounts for all 315 distinct inputs
 at 14 zetesis workers and one clingo worker. The 299 complete paired timings
 give 214 zetesis wins, nine close and 76 clingo wins under the existing 3% band.
@@ -344,7 +359,10 @@ checks answers before comparing timings and records incomplete or failed runs.
 It refuses to overwrite an existing report. Without clingo, it times zetesis
 alone and checks its answers against the ones each workload records.</p>
 <p>Omit <code>--suite baseline</code> to run the full corpus. Select CPU threads or a backend
-explicitly when comparing configurations:</p>
+explicitly when comparing configurations. <code>--threads</code> caps every solver thread, the
+main thread included: grounding uses the main thread plus N-1 pool threads and
+search N-1 region walkers beside it. Use <code>--threads 14</code> to reproduce the
+fourteen-worker tables:</p>
 <pre><code class="language-sh">zetesis-bench run --threads 2 --report two-threads.json
 zetesis-bench run --backend metal --grounder eager --report metal.json
 zetesis-bench run --json --report run.json &gt; summary.json
@@ -447,7 +465,7 @@ as <code>--report LABEL=PATH</code>, are operands.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../reference/cpu-0.8.0.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../reference/cpu-0.9.0-release.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -461,7 +479,7 @@ as <code>--report LABEL=PATH</code>, are operands.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../reference/cpu-0.8.0.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../reference/cpu-0.9.0-release.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

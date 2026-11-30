@@ -298,482 +298,497 @@
 <a href=#298 id=298 data-nosnippet>298</a>        <span class="self">self</span>.slots.resize(len, <span class="prelude-val">None</span>);
 <a href=#299 id=299 data-nosnippet>299</a>        <span class="prelude-val">Ok</span>(())
 <a href=#300 id=300 data-nosnippet>300</a>    }
-<a href=#301 id=301 data-nosnippet>301</a>    <span class="doccomment">/// Remove a suffix while retaining reusable ID capacity.
-<a href=#302 id=302 data-nosnippet>302</a>    /// # Errors
-<a href=#303 id=303 data-nosnippet>303</a>    /// Refuses a longer prefix or caller work before changing any slot.
-<a href=#304 id=304 data-nosnippet>304</a>    </span><span class="kw">pub fn </span>truncate_with&lt;E&gt;(
-<a href=#305 id=305 data-nosnippet>305</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#306 id=306 data-nosnippet>306</a>        len: usize,
-<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#308 id=308 data-nosnippet>308</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#309 id=309 data-nosnippet>309</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#310 id=310 data-nosnippet>310</a>        <span class="kw">if </span>len &gt; <span class="self">self</span>.len() {
-<a href=#311 id=311 data-nosnippet>311</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Slot {
-<a href=#312 id=312 data-nosnippet>312</a>                slot: len,
-<a href=#313 id=313 data-nosnippet>313</a>                len: <span class="self">self</span>.len(),
-<a href=#314 id=314 data-nosnippet>314</a>            }
-<a href=#315 id=315 data-nosnippet>315</a>            .into());
-<a href=#316 id=316 data-nosnippet>316</a>        }
-<a href=#317 id=317 data-nosnippet>317</a>        <span class="kw">for _ in </span>len..<span class="self">self</span>.len() {
-<a href=#318 id=318 data-nosnippet>318</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#319 id=319 data-nosnippet>319</a>        }
-<a href=#320 id=320 data-nosnippet>320</a>        <span class="self">self</span>.slots.truncate(len);
-<a href=#321 id=321 data-nosnippet>321</a>        <span class="prelude-val">Ok</span>(())
-<a href=#322 id=322 data-nosnippet>322</a>    }
-<a href=#323 id=323 data-nosnippet>323</a>    <span class="doccomment">/// Install a same-vocabulary key, storing only its ID in the frame.
-<a href=#324 id=324 data-nosnippet>324</a>    /// # Errors
-<a href=#325 id=325 data-nosnippet>325</a>    /// Refuses foreign identity, an invalid slot, or caller work before mutation.
-<a href=#326 id=326 data-nosnippet>326</a>    </span><span class="kw">pub fn </span>set_with&lt;E&gt;(
-<a href=#327 id=327 data-nosnippet>327</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#328 id=328 data-nosnippet>328</a>        slot: usize,
-<a href=#329 id=329 data-nosnippet>329</a>        key: <span class="kw-2">&amp;</span>TermKey,
-<a href=#330 id=330 data-nosnippet>330</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#331 id=331 data-nosnippet>331</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#332 id=332 data-nosnippet>332</a>        <span class="self">self</span>.set_id_with(slot, key.id, <span class="self">self</span>.scope.same(<span class="kw-2">&amp;</span>key.scope), before)
-<a href=#333 id=333 data-nosnippet>333</a>    }
-<a href=#334 id=334 data-nosnippet>334</a>
-<a href=#335 id=335 data-nosnippet>335</a>    <span class="doccomment">/// Copy a borrowed canonical term into one existing slot without retaining
-<a href=#336 id=336 data-nosnippet>336</a>    /// another vocabulary witness. Authenticate the source against `read`
-<a href=#337 id=337 data-nosnippet>337</a>    /// before calling `before`; then admit the destination check and write
-<a href=#338 id=338 data-nosnippet>338</a>    /// through the same two callbacks as `set_with`. No storage is allocated.
-<a href=#339 id=339 data-nosnippet>339</a>    /// The reader and borrowed value remain live for this operation only.
-<a href=#340 id=340 data-nosnippet>340</a>    /// # Errors
-<a href=#341 id=341 data-nosnippet>341</a>    /// Refuses an uninterned, foreign or inaccessible source before caller work.
-<a href=#342 id=342 data-nosnippet>342</a>    /// Then refuses caller work, foreign destination or invalid destination slot
-<a href=#343 id=343 data-nosnippet>343</a>    /// before mutation, in that order.
-<a href=#344 id=344 data-nosnippet>344</a>    </span><span class="kw">pub fn </span>set_term_with&lt;<span class="lifetime">'read</span>, E&gt;(
-<a href=#345 id=345 data-nosnippet>345</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#346 id=346 data-nosnippet>346</a>        slot: usize,
-<a href=#347 id=347 data-nosnippet>347</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
-<a href=#348 id=348 data-nosnippet>348</a>        value: TermRef&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#349 id=349 data-nosnippet>349</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#350 id=350 data-nosnippet>350</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">let </span>read = read.into();
-<a href=#352 id=352 data-nosnippet>352</a>        <span class="kw">let </span>id = read.selected_term(value).map_err(AssignmentError::from)<span class="question-mark">?</span>;
-<a href=#353 id=353 data-nosnippet>353</a>        <span class="self">self</span>.set_id_with(slot, id, read.accepts(<span class="kw-2">&amp;</span><span class="self">self</span>.scope), before)
-<a href=#354 id=354 data-nosnippet>354</a>    }
-<a href=#355 id=355 data-nosnippet>355</a>
-<a href=#356 id=356 data-nosnippet>356</a>    <span class="doccomment">/// Copy one present source slot using its borrowed vocabulary witness.
-<a href=#357 id=357 data-nosnippet>357</a>    /// This is metadata copying: no reader or term-prefix check is required.
-<a href=#358 id=358 data-nosnippet>358</a>    /// The destination retains its existing witness and only the ID is copied.
-<a href=#359 id=359 data-nosnippet>359</a>    /// Source presence is checked before the two destination-work callbacks.
-<a href=#360 id=360 data-nosnippet>360</a>    /// # Errors
-<a href=#361 id=361 data-nosnippet>361</a>    /// Refuses an invalid or absent source before caller work; then refuses
-<a href=#362 id=362 data-nosnippet>362</a>    /// caller work, foreign destination or invalid destination before mutation.
-<a href=#363 id=363 data-nosnippet>363</a>    </span><span class="kw">pub fn </span>copy_slot_with&lt;E&gt;(
-<a href=#364 id=364 data-nosnippet>364</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#365 id=365 data-nosnippet>365</a>        slot: usize,
-<a href=#366 id=366 data-nosnippet>366</a>        source: AssignmentSlice&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#367 id=367 data-nosnippet>367</a>        source_slot: usize,
-<a href=#368 id=368 data-nosnippet>368</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#369 id=369 data-nosnippet>369</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#370 id=370 data-nosnippet>370</a>        <span class="kw">let </span>id = source
-<a href=#371 id=371 data-nosnippet>371</a>            .slots
-<a href=#372 id=372 data-nosnippet>372</a>            .get(source_slot)
-<a href=#373 id=373 data-nosnippet>373</a>            .ok_or(AssignmentError::Slot {
-<a href=#374 id=374 data-nosnippet>374</a>                slot: source_slot,
-<a href=#375 id=375 data-nosnippet>375</a>                len: source.len(),
-<a href=#376 id=376 data-nosnippet>376</a>            })<span class="question-mark">?
-<a href=#377 id=377 data-nosnippet>377</a>            </span>.ok_or(AssignmentError::Unbound { slot: source_slot })<span class="question-mark">?</span>;
-<a href=#378 id=378 data-nosnippet>378</a>        <span class="self">self</span>.set_id_with(slot, id, <span class="self">self</span>.scope.same(source.scope), before)
-<a href=#379 id=379 data-nosnippet>379</a>    }
-<a href=#380 id=380 data-nosnippet>380</a>
-<a href=#381 id=381 data-nosnippet>381</a>    <span class="kw">fn </span>set_id_with&lt;E&gt;(
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#383 id=383 data-nosnippet>383</a>        slot: usize,
-<a href=#384 id=384 data-nosnippet>384</a>        id: storage::TermId,
-<a href=#385 id=385 data-nosnippet>385</a>        same_scope: bool,
-<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#387 id=387 data-nosnippet>387</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#388 id=388 data-nosnippet>388</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#389 id=389 data-nosnippet>389</a>        <span class="kw">if </span>!same_scope {
-<a href=#390 id=390 data-nosnippet>390</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
-<a href=#391 id=391 data-nosnippet>391</a>        }
-<a href=#392 id=392 data-nosnippet>392</a>        <span class="kw">let </span>len = <span class="self">self</span>.len();
-<a href=#393 id=393 data-nosnippet>393</a>        <span class="kw">let </span>target = <span class="self">self
-<a href=#394 id=394 data-nosnippet>394</a>            </span>.slots
-<a href=#395 id=395 data-nosnippet>395</a>            .get_mut(slot)
-<a href=#396 id=396 data-nosnippet>396</a>            .ok_or(AssignmentError::Slot { slot, len })<span class="question-mark">?</span>;
-<a href=#397 id=397 data-nosnippet>397</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#398 id=398 data-nosnippet>398</a>        <span class="kw-2">*</span>target = <span class="prelude-val">Some</span>(id);
-<a href=#399 id=399 data-nosnippet>399</a>        <span class="prelude-val">Ok</span>(())
-<a href=#400 id=400 data-nosnippet>400</a>    }
-<a href=#401 id=401 data-nosnippet>401</a>    <span class="doccomment">/// Clear one existing variable slot without a logical sentinel value.
-<a href=#402 id=402 data-nosnippet>402</a>    /// # Errors
-<a href=#403 id=403 data-nosnippet>403</a>    /// Refuses an invalid slot or caller work before mutation.
-<a href=#404 id=404 data-nosnippet>404</a>    </span><span class="kw">pub fn </span>clear_with&lt;E&gt;(
-<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#406 id=406 data-nosnippet>406</a>        slot: usize,
-<a href=#407 id=407 data-nosnippet>407</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#408 id=408 data-nosnippet>408</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#409 id=409 data-nosnippet>409</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#410 id=410 data-nosnippet>410</a>        <span class="kw">let </span>len = <span class="self">self</span>.len();
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="kw">let </span>target = <span class="self">self
-<a href=#412 id=412 data-nosnippet>412</a>            </span>.slots
-<a href=#413 id=413 data-nosnippet>413</a>            .get_mut(slot)
-<a href=#414 id=414 data-nosnippet>414</a>            .ok_or(AssignmentError::Slot { slot, len })<span class="question-mark">?</span>;
-<a href=#415 id=415 data-nosnippet>415</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#416 id=416 data-nosnippet>416</a>        <span class="kw-2">*</span>target = <span class="prelude-val">None</span>;
-<a href=#417 id=417 data-nosnippet>417</a>        <span class="prelude-val">Ok</span>(())
-<a href=#418 id=418 data-nosnippet>418</a>    }
-<a href=#419 id=419 data-nosnippet>419</a>
-<a href=#420 id=420 data-nosnippet>420</a>    <span class="doccomment">/// Exchange two variable slots, including their bound or absent state.
-<a href=#421 id=421 data-nosnippet>421</a>    /// This is metadata movement, not semantic ordering of term identities.
-<a href=#422 id=422 data-nosnippet>422</a>    /// # Errors
-<a href=#423 id=423 data-nosnippet>423</a>    /// Refuses either invalid index or caller work before changing either slot.
-<a href=#424 id=424 data-nosnippet>424</a>    </span><span class="kw">pub fn </span>swap_with&lt;E&gt;(
-<a href=#425 id=425 data-nosnippet>425</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#426 id=426 data-nosnippet>426</a>        left: usize,
-<a href=#427 id=427 data-nosnippet>427</a>        right: usize,
-<a href=#428 id=428 data-nosnippet>428</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#429 id=429 data-nosnippet>429</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="doccomment">/// Whether `resize_with(len, max_bytes, ..)` would admit its capacity:
+<a href=#302 id=302 data-nosnippet>302</a>    /// the ceiling its reservation applies, evaluated without reserving, so a
+<a href=#303 id=303 data-nosnippet>303</a>    /// caller can decline optional growth instead of being refused.
+<a href=#304 id=304 data-nosnippet>304</a>    </span><span class="attr">#[must_use]
+<a href=#305 id=305 data-nosnippet>305</a>    </span><span class="kw">pub fn </span>admits(<span class="kw-2">&amp;</span><span class="self">self</span>, len: usize, max_bytes: usize) -&gt; bool {
+<a href=#306 id=306 data-nosnippet>306</a>        <span class="kw">let </span>slot = size_of::&lt;<span class="prelude-ty">Option</span>&lt;storage::TermId&gt;&gt;() <span class="kw">as </span>u128;
+<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw">let </span>capacity = <span class="self">self</span>.slots.capacity();
+<a href=#308 id=308 data-nosnippet>308</a>        <span class="kw">let </span>current = size_of::&lt;<span class="self">Self</span>&gt;() <span class="kw">as </span>u128 + capacity <span class="kw">as </span>u128 * slot;
+<a href=#309 id=309 data-nosnippet>309</a>        <span class="kw">let </span>target = <span class="kw">if </span>len &lt;= capacity {
+<a href=#310 id=310 data-nosnippet>310</a>            <span class="number">0
+<a href=#311 id=311 data-nosnippet>311</a>        </span>} <span class="kw">else </span>{
+<a href=#312 id=312 data-nosnippet>312</a>            len.max(capacity.saturating_mul(<span class="number">2</span>))
+<a href=#313 id=313 data-nosnippet>313</a>        };
+<a href=#314 id=314 data-nosnippet>314</a>        current + target <span class="kw">as </span>u128 * slot &lt;= max_bytes <span class="kw">as </span>u128
+<a href=#315 id=315 data-nosnippet>315</a>    }
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="doccomment">/// Remove a suffix while retaining reusable ID capacity.
+<a href=#317 id=317 data-nosnippet>317</a>    /// # Errors
+<a href=#318 id=318 data-nosnippet>318</a>    /// Refuses a longer prefix or caller work before changing any slot.
+<a href=#319 id=319 data-nosnippet>319</a>    </span><span class="kw">pub fn </span>truncate_with&lt;E&gt;(
+<a href=#320 id=320 data-nosnippet>320</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#321 id=321 data-nosnippet>321</a>        len: usize,
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#323 id=323 data-nosnippet>323</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#324 id=324 data-nosnippet>324</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#325 id=325 data-nosnippet>325</a>        <span class="kw">if </span>len &gt; <span class="self">self</span>.len() {
+<a href=#326 id=326 data-nosnippet>326</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Slot {
+<a href=#327 id=327 data-nosnippet>327</a>                slot: len,
+<a href=#328 id=328 data-nosnippet>328</a>                len: <span class="self">self</span>.len(),
+<a href=#329 id=329 data-nosnippet>329</a>            }
+<a href=#330 id=330 data-nosnippet>330</a>            .into());
+<a href=#331 id=331 data-nosnippet>331</a>        }
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">for _ in </span>len..<span class="self">self</span>.len() {
+<a href=#333 id=333 data-nosnippet>333</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#334 id=334 data-nosnippet>334</a>        }
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="self">self</span>.slots.truncate(len);
+<a href=#336 id=336 data-nosnippet>336</a>        <span class="prelude-val">Ok</span>(())
+<a href=#337 id=337 data-nosnippet>337</a>    }
+<a href=#338 id=338 data-nosnippet>338</a>    <span class="doccomment">/// Install a same-vocabulary key, storing only its ID in the frame.
+<a href=#339 id=339 data-nosnippet>339</a>    /// # Errors
+<a href=#340 id=340 data-nosnippet>340</a>    /// Refuses foreign identity, an invalid slot, or caller work before mutation.
+<a href=#341 id=341 data-nosnippet>341</a>    </span><span class="kw">pub fn </span>set_with&lt;E&gt;(
+<a href=#342 id=342 data-nosnippet>342</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#343 id=343 data-nosnippet>343</a>        slot: usize,
+<a href=#344 id=344 data-nosnippet>344</a>        key: <span class="kw-2">&amp;</span>TermKey,
+<a href=#345 id=345 data-nosnippet>345</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#346 id=346 data-nosnippet>346</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#347 id=347 data-nosnippet>347</a>        <span class="self">self</span>.set_id_with(slot, key.id, <span class="self">self</span>.scope.same(<span class="kw-2">&amp;</span>key.scope), before)
+<a href=#348 id=348 data-nosnippet>348</a>    }
+<a href=#349 id=349 data-nosnippet>349</a>
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="doccomment">/// Copy a borrowed canonical term into one existing slot without retaining
+<a href=#351 id=351 data-nosnippet>351</a>    /// another vocabulary witness. Authenticate the source against `read`
+<a href=#352 id=352 data-nosnippet>352</a>    /// before calling `before`; then admit the destination check and write
+<a href=#353 id=353 data-nosnippet>353</a>    /// through the same two callbacks as `set_with`. No storage is allocated.
+<a href=#354 id=354 data-nosnippet>354</a>    /// The reader and borrowed value remain live for this operation only.
+<a href=#355 id=355 data-nosnippet>355</a>    /// # Errors
+<a href=#356 id=356 data-nosnippet>356</a>    /// Refuses an uninterned, foreign or inaccessible source before caller work.
+<a href=#357 id=357 data-nosnippet>357</a>    /// Then refuses caller work, foreign destination or invalid destination slot
+<a href=#358 id=358 data-nosnippet>358</a>    /// before mutation, in that order.
+<a href=#359 id=359 data-nosnippet>359</a>    </span><span class="kw">pub fn </span>set_term_with&lt;<span class="lifetime">'read</span>, E&gt;(
+<a href=#360 id=360 data-nosnippet>360</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#361 id=361 data-nosnippet>361</a>        slot: usize,
+<a href=#362 id=362 data-nosnippet>362</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
+<a href=#363 id=363 data-nosnippet>363</a>        value: TermRef&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#364 id=364 data-nosnippet>364</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#365 id=365 data-nosnippet>365</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#366 id=366 data-nosnippet>366</a>        <span class="kw">let </span>read = read.into();
+<a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">let </span>id = read.selected_term(value).map_err(AssignmentError::from)<span class="question-mark">?</span>;
+<a href=#368 id=368 data-nosnippet>368</a>        <span class="self">self</span>.set_id_with(slot, id, read.accepts(<span class="kw-2">&amp;</span><span class="self">self</span>.scope), before)
+<a href=#369 id=369 data-nosnippet>369</a>    }
+<a href=#370 id=370 data-nosnippet>370</a>
+<a href=#371 id=371 data-nosnippet>371</a>    <span class="doccomment">/// Copy one present source slot using its borrowed vocabulary witness.
+<a href=#372 id=372 data-nosnippet>372</a>    /// This is metadata copying: no reader or term-prefix check is required.
+<a href=#373 id=373 data-nosnippet>373</a>    /// The destination retains its existing witness and only the ID is copied.
+<a href=#374 id=374 data-nosnippet>374</a>    /// Source presence is checked before the two destination-work callbacks.
+<a href=#375 id=375 data-nosnippet>375</a>    /// # Errors
+<a href=#376 id=376 data-nosnippet>376</a>    /// Refuses an invalid or absent source before caller work; then refuses
+<a href=#377 id=377 data-nosnippet>377</a>    /// caller work, foreign destination or invalid destination before mutation.
+<a href=#378 id=378 data-nosnippet>378</a>    </span><span class="kw">pub fn </span>copy_slot_with&lt;E&gt;(
+<a href=#379 id=379 data-nosnippet>379</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#380 id=380 data-nosnippet>380</a>        slot: usize,
+<a href=#381 id=381 data-nosnippet>381</a>        source: AssignmentSlice&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#382 id=382 data-nosnippet>382</a>        source_slot: usize,
+<a href=#383 id=383 data-nosnippet>383</a>        before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#384 id=384 data-nosnippet>384</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#385 id=385 data-nosnippet>385</a>        <span class="kw">let </span>id = source
+<a href=#386 id=386 data-nosnippet>386</a>            .slots
+<a href=#387 id=387 data-nosnippet>387</a>            .get(source_slot)
+<a href=#388 id=388 data-nosnippet>388</a>            .ok_or(AssignmentError::Slot {
+<a href=#389 id=389 data-nosnippet>389</a>                slot: source_slot,
+<a href=#390 id=390 data-nosnippet>390</a>                len: source.len(),
+<a href=#391 id=391 data-nosnippet>391</a>            })<span class="question-mark">?
+<a href=#392 id=392 data-nosnippet>392</a>            </span>.ok_or(AssignmentError::Unbound { slot: source_slot })<span class="question-mark">?</span>;
+<a href=#393 id=393 data-nosnippet>393</a>        <span class="self">self</span>.set_id_with(slot, id, <span class="self">self</span>.scope.same(source.scope), before)
+<a href=#394 id=394 data-nosnippet>394</a>    }
+<a href=#395 id=395 data-nosnippet>395</a>
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">fn </span>set_id_with&lt;E&gt;(
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#398 id=398 data-nosnippet>398</a>        slot: usize,
+<a href=#399 id=399 data-nosnippet>399</a>        id: storage::TermId,
+<a href=#400 id=400 data-nosnippet>400</a>        same_scope: bool,
+<a href=#401 id=401 data-nosnippet>401</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#402 id=402 data-nosnippet>402</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#403 id=403 data-nosnippet>403</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#404 id=404 data-nosnippet>404</a>        <span class="kw">if </span>!same_scope {
+<a href=#405 id=405 data-nosnippet>405</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
+<a href=#406 id=406 data-nosnippet>406</a>        }
+<a href=#407 id=407 data-nosnippet>407</a>        <span class="kw">let </span>len = <span class="self">self</span>.len();
+<a href=#408 id=408 data-nosnippet>408</a>        <span class="kw">let </span>target = <span class="self">self
+<a href=#409 id=409 data-nosnippet>409</a>            </span>.slots
+<a href=#410 id=410 data-nosnippet>410</a>            .get_mut(slot)
+<a href=#411 id=411 data-nosnippet>411</a>            .ok_or(AssignmentError::Slot { slot, len })<span class="question-mark">?</span>;
+<a href=#412 id=412 data-nosnippet>412</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#413 id=413 data-nosnippet>413</a>        <span class="kw-2">*</span>target = <span class="prelude-val">Some</span>(id);
+<a href=#414 id=414 data-nosnippet>414</a>        <span class="prelude-val">Ok</span>(())
+<a href=#415 id=415 data-nosnippet>415</a>    }
+<a href=#416 id=416 data-nosnippet>416</a>    <span class="doccomment">/// Clear one existing variable slot without a logical sentinel value.
+<a href=#417 id=417 data-nosnippet>417</a>    /// # Errors
+<a href=#418 id=418 data-nosnippet>418</a>    /// Refuses an invalid slot or caller work before mutation.
+<a href=#419 id=419 data-nosnippet>419</a>    </span><span class="kw">pub fn </span>clear_with&lt;E&gt;(
+<a href=#420 id=420 data-nosnippet>420</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#421 id=421 data-nosnippet>421</a>        slot: usize,
+<a href=#422 id=422 data-nosnippet>422</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#423 id=423 data-nosnippet>423</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#424 id=424 data-nosnippet>424</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#425 id=425 data-nosnippet>425</a>        <span class="kw">let </span>len = <span class="self">self</span>.len();
+<a href=#426 id=426 data-nosnippet>426</a>        <span class="kw">let </span>target = <span class="self">self
+<a href=#427 id=427 data-nosnippet>427</a>            </span>.slots
+<a href=#428 id=428 data-nosnippet>428</a>            .get_mut(slot)
+<a href=#429 id=429 data-nosnippet>429</a>            .ok_or(AssignmentError::Slot { slot, len })<span class="question-mark">?</span>;
 <a href=#430 id=430 data-nosnippet>430</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#431 id=431 data-nosnippet>431</a>        <span class="kw">for </span>slot <span class="kw">in </span>[left, right] {
-<a href=#432 id=432 data-nosnippet>432</a>            <span class="kw">if </span>slot &gt;= <span class="self">self</span>.len() {
-<a href=#433 id=433 data-nosnippet>433</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Slot {
-<a href=#434 id=434 data-nosnippet>434</a>                    slot,
-<a href=#435 id=435 data-nosnippet>435</a>                    len: <span class="self">self</span>.len(),
-<a href=#436 id=436 data-nosnippet>436</a>                }
-<a href=#437 id=437 data-nosnippet>437</a>                .into());
-<a href=#438 id=438 data-nosnippet>438</a>            }
-<a href=#439 id=439 data-nosnippet>439</a>        }
-<a href=#440 id=440 data-nosnippet>440</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#441 id=441 data-nosnippet>441</a>        <span class="self">self</span>.slots.swap(left, right);
-<a href=#442 id=442 data-nosnippet>442</a>        <span class="prelude-val">Ok</span>(())
-<a href=#443 id=443 data-nosnippet>443</a>    }
-<a href=#444 id=444 data-nosnippet>444</a>}
-<a href=#445 id=445 data-nosnippet>445</a>
-<a href=#446 id=446 data-nosnippet>446</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; AssignmentSlice&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#447 id=447 data-nosnippet>447</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>validate_with&lt;<span class="lifetime">'read</span>, E&gt;(
-<a href=#448 id=448 data-nosnippet>448</a>        <span class="self">self</span>,
-<a href=#449 id=449 data-nosnippet>449</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
-<a href=#450 id=450 data-nosnippet>450</a>        selected: <span class="kw-2">&amp;</span>[usize],
-<a href=#451 id=451 data-nosnippet>451</a>        before: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#452 id=452 data-nosnippet>452</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#453 id=453 data-nosnippet>453</a>        <span class="kw">let </span>read = read.into();
-<a href=#454 id=454 data-nosnippet>454</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#455 id=455 data-nosnippet>455</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
-<a href=#456 id=456 data-nosnippet>456</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
-<a href=#457 id=457 data-nosnippet>457</a>        }
-<a href=#458 id=458 data-nosnippet>458</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>slot <span class="kw">in </span>selected {
-<a href=#459 id=459 data-nosnippet>459</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#460 id=460 data-nosnippet>460</a>            <span class="kw">let </span>id = <span class="self">self
-<a href=#461 id=461 data-nosnippet>461</a>                </span>.slots
-<a href=#462 id=462 data-nosnippet>462</a>                .get(slot)
-<a href=#463 id=463 data-nosnippet>463</a>                .ok_or(AssignmentError::Slot {
-<a href=#464 id=464 data-nosnippet>464</a>                    slot,
-<a href=#465 id=465 data-nosnippet>465</a>                    len: <span class="self">self</span>.len(),
-<a href=#466 id=466 data-nosnippet>466</a>                })<span class="question-mark">?
-<a href=#467 id=467 data-nosnippet>467</a>                </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
-<a href=#468 id=468 data-nosnippet>468</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#469 id=469 data-nosnippet>469</a>            <span class="kw">if </span>!read.contains(id) {
-<a href=#470 id=470 data-nosnippet>470</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::OutsidePrefix).into());
-<a href=#471 id=471 data-nosnippet>471</a>            }
+<a href=#431 id=431 data-nosnippet>431</a>        <span class="kw-2">*</span>target = <span class="prelude-val">None</span>;
+<a href=#432 id=432 data-nosnippet>432</a>        <span class="prelude-val">Ok</span>(())
+<a href=#433 id=433 data-nosnippet>433</a>    }
+<a href=#434 id=434 data-nosnippet>434</a>
+<a href=#435 id=435 data-nosnippet>435</a>    <span class="doccomment">/// Exchange two variable slots, including their bound or absent state.
+<a href=#436 id=436 data-nosnippet>436</a>    /// This is metadata movement, not semantic ordering of term identities.
+<a href=#437 id=437 data-nosnippet>437</a>    /// # Errors
+<a href=#438 id=438 data-nosnippet>438</a>    /// Refuses either invalid index or caller work before changing either slot.
+<a href=#439 id=439 data-nosnippet>439</a>    </span><span class="kw">pub fn </span>swap_with&lt;E&gt;(
+<a href=#440 id=440 data-nosnippet>440</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#441 id=441 data-nosnippet>441</a>        left: usize,
+<a href=#442 id=442 data-nosnippet>442</a>        right: usize,
+<a href=#443 id=443 data-nosnippet>443</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#444 id=444 data-nosnippet>444</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#445 id=445 data-nosnippet>445</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#446 id=446 data-nosnippet>446</a>        <span class="kw">for </span>slot <span class="kw">in </span>[left, right] {
+<a href=#447 id=447 data-nosnippet>447</a>            <span class="kw">if </span>slot &gt;= <span class="self">self</span>.len() {
+<a href=#448 id=448 data-nosnippet>448</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Slot {
+<a href=#449 id=449 data-nosnippet>449</a>                    slot,
+<a href=#450 id=450 data-nosnippet>450</a>                    len: <span class="self">self</span>.len(),
+<a href=#451 id=451 data-nosnippet>451</a>                }
+<a href=#452 id=452 data-nosnippet>452</a>                .into());
+<a href=#453 id=453 data-nosnippet>453</a>            }
+<a href=#454 id=454 data-nosnippet>454</a>        }
+<a href=#455 id=455 data-nosnippet>455</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#456 id=456 data-nosnippet>456</a>        <span class="self">self</span>.slots.swap(left, right);
+<a href=#457 id=457 data-nosnippet>457</a>        <span class="prelude-val">Ok</span>(())
+<a href=#458 id=458 data-nosnippet>458</a>    }
+<a href=#459 id=459 data-nosnippet>459</a>}
+<a href=#460 id=460 data-nosnippet>460</a>
+<a href=#461 id=461 data-nosnippet>461</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; AssignmentSlice&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#462 id=462 data-nosnippet>462</a>    <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>validate_with&lt;<span class="lifetime">'read</span>, E&gt;(
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="self">self</span>,
+<a href=#464 id=464 data-nosnippet>464</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
+<a href=#465 id=465 data-nosnippet>465</a>        selected: <span class="kw-2">&amp;</span>[usize],
+<a href=#466 id=466 data-nosnippet>466</a>        before: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#467 id=467 data-nosnippet>467</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#468 id=468 data-nosnippet>468</a>        <span class="kw">let </span>read = read.into();
+<a href=#469 id=469 data-nosnippet>469</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#470 id=470 data-nosnippet>470</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
+<a href=#471 id=471 data-nosnippet>471</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
 <a href=#472 id=472 data-nosnippet>472</a>        }
-<a href=#473 id=473 data-nosnippet>473</a>        <span class="prelude-val">Ok</span>(())
-<a href=#474 id=474 data-nosnippet>474</a>    }
-<a href=#475 id=475 data-nosnippet>475</a>
-<a href=#476 id=476 data-nosnippet>476</a>    <span class="doccomment">/// Resolve one variable slot directly, without cloning an identity witness
-<a href=#477 id=477 data-nosnippet>477</a>    /// or validating unrelated cells. Absence is distinct from an invalid slot.
-<a href=#478 id=478 data-nosnippet>478</a>    /// # Errors
-<a href=#479 id=479 data-nosnippet>479</a>    /// Refuses foreign scope, slot/prefix bounds, or the caller's work boundary.
-<a href=#480 id=480 data-nosnippet>480</a>    </span><span class="kw">pub fn </span>term_with&lt;<span class="lifetime">'read</span>, E&gt;(
-<a href=#481 id=481 data-nosnippet>481</a>        <span class="self">self</span>,
-<a href=#482 id=482 data-nosnippet>482</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
-<a href=#483 id=483 data-nosnippet>483</a>        slot: usize,
-<a href=#484 id=484 data-nosnippet>484</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#485 id=485 data-nosnippet>485</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;TermRef&lt;<span class="lifetime">'read</span>&gt;&gt;, AssignmentFailure&lt;E&gt;&gt; {
-<a href=#486 id=486 data-nosnippet>486</a>        <span class="kw">let </span>read = read.into();
-<a href=#487 id=487 data-nosnippet>487</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#488 id=488 data-nosnippet>488</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
-<a href=#489 id=489 data-nosnippet>489</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
-<a href=#490 id=490 data-nosnippet>490</a>        }
-<a href=#491 id=491 data-nosnippet>491</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#492 id=492 data-nosnippet>492</a>        <span class="kw">let </span>id = <span class="self">self</span>.slots.get(slot).ok_or(AssignmentError::Slot {
-<a href=#493 id=493 data-nosnippet>493</a>            slot,
-<a href=#494 id=494 data-nosnippet>494</a>            len: <span class="self">self</span>.len(),
-<a href=#495 id=495 data-nosnippet>495</a>        })<span class="question-mark">?</span>;
-<a href=#496 id=496 data-nosnippet>496</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(id) = id <span class="kw">else </span>{
-<a href=#497 id=497 data-nosnippet>497</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#498 id=498 data-nosnippet>498</a>        };
-<a href=#499 id=499 data-nosnippet>499</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#500 id=500 data-nosnippet>500</a>        read.resolve(<span class="kw-2">*</span>id)
-<a href=#501 id=501 data-nosnippet>501</a>            .map(<span class="prelude-val">Some</span>)
-<a href=#502 id=502 data-nosnippet>502</a>            .ok_or_else(|| AssignmentError::Read(ReadError::OutsidePrefix).into())
-<a href=#503 id=503 data-nosnippet>503</a>    }
-<a href=#504 id=504 data-nosnippet>504</a>
-<a href=#505 id=505 data-nosnippet>505</a>    <span class="doccomment">/// Number of selected variable slots.
-<a href=#506 id=506 data-nosnippet>506</a>    </span><span class="attr">#[must_use]
-<a href=#507 id=507 data-nosnippet>507</a>    </span><span class="kw">pub fn </span>len(<span class="self">self</span>) -&gt; usize {
-<a href=#508 id=508 data-nosnippet>508</a>        <span class="self">self</span>.slots.len()
-<a href=#509 id=509 data-nosnippet>509</a>    }
-<a href=#510 id=510 data-nosnippet>510</a>    <span class="doccomment">/// Whether this selected prefix has no slots.
-<a href=#511 id=511 data-nosnippet>511</a>    </span><span class="attr">#[must_use]
-<a href=#512 id=512 data-nosnippet>512</a>    </span><span class="kw">pub fn </span>is_empty(<span class="self">self</span>) -&gt; bool {
-<a href=#513 id=513 data-nosnippet>513</a>        <span class="self">self</span>.slots.is_empty()
-<a href=#514 id=514 data-nosnippet>514</a>    }
-<a href=#515 id=515 data-nosnippet>515</a>    <span class="doccomment">/// Borrow a shorter source-variable prefix without copying metadata.
-<a href=#516 id=516 data-nosnippet>516</a>    /// # Errors
-<a href=#517 id=517 data-nosnippet>517</a>    /// Refuses an end beyond the selected slice.
-<a href=#518 id=518 data-nosnippet>518</a>    </span><span class="kw">pub fn </span>prefix(<span class="self">self</span>, end: usize) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>, AssignmentError&gt; {
-<a href=#519 id=519 data-nosnippet>519</a>        <span class="kw">let </span>slots = <span class="self">self</span>.slots.get(..end).ok_or(AssignmentError::Slot {
-<a href=#520 id=520 data-nosnippet>520</a>            slot: end,
-<a href=#521 id=521 data-nosnippet>521</a>            len: <span class="self">self</span>.len(),
-<a href=#522 id=522 data-nosnippet>522</a>        })<span class="question-mark">?</span>;
-<a href=#523 id=523 data-nosnippet>523</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
-<a href=#524 id=524 data-nosnippet>524</a>            scope: <span class="self">self</span>.scope,
-<a href=#525 id=525 data-nosnippet>525</a>            slots,
-<a href=#526 id=526 data-nosnippet>526</a>        })
-<a href=#527 id=527 data-nosnippet>527</a>    }
-<a href=#528 id=528 data-nosnippet>528</a>    <span class="doccomment">/// Read presence only; false denotes an actual absent slot.
-<a href=#529 id=529 data-nosnippet>529</a>    /// # Errors
-<a href=#530 id=530 data-nosnippet>530</a>    /// Refuses an invalid slot instead of treating it as absent.
-<a href=#531 id=531 data-nosnippet>531</a>    </span><span class="kw">pub fn </span>is_bound(<span class="self">self</span>, slot: usize) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentError&gt; {
-<a href=#532 id=532 data-nosnippet>532</a>        <span class="prelude-val">Ok</span>(<span class="self">self
-<a href=#533 id=533 data-nosnippet>533</a>            </span>.slots
-<a href=#534 id=534 data-nosnippet>534</a>            .get(slot)
-<a href=#535 id=535 data-nosnippet>535</a>            .ok_or(AssignmentError::Slot {
-<a href=#536 id=536 data-nosnippet>536</a>                slot,
-<a href=#537 id=537 data-nosnippet>537</a>                len: <span class="self">self</span>.len(),
-<a href=#538 id=538 data-nosnippet>538</a>            })<span class="question-mark">?
-<a href=#539 id=539 data-nosnippet>539</a>            </span>.is_some())
-<a href=#540 id=540 data-nosnippet>540</a>    }
-<a href=#541 id=541 data-nosnippet>541</a>    <span class="doccomment">/// Retain one transient scope witness for a present term.
-<a href=#542 id=542 data-nosnippet>542</a>    /// # Errors
-<a href=#543 id=543 data-nosnippet>543</a>    /// Refuses an invalid slot; absent valid slots return None.
-<a href=#544 id=544 data-nosnippet>544</a>    </span><span class="kw">pub fn </span>key(<span class="self">self</span>, slot: usize) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;TermKey&gt;, AssignmentError&gt; {
-<a href=#545 id=545 data-nosnippet>545</a>        <span class="prelude-val">Ok</span>(<span class="self">self
-<a href=#546 id=546 data-nosnippet>546</a>            </span>.slots
-<a href=#547 id=547 data-nosnippet>547</a>            .get(slot)
-<a href=#548 id=548 data-nosnippet>548</a>            .ok_or(AssignmentError::Slot {
-<a href=#549 id=549 data-nosnippet>549</a>                slot,
-<a href=#550 id=550 data-nosnippet>550</a>                len: <span class="self">self</span>.len(),
-<a href=#551 id=551 data-nosnippet>551</a>            })<span class="question-mark">?
-<a href=#552 id=552 data-nosnippet>552</a>            </span>.map(|id| TermKey {
-<a href=#553 id=553 data-nosnippet>553</a>                scope: <span class="self">self</span>.scope.clone(),
-<a href=#554 id=554 data-nosnippet>554</a>                id,
-<a href=#555 id=555 data-nosnippet>555</a>            }))
-<a href=#556 id=556 data-nosnippet>556</a>    }
-<a href=#557 id=557 data-nosnippet>557</a>    <span class="doccomment">/// Compare a present slot and a key by canonical identity order.
-<a href=#558 id=558 data-nosnippet>558</a>    /// This order is useful for an index within one vocabulary. It is not ASP
-<a href=#559 id=559 data-nosnippet>559</a>    /// term order and must not determine a logical comparison or output order.
-<a href=#560 id=560 data-nosnippet>560</a>    /// # Errors
-<a href=#561 id=561 data-nosnippet>561</a>    /// Refuses a foreign scope, an invalid slot, or an absent value.
-<a href=#562 id=562 data-nosnippet>562</a>    </span><span class="kw">pub fn </span>compare_key(
-<a href=#563 id=563 data-nosnippet>563</a>        <span class="self">self</span>,
-<a href=#564 id=564 data-nosnippet>564</a>        slot: usize,
-<a href=#565 id=565 data-nosnippet>565</a>        key: <span class="kw-2">&amp;</span>TermKey,
-<a href=#566 id=566 data-nosnippet>566</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;std::cmp::Ordering, AssignmentError&gt; {
-<a href=#567 id=567 data-nosnippet>567</a>        <span class="kw">if </span>!<span class="self">self</span>.scope.same(<span class="kw-2">&amp;</span>key.scope) {
-<a href=#568 id=568 data-nosnippet>568</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into());
-<a href=#569 id=569 data-nosnippet>569</a>        }
-<a href=#570 id=570 data-nosnippet>570</a>        <span class="kw">let </span>id = <span class="self">self
-<a href=#571 id=571 data-nosnippet>571</a>            </span>.slots
-<a href=#572 id=572 data-nosnippet>572</a>            .get(slot)
-<a href=#573 id=573 data-nosnippet>573</a>            .ok_or(AssignmentError::Slot {
-<a href=#574 id=574 data-nosnippet>574</a>                slot,
-<a href=#575 id=575 data-nosnippet>575</a>                len: <span class="self">self</span>.len(),
-<a href=#576 id=576 data-nosnippet>576</a>            })<span class="question-mark">?
-<a href=#577 id=577 data-nosnippet>577</a>            </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
-<a href=#578 id=578 data-nosnippet>578</a>        <span class="prelude-val">Ok</span>(id.cmp(<span class="kw-2">&amp;</span>key.id))
-<a href=#579 id=579 data-nosnippet>579</a>    }
-<a href=#580 id=580 data-nosnippet>580</a>    <span class="doccomment">/// Compare two present slots by canonical identity order without allocating
-<a href=#581 id=581 data-nosnippet>581</a>    /// or cloning a vocabulary witness. This is not ASP term order.
-<a href=#582 id=582 data-nosnippet>582</a>    /// As with `compare_key`, vocabulary authentication precedes slot checks;
-<a href=#583 id=583 data-nosnippet>583</a>    /// this operation then checks the left slot before the right slot.
-<a href=#584 id=584 data-nosnippet>584</a>    /// Equality does not establish readability through a particular snapshot;
-<a href=#585 id=585 data-nosnippet>585</a>    /// use the ordinary checked reader or `bind_with` at that boundary.
-<a href=#586 id=586 data-nosnippet>586</a>    /// # Errors
-<a href=#587 id=587 data-nosnippet>587</a>    /// Refuses foreign vocabularies, invalid slots and absent values.
-<a href=#588 id=588 data-nosnippet>588</a>    </span><span class="kw">pub fn </span>compare_slot(
-<a href=#589 id=589 data-nosnippet>589</a>        <span class="self">self</span>,
-<a href=#590 id=590 data-nosnippet>590</a>        slot: usize,
-<a href=#591 id=591 data-nosnippet>591</a>        other: AssignmentSlice&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#592 id=592 data-nosnippet>592</a>        other_slot: usize,
-<a href=#593 id=593 data-nosnippet>593</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;std::cmp::Ordering, AssignmentError&gt; {
-<a href=#594 id=594 data-nosnippet>594</a>        <span class="kw">if </span>!<span class="self">self</span>.scope.same(other.scope) {
-<a href=#595 id=595 data-nosnippet>595</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into());
-<a href=#596 id=596 data-nosnippet>596</a>        }
-<a href=#597 id=597 data-nosnippet>597</a>        <span class="kw">let </span>left = <span class="self">self
-<a href=#598 id=598 data-nosnippet>598</a>            </span>.slots
-<a href=#599 id=599 data-nosnippet>599</a>            .get(slot)
-<a href=#600 id=600 data-nosnippet>600</a>            .ok_or(AssignmentError::Slot {
-<a href=#601 id=601 data-nosnippet>601</a>                slot,
-<a href=#602 id=602 data-nosnippet>602</a>                len: <span class="self">self</span>.len(),
-<a href=#603 id=603 data-nosnippet>603</a>            })<span class="question-mark">?
-<a href=#604 id=604 data-nosnippet>604</a>            </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
-<a href=#605 id=605 data-nosnippet>605</a>        <span class="kw">let </span>right = other
-<a href=#606 id=606 data-nosnippet>606</a>            .slots
-<a href=#607 id=607 data-nosnippet>607</a>            .get(other_slot)
-<a href=#608 id=608 data-nosnippet>608</a>            .ok_or(AssignmentError::Slot {
-<a href=#609 id=609 data-nosnippet>609</a>                slot: other_slot,
-<a href=#610 id=610 data-nosnippet>610</a>                len: other.len(),
-<a href=#611 id=611 data-nosnippet>611</a>            })<span class="question-mark">?
-<a href=#612 id=612 data-nosnippet>612</a>            </span>.ok_or(AssignmentError::Unbound { slot: other_slot })<span class="question-mark">?</span>;
-<a href=#613 id=613 data-nosnippet>613</a>        <span class="prelude-val">Ok</span>(left.cmp(<span class="kw-2">&amp;</span>right))
-<a href=#614 id=614 data-nosnippet>614</a>    }
-<a href=#615 id=615 data-nosnippet>615</a>    <span class="doccomment">/// Copy only ID slots, with one witness for the resulting frame.
-<a href=#616 id=616 data-nosnippet>616</a>    /// # Errors
-<a href=#617 id=617 data-nosnippet>617</a>    /// Returns named capacity or caller refusal; no partial frame is returned.
-<a href=#618 id=618 data-nosnippet>618</a>    </span><span class="kw">pub fn </span>copy_with&lt;E&gt;(
-<a href=#619 id=619 data-nosnippet>619</a>        <span class="self">self</span>,
-<a href=#620 id=620 data-nosnippet>620</a>        max_bytes: usize,
-<a href=#621 id=621 data-nosnippet>621</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#622 id=622 data-nosnippet>622</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;TermAssignment, AssignmentFailure&lt;E&gt;&gt; {
-<a href=#623 id=623 data-nosnippet>623</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#624 id=624 data-nosnippet>624</a>        <span class="kw">let </span><span class="kw-2">mut </span>result = TermAssignment {
-<a href=#625 id=625 data-nosnippet>625</a>            scope: <span class="self">self</span>.scope.clone(),
-<a href=#626 id=626 data-nosnippet>626</a>            slots: Vec::new(),
-<a href=#627 id=627 data-nosnippet>627</a>        };
-<a href=#628 id=628 data-nosnippet>628</a>        result.copy_from_with(<span class="self">self</span>, max_bytes, before)<span class="question-mark">?</span>;
-<a href=#629 id=629 data-nosnippet>629</a>        <span class="prelude-val">Ok</span>(result)
-<a href=#630 id=630 data-nosnippet>630</a>    }
-<a href=#631 id=631 data-nosnippet>631</a>    <span class="doccomment">/// Validate this exact selected slice and borrow a resolved binding view.
-<a href=#632 id=632 data-nosnippet>632</a>    /// Costs O(slots), allocates nothing, and checks empty slots too. A newer
-<a href=#633 id=633 data-nosnippet>633</a>    /// unselected suffix cannot reject this prefix. The reader bounds view life.
-<a href=#634 id=634 data-nosnippet>634</a>    /// # Errors
-<a href=#635 id=635 data-nosnippet>635</a>    /// Refuses foreign/missing-prefix identities or caller work, never as absence.
-<a href=#636 id=636 data-nosnippet>636</a>    </span><span class="kw">pub fn </span>bind_with&lt;<span class="lifetime">'read</span>, E&gt;(
-<a href=#637 id=637 data-nosnippet>637</a>        <span class="self">self</span>,
-<a href=#638 id=638 data-nosnippet>638</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
-<a href=#639 id=639 data-nosnippet>639</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#640 id=640 data-nosnippet>640</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;BindingView&lt;<span class="lifetime">'read</span>&gt;, AssignmentFailure&lt;E&gt;&gt;
-<a href=#641 id=641 data-nosnippet>641</a>    <span class="kw">where
-<a href=#642 id=642 data-nosnippet>642</a>        </span><span class="lifetime">'a</span>: <span class="lifetime">'read</span>,
-<a href=#643 id=643 data-nosnippet>643</a>    {
-<a href=#644 id=644 data-nosnippet>644</a>        <span class="kw">let </span>read = read.into();
-<a href=#645 id=645 data-nosnippet>645</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#646 id=646 data-nosnippet>646</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
-<a href=#647 id=647 data-nosnippet>647</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
-<a href=#648 id=648 data-nosnippet>648</a>        }
-<a href=#649 id=649 data-nosnippet>649</a>        <span class="kw">for </span>slot <span class="kw">in </span><span class="self">self</span>.slots {
-<a href=#650 id=650 data-nosnippet>650</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#651 id=651 data-nosnippet>651</a>            <span class="kw">if </span>slot.is_some_and(|id| !read.contains(id)) {
-<a href=#652 id=652 data-nosnippet>652</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::OutsidePrefix).into());
-<a href=#653 id=653 data-nosnippet>653</a>            }
-<a href=#654 id=654 data-nosnippet>654</a>        }
-<a href=#655 id=655 data-nosnippet>655</a>        <span class="prelude-val">Ok</span>(BindingView::canonical(read, <span class="self">self</span>.slots))
-<a href=#656 id=656 data-nosnippet>656</a>    }
-<a href=#657 id=657 data-nosnippet>657</a>}
-<a href=#658 id=658 data-nosnippet>658</a>
-<a href=#659 id=659 data-nosnippet>659</a><span class="kw">impl </span>TermSet {
-<a href=#660 id=660 data-nosnippet>660</a>    <span class="doccomment">/// Exact number of explicitly selected roots.
-<a href=#661 id=661 data-nosnippet>661</a>    </span><span class="attr">#[must_use]
-<a href=#662 id=662 data-nosnippet>662</a>    </span><span class="kw">pub fn </span>len(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
-<a href=#663 id=663 data-nosnippet>663</a>        <span class="self">self</span>.count
-<a href=#664 id=664 data-nosnippet>664</a>    }
-<a href=#665 id=665 data-nosnippet>665</a>    <span class="doccomment">/// Whether no root is selected.
-<a href=#666 id=666 data-nosnippet>666</a>    </span><span class="attr">#[must_use]
-<a href=#667 id=667 data-nosnippet>667</a>    </span><span class="kw">pub fn </span>is_empty(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#668 id=668 data-nosnippet>668</a>        <span class="self">self</span>.count == <span class="number">0
-<a href=#669 id=669 data-nosnippet>669</a>    </span>}
-<a href=#670 id=670 data-nosnippet>670</a>    <span class="doccomment">/// Set header and bitset capacity; referenced payload belongs to the catalog.
-<a href=#671 id=671 data-nosnippet>671</a>    </span><span class="attr">#[must_use]
-<a href=#672 id=672 data-nosnippet>672</a>    </span><span class="kw">pub fn </span>retained_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
-<a href=#673 id=673 data-nosnippet>673</a>        size_of::&lt;<span class="self">Self</span>&gt;() + <span class="self">self</span>.words.capacity() * size_of::&lt;u64&gt;()
-<a href=#674 id=674 data-nosnippet>674</a>    }
-<a href=#675 id=675 data-nosnippet>675</a>    <span class="doccomment">/// Exact selected-root membership within this vocabulary.
-<a href=#676 id=676 data-nosnippet>676</a>    /// # Errors
-<a href=#677 id=677 data-nosnippet>677</a>    /// Refuses foreign keys or caller work before reporting membership.
-<a href=#678 id=678 data-nosnippet>678</a>    </span><span class="kw">pub fn </span>contains_with&lt;E&gt;(
-<a href=#679 id=679 data-nosnippet>679</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#680 id=680 data-nosnippet>680</a>        key: <span class="kw-2">&amp;</span>TermKey,
-<a href=#681 id=681 data-nosnippet>681</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#682 id=682 data-nosnippet>682</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentFailure&lt;E&gt;&gt; {
-<a href=#683 id=683 data-nosnippet>683</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#684 id=684 data-nosnippet>684</a>        check_scope(<span class="kw-2">&amp;</span><span class="self">self</span>.scope, <span class="kw-2">&amp;</span>key.scope)<span class="question-mark">?</span>;
-<a href=#685 id=685 data-nosnippet>685</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#686 id=686 data-nosnippet>686</a>        <span class="kw">let </span>position = key.id.position();
-<a href=#687 id=687 data-nosnippet>687</a>        <span class="prelude-val">Ok</span>(position / <span class="number">64 </span>&lt; <span class="self">self</span>.words.len() &amp;&amp; <span class="self">self</span>.words.contains(position))
-<a href=#688 id=688 data-nosnippet>688</a>    }
-<a href=#689 id=689 data-nosnippet>689</a>    <span class="doccomment">/// Select a root once. A duplicate does not reserve or charge another term.
-<a href=#690 id=690 data-nosnippet>690</a>    /// Bytes bound this set's header and old/replacement word capacities.
+<a href=#473 id=473 data-nosnippet>473</a>        <span class="kw">for </span><span class="kw-2">&amp;</span>slot <span class="kw">in </span>selected {
+<a href=#474 id=474 data-nosnippet>474</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#475 id=475 data-nosnippet>475</a>            <span class="kw">let </span>id = <span class="self">self
+<a href=#476 id=476 data-nosnippet>476</a>                </span>.slots
+<a href=#477 id=477 data-nosnippet>477</a>                .get(slot)
+<a href=#478 id=478 data-nosnippet>478</a>                .ok_or(AssignmentError::Slot {
+<a href=#479 id=479 data-nosnippet>479</a>                    slot,
+<a href=#480 id=480 data-nosnippet>480</a>                    len: <span class="self">self</span>.len(),
+<a href=#481 id=481 data-nosnippet>481</a>                })<span class="question-mark">?
+<a href=#482 id=482 data-nosnippet>482</a>                </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
+<a href=#483 id=483 data-nosnippet>483</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#484 id=484 data-nosnippet>484</a>            <span class="kw">if </span>!read.contains(id) {
+<a href=#485 id=485 data-nosnippet>485</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::OutsidePrefix).into());
+<a href=#486 id=486 data-nosnippet>486</a>            }
+<a href=#487 id=487 data-nosnippet>487</a>        }
+<a href=#488 id=488 data-nosnippet>488</a>        <span class="prelude-val">Ok</span>(())
+<a href=#489 id=489 data-nosnippet>489</a>    }
+<a href=#490 id=490 data-nosnippet>490</a>
+<a href=#491 id=491 data-nosnippet>491</a>    <span class="doccomment">/// Resolve one variable slot directly, without cloning an identity witness
+<a href=#492 id=492 data-nosnippet>492</a>    /// or validating unrelated cells. Absence is distinct from an invalid slot.
+<a href=#493 id=493 data-nosnippet>493</a>    /// # Errors
+<a href=#494 id=494 data-nosnippet>494</a>    /// Refuses foreign scope, slot/prefix bounds, or the caller's work boundary.
+<a href=#495 id=495 data-nosnippet>495</a>    </span><span class="kw">pub fn </span>term_with&lt;<span class="lifetime">'read</span>, E&gt;(
+<a href=#496 id=496 data-nosnippet>496</a>        <span class="self">self</span>,
+<a href=#497 id=497 data-nosnippet>497</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
+<a href=#498 id=498 data-nosnippet>498</a>        slot: usize,
+<a href=#499 id=499 data-nosnippet>499</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#500 id=500 data-nosnippet>500</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;TermRef&lt;<span class="lifetime">'read</span>&gt;&gt;, AssignmentFailure&lt;E&gt;&gt; {
+<a href=#501 id=501 data-nosnippet>501</a>        <span class="kw">let </span>read = read.into();
+<a href=#502 id=502 data-nosnippet>502</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#503 id=503 data-nosnippet>503</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
+<a href=#504 id=504 data-nosnippet>504</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
+<a href=#505 id=505 data-nosnippet>505</a>        }
+<a href=#506 id=506 data-nosnippet>506</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#507 id=507 data-nosnippet>507</a>        <span class="kw">let </span>id = <span class="self">self</span>.slots.get(slot).ok_or(AssignmentError::Slot {
+<a href=#508 id=508 data-nosnippet>508</a>            slot,
+<a href=#509 id=509 data-nosnippet>509</a>            len: <span class="self">self</span>.len(),
+<a href=#510 id=510 data-nosnippet>510</a>        })<span class="question-mark">?</span>;
+<a href=#511 id=511 data-nosnippet>511</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(id) = id <span class="kw">else </span>{
+<a href=#512 id=512 data-nosnippet>512</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#513 id=513 data-nosnippet>513</a>        };
+<a href=#514 id=514 data-nosnippet>514</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#515 id=515 data-nosnippet>515</a>        read.resolve(<span class="kw-2">*</span>id)
+<a href=#516 id=516 data-nosnippet>516</a>            .map(<span class="prelude-val">Some</span>)
+<a href=#517 id=517 data-nosnippet>517</a>            .ok_or_else(|| AssignmentError::Read(ReadError::OutsidePrefix).into())
+<a href=#518 id=518 data-nosnippet>518</a>    }
+<a href=#519 id=519 data-nosnippet>519</a>
+<a href=#520 id=520 data-nosnippet>520</a>    <span class="doccomment">/// Number of selected variable slots.
+<a href=#521 id=521 data-nosnippet>521</a>    </span><span class="attr">#[must_use]
+<a href=#522 id=522 data-nosnippet>522</a>    </span><span class="kw">pub fn </span>len(<span class="self">self</span>) -&gt; usize {
+<a href=#523 id=523 data-nosnippet>523</a>        <span class="self">self</span>.slots.len()
+<a href=#524 id=524 data-nosnippet>524</a>    }
+<a href=#525 id=525 data-nosnippet>525</a>    <span class="doccomment">/// Whether this selected prefix has no slots.
+<a href=#526 id=526 data-nosnippet>526</a>    </span><span class="attr">#[must_use]
+<a href=#527 id=527 data-nosnippet>527</a>    </span><span class="kw">pub fn </span>is_empty(<span class="self">self</span>) -&gt; bool {
+<a href=#528 id=528 data-nosnippet>528</a>        <span class="self">self</span>.slots.is_empty()
+<a href=#529 id=529 data-nosnippet>529</a>    }
+<a href=#530 id=530 data-nosnippet>530</a>    <span class="doccomment">/// Borrow a shorter source-variable prefix without copying metadata.
+<a href=#531 id=531 data-nosnippet>531</a>    /// # Errors
+<a href=#532 id=532 data-nosnippet>532</a>    /// Refuses an end beyond the selected slice.
+<a href=#533 id=533 data-nosnippet>533</a>    </span><span class="kw">pub fn </span>prefix(<span class="self">self</span>, end: usize) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>, AssignmentError&gt; {
+<a href=#534 id=534 data-nosnippet>534</a>        <span class="kw">let </span>slots = <span class="self">self</span>.slots.get(..end).ok_or(AssignmentError::Slot {
+<a href=#535 id=535 data-nosnippet>535</a>            slot: end,
+<a href=#536 id=536 data-nosnippet>536</a>            len: <span class="self">self</span>.len(),
+<a href=#537 id=537 data-nosnippet>537</a>        })<span class="question-mark">?</span>;
+<a href=#538 id=538 data-nosnippet>538</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
+<a href=#539 id=539 data-nosnippet>539</a>            scope: <span class="self">self</span>.scope,
+<a href=#540 id=540 data-nosnippet>540</a>            slots,
+<a href=#541 id=541 data-nosnippet>541</a>        })
+<a href=#542 id=542 data-nosnippet>542</a>    }
+<a href=#543 id=543 data-nosnippet>543</a>    <span class="doccomment">/// Read presence only; false denotes an actual absent slot.
+<a href=#544 id=544 data-nosnippet>544</a>    /// # Errors
+<a href=#545 id=545 data-nosnippet>545</a>    /// Refuses an invalid slot instead of treating it as absent.
+<a href=#546 id=546 data-nosnippet>546</a>    </span><span class="kw">pub fn </span>is_bound(<span class="self">self</span>, slot: usize) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentError&gt; {
+<a href=#547 id=547 data-nosnippet>547</a>        <span class="prelude-val">Ok</span>(<span class="self">self
+<a href=#548 id=548 data-nosnippet>548</a>            </span>.slots
+<a href=#549 id=549 data-nosnippet>549</a>            .get(slot)
+<a href=#550 id=550 data-nosnippet>550</a>            .ok_or(AssignmentError::Slot {
+<a href=#551 id=551 data-nosnippet>551</a>                slot,
+<a href=#552 id=552 data-nosnippet>552</a>                len: <span class="self">self</span>.len(),
+<a href=#553 id=553 data-nosnippet>553</a>            })<span class="question-mark">?
+<a href=#554 id=554 data-nosnippet>554</a>            </span>.is_some())
+<a href=#555 id=555 data-nosnippet>555</a>    }
+<a href=#556 id=556 data-nosnippet>556</a>    <span class="doccomment">/// Retain one transient scope witness for a present term.
+<a href=#557 id=557 data-nosnippet>557</a>    /// # Errors
+<a href=#558 id=558 data-nosnippet>558</a>    /// Refuses an invalid slot; absent valid slots return None.
+<a href=#559 id=559 data-nosnippet>559</a>    </span><span class="kw">pub fn </span>key(<span class="self">self</span>, slot: usize) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;TermKey&gt;, AssignmentError&gt; {
+<a href=#560 id=560 data-nosnippet>560</a>        <span class="prelude-val">Ok</span>(<span class="self">self
+<a href=#561 id=561 data-nosnippet>561</a>            </span>.slots
+<a href=#562 id=562 data-nosnippet>562</a>            .get(slot)
+<a href=#563 id=563 data-nosnippet>563</a>            .ok_or(AssignmentError::Slot {
+<a href=#564 id=564 data-nosnippet>564</a>                slot,
+<a href=#565 id=565 data-nosnippet>565</a>                len: <span class="self">self</span>.len(),
+<a href=#566 id=566 data-nosnippet>566</a>            })<span class="question-mark">?
+<a href=#567 id=567 data-nosnippet>567</a>            </span>.map(|id| TermKey {
+<a href=#568 id=568 data-nosnippet>568</a>                scope: <span class="self">self</span>.scope.clone(),
+<a href=#569 id=569 data-nosnippet>569</a>                id,
+<a href=#570 id=570 data-nosnippet>570</a>            }))
+<a href=#571 id=571 data-nosnippet>571</a>    }
+<a href=#572 id=572 data-nosnippet>572</a>    <span class="doccomment">/// Compare a present slot and a key by canonical identity order.
+<a href=#573 id=573 data-nosnippet>573</a>    /// This order is useful for an index within one vocabulary. It is not ASP
+<a href=#574 id=574 data-nosnippet>574</a>    /// term order and must not determine a logical comparison or output order.
+<a href=#575 id=575 data-nosnippet>575</a>    /// # Errors
+<a href=#576 id=576 data-nosnippet>576</a>    /// Refuses a foreign scope, an invalid slot, or an absent value.
+<a href=#577 id=577 data-nosnippet>577</a>    </span><span class="kw">pub fn </span>compare_key(
+<a href=#578 id=578 data-nosnippet>578</a>        <span class="self">self</span>,
+<a href=#579 id=579 data-nosnippet>579</a>        slot: usize,
+<a href=#580 id=580 data-nosnippet>580</a>        key: <span class="kw-2">&amp;</span>TermKey,
+<a href=#581 id=581 data-nosnippet>581</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;std::cmp::Ordering, AssignmentError&gt; {
+<a href=#582 id=582 data-nosnippet>582</a>        <span class="kw">if </span>!<span class="self">self</span>.scope.same(<span class="kw-2">&amp;</span>key.scope) {
+<a href=#583 id=583 data-nosnippet>583</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into());
+<a href=#584 id=584 data-nosnippet>584</a>        }
+<a href=#585 id=585 data-nosnippet>585</a>        <span class="kw">let </span>id = <span class="self">self
+<a href=#586 id=586 data-nosnippet>586</a>            </span>.slots
+<a href=#587 id=587 data-nosnippet>587</a>            .get(slot)
+<a href=#588 id=588 data-nosnippet>588</a>            .ok_or(AssignmentError::Slot {
+<a href=#589 id=589 data-nosnippet>589</a>                slot,
+<a href=#590 id=590 data-nosnippet>590</a>                len: <span class="self">self</span>.len(),
+<a href=#591 id=591 data-nosnippet>591</a>            })<span class="question-mark">?
+<a href=#592 id=592 data-nosnippet>592</a>            </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
+<a href=#593 id=593 data-nosnippet>593</a>        <span class="prelude-val">Ok</span>(id.identity_order(key.id))
+<a href=#594 id=594 data-nosnippet>594</a>    }
+<a href=#595 id=595 data-nosnippet>595</a>    <span class="doccomment">/// Compare two present slots by canonical identity order without allocating
+<a href=#596 id=596 data-nosnippet>596</a>    /// or cloning a vocabulary witness. This is not ASP term order.
+<a href=#597 id=597 data-nosnippet>597</a>    /// As with `compare_key`, vocabulary authentication precedes slot checks;
+<a href=#598 id=598 data-nosnippet>598</a>    /// this operation then checks the left slot before the right slot.
+<a href=#599 id=599 data-nosnippet>599</a>    /// Equality does not establish readability through a particular snapshot;
+<a href=#600 id=600 data-nosnippet>600</a>    /// use the ordinary checked reader or `bind_with` at that boundary.
+<a href=#601 id=601 data-nosnippet>601</a>    /// # Errors
+<a href=#602 id=602 data-nosnippet>602</a>    /// Refuses foreign vocabularies, invalid slots and absent values.
+<a href=#603 id=603 data-nosnippet>603</a>    </span><span class="kw">pub fn </span>compare_slot(
+<a href=#604 id=604 data-nosnippet>604</a>        <span class="self">self</span>,
+<a href=#605 id=605 data-nosnippet>605</a>        slot: usize,
+<a href=#606 id=606 data-nosnippet>606</a>        other: AssignmentSlice&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#607 id=607 data-nosnippet>607</a>        other_slot: usize,
+<a href=#608 id=608 data-nosnippet>608</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;std::cmp::Ordering, AssignmentError&gt; {
+<a href=#609 id=609 data-nosnippet>609</a>        <span class="kw">if </span>!<span class="self">self</span>.scope.same(other.scope) {
+<a href=#610 id=610 data-nosnippet>610</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into());
+<a href=#611 id=611 data-nosnippet>611</a>        }
+<a href=#612 id=612 data-nosnippet>612</a>        <span class="kw">let </span>left = <span class="self">self
+<a href=#613 id=613 data-nosnippet>613</a>            </span>.slots
+<a href=#614 id=614 data-nosnippet>614</a>            .get(slot)
+<a href=#615 id=615 data-nosnippet>615</a>            .ok_or(AssignmentError::Slot {
+<a href=#616 id=616 data-nosnippet>616</a>                slot,
+<a href=#617 id=617 data-nosnippet>617</a>                len: <span class="self">self</span>.len(),
+<a href=#618 id=618 data-nosnippet>618</a>            })<span class="question-mark">?
+<a href=#619 id=619 data-nosnippet>619</a>            </span>.ok_or(AssignmentError::Unbound { slot })<span class="question-mark">?</span>;
+<a href=#620 id=620 data-nosnippet>620</a>        <span class="kw">let </span>right = other
+<a href=#621 id=621 data-nosnippet>621</a>            .slots
+<a href=#622 id=622 data-nosnippet>622</a>            .get(other_slot)
+<a href=#623 id=623 data-nosnippet>623</a>            .ok_or(AssignmentError::Slot {
+<a href=#624 id=624 data-nosnippet>624</a>                slot: other_slot,
+<a href=#625 id=625 data-nosnippet>625</a>                len: other.len(),
+<a href=#626 id=626 data-nosnippet>626</a>            })<span class="question-mark">?
+<a href=#627 id=627 data-nosnippet>627</a>            </span>.ok_or(AssignmentError::Unbound { slot: other_slot })<span class="question-mark">?</span>;
+<a href=#628 id=628 data-nosnippet>628</a>        <span class="prelude-val">Ok</span>(left.identity_order(right))
+<a href=#629 id=629 data-nosnippet>629</a>    }
+<a href=#630 id=630 data-nosnippet>630</a>    <span class="doccomment">/// Copy only ID slots, with one witness for the resulting frame.
+<a href=#631 id=631 data-nosnippet>631</a>    /// # Errors
+<a href=#632 id=632 data-nosnippet>632</a>    /// Returns named capacity or caller refusal; no partial frame is returned.
+<a href=#633 id=633 data-nosnippet>633</a>    </span><span class="kw">pub fn </span>copy_with&lt;E&gt;(
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="self">self</span>,
+<a href=#635 id=635 data-nosnippet>635</a>        max_bytes: usize,
+<a href=#636 id=636 data-nosnippet>636</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#637 id=637 data-nosnippet>637</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;TermAssignment, AssignmentFailure&lt;E&gt;&gt; {
+<a href=#638 id=638 data-nosnippet>638</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#639 id=639 data-nosnippet>639</a>        <span class="kw">let </span><span class="kw-2">mut </span>result = TermAssignment {
+<a href=#640 id=640 data-nosnippet>640</a>            scope: <span class="self">self</span>.scope.clone(),
+<a href=#641 id=641 data-nosnippet>641</a>            slots: Vec::new(),
+<a href=#642 id=642 data-nosnippet>642</a>        };
+<a href=#643 id=643 data-nosnippet>643</a>        result.copy_from_with(<span class="self">self</span>, max_bytes, before)<span class="question-mark">?</span>;
+<a href=#644 id=644 data-nosnippet>644</a>        <span class="prelude-val">Ok</span>(result)
+<a href=#645 id=645 data-nosnippet>645</a>    }
+<a href=#646 id=646 data-nosnippet>646</a>    <span class="doccomment">/// Validate this exact selected slice and borrow a resolved binding view.
+<a href=#647 id=647 data-nosnippet>647</a>    /// Costs O(slots), allocates nothing, and checks empty slots too. A newer
+<a href=#648 id=648 data-nosnippet>648</a>    /// unselected suffix cannot reject this prefix. The reader bounds view life.
+<a href=#649 id=649 data-nosnippet>649</a>    /// # Errors
+<a href=#650 id=650 data-nosnippet>650</a>    /// Refuses foreign/missing-prefix identities or caller work, never as absence.
+<a href=#651 id=651 data-nosnippet>651</a>    </span><span class="kw">pub fn </span>bind_with&lt;<span class="lifetime">'read</span>, E&gt;(
+<a href=#652 id=652 data-nosnippet>652</a>        <span class="self">self</span>,
+<a href=#653 id=653 data-nosnippet>653</a>        read: <span class="kw">impl </span>Into&lt;TermRead&lt;<span class="lifetime">'read</span>&gt;&gt;,
+<a href=#654 id=654 data-nosnippet>654</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#655 id=655 data-nosnippet>655</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;BindingView&lt;<span class="lifetime">'read</span>&gt;, AssignmentFailure&lt;E&gt;&gt;
+<a href=#656 id=656 data-nosnippet>656</a>    <span class="kw">where
+<a href=#657 id=657 data-nosnippet>657</a>        </span><span class="lifetime">'a</span>: <span class="lifetime">'read</span>,
+<a href=#658 id=658 data-nosnippet>658</a>    {
+<a href=#659 id=659 data-nosnippet>659</a>        <span class="kw">let </span>read = read.into();
+<a href=#660 id=660 data-nosnippet>660</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#661 id=661 data-nosnippet>661</a>        <span class="kw">if </span>!read.accepts(<span class="self">self</span>.scope) {
+<a href=#662 id=662 data-nosnippet>662</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::ForeignCatalog).into());
+<a href=#663 id=663 data-nosnippet>663</a>        }
+<a href=#664 id=664 data-nosnippet>664</a>        <span class="kw">for </span>slot <span class="kw">in </span><span class="self">self</span>.slots {
+<a href=#665 id=665 data-nosnippet>665</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#666 id=666 data-nosnippet>666</a>            <span class="kw">if </span>slot.is_some_and(|id| !read.contains(id)) {
+<a href=#667 id=667 data-nosnippet>667</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(AssignmentError::Read(ReadError::OutsidePrefix).into());
+<a href=#668 id=668 data-nosnippet>668</a>            }
+<a href=#669 id=669 data-nosnippet>669</a>        }
+<a href=#670 id=670 data-nosnippet>670</a>        <span class="prelude-val">Ok</span>(BindingView::canonical(read, <span class="self">self</span>.slots))
+<a href=#671 id=671 data-nosnippet>671</a>    }
+<a href=#672 id=672 data-nosnippet>672</a>}
+<a href=#673 id=673 data-nosnippet>673</a>
+<a href=#674 id=674 data-nosnippet>674</a><span class="kw">impl </span>TermSet {
+<a href=#675 id=675 data-nosnippet>675</a>    <span class="doccomment">/// Exact number of explicitly selected roots.
+<a href=#676 id=676 data-nosnippet>676</a>    </span><span class="attr">#[must_use]
+<a href=#677 id=677 data-nosnippet>677</a>    </span><span class="kw">pub fn </span>len(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="self">self</span>.count
+<a href=#679 id=679 data-nosnippet>679</a>    }
+<a href=#680 id=680 data-nosnippet>680</a>    <span class="doccomment">/// Whether no root is selected.
+<a href=#681 id=681 data-nosnippet>681</a>    </span><span class="attr">#[must_use]
+<a href=#682 id=682 data-nosnippet>682</a>    </span><span class="kw">pub fn </span>is_empty(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
+<a href=#683 id=683 data-nosnippet>683</a>        <span class="self">self</span>.count == <span class="number">0
+<a href=#684 id=684 data-nosnippet>684</a>    </span>}
+<a href=#685 id=685 data-nosnippet>685</a>    <span class="doccomment">/// Set header and bitset capacity; referenced payload belongs to the catalog.
+<a href=#686 id=686 data-nosnippet>686</a>    </span><span class="attr">#[must_use]
+<a href=#687 id=687 data-nosnippet>687</a>    </span><span class="kw">pub fn </span>retained_bytes(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+<a href=#688 id=688 data-nosnippet>688</a>        size_of::&lt;<span class="self">Self</span>&gt;() + <span class="self">self</span>.words.capacity() * size_of::&lt;u64&gt;()
+<a href=#689 id=689 data-nosnippet>689</a>    }
+<a href=#690 id=690 data-nosnippet>690</a>    <span class="doccomment">/// Exact selected-root membership within this vocabulary.
 <a href=#691 id=691 data-nosnippet>691</a>    /// # Errors
-<a href=#692 id=692 data-nosnippet>692</a>    /// Refuses scope, capacity, or caller work without publishing a new member.
-<a href=#693 id=693 data-nosnippet>693</a>    </span><span class="kw">pub fn </span>insert_with&lt;E&gt;(
-<a href=#694 id=694 data-nosnippet>694</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#692 id=692 data-nosnippet>692</a>    /// Refuses foreign keys or caller work before reporting membership.
+<a href=#693 id=693 data-nosnippet>693</a>    </span><span class="kw">pub fn </span>contains_with&lt;E&gt;(
+<a href=#694 id=694 data-nosnippet>694</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
 <a href=#695 id=695 data-nosnippet>695</a>        key: <span class="kw-2">&amp;</span>TermKey,
-<a href=#696 id=696 data-nosnippet>696</a>        max_bytes: usize,
-<a href=#697 id=697 data-nosnippet>697</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#698 id=698 data-nosnippet>698</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentFailure&lt;E&gt;&gt; {
-<a href=#699 id=699 data-nosnippet>699</a>        ceiling(<span class="self">self</span>.retained_bytes() <span class="kw">as </span>u128, max_bytes)<span class="question-mark">?</span>;
-<a href=#700 id=700 data-nosnippet>700</a>        <span class="kw">if </span><span class="self">self</span>.contains_with(key, <span class="kw-2">&amp;mut </span>before)<span class="question-mark">? </span>{
-<a href=#701 id=701 data-nosnippet>701</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">false</span>);
-<a href=#702 id=702 data-nosnippet>702</a>        }
-<a href=#703 id=703 data-nosnippet>703</a>        <span class="kw">let </span>count = <span class="self">self
-<a href=#704 id=704 data-nosnippet>704</a>            </span>.count
-<a href=#705 id=705 data-nosnippet>705</a>            .checked_add(<span class="number">1</span>)
-<a href=#706 id=706 data-nosnippet>706</a>            .ok_or(AssignmentError::Storage(Error::Overflow))<span class="question-mark">?</span>;
-<a href=#707 id=707 data-nosnippet>707</a>        <span class="kw">let </span>position = key.id.position();
-<a href=#708 id=708 data-nosnippet>708</a>        <span class="kw">let </span>(word, <span class="kw">_</span>) = Words::&lt;u64&gt;::locate(position);
-<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw">let </span>len = word
-<a href=#710 id=710 data-nosnippet>710</a>            .checked_add(<span class="number">1</span>)
-<a href=#711 id=711 data-nosnippet>711</a>            .ok_or(AssignmentError::Storage(Error::Overflow))<span class="question-mark">?</span>;
-<a href=#712 id=712 data-nosnippet>712</a>        reserve(
-<a href=#713 id=713 data-nosnippet>713</a>            <span class="self">self</span>.words.storage_mut(),
-<a href=#714 id=714 data-nosnippet>714</a>            len,
-<a href=#715 id=715 data-nosnippet>715</a>            size_of::&lt;<span class="self">Self</span>&gt;(),
-<a href=#716 id=716 data-nosnippet>716</a>            max_bytes,
-<a href=#717 id=717 data-nosnippet>717</a>            <span class="kw-2">&amp;mut </span>before,
-<a href=#718 id=718 data-nosnippet>718</a>        )<span class="question-mark">?</span>;
-<a href=#719 id=719 data-nosnippet>719</a>        <span class="kw">for _ in </span><span class="self">self</span>.words.len()..len {
-<a href=#720 id=720 data-nosnippet>720</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#721 id=721 data-nosnippet>721</a>        }
-<a href=#722 id=722 data-nosnippet>722</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#723 id=723 data-nosnippet>723</a>        <span class="kw">let </span>length = <span class="self">self</span>.words.len().max(len);
-<a href=#724 id=724 data-nosnippet>724</a>        <span class="self">self</span>.words.storage_mut().resize(length, <span class="number">0</span>);
-<a href=#725 id=725 data-nosnippet>725</a>        <span class="self">self</span>.words.insert(position);
-<a href=#726 id=726 data-nosnippet>726</a>        <span class="self">self</span>.count = count;
-<a href=#727 id=727 data-nosnippet>727</a>        <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
-<a href=#728 id=728 data-nosnippet>728</a>    }
-<a href=#729 id=729 data-nosnippet>729</a>}
-<a href=#730 id=730 data-nosnippet>730</a>
-<a href=#731 id=731 data-nosnippet>731</a><span class="kw">fn </span>check_scope(
-<a href=#732 id=732 data-nosnippet>732</a>    left: <span class="kw-2">&amp;</span>storage::VocabularyScope,
-<a href=#733 id=733 data-nosnippet>733</a>    right: <span class="kw-2">&amp;</span>storage::VocabularyScope,
-<a href=#734 id=734 data-nosnippet>734</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentError&gt; {
-<a href=#735 id=735 data-nosnippet>735</a>    <span class="kw">if </span>left.same(right) {
-<a href=#736 id=736 data-nosnippet>736</a>        <span class="prelude-val">Ok</span>(())
-<a href=#737 id=737 data-nosnippet>737</a>    } <span class="kw">else </span>{
-<a href=#738 id=738 data-nosnippet>738</a>        <span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into())
-<a href=#739 id=739 data-nosnippet>739</a>    }
-<a href=#740 id=740 data-nosnippet>740</a>}
-<a href=#741 id=741 data-nosnippet>741</a>
-<a href=#742 id=742 data-nosnippet>742</a><span class="kw">fn </span>reserve&lt;T, E&gt;(
-<a href=#743 id=743 data-nosnippet>743</a>    values: <span class="kw-2">&amp;mut </span>Vec&lt;T&gt;,
-<a href=#744 id=744 data-nosnippet>744</a>    len: usize,
-<a href=#745 id=745 data-nosnippet>745</a>    header: usize,
-<a href=#746 id=746 data-nosnippet>746</a>    max_bytes: usize,
-<a href=#747 id=747 data-nosnippet>747</a>    before: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
-<a href=#748 id=748 data-nosnippet>748</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
-<a href=#749 id=749 data-nosnippet>749</a>    <span class="kw">let </span>current = header <span class="kw">as </span>u128 + values.capacity() <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128;
-<a href=#750 id=750 data-nosnippet>750</a>    ceiling(current, max_bytes)<span class="question-mark">?</span>;
-<a href=#751 id=751 data-nosnippet>751</a>    <span class="kw">if </span>len &lt;= values.capacity() {
-<a href=#752 id=752 data-nosnippet>752</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#753 id=753 data-nosnippet>753</a>    }
-<a href=#754 id=754 data-nosnippet>754</a>    <span class="kw">let </span>target = len.max(values.capacity().saturating_mul(<span class="number">2</span>));
-<a href=#755 id=755 data-nosnippet>755</a>    ceiling(current + target <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128, max_bytes)<span class="question-mark">?</span>;
-<a href=#756 id=756 data-nosnippet>756</a>    <span class="kw">for _ in </span><span class="number">0</span>..values.len() {
-<a href=#757 id=757 data-nosnippet>757</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#758 id=758 data-nosnippet>758</a>    }
-<a href=#759 id=759 data-nosnippet>759</a>    before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
-<a href=#760 id=760 data-nosnippet>760</a>    values
-<a href=#761 id=761 data-nosnippet>761</a>        .try_reserve_exact(target - values.len())
-<a href=#762 id=762 data-nosnippet>762</a>        .map_err(|<span class="kw">_</span>| AssignmentError::Storage(Error::Allocation))<span class="question-mark">?</span>;
-<a href=#763 id=763 data-nosnippet>763</a>    ceiling(
-<a href=#764 id=764 data-nosnippet>764</a>        current + values.capacity() <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128,
-<a href=#765 id=765 data-nosnippet>765</a>        max_bytes,
-<a href=#766 id=766 data-nosnippet>766</a>    )<span class="question-mark">?</span>;
-<a href=#767 id=767 data-nosnippet>767</a>    <span class="prelude-val">Ok</span>(())
-<a href=#768 id=768 data-nosnippet>768</a>}
-<a href=#769 id=769 data-nosnippet>769</a><span class="kw">fn </span>ceiling(required: u128, limit: usize) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentError&gt; {
-<a href=#770 id=770 data-nosnippet>770</a>    <span class="kw">if </span>required &gt; limit <span class="kw">as </span>u128 {
-<a href=#771 id=771 data-nosnippet>771</a>        <span class="prelude-val">Err</span>(Error::Storage { required, limit }.into())
-<a href=#772 id=772 data-nosnippet>772</a>    } <span class="kw">else </span>{
-<a href=#773 id=773 data-nosnippet>773</a>        <span class="prelude-val">Ok</span>(())
-<a href=#774 id=774 data-nosnippet>774</a>    }
-<a href=#775 id=775 data-nosnippet>775</a>}
-<a href=#776 id=776 data-nosnippet>776</a>
-<a href=#777 id=777 data-nosnippet>777</a><span class="attr">#[cfg(test)]
-<a href=#778 id=778 data-nosnippet>778</a></span><span class="kw">mod </span>tests;
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#697 id=697 data-nosnippet>697</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentFailure&lt;E&gt;&gt; {
+<a href=#698 id=698 data-nosnippet>698</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#699 id=699 data-nosnippet>699</a>        check_scope(<span class="kw-2">&amp;</span><span class="self">self</span>.scope, <span class="kw-2">&amp;</span>key.scope)<span class="question-mark">?</span>;
+<a href=#700 id=700 data-nosnippet>700</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#701 id=701 data-nosnippet>701</a>        <span class="kw">let </span>position = key.id.position();
+<a href=#702 id=702 data-nosnippet>702</a>        <span class="prelude-val">Ok</span>(position / <span class="number">64 </span>&lt; <span class="self">self</span>.words.len() &amp;&amp; <span class="self">self</span>.words.contains(position))
+<a href=#703 id=703 data-nosnippet>703</a>    }
+<a href=#704 id=704 data-nosnippet>704</a>    <span class="doccomment">/// Select a root once. A duplicate does not reserve or charge another term.
+<a href=#705 id=705 data-nosnippet>705</a>    /// Bytes bound this set's header and old/replacement word capacities.
+<a href=#706 id=706 data-nosnippet>706</a>    /// # Errors
+<a href=#707 id=707 data-nosnippet>707</a>    /// Refuses scope, capacity, or caller work without publishing a new member.
+<a href=#708 id=708 data-nosnippet>708</a>    </span><span class="kw">pub fn </span>insert_with&lt;E&gt;(
+<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#710 id=710 data-nosnippet>710</a>        key: <span class="kw-2">&amp;</span>TermKey,
+<a href=#711 id=711 data-nosnippet>711</a>        max_bytes: usize,
+<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw-2">mut </span>before: <span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#713 id=713 data-nosnippet>713</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;bool, AssignmentFailure&lt;E&gt;&gt; {
+<a href=#714 id=714 data-nosnippet>714</a>        ceiling(<span class="self">self</span>.retained_bytes() <span class="kw">as </span>u128, max_bytes)<span class="question-mark">?</span>;
+<a href=#715 id=715 data-nosnippet>715</a>        <span class="kw">if </span><span class="self">self</span>.contains_with(key, <span class="kw-2">&amp;mut </span>before)<span class="question-mark">? </span>{
+<a href=#716 id=716 data-nosnippet>716</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">false</span>);
+<a href=#717 id=717 data-nosnippet>717</a>        }
+<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">let </span>count = <span class="self">self
+<a href=#719 id=719 data-nosnippet>719</a>            </span>.count
+<a href=#720 id=720 data-nosnippet>720</a>            .checked_add(<span class="number">1</span>)
+<a href=#721 id=721 data-nosnippet>721</a>            .ok_or(AssignmentError::Storage(Error::Overflow))<span class="question-mark">?</span>;
+<a href=#722 id=722 data-nosnippet>722</a>        <span class="kw">let </span>position = key.id.position();
+<a href=#723 id=723 data-nosnippet>723</a>        <span class="kw">let </span>(word, <span class="kw">_</span>) = Words::&lt;u64&gt;::locate(position);
+<a href=#724 id=724 data-nosnippet>724</a>        <span class="kw">let </span>len = word
+<a href=#725 id=725 data-nosnippet>725</a>            .checked_add(<span class="number">1</span>)
+<a href=#726 id=726 data-nosnippet>726</a>            .ok_or(AssignmentError::Storage(Error::Overflow))<span class="question-mark">?</span>;
+<a href=#727 id=727 data-nosnippet>727</a>        reserve(
+<a href=#728 id=728 data-nosnippet>728</a>            <span class="self">self</span>.words.storage_mut(),
+<a href=#729 id=729 data-nosnippet>729</a>            len,
+<a href=#730 id=730 data-nosnippet>730</a>            size_of::&lt;<span class="self">Self</span>&gt;(),
+<a href=#731 id=731 data-nosnippet>731</a>            max_bytes,
+<a href=#732 id=732 data-nosnippet>732</a>            <span class="kw-2">&amp;mut </span>before,
+<a href=#733 id=733 data-nosnippet>733</a>        )<span class="question-mark">?</span>;
+<a href=#734 id=734 data-nosnippet>734</a>        <span class="kw">for _ in </span><span class="self">self</span>.words.len()..len {
+<a href=#735 id=735 data-nosnippet>735</a>            before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#736 id=736 data-nosnippet>736</a>        }
+<a href=#737 id=737 data-nosnippet>737</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#738 id=738 data-nosnippet>738</a>        <span class="kw">let </span>length = <span class="self">self</span>.words.len().max(len);
+<a href=#739 id=739 data-nosnippet>739</a>        <span class="self">self</span>.words.storage_mut().resize(length, <span class="number">0</span>);
+<a href=#740 id=740 data-nosnippet>740</a>        <span class="self">self</span>.words.insert(position);
+<a href=#741 id=741 data-nosnippet>741</a>        <span class="self">self</span>.count = count;
+<a href=#742 id=742 data-nosnippet>742</a>        <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
+<a href=#743 id=743 data-nosnippet>743</a>    }
+<a href=#744 id=744 data-nosnippet>744</a>}
+<a href=#745 id=745 data-nosnippet>745</a>
+<a href=#746 id=746 data-nosnippet>746</a><span class="kw">fn </span>check_scope(
+<a href=#747 id=747 data-nosnippet>747</a>    left: <span class="kw-2">&amp;</span>storage::VocabularyScope,
+<a href=#748 id=748 data-nosnippet>748</a>    right: <span class="kw-2">&amp;</span>storage::VocabularyScope,
+<a href=#749 id=749 data-nosnippet>749</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentError&gt; {
+<a href=#750 id=750 data-nosnippet>750</a>    <span class="kw">if </span>left.same(right) {
+<a href=#751 id=751 data-nosnippet>751</a>        <span class="prelude-val">Ok</span>(())
+<a href=#752 id=752 data-nosnippet>752</a>    } <span class="kw">else </span>{
+<a href=#753 id=753 data-nosnippet>753</a>        <span class="prelude-val">Err</span>(ReadError::ForeignCatalog.into())
+<a href=#754 id=754 data-nosnippet>754</a>    }
+<a href=#755 id=755 data-nosnippet>755</a>}
+<a href=#756 id=756 data-nosnippet>756</a>
+<a href=#757 id=757 data-nosnippet>757</a><span class="kw">fn </span>reserve&lt;T, E&gt;(
+<a href=#758 id=758 data-nosnippet>758</a>    values: <span class="kw-2">&amp;mut </span>Vec&lt;T&gt;,
+<a href=#759 id=759 data-nosnippet>759</a>    len: usize,
+<a href=#760 id=760 data-nosnippet>760</a>    header: usize,
+<a href=#761 id=761 data-nosnippet>761</a>    max_bytes: usize,
+<a href=#762 id=762 data-nosnippet>762</a>    before: <span class="kw-2">&amp;mut </span><span class="kw">impl </span>FnMut() -&gt; <span class="prelude-ty">Result</span>&lt;(), E&gt;,
+<a href=#763 id=763 data-nosnippet>763</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentFailure&lt;E&gt;&gt; {
+<a href=#764 id=764 data-nosnippet>764</a>    <span class="kw">let </span>current = header <span class="kw">as </span>u128 + values.capacity() <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128;
+<a href=#765 id=765 data-nosnippet>765</a>    ceiling(current, max_bytes)<span class="question-mark">?</span>;
+<a href=#766 id=766 data-nosnippet>766</a>    <span class="kw">if </span>len &lt;= values.capacity() {
+<a href=#767 id=767 data-nosnippet>767</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#768 id=768 data-nosnippet>768</a>    }
+<a href=#769 id=769 data-nosnippet>769</a>    <span class="kw">let </span>target = len.max(values.capacity().saturating_mul(<span class="number">2</span>));
+<a href=#770 id=770 data-nosnippet>770</a>    ceiling(current + target <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128, max_bytes)<span class="question-mark">?</span>;
+<a href=#771 id=771 data-nosnippet>771</a>    <span class="kw">for _ in </span><span class="number">0</span>..values.len() {
+<a href=#772 id=772 data-nosnippet>772</a>        before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#773 id=773 data-nosnippet>773</a>    }
+<a href=#774 id=774 data-nosnippet>774</a>    before().map_err(AssignmentFailure::Stopped)<span class="question-mark">?</span>;
+<a href=#775 id=775 data-nosnippet>775</a>    values
+<a href=#776 id=776 data-nosnippet>776</a>        .try_reserve_exact(target - values.len())
+<a href=#777 id=777 data-nosnippet>777</a>        .map_err(|<span class="kw">_</span>| AssignmentError::Storage(Error::Allocation))<span class="question-mark">?</span>;
+<a href=#778 id=778 data-nosnippet>778</a>    ceiling(
+<a href=#779 id=779 data-nosnippet>779</a>        current + values.capacity() <span class="kw">as </span>u128 * size_of::&lt;T&gt;() <span class="kw">as </span>u128,
+<a href=#780 id=780 data-nosnippet>780</a>        max_bytes,
+<a href=#781 id=781 data-nosnippet>781</a>    )<span class="question-mark">?</span>;
+<a href=#782 id=782 data-nosnippet>782</a>    <span class="prelude-val">Ok</span>(())
+<a href=#783 id=783 data-nosnippet>783</a>}
+<a href=#784 id=784 data-nosnippet>784</a><span class="kw">fn </span>ceiling(required: u128, limit: usize) -&gt; <span class="prelude-ty">Result</span>&lt;(), AssignmentError&gt; {
+<a href=#785 id=785 data-nosnippet>785</a>    <span class="kw">if </span>required &gt; limit <span class="kw">as </span>u128 {
+<a href=#786 id=786 data-nosnippet>786</a>        <span class="prelude-val">Err</span>(Error::Storage { required, limit }.into())
+<a href=#787 id=787 data-nosnippet>787</a>    } <span class="kw">else </span>{
+<a href=#788 id=788 data-nosnippet>788</a>        <span class="prelude-val">Ok</span>(())
+<a href=#789 id=789 data-nosnippet>789</a>    }
+<a href=#790 id=790 data-nosnippet>790</a>}
+<a href=#791 id=791 data-nosnippet>791</a>
+<a href=#792 id=792 data-nosnippet>792</a><span class="attr">#[cfg(test)]
+<a href=#793 id=793 data-nosnippet>793</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

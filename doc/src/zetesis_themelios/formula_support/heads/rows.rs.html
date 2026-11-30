@@ -4,7 +4,7 @@
 <a href=#4 id=4 data-nosnippet>4</a>//! production and formula emission, with no claim about truth or exhaustiveness.
 <a href=#5 id=5 data-nosnippet>5</a>
 <a href=#6 id=6 data-nosnippet>6</a></span><span class="kw">use </span>zetesis_core::TemplateTerm;
-<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>zetesis_core::atom_interner::{PreparedRows, RowColumn};
+<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>zetesis_core::atom_registry::{PreparedRows, RowColumn};
 <a href=#8 id=8 data-nosnippet>8</a>
 <a href=#9 id=9 data-nosnippet>9</a><span class="kw">use super</span>::{AtomPattern, Computation, Counters, StorageLease};
 <a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::witnesses::WitnessRow;
@@ -118,7 +118,7 @@
 <a href=#118 id=118 data-nosnippet>118</a>    }
 <a href=#119 id=119 data-nosnippet>119</a>}
 <a href=#120 id=120 data-nosnippet>120</a>
-<a href=#121 id=121 data-nosnippet>121</a><span class="kw">fn </span>project(
+<a href=#121 id=121 data-nosnippet>121</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>project(
 <a href=#122 id=122 data-nosnippet>122</a>    variable: usize,
 <a href=#123 id=123 data-nosnippet>123</a>    row: <span class="kw-2">&amp;</span>WitnessRow&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt;,
 <a href=#124 id=124 data-nosnippet>124</a>    limits: <span class="kw-2">&amp;</span>FormulaLimits,

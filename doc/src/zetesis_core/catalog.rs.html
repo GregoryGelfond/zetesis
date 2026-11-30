@@ -15,7 +15,7 @@
 <a href=#15 id=15 data-nosnippet>15</a><span class="kw">mod </span>term_read;
 <a href=#16 id=16 data-nosnippet>16</a><span class="kw">mod </span>vocabulary;
 <a href=#17 id=17 data-nosnippet>17</a>
-<a href=#18 id=18 data-nosnippet>18</a><span class="kw">pub mod </span>interner;
+<a href=#18 id=18 data-nosnippet>18</a><span class="kw">pub mod </span>registry;
 <a href=#19 id=19 data-nosnippet>19</a><span class="kw">mod </span>compare;
 <a href=#20 id=20 data-nosnippet>20</a>
 <a href=#21 id=21 data-nosnippet>21</a><span class="kw">use </span>std::{cmp::Ordering, fmt, iter::FusedIterator, marker::PhantomData, slice, sync::Arc};
@@ -399,122 +399,128 @@
 <a href=#399 id=399 data-nosnippet>399</a>            positions,
 <a href=#400 id=400 data-nosnippet>400</a>        }
 <a href=#401 id=401 data-nosnippet>401</a>    }
-<a href=#402 id=402 data-nosnippet>402</a>    <span class="doccomment">/// Number of original occurrences, including repeated logical atoms.
-<a href=#403 id=403 data-nosnippet>403</a>    </span><span class="attr">#[must_use]
-<a href=#404 id=404 data-nosnippet>404</a>    </span><span class="kw">pub fn </span>len(<span class="self">self</span>) -&gt; usize {
-<a href=#405 id=405 data-nosnippet>405</a>        <span class="self">self</span>.positions.len()
+<a href=#402 id=402 data-nosnippet>402</a>    <span class="doccomment">/// The canonical prefix and the identity at each occurrence position, for
+<a href=#403 id=403 data-nosnippet>403</a>    /// an operation that reads rows by their columns instead of through views.
+<a href=#404 id=404 data-nosnippet>404</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>rows(<span class="self">self</span>) -&gt; (storage::Read&lt;<span class="lifetime">'a</span>&gt;, <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[storage::AtomId]) {
+<a href=#405 id=405 data-nosnippet>405</a>        (<span class="self">self</span>.snapshot, <span class="self">self</span>.positions)
 <a href=#406 id=406 data-nosnippet>406</a>    }
 <a href=#407 id=407 data-nosnippet>407</a>
-<a href=#408 id=408 data-nosnippet>408</a>    <span class="doccomment">/// Whether this occurrence range is empty.
+<a href=#408 id=408 data-nosnippet>408</a>    <span class="doccomment">/// Number of original occurrences, including repeated logical atoms.
 <a href=#409 id=409 data-nosnippet>409</a>    </span><span class="attr">#[must_use]
-<a href=#410 id=410 data-nosnippet>410</a>    </span><span class="kw">pub fn </span>is_empty(<span class="self">self</span>) -&gt; bool {
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="self">self</span>.positions.is_empty()
+<a href=#410 id=410 data-nosnippet>410</a>    </span><span class="kw">pub fn </span>len(<span class="self">self</span>) -&gt; usize {
+<a href=#411 id=411 data-nosnippet>411</a>        <span class="self">self</span>.positions.len()
 <a href=#412 id=412 data-nosnippet>412</a>    }
 <a href=#413 id=413 data-nosnippet>413</a>
-<a href=#414 id=414 data-nosnippet>414</a>    <span class="doccomment">/// Borrow the occurrence at a checked dense position.
+<a href=#414 id=414 data-nosnippet>414</a>    <span class="doccomment">/// Whether this occurrence range is empty.
 <a href=#415 id=415 data-nosnippet>415</a>    </span><span class="attr">#[must_use]
-<a href=#416 id=416 data-nosnippet>416</a>    </span><span class="kw">pub fn </span>at(<span class="self">self</span>, position: usize) -&gt; <span class="prelude-ty">Option</span>&lt;AtomRef&lt;<span class="lifetime">'a</span>&gt;&gt; {
-<a href=#417 id=417 data-nosnippet>417</a>        <span class="self">self</span>.positions.get(position).map(|<span class="kw-2">&amp;</span>id| <span class="self">self</span>.resolve(id))
+<a href=#416 id=416 data-nosnippet>416</a>    </span><span class="kw">pub fn </span>is_empty(<span class="self">self</span>) -&gt; bool {
+<a href=#417 id=417 data-nosnippet>417</a>        <span class="self">self</span>.positions.is_empty()
 <a href=#418 id=418 data-nosnippet>418</a>    }
 <a href=#419 id=419 data-nosnippet>419</a>
-<a href=#420 id=420 data-nosnippet>420</a>    <span class="doccomment">/// Resolve an admitted identity in this immutable occurrence map. The map's
-<a href=#421 id=421 data-nosnippet>421</a>    /// construction establishes prefix membership once, before any view exists.
-<a href=#422 id=422 data-nosnippet>422</a>    </span><span class="kw">fn </span>resolve(<span class="self">self</span>, id: storage::AtomId) -&gt; AtomRef&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#423 id=423 data-nosnippet>423</a>        AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>)
+<a href=#420 id=420 data-nosnippet>420</a>    <span class="doccomment">/// Borrow the occurrence at a checked dense position.
+<a href=#421 id=421 data-nosnippet>421</a>    </span><span class="attr">#[must_use]
+<a href=#422 id=422 data-nosnippet>422</a>    </span><span class="kw">pub fn </span>at(<span class="self">self</span>, position: usize) -&gt; <span class="prelude-ty">Option</span>&lt;AtomRef&lt;<span class="lifetime">'a</span>&gt;&gt; {
+<a href=#423 id=423 data-nosnippet>423</a>        <span class="self">self</span>.positions.get(position).map(|<span class="kw-2">&amp;</span>id| <span class="self">self</span>.resolve(id))
 <a href=#424 id=424 data-nosnippet>424</a>    }
 <a href=#425 id=425 data-nosnippet>425</a>
-<a href=#426 id=426 data-nosnippet>426</a>    <span class="doccomment">/// Whether two live views borrow the exact same occurrence mapping and atom
-<a href=#427 id=427 data-nosnippet>427</a>    /// authority. Logical equality alone does not establish position identity.
-<a href=#428 id=428 data-nosnippet>428</a>    /// Constant time; neither view can outlive its mapping.
-<a href=#429 id=429 data-nosnippet>429</a>    </span><span class="attr">#[must_use]
-<a href=#430 id=430 data-nosnippet>430</a>    </span><span class="kw">pub fn </span>same_occurrences(<span class="self">self</span>, other: <span class="self">Self</span>) -&gt; bool {
-<a href=#431 id=431 data-nosnippet>431</a>        <span class="self">self</span>.snapshot.same_atoms(other.snapshot) &amp;&amp; std::ptr::eq(<span class="self">self</span>.positions, other.positions)
-<a href=#432 id=432 data-nosnippet>432</a>    }
-<a href=#433 id=433 data-nosnippet>433</a>
-<a href=#434 id=434 data-nosnippet>434</a>    <span class="doccomment">/// Compare positions already checked against this exact occurrence view.
-<a href=#435 id=435 data-nosnippet>435</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>compare_positions(<span class="self">self</span>, left: usize, right: usize) -&gt; Ordering {
-<a href=#436 id=436 data-nosnippet>436</a>        <span class="self">self</span>.resolve(<span class="self">self</span>.positions[left])
-<a href=#437 id=437 data-nosnippet>437</a>            .cmp(<span class="kw-2">&amp;</span><span class="self">self</span>.resolve(<span class="self">self</span>.positions[right]))
+<a href=#426 id=426 data-nosnippet>426</a>    <span class="doccomment">/// Resolve an admitted identity in this immutable occurrence map. The map's
+<a href=#427 id=427 data-nosnippet>427</a>    /// construction establishes prefix membership once, before any view exists.
+<a href=#428 id=428 data-nosnippet>428</a>    </span><span class="kw">fn </span>resolve(<span class="self">self</span>, id: storage::AtomId) -&gt; AtomRef&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#429 id=429 data-nosnippet>429</a>        AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>)
+<a href=#430 id=430 data-nosnippet>430</a>    }
+<a href=#431 id=431 data-nosnippet>431</a>
+<a href=#432 id=432 data-nosnippet>432</a>    <span class="doccomment">/// Whether two live views borrow the exact same occurrence mapping and atom
+<a href=#433 id=433 data-nosnippet>433</a>    /// authority. Logical equality alone does not establish position identity.
+<a href=#434 id=434 data-nosnippet>434</a>    /// Constant time; neither view can outlive its mapping.
+<a href=#435 id=435 data-nosnippet>435</a>    </span><span class="attr">#[must_use]
+<a href=#436 id=436 data-nosnippet>436</a>    </span><span class="kw">pub fn </span>same_occurrences(<span class="self">self</span>, other: <span class="self">Self</span>) -&gt; bool {
+<a href=#437 id=437 data-nosnippet>437</a>        <span class="self">self</span>.snapshot.same_atoms(other.snapshot) &amp;&amp; std::ptr::eq(<span class="self">self</span>.positions, other.positions)
 <a href=#438 id=438 data-nosnippet>438</a>    }
 <a href=#439 id=439 data-nosnippet>439</a>
-<a href=#440 id=440 data-nosnippet>440</a>    <span class="doccomment">/// Search occurrences already sorted in semantic atom order. The returned
-<a href=#441 id=441 data-nosnippet>441</a>    /// position is a dense occurrence, never a canonical identity. As for a
-<a href=#442 id=442 data-nosnippet>442</a>    /// sorted slice, an unsorted input has no specified search result.
-<a href=#443 id=443 data-nosnippet>443</a>    /// No allocation or atom materialization occurs.
-<a href=#444 id=444 data-nosnippet>444</a>    ///
-<a href=#445 id=445 data-nosnippet>445</a>    /// # Errors
-<a href=#446 id=446 data-nosnippet>446</a>    /// Returns the insertion position when no occurrence denotes the atom.
-<a href=#447 id=447 data-nosnippet>447</a>    </span><span class="kw">pub fn </span>binary_search(<span class="self">self</span>, atom: AtomRef&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;usize, usize&gt; {
-<a href=#448 id=448 data-nosnippet>448</a>        <span class="self">self</span>.positions
-<a href=#449 id=449 data-nosnippet>449</a>            .binary_search_by(|<span class="kw-2">&amp;</span>id| <span class="self">self</span>.resolve(id).cmp(<span class="kw-2">&amp;</span>atom))
-<a href=#450 id=450 data-nosnippet>450</a>    }
-<a href=#451 id=451 data-nosnippet>451</a>
-<a href=#452 id=452 data-nosnippet>452</a>    <span class="doccomment">/// Iterate in original dense order; cloning the cursor copies only borrows.
-<a href=#453 id=453 data-nosnippet>453</a>    </span><span class="attr">#[must_use]
-<a href=#454 id=454 data-nosnippet>454</a>    </span><span class="kw">pub fn </span>iter(<span class="self">self</span>) -&gt; AtomIter&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#455 id=455 data-nosnippet>455</a>        AtomIter {
-<a href=#456 id=456 data-nosnippet>456</a>            snapshot: <span class="self">self</span>.snapshot,
-<a href=#457 id=457 data-nosnippet>457</a>            positions: <span class="self">self</span>.positions.iter(),
-<a href=#458 id=458 data-nosnippet>458</a>        }
-<a href=#459 id=459 data-nosnippet>459</a>    }
-<a href=#460 id=460 data-nosnippet>460</a>}
-<a href=#461 id=461 data-nosnippet>461</a>
-<a href=#462 id=462 data-nosnippet>462</a><span class="kw">impl </span>fmt::Debug <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#463 id=463 data-nosnippet>463</a>    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, formatter: <span class="kw-2">&amp;mut </span>fmt::Formatter&lt;<span class="lifetime">'_</span>&gt;) -&gt; fmt::Result {
-<a href=#464 id=464 data-nosnippet>464</a>        formatter.debug_list().entries(<span class="self">self</span>.iter()).finish()
+<a href=#440 id=440 data-nosnippet>440</a>    <span class="doccomment">/// Compare positions already checked against this exact occurrence view.
+<a href=#441 id=441 data-nosnippet>441</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>compare_positions(<span class="self">self</span>, left: usize, right: usize) -&gt; Ordering {
+<a href=#442 id=442 data-nosnippet>442</a>        <span class="self">self</span>.resolve(<span class="self">self</span>.positions[left])
+<a href=#443 id=443 data-nosnippet>443</a>            .cmp(<span class="kw-2">&amp;</span><span class="self">self</span>.resolve(<span class="self">self</span>.positions[right]))
+<a href=#444 id=444 data-nosnippet>444</a>    }
+<a href=#445 id=445 data-nosnippet>445</a>
+<a href=#446 id=446 data-nosnippet>446</a>    <span class="doccomment">/// Search occurrences already sorted in semantic atom order. The returned
+<a href=#447 id=447 data-nosnippet>447</a>    /// position is a dense occurrence, never a canonical identity. As for a
+<a href=#448 id=448 data-nosnippet>448</a>    /// sorted slice, an unsorted input has no specified search result.
+<a href=#449 id=449 data-nosnippet>449</a>    /// No allocation or atom materialization occurs.
+<a href=#450 id=450 data-nosnippet>450</a>    ///
+<a href=#451 id=451 data-nosnippet>451</a>    /// # Errors
+<a href=#452 id=452 data-nosnippet>452</a>    /// Returns the insertion position when no occurrence denotes the atom.
+<a href=#453 id=453 data-nosnippet>453</a>    </span><span class="kw">pub fn </span>binary_search(<span class="self">self</span>, atom: AtomRef&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;usize, usize&gt; {
+<a href=#454 id=454 data-nosnippet>454</a>        <span class="self">self</span>.positions
+<a href=#455 id=455 data-nosnippet>455</a>            .binary_search_by(|<span class="kw-2">&amp;</span>id| <span class="self">self</span>.resolve(id).cmp(<span class="kw-2">&amp;</span>atom))
+<a href=#456 id=456 data-nosnippet>456</a>    }
+<a href=#457 id=457 data-nosnippet>457</a>
+<a href=#458 id=458 data-nosnippet>458</a>    <span class="doccomment">/// Iterate in original dense order; cloning the cursor copies only borrows.
+<a href=#459 id=459 data-nosnippet>459</a>    </span><span class="attr">#[must_use]
+<a href=#460 id=460 data-nosnippet>460</a>    </span><span class="kw">pub fn </span>iter(<span class="self">self</span>) -&gt; AtomIter&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#461 id=461 data-nosnippet>461</a>        AtomIter {
+<a href=#462 id=462 data-nosnippet>462</a>            snapshot: <span class="self">self</span>.snapshot,
+<a href=#463 id=463 data-nosnippet>463</a>            positions: <span class="self">self</span>.positions.iter(),
+<a href=#464 id=464 data-nosnippet>464</a>        }
 <a href=#465 id=465 data-nosnippet>465</a>    }
 <a href=#466 id=466 data-nosnippet>466</a>}
 <a href=#467 id=467 data-nosnippet>467</a>
-<a href=#468 id=468 data-nosnippet>468</a><span class="kw">impl </span>PartialEq <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#469 id=469 data-nosnippet>469</a>    <span class="kw">fn </span>eq(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; bool {
-<a href=#470 id=470 data-nosnippet>470</a>        <span class="self">self</span>.len() == other.len() &amp;&amp; <span class="self">self</span>.iter().eq(other.iter())
+<a href=#468 id=468 data-nosnippet>468</a><span class="kw">impl </span>fmt::Debug <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#469 id=469 data-nosnippet>469</a>    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, formatter: <span class="kw-2">&amp;mut </span>fmt::Formatter&lt;<span class="lifetime">'_</span>&gt;) -&gt; fmt::Result {
+<a href=#470 id=470 data-nosnippet>470</a>        formatter.debug_list().entries(<span class="self">self</span>.iter()).finish()
 <a href=#471 id=471 data-nosnippet>471</a>    }
 <a href=#472 id=472 data-nosnippet>472</a>}
-<a href=#473 id=473 data-nosnippet>473</a><span class="kw">impl </span>Eq <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {}
-<a href=#474 id=474 data-nosnippet>474</a><span class="kw">impl </span>PartialOrd <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#475 id=475 data-nosnippet>475</a>    <span class="kw">fn </span>partial_cmp(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;Ordering&gt; {
-<a href=#476 id=476 data-nosnippet>476</a>        <span class="prelude-val">Some</span>(<span class="self">self</span>.cmp(other))
+<a href=#473 id=473 data-nosnippet>473</a>
+<a href=#474 id=474 data-nosnippet>474</a><span class="kw">impl </span>PartialEq <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#475 id=475 data-nosnippet>475</a>    <span class="kw">fn </span>eq(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; bool {
+<a href=#476 id=476 data-nosnippet>476</a>        <span class="self">self</span>.len() == other.len() &amp;&amp; <span class="self">self</span>.iter().eq(other.iter())
 <a href=#477 id=477 data-nosnippet>477</a>    }
 <a href=#478 id=478 data-nosnippet>478</a>}
-<a href=#479 id=479 data-nosnippet>479</a><span class="kw">impl </span>Ord <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#480 id=480 data-nosnippet>480</a>    <span class="kw">fn </span>cmp(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; Ordering {
-<a href=#481 id=481 data-nosnippet>481</a>        <span class="self">self</span>.iter().cmp(other.iter())
-<a href=#482 id=482 data-nosnippet>482</a>    }
-<a href=#483 id=483 data-nosnippet>483</a>}
-<a href=#484 id=484 data-nosnippet>484</a>
-<a href=#485 id=485 data-nosnippet>485</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; IntoIterator <span class="kw">for </span>Atoms&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#486 id=486 data-nosnippet>486</a>    <span class="kw">type </span>Item = AtomRef&lt;<span class="lifetime">'a</span>&gt;;
-<a href=#487 id=487 data-nosnippet>487</a>    <span class="kw">type </span>IntoIter = AtomIter&lt;<span class="lifetime">'a</span>&gt;;
-<a href=#488 id=488 data-nosnippet>488</a>    <span class="kw">fn </span>into_iter(<span class="self">self</span>) -&gt; <span class="self">Self</span>::IntoIter {
-<a href=#489 id=489 data-nosnippet>489</a>        <span class="self">self</span>.iter()
-<a href=#490 id=490 data-nosnippet>490</a>    }
-<a href=#491 id=491 data-nosnippet>491</a>}
-<a href=#492 id=492 data-nosnippet>492</a>
-<a href=#493 id=493 data-nosnippet>493</a><span class="doccomment">/// Exact, double-ended traversal of original atom occurrences.
-<a href=#494 id=494 data-nosnippet>494</a></span><span class="attr">#[derive(Clone)]
-<a href=#495 id=495 data-nosnippet>495</a></span><span class="kw">pub struct </span>AtomIter&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#496 id=496 data-nosnippet>496</a>    snapshot: storage::Read&lt;<span class="lifetime">'a</span>&gt;,
-<a href=#497 id=497 data-nosnippet>497</a>    positions: slice::Iter&lt;<span class="lifetime">'a</span>, storage::AtomId&gt;,
-<a href=#498 id=498 data-nosnippet>498</a>}
-<a href=#499 id=499 data-nosnippet>499</a>
-<a href=#500 id=500 data-nosnippet>500</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; Iterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#501 id=501 data-nosnippet>501</a>    <span class="kw">type </span>Item = AtomRef&lt;<span class="lifetime">'a</span>&gt;;
-<a href=#502 id=502 data-nosnippet>502</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
-<a href=#503 id=503 data-nosnippet>503</a>        <span class="kw">let </span>id = <span class="kw-2">*</span><span class="self">self</span>.positions.next()<span class="question-mark">?</span>;
-<a href=#504 id=504 data-nosnippet>504</a>        <span class="prelude-val">Some</span>(AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>))
-<a href=#505 id=505 data-nosnippet>505</a>    }
-<a href=#506 id=506 data-nosnippet>506</a>    <span class="kw">fn </span>size_hint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (usize, <span class="prelude-ty">Option</span>&lt;usize&gt;) {
-<a href=#507 id=507 data-nosnippet>507</a>        <span class="self">self</span>.positions.size_hint()
-<a href=#508 id=508 data-nosnippet>508</a>    }
-<a href=#509 id=509 data-nosnippet>509</a>}
-<a href=#510 id=510 data-nosnippet>510</a>
-<a href=#511 id=511 data-nosnippet>511</a><span class="kw">impl </span>DoubleEndedIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#512 id=512 data-nosnippet>512</a>    <span class="kw">fn </span>next_back(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
-<a href=#513 id=513 data-nosnippet>513</a>        <span class="kw">let </span>id = <span class="kw-2">*</span><span class="self">self</span>.positions.next_back()<span class="question-mark">?</span>;
-<a href=#514 id=514 data-nosnippet>514</a>        <span class="prelude-val">Some</span>(AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>))
-<a href=#515 id=515 data-nosnippet>515</a>    }
-<a href=#516 id=516 data-nosnippet>516</a>}
-<a href=#517 id=517 data-nosnippet>517</a>
-<a href=#518 id=518 data-nosnippet>518</a><span class="kw">impl </span>ExactSizeIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {}
-<a href=#519 id=519 data-nosnippet>519</a><span class="kw">impl </span>FusedIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {}
+<a href=#479 id=479 data-nosnippet>479</a><span class="kw">impl </span>Eq <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {}
+<a href=#480 id=480 data-nosnippet>480</a><span class="kw">impl </span>PartialOrd <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#481 id=481 data-nosnippet>481</a>    <span class="kw">fn </span>partial_cmp(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;Ordering&gt; {
+<a href=#482 id=482 data-nosnippet>482</a>        <span class="prelude-val">Some</span>(<span class="self">self</span>.cmp(other))
+<a href=#483 id=483 data-nosnippet>483</a>    }
+<a href=#484 id=484 data-nosnippet>484</a>}
+<a href=#485 id=485 data-nosnippet>485</a><span class="kw">impl </span>Ord <span class="kw">for </span>Atoms&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#486 id=486 data-nosnippet>486</a>    <span class="kw">fn </span>cmp(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; Ordering {
+<a href=#487 id=487 data-nosnippet>487</a>        <span class="self">self</span>.iter().cmp(other.iter())
+<a href=#488 id=488 data-nosnippet>488</a>    }
+<a href=#489 id=489 data-nosnippet>489</a>}
+<a href=#490 id=490 data-nosnippet>490</a>
+<a href=#491 id=491 data-nosnippet>491</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; IntoIterator <span class="kw">for </span>Atoms&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">type </span>Item = AtomRef&lt;<span class="lifetime">'a</span>&gt;;
+<a href=#493 id=493 data-nosnippet>493</a>    <span class="kw">type </span>IntoIter = AtomIter&lt;<span class="lifetime">'a</span>&gt;;
+<a href=#494 id=494 data-nosnippet>494</a>    <span class="kw">fn </span>into_iter(<span class="self">self</span>) -&gt; <span class="self">Self</span>::IntoIter {
+<a href=#495 id=495 data-nosnippet>495</a>        <span class="self">self</span>.iter()
+<a href=#496 id=496 data-nosnippet>496</a>    }
+<a href=#497 id=497 data-nosnippet>497</a>}
+<a href=#498 id=498 data-nosnippet>498</a>
+<a href=#499 id=499 data-nosnippet>499</a><span class="doccomment">/// Exact, double-ended traversal of original atom occurrences.
+<a href=#500 id=500 data-nosnippet>500</a></span><span class="attr">#[derive(Clone)]
+<a href=#501 id=501 data-nosnippet>501</a></span><span class="kw">pub struct </span>AtomIter&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#502 id=502 data-nosnippet>502</a>    snapshot: storage::Read&lt;<span class="lifetime">'a</span>&gt;,
+<a href=#503 id=503 data-nosnippet>503</a>    positions: slice::Iter&lt;<span class="lifetime">'a</span>, storage::AtomId&gt;,
+<a href=#504 id=504 data-nosnippet>504</a>}
+<a href=#505 id=505 data-nosnippet>505</a>
+<a href=#506 id=506 data-nosnippet>506</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; Iterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#507 id=507 data-nosnippet>507</a>    <span class="kw">type </span>Item = AtomRef&lt;<span class="lifetime">'a</span>&gt;;
+<a href=#508 id=508 data-nosnippet>508</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
+<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">let </span>id = <span class="kw-2">*</span><span class="self">self</span>.positions.next()<span class="question-mark">?</span>;
+<a href=#510 id=510 data-nosnippet>510</a>        <span class="prelude-val">Some</span>(AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>))
+<a href=#511 id=511 data-nosnippet>511</a>    }
+<a href=#512 id=512 data-nosnippet>512</a>    <span class="kw">fn </span>size_hint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (usize, <span class="prelude-ty">Option</span>&lt;usize&gt;) {
+<a href=#513 id=513 data-nosnippet>513</a>        <span class="self">self</span>.positions.size_hint()
+<a href=#514 id=514 data-nosnippet>514</a>    }
+<a href=#515 id=515 data-nosnippet>515</a>}
+<a href=#516 id=516 data-nosnippet>516</a>
+<a href=#517 id=517 data-nosnippet>517</a><span class="kw">impl </span>DoubleEndedIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#518 id=518 data-nosnippet>518</a>    <span class="kw">fn </span>next_back(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
+<a href=#519 id=519 data-nosnippet>519</a>        <span class="kw">let </span>id = <span class="kw-2">*</span><span class="self">self</span>.positions.next_back()<span class="question-mark">?</span>;
+<a href=#520 id=520 data-nosnippet>520</a>        <span class="prelude-val">Some</span>(AtomRef::new(<span class="self">self</span>.snapshot, id).expect(<span class="string">"catalog occurrence is admitted"</span>))
+<a href=#521 id=521 data-nosnippet>521</a>    }
+<a href=#522 id=522 data-nosnippet>522</a>}
+<a href=#523 id=523 data-nosnippet>523</a>
+<a href=#524 id=524 data-nosnippet>524</a><span class="kw">impl </span>ExactSizeIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {}
+<a href=#525 id=525 data-nosnippet>525</a><span class="kw">impl </span>FusedIterator <span class="kw">for </span>AtomIter&lt;<span class="lifetime">'_</span>&gt; {}
 </code></pre></div></section></main></body></html>

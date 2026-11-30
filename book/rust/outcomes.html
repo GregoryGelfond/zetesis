@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -708,8 +708,8 @@ to answer-set semantics.</p>
 <p><a href="https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-algebra/src/cancellation.rs"><code>zetesis_algebra::Cancellation</code></a>
 carries shared cancellation and an optional absolute deadline. <code>Session</code> owns
 solving; callers pass this value to the session and can cancel it through a clone.
-<code>Cancellation::default()</code> sets no deadline. <code>with_deadline(Instant)</code> can fail if
-the timer thread cannot be started; an already expired deadline starts no thread.
+<code>Cancellation::default()</code> sets no deadline. <code>with_deadline(Instant)</code> starts no thread
+and never fails; polls read the clock once every 64 polls per thread.
 Clones observe the same flags, and <code>poll()</code> reports <code>Stop::Cancelled</code> before
 <code>Stop::Deadline</code> when both apply.</p>
 <p>Repeated polls can retain <code>Cancellation::polling()</code>’s borrowed
@@ -779,6 +779,21 @@ exhausted allowance. The library’s fixed-ceiling route (<code>Narrower::narrow
 <code>Narrower::narrow_frozen_known</code> and <code>producers</code>) has no quota: it observes
 control once, before its first read, and refuses its ceiling without observing
 control again. Its unpolled local meter keeps that boundary.</p>
+<p><code>Meter::within</code> runs an optional operation on the same meter under a source’s
+remaining work allowance. It returns <code>None</code> without calling the operation when
+that allowance is zero, and converts only its own marked source exhaustion to
+<code>None</code>. Other typed failures propagate. Every returned outcome deducts the
+performed-count difference from the source remainder; unused global grants stay
+with the meter. A nested scope debits each containing allowance, and equal
+nested ceilings belong to the inner scope. The callback must retain the meter’s
+identity and propagate a refusal before attempting further work. Ordinary
+unwinding does not manufacture a reusable completed receipt or refund a bounded
+operation whose actual work was never returned.</p>
+<p>While scoped, <code>remaining</code> and a local meter’s <code>limit</code> expose the effective bound.
+Leaving the scope adds no poll, reservation or refund. Its metadata is part of the
+shared Meter’s stack layout even when no optional scope is active, so that owner
+cost also applies to Full, Off and Used callers. Pure receipt helpers such as
+<code>Meter::check_receipt</code> construct no Meter and do not acquire this state.</p>
 <p>Reserved operations return <code>Failure::Refused(error)</code> for the caller’s original
 typed error and <code>Failure::Stopped(stop)</code> for a local stop. The solver returns
 caller errors unchanged, including storage sizes and limits. Every completed or

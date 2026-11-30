@@ -117,114 +117,180 @@
 <a href=#117 id=117 data-nosnippet>117</a>    })
 <a href=#118 id=118 data-nosnippet>118</a>}
 <a href=#119 id=119 data-nosnippet>119</a>
-<a href=#120 id=120 data-nosnippet>120</a><span class="kw">fn </span>prepare(
-<a href=#121 id=121 data-nosnippet>121</a>    preparation: <span class="kw-2">&amp;mut </span>Preparation,
-<a href=#122 id=122 data-nosnippet>122</a>    counters: <span class="kw-2">&amp;mut </span>Counters,
-<a href=#123 id=123 data-nosnippet>123</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;Selection&gt;, FormulaFailure&gt; {
-<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">let </span>limits = <span class="kw-2">&amp;</span>preparation.limits;
-<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">let </span>location = preparation.location;
-<a href=#126 id=126 data-nosnippet>126</a>    counters.work(limits, location)<span class="question-mark">?</span>;
-<a href=#127 id=127 data-nosnippet>127</a>    <span class="kw">let </span>program = <span class="kw-2">&amp;</span>preparation.program;
-<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">if </span>program.analysis_basis != AnalysisBasis::NormalizedProgram
-<a href=#129 id=129 data-nosnippet>129</a>        || !program.objectives.is_empty()
-<a href=#130 id=130 data-nosnippet>130</a>        || !program.objective_declarations.is_empty()
-<a href=#131 id=131 data-nosnippet>131</a>        || !program.projection.is_empty()
-<a href=#132 id=132 data-nosnippet>132</a>        || program.project_selection.is_explicit()
-<a href=#133 id=133 data-nosnippet>133</a>    {
-<a href=#134 id=134 data-nosnippet>134</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#135 id=135 data-nosnippet>135</a>    }
-<a href=#136 id=136 data-nosnippet>136</a>    <span class="comment">// This is the one preparation consumer that requires every normalized
-<a href=#137 id=137 data-nosnippet>137</a>    // source producer. Materialization is explicit and budgeted, after the
-<a href=#138 id=138 data-nosnippet>138</a>    // unchanged partition eligibility gate and after constraint replacement.
-<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="kw">let </span>analyzed = program
-<a href=#140 id=140 data-nosnippet>140</a>        .analyzed
-<a href=#141 id=141 data-nosnippet>141</a>        .materialize(<span class="kw-2">&amp;mut </span>preparation.budget, location)<span class="question-mark">?</span>;
-<a href=#142 id=142 data-nosnippet>142</a>    <span class="kw">let </span><span class="kw-2">mut </span>domain_limits = zetesis_domain::Limits::default();
-<a href=#143 id=143 data-nosnippet>143</a>    domain_limits.max_work = domain_limits
-<a href=#144 id=144 data-nosnippet>144</a>        .max_work
-<a href=#145 id=145 data-nosnippet>145</a>        .min(limits.max_work.saturating_sub(counters.accounting.work));
-<a href=#146 id=146 data-nosnippet>146</a>    counters.poll(location)<span class="question-mark">?</span>;
-<a href=#147 id=147 data-nosnippet>147</a>    <span class="kw">let </span>analysis = terminal::analyze(analyzed, domain_limits);
-<a href=#148 id=148 data-nosnippet>148</a>    counters.absorb(u128::from(analysis.statistics().work), limits, location)<span class="question-mark">?</span>;
-<a href=#149 id=149 data-nosnippet>149</a>    <span class="kw">if </span>analysis.status() != terminal::Status::Complete
-<a href=#150 id=150 data-nosnippet>150</a>        || analysis.definitions().is_empty()
-<a href=#151 id=151 data-nosnippet>151</a>        || !analysis.belongs_to(analyzed)
-<a href=#152 id=152 data-nosnippet>152</a>    {
-<a href=#153 id=153 data-nosnippet>153</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#154 id=154 data-nosnippet>154</a>    }
-<a href=#155 id=155 data-nosnippet>155</a>    <span class="comment">// This capability borrows the already paired source authority. It imports
-<a href=#156 id=156 data-nosnippet>156</a>    // nothing and does not finish/rebind or replay preparation into an observer.
-<a href=#157 id=157 data-nosnippet>157</a>    </span><span class="kw">let </span>admission = preparation
-<a href=#158 id=158 data-nosnippet>158</a>        .catalog
-<a href=#159 id=159 data-nosnippet>159</a>        .component_admission(limits, counters, location)<span class="question-mark">?</span>;
-<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span>components = admission.components(limits, counters, location)<span class="question-mark">?</span>;
-<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span><span class="kw-2">mut </span>context = Context {
-<a href=#162 id=162 data-nosnippet>162</a>        admission: <span class="kw-2">&amp;</span>admission,
-<a href=#163 id=163 data-nosnippet>163</a>        components,
-<a href=#164 id=164 data-nosnippet>164</a>        limits,
-<a href=#165 id=165 data-nosnippet>165</a>        counters,
-<a href=#166 id=166 data-nosnippet>166</a>        location,
-<a href=#167 id=167 data-nosnippet>167</a>    };
-<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>selected) = selection::select(program, analysis.definitions(), <span class="kw-2">&amp;mut </span>context)<span class="question-mark">?
-<a href=#169 id=169 data-nosnippet>169</a>    </span><span class="kw">else </span>{
-<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#171 id=171 data-nosnippet>171</a>    };
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">let </span>definitions = policy::select(
-<a href=#173 id=173 data-nosnippet>173</a>        program,
-<a href=#174 id=174 data-nosnippet>174</a>        analysis.definitions(),
-<a href=#175 id=175 data-nosnippet>175</a>        <span class="kw-2">&amp;mut </span>selected.values,
-<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw-2">&amp;mut </span>context,
-<a href=#177 id=177 data-nosnippet>177</a>    )<span class="question-mark">?</span>;
-<a href=#178 id=178 data-nosnippet>178</a>    <span class="kw">if </span>definitions.values.is_empty() {
-<a href=#179 id=179 data-nosnippet>179</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#180 id=180 data-nosnippet>180</a>    }
-<a href=#181 id=181 data-nosnippet>181</a>    <span class="kw">let </span>(source, source_analysis) = source::base(
-<a href=#182 id=182 data-nosnippet>182</a>        analyzed,
-<a href=#183 id=183 data-nosnippet>183</a>        <span class="kw-2">&amp;</span>definitions.values,
-<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw-2">&amp;mut </span>preparation.budget,
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw-2">&amp;mut </span>context,
-<a href=#186 id=186 data-nosnippet>186</a>    )<span class="question-mark">?</span>;
-<a href=#187 id=187 data-nosnippet>187</a>    drop(definitions);
-<a href=#188 id=188 data-nosnippet>188</a>    <span class="kw">let </span><span class="kw-2">mut </span>deferred = Lease::new(<span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
-<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">let </span><span class="kw-2">mut </span>kept = Lease::new(<span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
-<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">let </span>room = program.items().reserve_split(
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw-2">&amp;</span>selected.values,
-<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw-2">&amp;mut </span>context,
-<a href=#193 id=193 data-nosnippet>193</a>        deferred.get_mut(),
-<a href=#194 id=194 data-nosnippet>194</a>        kept.get_mut(),
-<a href=#195 id=195 data-nosnippet>195</a>    )<span class="question-mark">?</span>;
-<a href=#196 id=196 data-nosnippet>196</a>    <span class="comment">// The moving rules' bodies and origins are live already; the move only
-<a href=#197 id=197 data-nosnippet>197</a>    // changes their owner. The moved fact blocks are copies, reserved above.
-<a href=#198 id=198 data-nosnippet>198</a>    </span><span class="kw">let </span><span class="kw-2">mut </span>nested_bytes = <span class="number">0_u128</span>;
-<a href=#199 id=199 data-nosnippet>199</a>    <span class="kw">for </span>(selected_item, item) <span class="kw">in </span>selected.values.iter().zip(program.items().iter()) {
-<a href=#200 id=200 data-nosnippet>200</a>        context.work()<span class="question-mark">?</span>;
-<a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">if </span><span class="kw-2">*</span>selected_item != <span class="number">0
-<a href=#202 id=202 data-nosnippet>202</a>            </span>&amp;&amp; <span class="kw">let </span>Item::Rule(<span class="kw">_</span>, rule) = item
-<a href=#203 id=203 data-nosnippet>203</a>        {
-<a href=#204 id=204 data-nosnippet>204</a>            nested_bytes += rule.body.capacity() <span class="kw">as </span>u128
-<a href=#205 id=205 data-nosnippet>205</a>                * size_of::&lt;<span class="kw">crate</span>::formula_ir::LiteralIr&gt;() <span class="kw">as </span>u128
-<a href=#206 id=206 data-nosnippet>206</a>                + rule.origins.capacity() <span class="kw">as </span>u128 * size_of::&lt;ProgramSite&gt;() <span class="kw">as </span>u128;
-<a href=#207 id=207 data-nosnippet>207</a>        }
-<a href=#208 id=208 data-nosnippet>208</a>    }
-<a href=#209 id=209 data-nosnippet>209</a>    <span class="kw">let </span>nested = usize::try_from(nested_bytes).map_err(|<span class="kw">_</span>| FormulaFailure::Limit {
-<a href=#210 id=210 data-nosnippet>210</a>        resource: <span class="kw">crate</span>::FormulaResource::SupportBytes,
-<a href=#211 id=211 data-nosnippet>211</a>        observed: nested_bytes,
-<a href=#212 id=212 data-nosnippet>212</a>        limit: limits.max_support_bytes <span class="kw">as </span>u128,
-<a href=#213 id=213 data-nosnippet>213</a>        location,
-<a href=#214 id=214 data-nosnippet>214</a>    })<span class="question-mark">?</span>;
-<a href=#215 id=215 data-nosnippet>215</a>    deferred.retain_existing(nested, <span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="comment">// One permitted read/move per original occurrence; no callbacks during
-<a href=#217 id=217 data-nosnippet>217</a>    // publication can expose a partially partitioned source owner.
-<a href=#218 id=218 data-nosnippet>218</a>    </span>context
-<a href=#219 id=219 data-nosnippet>219</a>        .counters
-<a href=#220 id=220 data-nosnippet>220</a>        .charge_work(selected.values.len() <span class="kw">as </span>u128, limits, location)<span class="question-mark">?</span>;
-<a href=#221 id=221 data-nosnippet>221</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(Selection {
-<a href=#222 id=222 data-nosnippet>222</a>        source,
-<a href=#223 id=223 data-nosnippet>223</a>        analysis: source_analysis,
-<a href=#224 id=224 data-nosnippet>224</a>        selected,
-<a href=#225 id=225 data-nosnippet>225</a>        room,
-<a href=#226 id=226 data-nosnippet>226</a>        deferred,
-<a href=#227 id=227 data-nosnippet>227</a>        kept,
-<a href=#228 id=228 data-nosnippet>228</a>    }))
-<a href=#229 id=229 data-nosnippet>229</a>}
+<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// The terminal classifier's ceilings within the formula work that remains.
+<a href=#121 id=121 data-nosnippet>121</a></span><span class="kw">fn </span>domain_limits(limits: <span class="kw-2">&amp;</span><span class="kw">crate</span>::FormulaLimits, counters: <span class="kw-2">&amp;</span>Counters) -&gt; zetesis_domain::Limits {
+<a href=#122 id=122 data-nosnippet>122</a>    <span class="kw">let </span><span class="kw-2">mut </span>domain_limits = zetesis_domain::Limits::default();
+<a href=#123 id=123 data-nosnippet>123</a>    domain_limits.max_work = domain_limits
+<a href=#124 id=124 data-nosnippet>124</a>        .max_work
+<a href=#125 id=125 data-nosnippet>125</a>        .min(limits.max_work.saturating_sub(counters.accounting.work));
+<a href=#126 id=126 data-nosnippet>126</a>    domain_limits
+<a href=#127 id=127 data-nosnippet>127</a>}
+<a href=#128 id=128 data-nosnippet>128</a>
+<a href=#129 id=129 data-nosnippet>129</a><span class="doccomment">/// Whether the full program can have a terminal definition that the policy
+<a href=#130 id=130 data-nosnippet>130</a>/// defers, decided on the compact summary before the full program is built.
+<a href=#131 id=131 data-nosnippet>131</a>///
+<a href=#132 id=132 data-nosnippet>132</a>/// The policy defers only selected rules that enumerate bindings, and
+<a href=#133 id=133 data-nosnippet>133</a>/// whole-rule matching pairs such a rule only with a source definition that
+<a href=#134 id=134 data-nosnippet>134</a>/// binds a variable in a body atom ([`may_bind`]); a fact never does. The
+<a href=#135 id=135 data-nosnippet>135</a>/// compact carrier holds every non-fact statement unchanged and the first fact
+<a href=#136 id=136 data-nosnippet>136</a>/// of each signed signature, so it has the full program's signatures and reads
+<a href=#137 id=137 data-nosnippet>137</a>/// and a subset of each signature's producers. The classifier therefore selects
+<a href=#138 id=138 data-nosnippet>138</a>/// on it every signature the full program selects, with the same non-fact
+<a href=#139 id=139 data-nosnippet>139</a>/// producers. It inspects a subset of the full program's statements, so it is
+<a href=#140 id=140 data-nosnippet>140</a>/// unknown or stopped only when the full classification would be too, and the
+<a href=#141 id=141 data-nosnippet>141</a>/// partition declines either way. Without a binding definition here there is
+<a href=#142 id=142 data-nosnippet>142</a>/// none in the full program, and the split is declined without building it.
+<a href=#143 id=143 data-nosnippet>143</a>/// The scan's work is charged as the full classification's is; the declined
+<a href=#144 id=144 data-nosnippet>144</a>/// full program, its classification and its correspondence are never charged
+<a href=#145 id=145 data-nosnippet>145</a>/// because they are never performed.
+<a href=#146 id=146 data-nosnippet>146</a></span><span class="kw">fn </span>binding_definition_possible(
+<a href=#147 id=147 data-nosnippet>147</a>    compact: <span class="kw-2">&amp;</span>Program,
+<a href=#148 id=148 data-nosnippet>148</a>    limits: <span class="kw-2">&amp;</span><span class="kw">crate</span>::FormulaLimits,
+<a href=#149 id=149 data-nosnippet>149</a>    counters: <span class="kw-2">&amp;mut </span>Counters,
+<a href=#150 id=150 data-nosnippet>150</a>    location: ProgramSite,
+<a href=#151 id=151 data-nosnippet>151</a>) -&gt; <span class="prelude-ty">Result</span>&lt;bool, FormulaFailure&gt; {
+<a href=#152 id=152 data-nosnippet>152</a>    counters.poll(location)<span class="question-mark">?</span>;
+<a href=#153 id=153 data-nosnippet>153</a>    <span class="kw">let </span>analysis = terminal::analyze(compact, domain_limits(limits, counters));
+<a href=#154 id=154 data-nosnippet>154</a>    counters.absorb(u128::from(analysis.statistics().work), limits, location)<span class="question-mark">?</span>;
+<a href=#155 id=155 data-nosnippet>155</a>    <span class="prelude-val">Ok</span>(analysis.status() == terminal::Status::Complete
+<a href=#156 id=156 data-nosnippet>156</a>        &amp;&amp; analysis
+<a href=#157 id=157 data-nosnippet>157</a>            .definitions()
+<a href=#158 id=158 data-nosnippet>158</a>            .iter()
+<a href=#159 id=159 data-nosnippet>159</a>            .any(|definition| may_bind(reads::source(definition))))
+<a href=#160 id=160 data-nosnippet>160</a>}
+<a href=#161 id=161 data-nosnippet>161</a>
+<a href=#162 id=162 data-nosnippet>162</a><span class="doccomment">/// Whether whole-rule matching could pair `rule` with a compiled rule that has
+<a href=#163 id=163 data-nosnippet>163</a>/// variables: that needs a variable argument of a plain body atom, as every
+<a href=#164 id=164 data-nosnippet>164</a>/// compiled variable must be bound by one. Any other body element answers yes.
+<a href=#165 id=165 data-nosnippet>165</a></span><span class="kw">fn </span>may_bind(rule: <span class="kw-2">&amp;</span>themelios_program::program::Rule) -&gt; bool {
+<a href=#166 id=166 data-nosnippet>166</a>    <span class="kw">use </span>themelios_program::program::{Arguments, BodyElement, LiteralInner};
+<a href=#167 id=167 data-nosnippet>167</a>    <span class="kw">use </span>themelios_program::term::Term;
+<a href=#168 id=168 data-nosnippet>168</a>    rule.body()
+<a href=#169 id=169 data-nosnippet>169</a>        .get()
+<a href=#170 id=170 data-nosnippet>170</a>        .elements()
+<a href=#171 id=171 data-nosnippet>171</a>        .any(|element| <span class="kw">match </span>element.get() {
+<a href=#172 id=172 data-nosnippet>172</a>            BodyElement::Literal(literal) =&gt; <span class="kw">match </span><span class="kw-2">&amp;</span>literal.inner {
+<a href=#173 id=173 data-nosnippet>173</a>                LiteralInner::Atom(atom) =&gt; <span class="kw">match </span><span class="kw-2">&amp;</span>atom.get().arguments {
+<a href=#174 id=174 data-nosnippet>174</a>                    Arguments::Single(arguments) =&gt; arguments
+<a href=#175 id=175 data-nosnippet>175</a>                        .iter()
+<a href=#176 id=176 data-nosnippet>176</a>                        .any(|argument| <span class="macro">matches!</span>(argument, Term::Variable(<span class="kw">_</span>))),
+<a href=#177 id=177 data-nosnippet>177</a>                    Arguments::Pooled(<span class="kw">_</span>) =&gt; <span class="bool-val">true</span>,
+<a href=#178 id=178 data-nosnippet>178</a>                },
+<a href=#179 id=179 data-nosnippet>179</a>                <span class="kw">_ </span>=&gt; <span class="bool-val">true</span>,
+<a href=#180 id=180 data-nosnippet>180</a>            },
+<a href=#181 id=181 data-nosnippet>181</a>            <span class="kw">_ </span>=&gt; <span class="bool-val">true</span>,
+<a href=#182 id=182 data-nosnippet>182</a>        })
+<a href=#183 id=183 data-nosnippet>183</a>}
+<a href=#184 id=184 data-nosnippet>184</a>
+<a href=#185 id=185 data-nosnippet>185</a><span class="kw">fn </span>prepare(
+<a href=#186 id=186 data-nosnippet>186</a>    preparation: <span class="kw-2">&amp;mut </span>Preparation,
+<a href=#187 id=187 data-nosnippet>187</a>    counters: <span class="kw-2">&amp;mut </span>Counters,
+<a href=#188 id=188 data-nosnippet>188</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;Selection&gt;, FormulaFailure&gt; {
+<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">let </span>limits = <span class="kw-2">&amp;</span>preparation.limits;
+<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">let </span>location = preparation.location;
+<a href=#191 id=191 data-nosnippet>191</a>    counters.work(limits, location)<span class="question-mark">?</span>;
+<a href=#192 id=192 data-nosnippet>192</a>    <span class="kw">let </span>program = <span class="kw-2">&amp;</span>preparation.program;
+<a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">if </span>program.analysis_basis != AnalysisBasis::NormalizedProgram
+<a href=#194 id=194 data-nosnippet>194</a>        || !program.objectives.is_empty()
+<a href=#195 id=195 data-nosnippet>195</a>        || !program.objective_declarations.is_empty()
+<a href=#196 id=196 data-nosnippet>196</a>        || !program.projection.is_empty()
+<a href=#197 id=197 data-nosnippet>197</a>        || program.project_directives.is_explicit()
+<a href=#198 id=198 data-nosnippet>198</a>    {
+<a href=#199 id=199 data-nosnippet>199</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#200 id=200 data-nosnippet>200</a>    }
+<a href=#201 id=201 data-nosnippet>201</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(compact) = program.analyzed.compact_program()
+<a href=#202 id=202 data-nosnippet>202</a>        &amp;&amp; !binding_definition_possible(compact, limits, counters, location)<span class="question-mark">?
+<a href=#203 id=203 data-nosnippet>203</a>    </span>{
+<a href=#204 id=204 data-nosnippet>204</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#205 id=205 data-nosnippet>205</a>    }
+<a href=#206 id=206 data-nosnippet>206</a>    <span class="comment">// This is the one preparation consumer that requires every normalized
+<a href=#207 id=207 data-nosnippet>207</a>    // source producer. Materialization is explicit and budgeted, after the
+<a href=#208 id=208 data-nosnippet>208</a>    // unchanged partition eligibility gate and after constraint replacement.
+<a href=#209 id=209 data-nosnippet>209</a>    </span><span class="kw">let </span>analyzed = program
+<a href=#210 id=210 data-nosnippet>210</a>        .analyzed
+<a href=#211 id=211 data-nosnippet>211</a>        .materialize(<span class="kw-2">&amp;mut </span>preparation.budget, location)<span class="question-mark">?</span>;
+<a href=#212 id=212 data-nosnippet>212</a>    counters.poll(location)<span class="question-mark">?</span>;
+<a href=#213 id=213 data-nosnippet>213</a>    <span class="kw">let </span>analysis = terminal::analyze(analyzed, domain_limits(limits, counters));
+<a href=#214 id=214 data-nosnippet>214</a>    counters.absorb(u128::from(analysis.statistics().work), limits, location)<span class="question-mark">?</span>;
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">if </span>analysis.status() != terminal::Status::Complete
+<a href=#216 id=216 data-nosnippet>216</a>        || analysis.definitions().is_empty()
+<a href=#217 id=217 data-nosnippet>217</a>        || !analysis.belongs_to(analyzed)
+<a href=#218 id=218 data-nosnippet>218</a>    {
+<a href=#219 id=219 data-nosnippet>219</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#220 id=220 data-nosnippet>220</a>    }
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="comment">// This capability borrows the already paired source authority. It imports
+<a href=#222 id=222 data-nosnippet>222</a>    // nothing and does not finish/rebind or replay preparation into an observer.
+<a href=#223 id=223 data-nosnippet>223</a>    </span><span class="kw">let </span>admission = preparation
+<a href=#224 id=224 data-nosnippet>224</a>        .catalog
+<a href=#225 id=225 data-nosnippet>225</a>        .component_admission(limits, counters, location)<span class="question-mark">?</span>;
+<a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span>components = admission.components(limits, counters, location)<span class="question-mark">?</span>;
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span><span class="kw-2">mut </span>context = Context {
+<a href=#228 id=228 data-nosnippet>228</a>        admission: <span class="kw-2">&amp;</span>admission,
+<a href=#229 id=229 data-nosnippet>229</a>        components,
+<a href=#230 id=230 data-nosnippet>230</a>        limits,
+<a href=#231 id=231 data-nosnippet>231</a>        counters,
+<a href=#232 id=232 data-nosnippet>232</a>        location,
+<a href=#233 id=233 data-nosnippet>233</a>    };
+<a href=#234 id=234 data-nosnippet>234</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="kw-2">mut </span>selected) = selection::select(program, analysis.definitions(), <span class="kw-2">&amp;mut </span>context)<span class="question-mark">?
+<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">else </span>{
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#237 id=237 data-nosnippet>237</a>    };
+<a href=#238 id=238 data-nosnippet>238</a>    <span class="kw">let </span>definitions = policy::select(
+<a href=#239 id=239 data-nosnippet>239</a>        program,
+<a href=#240 id=240 data-nosnippet>240</a>        analysis.definitions(),
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="kw-2">&amp;mut </span>selected.values,
+<a href=#242 id=242 data-nosnippet>242</a>        <span class="kw-2">&amp;mut </span>context,
+<a href=#243 id=243 data-nosnippet>243</a>    )<span class="question-mark">?</span>;
+<a href=#244 id=244 data-nosnippet>244</a>    <span class="kw">if </span>definitions.values.is_empty() {
+<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#246 id=246 data-nosnippet>246</a>    }
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">let </span>(source, source_analysis) = source::base(
+<a href=#248 id=248 data-nosnippet>248</a>        analyzed,
+<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw-2">&amp;</span>definitions.values,
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="kw-2">&amp;mut </span>preparation.budget,
+<a href=#251 id=251 data-nosnippet>251</a>        <span class="kw-2">&amp;mut </span>context,
+<a href=#252 id=252 data-nosnippet>252</a>    )<span class="question-mark">?</span>;
+<a href=#253 id=253 data-nosnippet>253</a>    drop(definitions);
+<a href=#254 id=254 data-nosnippet>254</a>    <span class="kw">let </span><span class="kw-2">mut </span>deferred = Lease::new(<span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
+<a href=#255 id=255 data-nosnippet>255</a>    <span class="kw">let </span><span class="kw-2">mut </span>kept = Lease::new(<span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
+<a href=#256 id=256 data-nosnippet>256</a>    <span class="kw">let </span>room = program.items().reserve_split(
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw-2">&amp;</span>selected.values,
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="kw-2">&amp;mut </span>context,
+<a href=#259 id=259 data-nosnippet>259</a>        deferred.get_mut(),
+<a href=#260 id=260 data-nosnippet>260</a>        kept.get_mut(),
+<a href=#261 id=261 data-nosnippet>261</a>    )<span class="question-mark">?</span>;
+<a href=#262 id=262 data-nosnippet>262</a>    <span class="comment">// The moving rules' bodies and origins are live already; the move only
+<a href=#263 id=263 data-nosnippet>263</a>    // changes their owner. The moved fact blocks are copies, reserved above.
+<a href=#264 id=264 data-nosnippet>264</a>    </span><span class="kw">let </span><span class="kw-2">mut </span>nested_bytes = <span class="number">0_u128</span>;
+<a href=#265 id=265 data-nosnippet>265</a>    <span class="kw">for </span>(selected_item, item) <span class="kw">in </span>selected.values.iter().zip(program.items().iter()) {
+<a href=#266 id=266 data-nosnippet>266</a>        context.work()<span class="question-mark">?</span>;
+<a href=#267 id=267 data-nosnippet>267</a>        <span class="kw">if </span><span class="kw-2">*</span>selected_item != <span class="number">0
+<a href=#268 id=268 data-nosnippet>268</a>            </span>&amp;&amp; <span class="kw">let </span>Item::Rule(<span class="kw">_</span>, rule) = item
+<a href=#269 id=269 data-nosnippet>269</a>        {
+<a href=#270 id=270 data-nosnippet>270</a>            nested_bytes += rule.body.capacity() <span class="kw">as </span>u128
+<a href=#271 id=271 data-nosnippet>271</a>                * size_of::&lt;<span class="kw">crate</span>::formula_ir::LiteralIr&gt;() <span class="kw">as </span>u128
+<a href=#272 id=272 data-nosnippet>272</a>                + rule.origins.capacity() <span class="kw">as </span>u128 * size_of::&lt;ProgramSite&gt;() <span class="kw">as </span>u128;
+<a href=#273 id=273 data-nosnippet>273</a>        }
+<a href=#274 id=274 data-nosnippet>274</a>    }
+<a href=#275 id=275 data-nosnippet>275</a>    <span class="kw">let </span>nested = usize::try_from(nested_bytes).map_err(|<span class="kw">_</span>| FormulaFailure::Limit {
+<a href=#276 id=276 data-nosnippet>276</a>        resource: <span class="kw">crate</span>::FormulaResource::SupportBytes,
+<a href=#277 id=277 data-nosnippet>277</a>        observed: nested_bytes,
+<a href=#278 id=278 data-nosnippet>278</a>        limit: limits.max_support_bytes <span class="kw">as </span>u128,
+<a href=#279 id=279 data-nosnippet>279</a>        location,
+<a href=#280 id=280 data-nosnippet>280</a>    })<span class="question-mark">?</span>;
+<a href=#281 id=281 data-nosnippet>281</a>    deferred.retain_existing(nested, <span class="kw-2">&amp;</span>context)<span class="question-mark">?</span>;
+<a href=#282 id=282 data-nosnippet>282</a>    <span class="comment">// One permitted read/move per original occurrence; no callbacks during
+<a href=#283 id=283 data-nosnippet>283</a>    // publication can expose a partially partitioned source owner.
+<a href=#284 id=284 data-nosnippet>284</a>    </span>context
+<a href=#285 id=285 data-nosnippet>285</a>        .counters
+<a href=#286 id=286 data-nosnippet>286</a>        .charge_work(selected.values.len() <span class="kw">as </span>u128, limits, location)<span class="question-mark">?</span>;
+<a href=#287 id=287 data-nosnippet>287</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(Selection {
+<a href=#288 id=288 data-nosnippet>288</a>        source,
+<a href=#289 id=289 data-nosnippet>289</a>        analysis: source_analysis,
+<a href=#290 id=290 data-nosnippet>290</a>        selected,
+<a href=#291 id=291 data-nosnippet>291</a>        room,
+<a href=#292 id=292 data-nosnippet>292</a>        deferred,
+<a href=#293 id=293 data-nosnippet>293</a>        kept,
+<a href=#294 id=294 data-nosnippet>294</a>    }))
+<a href=#295 id=295 data-nosnippet>295</a>}
 </code></pre></div></section></main></body></html>

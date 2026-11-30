@@ -19,7 +19,7 @@
 <a href=#19 id=19 data-nosnippet>19</a>};
 <a href=#20 id=20 data-nosnippet>20</a>
 <a href=#21 id=21 data-nosnippet>21</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::RuleIr;
-<a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::{CompletedSupport, Counters, RowFilter, RowSelection};
+<a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::{BindRestriction, CompletedSupport, Counters, RowSelection};
 <a href=#23 id=23 data-nosnippet>23</a><span class="kw">use crate</span>::{FormulaFailure, FormulaLimits};
 <a href=#24 id=24 data-nosnippet>24</a>
 <a href=#25 id=25 data-nosnippet>25</a><span class="doccomment">/// Each kept source predicate's occurrence positions in the core's dense
@@ -205,7 +205,7 @@
 <a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">pub</span>(<span class="kw">super</span>) model: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Model,
 <a href=#206 id=206 data-nosnippet>206</a>}
 <a href=#207 id=207 data-nosnippet>207</a>
-<a href=#208 id=208 data-nosnippet>208</a><span class="kw">impl </span>RowFilter <span class="kw">for </span>ModelSelection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
+<a href=#208 id=208 data-nosnippet>208</a><span class="kw">impl </span>BindRestriction <span class="kw">for </span>ModelSelection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
 <a href=#209 id=209 data-nosnippet>209</a>    <span class="kw">fn </span>immutable_selection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
 <a href=#210 id=210 data-nosnippet>210</a>        <span class="bool-val">true
 <a href=#211 id=211 data-nosnippet>211</a>    </span>}
@@ -525,7 +525,7 @@
 <a href=#525 id=525 data-nosnippet>525</a>    }
 <a href=#526 id=526 data-nosnippet>526</a>}
 <a href=#527 id=527 data-nosnippet>527</a>
-<a href=#528 id=528 data-nosnippet>528</a><span class="kw">impl </span>RowFilter <span class="kw">for </span>ConsequenceSelection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
+<a href=#528 id=528 data-nosnippet>528</a><span class="kw">impl </span>BindRestriction <span class="kw">for </span>ConsequenceSelection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
 <a href=#529 id=529 data-nosnippet>529</a>    <span class="kw">fn </span>immutable_selection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
 <a href=#530 id=530 data-nosnippet>530</a>        <span class="bool-val">true
 <a href=#531 id=531 data-nosnippet>531</a>    </span>}
@@ -592,7 +592,7 @@
 <a href=#592 id=592 data-nosnippet>592</a>    }
 <a href=#593 id=593 data-nosnippet>593</a>}
 <a href=#594 id=594 data-nosnippet>594</a>
-<a href=#595 id=595 data-nosnippet>595</a><span class="kw">impl </span>RowFilter <span class="kw">for </span>Selection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
+<a href=#595 id=595 data-nosnippet>595</a><span class="kw">impl </span>BindRestriction <span class="kw">for </span>Selection&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt; {
 <a href=#596 id=596 data-nosnippet>596</a>    <span class="kw">fn </span>immutable_selection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
 <a href=#597 id=597 data-nosnippet>597</a>        <span class="bool-val">true
 <a href=#598 id=598 data-nosnippet>598</a>    </span>}

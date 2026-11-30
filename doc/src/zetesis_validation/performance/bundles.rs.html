@@ -33,7 +33,7 @@
 <a href=#33 id=33 data-nosnippet>33</a>    files: Vec&lt;matrix::BundleFile&gt;,
 <a href=#34 id=34 data-nosnippet>34</a>}
 <a href=#35 id=35 data-nosnippet>35</a>
-<a href=#36 id=36 data-nosnippet>36</a><span class="doccomment">/// Load 1..=95 explicitly sealed workloads from a bounded JSON manifest.
+<a href=#36 id=36 data-nosnippet>36</a><span class="doccomment">/// Load 1..=117 explicitly sealed workloads from a bounded JSON manifest.
 <a href=#37 id=37 data-nosnippet>37</a>///
 <a href=#38 id=38 data-nosnippet>38</a>/// Schema version 1 has `root` and `cases`; each case has `entry`, the existing
 <a href=#39 id=39 data-nosnippet>39</a>/// typed `contract`, and `files`. Each file has `path`, lowercase `sha256` and
@@ -104,7 +104,7 @@
 <a href=#104 id=104 data-nosnippet>104</a>        || manifest.cases.len() &gt; <span class="kw">super</span>::MAX_CASES
 <a href=#105 id=105 data-nosnippet>105</a>    {
 <a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Configuration(
-<a href=#107 id=107 data-nosnippet>107</a>            <span class="string">"external workload manifest requires schema 1 and 1..=95 cases"</span>,
+<a href=#107 id=107 data-nosnippet>107</a>            <span class="string">"external workload manifest requires schema 1 and 1..=117 cases"</span>,
 <a href=#108 id=108 data-nosnippet>108</a>        ));
 <a href=#109 id=109 data-nosnippet>109</a>    }
 <a href=#110 id=110 data-nosnippet>110</a>    <span class="kw">let </span>parent = seal.canonical().parent().ok_or(Error::Configuration(

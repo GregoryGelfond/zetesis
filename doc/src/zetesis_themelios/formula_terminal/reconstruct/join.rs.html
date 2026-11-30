@@ -5,7 +5,7 @@
 <a href=#5 id=5 data-nosnippet>5</a>//! prefix. The finite row cursors and depth delimit the remaining traversal.
 <a href=#6 id=6 data-nosnippet>6</a>
 <a href=#7 id=7 data-nosnippet>7</a></span><span class="kw">use </span>zetesis_core::{AtomRows, BindingView, Model, PatternRef, UnificationFailure};
-<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>zetesis_core::{atom_interner::AtomInterner, catalog::TermRef};
+<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>zetesis_core::{atom_registry::AtomRegistry, catalog::TermRef};
 <a href=#9 id=9 data-nosnippet>9</a>
 <a href=#10 id=10 data-nosnippet>10</a><span class="kw">use super</span>::{ReconstructionError, Work, plan::Rule};
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::StorageLease;
@@ -29,7 +29,7 @@
 <a href=#29 id=29 data-nosnippet>29</a>        rule: <span class="kw-2">&amp;</span>Rule&lt;<span class="lifetime">'plan</span>&gt;,
 <a href=#30 id=30 data-nosnippet>30</a>        patterns: <span class="kw-2">&amp;</span>[PatternRef&lt;<span class="lifetime">'plan</span>&gt;],
 <a href=#31 id=31 data-nosnippet>31</a>        model: <span class="kw-2">&amp;</span><span class="lifetime">'model </span>Model,
-<a href=#32 id=32 data-nosnippet>32</a>        writer: <span class="kw-2">&amp;</span>AtomInterner,
+<a href=#32 id=32 data-nosnippet>32</a>        writer: <span class="kw-2">&amp;</span>AtomRegistry,
 <a href=#33 id=33 data-nosnippet>33</a>        work: <span class="kw-2">&amp;mut </span>Work&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#34 id=34 data-nosnippet>34</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>, ReconstructionError&gt; {
 <a href=#35 id=35 data-nosnippet>35</a>        <span class="kw">let </span><span class="kw-2">mut </span>frame = <span class="self">Self </span>{
@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>    rule: <span class="kw-2">&amp;</span>Rule&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#98 id=98 data-nosnippet>98</a>    patterns: <span class="kw-2">&amp;</span>[PatternRef&lt;<span class="lifetime">'_</span>&gt;],
 <a href=#99 id=99 data-nosnippet>99</a>    model: <span class="kw-2">&amp;</span>Model,
-<a href=#100 id=100 data-nosnippet>100</a>    writer: <span class="kw-2">&amp;mut </span>AtomInterner,
+<a href=#100 id=100 data-nosnippet>100</a>    writer: <span class="kw-2">&amp;mut </span>AtomRegistry,
 <a href=#101 id=101 data-nosnippet>101</a>    work: <span class="kw-2">&amp;mut </span>Work&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#102 id=102 data-nosnippet>102</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ReconstructionError&gt; {
 <a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">let </span>head = rule.head;
@@ -146,7 +146,7 @@
 <a href=#146 id=146 data-nosnippet>146</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>emit(
 <a href=#147 id=147 data-nosnippet>147</a>    head: PatternRef&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#148 id=148 data-nosnippet>148</a>    slots: <span class="kw-2">&amp;</span>[<span class="prelude-ty">Option</span>&lt;TermRef&lt;<span class="lifetime">'_</span>&gt;&gt;],
-<a href=#149 id=149 data-nosnippet>149</a>    writer: <span class="kw-2">&amp;mut </span>AtomInterner,
+<a href=#149 id=149 data-nosnippet>149</a>    writer: <span class="kw-2">&amp;mut </span>AtomRegistry,
 <a href=#150 id=150 data-nosnippet>150</a>    work: <span class="kw-2">&amp;mut </span>Work&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#151 id=151 data-nosnippet>151</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ReconstructionError&gt; {
 <a href=#152 id=152 data-nosnippet>152</a>    work.permit()<span class="question-mark">?</span>;

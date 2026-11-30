@@ -1,0 +1,586 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>0.9.0 release accounting CPU comparison - The zetesis Book</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Answer-set semantics, the Rust solver libraries, and the Lean proof library.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-a3730bcb.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The zetesis Book</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/GregoryGelfond/zetesis" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/GregoryGelfond/zetesis/edit/main/docs/book/reference/cpu-0.9.0-release.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="090-release-accounting-candidate-cpu-comparison"><a class="header" href="#090-release-accounting-candidate-cpu-comparison">0.9.0 release accounting candidate: CPU comparison</a></h1>
+<!-- A dated record: its commands keep the spellings of the binaries it records. -->
+<p>This record measures the <strong>0.9.0 accounting candidate</strong>, with <strong>Full conflict
+cores as the default</strong> and <strong>root-search experiments excluded</strong>. It includes
+all <strong>21 panels, 419 scheduled positions and 414 workload identities</strong> at one
+and fourteen Zetesis workers, against single-threaded clingo. Five positions
+repeat identities already present elsewhere. Two further historical contracts
+remain unscheduled. This is a complete account of the selected corpus, not a
+claim that all inputs passed or that every program is faster.</p>
+<p>The <a href="observations/cpu-0.9.0-release-cases.json">public case record</a> retains all
+<strong>838 position/worker records</strong>, including every unavailable decision, aliases,
+unscheduled contracts, source/tool hashes and per-case observations. It also
+retains the separate three-round focused and explicit-Minimized readings.
+The earlier <a href="cpu-0.9.0.html">Used development comparison</a> and its
+<a href="cpu-0.9.0-cases.json">case data</a> remain historical evidence for
+source <code>8021e2932</code>; they do not measure these later accounting repairs.</p>
+<h2 id="whole-corpus-score"><a class="header" href="#whole-corpus-score">Whole-corpus score</a></h2>
+<p>A win means Zetesis took less than 95% of clingo’s seconds; a loss means more
+than 105%; the inclusive middle is the <strong>5% band</strong>. These are descriptive
+single-sample classifications, not statistical equivalence. A comparison is
+available only when all six native/reference qualification, timing and memory
+phases pass. An unavailable case is not silently counted as a loss or a win.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Population</th><th style="text-align: right">Zetesis workers</th><th style="text-align: right">Wins</th><th style="text-align: right">Within 5%</th><th style="text-align: right">Losses</th><th style="text-align: right">Unavailable</th><th style="text-align: right">Total</th></tr>
+</thead>
+<tbody>
+<tr><td>Unique identities</td><td style="text-align: right">1</td><td style="text-align: right">263</td><td style="text-align: right">11</td><td style="text-align: right">114</td><td style="text-align: right">26</td><td style="text-align: right">414</td></tr>
+<tr><td>Unique identities</td><td style="text-align: right">14</td><td style="text-align: right">265</td><td style="text-align: right">12</td><td style="text-align: right">111</td><td style="text-align: right">26</td><td style="text-align: right">414</td></tr>
+<tr><td>Scheduled positions, including five repeats</td><td style="text-align: right">1</td><td style="text-align: right">268</td><td style="text-align: right">11</td><td style="text-align: right">114</td><td style="text-align: right">26</td><td style="text-align: right">419</td></tr>
+<tr><td>Scheduled positions, including five repeats</td><td style="text-align: right">14</td><td style="text-align: right">270</td><td style="text-align: right">12</td><td style="text-align: right">111</td><td style="text-align: right">26</td><td style="text-align: right">419</td></tr>
+</tbody>
+</table>
+</div>
+<p>There are <strong>393 comparable positions / 388 comparable identities</strong> per worker
+count. Deduplication retains the original corpus95 positions, never whichever
+repeat happens to look better. The two unscheduled contracts are additional
+to the 414 scheduled identities, not part of the unavailable count.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Comparable population</th><th style="text-align: right">Workers</th><th style="text-align: right">Cases</th><th style="text-align: right">Zetesis summed seconds</th><th style="text-align: right">clingo summed seconds</th></tr>
+</thead>
+<tbody>
+<tr><td>positions</td><td style="text-align: right">1</td><td style="text-align: right">393</td><td style="text-align: right">307.758088</td><td style="text-align: right">243.295957</td></tr>
+<tr><td>identities</td><td style="text-align: right">1</td><td style="text-align: right">388</td><td style="text-align: right">307.628094</td><td style="text-align: right">242.794970</td></tr>
+<tr><td>positions</td><td style="text-align: right">14</td><td style="text-align: right">393</td><td style="text-align: right">142.140836</td><td style="text-align: right">242.227826</td></tr>
+<tr><td>identities</td><td style="text-align: right">14</td><td style="text-align: right">388</td><td style="text-align: right">142.043087</td><td style="text-align: right">241.725662</td></tr>
+</tbody>
+</table>
+</div>
+<p>These sums describe the comparable subset only. They are neither the elapsed
+campaign duration nor a complete-corpus total with missing cases filled in.</p>
+<h2 id="measurement-contract-and-identities"><a class="header" href="#measurement-contract-and-identities">Measurement contract and identities</a></h2>
+<p>The 42 full-corpus campaigns were captured <strong>30 November 2026,
+01:11:54–04:04:48 UTC</strong> (29 November, 19:11:54–22:04:48 in America/Chicago).
+This is the first-launch to last-completion envelope, including pauses, not
+summed solver time. Exact timestamps and the event-ledger hash are retained
+in the public JSON.</p>
+<p>Each full-corpus case has <strong>one timing sample and one separate peak-RSS sample</strong>,
+with zero warmups. Seconds cover fresh process spawn, capture and reap,
+including native JSON/statistics and reference JSON; comparison hashing is
+excluded. No cold-cache condition is claimed. RSS uses the separate helper’s
+child resource usage, excludes that helper, can include usage propagated by
+waited descendants, and is neither simultaneous process-tree RSS nor device
+memory. For a case with n=1, <strong>median [max] repeats that one observation</strong>.</p>
+<p>The benchmark checks complete selected displays, symbol/model multiplicities,
+final optimum ties and costs under each retained contract. Hidden reference interpretations are unavailable.
+Within each campaign, successfully normalized native qualification, timing and
+separate-memory observations are checked against that workload’s first accepted
+native census, including full atoms, shown values, multiplicities and costs.
+Each campaign here has one native profile; t1 and t14 are separate campaigns.
+No additional cross-worker full-native-family comparison is claimed. The
+reported grounding-receipt comparison below is separate. The requested worker
+count is a cap, not proof that every worker executed useful work. Source
+preparation honors the same host-thread cap: the coordinator participates with
+at most one fewer pool worker than requested. At t1, grounding is serial and
+spawns no source worker pool. Logical task partitioning and charged receipts
+are independent of that worker count. Input-derived panel names ending
+<code>w14</code> are retained identifiers even in the t1 capture.</p>
+<p>The CPU build uses Rust 1.97.1, fat LTO and one codegen unit, without default
+features. Automatic grounding/checking and the unchanged 24 GiB native memory
+allowance are used. Per-panel process/cooperative deadlines are retained in the
+JSON; no larger allowance or retry replaces a failed observation. The same
+frozen clingo executable supplies the one-worker controls. The captured CPU
+host’s precise OS version is not attested in this compact record; current-host
+inspection must not be substituted for retained measurement metadata.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Identity</th><th>Digest or Git identity</th></tr>
+</thead>
+<tbody>
+<tr><td>Used ancestry</td><td><code>fb6e087175e9302b3fcae26692fde3a6b8222d0f</code> (Git commit)</td></tr>
+<tr><td>Frozen accounting source manifest</td><td><code>38c4c14bd8ebd28a19b3dfeda96e94ee3fe16aa3aa32618c933b7582df3e2ce6</code></td></tr>
+<tr><td>Measured Zetesis CPU executable</td><td><code>706665ba9f8166c8d47dfd7502b4b73fca9eb6fae219ed4dca13fb3bbadef298</code></td></tr>
+<tr><td>Measured clingo executable</td><td><code>36b7424fe275f3070e1533bb1c1ed5be52a84a6fbeea8b5f773a8814b1ec61d1</code></td></tr>
+<tr><td>Retained benchmark executable</td><td><code>0097f4dcb0bd778c576a34d4bbdb2446eacbbb6da378c3ff33c012d621a40fb4</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The source manifest identifies Used plus the approved native work/control,
+residual membership, source-emission/cache and scoped-Meter repairs. A later
+documentation-only overlay does not claim to be a different measured binary.
+The older benchmark executable reports version 0.8.0; its hash above identifies
+the retained measurement tool, distinct from the measured Zetesis 0.9.0 binary.</p>
+<h2 id="every-panel"><a class="header" href="#every-panel">Every panel</a></h2>
+<p>Times below are <strong>sums of the one-sample times for all-six-phase-pass positions
+in that panel</strong>. Memory is the <strong>median [maximum] across those case RSS
+observations</strong>, not a median of repeated runs of one input. The comparable
+column gives that distribution’s case count; other positions remain in the
+public record. Five repeated positions remain in this panel table.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Panel</th><th style="text-align: right">Workers</th><th style="text-align: right">Comparable / scheduled</th><th style="text-align: right">Zetesis total s</th><th style="text-align: right">clingo total s</th><th style="text-align: right">Zetesis RSS MiB, cases median [max]</th><th style="text-align: right">clingo RSS MiB, cases median [max]</th></tr>
+</thead>
+<tbody>
+<tr><td>reported-default-120s</td><td style="text-align: right">1</td><td style="text-align: right">2 / 2</td><td style="text-align: right">35.013825</td><td style="text-align: right">2.605759</td><td style="text-align: right">713.30 [1374.33]</td><td style="text-align: right">111.07 [211.72]</td></tr>
+<tr><td>reported-default-120s</td><td style="text-align: right">14</td><td style="text-align: right">2 / 2</td><td style="text-align: right">16.140753</td><td style="text-align: right">2.636435</td><td style="text-align: right">849.84 [1647.47]</td><td style="text-align: right">107.05 [203.67]</td></tr>
+<tr><td>usa-plus-queens-w14</td><td style="text-align: right">1</td><td style="text-align: right">2 / 2</td><td style="text-align: right">1.542818</td><td style="text-align: right">2.107539</td><td style="text-align: right">89.16 [167.33]</td><td style="text-align: right">18.14 [21.61]</td></tr>
+<tr><td>usa-plus-queens-w14</td><td style="text-align: right">14</td><td style="text-align: right">2 / 2</td><td style="text-align: right">1.063673</td><td style="text-align: right">2.090274</td><td style="text-align: right">194.55 [376.41]</td><td style="text-align: right">17.38 [20.36]</td></tr>
+<tr><td>corpus95-w14</td><td style="text-align: right">1</td><td style="text-align: right">95 / 95</td><td style="text-align: right">9.080661</td><td style="text-align: right">1.889132</td><td style="text-align: right">11.23 [146.25]</td><td style="text-align: right">5.45 [24.56]</td></tr>
+<tr><td>corpus95-w14</td><td style="text-align: right">14</td><td style="text-align: right">95 / 95</td><td style="text-align: right">2.183799</td><td style="text-align: right">1.883531</td><td style="text-align: right">11.41 [300.62]</td><td style="text-align: right">5.45 [24.67]</td></tr>
+<tr><td>public-supplement-w14</td><td style="text-align: right">1</td><td style="text-align: right">12 / 12</td><td style="text-align: right">1.318147</td><td style="text-align: right">22.289393</td><td style="text-align: right">12.86 [63.88]</td><td style="text-align: right">5.67 [190.61]</td></tr>
+<tr><td>public-supplement-w14</td><td style="text-align: right">14</td><td style="text-align: right">12 / 12</td><td style="text-align: right">1.165750</td><td style="text-align: right">22.269528</td><td style="text-align: right">15.27 [77.98]</td><td style="text-align: right">5.67 [166.22]</td></tr>
+<tr><td>sigma-larger5-w14</td><td style="text-align: right">1</td><td style="text-align: right">5 / 5</td><td style="text-align: right">0.541087</td><td style="text-align: right">0.397102</td><td style="text-align: right">21.92 [29.80]</td><td style="text-align: right">9.31 [13.23]</td></tr>
+<tr><td>sigma-larger5-w14</td><td style="text-align: right">14</td><td style="text-align: right">5 / 5</td><td style="text-align: right">0.394523</td><td style="text-align: right">0.395547</td><td style="text-align: right">61.97 [123.22]</td><td style="text-align: right">9.31 [12.23]</td></tr>
+<tr><td>reported-workloads-w14</td><td style="text-align: right">1</td><td style="text-align: right">3 / 3</td><td style="text-align: right">4.977900</td><td style="text-align: right">1.986435</td><td style="text-align: right">23.12 [32.98]</td><td style="text-align: right">7.64 [9.62]</td></tr>
+<tr><td>reported-workloads-w14</td><td style="text-align: right">14</td><td style="text-align: right">3 / 3</td><td style="text-align: right">0.760547</td><td style="text-align: right">1.962136</td><td style="text-align: right">33.25 [37.91]</td><td style="text-align: right">7.64 [8.95]</td></tr>
+<tr><td>arithmetic-schedule-w14</td><td style="text-align: right">1</td><td style="text-align: right">6 / 6</td><td style="text-align: right">2.801767</td><td style="text-align: right">0.692025</td><td style="text-align: right">26.23 [319.83]</td><td style="text-align: right">9.00 [67.09]</td></tr>
+<tr><td>arithmetic-schedule-w14</td><td style="text-align: right">14</td><td style="text-align: right">6 / 6</td><td style="text-align: right">2.748694</td><td style="text-align: right">0.649153</td><td style="text-align: right">26.41 [317.34]</td><td style="text-align: right">9.00 [61.05]</td></tr>
+<tr><td>family-variants-w14</td><td style="text-align: right">1</td><td style="text-align: right">2 / 2</td><td style="text-align: right">3.195783</td><td style="text-align: right">11.014656</td><td style="text-align: right">41.37 [55.75]</td><td style="text-align: right">14.34 [21.38]</td></tr>
+<tr><td>family-variants-w14</td><td style="text-align: right">14</td><td style="text-align: right">2 / 2</td><td style="text-align: right">0.581685</td><td style="text-align: right">11.203222</td><td style="text-align: right">43.91 [59.50]</td><td style="text-align: right">14.48 [21.64]</td></tr>
+<tr><td>family-components-w14</td><td style="text-align: right">1</td><td style="text-align: right">2 / 2</td><td style="text-align: right">0.041059</td><td style="text-align: right">0.021385</td><td style="text-align: right">17.74 [21.62]</td><td style="text-align: right">6.17 [6.78]</td></tr>
+<tr><td>family-components-w14</td><td style="text-align: right">14</td><td style="text-align: right">2 / 2</td><td style="text-align: right">0.039661</td><td style="text-align: right">0.021452</td><td style="text-align: right">18.05 [22.06]</td><td style="text-align: right">6.17 [6.78]</td></tr>
+<tr><td>inner-heavy18-w14</td><td style="text-align: right">1</td><td style="text-align: right">18 / 18</td><td style="text-align: right">0.313747</td><td style="text-align: right">0.387753</td><td style="text-align: right">13.62 [18.16]</td><td style="text-align: right">6.10 [7.69]</td></tr>
+<tr><td>inner-heavy18-w14</td><td style="text-align: right">14</td><td style="text-align: right">18 / 18</td><td style="text-align: right">0.245499</td><td style="text-align: right">0.387390</td><td style="text-align: right">13.72 [18.91]</td><td style="text-align: right">6.10 [7.16]</td></tr>
+<tr><td>arithmetic-defaults-w14</td><td style="text-align: right">1</td><td style="text-align: right">8 / 8</td><td style="text-align: right">0.089579</td><td style="text-align: right">0.092683</td><td style="text-align: right">10.59 [11.70]</td><td style="text-align: right">5.35 [5.56]</td></tr>
+<tr><td>arithmetic-defaults-w14</td><td style="text-align: right">14</td><td style="text-align: right">8 / 8</td><td style="text-align: right">0.087161</td><td style="text-align: right">0.094605</td><td style="text-align: right">11.23 [12.55]</td><td style="text-align: right">5.35 [5.56]</td></tr>
+<tr><td>typed65-w14</td><td style="text-align: right">1</td><td style="text-align: right">65 / 65</td><td style="text-align: right">0.871115</td><td style="text-align: right">0.545418</td><td style="text-align: right">11.12 [20.30]</td><td style="text-align: right">5.38 [7.66]</td></tr>
+<tr><td>typed65-w14</td><td style="text-align: right">14</td><td style="text-align: right">65 / 65</td><td style="text-align: right">0.826825</td><td style="text-align: right">0.535040</td><td style="text-align: right">11.14 [45.53]</td><td style="text-align: right">5.38 [7.66]</td></tr>
+<tr><td>scalability21-w14</td><td style="text-align: right">1</td><td style="text-align: right">21 / 21</td><td style="text-align: right">0.608548</td><td style="text-align: right">0.727821</td><td style="text-align: right">10.69 [16.66]</td><td style="text-align: right">5.58 [19.47]</td></tr>
+<tr><td>scalability21-w14</td><td style="text-align: right">14</td><td style="text-align: right">21 / 21</td><td style="text-align: right">0.478664</td><td style="text-align: right">0.752991</td><td style="text-align: right">11.84 [18.83]</td><td style="text-align: right">5.58 [21.42]</td></tr>
+<tr><td>root6-w14</td><td style="text-align: right">1</td><td style="text-align: right">6 / 6</td><td style="text-align: right">0.019310</td><td style="text-align: right">0.036967</td><td style="text-align: right">8.90 [9.84]</td><td style="text-align: right">4.95 [5.06]</td></tr>
+<tr><td>root6-w14</td><td style="text-align: right">14</td><td style="text-align: right">6 / 6</td><td style="text-align: right">0.019417</td><td style="text-align: right">0.037102</td><td style="text-align: right">9.16 [10.06]</td><td style="text-align: right">4.91 [5.02]</td></tr>
+<tr><td>series22-w14</td><td style="text-align: right">1</td><td style="text-align: right">22 / 22</td><td style="text-align: right">0.856410</td><td style="text-align: right">0.877046</td><td style="text-align: right">10.85 [29.12]</td><td style="text-align: right">5.43 [19.38]</td></tr>
+<tr><td>series22-w14</td><td style="text-align: right">14</td><td style="text-align: right">22 / 22</td><td style="text-align: right">0.711191</td><td style="text-align: right">0.884448</td><td style="text-align: right">11.70 [29.48]</td><td style="text-align: right">5.43 [19.38]</td></tr>
+<tr><td>ar51-w14</td><td style="text-align: right">1</td><td style="text-align: right">35 / 51</td><td style="text-align: right">0.308646</td><td style="text-align: right">122.728463</td><td style="text-align: right">11.20 [17.41]</td><td style="text-align: right">5.94 [27.72]</td></tr>
+<tr><td>ar51-w14</td><td style="text-align: right">14</td><td style="text-align: right">35 / 51</td><td style="text-align: right">0.263829</td><td style="text-align: right">120.670367</td><td style="text-align: right">11.50 [18.83]</td><td style="text-align: right">5.94 [27.22]</td></tr>
+<tr><td>vaelii</td><td style="text-align: right">1</td><td style="text-align: right">15 / 15</td><td style="text-align: right">2.290635</td><td style="text-align: right">7.105861</td><td style="text-align: right">78.38 [125.31]</td><td style="text-align: right">10.48 [47.30]</td></tr>
+<tr><td>vaelii</td><td style="text-align: right">14</td><td style="text-align: right">15 / 15</td><td style="text-align: right">1.829140</td><td style="text-align: right">7.074327</td><td style="text-align: right">78.78 [126.50]</td><td style="text-align: right">10.69 [47.30]</td></tr>
+<tr><td>guerin</td><td style="text-align: right">1</td><td style="text-align: right">28 / 29</td><td style="text-align: right">6.526818</td><td style="text-align: right">13.111219</td><td style="text-align: right">10.47 [149.89]</td><td style="text-align: right">5.31 [53.98]</td></tr>
+<tr><td>guerin</td><td style="text-align: right">14</td><td style="text-align: right">28 / 29</td><td style="text-align: right">2.386548</td><td style="text-align: right">13.002712</td><td style="text-align: right">10.60 [197.45]</td><td style="text-align: right">5.31 [55.36]</td></tr>
+<tr><td>horizon</td><td style="text-align: right">1</td><td style="text-align: right">35 / 43</td><td style="text-align: right">217.670253</td><td style="text-align: right">39.774901</td><td style="text-align: right">18.58 [1654.19]</td><td style="text-align: right">6.97 [374.42]</td></tr>
+<tr><td>horizon</td><td style="text-align: right">14</td><td style="text-align: right">35 / 43</td><td style="text-align: right">95.285874</td><td style="text-align: right">40.341710</td><td style="text-align: right">25.62 [1926.83]</td><td style="text-align: right">6.97 [321.69]</td></tr>
+<tr><td>wgc-n7-repaired</td><td style="text-align: right">1</td><td style="text-align: right">1 / 1</td><td style="text-align: right">0.007731</td><td style="text-align: right">0.007705</td><td style="text-align: right">11.42 [11.42]</td><td style="text-align: right">5.52 [5.52]</td></tr>
+<tr><td>wgc-n7-repaired</td><td style="text-align: right">14</td><td style="text-align: right">1 / 1</td><td style="text-align: right">0.006216</td><td style="text-align: right">0.007736</td><td style="text-align: right">12.27 [12.27]</td><td style="text-align: right">5.52 [5.52]</td></tr>
+<tr><td>vaelii-exact-11</td><td style="text-align: right">1</td><td style="text-align: right">10 / 11</td><td style="text-align: right">19.682248</td><td style="text-align: right">14.896694</td><td style="text-align: right">9.86 [23.84]</td><td style="text-align: right">5.11 [29.12]</td></tr>
+<tr><td>vaelii-exact-11</td><td style="text-align: right">14</td><td style="text-align: right">10 / 11</td><td style="text-align: right">14.921387</td><td style="text-align: right">15.328122</td><td style="text-align: right">9.93 [67.02]</td><td style="text-align: right">5.11 [28.12]</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="concrete-case-pairs"><a class="header" href="#concrete-case-pairs">Concrete case pairs</a></h2>
+<p>These selected cases show both favorable and unfavorable results, including
+planning, arithmetic, Poker, quantified programs and wide Mastermind. The
+complete record is the JSON, not this illustration. Times and RSS here are
+<strong>n=1 per solver/case/worker</strong>, not medians of repeated timings.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Case (panel / index)</th><th style="text-align: right">Workers</th><th style="text-align: right">Zetesis s</th><th style="text-align: right">clingo s</th><th style="text-align: right">Zetesis RSS MiB, median [max], n=1</th><th style="text-align: right">clingo RSS MiB, median [max], n=1</th></tr>
+</thead>
+<tbody>
+<tr><td>five_crosser_light_mode_a_verify_v2.lp (reported-default-120s / 0)</td><td style="text-align: right">1</td><td style="text-align: right">0.257044</td><td style="text-align: right">0.025967</td><td style="text-align: right">52.27 [52.27]</td><td style="text-align: right">10.42 [10.42]</td></tr>
+<tr><td>five_crosser_light_mode_a_verify_v2.lp (reported-default-120s / 0)</td><td style="text-align: right">14</td><td style="text-align: right">0.237226</td><td style="text-align: right">0.026015</td><td style="text-align: right">52.22 [52.22]</td><td style="text-align: right">10.42 [10.42]</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp (reported-default-120s / 1)</td><td style="text-align: right">1</td><td style="text-align: right">34.756781</td><td style="text-align: right">2.579792</td><td style="text-align: right">1374.33 [1374.33]</td><td style="text-align: right">211.72 [211.72]</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp (reported-default-120s / 1)</td><td style="text-align: right">14</td><td style="text-align: right">15.903526</td><td style="text-align: right">2.610420</td><td style="text-align: right">1647.47 [1647.47]</td><td style="text-align: right">203.67 [203.67]</td></tr>
+<tr><td>usaSP1.lp (usa-plus-queens-w14 / 0)</td><td style="text-align: right">1</td><td style="text-align: right">1.076603</td><td style="text-align: right">0.491449</td><td style="text-align: right">167.33 [167.33]</td><td style="text-align: right">21.61 [21.61]</td></tr>
+<tr><td>usaSP1.lp (usa-plus-queens-w14 / 0)</td><td style="text-align: right">14</td><td style="text-align: right">0.953137</td><td style="text-align: right">0.488103</td><td style="text-align: right">376.41 [376.41]</td><td style="text-align: right">20.36 [20.36]</td></tr>
+<tr><td>queens-n12.lp (usa-plus-queens-w14 / 1)</td><td style="text-align: right">1</td><td style="text-align: right">0.466215</td><td style="text-align: right">1.616090</td><td style="text-align: right">10.98 [10.98]</td><td style="text-align: right">14.67 [14.67]</td></tr>
+<tr><td>queens-n12.lp (usa-plus-queens-w14 / 1)</td><td style="text-align: right">14</td><td style="text-align: right">0.110536</td><td style="text-align: right">1.602171</td><td style="text-align: right">12.70 [12.70]</td><td style="text-align: right">14.39 [14.39]</td></tr>
+<tr><td>integrated.lp (corpus95-w14 / 94)</td><td style="text-align: right">1</td><td style="text-align: right">8.576282</td><td style="text-align: right">0.863774</td><td style="text-align: right">146.25 [146.25]</td><td style="text-align: right">24.56 [24.56]</td></tr>
+<tr><td>integrated.lp (corpus95-w14 / 94)</td><td style="text-align: right">14</td><td style="text-align: right">1.660171</td><td style="text-align: right">0.874921</td><td style="text-align: right">300.62 [300.62]</td><td style="text-align: right">24.67 [24.67]</td></tr>
+<tr><td>draw_poker_tests.lp (public-supplement-w14 / 4)</td><td style="text-align: right">1</td><td style="text-align: right">0.330485</td><td style="text-align: right">0.104195</td><td style="text-align: right">63.88 [63.88]</td><td style="text-align: right">28.44 [28.44]</td></tr>
+<tr><td>draw_poker_tests.lp (public-supplement-w14 / 4)</td><td style="text-align: right">14</td><td style="text-align: right">0.269645</td><td style="text-align: right">0.101183</td><td style="text-align: right">77.98 [77.98]</td><td style="text-align: right">28.44 [28.44]</td></tr>
+<tr><td>two_qbf.lp (public-supplement-w14 / 7)</td><td style="text-align: right">1</td><td style="text-align: right">0.045572</td><td style="text-align: right">0.010745</td><td style="text-align: right">17.77 [17.77]</td><td style="text-align: right">6.91 [6.91]</td></tr>
+<tr><td>two_qbf.lp (public-supplement-w14 / 7)</td><td style="text-align: right">14</td><td style="text-align: right">0.032139</td><td style="text-align: right">0.010804</td><td style="text-align: right">31.70 [31.70]</td><td style="text-align: right">6.91 [6.91]</td></tr>
+<tr><td>two_qbf_tseitin.lp (public-supplement-w14 / 10)</td><td style="text-align: right">1</td><td style="text-align: right">0.018388</td><td style="text-align: right">0.009214</td><td style="text-align: right">14.83 [14.83]</td><td style="text-align: right">6.20 [6.20]</td></tr>
+<tr><td>two_qbf_tseitin.lp (public-supplement-w14 / 10)</td><td style="text-align: right">14</td><td style="text-align: right">0.018422</td><td style="text-align: right">0.009268</td><td style="text-align: right">17.77 [17.77]</td><td style="text-align: right">6.20 [6.20]</td></tr>
+<tr><td>mm-68-examples.lp (public-supplement-w14 / 11)</td><td style="text-align: right">1</td><td style="text-align: right">0.865909</td><td style="text-align: right">22.101901</td><td style="text-align: right">30.28 [30.28]</td><td style="text-align: right">190.61 [190.61]</td></tr>
+<tr><td>mm-68-examples.lp (public-supplement-w14 / 11)</td><td style="text-align: right">14</td><td style="text-align: right">0.781501</td><td style="text-align: right">22.084759</td><td style="text-align: right">31.17 [31.17]</td><td style="text-align: right">166.22 [166.22]</td></tr>
+<tr><td>einstein-riddle.lp (scalability21-w14 / 20)</td><td style="text-align: right">1</td><td style="text-align: right">0.017073</td><td style="text-align: right">0.034730</td><td style="text-align: right">16.16 [16.16]</td><td style="text-align: right">19.47 [19.47]</td></tr>
+<tr><td>einstein-riddle.lp (scalability21-w14 / 20)</td><td style="text-align: right">14</td><td style="text-align: right">0.013955</td><td style="text-align: right">0.037853</td><td style="text-align: right">17.30 [17.30]</td><td style="text-align: right">19.47 [19.47]</td></tr>
+<tr><td>sg1k.lp (vaelii / 11)</td><td style="text-align: right">1</td><td style="text-align: right">0.455715</td><td style="text-align: right">0.217122</td><td style="text-align: right">123.00 [123.00]</td><td style="text-align: right">47.30 [47.30]</td></tr>
+<tr><td>sg1k.lp (vaelii / 11)</td><td style="text-align: right">14</td><td style="text-align: right">0.446805</td><td style="text-align: right">0.210499</td><td style="text-align: right">126.50 [126.50]</td><td style="text-align: right">47.30 [47.30]</td></tr>
+<tr><td>closure10k.lp (vaelii / 4)</td><td style="text-align: right">1</td><td style="text-align: right">0.235301</td><td style="text-align: right">0.106572</td><td style="text-align: right">123.77 [123.77]</td><td style="text-align: right">23.09 [23.09]</td></tr>
+<tr><td>closure10k.lp (vaelii / 4)</td><td style="text-align: right">14</td><td style="text-align: right">0.233417</td><td style="text-align: right">0.106441</td><td style="text-align: right">120.84 [120.84]</td><td style="text-align: right">23.09 [23.09]</td></tr>
+<tr><td>agg10k.lp (vaelii / 0)</td><td style="text-align: right">1</td><td style="text-align: right">0.305235</td><td style="text-align: right">0.102930</td><td style="text-align: right">125.31 [125.31]</td><td style="text-align: right">32.70 [32.70]</td></tr>
+<tr><td>agg10k.lp (vaelii / 0)</td><td style="text-align: right">14</td><td style="text-align: right">0.304750</td><td style="text-align: right">0.102747</td><td style="text-align: right">125.44 [125.44]</td><td style="text-align: right">32.86 [32.86]</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="unavailable-and-unscheduled-cases"><a class="header" href="#unavailable-and-unscheduled-cases">Unavailable and unscheduled cases</a></h2>
+<p>The same <strong>26 positions and phase decisions</strong> are unavailable at both worker
+counts. Their raw qualification outcomes were reviewed separately from timing:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Qualification boundary</th><th style="text-align: right">Cases at each worker count</th></tr>
+</thead>
+<tbody>
+<tr><td>Reference timeout; native comparison unavailable</td><td style="text-align: right">16</td></tr>
+<tr><td>Both output captures exceeded their cap</td><td style="text-align: right">5</td></tr>
+<tr><td>Native answer normalization limit; reference passed</td><td style="text-align: right">2</td></tr>
+<tr><td>Native timeout; reference passed</td><td style="text-align: right">1</td></tr>
+<tr><td>Native timeout; reference output capture cap</td><td style="text-align: right">1</td></tr>
+<tr><td>Both timed out during qualification</td><td style="text-align: right">1</td></tr>
+</tbody>
+</table>
+</div>
+<p>The two <code>invalid_report</code> labels in the canonical record are bounded answer
+normalization refusals, not malformed solver JSON: <code>blocks-4-h10.lp</code> reported
+29,838 exhausted models before the normalizer’s ValueNodes ceiling 8,388,608
+refused 8,388,610; <code>planning-h20.lp</code> reported 184,756 exhausted models before
+its Atoms ceiling 4,194,304 refused 4,194,366. Both solver outputs exited zero,
+but normalization stopped before the qualified family comparison. <strong>Neither
+agreement nor a mismatch was established for those cells.</strong> Their native timing
+and RSS remain unavailable. Other cells with reference-only measurements also
+stay outside paired totals; the available reference values remain in the JSON.</p>
+<p><code>guerin/knapsack</code> and <code>guerin/wolf-goat-cabbage</code> are the <strong>two unscheduled
+contracts</strong>: historical reference runs timed out at 30 seconds, leaving no
+retained SAT/UNSAT contract. Their original source is preserved; no answer,
+count, optimum or current timing is fabricated.</p>
+<p>Reported grounding scope, work/outcomes and logical-byte receipts agree for
+all <strong>393 available t1/t14 position pairs</strong>, representing 388 identities.
+There are 26 gaps. <code>source_evaluation</code> is populated in 33 pairs and absent in
+both workers in 360 pairs; matched absence does not mean zero work. Clock
+fields are excluded. This is not a proof of exhaustive schedule determinism
+or equality of search work across all executions.</p>
+<h2 id="matched-accounting-costs-three-rounds"><a class="header" href="#matched-accounting-costs-three-rounds">Matched accounting costs: three rounds</a></h2>
+<p>A separate <strong>12-case focused comparison</strong> uses three rounds at t1/t14 for six
+frozen arms. All 180 campaigns and 432 case/arm/worker/round cells pass their
+six phases. This section’s seconds are <strong>three-round medians</strong> and its RSS is
+<strong>median [max], n=3</strong>; it must not be pooled with the full-corpus n=1 screen.
+Every focused case and all readings remain in the public JSON.</p>
+<p>The combined repairs cost more time on <strong>sg1k, closure10k and agg10k</strong> at both
+worker counts. In interpreting the arms, compare <strong>emission + residual with
+residual</strong> to observe the incremental source-accounting change; it is not a
+pure independent emission build. Native and residual compare against Used
+base. The Meter-scope control here runs <strong>Full</strong>, so it observes shared
+all-mode layout/build effects, not active Minimized deletion probes. Effects
+from separate arms are not additive contributions to the combined time.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Case</th><th style="text-align: right">Workers</th><th style="text-align: right">Used base s</th><th style="text-align: right">Native repair s</th><th style="text-align: right">Residual s</th><th style="text-align: right">Emission + residual s</th><th style="text-align: right">Meter scope, Full s</th><th style="text-align: right">Combined s</th><th style="text-align: right">clingo s</th></tr>
+</thead>
+<tbody>
+<tr><td>sg1k.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.320931</td><td style="text-align: right">0.313175</td><td style="text-align: right">0.324898</td><td style="text-align: right">0.433357</td><td style="text-align: right">0.317590</td><td style="text-align: right">0.442228</td><td style="text-align: right">0.210258</td></tr>
+<tr><td>sg1k.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.313539</td><td style="text-align: right">0.313748</td><td style="text-align: right">0.324823</td><td style="text-align: right">0.437780</td><td style="text-align: right">0.313664</td><td style="text-align: right">0.436265</td><td style="text-align: right">0.212534</td></tr>
+<tr><td>closure10k.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.195096</td><td style="text-align: right">0.195455</td><td style="text-align: right">0.197513</td><td style="text-align: right">0.238091</td><td style="text-align: right">0.195157</td><td style="text-align: right">0.235762</td><td style="text-align: right">0.109610</td></tr>
+<tr><td>closure10k.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.192151</td><td style="text-align: right">0.196733</td><td style="text-align: right">0.191739</td><td style="text-align: right">0.235916</td><td style="text-align: right">0.193304</td><td style="text-align: right">0.232885</td><td style="text-align: right">0.105127</td></tr>
+<tr><td>agg10k.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.261107</td><td style="text-align: right">0.258433</td><td style="text-align: right">0.269137</td><td style="text-align: right">0.299582</td><td style="text-align: right">0.261519</td><td style="text-align: right">0.316893</td><td style="text-align: right">0.107332</td></tr>
+<tr><td>agg10k.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.257293</td><td style="text-align: right">0.260024</td><td style="text-align: right">0.259898</td><td style="text-align: right">0.302892</td><td style="text-align: right">0.257551</td><td style="text-align: right">0.301223</td><td style="text-align: right">0.099809</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp</td><td style="text-align: right">1</td><td style="text-align: right">36.676291</td><td style="text-align: right">36.786166</td><td style="text-align: right">36.457232</td><td style="text-align: right">33.646434</td><td style="text-align: right">34.595414</td><td style="text-align: right">33.841763</td><td style="text-align: right">2.546830</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp</td><td style="text-align: right">14</td><td style="text-align: right">16.766410</td><td style="text-align: right">15.637056</td><td style="text-align: right">16.459907</td><td style="text-align: right">16.753310</td><td style="text-align: right">17.403593</td><td style="text-align: right">17.636735</td><td style="text-align: right">2.654204</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Case</th><th style="text-align: right">Workers</th><th style="text-align: right">Used base RSS MiB</th><th style="text-align: right">Combined RSS MiB</th></tr>
+</thead>
+<tbody>
+<tr><td>sg1k.lp</td><td style="text-align: right">1</td><td style="text-align: right">120.94 [120.97]</td><td style="text-align: right">120.67 [120.72]</td></tr>
+<tr><td>sg1k.lp</td><td style="text-align: right">14</td><td style="text-align: right">121.38 [123.23]</td><td style="text-align: right">120.88 [123.95]</td></tr>
+<tr><td>closure10k.lp</td><td style="text-align: right">1</td><td style="text-align: right">121.17 [121.19]</td><td style="text-align: right">120.44 [122.56]</td></tr>
+<tr><td>closure10k.lp</td><td style="text-align: right">14</td><td style="text-align: right">121.45 [121.48]</td><td style="text-align: right">120.61 [120.73]</td></tr>
+<tr><td>agg10k.lp</td><td style="text-align: right">1</td><td style="text-align: right">124.22 [128.75]</td><td style="text-align: right">125.34 [125.45]</td></tr>
+<tr><td>agg10k.lp</td><td style="text-align: right">14</td><td style="text-align: right">124.48 [124.48]</td><td style="text-align: right">125.59 [125.62]</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp</td><td style="text-align: right">1</td><td style="text-align: right">1351.81 [1366.30]</td><td style="text-align: right">1360.98 [1368.19]</td></tr>
+<tr><td>five_crosser_light_mode_b_plan.lp</td><td style="text-align: right">14</td><td style="text-align: right">1635.03 [1678.58]</td><td style="text-align: right">1640.14 [1663.02]</td></tr>
+</tbody>
+</table>
+</div>
+<p>The planner varies materially between rounds. Used base t1 is
+35.005338, 36.676291, 40.310238 seconds; combined t1 is
+33.841763, 41.301112, 33.343508 seconds. At t14, base is
+15.353887, 16.766410, 17.885873 seconds and combined is
+17.636735, 18.654571, 16.208139 seconds. Its lower combined t1 median is not
+claimed as a stable speed gain; the combined t14 median is higher. These
+repairs establish accounting behavior and carry measured costs, not a
+universal performance improvement.</p>
+<h2 id="explicit-minimized-controls"><a class="header" href="#explicit-minimized-controls">Explicit Minimized controls</a></h2>
+<p>The separate seven-case Minimized selection has <strong>18 campaigns / 126 cells</strong>,
+all six phases passing. Discovery is exercised in every arm/worker/round on
+<code>sum-gap-family.lp</code>; statistics report one certified attempt and zero shrinks.
+There is no dedicated public probe-call counter: zero shrinks does not show
+whether deletion probes ran. <strong>This is not a demonstrated nonzero
+deletion-probe workload.</strong> Library tests separately establish probe/shrink
+behavior and exact settlement. Full remains the default.</p>
+<p>Seconds below are medians of three readings; RSS is <strong>median [max] MiB, n=3</strong>.
+The JSON retains every arm’s timings, reference controls and RSS readings.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Case</th><th style="text-align: right">Workers</th><th style="text-align: right">Used base s</th><th style="text-align: right">Scoped-Meter s</th><th style="text-align: right">Combined s</th><th style="text-align: right">clingo s</th><th style="text-align: right">Base RSS MiB</th><th style="text-align: right">Combined RSS MiB</th></tr>
+</thead>
+<tbody>
+<tr><td>hidden-exclusion.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003225</td><td style="text-align: right">0.003259</td><td style="text-align: right">0.003205</td><td style="text-align: right">0.006167</td><td style="text-align: right">8.77 [8.81]</td><td style="text-align: right">8.80 [8.81]</td></tr>
+<tr><td>hidden-exclusion.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003231</td><td style="text-align: right">0.003268</td><td style="text-align: right">0.003261</td><td style="text-align: right">0.006159</td><td style="text-align: right">9.06 [9.14]</td><td style="text-align: right">9.03 [9.08]</td></tr>
+<tr><td>hidden-positive-cycle.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003174</td><td style="text-align: right">0.003180</td><td style="text-align: right">0.003161</td><td style="text-align: right">0.006155</td><td style="text-align: right">6.33 [6.33]</td><td style="text-align: right">6.27 [6.28]</td></tr>
+<tr><td>hidden-positive-cycle.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003169</td><td style="text-align: right">0.003207</td><td style="text-align: right">0.003197</td><td style="text-align: right">0.006203</td><td style="text-align: right">6.75 [6.77]</td><td style="text-align: right">6.66 [6.69]</td></tr>
+<tr><td>hidden-inconsistent.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003250</td><td style="text-align: right">0.003231</td><td style="text-align: right">0.003228</td><td style="text-align: right">0.006225</td><td style="text-align: right">6.69 [6.70]</td><td style="text-align: right">6.67 [6.70]</td></tr>
+<tr><td>hidden-inconsistent.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003248</td><td style="text-align: right">0.003280</td><td style="text-align: right">0.003242</td><td style="text-align: right">0.006212</td><td style="text-align: right">7.12 [7.16]</td><td style="text-align: right">7.06 [7.11]</td></tr>
+<tr><td>optimal-pairs.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003206</td><td style="text-align: right">0.003201</td><td style="text-align: right">0.003178</td><td style="text-align: right">0.006153</td><td style="text-align: right">9.75 [9.83]</td><td style="text-align: right">9.77 [9.81]</td></tr>
+<tr><td>optimal-pairs.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003190</td><td style="text-align: right">0.003192</td><td style="text-align: right">0.003201</td><td style="text-align: right">0.006139</td><td style="text-align: right">10.09 [10.09]</td><td style="text-align: right">9.91 [9.92]</td></tr>
+<tr><td>optimal-priorities.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003275</td><td style="text-align: right">0.003252</td><td style="text-align: right">0.003255</td><td style="text-align: right">0.006190</td><td style="text-align: right">9.69 [9.73]</td><td style="text-align: right">9.86 [9.89]</td></tr>
+<tr><td>optimal-priorities.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003237</td><td style="text-align: right">0.003270</td><td style="text-align: right">0.003237</td><td style="text-align: right">0.006187</td><td style="text-align: right">9.94 [9.95]</td><td style="text-align: right">9.97 [10.03]</td></tr>
+<tr><td>optimal-single.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003187</td><td style="text-align: right">0.003174</td><td style="text-align: right">0.003183</td><td style="text-align: right">0.006161</td><td style="text-align: right">9.41 [9.45]</td><td style="text-align: right">9.58 [9.62]</td></tr>
+<tr><td>optimal-single.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003198</td><td style="text-align: right">0.003219</td><td style="text-align: right">0.003194</td><td style="text-align: right">0.006154</td><td style="text-align: right">9.67 [9.69]</td><td style="text-align: right">9.73 [9.77]</td></tr>
+<tr><td>sum-gap-family.lp</td><td style="text-align: right">1</td><td style="text-align: right">0.003218</td><td style="text-align: right">0.003226</td><td style="text-align: right">0.003230</td><td style="text-align: right">0.006187</td><td style="text-align: right">9.64 [9.64]</td><td style="text-align: right">9.81 [9.83]</td></tr>
+<tr><td>sum-gap-family.lp</td><td style="text-align: right">14</td><td style="text-align: right">0.003204</td><td style="text-align: right">0.003251</td><td style="text-align: right">0.003208</td><td style="text-align: right">0.006178</td><td style="text-align: right">9.84 [9.88]</td><td style="text-align: right">9.78 [9.80]</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="qualification-and-remaining-scope"><a class="header" href="#qualification-and-remaining-scope">Qualification and remaining scope</a></h2>
+<p>The frozen source passes the maintained macOS portable, coverage, oracle,
+proof and book checks. Workspace all-feature coverage is <strong>94.132743%</strong>;
+independent CPU solver/API/CLI coverage is <strong>91.952473%</strong>, each above its
+unchanged 91% floor. Those coverage populations are not merged. Physical
+Metal qualification passes <strong>59 selected tests in 11 groups</strong>, with an
+Apple M4 Pro / Metal adapter recorded. <strong>The CPU times above are not GPU
+performance claims. Linux/Vulkan qualification is explicitly deferred, not
+passed.</strong></p>
+<p>Deterministic scheduling and the original Gripper scaling campaign,
+relation-size join ordering, and exact attribution/reduction of the historical
+sg1k RSS increase are deferred beyond 0.9.0 with their evidence retained.
+They are not reported as completed. Full remains default, Used remains opt-in,
+and root-search experiments remain excluded. See the
+<a href="cpu-0.9.0.html">historical development report</a> for the earlier Full/Used
+comparison and the <a href="../architecture/source-pipeline.html">source accounting contracts</a> for
+accounting scope and exclusions.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../reference/performance.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../reference/cpu-0.9.0.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../reference/performance.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../reference/cpu-0.9.0.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

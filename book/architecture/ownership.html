@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e337ce9d.js";
+            window.path_to_searchindex_js = "../searchindex-f9b25894.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-ec1322fa.js"></script>
+        <script src="../toc-a3730bcb.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -331,6 +331,17 @@ of the same shape reuse their allocation; changed shapes are copied into fresh
 storage. Children retain independent ownership and no more vector capacity than
 a fresh copy. This saves allocation work, not the linear cost of copying the
 parent, and can retain one extra knowledge bundle per worker between splits.</p>
+<p>Pending candidate regions keep their knowledge only near the top of each
+worker’s deque or stack: the newest 64 entries (<code>KEPT_KNOWLEDGE</code>). When a split
+pushes an entry further below, its knowledge is replaced by the root’s empty
+state, and the region’s first narrowing recreates every slot and learns all of
+its decisions, as the root’s narrowing does; the root’s knowledge holds in
+every region. A depth-first walk therefore retains at most 64 knowledge bundles
+per worker instead of one per open split, and the deepest entries, which a peer
+steals first, are the ones recomputed. Regions, their order and the visited
+family are unchanged; recomputation is ordinary narrowing work on the lease of
+the worker that visits the region, and the frontier’s retained-byte receipts
+record each exchange (<code>Frontier::publish_split_shedding</code>, <code>Walk::with_recomputation</code>). Shedding happens under the publication’s own deque lock, before a waiter is woken, because waiters try deques with <code>try_lock</code> under the idle gate.</p>
 <p>Region queries check retained workspace storage before evaluation and before
 returning a successful verdict. The final check includes scratch grown by the
 query; every attempt records its retained peak, including a failed attempt.

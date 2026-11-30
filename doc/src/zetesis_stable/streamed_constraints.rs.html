@@ -35,7 +35,7 @@
 <a href=#35 id=35 data-nosnippet>35</a>///
 <a href=#36 id=36 data-nosnippet>36</a>/// Each check charges `allowance`, which every checker of this value shares,
 <a href=#37 id=37 data-nosnippet>37</a>/// including a caller's final full-model checks. A check that stops records its
-<a href=#38 id=38 data-nosnippet>38</a>/// typed failure here and reports [`Incomplete::RegionFilter`]; read the first
+<a href=#38 id=38 data-nosnippet>38</a>/// typed failure here and reports [`Incomplete::ConstraintRefutation`]; read the first
 <a href=#39 id=39 data-nosnippet>39</a>/// recorded failure with [`StreamedConstraints::take_failure`]. A failure never
 <a href=#40 id=40 data-nosnippet>40</a>/// means a refutation or exhaustion.
 <a href=#41 id=41 data-nosnippet>41</a></span><span class="kw">pub struct </span>StreamedConstraints {
@@ -75,7 +75,7 @@
 <a href=#75 id=75 data-nosnippet>75</a>
 <a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">fn </span>stopped(<span class="kw-2">&amp;</span><span class="self">self</span>, failure: ConstraintCheckFailure) -&gt; Incomplete {
 <a href=#77 id=77 data-nosnippet>77</a>        <span class="self">self</span>.record_failure(failure);
-<a href=#78 id=78 data-nosnippet>78</a>        Incomplete::RegionFilter
+<a href=#78 id=78 data-nosnippet>78</a>        Incomplete::ConstraintRefutation
 <a href=#79 id=79 data-nosnippet>79</a>    }
 <a href=#80 id=80 data-nosnippet>80</a>}
 <a href=#81 id=81 data-nosnippet>81</a>

@@ -3,7 +3,7 @@
 <a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use </span><span class="kw">crate</span>::formula_conditional_ir::{Consequent, ConsequentOperand};
 <a href=#4 id=4 data-nosnippet>4</a>
 <a href=#5 id=5 data-nosnippet>5</a><span class="kw">use </span><span class="kw">super</span>::integer::WithoutForm;
-<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use super</span>::{Comparison, HeadIr, LiteralIr, ObjectiveIr, Projection, RuleIr};
+<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use super</span>::{AnonymousWitnesses, Comparison, HeadIr, LiteralIr, ObjectiveIr, RuleIr};
 <a href=#7 id=7 data-nosnippet>7</a>
 <a href=#8 id=8 data-nosnippet>8</a><span class="doccomment">/// How the comparison literals of a prepared program were compiled: with an
 <a href=#9 id=9 data-nosnippet>9</a>/// integer comparison form, which decides a row with machine integers when the
@@ -51,16 +51,16 @@
 <a href=#51 id=51 data-nosnippet>51</a>    }
 <a href=#52 id=52 data-nosnippet>52</a>
 <a href=#53 id=53 data-nosnippet>53</a>    <span class="doccomment">/// Count every comparison literal of a prepared program's rules,
-<a href=#54 id=54 data-nosnippet>54</a>    /// projection rules and objectives.
+<a href=#54 id=54 data-nosnippet>54</a>    /// anonymous rules and objectives.
 <a href=#55 id=55 data-nosnippet>55</a>    ///
 <a href=#56 id=56 data-nosnippet>56</a>    /// The count reads each literal once, a pass linear in the intermediate
 <a href=#57 id=57 data-nosnippet>57</a>    /// representation whose compilation preparation charged; it allocates
 <a href=#58 id=58 data-nosnippet>58</a>    /// nothing and charges nothing itself. Its recursion follows the
 <a href=#59 id=59 data-nosnippet>59</a>    /// representation's nesting, whose depth the admitted source's syntax
 <a href=#60 id=60 data-nosnippet>60</a>    /// depth bounds.
-<a href=#61 id=61 data-nosnippet>61</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>of(rules: <span class="kw-2">&amp;</span>[RuleIr], projection: <span class="kw-2">&amp;</span>[RuleIr], objectives: <span class="kw-2">&amp;</span>[ObjectiveIr]) -&gt; <span class="self">Self </span>{
+<a href=#61 id=61 data-nosnippet>61</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>of(rules: <span class="kw-2">&amp;</span>[RuleIr], anonymous: <span class="kw-2">&amp;</span>[RuleIr], objectives: <span class="kw-2">&amp;</span>[ObjectiveIr]) -&gt; <span class="self">Self </span>{
 <a href=#62 id=62 data-nosnippet>62</a>        <span class="kw">let </span><span class="kw-2">mut </span>forms = <span class="self">Self</span>::default();
-<a href=#63 id=63 data-nosnippet>63</a>        <span class="kw">for </span>rule <span class="kw">in </span>rules.iter().chain(projection) {
+<a href=#63 id=63 data-nosnippet>63</a>        <span class="kw">for </span>rule <span class="kw">in </span>rules.iter().chain(anonymous) {
 <a href=#64 id=64 data-nosnippet>64</a>            forms.literals(<span class="kw-2">&amp;</span>rule.body);
 <a href=#65 id=65 data-nosnippet>65</a>            <span class="kw">match </span><span class="kw-2">&amp;</span>rule.head {
 <a href=#66 id=66 data-nosnippet>66</a>                HeadIr::Choice(group) =&gt; {
@@ -88,17 +88,17 @@
 <a href=#88 id=88 data-nosnippet>88</a>                LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) =&gt; {
 <a href=#89 id=89 data-nosnippet>89</a>                    <span class="self">self</span>.comparison(comparison);
 <a href=#90 id=90 data-nosnippet>90</a>                }
-<a href=#91 id=91 data-nosnippet>91</a>                LiteralIr::ProjectedAtom(<span class="kw">_</span>, projection) =&gt; <span class="self">self</span>.projection(projection),
+<a href=#91 id=91 data-nosnippet>91</a>                LiteralIr::AnonymousAtom(<span class="kw">_</span>, anonymous) =&gt; <span class="self">self</span>.anonymous(anonymous),
 <a href=#92 id=92 data-nosnippet>92</a>                LiteralIr::Conditional(conditional) =&gt; {
 <a href=#93 id=93 data-nosnippet>93</a>                    <span class="self">self</span>.literals(<span class="kw-2">&amp;</span>conditional.condition);
 <a href=#94 id=94 data-nosnippet>94</a>                    <span class="kw">match </span><span class="kw-2">&amp;</span>conditional.consequent {
 <a href=#95 id=95 data-nosnippet>95</a>                        Consequent::Atoms(<span class="kw">_</span>, alternatives) =&gt; {
 <a href=#96 id=96 data-nosnippet>96</a>                            <span class="kw">for </span>alternative <span class="kw">in </span>alternatives {
 <a href=#97 id=97 data-nosnippet>97</a>                                <span class="self">self</span>.literals(<span class="kw-2">&amp;</span>alternative.bindings);
-<a href=#98 id=98 data-nosnippet>98</a>                                <span class="kw">if let </span>ConsequentOperand::Projection(projection) =
+<a href=#98 id=98 data-nosnippet>98</a>                                <span class="kw">if let </span>ConsequentOperand::Anonymous(anonymous) =
 <a href=#99 id=99 data-nosnippet>99</a>                                    <span class="kw-2">&amp;</span>alternative.operand
 <a href=#100 id=100 data-nosnippet>100</a>                                {
-<a href=#101 id=101 data-nosnippet>101</a>                                    <span class="self">self</span>.projection(projection);
+<a href=#101 id=101 data-nosnippet>101</a>                                    <span class="self">self</span>.anonymous(anonymous);
 <a href=#102 id=102 data-nosnippet>102</a>                                }
 <a href=#103 id=103 data-nosnippet>103</a>                            }
 <a href=#104 id=104 data-nosnippet>104</a>                        }
@@ -126,8 +126,8 @@
 <a href=#126 id=126 data-nosnippet>126</a>        }
 <a href=#127 id=127 data-nosnippet>127</a>    }
 <a href=#128 id=128 data-nosnippet>128</a>
-<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">fn </span>projection(<span class="kw-2">&amp;mut </span><span class="self">self</span>, projection: <span class="kw-2">&amp;</span>Projection) {
-<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">if let </span>Projection::Witnesses { bindings, .. } = projection {
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">fn </span>anonymous(<span class="kw-2">&amp;mut </span><span class="self">self</span>, anonymous: <span class="kw-2">&amp;</span>AnonymousWitnesses) {
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">if let </span>AnonymousWitnesses::Witnesses { bindings, .. } = anonymous {
 <a href=#131 id=131 data-nosnippet>131</a>            <span class="self">self</span>.literals(bindings);
 <a href=#132 id=132 data-nosnippet>132</a>        }
 <a href=#133 id=133 data-nosnippet>133</a>    }

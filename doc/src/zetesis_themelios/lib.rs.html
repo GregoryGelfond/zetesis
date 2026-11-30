@@ -58,7 +58,7 @@
 <a href=#58 id=58 data-nosnippet>58</a><span class="kw">mod </span>formula_conditional;
 <a href=#59 id=59 data-nosnippet>59</a><span class="kw">mod </span>formula_conditional_head_ir;
 <a href=#60 id=60 data-nosnippet>60</a><span class="kw">mod </span>formula_conditional_ir;
-<a href=#61 id=61 data-nosnippet>61</a><span class="kw">mod </span>formula_conditional_projection;
+<a href=#61 id=61 data-nosnippet>61</a><span class="kw">mod </span>formula_conditional_unpool;
 <a href=#62 id=62 data-nosnippet>62</a><span class="kw">mod </span>formula_consequent_ir;
 <a href=#63 id=63 data-nosnippet>63</a><span class="kw">mod </span>formula_factor;
 <a href=#64 id=64 data-nosnippet>64</a><span class="kw">mod </span>formula_facts;
@@ -74,7 +74,7 @@
 <a href=#74 id=74 data-nosnippet>74</a><span class="kw">mod </span>formula_pool;
 <a href=#75 id=75 data-nosnippet>75</a><span class="kw">mod </span>formula_program_check;
 <a href=#76 id=76 data-nosnippet>76</a><span class="kw">mod </span>formula_project_ir;
-<a href=#77 id=77 data-nosnippet>77</a><span class="kw">mod </span>formula_projection_ir;
+<a href=#77 id=77 data-nosnippet>77</a><span class="kw">mod </span>formula_anonymous_ir;
 <a href=#78 id=78 data-nosnippet>78</a><span class="kw">mod </span>formula_raise;
 <a href=#79 id=79 data-nosnippet>79</a><span class="kw">mod </span>formula_range_ir;
 <a href=#80 id=80 data-nosnippet>80</a><span class="kw">mod </span>formula_source;
@@ -155,52 +155,53 @@
 <a href=#155 id=155 data-nosnippet>155</a><span class="kw">mod </span>word_hash;
 <a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub use </span>formula_keys::KeyAnalysis;
 <a href=#157 id=157 data-nosnippet>157</a><span class="kw">pub use </span>grounding_observer::{
-<a href=#158 id=158 data-nosnippet>158</a>    DomainObservation, GroundingObserver, GroundingOutcome, GroundingPhase, GroundingWork,
-<a href=#159 id=159 data-nosnippet>159</a>};
-<a href=#160 id=160 data-nosnippet>160</a><span class="kw">pub use </span>grounding_options::{DomainLimits, DomainStop, GroundingOptions, JoinStrategy};
-<a href=#161 id=161 data-nosnippet>161</a><span class="kw">pub use </span>metadata::{
-<a href=#162 id=162 data-nosnippet>162</a>    AtomSelection, AtomSelectionError, AtomSelectionLimits, Directives, LocatedDirective,
-<a href=#163 id=163 data-nosnippet>163</a>    MetadataError, MetadataFeature, MetadataLimits, MetadataResource, MetadataStorageError,
-<a href=#164 id=164 data-nosnippet>164</a>    MetadataStorageLimits, OutputSelection, PreparedProjection, PreparedSelection,
-<a href=#165 id=165 data-nosnippet>165</a>    ProjectSelection, Signatures, SourceDirective, SourceMetadata,
-<a href=#166 id=166 data-nosnippet>166</a>};
-<a href=#167 id=167 data-nosnippet>167</a>
-<a href=#168 id=168 data-nosnippet>168</a><span class="doccomment">/// Explicit host admission ceilings. Zero means that no resource of that kind
-<a href=#169 id=169 data-nosnippet>169</a>/// may be consumed; limits never mean unlimited.
-<a href=#170 id=170 data-nosnippet>170</a></span><span class="attr">#[derive(Clone, Copy, Debug)]
-<a href=#171 id=171 data-nosnippet>171</a></span><span class="kw">pub struct </span>AdmissionOptions {
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="doccomment">/// Identity attached to every source location.
-<a href=#173 id=173 data-nosnippet>173</a>    </span><span class="kw">pub </span>source_id: SourceId,
-<a href=#174 id=174 data-nosnippet>174</a>    <span class="doccomment">/// Maximum UTF-8 bytes accepted before parsing.
-<a href=#175 id=175 data-nosnippet>175</a>    </span><span class="kw">pub </span>max_source_bytes: usize,
-<a href=#176 id=176 data-nosnippet>176</a>    <span class="doccomment">/// Maximum syntax nodes visited before raising.
-<a href=#177 id=177 data-nosnippet>177</a>    </span><span class="kw">pub </span>max_syntax_nodes: usize,
-<a href=#178 id=178 data-nosnippet>178</a>    <span class="doccomment">/// Maximum syntax-node nesting, including every nested term.
-<a href=#179 id=179 data-nosnippet>179</a>    </span><span class="kw">pub </span>max_syntax_depth: usize,
-<a href=#180 id=180 data-nosnippet>180</a>    <span class="doccomment">/// Maximum source body elements per rule, before set deduplication.
-<a href=#181 id=181 data-nosnippet>181</a>    </span><span class="kw">pub </span>max_body_elements: usize,
-<a href=#182 id=182 data-nosnippet>182</a>    <span class="doccomment">/// Formula template, variable, predicate-arity and value ceilings.
-<a href=#183 id=183 data-nosnippet>183</a>    </span><span class="kw">pub </span>core_limits: AdmissionLimits,
-<a href=#184 id=184 data-nosnippet>184</a>}
-<a href=#185 id=185 data-nosnippet>185</a>
-<a href=#186 id=186 data-nosnippet>186</a><span class="kw">impl </span>Default <span class="kw">for </span>AdmissionOptions {
-<a href=#187 id=187 data-nosnippet>187</a>    <span class="kw">fn </span>default() -&gt; <span class="self">Self </span>{
-<a href=#188 id=188 data-nosnippet>188</a>        <span class="self">Self </span>{
-<a href=#189 id=189 data-nosnippet>189</a>            source_id: SourceId::new(<span class="number">0</span>),
-<a href=#190 id=190 data-nosnippet>190</a>            max_source_bytes: <span class="number">1_048_576</span>,
-<a href=#191 id=191 data-nosnippet>191</a>            max_syntax_nodes: <span class="number">262_144</span>,
-<a href=#192 id=192 data-nosnippet>192</a>            max_syntax_depth: <span class="number">128</span>,
-<a href=#193 id=193 data-nosnippet>193</a>            max_body_elements: <span class="number">1_024</span>,
-<a href=#194 id=194 data-nosnippet>194</a>            core_limits: AdmissionLimits::default(),
-<a href=#195 id=195 data-nosnippet>195</a>        }
-<a href=#196 id=196 data-nosnippet>196</a>    }
-<a href=#197 id=197 data-nosnippet>197</a>}
-<a href=#198 id=198 data-nosnippet>198</a>
-<a href=#199 id=199 data-nosnippet>199</a><span class="kw">mod </span>structural_value;
-<a href=#200 id=200 data-nosnippet>200</a>
-<a href=#201 id=201 data-nosnippet>201</a><span class="doccomment">/// Borrowed numeric-domain evidence from prepared canonical producers.
-<a href=#202 id=202 data-nosnippet>202</a></span><span class="kw">pub use </span>formula_domains::numeric_ir::{
-<a href=#203 id=203 data-nosnippet>203</a>    NumericAnalysis, NumericBody, NumericCensus, NumericComparison, NumericOperand,
-<a href=#204 id=204 data-nosnippet>204</a>    NumericRuleAnalysis,
-<a href=#205 id=205 data-nosnippet>205</a>};
+<a href=#158 id=158 data-nosnippet>158</a>    DomainObservation, GroundingObserver, GroundingOperator, GroundingOutcome, GroundingPhase,
+<a href=#159 id=159 data-nosnippet>159</a>    GroundingWork, OperatorObserver,
+<a href=#160 id=160 data-nosnippet>160</a>};
+<a href=#161 id=161 data-nosnippet>161</a><span class="kw">pub use </span>grounding_options::{DomainLimits, DomainStop, GroundingOptions, JoinStrategy};
+<a href=#162 id=162 data-nosnippet>162</a><span class="kw">pub use </span>metadata::{
+<a href=#163 id=163 data-nosnippet>163</a>    AtomSelection, AtomSelectionError, AtomSelectionLimits, Directives, LocatedDirective,
+<a href=#164 id=164 data-nosnippet>164</a>    MetadataError, MetadataFeature, MetadataLimits, MetadataResource, MetadataStorageError,
+<a href=#165 id=165 data-nosnippet>165</a>    MetadataStorageLimits, OutputSelection, PreparedSelection, ProjectDirectives, ProjectiveDomain,
+<a href=#166 id=166 data-nosnippet>166</a>    Signatures, SourceDirective, SourceMetadata,
+<a href=#167 id=167 data-nosnippet>167</a>};
+<a href=#168 id=168 data-nosnippet>168</a>
+<a href=#169 id=169 data-nosnippet>169</a><span class="doccomment">/// Explicit host admission ceilings. Zero means that no resource of that kind
+<a href=#170 id=170 data-nosnippet>170</a>/// may be consumed; limits never mean unlimited.
+<a href=#171 id=171 data-nosnippet>171</a></span><span class="attr">#[derive(Clone, Copy, Debug)]
+<a href=#172 id=172 data-nosnippet>172</a></span><span class="kw">pub struct </span>AdmissionOptions {
+<a href=#173 id=173 data-nosnippet>173</a>    <span class="doccomment">/// Identity attached to every source location.
+<a href=#174 id=174 data-nosnippet>174</a>    </span><span class="kw">pub </span>source_id: SourceId,
+<a href=#175 id=175 data-nosnippet>175</a>    <span class="doccomment">/// Maximum UTF-8 bytes accepted before parsing.
+<a href=#176 id=176 data-nosnippet>176</a>    </span><span class="kw">pub </span>max_source_bytes: usize,
+<a href=#177 id=177 data-nosnippet>177</a>    <span class="doccomment">/// Maximum syntax nodes visited before raising.
+<a href=#178 id=178 data-nosnippet>178</a>    </span><span class="kw">pub </span>max_syntax_nodes: usize,
+<a href=#179 id=179 data-nosnippet>179</a>    <span class="doccomment">/// Maximum syntax-node nesting, including every nested term.
+<a href=#180 id=180 data-nosnippet>180</a>    </span><span class="kw">pub </span>max_syntax_depth: usize,
+<a href=#181 id=181 data-nosnippet>181</a>    <span class="doccomment">/// Maximum source body elements per rule, before set deduplication.
+<a href=#182 id=182 data-nosnippet>182</a>    </span><span class="kw">pub </span>max_body_elements: usize,
+<a href=#183 id=183 data-nosnippet>183</a>    <span class="doccomment">/// Formula template, variable, predicate-arity and value ceilings.
+<a href=#184 id=184 data-nosnippet>184</a>    </span><span class="kw">pub </span>core_limits: AdmissionLimits,
+<a href=#185 id=185 data-nosnippet>185</a>}
+<a href=#186 id=186 data-nosnippet>186</a>
+<a href=#187 id=187 data-nosnippet>187</a><span class="kw">impl </span>Default <span class="kw">for </span>AdmissionOptions {
+<a href=#188 id=188 data-nosnippet>188</a>    <span class="kw">fn </span>default() -&gt; <span class="self">Self </span>{
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="self">Self </span>{
+<a href=#190 id=190 data-nosnippet>190</a>            source_id: SourceId::new(<span class="number">0</span>),
+<a href=#191 id=191 data-nosnippet>191</a>            max_source_bytes: <span class="number">1_048_576</span>,
+<a href=#192 id=192 data-nosnippet>192</a>            max_syntax_nodes: <span class="number">262_144</span>,
+<a href=#193 id=193 data-nosnippet>193</a>            max_syntax_depth: <span class="number">128</span>,
+<a href=#194 id=194 data-nosnippet>194</a>            max_body_elements: <span class="number">1_024</span>,
+<a href=#195 id=195 data-nosnippet>195</a>            core_limits: AdmissionLimits::default(),
+<a href=#196 id=196 data-nosnippet>196</a>        }
+<a href=#197 id=197 data-nosnippet>197</a>    }
+<a href=#198 id=198 data-nosnippet>198</a>}
+<a href=#199 id=199 data-nosnippet>199</a>
+<a href=#200 id=200 data-nosnippet>200</a><span class="kw">mod </span>structural_value;
+<a href=#201 id=201 data-nosnippet>201</a>
+<a href=#202 id=202 data-nosnippet>202</a><span class="doccomment">/// Borrowed numeric-domain evidence from prepared canonical producers.
+<a href=#203 id=203 data-nosnippet>203</a></span><span class="kw">pub use </span>formula_domains::numeric_ir::{
+<a href=#204 id=204 data-nosnippet>204</a>    NumericAnalysis, NumericBody, NumericCensus, NumericComparison, NumericOperand,
+<a href=#205 id=205 data-nosnippet>205</a>    NumericRuleAnalysis,
+<a href=#206 id=206 data-nosnippet>206</a>};
 </code></pre></div></section></main></body></html>

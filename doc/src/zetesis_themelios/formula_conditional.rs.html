@@ -119,13 +119,13 @@
 <a href=#119 id=119 data-nosnippet>119</a>                <span class="self">self</span>.work(location)<span class="question-mark">?</span>;
 <a href=#120 id=120 data-nosnippet>120</a>                <span class="kw">let </span><span class="kw-2">mut </span>value = <span class="kw">match </span><span class="kw-2">&amp;</span>alternative.operand {
 <a href=#121 id=121 data-nosnippet>121</a>                    ConsequentOperand::Atom(atom) =&gt; <span class="self">self</span>.atom(<span class="kw-2">*</span>atom, <span class="kw-2">&amp;</span>row, location)<span class="question-mark">?</span>,
-<a href=#122 id=122 data-nosnippet>122</a>                    ConsequentOperand::Projection(<span class="kw">_</span>) =&gt; <span class="self">self</span>.project(
+<a href=#122 id=122 data-nosnippet>122</a>                    ConsequentOperand::Anonymous(<span class="kw">_</span>) =&gt; <span class="self">self</span>.anonymous_formula(
 <a href=#123 id=123 data-nosnippet>123</a>                        alternative.map(|alternative| {
-<a href=#124 id=124 data-nosnippet>124</a>                            <span class="kw">let </span>ConsequentOperand::Projection(projection) = <span class="kw-2">&amp;</span>alternative.operand
+<a href=#124 id=124 data-nosnippet>124</a>                            <span class="kw">let </span>ConsequentOperand::Anonymous(witnesses) = <span class="kw-2">&amp;</span>alternative.operand
 <a href=#125 id=125 data-nosnippet>125</a>                            <span class="kw">else </span>{
 <a href=#126 id=126 data-nosnippet>126</a>                                <span class="macro">unreachable!</span>(<span class="string">"projection operand"</span>)
 <a href=#127 id=127 data-nosnippet>127</a>                            };
-<a href=#128 id=128 data-nosnippet>128</a>                            projection
+<a href=#128 id=128 data-nosnippet>128</a>                            witnesses
 <a href=#129 id=129 data-nosnippet>129</a>                        }),
 <a href=#130 id=130 data-nosnippet>130</a>                        <span class="kw-2">&amp;</span>row,
 <a href=#131 id=131 data-nosnippet>131</a>                        support,

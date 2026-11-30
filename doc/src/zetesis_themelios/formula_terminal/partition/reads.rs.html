@@ -10,7 +10,7 @@
 <a href=#10 id=10 data-nosnippet>10</a>};
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span><span class="kw">crate</span>::FormulaFailure;
 <a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">crate</span>::formula_conditional_ir::{Consequent, ConsequentOperand};
-<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateKey, HeadIr, LiteralIr, Projection, RuleIr};
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::formula_ir::{AggregateKey, AnonymousWitnesses, HeadIr, LiteralIr, RuleIr};
 <a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::formula_support::components::Pattern;
 <a href=#15 id=15 data-nosnippet>15</a>
 <a href=#16 id=16 data-nosnippet>16</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>selected(
@@ -75,8 +75,8 @@
 <a href=#75 id=75 data-nosnippet>75</a>    <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>)
 <a href=#76 id=76 data-nosnippet>76</a>}
 <a href=#77 id=77 data-nosnippet>77</a>
-<a href=#78 id=78 data-nosnippet>78</a><span class="kw">fn </span>projection&lt;<span class="lifetime">'ir</span>&gt;(
-<a href=#79 id=79 data-nosnippet>79</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'ir </span>Projection,
+<a href=#78 id=78 data-nosnippet>78</a><span class="kw">fn </span>anonymous&lt;<span class="lifetime">'ir</span>&gt;(
+<a href=#79 id=79 data-nosnippet>79</a>    value: <span class="kw-2">&amp;</span><span class="lifetime">'ir </span>AnonymousWitnesses,
 <a href=#80 id=80 data-nosnippet>80</a>    defined: <span class="kw-2">&amp;</span>Defined&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#81 id=81 data-nosnippet>81</a>    pending: <span class="kw-2">&amp;mut </span>Scratch&lt;<span class="kw-2">&amp;</span><span class="lifetime">'ir </span>[LiteralIr]&gt;,
 <a href=#82 id=82 data-nosnippet>82</a>    context: <span class="kw-2">&amp;mut </span>Context&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt;,
@@ -90,7 +90,7 @@
 <a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">if </span>selected(predicate, defined, context)<span class="question-mark">? </span>{
 <a href=#91 id=91 data-nosnippet>91</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">true</span>);
 <a href=#92 id=92 data-nosnippet>92</a>    }
-<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">if let </span>Projection::Witnesses { bindings, .. } = value {
+<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">if let </span>AnonymousWitnesses::Witnesses { bindings, .. } = value {
 <a href=#94 id=94 data-nosnippet>94</a>        pending.push(bindings.as_slice(), context)<span class="question-mark">?</span>;
 <a href=#95 id=95 data-nosnippet>95</a>    }
 <a href=#96 id=96 data-nosnippet>96</a>    <span class="prelude-val">Ok</span>(<span class="bool-val">false</span>)
@@ -105,7 +105,7 @@
 <a href=#105 id=105 data-nosnippet>105</a>    <span class="kw">match </span>literal {
 <a href=#106 id=106 data-nosnippet>106</a>        LiteralIr::Atom(<span class="kw">_</span>, atom) =&gt; pattern(<span class="kw-2">*</span>atom, defined, context),
 <a href=#107 id=107 data-nosnippet>107</a>        LiteralIr::PatternAtom(atom) =&gt; pattern(atom.atom, defined, context),
-<a href=#108 id=108 data-nosnippet>108</a>        LiteralIr::ProjectedAtom(<span class="kw">_</span>, value) =&gt; projection(value, defined, pending, context),
+<a href=#108 id=108 data-nosnippet>108</a>        LiteralIr::AnonymousAtom(<span class="kw">_</span>, value) =&gt; anonymous(value, defined, pending, context),
 <a href=#109 id=109 data-nosnippet>109</a>        LiteralIr::Conditional(value) =&gt; {
 <a href=#110 id=110 data-nosnippet>110</a>            pending.push(value.condition.as_slice(), context)<span class="question-mark">?</span>;
 <a href=#111 id=111 data-nosnippet>111</a>            <span class="kw">match </span><span class="kw-2">&amp;</span>value.consequent {
@@ -115,8 +115,8 @@
 <a href=#115 id=115 data-nosnippet>115</a>                        pending.push(alternative.bindings.as_slice(), context)<span class="question-mark">?</span>;
 <a href=#116 id=116 data-nosnippet>116</a>                        <span class="kw">let </span>found = <span class="kw">match </span><span class="kw-2">&amp;</span>alternative.operand {
 <a href=#117 id=117 data-nosnippet>117</a>                            ConsequentOperand::Atom(atom) =&gt; pattern(<span class="kw-2">*</span>atom, defined, context)<span class="question-mark">?</span>,
-<a href=#118 id=118 data-nosnippet>118</a>                            ConsequentOperand::Projection(value) =&gt; {
-<a href=#119 id=119 data-nosnippet>119</a>                                projection(value, defined, pending, context)<span class="question-mark">?
+<a href=#118 id=118 data-nosnippet>118</a>                            ConsequentOperand::Anonymous(value) =&gt; {
+<a href=#119 id=119 data-nosnippet>119</a>                                anonymous(value, defined, pending, context)<span class="question-mark">?
 <a href=#120 id=120 data-nosnippet>120</a>                            </span>}
 <a href=#121 id=121 data-nosnippet>121</a>                        };
 <a href=#122 id=122 data-nosnippet>122</a>                        <span class="kw">if </span>found {

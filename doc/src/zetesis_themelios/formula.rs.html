@@ -879,7 +879,7 @@
 <a href=#879 id=879 data-nosnippet>879</a>    <span class="doccomment">/// Fixed projection domain completed with this exact original source.
 <a href=#880 id=880 data-nosnippet>880</a>    /// It changes only explicitly requested enumeration identity.
 <a href=#881 id=881 data-nosnippet>881</a>    </span><span class="attr">#[must_use]
-<a href=#882 id=882 data-nosnippet>882</a>    </span><span class="kw">pub fn </span>projection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::PreparedProjection {
+<a href=#882 id=882 data-nosnippet>882</a>    </span><span class="kw">pub fn </span>projective_domain(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::ProjectiveDomain {
 <a href=#883 id=883 data-nosnippet>883</a>        <span class="kw-2">&amp;</span><span class="self">self</span>.compiled.projection
 <a href=#884 id=884 data-nosnippet>884</a>    }
 <a href=#885 id=885 data-nosnippet>885</a>}
@@ -1050,7 +1050,7 @@
 <a href=#1050 id=1050 data-nosnippet>1050</a>
 <a href=#1051 id=1051 data-nosnippet>1051</a>    <span class="doccomment">/// Fixed projection domain completed with this original source bundle.
 <a href=#1052 id=1052 data-nosnippet>1052</a>    </span><span class="attr">#[must_use]
-<a href=#1053 id=1053 data-nosnippet>1053</a>    </span><span class="kw">pub fn </span>projection(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::PreparedProjection {
+<a href=#1053 id=1053 data-nosnippet>1053</a>    </span><span class="kw">pub fn </span>projective_domain(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="kw">crate</span>::ProjectiveDomain {
 <a href=#1054 id=1054 data-nosnippet>1054</a>        <span class="kw-2">&amp;</span><span class="self">self</span>.compiled.projection
 <a href=#1055 id=1055 data-nosnippet>1055</a>    }
 <a href=#1056 id=1056 data-nosnippet>1056</a>}
@@ -1115,7 +1115,7 @@
 <a href=#1115 id=1115 data-nosnippet>1115</a><span class="attr">#[derive(Debug)]
 <a href=#1116 id=1116 data-nosnippet>1116</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct </span>Compiled {
 <a href=#1117 id=1117 data-nosnippet>1117</a>    <span class="kw">pub </span>warnings: Vec&lt;<span class="kw">crate</span>::FormulaWarning&gt;,
-<a href=#1118 id=1118 data-nosnippet>1118</a>    <span class="kw">pub </span>projection: <span class="kw">crate</span>::PreparedProjection,
+<a href=#1118 id=1118 data-nosnippet>1118</a>    <span class="kw">pub </span>projection: <span class="kw">crate</span>::ProjectiveDomain,
 <a href=#1119 id=1119 data-nosnippet>1119</a>    <span class="kw">pub </span>analysis_basis: AnalysisBasis,
 <a href=#1120 id=1120 data-nosnippet>1120</a>    <span class="kw">pub </span>analysis: themelios_analysis::Analysis,
 <a href=#1121 id=1121 data-nosnippet>1121</a>    <span class="kw">pub </span>analyzed: <span class="kw">crate</span>::formula_analysis::Summary,
@@ -1593,103 +1593,102 @@
 <a href=#1593 id=1593 data-nosnippet>1593</a>        metadata::check_count(source.parsed(), expansion, <span class="kw-2">&amp;mut </span>metadata_count)<span class="question-mark">?</span>;
 <a href=#1594 id=1594 data-nosnippet>1594</a>        formula_ir::check_objectives(source.parsed(), limits, <span class="kw-2">&amp;mut </span>objective_count)<span class="question-mark">?</span>;
 <a href=#1595 id=1595 data-nosnippet>1595</a>        budget.poll(site)<span class="question-mark">?</span>;
-<a href=#1596 id=1596 data-nosnippet>1596</a>        <span class="kw">let </span>raised = <span class="kw">crate</span>::formula_raise::raise(source.parsed(), <span class="kw-2">&amp;mut </span>metadata)<span class="question-mark">?</span>;
+<a href=#1596 id=1596 data-nosnippet>1596</a>        <span class="kw">let </span>raised = <span class="kw">crate</span>::formula_raise::raise_statements(source.parsed(), <span class="kw-2">&amp;mut </span>metadata)<span class="question-mark">?</span>;
 <a href=#1597 id=1597 data-nosnippet>1597</a>        budget.poll(site)<span class="question-mark">?</span>;
 <a href=#1598 id=1598 data-nosnippet>1598</a>        statements.extend(
 <a href=#1599 id=1599 data-nosnippet>1599</a>            raised
-<a href=#1600 id=1600 data-nosnippet>1600</a>                .statements()
-<a href=#1601 id=1601 data-nosnippet>1601</a>                .filter(|carrier| !<span class="macro">matches!</span>(carrier.get(), Statement::Include(<span class="kw">_</span>)))
-<a href=#1602 id=1602 data-nosnippet>1602</a>                .cloned(),
-<a href=#1603 id=1603 data-nosnippet>1603</a>        );
-<a href=#1604 id=1604 data-nosnippet>1604</a>    }
-<a href=#1605 id=1605 data-nosnippet>1605</a>    <span class="kw">let </span>entry = bundle
-<a href=#1606 id=1606 data-nosnippet>1606</a>        .get(bundle.entry())
-<a href=#1607 id=1607 data-nosnippet>1607</a>        .expect(<span class="string">"loaded bundle has its entry"</span>);
-<a href=#1608 id=1608 data-nosnippet>1608</a>    <span class="kw">let </span>location = ProgramSite::source(themelios_base::span::Location {
-<a href=#1609 id=1609 data-nosnippet>1609</a>        source: entry.id(),
-<a href=#1610 id=1610 data-nosnippet>1610</a>        span: entry.source().span(),
-<a href=#1611 id=1611 data-nosnippet>1611</a>    });
-<a href=#1612 id=1612 data-nosnippet>1612</a>    <span class="kw">let </span>program = Arc::new(SourceProgram::of_nodes(statements));
-<a href=#1613 id=1613 data-nosnippet>1613</a>    <span class="kw">let </span>(preparation, metadata) =
-<a href=#1614 id=1614 data-nosnippet>1614</a>        prepare(<span class="kw-2">&amp;</span>program, options.into(), budget, limits, location, metadata)<span class="question-mark">?</span>;
-<a href=#1615 id=1615 data-nosnippet>1615</a>    <span class="prelude-val">Ok</span>((preparation, metadata, program))
-<a href=#1616 id=1616 data-nosnippet>1616</a>}
-<a href=#1617 id=1617 data-nosnippet>1617</a>
-<a href=#1618 id=1618 data-nosnippet>1618</a><span class="kw">fn </span>prepare(
-<a href=#1619 id=1619 data-nosnippet>1619</a>    source: <span class="kw-2">&amp;</span>Arc&lt;SourceProgram&gt;,
-<a href=#1620 id=1620 data-nosnippet>1620</a>    options: formula_ir::CompilationOptions,
-<a href=#1621 id=1621 data-nosnippet>1621</a>    <span class="kw-2">mut </span>budget: <span class="kw">crate</span>::expansion::Budget,
-<a href=#1622 id=1622 data-nosnippet>1622</a>    limits: <span class="kw-2">&amp;</span>FormulaLimits,
-<a href=#1623 id=1623 data-nosnippet>1623</a>    location: ProgramSite,
-<a href=#1624 id=1624 data-nosnippet>1624</a>    <span class="kw-2">mut </span>metadata: metadata::Builder,
-<a href=#1625 id=1625 data-nosnippet>1625</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(Preparation, SourceMetadata), FormulaFailure&gt; {
-<a href=#1626 id=1626 data-nosnippet>1626</a>    metadata.compile_observations(source, options, limits.observation, <span class="kw-2">&amp;mut </span>budget, location)<span class="question-mark">?</span>;
-<a href=#1627 id=1627 data-nosnippet>1627</a>    <span class="kw">let </span>metadata = metadata.finish(location)<span class="question-mark">?</span>;
-<a href=#1628 id=1628 data-nosnippet>1628</a>    <span class="kw">let </span><span class="kw-2">mut </span>catalog = <span class="kw">crate</span>::formula_support::SupportCatalog::default();
-<a href=#1629 id=1629 data-nosnippet>1629</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounting = <span class="kw">crate</span>::formula_support::Accounting::default();
-<a href=#1630 id=1630 data-nosnippet>1630</a>    <span class="kw">let </span>cancellation = budget.cancellation().cloned();
-<a href=#1631 id=1631 data-nosnippet>1631</a>    <span class="kw">let </span>prepared = accounting.controlled::&lt;<span class="kw">_</span>, FormulaFailure&gt;(
-<a href=#1632 id=1632 data-nosnippet>1632</a>        cancellation.as_ref(),
-<a href=#1633 id=1633 data-nosnippet>1633</a>        <span class="kw">crate</span>::grounding_observer::Work::default(),
-<a href=#1634 id=1634 data-nosnippet>1634</a>        location,
-<a href=#1635 id=1635 data-nosnippet>1635</a>        |counters| {
-<a href=#1636 id=1636 data-nosnippet>1636</a>            formula_ir::PreparationContext {
-<a href=#1637 id=1637 data-nosnippet>1637</a>                options,
-<a href=#1638 id=1638 data-nosnippet>1638</a>                budget: <span class="kw-2">&amp;mut </span>budget,
-<a href=#1639 id=1639 data-nosnippet>1639</a>                catalog: <span class="kw-2">&amp;mut </span>catalog,
-<a href=#1640 id=1640 data-nosnippet>1640</a>                work: <span class="kw">crate</span>::formula_support::GroundingWork::new(limits, counters, location),
-<a href=#1641 id=1641 data-nosnippet>1641</a>            }
-<a href=#1642 id=1642 data-nosnippet>1642</a>            .prepare(source, metadata.project_selection().clone())
-<a href=#1643 id=1643 data-nosnippet>1643</a>        },
-<a href=#1644 id=1644 data-nosnippet>1644</a>    )<span class="question-mark">?</span>;
-<a href=#1645 id=1645 data-nosnippet>1645</a>    budget.poll(location)<span class="question-mark">?</span>;
-<a href=#1646 id=1646 data-nosnippet>1646</a>    <span class="prelude-val">Ok</span>((
-<a href=#1647 id=1647 data-nosnippet>1647</a>        Preparation::new(prepared, catalog, accounting, budget, limits, location),
-<a href=#1648 id=1648 data-nosnippet>1648</a>        metadata,
-<a href=#1649 id=1649 data-nosnippet>1649</a>    ))
-<a href=#1650 id=1650 data-nosnippet>1650</a>}
-<a href=#1651 id=1651 data-nosnippet>1651</a>
-<a href=#1652 id=1652 data-nosnippet>1652</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>poll_control(
-<a href=#1653 id=1653 data-nosnippet>1653</a>    cancellation: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>zetesis_algebra::Cancellation&gt;,
-<a href=#1654 id=1654 data-nosnippet>1654</a>    location: ProgramSite,
-<a href=#1655 id=1655 data-nosnippet>1655</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), FormulaFailure&gt; {
-<a href=#1656 id=1656 data-nosnippet>1656</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(cancellation) = cancellation {
-<a href=#1657 id=1657 data-nosnippet>1657</a>        cancellation
-<a href=#1658 id=1658 data-nosnippet>1658</a>            .poll()
-<a href=#1659 id=1659 data-nosnippet>1659</a>            .map_err(|reason| FormulaFailure::Interrupted { reason, location })<span class="question-mark">?</span>;
-<a href=#1660 id=1660 data-nosnippet>1660</a>    }
-<a href=#1661 id=1661 data-nosnippet>1661</a>    <span class="prelude-val">Ok</span>(())
-<a href=#1662 id=1662 data-nosnippet>1662</a>}
-<a href=#1663 id=1663 data-nosnippet>1663</a>
-<a href=#1664 id=1664 data-nosnippet>1664</a><span class="attr">#[inline]
-<a href=#1665 id=1665 data-nosnippet>1665</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>ceiling(
-<a href=#1666 id=1666 data-nosnippet>1666</a>    resource: FormulaResource,
-<a href=#1667 id=1667 data-nosnippet>1667</a>    observed: u128,
-<a href=#1668 id=1668 data-nosnippet>1668</a>    limit: u128,
-<a href=#1669 id=1669 data-nosnippet>1669</a>    location: ProgramSite,
-<a href=#1670 id=1670 data-nosnippet>1670</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), FormulaFailure&gt; {
-<a href=#1671 id=1671 data-nosnippet>1671</a>    <span class="kw">if </span>observed &gt; limit {
-<a href=#1672 id=1672 data-nosnippet>1672</a>        <span class="prelude-val">Err</span>(exceeded(resource, observed, limit, location))
-<a href=#1673 id=1673 data-nosnippet>1673</a>    } <span class="kw">else </span>{
-<a href=#1674 id=1674 data-nosnippet>1674</a>        <span class="prelude-val">Ok</span>(())
-<a href=#1675 id=1675 data-nosnippet>1675</a>    }
-<a href=#1676 id=1676 data-nosnippet>1676</a>}
-<a href=#1677 id=1677 data-nosnippet>1677</a>
-<a href=#1678 id=1678 data-nosnippet>1678</a><span class="doccomment">/// The failure of a ceiling check, built off the hot path: callers pass the
-<a href=#1679 id=1679 data-nosnippet>1679</a>/// site on every check, and only a refusal reads it.
-<a href=#1680 id=1680 data-nosnippet>1680</a></span><span class="attr">#[cold]
-<a href=#1681 id=1681 data-nosnippet>1681</a>#[inline(never)]
-<a href=#1682 id=1682 data-nosnippet>1682</a></span><span class="kw">fn </span>exceeded(
-<a href=#1683 id=1683 data-nosnippet>1683</a>    resource: FormulaResource,
-<a href=#1684 id=1684 data-nosnippet>1684</a>    observed: u128,
-<a href=#1685 id=1685 data-nosnippet>1685</a>    limit: u128,
-<a href=#1686 id=1686 data-nosnippet>1686</a>    location: ProgramSite,
-<a href=#1687 id=1687 data-nosnippet>1687</a>) -&gt; FormulaFailure {
-<a href=#1688 id=1688 data-nosnippet>1688</a>    FormulaFailure::Limit {
-<a href=#1689 id=1689 data-nosnippet>1689</a>        resource,
-<a href=#1690 id=1690 data-nosnippet>1690</a>        observed,
-<a href=#1691 id=1691 data-nosnippet>1691</a>        limit,
-<a href=#1692 id=1692 data-nosnippet>1692</a>        location,
-<a href=#1693 id=1693 data-nosnippet>1693</a>    }
-<a href=#1694 id=1694 data-nosnippet>1694</a>}
+<a href=#1600 id=1600 data-nosnippet>1600</a>                .into_iter()
+<a href=#1601 id=1601 data-nosnippet>1601</a>                .filter(|carrier| !<span class="macro">matches!</span>(carrier.get(), Statement::Include(<span class="kw">_</span>))),
+<a href=#1602 id=1602 data-nosnippet>1602</a>        );
+<a href=#1603 id=1603 data-nosnippet>1603</a>    }
+<a href=#1604 id=1604 data-nosnippet>1604</a>    <span class="kw">let </span>entry = bundle
+<a href=#1605 id=1605 data-nosnippet>1605</a>        .get(bundle.entry())
+<a href=#1606 id=1606 data-nosnippet>1606</a>        .expect(<span class="string">"loaded bundle has its entry"</span>);
+<a href=#1607 id=1607 data-nosnippet>1607</a>    <span class="kw">let </span>location = ProgramSite::source(themelios_base::span::Location {
+<a href=#1608 id=1608 data-nosnippet>1608</a>        source: entry.id(),
+<a href=#1609 id=1609 data-nosnippet>1609</a>        span: entry.source().span(),
+<a href=#1610 id=1610 data-nosnippet>1610</a>    });
+<a href=#1611 id=1611 data-nosnippet>1611</a>    <span class="kw">let </span>program = Arc::new(SourceProgram::of_nodes(statements));
+<a href=#1612 id=1612 data-nosnippet>1612</a>    <span class="kw">let </span>(preparation, metadata) =
+<a href=#1613 id=1613 data-nosnippet>1613</a>        prepare(<span class="kw-2">&amp;</span>program, options.into(), budget, limits, location, metadata)<span class="question-mark">?</span>;
+<a href=#1614 id=1614 data-nosnippet>1614</a>    <span class="prelude-val">Ok</span>((preparation, metadata, program))
+<a href=#1615 id=1615 data-nosnippet>1615</a>}
+<a href=#1616 id=1616 data-nosnippet>1616</a>
+<a href=#1617 id=1617 data-nosnippet>1617</a><span class="kw">fn </span>prepare(
+<a href=#1618 id=1618 data-nosnippet>1618</a>    source: <span class="kw-2">&amp;</span>Arc&lt;SourceProgram&gt;,
+<a href=#1619 id=1619 data-nosnippet>1619</a>    options: formula_ir::CompilationOptions,
+<a href=#1620 id=1620 data-nosnippet>1620</a>    <span class="kw-2">mut </span>budget: <span class="kw">crate</span>::expansion::Budget,
+<a href=#1621 id=1621 data-nosnippet>1621</a>    limits: <span class="kw-2">&amp;</span>FormulaLimits,
+<a href=#1622 id=1622 data-nosnippet>1622</a>    location: ProgramSite,
+<a href=#1623 id=1623 data-nosnippet>1623</a>    <span class="kw-2">mut </span>metadata: metadata::Builder,
+<a href=#1624 id=1624 data-nosnippet>1624</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(Preparation, SourceMetadata), FormulaFailure&gt; {
+<a href=#1625 id=1625 data-nosnippet>1625</a>    metadata.compile_observations(source, options, limits.observation, <span class="kw-2">&amp;mut </span>budget, location)<span class="question-mark">?</span>;
+<a href=#1626 id=1626 data-nosnippet>1626</a>    <span class="kw">let </span>metadata = metadata.finish(location)<span class="question-mark">?</span>;
+<a href=#1627 id=1627 data-nosnippet>1627</a>    <span class="kw">let </span><span class="kw-2">mut </span>catalog = <span class="kw">crate</span>::formula_support::SupportCatalog::default();
+<a href=#1628 id=1628 data-nosnippet>1628</a>    <span class="kw">let </span><span class="kw-2">mut </span>accounting = <span class="kw">crate</span>::formula_support::Accounting::default();
+<a href=#1629 id=1629 data-nosnippet>1629</a>    <span class="kw">let </span>cancellation = budget.cancellation().cloned();
+<a href=#1630 id=1630 data-nosnippet>1630</a>    <span class="kw">let </span>prepared = accounting.controlled::&lt;<span class="kw">_</span>, FormulaFailure&gt;(
+<a href=#1631 id=1631 data-nosnippet>1631</a>        cancellation.as_ref(),
+<a href=#1632 id=1632 data-nosnippet>1632</a>        <span class="kw">crate</span>::grounding_observer::Work::default(),
+<a href=#1633 id=1633 data-nosnippet>1633</a>        location,
+<a href=#1634 id=1634 data-nosnippet>1634</a>        |counters| {
+<a href=#1635 id=1635 data-nosnippet>1635</a>            formula_ir::PreparationContext {
+<a href=#1636 id=1636 data-nosnippet>1636</a>                options,
+<a href=#1637 id=1637 data-nosnippet>1637</a>                budget: <span class="kw-2">&amp;mut </span>budget,
+<a href=#1638 id=1638 data-nosnippet>1638</a>                catalog: <span class="kw-2">&amp;mut </span>catalog,
+<a href=#1639 id=1639 data-nosnippet>1639</a>                work: <span class="kw">crate</span>::formula_support::GroundingWork::new(limits, counters, location),
+<a href=#1640 id=1640 data-nosnippet>1640</a>            }
+<a href=#1641 id=1641 data-nosnippet>1641</a>            .prepare(source, metadata.project_directives().clone())
+<a href=#1642 id=1642 data-nosnippet>1642</a>        },
+<a href=#1643 id=1643 data-nosnippet>1643</a>    )<span class="question-mark">?</span>;
+<a href=#1644 id=1644 data-nosnippet>1644</a>    budget.poll(location)<span class="question-mark">?</span>;
+<a href=#1645 id=1645 data-nosnippet>1645</a>    <span class="prelude-val">Ok</span>((
+<a href=#1646 id=1646 data-nosnippet>1646</a>        Preparation::new(prepared, catalog, accounting, budget, limits, location),
+<a href=#1647 id=1647 data-nosnippet>1647</a>        metadata,
+<a href=#1648 id=1648 data-nosnippet>1648</a>    ))
+<a href=#1649 id=1649 data-nosnippet>1649</a>}
+<a href=#1650 id=1650 data-nosnippet>1650</a>
+<a href=#1651 id=1651 data-nosnippet>1651</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>poll_control(
+<a href=#1652 id=1652 data-nosnippet>1652</a>    cancellation: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>zetesis_algebra::Cancellation&gt;,
+<a href=#1653 id=1653 data-nosnippet>1653</a>    location: ProgramSite,
+<a href=#1654 id=1654 data-nosnippet>1654</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), FormulaFailure&gt; {
+<a href=#1655 id=1655 data-nosnippet>1655</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(cancellation) = cancellation {
+<a href=#1656 id=1656 data-nosnippet>1656</a>        cancellation
+<a href=#1657 id=1657 data-nosnippet>1657</a>            .poll()
+<a href=#1658 id=1658 data-nosnippet>1658</a>            .map_err(|reason| FormulaFailure::Interrupted { reason, location })<span class="question-mark">?</span>;
+<a href=#1659 id=1659 data-nosnippet>1659</a>    }
+<a href=#1660 id=1660 data-nosnippet>1660</a>    <span class="prelude-val">Ok</span>(())
+<a href=#1661 id=1661 data-nosnippet>1661</a>}
+<a href=#1662 id=1662 data-nosnippet>1662</a>
+<a href=#1663 id=1663 data-nosnippet>1663</a><span class="attr">#[inline]
+<a href=#1664 id=1664 data-nosnippet>1664</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>ceiling(
+<a href=#1665 id=1665 data-nosnippet>1665</a>    resource: FormulaResource,
+<a href=#1666 id=1666 data-nosnippet>1666</a>    observed: u128,
+<a href=#1667 id=1667 data-nosnippet>1667</a>    limit: u128,
+<a href=#1668 id=1668 data-nosnippet>1668</a>    location: ProgramSite,
+<a href=#1669 id=1669 data-nosnippet>1669</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), FormulaFailure&gt; {
+<a href=#1670 id=1670 data-nosnippet>1670</a>    <span class="kw">if </span>observed &gt; limit {
+<a href=#1671 id=1671 data-nosnippet>1671</a>        <span class="prelude-val">Err</span>(exceeded(resource, observed, limit, location))
+<a href=#1672 id=1672 data-nosnippet>1672</a>    } <span class="kw">else </span>{
+<a href=#1673 id=1673 data-nosnippet>1673</a>        <span class="prelude-val">Ok</span>(())
+<a href=#1674 id=1674 data-nosnippet>1674</a>    }
+<a href=#1675 id=1675 data-nosnippet>1675</a>}
+<a href=#1676 id=1676 data-nosnippet>1676</a>
+<a href=#1677 id=1677 data-nosnippet>1677</a><span class="doccomment">/// The failure of a ceiling check, built off the hot path: callers pass the
+<a href=#1678 id=1678 data-nosnippet>1678</a>/// site on every check, and only a refusal reads it.
+<a href=#1679 id=1679 data-nosnippet>1679</a></span><span class="attr">#[cold]
+<a href=#1680 id=1680 data-nosnippet>1680</a>#[inline(never)]
+<a href=#1681 id=1681 data-nosnippet>1681</a></span><span class="kw">fn </span>exceeded(
+<a href=#1682 id=1682 data-nosnippet>1682</a>    resource: FormulaResource,
+<a href=#1683 id=1683 data-nosnippet>1683</a>    observed: u128,
+<a href=#1684 id=1684 data-nosnippet>1684</a>    limit: u128,
+<a href=#1685 id=1685 data-nosnippet>1685</a>    location: ProgramSite,
+<a href=#1686 id=1686 data-nosnippet>1686</a>) -&gt; FormulaFailure {
+<a href=#1687 id=1687 data-nosnippet>1687</a>    FormulaFailure::Limit {
+<a href=#1688 id=1688 data-nosnippet>1688</a>        resource,
+<a href=#1689 id=1689 data-nosnippet>1689</a>        observed,
+<a href=#1690 id=1690 data-nosnippet>1690</a>        limit,
+<a href=#1691 id=1691 data-nosnippet>1691</a>        location,
+<a href=#1692 id=1692 data-nosnippet>1692</a>    }
+<a href=#1693 id=1693 data-nosnippet>1693</a>}
 </code></pre></div></section></main></body></html>

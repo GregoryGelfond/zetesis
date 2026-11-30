@@ -155,7 +155,7 @@
 <a href=#155 id=155 data-nosnippet>155</a></span><span class="kw">fn </span>distinct(
 <a href=#156 id=156 data-nosnippet>156</a>    rows: <span class="kw-2">&amp;</span>RelationRows&lt;<span class="lifetime">'_</span>&gt;,
 <a href=#157 id=157 data-nosnippet>157</a>    column: usize,
-<a href=#158 id=158 data-nosnippet>158</a>    postings: <span class="kw-2">&amp;</span>std::collections::BTreeMap&lt;u32, Vec&lt;usize&gt;&gt;,
+<a href=#158 id=158 data-nosnippet>158</a>    postings: <span class="kw-2">&amp;</span><span class="kw">crate</span>::formula_support::relations::ColumnPostings,
 <a href=#159 id=159 data-nosnippet>159</a>    context: <span class="kw-2">&amp;mut </span>Context&lt;<span class="lifetime">'_</span>, <span class="kw-2">&amp;</span>Computation&lt;<span class="lifetime">'_</span>, <span class="lifetime">'_</span>&gt;&gt;,
 <a href=#160 id=160 data-nosnippet>160</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Hull, FormulaFailure&gt; {
 <a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span><span class="kw-2">mut </span>hull = Hull::Empty;

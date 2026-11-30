@@ -72,8 +72,8 @@
 <a href=#72 id=72 data-nosnippet>72</a>        <span class="kw">match </span>literal {
 <a href=#73 id=73 data-nosnippet>73</a>            LiteralIr::Atom(<span class="kw">_</span>, atom) =&gt; <span class="self">self</span>.signature(<span class="kw-2">*</span>atom).map(<span class="prelude-val">Some</span>),
 <a href=#74 id=74 data-nosnippet>74</a>            LiteralIr::PatternAtom(pattern) =&gt; <span class="self">self</span>.signature(pattern.atom).map(<span class="prelude-val">Some</span>),
-<a href=#75 id=75 data-nosnippet>75</a>            LiteralIr::ProjectedAtom(<span class="kw">_</span>, projection) =&gt; {
-<a href=#76 id=76 data-nosnippet>76</a>                <span class="kw">let </span>predicate = projection.predicate(
+<a href=#75 id=75 data-nosnippet>75</a>            LiteralIr::AnonymousAtom(<span class="kw">_</span>, witnesses) =&gt; {
+<a href=#76 id=76 data-nosnippet>76</a>                <span class="kw">let </span>predicate = witnesses.predicate(
 <a href=#77 id=77 data-nosnippet>77</a>                    <span class="self">self</span>.components,
 <a href=#78 id=78 data-nosnippet>78</a>                    <span class="self">self</span>.limits,
 <a href=#79 id=79 data-nosnippet>79</a>                    <span class="self">self</span>.counters,
