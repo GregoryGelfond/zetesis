@@ -21,7 +21,8 @@ GPU, so zetesis moves to native host layers. Two machines gate GPU work locally:
 his Framework laptop gates Vulkan. CUDA is wanted eventually, for DGX users, but nothing the owner has can run it.
 
 Card: "Where should the CUDA backend get qualified?", 2026-12-04 10:55 AM America/Chicago
-Asked: Where should the CUDA backend get qualified?
+Asked: Where should the CUDA backend get qualified? Options: "Rent NVIDIA cloud time when it's ready" / "Wait for
+DGX access" / "Defer CUDA entirely for now"
 Picked: "Defer CUDA entirely for now"
 Meaning: operationalization by Zetesis Architect: no CUDA host is built or qualified now. Only Metal and Vulkan are
 in scope. The contract must still admit a CUDA host later without a contract change.
@@ -36,7 +37,8 @@ shared conformance suite, with no contract change. The Apple Neural Engine is de
 contract must not rule it out. Metal is the first and primary focus.
 
 Card: "Confirm ruling 0011?", 2026-12-04 11:03 AM America/Chicago
-Asked: Confirm ruling 0011?
+Asked: Confirm ruling 0011? Options: "Confirm, unsafe FFI in host crates OK" / "Confirm, but no unsafe yet" / "Needs
+changes"
 Picked, typed (no option chosen): "I accept that we will have some unsafe code given that we will be writing bespoke shaders etc. But we should minimize the blast radius if that makes sense"
 Meaning: operationalization by Zetesis Architect: the proposed ruling is confirmed, with one amendment to
 Ruling 12. Unsafe code in host crates is accepted, because the hosts call Metal and Vulkan and compile
@@ -123,7 +125,8 @@ wgpu-types 30.0.1 and wgpu 30.0.1 sources:
 The size of the gap is a hypothesis until the spike in Ruling 5 measures it.
 
 **The owner's machines.** The Mac is the Apple M4 Pro recorded for the 0.9.0 Metal qualification. The Linux
-machine is a Framework laptop with an AMD CPU and an AMD GPU and, in the owner's words, 96 GB of RAM "I believe".
+machine is a Framework laptop with an AMD CPU and an AMD GPU and, by the owner's estimate, 96 GB of RAM (his words
+are in the 10:54 AM Picked line of the Decision).
 The GPU model is not yet recorded. If it is an integrated Radeon, it shares system memory with the CPU, as Apple
 Silicon does, so the unified-memory path is exercised on both platforms. How much of that RAM the driver lets the
 GPU address is to be measured, not assumed.
