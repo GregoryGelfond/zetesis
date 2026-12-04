@@ -416,8 +416,6 @@ fn literal_role(
     }
 }
 
-/// A bind is worker-pure only when every node is numeric (no constructor) and
-/// every variable is already bound by a worker-pure literal.
 fn expressions_are_bound(
     expressions: [&crate::formula_ir::Expression; 2],
     bound: &[u64],
@@ -439,6 +437,11 @@ fn expressions_are_bound(
     Ok(true)
 }
 
+/// A bind is worker-pure only when it computes an integer and every variable
+/// is already bound by a worker-pure literal. Copying a variable is not an
+/// integer computation: the owner replays that bind after the witness row is
+/// complete. Staging the copy on the worker forces an owned frame and drops
+/// the deepest pattern occurrence.
 fn integer_bind(
     value: &crate::formula_ir::Expression,
     bound: &[u64],
@@ -450,21 +453,24 @@ fn integer_bind(
     if value.nodes.is_empty() {
         return Ok(false);
     }
+    let mut arithmetic = false;
     for node in &value.nodes {
         counters.work(limits, location)?;
         match node {
-            Operation::Constant(_) => {}
+            Operation::Constant(_) => arithmetic = true,
             Operation::Variable(slot) => {
                 if *slot >= variables || !bit_is_set(bound, *slot) {
                     return Ok(false);
                 }
             }
             Operation::Unary(_, operand) | Operation::Absolute(operand) => {
+                arithmetic = true;
                 if *operand >= value.nodes.len() {
                     return Ok(false);
                 }
             }
             Operation::Binary(_, left, right) => {
+                arithmetic = true;
                 if *left >= value.nodes.len() || *right >= value.nodes.len() {
                     return Ok(false);
                 }
@@ -472,7 +478,7 @@ fn integer_bind(
             Operation::Constructor(_) => return Ok(false),
         }
     }
-    Ok(true)
+    Ok(arithmetic)
 }
 
 fn record_worker_bindings(

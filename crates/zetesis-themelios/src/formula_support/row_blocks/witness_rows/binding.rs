@@ -141,7 +141,18 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
             }
         }
         let mut evaluation = Evaluation::default();
+        // Generated binds are appended after comparisons that read them, so
+        // body order would read the target before the bind writes it. Such a
+        // comparison waits until every bind has run. Every other literal stays
+        // in this visit, charged where it always was, so a rejecting comparison
+        // still stops before the literals that follow it.
         for (index, literal) in rule.body.iter().enumerate() {
+            if let LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) = literal
+                && skip.contains(index)
+                && comparison_waits(comparison, &rule.body, index)
+            {
+                continue;
+            }
             counters.work(limits, location)?;
             match literal {
                 LiteralIr::Bind { target, value } => {
@@ -163,38 +174,91 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
                     }
                 }
                 LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison)
-                    if skip.contains(index) =>
-                {
-                    let decided = integer_comparisons::decide(
-                        comparison,
-                        &self.values,
-                        Context::new(&*computation, limits, counters, location),
-                    )?;
-                    let holds = if let Some(holds) = decided {
-                        holds
-                    } else {
-                        match evaluation.source_comparison(
-                            comparison.operands(),
+                    if skip.contains(index)
+                        && !comparison_holds(
+                            comparison,
                             &self.values,
-                            Context::new(computation, limits, counters, location),
-                        ) {
-                            Ok(holds) => holds,
-                            Err(FormulaFailure::Expansion(ExpansionFailure::Evaluation {
-                                ..
-                            })) => {
-                                return Ok(false);
-                            }
-                            Err(error) => return Err(error),
-                        }
-                    };
-                    if !holds {
-                        return Ok(false);
-                    }
+                            &mut evaluation,
+                            computation,
+                            limits,
+                            counters,
+                            location,
+                        )? =>
+                {
+                    return Ok(false);
                 }
                 _ => {}
             }
         }
+        for (index, literal) in rule.body.iter().enumerate() {
+            let (LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison)) = literal
+            else {
+                continue;
+            };
+            if !(skip.contains(index) && comparison_waits(comparison, &rule.body, index)) {
+                continue;
+            }
+            counters.work(limits, location)?;
+            if !comparison_holds(
+                comparison,
+                &self.values,
+                &mut evaluation,
+                computation,
+                limits,
+                counters,
+                location,
+            )? {
+                return Ok(false);
+            }
+        }
         decided_negations_hold(rule, decided, &self.values, computation, limits, counters)
+    }
+}
+
+/// Whether `comparison` reads a variable a bind after `index` still has to write.
+fn comparison_waits(
+    comparison: &crate::formula_ir::Comparison,
+    body: &[LiteralIr],
+    index: usize,
+) -> bool {
+    let (operands, _) = comparison.operands();
+    operands.iter().any(|expression| {
+        expression.nodes.iter().any(|node| {
+            let crate::formula_ir::Operation::Variable(slot) = node else {
+                return false;
+            };
+            body.iter().skip(index.saturating_add(1)).any(
+                |literal| matches!(literal, LiteralIr::Bind { target, .. } if *target == *slot),
+            )
+        })
+    })
+}
+
+fn comparison_holds(
+    comparison: &crate::formula_ir::Comparison,
+    values: &Binding<'_>,
+    evaluation: &mut Evaluation,
+    computation: &mut Computation<'_, '_>,
+    limits: &super::FormulaLimits,
+    counters: &mut super::Counters,
+    location: super::ProgramSite,
+) -> Result<bool, FormulaFailure> {
+    let decided = integer_comparisons::decide(
+        comparison,
+        values,
+        Context::new(&*computation, limits, counters, location),
+    )?;
+    if let Some(holds) = decided {
+        return Ok(holds);
+    }
+    match evaluation.source_comparison(
+        comparison.operands(),
+        values,
+        Context::new(computation, limits, counters, location),
+    ) {
+        Ok(holds) => Ok(holds),
+        Err(FormulaFailure::Expansion(ExpansionFailure::Evaluation { .. })) => Ok(false),
+        Err(error) => Err(error),
     }
 }
 
@@ -214,10 +278,15 @@ fn check_row(
         return Err(owner(location));
     }
     counters.work(limits, location)?;
-    if row.rows.len() != plan.base.plan.patterns.len()
-        || !std::ptr::eq(row.support.relations(), plan.relations)
-    {
+    if !std::ptr::eq(row.support.relations(), plan.relations) {
         return Err(owner(location));
     }
+    super::WitnessWidth {
+        rows: row.rows.len(),
+        unchanged: row.unchanged,
+        expected: plan.base.plan.patterns.len(),
+        first: false,
+    }
+    .require(location)?;
     Ok(())
 }
