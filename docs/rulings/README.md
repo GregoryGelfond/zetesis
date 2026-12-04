@@ -79,3 +79,4 @@ and how it lands.
 | [0009](0009-performance-mandate.md) | Performance mandate against clingo | Confirmed with amendments | No |
 | [0010](0010-standing-bar.md) | Standing bar: mission-critical, KR-first, MVC | Accepted | No |
 | [0011](0011-gpu-backends.md) | GPU backends: one contract, native hosts, Metal first | Confirmed with amendments | Stage B only |
+| [0013](0013-krml-consumer.md) | KRML as a consumer | Accepted | No |
