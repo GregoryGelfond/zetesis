@@ -111,8 +111,7 @@ Complexity alone condemns nothing: a covered `match` over a closed enum may be t
 **Skunkworks' M0 measurements (unverified).** Skunkworks ran a release build of zetesis at the `v0.9.0` tag
 (`7da81a06`) against clingo 6.0.0 at `d8a41fb1` on iron's five M0 instances: one thread, five alternating
 rounds, all answers matching. The write-up is iron's `docs/architecture/zetesis-lessons.md` §Z7 and the rows are
-`bench/out/zetesis-m0.json` (copies in `/workspace/iron-zetesis/files.tar.gz`; SHA-256 `ad9f36d0…` and
-`a9cebf4e…` in its `MANIFEST.txt`). Median wall, as reported there:
+`bench/out/zetesis-m0.json` (SHA-256 `ad9f36d0…` and `a9cebf4e…`). Median wall, as reported there:
 
 | Instance | Shape | zetesis 0.9.0 | clingo 6.0.0 |
 | --- | --- | ---: | ---: |
@@ -134,8 +133,8 @@ Stages 1 to 3a are implemented with their acceptance runs owed, and stage 4, the
 fixed-true set, needs its own design (its Status table, lines 23-28). Skunkworks names it the likely lever for
 `gj-1600` and `reach-4000`. Nobody has measured that.
 
-**The instances.** The five are iron's own lab programs, 188 to 390 bytes each (`bench/instances/*.lp`, hashes
-in `/workspace/iron-m0/MANIFEST.txt`). iron is MIT, copyright 2026 Gregory Gelfond, the same licence and holder
+**The instances.** The five are iron's own lab programs, 188 to 390 bytes each (`bench/instances/*.lp` in iron's
+repository). iron is MIT, copyright 2026 Gregory Gelfond, the same licence and holder
 as zetesis ([0003](0003-license-mit.md); iron's `LICENSE`, and `zetesis-lessons.md` §Z1).
 
 **Performance baseline.** [0009](0009-performance-mandate.md) set the milestones M1 to M7 against clingo over the
@@ -300,8 +299,8 @@ Once zetesis adopts the new themelios (a themelios pin bump that carries themeli
 request) and has a zetesis adapter behind themelios-solve's `Backend`, an acceptance test runs the same program
 through `themelios-solve`'s `dyn Backend` on clingo, clingcon and zetesis, with no downcast and no crate-private
 item, and the outputs agree across the shared corpus: the answer sets, the shown output, and the optimum where
-the program has one, compared by canonical rendering. The corpus is the whole zetesis corpus (400+ programs, as
-[0011](0011-gpu-backends.md) Ruling 8 states), restricted for clingcon to the programs it can evaluate, and
+the program has one, compared by canonical rendering. The corpus is the whole zetesis corpus (416 identities in the
+0.9.0 record, as [0011](0011-gpu-backends.md) Ruling 8 states), restricted for clingcon to the programs it can evaluate, and
 each exclusion is listed with its reason.
 
 - The example it extends is row C15 of themelios ruling 0003 (`docs/rulings/0003-potassco-integration.md` in the
