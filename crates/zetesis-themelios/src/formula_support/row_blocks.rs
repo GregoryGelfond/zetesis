@@ -12,6 +12,8 @@ pub(crate) mod cursor_rows;
 mod objective_rows;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod equality_chains;
 pub(crate) mod witness_rows;
 pub(crate) use objective_rows::try_numeric as parallel_numeric_rows;
 pub(crate) mod coordinator;
