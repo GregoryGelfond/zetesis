@@ -51,13 +51,16 @@ data races and invalid aliasing that a single native run does not.
    `cargo +$UB_NIGHTLY …` with a dated nightly recorded in `scripts/check.sh` and in CI, with the `miri` and
    `rust-src` components. Bumping it is a reviewed change. The project toolchain (`rust-toolchain.toml`,
    1.97.1) and every release build are unaffected.
-5. **It gates releases.** A release is tagged only from a commit on which `scripts/check.sh ub` passed. CONTRIBUTING's
+5. **It gates releases, locally.** A release is tagged only from a commit on which a local `scripts/check.sh ub` run
+   passed, the floor of [0000](0000-standing-rulings.md#the-local-floor). A hosted run is not required and does not
+   stand in for it. CONTRIBUTING's
    release section names it beside the other gates, and the release notes' qualification statement names its
    result and the nightly used. A host that cannot run it does not waive it.
-6. **It runs on a CI schedule.** A workflow runs `scripts/check.sh ub` weekly and on demand
-   (`workflow_dispatch`), not on every push or pull request. Suggested cadence: Sundays at 07:00 UTC, so a
-   regression surfaces within a week and before the next release candidate. A scheduled failure is a top-priority
-   defect, like any failed gate.
+6. **A hosted schedule runs when available.** When hosted minutes are available, a workflow runs
+   `scripts/check.sh ub` weekly and on demand (`workflow_dispatch`), not on every push or pull request. Suggested
+   cadence: Sundays at 07:00 UTC, so a regression surfaces within a week and before the next release candidate. It
+   corroborates the local run: a missing scheduled run blocks nothing, and a red one is a finding to fix, never to
+   override.
 7. **Seeds and flags are explicit.** Miri runs with `-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check`,
    and the concurrent crates (`zetesis-algebra`, `zetesis-solve`, `zetesis-engine`) with several scheduler seeds
    (`-Zmiri-many-seeds`). Property tests use a reduced case count under Miri. A test too slow for Miri is
@@ -72,7 +75,7 @@ data races and invalid aliasing that a single native run does not.
 
 ## Consequences
 
-- Release qualification gains a real UB signal. Miri's cost is slowness, so the CI schedule, not every push,
+- Release qualification gains a real UB signal. Miri's cost is slowness, so a scheduled or on-demand run, not every push,
   carries it.
 - Tests become Miri-aware only where they are too slow, and the reason is audited.
 - A failing `ub` run blocks a release until the cause is fixed or shown to be a dependency bug with a
@@ -81,7 +84,7 @@ data races and invalid aliasing that a single native run does not.
 
 ## 0.9.0 compatibility
 
-Not breaking. This is tooling: a new `check.sh` mode, a scheduled workflow and a CONTRIBUTING paragraph. It adds a
+Not breaking. This is tooling: a new `check.sh` mode, an optional scheduled workflow and a CONTRIBUTING paragraph. It adds a
 nightly toolchain for that mode only and changes no crate, feature or release build. The `v0.9.0` tag keeps its
 own `check.sh` ([0008](0008-preserve-0.9.0.md)).
 
@@ -98,6 +101,7 @@ For Forge, in order, each a scoped PR:
 3. The Miri-skip category in the `ignored_tests` audit and its test. Acceptance: `scripts/check.sh portable`
    passes with a test carrying an `exceeds Miri's budget:` reason and fails without a reason.
 4. `.github/workflows/ub.yml`: `schedule` (weekly) and `workflow_dispatch`, pinned actions like `checks.yml`,
-   the pinned nightly. Acceptance: a manual run is green; the workflow has no `pull_request` trigger.
+   the pinned nightly. Acceptance: the workflow has no `pull_request` trigger; when hosted minutes are available, a
+   manual run is green.
 5. CONTRIBUTING: the release gate and the `ub` mode in "Verification and review"; `AGENTS.md`'s command table
    gains the row. Acceptance: the documentation link check passes.
