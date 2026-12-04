@@ -1,0 +1,13 @@
+# Survivors accepted from `cargo mutants` on the equality-chain edit.
+#
+# This second-loop condition also admits a residual comparison that does not
+# wait (`skip || waits` rather than `skip && waits`). The first loop already
+# decided that comparison. A row it rejects returns there, so the second loop
+# is not reached. A row it keeps is not staged: the join drops every row a
+# residual comparison holds for, and a second evaluation of a kept comparison
+# holds again. A comparison that waits is itself residual on a
+# compiler-admitted body, so `waits` already implies `skip.contains`.
+
+exclude_re = [
+  "witness_rows/binding.rs:198:39: replace && with \\|\\| in RowBinding<'plan, 'source>::replay_residuals",
+]
