@@ -32,12 +32,18 @@ On 2026-12-04, at 9:05 and 9:07 AM America/Chicago, Gregory typed two standing-b
 Chief of Staff. They apply to zetesis and to themelios, and he asked that notes exist in both repositories
 and in `working-with-gregory.md` on the Desktop.
 
-Library-first is already stated in CONTRIBUTING and AGENTS.md: a consumer uses a capability without clap
+At 0.9.0, library-first is stated in CONTRIBUTING and AGENTS.md: a consumer uses a capability without clap
 options, process invocation, global I/O or parsing rendered prose, and the CLI maps arguments, loads sources
-and presents results. [0001](0001-single-session-api.md) already organizes the session API around the
-fundamental objects and the questions asked of them. This ruling is the design of record that binds those
-practices, adds the mission-critical and diagnostic floor, and states the MVC single-source rule as a
-separate requirement from minimality.
+and presents results. [PR #38](https://github.com/GregoryGelfond/zetesis/pull/38) puts the bar in one place: a
+"Standing bar" section of `AGENTS.md`, in our own words, that links to this ruling. Its library-first and
+single-source points restore CONTRIBUTING's library-first rules word for word: nothing required of consumers
+beyond the library, views derived from the typed values, a CLI that only maps arguments, loads sources, selects
+views and handles exit, and the typed models, faults, limits and outcomes that belong to the capability.
+CONTRIBUTING's library-first paragraph and the matching `AGENTS.md` sentences become pointers to that section.
+[0001](0001-single-session-api.md) already organizes the session API around the fundamental objects and the
+questions asked of them. This ruling is the design of record that binds those practices, adds the
+mission-critical and diagnostic floor, and states the MVC single-source rule as a separate requirement from
+minimality.
 
 ## Ruling
 
@@ -75,7 +81,8 @@ surface lands additively.
 For Forge:
 
 1. Point [PR #38](https://github.com/GregoryGelfond/zetesis/pull/38) at this file: AGENTS.md states the bar
-   in our own words and links to `docs/rulings/0010-standing-bar.md`; it does not quote Gregory. Acceptance:
+   in our own words and links to `docs/rulings/0010-standing-bar.md`; it does not quote Gregory, and the
+   library-first rules it absorbs are kept verbatim. Acceptance:
    the link check in `scripts/check.sh portable` resolves that path, and no file outside `docs/rulings/`
    quotes the Decision's `Picked:` lines.
 2. Do not edit `working-with-gregory.md`; it is Chief of Staff's file and is already updated. themelios notes

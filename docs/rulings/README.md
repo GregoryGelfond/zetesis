@@ -47,6 +47,7 @@ Forge implements it later.
 | Status | Meaning |
 | --- | --- |
 | Proposed | Drafted for the owner's confirmation. It binds nobody and is not implemented. |
+| Confirmed with amendments | The owner confirmed the ruling's dispositions with changes to named rows, which the ruling's Decision records. It binds as Accepted does, and becomes Accepted when its pull request is accepted. |
 | Accepted | The owner has decided it. It binds now, and its implementation is scheduled work. |
 | Accepted-deferred-to-`<version>` | Accepted, but the part that cannot land without a breaking change waits for the named release. Its additive preparation lands first, in the earlier release line. |
 | Superseded | Replaced by a later ruling, which it names. Kept for the record. |
@@ -64,7 +65,7 @@ and how it lands.
 
 | # | Title | Status | Breaking for 0.9.0 callers |
 | --- | --- | --- | --- |
-| [0000](0000-standing-rulings.md) | Standing rulings of the Codex handoff | Proposed (dispositions); structure accepted | No |
+| [0000](0000-standing-rulings.md) | Standing rulings of the Codex handoff | Confirmed with amendments | No |
 | [0001](0001-single-session-api.md) | One session API, one `WorldView`, one `Grounder` | Accepted-deferred-to-0.10.0 | Stage B only |
 | [0002](0002-corpus-consolidation.md) | One corpus under `validation/corpus` | Accepted-deferred-to-0.10.0 | Stage B only |
 | [0003](0003-license-mit.md) | MIT license only | Accepted | No |

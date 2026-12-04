@@ -91,7 +91,7 @@ This ruling is the compatibility rule. Per ruling:
 | [0001](0001-single-session-api.md) | **Stage B, yes** | A: additive in 0.9.x. B: removal of the engine `Grounder` identity and the prelude's `WorldView` in 0.10.0. |
 | [0002](0002-corpus-consolidation.md) | **Stage B, yes** | A: index and missing inputs in 0.9.x. B: path moves in 0.10.0. |
 | [0003](0003-license-mit.md) | No | No change. |
-| [0004](0004-ub-mode.md) | No | New `check.sh` mode and scheduled workflow. |
+| [0004](0004-ub-mode.md) | No | New `check.sh` mode and optional scheduled workflow. |
 | [0005](0005-deny-allow-attributes.md) | No | Lint tables; no source change. |
 | [0006](0006-themelios-pin.md) | No | Documentation links only; the pin is unchanged. |
 | [0007](0007-macos-coverage.md) | No | CI and scripts. |

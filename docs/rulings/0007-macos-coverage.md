@@ -38,12 +38,15 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
 
 ## Ruling
 
-1. **Coverage runs on macOS as well as Ubuntu.** The hosted `coverage` job runs on a matrix of `ubuntu-latest`
+1. **Coverage runs on macOS as well as Linux, and the local runs enforce the floor.** A local
+   `scripts/check.sh coverage` run on macOS and on Linux, part of `scripts/check.sh full`, is what enforces the floor
+   ([0000](0000-standing-rulings.md#the-local-floor)). The hosted `coverage` job runs on a matrix of `ubuntu-latest`
    and `macos-latest`, each running `scripts/coverage.sh gate` and the committed-floor ratchet, with its reports
-   retained as artifacts named for the host.
+   retained as artifacts named for the host. It is optional corroboration when hosted minutes are available, not
+   the gate.
 2. **One floor.** `scripts/coverage-floor.txt` stays the single floor, 91, unchanged. It applies identically on
    each host. It is raised only through the existing ratchet, and never lowered.
-3. **From a single report: the workspace `--all-features` report.** That report alone gates, on each host. It is
+3. **From a single report: the workspace `--all-features` report.** That report alone gates, in the local run on each host. It is
    the authoritative report because it contains every line of every crate the workspace builds (the CPU
    profile's four crates are a subset of it), it is the one the badge and release record already state, and it
    is the only profile that can include the Metal- or Vulkan-compiled code and their reviewed physical tests.
@@ -52,7 +55,7 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
    consequence below.
 4. **The host of record for claims is macOS.** The badge, release notes and release record cite the macOS
    workspace report, and say whether `scripts/check.sh coverage --metal` was used, as CONTRIBUTING requires. The
-   Ubuntu report gates the floor but is not the cited value, because its platform code differs (Vulkan, not
+   Ubuntu report is held to the same floor but is not the cited value, because its platform code differs (Vulkan, not
    Metal). Hosted macOS runners run `coverage gate` without `--metal`. The physical selection stays a local
    hardware stage ([0000](0000-standing-rulings.md) S5).
 5. **Proofs and the book stay on Ubuntu.** `proofs` and `book` jobs are unchanged. They do not depend on the host
@@ -67,8 +70,9 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
   those lines, either as one merged report if `cargo-llvm-cov` 0.8.7 can merge the two builds (its `report`
   rejects feature flags, `coverage.sh:91–92`, so this must be shown, not assumed), or the loss is recorded here
   by the owner. This is the only way the ruling can weaken a gate, and it is not done silently.
-- Two hosts double the coverage job's cost. It is the price of a macOS number from CI instead of from the owner's
-  machine.
+- Two hosts double the hosted coverage job's cost, which matters while hosted minutes are limited. The hosted job is
+  optional, so the local macOS and Linux runs carry the floor and a hosted macOS number is a cross-check of the
+  owner's local measurement.
 - The 91 versus 94.13% confusion ends because the README and the release record name the floor and the measured
   value as different things.
 - Tests that pin the two-profile schedule change with it
@@ -90,8 +94,9 @@ For Forge, in order, each a scoped PR:
    Acceptance: the PR states whether the single report can include them; if not, the owner decides.
 2. `.github/workflows/checks.yml`: matrix `os: [ubuntu-latest, macos-latest]` on the `coverage` job; artifact name
    `${{ matrix.os }}-coverage-${{ github.sha }}`; keep `fetch-depth: 0` and the ratchet step; leave `book` and
-   `proofs` on `ubuntu-latest`. Acceptance: both coverage jobs are green on a PR; a macOS run reports the
-   workspace figure.
+   `proofs` on `ubuntu-latest`. Acceptance: when hosted minutes are available, both coverage jobs are green on a PR and a
+   macOS run reports the workspace figure; otherwise the local `scripts/check.sh coverage` passes on macOS and
+   Linux and the PR says so.
 3. `scripts/coverage.sh` and the `coverage_workflow` tests: gate on the workspace report only, keep or drop the
    `cli-cpu` report as step 1 decides, and update `floors.tsv` and the status file accordingly. Acceptance:
    `cargo test -p zetesis-maintenance` passes; lowering `coverage-floor.txt` still fails the ratchet.
