@@ -363,12 +363,13 @@ fn stage(
             },
     } = context;
     counters.charge_work(2, limits, location)?;
-    if row.rows.len() != width
-        || row.unchanged > row.rows.len()
-        || (completions.len() == 0 && row.unchanged != 0)
-    {
-        return Err(owner(location));
+    WitnessWidth {
+        rows: row.rows.len(),
+        unchanged: row.unchanged,
+        expected: width,
+        first: completions.len() == 0,
     }
+    .require(location)?;
     suffixes.reserve(
         row.rows.len() - row.unchanged,
         computation,
@@ -923,9 +924,13 @@ fn restore<'source>(
             },
     } = context;
     counters.charge_work(2, limits, location)?;
-    if completion.unchanged > rows.len() {
-        return Err(owner(location));
+    WitnessWidth {
+        rows: rows.len(),
+        unchanged: completion.unchanged,
+        expected: rows.len(),
+        first: false,
     }
+    .require(location)?;
     while rows.len() > completion.unchanged {
         counters.work(limits, location)?;
         rows.pop();
@@ -949,10 +954,45 @@ fn restore<'source>(
         }
         rows.push(row, computation, limits, counters, location)?;
     }
-    if rows.len() != prepared.base.plan.patterns.len() {
-        return Err(owner(location));
+    WitnessWidth {
+        rows: rows.len(),
+        unchanged: rows.len(),
+        expected: prepared.base.plan.patterns.len(),
+        first: false,
     }
+    .require(location)?;
     Ok(())
+}
+
+/// Admitted pattern count is the only legal staged-row width. `unchanged` is a
+/// prefix of that row, and the first completion has no prefix to reuse. A
+/// mismatch is a defect in this walk, not a foreign relation owner.
+struct WitnessWidth {
+    rows: usize,
+    unchanged: usize,
+    expected: usize,
+    first: bool,
+}
+
+impl WitnessWidth {
+    fn holds(&self) -> bool {
+        self.rows == self.expected
+            && self.unchanged <= self.rows
+            && (!self.first || self.unchanged == 0)
+    }
+
+    fn require(self, location: ProgramSite) -> Result<(), FormulaFailure> {
+        let holds = self.holds();
+        debug_assert!(
+            holds,
+            "staged witness width is fixed by the admitted pattern count"
+        );
+        if holds {
+            Ok(())
+        } else {
+            Err(FormulaFailure::SourceActivity { location })
+        }
+    }
 }
 
 fn owner(location: ProgramSite) -> FormulaFailure {
