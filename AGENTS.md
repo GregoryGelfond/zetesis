@@ -6,26 +6,34 @@ agents. Apply the same standards to implementation, tests, proofs and tooling.
 
 ## Standing bar
 
-- Mission-critical: foreign input never panics. Parsers and doors are
-  bulletproof, backed by fuzzing and property tests, with resource bounds
-  wherever input is untrusted.
-- Diagnostics take rustc and rust-analyzer as the floor: exact primary and
-  secondary spans, a stable code for each diagnostic, labels plus notes and
-  help, machine-applicable suggestions where possible, recovery so a run
-  reports more than the first error, and a structured form tools such as a
-  language server can read. These are the floor, not the goal.
-- KR-first, library-first: start from the fundamental kinds of objects and the
-  questions to ask about them; the API is those objects and questions. Every
-  capability goes through a typed library API before any CLI.
-- Single sources of truth are enforced by MVC separation. Each fact lives in
-  exactly one model, the authoritative typed domain state. Views (CLI output,
-  diagnostics rendering, display such as `#show`, docs generated from code)
-  only read and render that model; they never hold or recompute truth.
-  Controllers (doors, the CLI, adapters) map requests onto model operations
-  and add no semantics. Duplicate mechanisms need an explicit ruling. This
-  goes with Einstein's Razor (as simple as possible, but no simpler) and is a
-  distinct requirement: it concerns where truth lives, not how small the
-  design is.
+This bar applies to every change. Its source, including Gregory Gelfond's
+words, is [ruling 0010](docs/rulings/0010-standing-bar.md).
+
+1. **Mission-critical.** Foreign input never panics. Doors and parsers are
+   bulletproof: fuzzed and property-tested, with resource bounds on untrusted
+   input.
+2. **Diagnostics at the rustc and rust-analyzer floor.** Exact primary and
+   secondary spans, stable codes, labels with notes and help,
+   machine-applicable suggestions where possible, recovery that reports more
+   than the first error, and a structured form tools can consume. That floor
+   is a minimum, not a target.
+3. **KR-first and library-first.** Begin with the fundamental kinds of objects
+   and the questions to answer about them; the API is those objects and those
+   questions. Every capability is a typed library API before it is a CLI
+   feature. Library-first means a consumer can use the capability without clap
+   options, process invocation, global I/O or parsing rendered prose. Typed
+   configurations, models, faults, limits and outcomes belong to the
+   capability.
+4. **Single source of truth by MVC.** Each fact lives once, in its model: the
+   typed domain state. Views read and render that model and never hold or
+   recompute truth. Human, JSON and consumer-specific views derive from those
+   values. Controllers (doors, the CLI, adapters) map requests onto model
+   operations and add no semantics. A CLI maps arguments, loads sources,
+   selects views and handles process exit; reusable orchestration belongs
+   below it. A duplicate mechanism needs an explicit ruling. This works
+   together with Einstein's Razor and the other engineering principles, but it
+   is a separate requirement: it governs where truth lives, not how small the
+   design is.
 
 ## Find the relevant boundary
 

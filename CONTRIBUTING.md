@@ -32,7 +32,6 @@ lock; an exact requirement stays only where one release must match another,
 with that reason beside it.
 
 Library-first design is stated under [Standing bar](AGENTS.md#standing-bar).
-Typed configurations, faults, limits and outcomes belong to the capability.
 The [session boundary](docs/book/rust/sessions.md) documents the current reusable
 entry points and their remaining integration limits.
 
