@@ -4,12 +4,35 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. It is the
 authoritative contributor guide; this file is a concise entry point for coding
 agents. Apply the same standards to implementation, tests, proofs and tooling.
 
+## Standing bar
+
+- Mission-critical: foreign input never panics. Parsers and doors are
+  bulletproof, backed by fuzzing and property tests, with resource bounds
+  wherever input is untrusted.
+- Diagnostics take rustc and rust-analyzer as the floor: exact primary and
+  secondary spans, a stable code for each diagnostic, labels plus notes and
+  help, machine-applicable suggestions where possible, recovery so a run
+  reports more than the first error, and a structured form tools such as a
+  language server can read. These are the floor, not the goal.
+- KR-first, library-first: start from the fundamental kinds of objects and the
+  questions to ask about them; the API is those objects and questions. Every
+  capability goes through a typed library API before any CLI.
+- Single sources of truth are enforced by MVC separation. Each fact lives in
+  exactly one model, the authoritative typed domain state. Views (CLI output,
+  diagnostics rendering, display such as `#show`, docs generated from code)
+  only read and render that model; they never hold or recompute truth.
+  Controllers (doors, the CLI, adapters) map requests onto model operations
+  and add no semantics. Duplicate mechanisms need an explicit ruling. This
+  goes with Einstein's Razor (as simple as possible, but no simpler) and is a
+  distinct requirement: it concerns where truth lives, not how small the
+  design is.
+
 ## Find the relevant boundary
 
 - Start with the [guided tour](docs/book/architecture/tour.md) and
   [semantic definitions](docs/book/architecture/semantics.md).
 - Use the [library map](docs/book/rust/libraries.md) to locate the capability
-  being changed. Keep reusable behavior available through typed library APIs.
+  being changed. Library-first design is stated under [Standing bar](#standing-bar).
 - Check the [language reference](docs/book/reference/language.md) and
   [coverage checklist](docs/book/reference/language-coverage.md) before changing
   admission. Successful parsing does not establish solver support.
@@ -45,9 +68,8 @@ agents. Apply the same standards to implementation, tests, proofs and tooling.
 
 ## Make the correctness argument readable
 
-- Design library operations and reusable orchestration first. Keep the CLI to
-  argument mapping, source loading, presentation and exit handling. Separate
-  pure transformations from I/O and execution effects.
+- Separate pure transformations from I/O and execution effects. Library-first
+  design is stated under [Standing bar](#standing-bar).
 - Give names to domain concepts and meaningful steps. State preconditions,
   invariants, termination bounds, failure semantics and costs where they apply.
   Represent absence and incomplete results explicitly.

@@ -31,12 +31,9 @@ fixes the version every build uses, so an update is a reviewed change to the
 lock; an exact requirement stays only where one release must match another,
 with that reason beside it.
 
-Library-first means a consumer can use the capability without clap options,
-process invocation, global I/O or parsing rendered prose. Typed configurations,
-models, faults, limits and outcomes belong to the capability. Human, JSON and
-consumer-specific views derive from those values. A CLI maps arguments, loads
-sources, selects views and handles process exit; reusable orchestration belongs
-below it. The [session boundary](docs/book/rust/sessions.md) documents the current reusable
+Library-first design is stated under [Standing bar](AGENTS.md#standing-bar).
+Typed configurations, faults, limits and outcomes belong to the capability.
+The [session boundary](docs/book/rust/sessions.md) documents the current reusable
 entry points and their remaining integration limits.
 
 Use modules within an existing capability by default. Add a crate when it creates
