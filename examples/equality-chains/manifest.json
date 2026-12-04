@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "root": ".",
+  "cases": [
+    {
+      "entry": "chain.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "Shared symbol W is bound from V1 and filters V2. Unmatched rows stay facts only."
+        ]
+      },
+      "files": [
+        {
+          "path": "chain.lp",
+          "sha256": "a2fa334d2ec7d7977e8c2cb61a1c7d7f808ac07c365722e87531ab7f2f2a2dae",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "chain-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1,w1)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The same chain, with the bound symbol in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "chain-witness.lp",
+          "sha256": "17e64f01dccd34c865de1e94a634cf72e713129f2d70be895eca1608c5af69d4",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "repeated.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1)",
+            "p(n2)",
+            "rw(w1,r1)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "W = V1 repeats the binding. R is not in this body, so the head is p(N)."
+        ]
+      },
+      "files": [
+        {
+          "path": "repeated.lp",
+          "sha256": "462652c42d9754f0c3aff8a117827cb5e2bf48723c8c50bf918fe108c1b254bd",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "repeated-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,w1)",
+            "p(n2,w2)",
+            "rw(w1,r1)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The repeated binding, with W in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "repeated-witness.lp",
+          "sha256": "770fedce39d9bc5bfee0e158279913bcde113c112560cfd77965855c7b45f8c6",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "later-atom.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1)",
+            "rw(w1,r1)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "W is bound before rw uses it. R is not a head argument."
+        ]
+      },
+      "files": [
+        {
+          "path": "later-atom.lp",
+          "sha256": "4e7889cfb17110cd679c08fe3e7c2ce5ef238d71f4125b77bb28516613aafa8b",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "later-atom-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,w1)",
+            "rw(w1,r1)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The later atom, with the bound symbol in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "later-atom-witness.lp",
+          "sha256": "620a39e4033e0a261b30c3c2cc05e892f698eedadb235298541453ba996aeb72",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "shared-join.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The join shares V1. W copies it. The unmatched rw row derives nothing."
+        ]
+      },
+      "files": [
+        {
+          "path": "shared-join.lp",
+          "sha256": "7b35d99f7b74168f2ac9a68dbac8df4bca724833b42c95afc2af675d8ea40b12",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "shared-join-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1,w1)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The shared join, with the copied symbol in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "shared-join-witness.lp",
+          "sha256": "c6f212eb6fc8f8bed39aee33408f8a5c19ea0c6ed3ce8609e894f04e9be6c459",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "open-join.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1)",
+            "p(n1,r3)",
+            "p(n2,r1)",
+            "p(n2,r3)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "W copies V1 and does not constrain R, so the atoms stay a product."
+        ]
+      },
+      "files": [
+        {
+          "path": "open-join.lp",
+          "sha256": "a84ad28a9f51b50fe422c031eb10ab8a0e3433d00e788a5aced6a11a6fbcc09d",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "open-join-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(w1,n1)",
+            "aw(w2,n2)",
+            "p(n1,r1,w1)",
+            "p(n1,r3,w1)",
+            "p(n2,r1,w2)",
+            "p(n2,r3,w2)",
+            "rw(w1,r1)",
+            "rw(w3,r3)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The open product, with the copied symbol in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "open-join-witness.lp",
+          "sha256": "e72fe3ba391523e1ff48d9827e51dfdf06c72bd79036f4ba59b28619c329ee6e",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "integer-chain.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(1,10)",
+            "aw(2,20)",
+            "p(10,11)",
+            "rw(1,11)",
+            "rw(3,30)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The reported chain over integers. Only the equal witnesses derive p."
+        ]
+      },
+      "files": [
+        {
+          "path": "integer-chain.lp",
+          "sha256": "3eec2e29319766415969a02b2eaf2217164b9c3e2fbd6c16ae21bac84645b540",
+          "includes": []
+        }
+      ]
+    },
+    {
+      "entry": "integer-chain-witness.lp",
+      "contract": {
+        "satisfiability": "sat",
+        "family": "all",
+        "model_count": 1,
+        "cost": null,
+        "witnesses": [
+          [
+            "aw(1,10)",
+            "aw(2,20)",
+            "p(10,11,1)",
+            "rw(1,11)",
+            "rw(3,30)"
+          ]
+        ],
+        "required_symbols": [],
+        "notes": [
+          "The integer chain, with the bound value in the head."
+        ]
+      },
+      "files": [
+        {
+          "path": "integer-chain-witness.lp",
+          "sha256": "1a9805fd76723b8c3cee8f2e0e8fe03acf8eb5bbe54f23782a1b3c8603da1937",
+          "includes": []
+        }
+      ]
+    }
+  ]
+}
