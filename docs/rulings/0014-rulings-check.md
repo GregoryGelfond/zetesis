@@ -36,9 +36,10 @@ the check by writing its own config; this ruling does not record that config.
 ## Ruling
 
 1. **Repository.** The check lives in GregoryGelfond/rulings-check. The licence is MIT OR Apache-2.0,
-   copyright Gregory Gelfond. The toolchain is the latest stable Rust. The crate is a library plus a thin
-   CLI, `rulings-check <dir>`. It depends on none of zetesis, themelios, krml, typelog or linden. CI and
-   the local `check.sh` gate treat macOS as first-class.
+   copyright Gregory Gelfond. The toolchain is pinned in `rust-toolchain.toml` to the latest stable Rust
+   at release. The crate is a library plus a thin CLI, `rulings-check <dir>`. It depends on none of
+   zetesis, themelios, krml, typelog or linden. CI and the local `check.sh` gate treat macOS as
+   first-class.
 2. **Single source.** The repository owns the Decision-entry schema. There is one grammar and one
    implementation. A consumer sets layout in a pinned `rulings-check.toml` at the repository root; it
    does not ship an adapter. Today's rules come from zetesis#43 and from the layout, option, credit and
