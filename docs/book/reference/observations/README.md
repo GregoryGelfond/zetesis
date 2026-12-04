@@ -2696,8 +2696,9 @@ The records above keep the spellings of their day. A later record spells these k
 The [survey](survey-0012.md) records the measurements ruling 0012, Ruling 3
 asks for, at source `0e2888fc689474799bf32d4a052b5100801feb8c`, on the Linux
 host named in that file. The dryer section is the pairs of ten lines or more.
-The release-binary section is `cargo bloat` and `cargo llvm-lines`. Each
-number names the command, tool version and SHA that produced it. CRAP scores,
-the rustdoc-JSON listing, `cargo udeps` and the Linux `target/` size are
-entered in that file as those commands finish. The macOS `target/` row is
-left for Forge to fill from gregory-mac.
+The release-binary section is `cargo bloat` and `cargo llvm-lines`.
+The public-API section is the rustdoc-JSON listing, and the unused-dependency
+section is `cargo udeps`. Each number names the command, tool version and SHA
+that produced it. CRAP scores and the Linux `target/` size are entered in
+that file as those commands finish. The macOS `target/` row is left for
+Forge to fill from gregory-mac.
