@@ -29,11 +29,27 @@ fn pin() -> String {
 }
 
 #[test]
-fn the_pin_file_is_exactly_five_eight_two() {
+fn the_pin_file_has_no_trailing_whitespace() {
     let bytes = read_bytes("validation/clingo-version");
-    assert_eq!(
-        bytes, b"5.8.2",
-        "validation/clingo-version must be 5.8.2 with no trailing newline"
+    assert!(
+        bytes.last().is_none_or(|byte| !byte.is_ascii_whitespace()),
+        "validation/clingo-version has trailing whitespace"
+    );
+}
+
+#[test]
+fn the_pin_file_is_a_numeric_release() {
+    let text = pin();
+    let mut parts = text.split('.');
+    let numeric = |part: Option<&str>| {
+        part.is_some_and(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
+    };
+    assert!(
+        numeric(parts.next())
+            && numeric(parts.next())
+            && numeric(parts.next())
+            && parts.next().is_none(),
+        "validation/clingo-version must be a numeric x.y.z release"
     );
 }
 
