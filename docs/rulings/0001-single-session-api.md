@@ -8,19 +8,24 @@ breaking stage (B) waits for 0.10.0. Stage B is the only part that breaks anythi
 
 ## Decision
 
-> "Session only, facade becomes adapter (recommended)"
-> Picked on the card "Zetesis public API and WorldView?", 2026-12-04 8:48 AM America/Chicago.
+Card: "Zetesis public API and WorldView?", 2026-12-04 8:48 AM America/Chicago
+Asked: Zetesis public API and WorldView?
+Picked: "Session only, facade becomes adapter (recommended)"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: Session is the
+only API; the themelios Backend becomes a thin adapter; there is one WorldView where an empty complete
+family means Inconsistent; and there is one Grounder.
 
-The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is that
-Session is the only API; the themelios Backend becomes a thin adapter; there is one WorldView where an
-empty complete family means Inconsistent; and there is one Grounder.
+Card: none (typed)
+Asked: none (typed)
+Picked, 8:50 AM America/Chicago: "I want to make sure that we don't break the version 0.9.0 release in any way though"
+Meaning: recorded in [0008](0008-preserve-0.9.0.md); do not break the 0.9.0 release.
 
-Constraint, typed the same day at 8:50 AM America/Chicago: "I want to make sure that we don't break the
-version 0.9.0 release in any way though" ([0008](0008-preserve-0.9.0.md)).
-
-Staging, same day 9:17 AM America/Chicago, picked: "Yes, two stages as proposed". This confirms the
-staging already written below: additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9`
-kept for hotfixes.
+Card: (title not in the record), 2026-12-04 9:17 AM America/Chicago
+Asked: (not in the record)
+Picked: "Yes, two stages as proposed"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
+in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging
+already written in this ruling.
 
 ## Context
 
