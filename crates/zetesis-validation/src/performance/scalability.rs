@@ -100,6 +100,14 @@ fn pinned_reference_toolchain(toolchain: &str) -> bool {
     toolchain == REFERENCE_TOOLCHAIN
 }
 
+/// Whether `manifest` is outside the reviewed scalability manifest contract.
+fn unsupported(manifest: &Manifest) -> bool {
+    manifest.schema_version != 1
+        || manifest.description.is_empty()
+        || !pinned_reference_toolchain(&manifest.reference_toolchain)
+        || manifest.cases.len() != 6
+}
+
 fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> {
     let root = examples::Files::canonical(root).map_err(Error::Corpus)?;
     let path =
@@ -114,11 +122,7 @@ fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> 
         .map_err(Error::Corpus)?;
     let manifest: Manifest = serde_json::from_slice(&bytes)
         .map_err(|error| Error::Corpus(examples::Error::Json(error)))?;
-    if manifest.schema_version != 1
-        || manifest.description.is_empty()
-        || !pinned_reference_toolchain(&manifest.reference_toolchain)
-        || manifest.cases.len() != 6
-    {
+    if unsupported(&manifest) {
         return Err(Error::Configuration("unsupported scalability manifest"));
     }
     Ok(manifest.cases)
@@ -325,7 +329,47 @@ pub fn run_with_cancellation(
 
 #[cfg(test)]
 mod tests {
-    use super::{REFERENCE_TOOLCHAIN, pinned_reference_toolchain};
+    use super::{Manifest, REFERENCE_TOOLCHAIN, pinned_reference_toolchain, unsupported};
+
+    fn sealed() -> Manifest {
+        serde_json::from_slice(include_bytes!(
+            "../../../../examples/scalability/manifest.json"
+        ))
+        .expect("the reviewed manifest parses")
+    }
+
+    #[test]
+    fn the_sealed_manifest_is_supported() {
+        assert!(!unsupported(&sealed()));
+    }
+
+    #[test]
+    fn another_schema_version_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.schema_version = 2;
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn an_empty_description_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.description.clear();
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn another_toolchain_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.reference_toolchain = "clingo version 0.0.0".into();
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn another_case_count_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.cases.pop();
+        assert!(unsupported(&manifest));
+    }
 
     fn pin_file() -> String {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
