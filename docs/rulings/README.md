@@ -1,8 +1,8 @@
 # Design rulings
 
-A ruling records one standing design decision of the project owner, Gregory Gelfond: the decision in his
-own words, the context that forced it, the precise rule that follows, what it costs, and how it is
-implemented and checked. **Rulings are the single source of truth for standing design decisions.** A
+A ruling records one standing design decision of the project owner, Gregory Gelfond: the decision (a
+card pick, cited by card title and time, or his typed words, quoted), the context that forced it, the
+precise rule that follows, what it costs, and how it is implemented and checked. **Rulings are the single source of truth for standing design decisions.** A
 decision that is not here is not standing. Where a contributor guide, handoff, design note or review
 comment disagrees with an accepted ruling, the ruling governs and the other text is corrected.
 
@@ -19,8 +19,11 @@ pages it depends on instead of restating them.
   edits to an accepted ruling.
 - Each ruling has these sections in this order: Status, Date, Decision, Context, Ruling, Consequences,
   0.9.0 compatibility, Implementation notes. Dates are America/Chicago.
-- The Decision section quotes the owner's words verbatim and unedited. Everything else is drafting: the owner
-  decided the quoted text, not the drafting around it, and a ruling says so where it fills gaps.
+- The Decision section records what the owner decided. A card pick is quoted as the picked label, verbatim,
+  and cited by card title and time; the detailed meaning of that option is the recommendation he selected
+  (option text prepared by Chief of Staff and Zetesis Architect), not his typed words. Words he typed are
+  quoted verbatim and unedited. Everything else is drafting: the owner decided the cited pick or the quoted
+  text, not the drafting around it, and a ruling says so where it fills gaps.
 
 ## Status values
 

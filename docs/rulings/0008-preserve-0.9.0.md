@@ -7,7 +7,7 @@
 ## Decision
 
 > "I want to make sure that we don't break the version 0.9.0 release in any way though"
-> Gregory Gelfond, 2026-12-04 8:50 AM America/Chicago
+> Typed by Gregory Gelfond, 2026-12-04 8:50 AM America/Chicago
 
 ## Context
 

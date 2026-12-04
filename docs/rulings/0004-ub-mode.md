@@ -6,8 +6,12 @@
 
 ## Decision
 
-> "UB: add a ub mode to check.sh (Miri on non-GPU crates, ASan on Linux), gating releases and run on a CI schedule."
-> Gregory Gelfond, 2026-12-04 8:50 AM America/Chicago
+> "ub mode: Miri + ASan, gates releases (recommended)"
+> Picked on the card "Undefined-behavior checks in zetesis?", 2026-12-04 8:49 AM America/Chicago.
+
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to add a
+`ub` mode to `check.sh` (Miri on non-GPU crates, AddressSanitizer on Linux), gating releases and run on a
+CI schedule.
 
 ## Context
 

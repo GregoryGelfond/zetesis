@@ -9,8 +9,12 @@ proposals and **need Gregory Gelfond's confirmation** before this ruling becomes
 
 ## Decision
 
-> "Rulings: ruling 0000 lists each standing ruling as ratified, amended or retired; delete HANDOFF-CODEX.md."
-> Gregory Gelfond, 2026-12-04 8:49 AM America/Chicago
+> "Ruling 0000 reviews old rules, delete HANDOFF (recommended)"
+> Picked on the card "How should zetesis's rulings start?", 2026-12-04 8:49 AM America/Chicago.
+
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is that
+ruling 0000 lists each standing ruling as ratified, amended or retired, and that `HANDOFF-CODEX.md` is
+deleted.
 
 ## Context
 
