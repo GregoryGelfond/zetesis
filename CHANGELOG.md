@@ -4,6 +4,10 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Fixed
+
+- An interrupted optimization run now prints its incumbent model.
+
 ## 0.9.0 — 2026-11-30
 
 Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs
