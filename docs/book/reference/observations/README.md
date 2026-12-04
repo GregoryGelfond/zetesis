@@ -2690,3 +2690,12 @@ The records above keep the spellings of their day. A later record spells these k
 | `regions`, `reduct_regions` under `search` | `candidate_regions`, `reduct_query_regions` |
 | `decided` under `carrier_regions` | `leaves` |
 | `row_steps` under `closure joins` | `block_steps` |
+
+## Code survey for ruling 0012
+
+The [survey](survey-0012.md) records the measurements ruling 0012, Ruling 3
+asks for, at source `0e2888fc689474799bf32d4a052b5100801feb8c`, on the Linux
+host named in that file. The dryer section is the pairs of ten lines or more.
+The other measurements named by that ruling are entered in the same file with
+the command, tool version and SHA that produced each number. The macOS
+`target/` row is left for Forge to fill from gregory-mac.
