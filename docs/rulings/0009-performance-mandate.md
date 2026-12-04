@@ -11,7 +11,7 @@ supersedes this one.
 
 Card: none (typed)
 Asked: none (typed)
-Picked, 8:51 AM America/Chicago: "the mandate here is to not only close the gap with clingo on the cases where we lose, but to try to make zetesis win against clingo by as wide a margin as possible - 100x is a good target and we seem to do that on some cases, but I'd like to make the wins "massive" on every level"
+Picked, 8:51 AM America/Chicago: "let's also pass to the zetesis agent that the mandate here is to not only close the gap with clingo on the cases where we lose, but to try to make zetesis win against clingo by as wide a margin as possible - 100x is a good target and we seem to do that on some cases, but I'd like to make the wins "massive" on every level"
 Meaning: operationalization by Zetesis Architect, offered for the owner's confirmation: close every loss
 against clingo, then win by the widest margin, with 100× as the target and wins massive at every level.
 The measurement definition, size classes and milestone thresholds in this ruling are that

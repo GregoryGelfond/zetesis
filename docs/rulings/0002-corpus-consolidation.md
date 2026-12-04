@@ -23,8 +23,8 @@ Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Arch
 preceded the final card, consolidating under `validation/corpus` with a stable manifest and dropping
 the shared-with-linden goal. The withdrawn first pick is not standing.
 
-Card: (title not in the record), 2026-12-04 9:17 AM America/Chicago
-Asked: (not in the record)
+Card: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", 2026-12-04 9:14 AM America/Chicago
+Asked: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?"
 Picked: "Yes, two stages as proposed"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
 in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging
@@ -137,7 +137,7 @@ validation/corpus/
 
 The tag does not move. Path moves happen on `main` only, so `v0.9.0` reproduces from its own tree with every
 file where the release recorded it ([0008](0008-preserve-0.9.0.md)).
-Gregory confirmed this staging at 9:17 AM America/Chicago, picking "Yes, two stages as proposed":
+Gregory confirmed this staging on the 9:14 AM America/Chicago card "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", picking "Yes, two stages as proposed":
 additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes.
 
 - **Stage A, additive, 0.9.x.** Add `validation/corpus/manifest.json` (schema 3) as an *index* over the current
