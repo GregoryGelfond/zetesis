@@ -51,7 +51,7 @@ fn interrupted_json_publishes_incumbent_and_cost() {
     let document: serde_json::Value = serde_json::from_str(&text).unwrap();
     let models = document["models"].as_array().unwrap();
     assert_eq!(models.len(), 1, "{text}");
-    assert!(text.contains("item("), "{text}");
+    assert!(text.contains("\"predicate\":\"item\""), "{text}");
     assert_eq!(document["outcome"]["published_models"], 1, "{text}");
     assert_eq!(document["outcome"]["completion"], "interrupted", "{text}");
     assert_eq!(
