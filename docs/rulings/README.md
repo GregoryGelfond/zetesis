@@ -1,7 +1,7 @@
 # Design rulings
 
-A ruling records one standing design decision of the project owner, Gregory Gelfond: the decision (a
-card pick, cited by card title and time, or his typed words, quoted), the context that forced it, the
+A ruling records one standing design decision of the project owner, Gregory Gelfond: the decision
+(recorded in the Decision section's provenance lines), the context that forced it, the
 precise rule that follows, what it costs, and how it is implemented and checked. **Rulings are the single source of truth for standing design decisions.** A
 decision that is not here is not standing. Where a contributor guide, handoff, design note or review
 comment disagrees with an accepted ruling, the ruling governs and the other text is corrected.
@@ -19,11 +19,28 @@ pages it depends on instead of restating them.
   edits to an accepted ruling.
 - Each ruling has these sections in this order: Status, Date, Decision, Context, Ruling, Consequences,
   0.9.0 compatibility, Implementation notes. Dates are America/Chicago.
-- The Decision section records what the owner decided. A card pick is quoted as the picked label, verbatim,
-  and cited by card title and time; the detailed meaning of that option is the recommendation he selected
-  (option text prepared by Chief of Staff and Zetesis Architect), not his typed words. Words he typed are
-  quoted verbatim and unedited. Everything else is drafting: the owner decided the cited pick or the quoted
-  text, not the drafting around it, and a ruling says so where it fills gaps.
+
+## Decision provenance
+
+The Decision section is the single place in the repository where Gregory is quoted. Every Decision carries
+these lines, each starting at the beginning of a line:
+
+- `Card:` the card title and time (America/Chicago), or `none (typed)` when he typed the decision.
+- `Asked:` the question as it was put to him.
+- `Picked:` the exact label he picked, or exactly what he typed, in quotation marks. When there is more than
+  one answer, one `Picked:` line each, in order, with a withdrawn answer marked.
+- `Meaning:` the operational content, credited to its author (for example, the recommendation he selected,
+  prepared by Chief of Staff and Zetesis Architect, or an operationalization by Zetesis Architect).
+
+Words in `Picked:` are his, verbatim and unedited. `Meaning` is not: it is the recommendation or
+operationalization he selected, or the design of record that follows from what he typed. Everything below
+Decision is drafting: the owner decided the cited pick or the typed words, not the drafting around them,
+and a ruling says so where it fills gaps. The line names follow typelog's provenance template
+([typelog#12](https://github.com/GregoryGelfond/typelog/issues/12)).
+
+Outside `docs/rulings/`, documents state rules in our own words and link to the ruling; they never quote
+Gregory. A `scripts/check.sh` gate that enforces the provenance lines and this quotation rule is planned;
+Forge implements it later.
 
 ## Status values
 
@@ -57,3 +74,4 @@ and how it lands.
 | [0007](0007-macos-coverage.md) | Coverage on macOS with one floor from one report | Accepted | No |
 | [0008](0008-preserve-0.9.0.md) | Preserve the 0.9.0 release | Accepted | No |
 | [0009](0009-performance-mandate.md) | Performance mandate against clingo | Accepted | No |
+| [0010](0010-standing-bar.md) | Standing bar: mission-critical, KR-first, MVC | Accepted | No |

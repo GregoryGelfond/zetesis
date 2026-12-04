@@ -6,10 +6,10 @@
 
 ## Decision
 
-> "Compiler deny, drop audit duplicate (recommended)"
-> Picked on the card "Deny allow_attributes in zetesis?", 2026-12-04 8:50 AM America/Chicago.
-
-The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to deny
+Card: "Deny allow_attributes in zetesis?", 2026-12-04 8:50 AM America/Chicago
+Asked: Deny allow_attributes in zetesis?
+Picked: "Compiler deny, drop audit duplicate (recommended)"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: deny
 `allow_attributes` in the workspace lints, remove the audit's duplicate `#[allow]` check, and keep its
 `#[expect]` registry.
 

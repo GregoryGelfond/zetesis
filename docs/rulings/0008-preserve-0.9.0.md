@@ -6,8 +6,12 @@
 
 ## Decision
 
-> "I want to make sure that we don't break the version 0.9.0 release in any way though"
-> Typed by Gregory Gelfond, 2026-12-04 8:50 AM America/Chicago
+Card: none (typed)
+Asked: none (typed)
+Picked, 8:50 AM America/Chicago: "I want to make sure that we don't break the version 0.9.0 release in any way though"
+Meaning: operationalization by Zetesis Architect: do not break the published 0.9.0 tag, release or public
+API; breaking work waits for 0.10.0 after an additive deprecation in 0.9.x; `release/0.9` is the hotfix
+escape. The precise rule is this ruling.
 
 ## Context
 

@@ -7,11 +7,11 @@ owner's confirmation.
 
 ## Decision
 
-> "Coverage on macOS too, one floor (recommended)"
-> Picked on the card "Should zetesis CI on macOS match Linux?", 2026-12-04 8:50 AM America/Chicago.
-
-The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to run
-coverage on macOS too, with one floor from a single report, and to keep proofs and book on Ubuntu.
+Card: "Should zetesis CI on macOS match Linux?", 2026-12-04 8:50 AM America/Chicago
+Asked: Should zetesis CI on macOS match Linux?
+Picked: "Coverage on macOS too, one floor (recommended)"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: run coverage on
+macOS too, with one floor from a single report, and keep proofs and book on Ubuntu.
 
 ## Context
 

@@ -7,23 +7,28 @@ Moving the files waits for 0.10.0 (Stage B).
 
 ## Decision
 
-First, at 8:48 AM America/Chicago on the card "Shared test corpus for zetesis and linden?", he picked:
+Card: "Shared test corpus for zetesis and linden?", 2026-12-04 8:48 AM America/Chicago
+Asked: Shared test corpus for zetesis and linden?
+Picked: "Extract a versioned, solver-neutral corpus (recommended)" (withdrawn)
 
-> "Extract a versioned, solver-neutral corpus (recommended)"
+Card: none (typed)
+Asked: none (typed)
+Picked, 8:48 AM America/Chicago: "wait - no"
+Picked, 8:48 AM America/Chicago: "linden has it's own corpus"
 
-He withdrew that at 8:48 AM by typing "wait - no" and then "linden has it's own corpus".
+Card: "Zetesis corpus, now that linden has its own?", 2026-12-04 8:49 AM America/Chicago
+Asked: Zetesis corpus, now that linden has its own?
+Picked: "Consolidate in zetesis"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: the prose that
+preceded the final card, consolidating under `validation/corpus` with a stable manifest and dropping
+the shared-with-linden goal. The withdrawn first pick is not standing.
 
-Final, at 8:49 AM America/Chicago on the card "Zetesis corpus, now that linden has its own?", he picked:
-
-> "Consolidate in zetesis"
-
-The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is the
-prose that preceded the final card: consolidate under `validation/corpus` with a stable manifest, and
-drop the shared-with-linden goal. The withdrawn first pick is not standing.
-
-Staging, same day 9:17 AM America/Chicago, picked: "Yes, two stages as proposed". This confirms the
-staging already written below: additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9`
-kept for hotfixes.
+Card: (title not in the record), 2026-12-04 9:17 AM America/Chicago
+Asked: (not in the record)
+Picked: "Yes, two stages as proposed"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
+in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging
+already written in this ruling.
 
 ## Context
 

@@ -6,11 +6,10 @@
 
 ## Decision
 
-> "Stay MIT only"
-> Picked on the card "Zetesis license?", 2026-12-04 8:49 AM America/Chicago.
-
-The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to stay
-MIT only.
+Card: "Zetesis license?", 2026-12-04 8:49 AM America/Chicago
+Asked: Zetesis license?
+Picked: "Stay MIT only"
+Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: stay MIT only.
 
 ## Context
 
