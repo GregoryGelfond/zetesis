@@ -23,7 +23,8 @@ words, is [ruling 0010](docs/rulings/0010-standing-bar.md).
    feature. Library-first means a consumer can use the capability without clap
    options, process invocation, global I/O or parsing rendered prose. Typed
    configurations, models, faults, limits and outcomes belong to the
-   capability.
+   capability. Keep reusable behavior available through typed library APIs.
+   Design library operations and reusable orchestration first. Keep the CLI to argument mapping, source loading, presentation and exit handling.
 4. **Single source of truth by MVC.** Each fact lives once, in its model: the
    typed domain state. Views read and render that model and never hold or
    recompute truth. Human, JSON and consumer-specific views derive from those
