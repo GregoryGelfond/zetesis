@@ -79,3 +79,4 @@ and how it lands.
 | [0009](0009-performance-mandate.md) | Performance mandate against clingo | Confirmed with amendments | No |
 | [0010](0010-standing-bar.md) | Standing bar: mission-critical, KR-first, MVC | Accepted | No |
 | [0011](0011-gpu-backends.md) | GPU backends: one contract, native hosts, Metal first | Confirmed with amendments | Stage B only |
+| [0012](0012-cleanup-and-optimization.md) | The 0.10.0 cleanup and optimization pass | Accepted | Stage B only |
