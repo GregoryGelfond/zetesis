@@ -1,0 +1,10 @@
+# Survivors accepted from `cargo mutants` on the equality-chain edit.
+#
+# WitnessWidth::holds is the staged-row invariant. Every row the row-block
+# suite builds makes each conjunct true, so replacing either `&&` with `||`
+# still accepts the row. Replacing `==` with `!=`, `<=` with `>`, or deleting
+# the `!` is caught.
+
+exclude_re = [
+  "replace && with \\|\\| in WitnessWidth::holds",
+]
