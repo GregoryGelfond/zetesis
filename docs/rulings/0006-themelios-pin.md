@@ -7,7 +7,8 @@
 ## Decision
 
 Card: "How should zetesis pin themelios?", 2026-12-04 8:50 AM America/Chicago
-Asked: How should zetesis pin themelios?
+Asked: How should zetesis pin themelios? Options: "Cargo git pin, docs generated (recommended)" / "Published
+themelios release" / "Vendor the frontend"
 Picked: "Cargo git pin, docs generated (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: keep the Cargo
 git pin as the single source and generate the docs reference from it.

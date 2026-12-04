@@ -10,13 +10,15 @@ section). The dispositions below are the drafter's wording of the owner's answer
 ## Decision
 
 Card: "How should zetesis's rulings start?", 2026-12-04 8:49 AM America/Chicago
-Asked: How should zetesis's rulings start?
+Asked: How should zetesis's rulings start? Options: "Ruling 0000 reviews old rules, delete HANDOFF (recommended)" /
+"Start fresh at 0001, keep HANDOFF as history"
 Picked: "Ruling 0000 reviews old rules, delete HANDOFF (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: ruling 0000 lists
 each standing ruling as ratified, amended or retired, and `HANDOFF-CODEX.md` is deleted.
 
 Card: "Confirm ruling 0000's dispositions of the old zetesis rules?", 2026-12-04 10:02 AM America/Chicago
-Asked: Confirm ruling 0000's dispositions of the old zetesis rules?
+Asked: Confirm ruling 0000's dispositions of the old zetesis rules? Options: "Confirm as written" / "Change one or
+more rows"
 Picked, typed (no option chosen): "I am largely fine with these BUT if we can find a way to not require the CDNL-style that's preferable, and also we need to be mindful that I am not paying for github so our remote CI will be limited so we need to use local coverage and CI tests as our "real floor" with the remote GitHub CI being used when available."
 Meaning: operationalization by Zetesis Architect: every row is confirmed as proposed except two. S7: a bounded
 CDNL-style leaf is a last resort; pure algebra specializations are preferred, and a CDNL-style leaf needs recorded

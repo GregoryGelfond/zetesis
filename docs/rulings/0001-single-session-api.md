@@ -9,7 +9,8 @@ breaking stage (B) waits for 0.10.0. Stage B is the only part that breaks anythi
 ## Decision
 
 Card: "Zetesis public API and WorldView?", 2026-12-04 8:48 AM America/Chicago
-Asked: Zetesis public API and WorldView?
+Asked: Zetesis public API and WorldView? Options: "Session only, facade becomes adapter (recommended)" / "Keep both,
+rename the facade's type" / "Facade only, folds behind it"
 Picked: "Session only, facade becomes adapter (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: Session is the
 only API; the themelios Backend becomes a thin adapter; there is one WorldView where an empty complete
@@ -21,7 +22,8 @@ Picked, 8:50 AM America/Chicago: "I want to make sure that we don't break the ve
 Meaning: recorded in [0008](0008-preserve-0.9.0.md); do not break the 0.9.0 release.
 
 Card: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", 2026-12-04 9:14 AM America/Chicago
-Asked: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?"
+Asked: Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)? Options: "Yes, two stages as proposed" /
+"Keep it all additive for now; no 0.10.0 yet"
 Picked: "Yes, two stages as proposed"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
 in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging

@@ -8,7 +8,8 @@ Moving the files waits for 0.10.0 (Stage B).
 ## Decision
 
 Card: "Shared test corpus for zetesis and linden?", 2026-12-04 8:48 AM America/Chicago
-Asked: Shared test corpus for zetesis and linden?
+Asked: Shared test corpus for zetesis and linden? Options: "Extract a versioned, solver-neutral corpus
+(recommended)" / "Consolidate in-repo, linden copies" / "Defer until linden needs it"
 Picked: "Extract a versioned, solver-neutral corpus (recommended)" (withdrawn)
 
 Card: none (typed)
@@ -17,14 +18,15 @@ Picked, 8:48 AM America/Chicago: "wait - no"
 Picked, 8:48 AM America/Chicago: "linden has it's own corpus"
 
 Card: "Zetesis corpus, now that linden has its own?", 2026-12-04 8:49 AM America/Chicago
-Asked: Zetesis corpus, now that linden has its own?
+Asked: Zetesis corpus, now that linden has its own? Options: "Consolidate in zetesis" / "Leave it as is"
 Picked: "Consolidate in zetesis"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: the prose that
 preceded the final card, consolidating under `validation/corpus` with a stable manifest and dropping
 the shared-with-linden goal. The withdrawn first pick is not standing.
 
 Card: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", 2026-12-04 9:14 AM America/Chicago
-Asked: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?"
+Asked: Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)? Options: "Yes, two stages as proposed" /
+"Keep it all additive for now; no 0.10.0 yet"
 Picked: "Yes, two stages as proposed"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
 in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging

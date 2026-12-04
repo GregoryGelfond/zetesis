@@ -7,7 +7,8 @@
 ## Decision
 
 Card: "Undefined-behavior checks in zetesis?", 2026-12-04 8:49 AM America/Chicago
-Asked: Undefined-behavior checks in zetesis?
+Asked: Undefined-behavior checks in zetesis? Options: "ub mode: Miri + ASan, gates releases (recommended)" / "Miri
+only, run manually" / "None, the unsafe ban is enough"
 Picked: "ub mode: Miri + ASan, gates releases (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: add a `ub` mode
 to `check.sh` (Miri on non-GPU crates, AddressSanitizer on Linux), gating releases and run on a CI

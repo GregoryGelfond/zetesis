@@ -7,7 +7,8 @@
 ## Decision
 
 Card: "Zetesis license?", 2026-12-04 8:49 AM America/Chicago
-Asked: Zetesis license?
+Asked: Zetesis license? Options: "MIT OR Apache-2.0 with headers (recommended)" / "Dual license, no per-file
+headers" / "Stay MIT only"
 Picked: "Stay MIT only"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: stay MIT only.
 
