@@ -81,3 +81,4 @@ and how it lands.
 | [0011](0011-gpu-backends.md) | GPU backends: one contract, native hosts, Metal first | Confirmed with amendments | Stage B only |
 | [0012](0012-cleanup-and-optimization.md) | The 0.10.0 cleanup and optimization pass | Accepted | Stage B only |
 | [0013](0013-krml-consumer.md) | KRML as a consumer | Accepted | No |
+| [0014](0014-rulings-check.md) | Shared ruling-card check: standalone repo | Accepted | No |
