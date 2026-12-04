@@ -63,6 +63,16 @@ pub fn native_answers(mut base: native_json::Limits) -> native_json::Limits {
 /// Reviewed metadata for the default scalability fixtures.
 pub const MANIFEST_SHA256: &str =
     "75b83b6666efe9563cdaaf2a1a15afef801987409954b960b486d3a20d898abe";
+
+/// The clingo release line the scalability manifest must name.
+const REFERENCE_TOOLCHAIN: &str = concat!(
+    "clingo version ",
+    include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../validation/clingo-version"
+    )),
+);
+
 const SUDOKU_SHA256: &str = "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
 const EINSTEIN_SHA256: &str = "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
 
@@ -85,6 +95,11 @@ struct Fixture {
     source_sha256: String,
 }
 
+/// Whether `toolchain` is [`REFERENCE_TOOLCHAIN`].
+fn pinned_reference_toolchain(toolchain: &str) -> bool {
+    toolchain == REFERENCE_TOOLCHAIN
+}
+
 fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> {
     let root = examples::Files::canonical(root).map_err(Error::Corpus)?;
     let path =
@@ -101,7 +116,7 @@ fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> 
         .map_err(|error| Error::Corpus(examples::Error::Json(error)))?;
     if manifest.schema_version != 1
         || manifest.description.is_empty()
-        || manifest.reference_toolchain != "clingo version 5.8.2"
+        || !pinned_reference_toolchain(&manifest.reference_toolchain)
         || manifest.cases.len() != 6
     {
         return Err(Error::Configuration("unsupported scalability manifest"));
@@ -306,4 +321,23 @@ pub fn run_with_cancellation(
     };
     let workloads = workloads(&corpus, root, include_einstein, limits)?;
     matrix::run_workloads_with_cancellation(request, &workloads, invocation, cancelled)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{REFERENCE_TOOLCHAIN, pinned_reference_toolchain};
+
+    fn pin_file() -> String {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../validation/clingo-version");
+        std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+    }
+
+    #[test]
+    fn the_scalability_gate_accepts_only_the_pinned_release() {
+        let release = format!("clingo version {}", pin_file());
+        assert_eq!(REFERENCE_TOOLCHAIN, release);
+        assert!(pinned_reference_toolchain(&release));
+        assert!(!pinned_reference_toolchain("clingo version 0.0.0"));
+    }
 }
