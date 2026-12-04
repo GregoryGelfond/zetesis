@@ -1,6 +1,7 @@
 //! Integration tests of `zetesis-solve`, compiled as one test binary.
 
 mod support;
+mod deadline_incumbent;
 mod failures;
 mod hybrid;
 #[cfg(feature = "gpu")]
