@@ -30,15 +30,18 @@ Picked, 11:27 AM America/Chicago: "you can queue that open question/two caveats 
 Meaning: operationalization by Zetesis Architect: the open question is why zetesis 0.9.0 is 13 to 22 times slower than clingo 6.0.0 on two grounding-heavy programs in Skunkworks' unverified measurement, and what to change. It becomes the named goal of Ruling 9, with attribution before any lever. The two caveats (the binary was not the release binary; `php-11` at 0.006 s is unexplained) are queued after the attribution step, by Ruling 10. Nothing here touches 0.9.0.
 
 Card: "How far may the zetesis 0.10.0 cleanup cut the public API?", 2026-12-04 11:32 AM America/Chicago
-Asked: How far may the zetesis 0.10.0 cleanup cut the public API?
+Asked: How far may the zetesis 0.10.0 cleanup cut the public API? Options: "Deprecate in 0.9.x, remove in 0.10.0
+(recommended)" / "Internal only" / "Remove without deprecation"
 Picked: "Deprecate in 0.9.x, remove in 0.10.0 (recommended)"
 Meaning: operationalization by Zetesis Architect: the cleanup may remove or rename public items, but only in 0.10.0, and only after a 0.9.x release has shipped each item's deprecation naming its replacement and removal version, as 0008 Rulings 4 and 5 require (Ruling 5). Nothing is removed without a deprecation first.
 Card: "What build-size limit should the zetesis cleanup hold?", 2026-12-04 11:32 AM America/Chicago
-Asked: What build-size limit should the zetesis cleanup hold?
+Asked: What build-size limit should the zetesis cleanup hold? Options: "Report per PR, justify growth over 10%
+(recommended)" / "A fixed cap on target/" / "Report only"
 Picked: "Report per PR, justify growth over 10% (recommended)"
 Meaning: operationalization by Zetesis Architect: there is no fixed cap. Each pull request reports `target/` size after `scripts/check.sh full` against the survey's figure on the same host, and growth over 10 percent needs a written reason that Crucible accepts (Ruling 8).
 Card: "Should the shared clingo/clingcon test include zetesis?", 2026-12-04 11:38 AM America/Chicago
-Asked: Should the shared clingo/clingcon test include zetesis?
+Asked: Should the shared clingo/clingcon test include zetesis? Options: "Yes, as a 0.10.0 acceptance test
+(recommended)" / "Yes, and 0003 isn't complete without it" / "No; the engine-free stub is enough"
 Picked: "Yes, as a 0.10.0 acceptance test (recommended)"
 Meaning: operationalization by Zetesis Architect: the shared test of themelios ruling 0003, row C15, stays clingo, clingcon and an engine-free stub. The same program through zetesis is an acceptance test of zetesis 0.10.0, once zetesis adopts the new themelios with a zetesis adapter (Ruling 11). It is 0.10.0 work and touches nothing in 0.9.x or `v0.9.0`.
 
