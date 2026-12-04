@@ -48,6 +48,7 @@ Forge implements it later.
 | --- | --- |
 | Proposed | Drafted for the owner's confirmation. It binds nobody and is not implemented. |
 | Confirmed with amendments | The owner confirmed the ruling's dispositions with changes to named rows, which the ruling's Decision records. It binds as Accepted does, and becomes Accepted when its pull request is accepted. |
+| Confirmed in part | The owner confirmed a named part of the ruling. An open fork remains, recorded in the Decision and in Open items, and awaits a further card. The confirmed part binds as Accepted does. |
 | Accepted | The owner has decided it. It binds now, and its implementation is scheduled work. |
 | Accepted-deferred-to-`<version>` | Accepted, but the part that cannot land without a breaking change waits for the named release. Its additive preparation lands first, in the earlier release line. |
 | Superseded | Replaced by a later ruling, which it names. Kept for the record. |
@@ -72,7 +73,7 @@ and how it lands.
 | [0004](0004-ub-mode.md) | `check.sh ub`: Miri and AddressSanitizer | Accepted | No |
 | [0005](0005-deny-allow-attributes.md) | Deny `allow_attributes` | Accepted | No |
 | [0006](0006-themelios-pin.md) | The Cargo pin is the themelios source of truth | Accepted | No |
-| [0007](0007-macos-coverage.md) | Coverage on macOS with one floor from one report | Accepted | No |
+| [0007](0007-macos-coverage.md) | Coverage on macOS with one floor from one report | Confirmed in part, with one open fork | No |
 | [0008](0008-preserve-0.9.0.md) | Preserve the 0.9.0 release | Accepted | No |
 | [0009](0009-performance-mandate.md) | Performance mandate against clingo | Accepted | No |
 | [0010](0010-standing-bar.md) | Standing bar: mission-critical, KR-first, MVC | Accepted | No |

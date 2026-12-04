@@ -103,7 +103,7 @@ untouched ([0008](0008-preserve-0.9.0.md)).
 
 ## Implementation notes
 
-For Forge, after the owner confirms the dispositions:
+Remaining implementation work (for Forge):
 
 - The owner's amendments to S5 and S7 are already applied in the table above. Change the status to Accepted when
   this ruling's pull request is accepted.
