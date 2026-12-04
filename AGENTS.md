@@ -79,7 +79,7 @@ coverage populations and evidence requirements.
 | `scripts/check.sh coverage --metal` | Coverage with a backend's reviewed physical tests; `--metal` or `--vulkan` names the backend |
 | `scripts/check.sh hardware` | Physical qualification of the host's device backend: the reviewed exact device tests, answer sets equal to the CPU's; `--metal` or `--vulkan` names the backend |
 | `scripts/check.sh proofs` | Lean build, axiom audit and proof records |
-| `scripts/check.sh book` | Manual build and checked examples |
+| `scripts/check.sh book` | Manual build, checked examples, and ruling Decision cards |
 
 Keep each baseline, candidate and mutation checkout's Cargo target directory
 separate. Report the checks actually run and any remaining qualification.

@@ -55,6 +55,8 @@ impl Fixture {
         fixture.write("target/coverage/status.txt", b"gate-passed\n");
         fixture.write("target/coverage/floors.tsv", b"workspace\t0\ncli-cpu\t0\n");
         fs::create_dir_all(fixture.root().join("proofs")).unwrap();
+        // Book mode checks this directory. An empty one has no notes to reject.
+        fs::create_dir_all(fixture.root().join("docs/rulings")).unwrap();
         for role in ["cargo", "rustc", "rustup", "mdbook", "lake", "clingo"] {
             fixture.tool(&format!("bin/{role}"), role);
         }

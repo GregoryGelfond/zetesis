@@ -1,0 +1,19 @@
+# These replacements walk an index backwards or by multiplication, so the cursor
+# never reaches the end of the note, the field, or the quoted text. They do not
+# terminate, and a test cannot return a failure from them. The same replacement
+# at a different column, including `quote + 3` in `titled`, does finish and is tested.
+exclude_re = [
+    'src/parse.rs:96:19: replace \+= with -= in scan$',
+    'src/parse.rs:96:19: replace \+= with \*= in scan$',
+    'src/parse.rs:108:15: replace \+= with -= in scan$',
+    'src/parse.rs:108:15: replace \+= with \*= in scan$',
+    'src/parse.rs:182:27: replace \+ with - in take$',
+    'src/parse.rs:182:27: replace \+ with \* in take$',
+    'src/parse.rs:192:15: replace \+= with -= in take$',
+    'src/parse.rs:192:15: replace \+= with \*= in take$',
+    'src/parse.rs:310:28: replace \+ with - in titled$',
+    'src/parse.rs:310:28: replace \+ with \* in titled$',
+    'src/parse.rs:314:24: replace \+ with - in titled$',
+    'src/parse.rs:314:24: replace \+ with \* in titled$',
+    'src/parse.rs:434:15: replace \+= with \*= in closing_quote$',
+]

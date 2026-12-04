@@ -11,7 +11,8 @@ scripts/check.sh book
 For semantic regressions, proof records and execution measurements, see
 [Validating an implementation change](reference/validation.md).
 
-This checks the book build and the displayed Rust examples. To build only the
+This checks the book build, the displayed Rust examples, and the Decision cards
+under `docs/rulings`. To build only the
 HTML:
 
 ```sh

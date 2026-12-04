@@ -368,7 +368,8 @@ Unlisted GPU paths still require their own physical qualification.
 After both reports are written, the gate checks both floors even if the first
 fails. `target/coverage/floors.tsv` retains each profile's exit status;
 `target/coverage/status.txt` remains incomplete unless both floors pass.
-Run `scripts/check.sh book` for the checked manual. It requires mdBook 0.5.4;
+Run `scripts/check.sh book` for the checked manual and the Decision cards under
+`docs/rulings`. It requires mdBook 0.5.4;
 Lean uses the toolchain pinned under `proofs`. External comparisons require
 clingo 5.8.2 on `PATH` and its absolute executable path in `CLINGO`, as described
 in the tool setup guide. Tests should exercise semantics and failure boundaries,

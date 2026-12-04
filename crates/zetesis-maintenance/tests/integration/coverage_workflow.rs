@@ -382,6 +382,37 @@ fn book_checks_retain_the_repository_toolchain() {
 }
 
 #[test]
+fn book_mode_checks_ruling_decision_cards() {
+    let fixture = Fixture::new();
+    fixture.tool("bin/maintenance", "maintenance");
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("book")
+        .env(
+            "ZETESIS_MAINTENANCE",
+            fixture.root().join("bin/maintenance"),
+        )
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .bounded_output();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let trace = fixture.read("trace");
+    let lines: Vec<_> = trace.lines().collect();
+    let book = lines
+        .iter()
+        .position(|line| line.starts_with("mdbook test "))
+        .expect("mdbook test");
+    let rulings = lines
+        .iter()
+        .position(|line| *line == "maintenance check-rulings docs/rulings")
+        .expect("check-rulings");
+    assert!(rulings > book);
+}
+
+#[test]
 fn portable_test_campaigns_collect_target_failures() {
     let fixture = Fixture::new();
     let result = fixture

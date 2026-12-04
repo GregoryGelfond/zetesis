@@ -16,5 +16,7 @@ mod process_capture;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod proof_capture;
 mod proof_records;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod rulings;
 mod source_inventory;
 mod thread_boundary;

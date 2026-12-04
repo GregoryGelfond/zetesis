@@ -142,6 +142,11 @@ enum Action {
         #[arg(long)]
         root: PathBuf,
     },
+    /// Check Decision cards in a directory of ruling notes.
+    CheckRulings {
+        /// Directory whose `*.md` notes are checked.
+        dir: PathBuf,
+    },
     /// Require each oracle campaign's recorded run to have run at least one
     /// test, and exactly the ignored tests its filters select.
     OracleRuns {
@@ -245,7 +250,73 @@ fn proof_capture(
     )
     .into_bytes())
 }
-fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
+/// A maintenance failure, or a ruling check that already printed its own report.
+enum Outcome {
+    Maintenance(Error),
+    Ruling,
+}
+
+impl From<Error> for Outcome {
+    fn from(error: Error) -> Self {
+        Self::Maintenance(error)
+    }
+}
+
+fn rulings(dir: &std::path::Path) -> Result<(), Outcome> {
+    match ruling_check::check(dir) {
+        Ok(found) if found.is_empty() => Ok(()),
+        Ok(found) => {
+            eprint!("{}", ruling_check::report(&found));
+            Err(Outcome::Ruling)
+        }
+        Err(fault) => {
+            eprintln!("{fault}");
+            Err(Outcome::Ruling)
+        }
+    }
+}
+
+struct CoverageFlags<'a> {
+    mode: &'a str,
+    floor: &'a str,
+    rustc_version: &'a str,
+    cargo_llvm_cov_version: &'a str,
+    llvm_cov: &'a std::path::Path,
+    llvm_cov_version: &'a str,
+    llvm_profdata: &'a std::path::Path,
+    llvm_profdata_version: &'a str,
+    project_filter: &'a str,
+    physical_backend: Option<GpuApi>,
+    physical_table: Option<&'a str>,
+}
+
+fn coverage_metadata(flags: &CoverageFlags<'_>) -> Result<Vec<u8>, Error> {
+    let (cov_path, cov_hash) = coverage::executable_identity(flags.llvm_cov)?;
+    let (prof_path, prof_hash) = coverage::executable_identity(flags.llvm_profdata)?;
+    let request = Metadata {
+        mode: Mode::parse(flags.mode)?,
+        floor: flags.floor,
+        filter: flags.project_filter,
+        physical: physical_stage(flags.physical_backend, flags.physical_table),
+        observation: Observation {
+            rustc: flags.rustc_version,
+            cargo_llvm_cov: flags.cargo_llvm_cov_version,
+            llvm_cov: Tool {
+                path: &cov_path,
+                sha256: &cov_hash,
+                version: flags.llvm_cov_version,
+            },
+            llvm_profdata: Tool {
+                path: &prof_path,
+                sha256: &prof_hash,
+                version: flags.llvm_profdata_version,
+            },
+        },
+    };
+    coverage::render(&coverage::metadata(request)?)
+}
+
+fn execute(action: Action, output: &mut impl Write) -> Result<(), Outcome> {
     let value = match action {
         Action::BookLibraries {
             messages,
@@ -302,31 +373,19 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             project_filter,
             physical_backend,
             physical_table,
-        } => {
-            let (cov_path, cov_hash) = coverage::executable_identity(&llvm_cov)?;
-            let (prof_path, prof_hash) = coverage::executable_identity(&llvm_profdata)?;
-            let request = Metadata {
-                mode: Mode::parse(&mode)?,
-                floor: &floor,
-                filter: &project_filter,
-                physical: physical_stage(physical_backend, physical_table.as_deref()),
-                observation: Observation {
-                    rustc: &rustc_version,
-                    cargo_llvm_cov: &cargo_llvm_cov_version,
-                    llvm_cov: Tool {
-                        path: &cov_path,
-                        sha256: &cov_hash,
-                        version: &llvm_cov_version,
-                    },
-                    llvm_profdata: Tool {
-                        path: &prof_path,
-                        sha256: &prof_hash,
-                        version: &llvm_profdata_version,
-                    },
-                },
-            };
-            coverage::render(&coverage::metadata(request)?)?
-        }
+        } => coverage_metadata(&CoverageFlags {
+            mode: &mode,
+            floor: &floor,
+            rustc_version: &rustc_version,
+            cargo_llvm_cov_version: &cargo_llvm_cov_version,
+            llvm_cov: &llvm_cov,
+            llvm_cov_version: &llvm_cov_version,
+            llvm_profdata: &llvm_profdata,
+            llvm_profdata_version: &llvm_profdata_version,
+            project_filter: &project_filter,
+            physical_backend,
+            physical_table: physical_table.as_deref(),
+        })?,
         Action::CoveragePhysical { log, group, table } => {
             let groups = coverage::selection(&table)?.groups;
             let selected = groups
@@ -341,18 +400,24 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             coverage::render(&serde_json::to_value(sources).map_err(Error::Json)?)?
         }
         Action::OracleRuns { root, records } => oracle_runs(&root, &records)?,
+        Action::CheckRulings { dir } => {
+            rulings(&dir)?;
+            Vec::new()
+        }
     };
     output.write_all(&value).map_err(|source| Error::Io {
         path: "<stdout>".into(),
         source,
-    })
+    })?;
+    Ok(())
 }
 fn main() -> ExitCode {
     match execute(Options::parse().command, &mut io::stdout().lock()) {
         Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
+        Err(Outcome::Maintenance(error)) => {
             eprintln!("Maintenance: FAIL: {error}");
             ExitCode::FAILURE
         }
+        Err(Outcome::Ruling) => ExitCode::FAILURE,
     }
 }
