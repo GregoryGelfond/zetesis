@@ -20,8 +20,8 @@ Asked: none (typed)
 Picked, 8:50 AM America/Chicago: "I want to make sure that we don't break the version 0.9.0 release in any way though"
 Meaning: recorded in [0008](0008-preserve-0.9.0.md); do not break the 0.9.0 release.
 
-Card: (title not in the record), 2026-12-04 9:17 AM America/Chicago
-Asked: (not in the record)
+Card: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", 2026-12-04 9:14 AM America/Chicago
+Asked: "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?"
 Picked: "Yes, two stages as proposed"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: additive changes
 in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes. This confirms the staging
@@ -164,7 +164,7 @@ impl themelios_solve::contract::Backend for Solver {
 
 Staged so that the 0.9.0 tag, release and every public item it exposes stay as they are
 ([0008](0008-preserve-0.9.0.md)). 0.9.0 published source only: see 0008 for what that covers.
-Gregory confirmed this staging at 9:17 AM America/Chicago, picking "Yes, two stages as proposed":
+Gregory confirmed this staging on the 9:14 AM America/Chicago card "Approve the two-stage plan (additive in 0.9.x, breaking in 0.10.0)?", picking "Yes, two stages as proposed":
 additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes.
 
 ### Stage A: additive, in 0.9.x (not breaking)
