@@ -38,6 +38,7 @@ mod help;
 mod host_failure_adapters;
 mod host_memory;
 mod human_output_limits;
+mod interrupted_incumbent;
 mod hybrid;
 mod inner_series;
 mod json_output;
