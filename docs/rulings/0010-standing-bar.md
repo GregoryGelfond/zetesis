@@ -40,6 +40,8 @@ single-source points restore CONTRIBUTING's library-first rules word for word: n
 beyond the library, views derived from the typed values, a CLI that only maps arguments, loads sources, selects
 views and handles exit, and the typed models, faults, limits and outcomes that belong to the capability.
 CONTRIBUTING's library-first paragraph and the matching `AGENTS.md` sentences become pointers to that section.
+This Context was later corrected to describe #38 as revised after Crucible's first review: a factual
+synchronisation, not a change to the ruling.
 [0001](0001-single-session-api.md) already organizes the session API around the fundamental objects and the
 questions asked of them. This ruling is the design of record that binds those practices, adds the
 mission-critical and diagnostic floor, and states the MVC single-source rule as a separate requirement from
