@@ -9,13 +9,15 @@ produced and reported and is not a gate.
 ## Decision
 
 Card: "Should zetesis CI on macOS match Linux?", 2026-12-04 8:50 AM America/Chicago
-Asked: Should zetesis CI on macOS match Linux?
+Asked: Should zetesis CI on macOS match Linux? Options: "Coverage on macOS too, one floor (recommended)" / "Every
+job on both" / "Leave CI as is"
 Picked: "Coverage on macOS too, one floor (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: run coverage on
 macOS too, with one floor from a single report, and keep proofs and book on Ubuntu.
 
 Card: "Gate zetesis coverage on the workspace all-features report alone?", 2026-12-04 10:45 AM America/Chicago
-Asked: Gate zetesis coverage on the workspace all-features report alone?
+Asked: Gate zetesis coverage on the workspace all-features report alone? Options: "Yes, the workspace report is the
+single report" / "No, keep both reports gating"
 Picked, typed (no option chosen): "I think we should on some level focus on the CPU work, since I think for zetesis we may have to revisit our use of wgpl and potentially use bespoke backends"
 Meaning: operationalization by Zetesis Architect: he did not confirm the workspace `--all-features` report as
 the sole gate. The single gating report is the CPU-path report, the `cli-cpu` profile in `scripts/coverage.sh`
@@ -25,7 +27,8 @@ workspace all-features (GPU-inclusive) report is not the authority. It is still 
 it also gates was left open in this answer and is closed by the card below.
 
 Card: "Should the workspace all-features report also gate zetesis coverage?", 2026-12-04 10:49 AM America/Chicago
-Asked: Should the workspace all-features report also gate zetesis coverage?
+Asked: Should the workspace all-features report also gate zetesis coverage? Options: "No: only cli-cpu gates;
+workspace is reported, not a gate (recommended)" / "Yes: keep a second, workspace floor as well"
 Picked: "No: only cli-cpu gates; workspace is reported, not a gate (recommended)"
 Meaning: recommendation he selected, prepared by Zetesis Architect: the workspace `--all-features` report is
 produced and reported but is not a gate, and the existing workspace floor check is retired.
@@ -107,10 +110,9 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
 
 ## Open items
 
-- **Direction to explore, not a ruling.** The owner's remark that zetesis may have to revisit its use of
-  "wgpl" and potentially use bespoke backends is noted in his words and is not interpreted here. A design
-  session is to be proposed through Chief of Staff. It bears on [0009](0009-performance-mandate.md) and the
-  linden handoff.
+- **Direction to explore, not a ruling.** The 10:45 Picked line in Decision is noted and is not interpreted
+  here. A design session is to be proposed through Chief of Staff. It bears on
+  [0009](0009-performance-mandate.md) and the linden handoff.
 
 ## 0.9.0 compatibility
 
@@ -142,7 +144,7 @@ For Forge, in order, each a scoped PR:
    `workspace_floor_exit` fails the script (`204–206`) before the `cli-cpu` verdict is considered. The
    workspace report itself is still built at `coverage.sh:178`. `scripts/check.sh` has no separate floor
    logic: its `coverage` mode (`check.sh:194`) only invokes `coverage.sh`. The hosted job fails by running
-   `./scripts/coverage.sh gate` (`.github/workflows/checks.yml:104`). `scripts/coverage-ratchet.sh` ratchets
+   `./scripts/coverage.sh gate` (`.github/workflows/checks.yml:101`). `scripts/coverage-ratchet.sh` ratchets
    the single file `scripts/coverage-floor.txt` and does not itself apply a per-profile floor; after this
    change that file is the `cli-cpu` floor only. CONTRIBUTING (`368–370`, and the "both independent 91% line
    coverage floors" sentence at `331`) still describes two gates and is updated in the same change as step 2.

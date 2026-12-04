@@ -19,7 +19,8 @@ The measurement definition, size classes and milestone thresholds in this ruling
 operationalization.
 
 Card: "Confirm 0009's measurement, size classes and milestones?", 2026-12-04 10:47 AM America/Chicago
-Asked: Confirm 0009's measurement, size classes and milestones?
+Asked: Confirm 0009's measurement, size classes and milestones? Options: "Confirm, and add clingo 6 as a second
+reference" / "Confirm as written (clingo 5.8.2 only)" / "Walk me through it first"
 Picked, typed (no option chosen): "clingo 6 can be a second reference but it's input language is different, so we should aim for clingo 5.8.3 in reality. We should target CPU first, then GPU with the GPU work being aimed at completely surpassing the CPU performance of zetesis (and therefore clingo as well). Does this make asense? When it comes to clingo 5.8.X vs. clingo 6 we can use both on those programs where the syntax is identical."
 Meaning: operationalization by Zetesis Architect: the measurement, size classes and milestones are confirmed,
 with three amendments. The primary reference is clingo 5.8.3, pinned exactly; the pin has not changed yet and

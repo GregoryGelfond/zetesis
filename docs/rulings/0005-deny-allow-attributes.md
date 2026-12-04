@@ -7,7 +7,8 @@
 ## Decision
 
 Card: "Deny allow_attributes in zetesis?", 2026-12-04 8:50 AM America/Chicago
-Asked: Deny allow_attributes in zetesis?
+Asked: Deny allow_attributes in zetesis? Options: "Compiler deny, drop audit duplicate (recommended)" / "Deny in
+both places" / "Keep the audit only"
 Picked: "Compiler deny, drop audit duplicate (recommended)"
 Meaning: recommendation he selected, prepared by Chief of Staff and Zetesis Architect: deny
 `allow_attributes` in the workspace lints, remove the audit's duplicate `#[allow]` check, and keep its
