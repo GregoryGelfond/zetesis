@@ -164,3 +164,120 @@ fn residual_from_raw_round_trips() {
         ResidualSkip::none()
     );
 }
+
+fn compiled_bind(source: &str) -> crate::formula::Preparation {
+    crate::formula_support::testing::prepare(source)
+}
+
+fn bind_is_worker_pure(source: &str, mark_bound: bool) -> bool {
+    let mut prepared = compiled_bind(source);
+    let location = prepared.location;
+    let rule = prepared
+        .program
+        .rules_without_facts_mut()
+        .iter_mut()
+        .find(|rule| {
+            rule.body
+                .iter()
+                .any(|literal| matches!(literal, crate::formula_ir::LiteralIr::Bind { .. }))
+        })
+        .unwrap_or_else(|| panic!("no bind in {source}"));
+    let variables = rule.body_variables;
+    let value = rule
+        .body
+        .iter_mut()
+        .find_map(|literal| match literal {
+            crate::formula_ir::LiteralIr::Bind { value, .. } => Some(value),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no bind in {source}"));
+    let mut bound = vec![0; variables.div_ceil(64).max(1)];
+    if mark_bound {
+        let slot = value
+            .nodes
+            .iter()
+            .find_map(|node| match node {
+                crate::formula_ir::Operation::Variable(slot) => Some(*slot),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("no variable in {source}"));
+        super::set_bit(&mut bound, slot);
+    }
+    let mut counters = crate::formula_support::Counters::default();
+    super::integer_bind(
+        value,
+        &bound,
+        variables,
+        &crate::FormulaLimits::default(),
+        &mut counters,
+        location,
+    )
+    .unwrap_or_else(|error| panic!("{source}: {error}"))
+}
+
+#[test]
+fn a_bound_sum_is_an_integer_bind() {
+    assert!(bind_is_worker_pure("p(Y) :- q(X), Y = X + 1.", true));
+}
+
+#[test]
+fn an_unbound_sum_is_not_an_integer_bind() {
+    assert!(!bind_is_worker_pure("p(Y) :- q(X), Y = X + 1.", false));
+}
+
+#[test]
+fn a_bound_absolute_value_is_an_integer_bind() {
+    assert!(bind_is_worker_pure("p(Y) :- q(X), Y = |X|.", true));
+}
+
+#[test]
+fn one_out_of_range_sum_operand_is_not_an_integer_bind() {
+    let mut prepared = compiled_bind("p(Y) :- q(X), Y = X + 1.");
+    let location = prepared.location;
+    let rule = prepared
+        .program
+        .rules_without_facts_mut()
+        .iter_mut()
+        .find(|rule| {
+            rule.body
+                .iter()
+                .any(|literal| matches!(literal, crate::formula_ir::LiteralIr::Bind { .. }))
+        })
+        .expect("sum bind");
+    let variables = rule.body_variables;
+    let value = rule
+        .body
+        .iter_mut()
+        .find_map(|literal| match literal {
+            crate::formula_ir::LiteralIr::Bind { value, .. } => Some(value),
+            _ => None,
+        })
+        .expect("sum bind");
+    let length = value.nodes.len();
+    let slot = value.nodes.iter().find_map(|node| match node {
+        crate::formula_ir::Operation::Variable(slot) => Some(*slot),
+        _ => None,
+    });
+    let mut shifted = false;
+    for node in &mut value.nodes {
+        if let crate::formula_ir::Operation::Binary(_, _, right) = node {
+            *right = length;
+            shifted = true;
+            break;
+        }
+    }
+    assert!(shifted, "a sum is a binary node");
+    let mut bound = vec![0; variables.div_ceil(64).max(1)];
+    super::set_bit(&mut bound, slot.expect("sum variable"));
+    let mut counters = crate::formula_support::Counters::default();
+    let pure = super::integer_bind(
+        value,
+        &bound,
+        variables,
+        &crate::FormulaLimits::default(),
+        &mut counters,
+        location,
+    )
+    .expect("bounds check");
+    assert!(!pure, "an operand past the node list is not worker-pure");
+}

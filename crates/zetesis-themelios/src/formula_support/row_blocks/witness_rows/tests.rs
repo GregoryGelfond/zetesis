@@ -1001,3 +1001,31 @@ fn keyed_heads_keep_pending_support_exact() {
         assert_eq!(report.heads, expected, "workers={count}");
     }
 }
+
+fn illegal_width_is_rejected(width: super::WitnessWidth) {
+    let checked = std::panic::catch_unwind(|| width.require(crate::test_support::location()));
+    match checked {
+        Err(_) | Ok(Err(_)) => {}
+        Ok(Ok(())) => panic!("an illegal staged width was accepted"),
+    }
+}
+
+#[test]
+fn a_staged_row_shorter_than_its_patterns_is_rejected() {
+    illegal_width_is_rejected(super::WitnessWidth {
+        rows: 1,
+        unchanged: 0,
+        expected: 2,
+        first: false,
+    });
+}
+
+#[test]
+fn a_reused_prefix_longer_than_its_row_is_rejected() {
+    illegal_width_is_rejected(super::WitnessWidth {
+        rows: 2,
+        unchanged: 3,
+        expected: 2,
+        first: false,
+    });
+}
