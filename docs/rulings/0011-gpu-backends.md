@@ -208,8 +208,9 @@ GPU address is to be measured, not assumed.
 	}
 	```
 
-	`HostFault` keeps the typed failures `GpuError` keeps today: adapter, capacity, allocation, validation,
-	device, timeout and `Busy` are failures, never verdicts.
+	`HostFault` keeps every failure kind `GpuErrorKind` defines today (`crates/zetesis-wgpu/src/lib.rs`). This
+	ruling does not restate that list; the enum is its single source. Every kind is a failure, never a verdict.
+	`Interrupted` in particular means no complete batch was returned.
 5. **Kernels have one source, chosen by a spike.** The candidates are Slang and CubeCL. The spike runs one real
    zetesis kernel, formula propagation through `GpuFormulaOracle::propagate_batch`, on the owner's Mac in three
    forms: the current wgpu kernel, a hand-written native Metal kernel, and each candidate's kernel on Metal. Each
