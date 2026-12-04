@@ -533,10 +533,193 @@ These are the pairs this survey does not classify.
 
 AMBIGUOUS count: 68.
 
+## Release binary size
+
+`cargo-bloat` 0.12.1 and `cargo-llvm-lines` 0.4.48, both installed with
+`cargo +1.97.1 install --locked`. The compiler is `rustc` 1.97.1
+(`8bab26f4f68e0e26f0bb7960be334d5b520ea452`, 2026-07-14), host
+`x86_64-unknown-linux-gnu`, LLVM 22.1.6. The runs started at
+2026-12-04T19:57:25Z on source
+`0e2888fc689474799bf32d4a052b5100801feb8c`. At the time of this writing,
+`git diff 0e2888fc689474799bf32d4a052b5100801feb8c -- crates Cargo.toml Cargo.lock`
+is empty. The package is `zetesis-cli`, the binary name is `zetesis`, and the
+profile is `release` (`lto = "fat"`, `codegen-units = 1` in the workspace
+`Cargo.toml`). Default features are on, and `default = ["gpu"]`.
+
+The target directory for bloat was `/tmp/survey-targets/bloat`, so this build
+is not the `target/` measured after `scripts/check.sh full`.
+
+```sh
+cargo bloat --locked --release -j 2 -p zetesis-cli --bin zetesis -n 20 \
+  --target-dir /tmp/survey-targets/bloat
+```
+
+That command exited 0. Its table trims function names. The same binary was
+read again at 2026-12-04T20:04:05Z with `--wide` and `-j 1`, which also exited
+0 and printed the names below. File size of
+`/tmp/survey-targets/bloat/release/zetesis` is 28712800 bytes, mtime
+2026-12-04T20:03:36Z, sha256
+`a7c22affc09440f32feb8ffde29de3f8d361eb8f116c32fccbe9bc5d32179677`.
+
+```text
+ File  .text     Size             Crate Name
+ 0.4%   0.6% 112.9KiB themelios_program themelios_program::transform::cross_product::<alloc::vec::Vec<themelios_program::program::rule::BodyElement>>
+ 0.3%   0.4%  73.6KiB       zetesis_cli zetesis_cli::publication::solve::<zetesis_cli::view::session::Session<zetesis_cli::view::builtin::Builtin<&mut std::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutLock>>>, std::io::stdio::StderrLock>
+ 0.2%   0.3%  66.1KiB       zetesis_cli <zetesis_cli::options::Options as clap_builder::derive::Args>::augment_args
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u32, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u32, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  53.4KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::reason_hooks::Logged>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u32, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u32, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  52.5KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16, zetesis_algebra::class::AnswerSetsSought, zetesis_ferraris::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  51.9KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  51.9KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<usize>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  51.9KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+ 0.2%   0.3%  51.9KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u16>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::shared_budget::WorkLease>>
+ 0.2%   0.3%  51.9KiB  zetesis_ferraris <zetesis_ferraris::regions::NarrowingState<u32>>::close_events::<zetesis_stable::ferraris::regions::BudgetQuota<zetesis_stable::budget::quota::LocalQuota>>
+66.1%  93.7%  18.1MiB                   And 14564 smaller methods. Use -n N to show more.
+70.6% 100.0%  19.3MiB                   .text section size, the file size is 27.4MiB
+```
+
+```sh
+cargo bloat --locked --release -j 2 -p zetesis-cli --bin zetesis --crates -n 0 \
+  --target-dir /tmp/survey-targets/bloat
+```
+
+That command exited 0. Its output, including the tool's own note:
+
+```text
+ File  .text     Size Crate
+17.4%  24.7%   4.8MiB zetesis_themelios
+13.9%  19.7%   3.8MiB zetesis_ferraris
+10.1%  14.3%   2.8MiB std
+ 5.4%   7.6%   1.5MiB themelios_program
+ 4.3%   6.0%   1.2MiB naga
+ 2.9%   4.2% 824.8KiB zetesis_core
+ 2.1%   3.0% 588.5KiB zetesis_cli
+ 1.9%   2.7% 543.9KiB wgpu_core
+ 1.9%   2.7% 541.2KiB zetesis_validation
+ 1.4%   1.9% 384.1KiB zetesis_stable
+ 0.9%   1.3% 263.1KiB clap_builder
+ 0.9%   1.3% 259.7KiB themelios_analysis
+ 0.9%   1.3% 255.8KiB wgpu_hal
+ 0.9%   1.3% 249.4KiB serde_json
+ 0.9%   1.3% 247.8KiB zetesis_solve
+ 0.7%   1.0% 205.9KiB zetesis_wgpu
+ 0.6%   0.8% 158.8KiB serde_core
+ 0.4%   0.5% 106.8KiB themelios_syntax
+ 0.3%   0.4%  83.6KiB wgpu
+ 0.3%   0.4%  76.3KiB zetesis_algebra
+ 0.2%   0.3%  68.7KiB zetesis_domain
+ 0.2%   0.3%  64.1KiB rayon_core
+ 0.2%   0.3%  52.9KiB zetesis_objective
+ 0.2%   0.2%  43.9KiB ash
+ 0.1%   0.2%  30.4KiB codespan_reporting
+ 0.1%   0.1%  26.8KiB themelios_base
+ 0.1%   0.1%  25.4KiB hashbrown
+ 0.1%   0.1%  17.9KiB gpu_allocator
+ 0.1%   0.1%  17.0KiB wgpu_types
+ 0.1%   0.1%  15.5KiB zetesis_presentation
+ 0.1%   0.1%  15.2KiB autocfg
+ 0.1%   0.1%  14.7KiB smallvec
+ 0.1%   0.1%  14.1KiB [Unknown]
+ 0.0%   0.1%  13.2KiB proc_macro2
+ 0.0%   0.1%  12.4KiB sha2
+ 0.0%   0.1%  12.1KiB heck
+ 0.0%   0.0%   7.7KiB rayon
+ 0.0%   0.0%   7.5KiB zetesis_backend
+ 0.0%   0.0%   6.8KiB pollster
+ 0.0%   0.0%   6.8KiB tempfile
+ 0.0%   0.0%   6.1KiB parking_lot
+ 0.0%   0.0%   6.0KiB libm
+ 0.0%   0.0%   5.6KiB serde
+ 0.0%   0.0%   5.5KiB indexmap
+ 0.0%   0.0%   5.4KiB memchr
+ 0.0%   0.0%   5.0KiB crossbeam_epoch
+ 0.0%   0.0%   4.7KiB rowan
+ 0.0%   0.0%   4.4KiB arrayvec
+ 0.0%   0.0%   3.2KiB crossbeam_deque
+ 0.0%   0.0%   3.2KiB raw_window_handle
+ 0.0%   0.0%   2.8KiB signal_hook
+ 0.0%   0.0%   2.7KiB strsim
+ 0.0%   0.0%   2.6KiB libloading
+ 0.0%   0.0%   2.5KiB anstream
+ 0.0%   0.0%   2.4KiB half
+ 0.0%   0.0%   2.3KiB zetesis_telemetry
+ 0.0%   0.0%   2.3KiB signal_hook_registry
+ 0.0%   0.0%   2.0KiB itoa
+ 0.0%   0.0%   1.8KiB parking_lot_core
+ 0.0%   0.0%   1.6KiB anstyle
+ 0.0%   0.0%   1.5KiB version_check
+ 0.0%   0.0%   1.5KiB litrs
+ 0.0%   0.0%   1.2KiB unicode_width
+ 0.0%   0.0%   1.2KiB zmij
+ 0.0%   0.0%   1.1KiB zetesis
+ 0.0%   0.0%   1.1KiB foldhash
+ 0.0%   0.0%   1.0KiB wgpu_naga_bridge
+ 0.0%   0.0%     935B bit_set
+ 0.0%   0.0%     841B clap_lex
+ 0.0%   0.0%     814B rustix
+ 0.0%   0.0%     798B syn
+ 0.0%   0.0%     650B getrandom
+ 0.0%   0.0%     530B digest
+ 0.0%   0.0%     492B fastrand
+ 0.0%   0.0%     401B naga_types
+ 0.0%   0.0%     341B __rustc
+ 0.0%   0.0%     127B bit_vec
+ 0.0%   0.0%      28B crossbeam_utils
+70.6% 100.0%  19.3MiB .text section size, the file size is 27.4MiB
+
+Note: numbers above are a result of guesswork. They are not 100% correct and never will be.
+```
+
+`cargo llvm-lines` does not link the binary it counts. After the command,
+`find /tmp/survey-targets/llvm-lines/release -type f -name zetesis` printed
+nothing. The target directory was `/tmp/survey-targets/llvm-lines`.
+
+```sh
+cargo llvm-lines --locked --release -j 2 -p zetesis-cli --bin zetesis \
+  --target-dir /tmp/survey-targets/llvm-lines
+```
+
+Exit 0. Finished 2026-12-04T20:08:49Z. The report has 27227 lines. The total
+and the first 20 functions:
+
+```text
+  Lines                  Copies               Function name
+  -----                  ------               -------------
+  5242019                30907                (TOTAL)
+    22011 (0.4%,  0.4%)      1 (0.0%,  0.0%)  themelios_program[f5fc49c704c05825]::transform::cross_product::<alloc[24b8200b0946867]::vec::Vec<themelios_program[f5fc49c704c05825]::program::rule::BodyElement>>
+    11035 (0.2%,  0.6%)      1 (0.0%,  0.0%)  wgpu_core[251d5ea362dbea38]::command::render::encode_render_pass
+    10340 (0.2%,  0.8%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10340 (0.2%,  1.0%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+    10340 (0.2%,  1.2%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10340 (0.2%,  1.4%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+    10338 (0.2%,  1.6%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10338 (0.2%,  1.8%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::reason_hooks::Probe>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+    10034 (0.2%,  2.0%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10034 (0.2%,  2.2%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+    10034 (0.2%,  2.4%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10034 (0.2%,  2.6%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+    10031 (0.2%,  2.8%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+    10031 (0.2%,  3.0%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize, zetesis_algebra[16d5bc721da8fe86]::class::AnswerSetsSought, zetesis_ferraris[8425221fd3da5444]::regions::minimized::hooks::Observed>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+     9974 (0.2%,  3.2%)      1 (0.0%,  0.0%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+     9974 (0.2%,  3.3%)      1 (0.0%,  0.1%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u16>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+     9974 (0.2%,  3.5%)      1 (0.0%,  0.1%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+     9974 (0.2%,  3.7%)      1 (0.0%,  0.1%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<u32>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+     9971 (0.2%,  3.9%)      1 (0.0%,  0.1%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::quota::LocalQuota>>
+     9971 (0.2%,  4.1%)      1 (0.0%,  0.1%)  <zetesis_ferraris[8425221fd3da5444]::regions::NarrowingState<usize>>::close_events::<zetesis_stable[b63fdbd93ec913ce]::ferraris::regions::BudgetQuota<zetesis_stable[b63fdbd93ec913ce]::budget::shared_budget::WorkLease>>
+```
+
 ## Other Ruling 3 measurements
 
-CRAP scores, the rustdoc-JSON public API listing, `cargo udeps`,
-`cargo llvm-lines`, `cargo bloat`, and `target/` size after
-`scripts/check.sh full` are not in this revision of the file.
-The macOS `target/` row stays blank until Forge fills it from gregory-mac.
-
+CRAP scores, the rustdoc-JSON public API listing, `cargo udeps`, and
+`target/` size after `scripts/check.sh full` are not in this revision of
+the file. The macOS `target/` row stays blank until Forge fills it from
+gregory-mac.
