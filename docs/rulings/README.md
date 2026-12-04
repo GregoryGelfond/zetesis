@@ -1,0 +1,56 @@
+# Design rulings
+
+A ruling records one standing design decision of the project owner, Gregory Gelfond: the decision in his
+own words, the context that forced it, the precise rule that follows, what it costs, and how it is
+implemented and checked. **Rulings are the single source of truth for standing design decisions.** A
+decision that is not here is not standing. Where a contributor guide, handoff, design note or review
+comment disagrees with an accepted ruling, the ruling governs and the other text is corrected.
+
+Rulings decide direction and constraints. [Design notes](../design/README.md) argue a design and record its
+measured evidence; the [manual](../book/index.md) documents supported behavior. A ruling links the notes and
+pages it depends on instead of restating them.
+
+## Numbering and files
+
+- One file per ruling, named `NNNN-short-title.md`, numbered in order of acceptance from `0000`. A number is
+  never reused.
+- A ruling is changed by a later ruling that supersedes it. The old file stays, its status becomes
+  `Superseded by NNNN`, and the new ruling names what it replaces. Typographical and link repairs are the only
+  edits to an accepted ruling.
+- Each ruling has these sections in this order: Status, Date, Decision, Context, Ruling, Consequences,
+  0.9.0 compatibility, Implementation notes. Dates are America/Chicago.
+- The Decision section quotes the owner's words verbatim and unedited. Everything else is drafting: the owner
+  decided the quoted text, not the drafting around it, and a ruling says so where it fills gaps.
+
+## Status values
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Drafted for the owner's confirmation. It binds nobody and is not implemented. |
+| Accepted | The owner has decided it. It binds now, and its implementation is scheduled work. |
+| Accepted-deferred-to-`<version>` | Accepted, but the part that cannot land without a breaking change waits for the named release. Its additive preparation lands first, in the earlier release line. |
+| Superseded | Replaced by a later ruling, which it names. Kept for the record. |
+
+A ruling whose status is Accepted binds the code once its implementation merges; until then the repository
+may disagree with it, and that disagreement is the implementation's backlog, not a defect in the ruling.
+
+## 0.9.0 is fixed
+
+[Ruling 0008](0008-preserve-0.9.0.md) applies to every other ruling: the published 0.9.0 tag, release and
+public API stay intact. Each ruling states under "0.9.0 compatibility" whether it is breaking and, if so, when
+and how it lands.
+
+## Index
+
+| # | Title | Status | Breaking for 0.9.0 callers |
+| --- | --- | --- | --- |
+| [0000](0000-standing-rulings.md) | Standing rulings of the Codex handoff | Proposed (dispositions); structure accepted | No |
+| [0001](0001-single-session-api.md) | One session API, one `WorldView`, one `Grounder` | Accepted-deferred-to-0.10.0 | Stage B only |
+| [0002](0002-corpus-consolidation.md) | One corpus under `validation/corpus` | Accepted-deferred-to-0.10.0 | Stage B only |
+| [0003](0003-license-mit.md) | MIT license only | Accepted | No |
+| [0004](0004-ub-mode.md) | `check.sh ub`: Miri and AddressSanitizer | Accepted | No |
+| [0005](0005-deny-allow-attributes.md) | Deny `allow_attributes` | Accepted | No |
+| [0006](0006-themelios-pin.md) | The Cargo pin is the themelios source of truth | Accepted | No |
+| [0007](0007-macos-coverage.md) | Coverage on macOS with one floor from one report | Accepted | No |
+| [0008](0008-preserve-0.9.0.md) | Preserve the 0.9.0 release | Accepted | No |
+| [0009](0009-performance-mandate.md) | Performance mandate against clingo | Accepted | No |
