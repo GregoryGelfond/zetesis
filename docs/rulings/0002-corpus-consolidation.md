@@ -7,9 +7,23 @@ Moving the files waits for 0.10.0 (Stage B).
 
 ## Decision
 
-> "Corpus: consolidate in zetesis under validation/corpus with a stable manifest; no shared corpus with linden."
-> Gregory Gelfond, 2026-12-04 8:49 AM America/Chicago. This is final and supersedes an earlier answer, which
-> proposed a corpus shared with linden. linden has its own corpus.
+First, at 8:48 AM America/Chicago on the card "Shared test corpus for zetesis and linden?", he picked:
+
+> "Extract a versioned, solver-neutral corpus (recommended)"
+
+He withdrew that at 8:48 AM by typing "wait - no" and then "linden has it's own corpus".
+
+Final, at 8:49 AM America/Chicago on the card "Zetesis corpus, now that linden has its own?", he picked:
+
+> "Consolidate in zetesis"
+
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is the
+prose that preceded the final card: consolidate under `validation/corpus` with a stable manifest, and
+drop the shared-with-linden goal. The withdrawn first pick is not standing.
+
+Staging, same day 9:17 AM America/Chicago, picked: "Yes, two stages as proposed". This confirms the
+staging already written below: additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9`
+kept for hotfixes.
 
 ## Context
 
@@ -118,6 +132,8 @@ validation/corpus/
 
 The tag does not move. Path moves happen on `main` only, so `v0.9.0` reproduces from its own tree with every
 file where the release recorded it ([0008](0008-preserve-0.9.0.md)).
+Gregory confirmed this staging at 9:17 AM America/Chicago, picking "Yes, two stages as proposed":
+additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes.
 
 - **Stage A, additive, 0.9.x.** Add `validation/corpus/manifest.json` (schema 3) as an *index* over the current
   locations, with ids and aliases but no moves. Add the missing Guerin, planning and reported-default inputs

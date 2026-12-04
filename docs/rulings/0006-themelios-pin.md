@@ -6,8 +6,11 @@
 
 ## Decision
 
-> "themelios pin: keep the Cargo git pin as the single source; generate the docs reference from it."
-> Gregory Gelfond, 2026-12-04 8:50 AM America/Chicago
+> "Cargo git pin, docs generated (recommended)"
+> Picked on the card "How should zetesis pin themelios?", 2026-12-04 8:50 AM America/Chicago.
+
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to keep
+the Cargo git pin as the single source and generate the docs reference from it.
 
 ## Context
 

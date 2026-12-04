@@ -6,8 +6,11 @@
 
 ## Decision
 
-> "License: stay MIT only."
-> Gregory Gelfond, 2026-12-04 8:49 AM America/Chicago
+> "Stay MIT only"
+> Picked on the card "Zetesis license?", 2026-12-04 8:49 AM America/Chicago.
+
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is to stay
+MIT only.
 
 ## Context
 

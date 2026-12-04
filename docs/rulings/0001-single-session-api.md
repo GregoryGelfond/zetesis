@@ -8,11 +8,19 @@ breaking stage (B) waits for 0.10.0. Stage B is the only part that breaks anythi
 
 ## Decision
 
-> "API: Session is the only API; themelios Backend becomes a thin adapter; one WorldView where an empty complete family means Inconsistent; one Grounder."
-> Gregory Gelfond, 2026-12-04 8:48 AM America/Chicago
+> "Session only, facade becomes adapter (recommended)"
+> Picked on the card "Zetesis public API and WorldView?", 2026-12-04 8:48 AM America/Chicago.
 
-Constraint, same day 8:50 AM: "I want to make sure that we don't break the version 0.9.0 release in any way
-though" ([0008](0008-preserve-0.9.0.md)).
+The recommendation he selected (option text prepared by Chief of Staff and Zetesis Architect) is that
+Session is the only API; the themelios Backend becomes a thin adapter; there is one WorldView where an
+empty complete family means Inconsistent; and there is one Grounder.
+
+Constraint, typed the same day at 8:50 AM America/Chicago: "I want to make sure that we don't break the
+version 0.9.0 release in any way though" ([0008](0008-preserve-0.9.0.md)).
+
+Staging, same day 9:17 AM America/Chicago, picked: "Yes, two stages as proposed". This confirms the
+staging already written below: additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9`
+kept for hotfixes.
 
 ## Context
 
@@ -151,6 +159,8 @@ impl themelios_solve::contract::Backend for Solver {
 
 Staged so that the 0.9.0 tag, release and every public item it exposes stay as they are
 ([0008](0008-preserve-0.9.0.md)). 0.9.0 published source only: see 0008 for what that covers.
+Gregory confirmed this staging at 9:17 AM America/Chicago, picking "Yes, two stages as proposed":
+additive changes in 0.9.x, breaking changes in 0.10.0, with `release/0.9` kept for hotfixes.
 
 ### Stage A: additive, in 0.9.x (not breaking)
 
