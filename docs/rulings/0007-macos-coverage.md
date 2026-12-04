@@ -1,9 +1,8 @@
 # 0007 Coverage on macOS, one floor from one report
 
-**Status:** Confirmed in part, with one open fork. Coverage on macOS as well as Linux, with one floor from a
-single report, enforced by local `scripts/check.sh` on both hosts, is confirmed. The owner did not confirm the
-drafter's reading that the workspace `--all-features` report is that report. The single confirmed gating report
-is the `cli-cpu` profile. Whether the workspace report also gates is awaiting the owner's decision.
+**Status:** Confirmed. Coverage runs on macOS as well as Linux, with one floor from a single report, the
+`cli-cpu` profile, enforced by local `scripts/check.sh` on both hosts. The workspace `--all-features` report is
+produced and reported and is not a gate.
 
 **Date:** 2026-12-04
 
@@ -23,7 +22,13 @@ the sole gate. The single gating report is the CPU-path report, the `cli-cpu` pr
 (`gpu` feature off). That is still one floor from a single report, consistent with the 8:50 pick, and it is
 enforced by local `scripts/check.sh` on macOS and Linux ([0000](0000-standing-rulings.md#the-local-floor)). The
 workspace all-features (GPU-inclusive) report is not the authority. It is still produced and reported. Whether
-it also gates is awaiting the owner's decision.
+it also gates was left open in this answer and is closed by the card below.
+
+Card: "Should the workspace all-features report also gate zetesis coverage?", 2026-12-04 10:49 AM America/Chicago
+Asked: Should the workspace all-features report also gate zetesis coverage?
+Picked: "No: only cli-cpu gates; workspace is reported, not a gate (recommended)"
+Meaning: recommendation he selected, prepared by Zetesis Architect: the workspace `--all-features` report is
+produced and reported but is not a gate, and the existing workspace floor check is retired.
 
 ## Context
 
@@ -68,11 +73,10 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
    locally on macOS and Linux and sets the floor in `scripts/coverage-floor.txt` from that fresh baseline. The
    number is not guessed and is not copied from the workspace figure. The ratchet still never lowers the floor
    without a ruling.
-3. **The workspace `--all-features` report is not the authority.** It is still produced and reported. It is the
-   only profile that can include Metal- or Vulkan-compiled code and the reviewed physical tests attached by
-   `scripts/check.sh coverage --metal` or `--vulkan`. Whether it also gates, under a floor of its own or the
-   same number, is awaiting the owner's decision (see [Open items](#open-items)). Until that decision, the
-   existing workspace floor check is left in place, so a gate is not dropped silently.
+3. **The workspace `--all-features` report is produced and reported, and is not a gate.** It is the only
+   profile that can include Metal- or Vulkan-compiled code and the reviewed physical tests attached by
+   `scripts/check.sh coverage --metal` or `--vulkan`. The existing workspace floor check is retired. The
+   single floor in `scripts/coverage-floor.txt` applies only to `cli-cpu`.
 4. **The host of record for claims is macOS.** The badge, release notes and later release records cite the
    macOS `cli-cpu` report, and name the profile, as CONTRIBUTING requires. The 0.9.0 badge and release record
    stay as dated records of that release ([0008](0008-preserve-0.9.0.md)). A published workspace figure, when
@@ -88,8 +92,8 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
 - The confirmed gate is the CPU-path population, including lines that exist only with `gpu` off (the front shim
   and CPU-only paths). The earlier draft, which would have dropped that gate in favour of the workspace report,
   is withdrawn.
-- The workspace report continues to be measured. Dropping or keeping it as a second gate waits on the open
-  fork; the check is not removed in the meantime.
+- The workspace report continues to be measured and may be published with its profile named. It does not
+  gate, and its floor check is retired.
 - The README badge for post-0.9.0 claims names the `cli-cpu` profile, the host and the measured value. The
   0.9.0 badge is left as a record of that release.
 - Two hosts double the hosted coverage job's cost, which matters while hosted minutes are limited. The hosted
@@ -98,12 +102,11 @@ revision, profile and backend scope" (CONTRIBUTING, repository presentation).
 - Tests that pin the two-profile schedule
   (`crates/zetesis-maintenance/tests/integration/coverage_workflow.rs`, including
   `portable_profiles_keep_the_exact_separate_schedule` at `9` and `coverage_retains_both_independent_floor_failures`
-  at `780`) stay as they are until the fork is decided; they change only with that decision.
+  at `780`) change when the workspace floor check is retired: the `cli-cpu` gate remains, and a workspace
+  miss no longer fails the run.
 
 ## Open items
 
-- **Fork, awaiting the owner's decision.** Whether the `workspace` (`--all-features`, GPU-inclusive) report
-  also gates, as a second floor, or is only measured and reported. The confirmed gate is `cli-cpu` either way.
 - **Direction to explore, not a ruling.** The owner's remark that zetesis may have to revisit its use of
   "wgpl" and potentially use bespoke backends is noted in his words and is not interpreted here. A design
   session is to be proposed through Chief of Staff. It bears on [0009](0009-performance-mandate.md) and the
@@ -118,7 +121,7 @@ measures.
 
 ## Implementation notes
 
-For Forge, in order, each a scoped PR. Steps 3 and 4 wait on the open fork.
+For Forge, in order, each a scoped PR:
 
 1. Re-measure the `cli-cpu` report locally on macOS and on Linux, and set `scripts/coverage-floor.txt` from that
    fresh baseline (or confirm that 91 is still the right floor for this report alone). Do not guess, and do not
@@ -129,11 +132,20 @@ For Forge, in order, each a scoped PR. Steps 3 and 4 wait on the open fork.
    Acceptance: the documentation link check passes.
 3. `.github/workflows/checks.yml`: matrix `os: [ubuntu-latest, macos-latest]` on the `coverage` job; artifact
    name `${{ matrix.os }}-coverage-${{ github.sha }}`; keep `fetch-depth: 0` and the ratchet step; leave `book`
-   and `proofs` on `ubuntu-latest`. Do not drop the workspace floor check until the fork is decided.
-   Acceptance: when hosted minutes are available, the coverage jobs are green on a PR and a macOS run reports
-   the `cli-cpu` figure; otherwise the local `scripts/check.sh coverage` passes on macOS and Linux and the PR
-   says so.
-4. After the fork is decided: `scripts/coverage.sh` and the `coverage_workflow` tests keep or drop the
-   workspace floor check accordingly, and update `floors.tsv` and the status file. Acceptance:
-   `cargo test -p zetesis-maintenance` passes; the confirmed `cli-cpu` gate still fails when its floor is
-   missed.
+   and `proofs` on `ubuntu-latest`. The job still retains the workspace report as an artifact
+   (`.github/workflows/checks.yml:115–116`). Acceptance: when hosted minutes are available, the coverage jobs
+   are green on a PR and a macOS run reports the `cli-cpu` figure; otherwise the local `scripts/check.sh
+   coverage` passes on macOS and Linux and the PR says so.
+4. Retire the workspace floor check, leaving the workspace report in place. The check lives in
+   `scripts/coverage.sh:184–206`: in `gate` mode the workspace population is held to `--fail-under-lines`
+   (`187–194`), its verdict is written to `target/coverage/floors.tsv` (`194`), and a non-zero
+   `workspace_floor_exit` fails the script (`204–206`) before the `cli-cpu` verdict is considered. The
+   workspace report itself is still built at `coverage.sh:178`. `scripts/check.sh` has no separate floor
+   logic: its `coverage` mode (`check.sh:194`) only invokes `coverage.sh`. The hosted job fails by running
+   `./scripts/coverage.sh gate` (`.github/workflows/checks.yml:104`). `scripts/coverage-ratchet.sh` ratchets
+   the single file `scripts/coverage-floor.txt` and does not itself apply a per-profile floor; after this
+   change that file is the `cli-cpu` floor only. CONTRIBUTING (`368–370`, and the "both independent 91% line
+   coverage floors" sentence at `331`) still describes two gates and is updated in the same change as step 2.
+   Update `crates/zetesis-maintenance/tests/integration/coverage_workflow.rs`, including
+   `coverage_retains_both_independent_floor_failures` at `780`. Acceptance: `cargo test -p zetesis-maintenance`
+   passes; missing the `cli-cpu` floor still fails the run; missing a workspace percentage does not.

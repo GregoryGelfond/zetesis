@@ -1,9 +1,10 @@
 # 0009 Performance mandate against clingo
 
-**Status:** Accepted, as a program goal. The goal and the statement that it binds all performance work are
-the owner's. The measurement definition, the size classes and the milestone thresholds below are the drafter's
-operationalization of that goal and are offered for the owner's confirmation. A later ruling that changes them
-supersedes this one.
+**Status:** Confirmed with amendments. The goal and the statement that it binds all performance work are the
+owner's. The measurement definition, the size classes and the milestone thresholds are confirmed, with the
+amendments in the second Decision block: clingo 5.8.3 is the primary reference, clingo 6 is a second reference
+on the identical-syntax set, and work is CPU first, then GPU, with the GPU target set against zetesis's own
+CPU performance.
 
 **Date:** 2026-12-04
 
@@ -16,6 +17,17 @@ Meaning: operationalization by Zetesis Architect, offered for the owner's confir
 against clingo, then win by the widest margin, with 100× as the target and wins massive at every level.
 The measurement definition, size classes and milestone thresholds in this ruling are that
 operationalization.
+
+Card: "Confirm 0009's measurement, size classes and milestones?", 2026-12-04 10:47 AM America/Chicago
+Asked: Confirm 0009's measurement, size classes and milestones?
+Picked, typed (no option chosen): "clingo 6 can be a second reference but it's input language is different, so we should aim for clingo 5.8.3 in reality. We should target CPU first, then GPU with the GPU work being aimed at completely surpassing the CPU performance of zetesis (and therefore clingo as well). Does this make asense? When it comes to clingo 5.8.X vs. clingo 6 we can use both on those programs where the syntax is identical."
+Meaning: operationalization by Zetesis Architect: the measurement, size classes and milestones are confirmed,
+with three amendments. The primary reference is clingo 5.8.3, pinned exactly; the pin has not changed yet and
+moves with this ruling's first action 2, the fresh baseline. clingo 6 is a second reference, pinned to an
+exact version Forge records, and is used only on the identical-syntax set, whose membership is determined
+mechanically and recorded in the corpus manifest. Scope is CPU first; the milestones apply to the CPU path;
+GPU comes second and must surpass zetesis's own CPU performance on the same panels and metric (and therefore
+clingo's), measured per size class, regardless of which GPU backend is used.
 
 ## Context
 
@@ -36,10 +48,15 @@ single-threaded clingo. Sources:
   separate RSS sample per case, no warmup, a 24 GiB native memory allowance. These are **the owner's Mac, not
   the box**.
 - The earlier development screen (`cpu-0.9.0.md`, 2026-11-25 and 26) states clingo 5.8.2 (`cpu-0.9.0.md:5`). The release
-  record gives only the clingo executable's SHA-256, not a version string.
+  record gives only the clingo executable's SHA-256 (`36b7424fe275f3070e1533bb1c1ed5be52a84a6fbeea8b5f773a8814b1ec61d1`,
+  `cpu-0.9.0-release.md:94`), not a version string. Those figures stay as dated history under the version actually
+  used ([0008](0008-preserve-0.9.0.md)).
+- The repository's live pin today is still clingo 5.8.2 (`scripts/check.sh:108–109`). It has not moved to 5.8.3.
+  Moving the pin is a Forge action that lands with this ruling's first action 2.
 - **No fresh baseline was run for this ruling.** The per-case data above exists and is current for 0.9.0. A new
   run needs the out-of-tree panel inputs ([0002](0002-corpus-consolidation.md)) and would not fit the time
-  available. Step 2 below makes a fresh, attested baseline the first measurement action.
+  available. Action 2 below makes a fresh, attested baseline against clingo 5.8.3, with the clingo 6
+  identical-syntax subset, the first measurement action.
 
 ### The score, and what the data says beyond it
 
@@ -153,11 +170,20 @@ on `sg1k` (0.3209 s to 0.4422 s at one worker, `cpu-0.9.0-release.md:246`), `clo
      (`rust-toolchain.toml`), built `--no-default-features --features front` ([0000](0000-standing-rulings.md) O3), run
      through `solve` at `--threads 1` (**t1**) and at the host's core count (**tN**; N = 14 on the owner's Mac,
      recorded for any other host).
-   - **Reference.** clingo 5.8.2, single-threaded, the version `scripts/check.sh` requires
-     (`check.sh:108`); a run records `clingo --version` and the executable's SHA-256. Flags are those the harness
-     uses: `--models=0 --outf=2` for clingo (`crates/zetesis-validation/src/corpus_comparison/runner.rs:107–108`;
-     `selected/run.rs:249–250`), and for zetesis `--threads`, `--memory`, `--time-limit` and `--stats` where read
-     (`runner.rs:222–239`).
+   - **Primary reference.** clingo 5.8.3, pinned exactly, single-threaded. Today `scripts/check.sh` still requires
+     5.8.2 (`check.sh:108–109`); the pin moves to 5.8.3 with action 2 and is not treated as already changed. A run
+     records `clingo --version` and the executable's SHA-256. Flags are those the harness uses: `--models=0 --outf=2`
+     for clingo (`crates/zetesis-validation/src/corpus_comparison/runner.rs:107–108`; `selected/run.rs:249–250`),
+     and for zetesis `--threads`, `--memory`, `--time-limit` and `--stats` where read (`runner.rs:222–239`). The
+     0.9.0 capture and its figures stay as dated history under the version actually used
+     ([0008](0008-preserve-0.9.0.md)).
+   - **Second reference.** clingo 6, pinned to an exact version Forge records when the pin is introduced, used
+     only on the identical-syntax set. A program is in that set if and only if both pinned clingos accept the
+     unchanged text and produce the same answer-set verdicts (the same models or optimum, or the same UNSAT)
+     under the corpus differential. Membership is recorded per program in the `validation/corpus` manifest of
+     [0002](0002-corpus-consolidation.md) as the single source, for example a `references` field, and is
+     regenerated by the checker, not chosen by hand. Programs outside the set compare against 5.8.3 only.
+     Reports never mix the two references in one aggregate: each figure names its reference.
    - **Harness.** `zetesis-bench run` with the corpus manifest and panels of [0002](0002-corpus-consolidation.md);
      the case-comparison and qualification machinery of `zetesis-validation`. A time counts only after zetesis's
      answers qualify against clingo's complete family, including every optimum tie and cost
@@ -174,11 +200,13 @@ on `sg1k` (0.3209 s to 0.4422 s at one worker, `cpu-0.9.0-release.md:246`), `clo
      **loss** and counts against the no-timeout gate ([0000](0000-standing-rulings.md) S2). A clingo timeout while
      zetesis finishes is a win bounded below by `budget / zetesis seconds`. Cases where either side timed out are
      excluded from geometric means and reported by name in their own table. Both timing out is unresolved and listed.
-   - **Metrics, per case** `S_t = clingo seconds / zetesis seconds` at t1 and tN, and `R = zetesis RSS / clingo RSS`.
-     **Aggregates:** losses (outside the 5% band) and their tiers (any, 2× or worse, 10× or worse), wins by tier
-     (2×, 10×, 100×), the geometric mean of `S` and of `R` per size class, and the unavailable list.
-   - **Size classes**, from the clingo time on the case, because `S` cannot be large where clingo's whole run is
-     startup: **L** clingo at least 1 s; **M** from 50 ms to under 1 s; **S** under 50 ms.
+   - **Metrics, per case** `S_t = clingo seconds / zetesis seconds` at t1 and tN, and `R = zetesis RSS / clingo RSS`,
+     always against one named reference. **Aggregates:** losses (outside the 5% band) and their tiers (any, 2× or
+     worse, 10× or worse), wins by tier (2×, 10×, 100×), the geometric mean of `S` and of `R` per size class, and
+     the unavailable list. A 5.8.3 table and a clingo 6 table are never added together or averaged as one figure.
+   - **Size classes**, from the primary reference's time on the case, because `S` cannot be large where that
+     clingo's whole run is startup: **L** at least 1 s; **M** from 50 ms to under 1 s; **S** under 50 ms. The
+     0.9.0 class counts above are from that capture and are not restated against 5.8.3 until the fresh baseline.
 3. **Targets**, to be tracked each release and on each performance change:
 
    | Milestone | Condition | 0.9.0 baseline (derived above) |
@@ -192,9 +220,15 @@ on `sg1k` (0.3209 s to 0.4422 s at one worker, `cpu-0.9.0-release.md:246`), `clo
    | M7 | Memory: `R` never above the 0.9.0 value by more than 25% on any case; geometric mean `R <= 1` as the goal | geometric mean 2.11 |
 
    Class S cannot reach 100×. Its target is to never lose and to sit at the startup floor. Wins are **not** bought with
-   loss of correctness, the 0.9.0 resource limits, or timeouts elsewhere.
-4. **Scope.** CPU first. GPU speedups are claimed only with their own qualification (Linux/Vulkan qualification is
-   deferred, `cpu-0.9.0-release.md:312–314`; CPU timings are not GPU claims).
+   loss of correctness, the 0.9.0 resource limits, or timeouts elsewhere. These milestones apply to the CPU path,
+   against the primary reference.
+4. **Scope and order.** CPU first, then GPU. The milestones above are CPU milestones. GPU work comes second, and
+   its target is to surpass zetesis's own CPU performance on the same panels and the same metric (and therefore
+   clingo's), measured per size class. The goal is backend-neutral: it holds whatever GPU backend is used (see
+   [0007](0007-macos-coverage.md#open-items), which records a related direction to explore). A size class where
+   the GPU path cannot surpass the CPU path is a finding brought back to the owner, not quietly accepted. CPU
+   timings are not GPU claims. Linux/Vulkan qualification of the present backend remains deferred
+   (`cpu-0.9.0-release.md:312–314`) until GPU work begins.
 5. **Plans.** Each cluster of losses below has a plan tied to its design notes and an accept criterion. A plan is
    a hypothesis. It is replaced when a measurement shows another root cause, and the record says so.
 
@@ -281,8 +315,12 @@ unavailable case remains.
 
 ## Consequences
 
-- A performance change is judged by this ruling's metrics, with its baseline, host and tool identities recorded. A claim
-  without them is not a claim.
+- A performance change is judged by this ruling's metrics, with its baseline, host, tool identities and named
+  reference recorded. A claim without them is not a claim. Figures against clingo 6 are reported only for the
+  identical-syntax set and are never mixed with 5.8.3 aggregates.
+- The 0.9.0 loss counts remain dated history. Milestones are re-scored on the 5.8.3 baseline produced by action 2.
+- GPU results are judged against zetesis CPU, per size class, only after the CPU path. A class that cannot beat
+  CPU is brought back to the owner.
 - Loss tiers and size classes replace the 10× tolerance. Closing 114 losses is a long program, not a release gate; M1 to M3
   are the ordered milestones.
 - Out-of-tree panels must come into the corpus ([0002](0002-corpus-consolidation.md)) before their losses can be worked.
@@ -305,12 +343,22 @@ First concrete actions for Forge, in order, each a scoped pull request:
    Guerin, `horizon`, `reported-default` and `ar51` inputs in the tree (or `external` entries with hashes). *Accept:*
    every panel in `cpu-0.9.0-release-cases.json` can be selected by id from a checkout, and `corpus check` passes in
    `scripts/check.sh portable`.
-2. **Measure as this ruling defines it.** Extend `zetesis-bench compare` and the report to emit the metrics of
-   Ruling 2 (size classes, loss tiers, geometric means of `S` and `R`, timeouts tally, unavailable list) from saved
-   runs; then record a fresh baseline on the owner's Mac with attested host, `clingo --version`, executable hashes,
-   and raised normalization capacities, and add a Linux baseline from the box, labelled with its own hardware.
-   *Accept:* the new baseline record reproduces the 114 and 111 loss counts from the 0.9.0 JSON when fed that
-   JSON, and states every identity this ruling requires.
+2. **Metrics plus a fresh baseline against clingo 5.8.3, with the clingo 6 identical-syntax subset.** Extend
+   `zetesis-bench compare` and the report to emit the metrics of Ruling 2 (size classes, loss tiers, geometric
+   means of `S` and `R`, timeouts tally, unavailable list, each figure naming its reference) from saved runs.
+   Move the live primary pin from 5.8.2 to 5.8.3 in `scripts/check.sh:108–109`, and in the other live
+   requirement sites: CONTRIBUTING (`373`), `docs/book/reference/validation.md:88`,
+   `crates/zetesis-clingo-support/src/lib.rs` (`VERSION`, `26`), and
+   `crates/zetesis-validation/src/performance/scalability.rs:104`. Leave dated 0.9.0 records, fixture captures,
+   and the vendored `validation/upstream/clingo-5.8.2/` tree as history.
+   Pin clingo 6 to an exact version, recorded beside the 5.8.3 pin. Have the checker write identical-syntax
+   membership into the [0002](0002-corpus-consolidation.md) corpus manifest (a `references` field, regenerated,
+   not hand-edited). Then record a fresh baseline on the owner's Mac against 5.8.3, and against the pinned
+   clingo 6 on the identical-syntax subset, with attested host, `clingo --version`, executable hashes, and
+   raised normalization capacities, and add a Linux baseline from the box, labelled with its own hardware.
+   *Accept:* feeding the 0.9.0 JSON still reproduces the 114 and 111 loss counts as dated history; the new
+   5.8.3 baseline states every identity this ruling requires; every figure names its reference; no aggregate
+   mixes the two references; programs outside the identical-syntax set have no clingo 6 comparison.
 3. **`chain-N` scale law (C2).** Profile `series22` `chain-1000` and `chain-2000`, find the super-linear step and fix it.
    *Accept:* the `chain-2000` over `chain-1000` time ratio is near 2, both cases at or below clingo's time, outputs
    byte-identical, t1 and tN receipts equal, and no case in `series22` slower than its 0.9.0 value.
