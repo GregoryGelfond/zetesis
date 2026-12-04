@@ -15,3 +15,6 @@ The [admitted language](book/reference/language.md) describes supported source
 constructs and their boundaries. Crate READMEs and rustdoc provide the detailed
 API contracts referenced by the manual. Curated examples and regression fixtures
 remain beside the code that consumes them, with their provenance and licenses.
+
+Design rulings, the owner's decisions that bind later work, are indexed in
+[rulings](rulings/README.md).
