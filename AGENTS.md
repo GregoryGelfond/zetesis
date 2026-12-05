@@ -4,12 +4,44 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. It is the
 authoritative contributor guide; this file is a concise entry point for coding
 agents. Apply the same standards to implementation, tests, proofs and tooling.
 
+## Standing bar
+
+This bar applies to every change. Its source, including Gregory Gelfond's
+words, is [ruling 0010](docs/rulings/0010-standing-bar.md).
+
+1. **Mission-critical.** Foreign input never panics. Doors and parsers are
+   bulletproof: fuzzed and property-tested, with resource bounds on untrusted
+   input.
+2. **Diagnostics at the rustc and rust-analyzer floor.** Exact primary and
+   secondary spans, stable codes, labels with notes and help,
+   machine-applicable suggestions where possible, recovery that reports more
+   than the first error, and a structured form tools can consume. That floor
+   is a minimum, not a target.
+3. **KR-first and library-first.** Begin with the fundamental kinds of objects
+   and the questions to answer about them; the API is those objects and those
+   questions. Every capability is a typed library API before it is a CLI
+   feature. Library-first means a consumer can use the capability without clap
+   options, process invocation, global I/O or parsing rendered prose. Typed
+   configurations, models, faults, limits and outcomes belong to the
+   capability. Keep reusable behavior available through typed library APIs.
+   Design library operations and reusable orchestration first. Keep the CLI to argument mapping, source loading, presentation and exit handling.
+4. **Single source of truth by MVC.** Each fact lives once, in its model: the
+   typed domain state. Views read and render that model and never hold or
+   recompute truth. Human, JSON and consumer-specific views derive from those
+   values. Controllers (doors, the CLI, adapters) map requests onto model
+   operations and add no semantics. A CLI maps arguments, loads sources,
+   selects views and handles process exit; reusable orchestration belongs
+   below it. A duplicate mechanism needs an explicit ruling. This works
+   together with Einstein's Razor and the other engineering principles, but it
+   is a separate requirement: it governs where truth lives, not how small the
+   design is.
+
 ## Find the relevant boundary
 
 - Start with the [guided tour](docs/book/architecture/tour.md) and
   [semantic definitions](docs/book/architecture/semantics.md).
 - Use the [library map](docs/book/rust/libraries.md) to locate the capability
-  being changed. Keep reusable behavior available through typed library APIs.
+  being changed. Library-first design is stated under [Standing bar](#standing-bar).
 - Check the [language reference](docs/book/reference/language.md) and
   [coverage checklist](docs/book/reference/language-coverage.md) before changing
   admission. Successful parsing does not establish solver support.
@@ -45,9 +77,8 @@ agents. Apply the same standards to implementation, tests, proofs and tooling.
 
 ## Make the correctness argument readable
 
-- Design library operations and reusable orchestration first. Keep the CLI to
-  argument mapping, source loading, presentation and exit handling. Separate
-  pure transformations from I/O and execution effects.
+- Separate pure transformations from I/O and execution effects. Library-first
+  design is stated under [Standing bar](#standing-bar).
 - Give names to domain concepts and meaningful steps. State preconditions,
   invariants, termination bounds, failure semantics and costs where they apply.
   Represent absence and incomplete results explicitly.
