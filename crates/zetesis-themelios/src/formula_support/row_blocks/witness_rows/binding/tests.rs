@@ -517,17 +517,18 @@ fn a_deferred_symbol_comparison_keeps_a_row_only_when_its_worlds_match() {
 fn a_comparison_inside_the_residual_suffix_rejects_the_other_symbol() {
     let kept = residual_kept(
         "aw(w1,n1). aw(w2,n2). rw(a,1). rw(b,2).\n\
-         p(N,R) :- aw(V1,N), rw(V2,R), W = V1, V2 = a.",
+         p(N,R,W) :- aw(V1,N), rw(V2,R), W = V1, V2 = a.",
         true,
     );
     assert!(
         kept.iter().any(|(_, row, _)| has_symbol(row, "b")),
         "{kept:?}"
     );
+    assert!(kept.iter().any(|(accept, _, _)| *accept), "{kept:?}");
     for (accept, row, work) in &kept {
         assert_eq!(*accept, has_symbol(row, "a"), "{row:?}");
-        // One first-loop evaluation. The comparison does not wait, so the
-        // second loop must not charge it again, and the guard must call it.
+        // A kept row finishes the second visit. Nineteen is one evaluation of
+        // this comparison; charging it again is a different receipt.
         assert_eq!(*work, 19, "{row:?}");
     }
 }
