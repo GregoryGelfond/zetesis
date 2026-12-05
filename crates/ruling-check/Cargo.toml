@@ -1,0 +1,14 @@
+[package]
+name = "ruling-check"
+version.workspace = true
+description = "Check ruling Decision blocks for card fidelity."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

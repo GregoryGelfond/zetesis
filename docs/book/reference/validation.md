@@ -19,7 +19,7 @@ Run from the checkout root, after installing the tools in the next section.
 | `scripts/check.sh oracle` | External clingo comparisons. |
 | `scripts/check.sh proofs` | Lean build, axiom audit and proof-record consistency. |
 | `scripts/check.sh coverage` | Separate workspace and CPU-only line-coverage floors. |
-| `scripts/check.sh book` | Manual build and checked Rust examples. |
+| `scripts/check.sh book` | Manual build, checked Rust examples, and ruling Decision cards under `docs/rulings`. |
 | `scripts/check.sh hardware` | The named physical-device tests on the host backend. |
 
 The [contributor guide](https://github.com/GregoryGelfond/zetesis/blob/main/CONTRIBUTING.md#verification-and-review)

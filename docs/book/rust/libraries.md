@@ -115,6 +115,7 @@ answer set a session returns is decided by zetesis's own reduct check.
 | Compare retained measurements | `zetesis_validation::performance::series::{read_compare, compare}` |
 | Render human tables with explicit styling | `zetesis_presentation::{Table, Row, Column, Layout, ColorMode}` |
 | Check proof records and coverage policy | `zetesis_maintenance::{proofs, coverage}` |
+| Check ruling Decision cards | `ruling_check::check` |
 | Execute and retain a fresh proof check | `zetesis_maintenance::proofs::capture::capture` |
 
 The [workflow guide](workflows.md) explains typed requests, results and views.

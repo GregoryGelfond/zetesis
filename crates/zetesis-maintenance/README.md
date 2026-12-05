@@ -6,6 +6,14 @@ pinned proof execution. Applications call `proofs::verify` to inspect records or
 `proofs::capture::capture` to execute and publish a current record. The maintenance
 command maps arguments and output; neither operation invokes the solver.
 
+## Ruling Decision cards
+
+`check-rulings` calls `ruling_check::check` on a directory of notes and maps
+the result to an exit code. Diagnostics and faults are printed as that library
+renders them. An empty result is silent and exits 0; a diagnostic or a fault
+exits 1. The rule set lives in `ruling-check`, which depends only on the
+standard library, so this command does not restate it.
+
 ```sh
 cargo run --locked -p zetesis-maintenance -- proof-record --proofs-dir proofs
 ```

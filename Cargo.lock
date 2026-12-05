@@ -1098,6 +1098,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ruling-check"
+version = "0.9.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
 name = "rustc-hash"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2062,6 +2069,7 @@ dependencies = [
  "clap",
  "proc-macro2",
  "regex",
+ "ruling-check",
  "serde",
  "serde_json",
  "sha2",

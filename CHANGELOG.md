@@ -4,6 +4,12 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- `ruling-check` checks a directory of ruling notes for Decision-card fidelity.
+  `zetesis-maintenance check-rulings` maps that result to an exit code, and
+  `scripts/check.sh book` runs it on `docs/rulings`.
+
 ## 0.9.0 — 2026-11-30
 
 Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs

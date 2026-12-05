@@ -19,6 +19,8 @@ serde_json.workspace = true
 sha2.workspace = true
 syn = { version = "2.0.119", features = ["full"] }
 regex = "1"
+# Decision-card rules. The crate depends only on the standard library.
+ruling-check = { path = "../ruling-check" }
 zetesis-algebra.workspace = true
 zetesis-backend = { workspace = true, features = ["clap"] }
 zetesis-validation.workspace = true

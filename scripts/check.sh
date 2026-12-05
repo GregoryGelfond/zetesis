@@ -87,6 +87,8 @@ if [ "$mode" = book ] || [ "$mode" = full ]; then
             --crate zetesis --crate zetesis_cli --crate zetesis_solve --crate zetesis_validation
         mdbook test --library-path "$book_view/libraries"
     )
+    # Decision cards. This block also runs for full.
+    scripts/maintenance.sh check-rulings docs/rulings
 fi
 if [ "$mode" = oracle ] || [ "$mode" = full ]; then
     case "${CLINGO:-}" in /*) ;; *)
