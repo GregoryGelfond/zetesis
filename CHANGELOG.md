@@ -4,6 +4,12 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Fixed
+
+- Safe programs that bind a symbol by copying an already safe variable now
+  solve. In release builds, a staged row whose width disagrees with the
+  admitted pattern count reports source activity rather than a foreign owner.
+
 ## 0.9.0 — 2026-11-30
 
 Zetesis 0.9.0 improves finite grounding, joins and candidate search, repairs
