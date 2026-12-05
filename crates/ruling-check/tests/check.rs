@@ -881,9 +881,18 @@ fn a_non_utf8_file_name_is_a_fault() {
     let mut bytes = vec![0xff];
     bytes.extend(b".md");
     let path = temp.path().join(std::ffi::OsString::from_vec(bytes));
-    fs::write(&path, b"ok").unwrap();
-    let fault = check(temp.path()).unwrap_err();
-    assert!(matches!(fault, Fault::NotUtf8 { .. }), "{fault}");
+    // APFS refuses the name with EILSEQ (84 on Linux, 92 on Darwin) and stores no entry.
+    match fs::write(&path, b"ok") {
+        Ok(()) => {
+            let fault = check(temp.path()).unwrap_err();
+            assert!(matches!(fault, Fault::NotUtf8 { .. }), "{fault}");
+        }
+        Err(error) => {
+            let code = error.raw_os_error();
+            assert!(code == Some(84) || code == Some(92), "{error}");
+            assert!(check(temp.path()).unwrap().is_empty());
+        }
+    }
 }
 
 fn round_trip(decision: &Decision) {
