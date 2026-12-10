@@ -4,7 +4,6 @@
 //! because the pin is missing, not because a later site still has its own copy.
 
 use std::path::PathBuf;
-use std::process::Command;
 
 use zetesis_clingo_support::VERSION;
 
@@ -117,60 +116,5 @@ fn the_oracle_gate_requires_the_pinned_release() {
     assert!(
         !script.contains(&format!("require clingo {pin}")),
         "the oracle message hardcodes the pinned release"
-    );
-    refuse_a_different_clingo(&pin);
-}
-
-#[test]
-fn the_scalability_gate_reads_the_pinned_release() {
-    let pin = pin();
-    let source = read_text("crates/zetesis-validation/src/performance/scalability.rs");
-    assert!(
-        source.contains("validation/clingo-version"),
-        "scalability.rs does not read the pin file"
-    );
-    assert!(
-        source.contains("include_str!"),
-        "scalability.rs does not include the pin file"
-    );
-    assert!(
-        !source.contains(&format!("\"clingo version {pin}\"")),
-        "scalability.rs hardcodes the pinned release line"
-    );
-}
-
-/// A clingo that is not the pin is refused, and the refusal names the pin.
-fn refuse_a_different_clingo(pin: &str) {
-    let directory = tempfile::tempdir().expect("a temporary directory");
-    let clingo = directory.path().join("clingo");
-    zetesis_test_support::scripts::executable(&clingo, "printf '%s\\n' 'clingo version 0.0.0'");
-    let mut paths = vec![directory.path().to_path_buf()];
-    if let Some(path) = std::env::var_os("PATH") {
-        paths.extend(std::env::split_paths(&path));
-    }
-    let output = Command::new("/bin/sh")
-        .arg(repo().join("scripts/check.sh"))
-        .arg("oracle")
-        .current_dir(repo())
-        .env("CLINGO", &clingo)
-        .env(
-            "PATH",
-            std::env::join_paths(&paths).expect("a PATH for the oracle gate"),
-        )
-        .output()
-        .expect("the oracle gate runs");
-    let stderr = String::from_utf8(output.stderr).expect("oracle gate stderr is UTF-8");
-    assert_eq!(
-        output.status.code(),
-        Some(2),
-        "oracle gate stderr:\n{stderr}"
-    );
-    let expected = format!("Oracle checks require clingo {pin}; found clingo version 0.0.0\n");
-    assert!(stderr.contains(&expected), "oracle gate stderr:\n{stderr}");
-    // The version refusal stops before any campaign directory is created for
-    // this run. A pre-existing directory from another command is not this run.
-    assert!(
-        !stderr.contains("Oracle campaign"),
-        "a refused clingo started a campaign:\n{stderr}"
     );
 }

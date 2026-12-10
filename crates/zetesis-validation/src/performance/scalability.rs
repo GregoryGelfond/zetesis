@@ -64,14 +64,11 @@ pub fn native_answers(mut base: native_json::Limits) -> native_json::Limits {
 pub const MANIFEST_SHA256: &str =
     "75b83b6666efe9563cdaaf2a1a15afef801987409954b960b486d3a20d898abe";
 
-/// The clingo release line the scalability manifest must name.
-const REFERENCE_TOOLCHAIN: &str = concat!(
-    "clingo version ",
-    include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../validation/clingo-version"
-    )),
-);
+/// The clingo release the sealed scalability manifest records.
+///
+/// It is that manifest's history, sealed by [`MANIFEST_SHA256`], and does not
+/// follow the oracle's pin in `validation/clingo-version`.
+const REFERENCE_TOOLCHAIN: &str = "clingo version 5.8.2";
 
 const SUDOKU_SHA256: &str = "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
 const EINSTEIN_SHA256: &str = "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
@@ -96,7 +93,7 @@ struct Fixture {
 }
 
 /// Whether `toolchain` is [`REFERENCE_TOOLCHAIN`].
-fn pinned_reference_toolchain(toolchain: &str) -> bool {
+fn sealed_reference_toolchain(toolchain: &str) -> bool {
     toolchain == REFERENCE_TOOLCHAIN
 }
 
@@ -104,7 +101,7 @@ fn pinned_reference_toolchain(toolchain: &str) -> bool {
 fn unsupported(manifest: &Manifest) -> bool {
     manifest.schema_version != 1
         || manifest.description.is_empty()
-        || !pinned_reference_toolchain(&manifest.reference_toolchain)
+        || !sealed_reference_toolchain(&manifest.reference_toolchain)
         || manifest.cases.len() != 6
 }
 
@@ -329,7 +326,7 @@ pub fn run_with_cancellation(
 
 #[cfg(test)]
 mod tests {
-    use super::{Manifest, REFERENCE_TOOLCHAIN, pinned_reference_toolchain, unsupported};
+    use super::{Manifest, REFERENCE_TOOLCHAIN, sealed_reference_toolchain, unsupported};
 
     fn sealed() -> Manifest {
         serde_json::from_slice(include_bytes!(
@@ -371,17 +368,10 @@ mod tests {
         assert!(unsupported(&manifest));
     }
 
-    fn pin_file() -> String {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../validation/clingo-version");
-        std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
-    }
-
     #[test]
-    fn the_scalability_gate_accepts_only_the_pinned_release() {
-        let release = format!("clingo version {}", pin_file());
-        assert_eq!(REFERENCE_TOOLCHAIN, release);
-        assert!(pinned_reference_toolchain(&release));
-        assert!(!pinned_reference_toolchain("clingo version 0.0.0"));
+    fn the_scalability_gate_accepts_only_the_sealed_release() {
+        assert_eq!(sealed().reference_toolchain, REFERENCE_TOOLCHAIN);
+        assert!(sealed_reference_toolchain(REFERENCE_TOOLCHAIN));
+        assert!(!sealed_reference_toolchain("clingo version 0.0.0"));
     }
 }

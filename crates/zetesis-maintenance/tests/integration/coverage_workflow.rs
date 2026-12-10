@@ -724,6 +724,66 @@ fn oracle_setup_refusal_prevents_test_execution() {
 }
 
 #[test]
+fn oracle_version_refusal_names_the_pinned_release() {
+    let fixture = Fixture::new();
+    let pin = fixture.read("validation/clingo-version");
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("oracle")
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .env("CHECK_TEST_CLINGO_VERSION", "0.0.0")
+        .bounded_output();
+    assert_eq!(result.status.code(), Some(2));
+    let expected = format!("Oracle checks require clingo {pin}; found clingo version 0.0.0\n");
+    assert_eq!(String::from_utf8_lossy(&result.stderr), expected);
+}
+
+/// The gate reads its release from the pin file: a script that read the file
+/// and then compared against a release of its own would refuse here.
+#[test]
+fn the_oracle_gate_accepts_the_release_its_pin_file_names() {
+    let fixture = Fixture::new();
+    fixture.write("validation/clingo-version", b"9.9.9");
+    fixture.tool("bin/maintenance", "maintenance");
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("oracle")
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .env("CHECK_TEST_CLINGO_VERSION", "9.9.9")
+        .env(
+            "ZETESIS_MAINTENANCE",
+            fixture.root().join("bin/maintenance"),
+        )
+        .bounded_output();
+    assert_eq!(
+        result.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(fixture.read("trace").contains("cargo test "));
+}
+
+/// A gate that accepted the repository's release beside the pin file's would
+/// pass here.
+#[test]
+fn the_oracle_gate_refuses_a_release_its_pin_file_does_not_name() {
+    let fixture = Fixture::new();
+    let repository_pin = fixture.read("validation/clingo-version");
+    fixture.write("validation/clingo-version", b"9.9.9");
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("oracle")
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .env("CHECK_TEST_CLINGO_VERSION", &repository_pin)
+        .bounded_output();
+    assert_eq!(result.status.code(), Some(2));
+    let trace = fs::read_to_string(fixture.root().join("trace")).unwrap_or_default();
+    assert!(!trace.contains("cargo test "), "{trace}");
+    assert!(!fixture.root().join("target/oracle-checks").exists());
+}
+
+#[test]
 fn maintenance_selects_the_repository_toolchain() {
     let fixture = Fixture::new();
     let foreign = tempfile::tempdir().unwrap();
