@@ -142,15 +142,17 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
         }
         let mut evaluation = Evaluation::default();
         // Generated binds are appended after comparisons that read them, so
-        // body order would read the target before the bind writes it. Such a
-        // comparison waits until every bind has run. Every other literal stays
-        // in this visit, charged where it always was, so a rejecting comparison
-        // still stops before the literals that follow it.
+        // body order would read the target before the bind writes it. Those
+        // comparisons are recorded here and applied after every bind. Every
+        // other literal stays in this visit, charged where it always was, so
+        // a rejecting comparison still stops before the literals that follow it.
+        let mut deferred = Vec::new();
         for (index, literal) in rule.body.iter().enumerate() {
             if let LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) = literal
                 && skip.contains(index)
                 && comparison_waits(comparison, &rule.body, index)
             {
+                deferred.push(index);
                 continue;
             }
             counters.work(limits, location)?;
@@ -190,14 +192,12 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
                 _ => {}
             }
         }
-        for (index, literal) in rule.body.iter().enumerate() {
+        for index in deferred {
+            let literal = &rule.body[index];
             let (LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison)) = literal
             else {
                 continue;
             };
-            if !(skip.contains(index) && comparison_waits(comparison, &rule.body, index)) {
-                continue;
-            }
             counters.work(limits, location)?;
             if !comparison_holds(
                 comparison,
