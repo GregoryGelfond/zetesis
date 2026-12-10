@@ -787,6 +787,25 @@ fn the_oracle_gate_refuses_a_release_its_pin_file_does_not_name() {
 }
 
 #[test]
+fn a_missing_pin_file_stops_the_oracle_gate() {
+    let fixture = Fixture::new();
+    fs::remove_file(fixture.root().join("validation/clingo-version")).unwrap();
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("oracle")
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .bounded_output();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&result.stderr)
+            .ends_with("Oracle checks cannot read validation/clingo-version.\n")
+    );
+    let trace = fs::read_to_string(fixture.root().join("trace")).unwrap_or_default();
+    assert!(!trace.contains("cargo test "), "{trace}");
+    assert!(!fixture.root().join("target/oracle-checks").exists());
+}
+
+#[test]
 fn maintenance_selects_the_repository_toolchain() {
     let fixture = Fixture::new();
     let foreign = tempfile::tempdir().unwrap();
