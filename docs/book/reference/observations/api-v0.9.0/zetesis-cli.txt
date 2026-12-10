@@ -1,0 +1,1037 @@
+pub mod zetesis_cli
+pub use zetesis_cli::AnswerSelection
+pub use zetesis_cli::AnswerSet
+pub use zetesis_cli::Backend
+pub use zetesis_cli::ColorMode
+pub use zetesis_cli::Completion
+pub use zetesis_cli::CompletionAccounting
+pub use zetesis_cli::ExecutionObservation
+pub use zetesis_cli::ExecutionObserver
+pub use zetesis_cli::ExecutionResources
+pub use zetesis_cli::FormulaDeviceLimits
+pub use zetesis_cli::FormulaExecutionStatistics
+pub use zetesis_cli::FormulaResidualStatistics
+pub use zetesis_cli::Grounder
+pub use zetesis_cli::GroundingMeasurement
+pub use zetesis_cli::GroundingMode
+pub use zetesis_cli::GroundingOperator
+pub use zetesis_cli::GroundingOutcome
+pub use zetesis_cli::GroundingPhase
+pub use zetesis_cli::GroundingTimings
+pub use zetesis_cli::GroundingWork
+pub use zetesis_cli::Interruption
+pub use zetesis_cli::MeasurementSpan
+pub use zetesis_cli::Optimization
+pub use zetesis_cli::OptimizationStop
+pub use zetesis_cli::OptimumSearch
+pub use zetesis_cli::Oracle
+pub use zetesis_cli::Original
+pub use zetesis_cli::PhaseTimings
+pub use zetesis_cli::PreparedInput
+pub use zetesis_cli::PreparedProfile
+pub use zetesis_cli::SearchState
+pub use zetesis_cli::SemanticOutcome
+pub use zetesis_cli::Session
+pub use zetesis_cli::SessionBuilder
+pub use zetesis_cli::SessionModel
+pub use zetesis_cli::SolveConfig
+pub use zetesis_cli::SolveError
+pub use zetesis_cli::SolveFailure
+pub use zetesis_cli::SolveMeasurements
+pub use zetesis_cli::SolvePhase
+pub use zetesis_cli::SolveStage
+pub use zetesis_cli::StageMeasurement
+pub use zetesis_cli::StageTimings
+pub use zetesis_cli::WorldView
+pub use zetesis_cli::WorldViewError
+pub use zetesis_cli::WorldViewFailure
+pub use zetesis_cli::WorldViewFailureParts
+pub use zetesis_cli::WorldViewLimits
+pub mod zetesis_cli::statistics_view
+pub enum zetesis_cli::statistics_view::StatisticsView
+pub zetesis_cli::statistics_view::StatisticsView::Human
+pub zetesis_cli::statistics_view::StatisticsView::Records
+impl core::clone::Clone for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::statistics_view::StatisticsView
+impl core::cmp::PartialEq for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::default() -> Self
+impl core::fmt::Debug for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::StructuralPartialEq for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Forget for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Freeze for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Move for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Send for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Sync for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Unpin for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::UnsafeUnpin for zetesis_cli::statistics_view::StatisticsView
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::statistics_view::StatisticsView
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::statistics_view::StatisticsView
+pub struct zetesis_cli::statistics_view::Statistics<'a>
+pub zetesis_cli::statistics_view::Statistics::failed: bool
+pub zetesis_cli::statistics_view::Statistics::publication: core::option::Option<zetesis_cli::Publication>
+pub zetesis_cli::statistics_view::Statistics::requested: &'a zetesis_solve::solve_config::SolveConfig
+pub zetesis_cli::statistics_view::Statistics::semantic: core::option::Option<&'a zetesis_solve::semantic_outcome::SemanticOutcome>
+pub zetesis_cli::statistics_view::Statistics::timings: &'a zetesis_solve::phase_timing::PhaseTimings
+impl zetesis_cli::statistics_view::Statistics<'_>
+pub fn zetesis_cli::statistics_view::Statistics<'_>::write_human(&self, &mut impl core::io::write::Write, zetesis_presentation::table::Layout) -> core::io::error::Result<()>
+impl<'a> core::marker::Forget for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::Freeze for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::Move for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::Send for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::Sync for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::Unpin for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::statistics_view::Statistics<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_cli::statistics_view::Statistics<'a>
+pub mod zetesis_cli::testing
+pub enum zetesis_cli::testing::Completion
+pub zetesis_cli::testing::Completion::NonPass
+pub zetesis_cli::testing::Completion::Passed
+impl core::clone::Clone for zetesis_cli::testing::Completion
+pub fn zetesis_cli::testing::Completion::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::testing::Completion
+impl core::cmp::PartialEq for zetesis_cli::testing::Completion
+pub fn zetesis_cli::testing::Completion::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::testing::Completion
+pub fn zetesis_cli::testing::Completion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::testing::Completion
+impl core::marker::StructuralPartialEq for zetesis_cli::testing::Completion
+impl core::marker::Forget for zetesis_cli::testing::Completion
+impl core::marker::Freeze for zetesis_cli::testing::Completion
+impl core::marker::Move for zetesis_cli::testing::Completion
+impl core::marker::Send for zetesis_cli::testing::Completion
+impl core::marker::Sync for zetesis_cli::testing::Completion
+impl core::marker::Unpin for zetesis_cli::testing::Completion
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::Completion
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::Completion
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::Completion
+pub enum zetesis_cli::testing::Error
+pub zetesis_cli::testing::Error::Backend(zetesis_validation::backend_check::Error)
+pub zetesis_cli::testing::Error::Corpus(zetesis_validation::corpus_comparison::Error)
+pub zetesis_cli::testing::Error::DurationOverflow
+pub zetesis_cli::testing::Error::FailurePublication
+pub zetesis_cli::testing::Error::FailurePublication::primary: alloc::boxed::Box<zetesis_cli::testing::Error>
+pub zetesis_cli::testing::Error::FailurePublication::publication: alloc::boxed::Box<zetesis_cli::testing::Error>
+pub zetesis_cli::testing::Error::Io(core::io::error::Error)
+pub zetesis_cli::testing::Error::Json(serde_json::error::Error)
+pub zetesis_cli::testing::Error::Scalability(zetesis_validation::performance::Error)
+pub zetesis_cli::testing::Error::ScalabilityPublication(zetesis_validation::performance::Error)
+pub zetesis_cli::testing::Error::Table(zetesis_presentation::table::TableError)
+impl core::error::Error for zetesis_cli::testing::Error
+pub fn zetesis_cli::testing::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_cli::testing::Error
+pub fn zetesis_cli::testing::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_cli::testing::Error
+pub fn zetesis_cli::testing::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::Error
+impl core::marker::Freeze for zetesis_cli::testing::Error
+impl core::marker::Move for zetesis_cli::testing::Error
+impl core::marker::Send for zetesis_cli::testing::Error
+impl core::marker::Sync for zetesis_cli::testing::Error
+impl core::marker::Unpin for zetesis_cli::testing::Error
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::Error
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::Error
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::Error
+pub enum zetesis_cli::testing::TestCommand
+pub zetesis_cli::testing::TestCommand::Backend(zetesis_cli::testing::BackendOptions)
+pub zetesis_cli::testing::TestCommand::Corpus(zetesis_cli::testing::CorpusOptions)
+pub zetesis_cli::testing::TestCommand::Scalability(zetesis_cli::testing::ScalabilityOptions)
+impl zetesis_cli::testing::TestCommand
+pub const fn zetesis_cli::testing::TestCommand::color(&self) -> zetesis_presentation::ColorMode
+pub const fn zetesis_cli::testing::TestCommand::json(&self) -> bool
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::TestCommand
+pub fn zetesis_cli::testing::TestCommand::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::TestCommand::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::TestCommand::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::TestCommand::update_from_arg_matches_mut<'b>(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl clap_builder::derive::Subcommand for zetesis_cli::testing::TestCommand
+pub fn zetesis_cli::testing::TestCommand::augment_subcommands<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::TestCommand::augment_subcommands_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::TestCommand::has_subcommand(&str) -> bool
+impl core::fmt::Debug for zetesis_cli::testing::TestCommand
+pub fn zetesis_cli::testing::TestCommand::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::TestCommand
+impl core::marker::Freeze for zetesis_cli::testing::TestCommand
+impl core::marker::Move for zetesis_cli::testing::TestCommand
+impl core::marker::Send for zetesis_cli::testing::TestCommand
+impl core::marker::Sync for zetesis_cli::testing::TestCommand
+impl core::marker::Unpin for zetesis_cli::testing::TestCommand
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::TestCommand
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::TestCommand
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::TestCommand
+pub struct zetesis_cli::testing::BackendOptions
+pub zetesis_cli::testing::BackendOptions::backend: zetesis_backend::Backend
+pub zetesis_cli::testing::BackendOptions::process: zetesis_cli::testing::ProcessOptions
+pub zetesis_cli::testing::BackendOptions::view: zetesis_cli::testing::ViewOptions
+pub zetesis_cli::testing::BackendOptions::zetesis: core::option::Option<std::path::PathBuf>
+impl clap_builder::derive::Args for zetesis_cli::testing::BackendOptions
+pub fn zetesis_cli::testing::BackendOptions::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::BackendOptions::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::BackendOptions::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::BackendOptions
+pub fn zetesis_cli::testing::BackendOptions::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::BackendOptions::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::BackendOptions::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::BackendOptions::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl core::fmt::Debug for zetesis_cli::testing::BackendOptions
+pub fn zetesis_cli::testing::BackendOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::BackendOptions
+impl core::marker::Freeze for zetesis_cli::testing::BackendOptions
+impl core::marker::Move for zetesis_cli::testing::BackendOptions
+impl core::marker::Send for zetesis_cli::testing::BackendOptions
+impl core::marker::Sync for zetesis_cli::testing::BackendOptions
+impl core::marker::Unpin for zetesis_cli::testing::BackendOptions
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::BackendOptions
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::BackendOptions
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::BackendOptions
+pub struct zetesis_cli::testing::CorpusOptions
+pub zetesis_cli::testing::CorpusOptions::backend: zetesis_backend::Backend
+pub zetesis_cli::testing::CorpusOptions::clingo: std::path::PathBuf
+pub zetesis_cli::testing::CorpusOptions::process: zetesis_cli::testing::ProcessOptions
+pub zetesis_cli::testing::CorpusOptions::repo: std::path::PathBuf
+pub zetesis_cli::testing::CorpusOptions::view: zetesis_cli::testing::ViewOptions
+pub zetesis_cli::testing::CorpusOptions::zetesis: core::option::Option<std::path::PathBuf>
+impl clap_builder::derive::Args for zetesis_cli::testing::CorpusOptions
+pub fn zetesis_cli::testing::CorpusOptions::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::CorpusOptions::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::CorpusOptions::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::CorpusOptions
+pub fn zetesis_cli::testing::CorpusOptions::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::CorpusOptions::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::CorpusOptions::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::CorpusOptions::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl core::fmt::Debug for zetesis_cli::testing::CorpusOptions
+pub fn zetesis_cli::testing::CorpusOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::CorpusOptions
+impl core::marker::Freeze for zetesis_cli::testing::CorpusOptions
+impl core::marker::Move for zetesis_cli::testing::CorpusOptions
+impl core::marker::Send for zetesis_cli::testing::CorpusOptions
+impl core::marker::Sync for zetesis_cli::testing::CorpusOptions
+impl core::marker::Unpin for zetesis_cli::testing::CorpusOptions
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::CorpusOptions
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::CorpusOptions
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::CorpusOptions
+pub struct zetesis_cli::testing::ProcessOptions
+pub zetesis_cli::testing::ProcessOptions::capture_bytes: usize
+pub zetesis_cli::testing::ProcessOptions::timeout_seconds: u64
+impl clap_builder::derive::Args for zetesis_cli::testing::ProcessOptions
+pub fn zetesis_cli::testing::ProcessOptions::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ProcessOptions::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ProcessOptions::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::ProcessOptions
+pub fn zetesis_cli::testing::ProcessOptions::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ProcessOptions::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ProcessOptions::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::ProcessOptions::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl core::fmt::Debug for zetesis_cli::testing::ProcessOptions
+pub fn zetesis_cli::testing::ProcessOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::ProcessOptions
+impl core::marker::Freeze for zetesis_cli::testing::ProcessOptions
+impl core::marker::Move for zetesis_cli::testing::ProcessOptions
+impl core::marker::Send for zetesis_cli::testing::ProcessOptions
+impl core::marker::Sync for zetesis_cli::testing::ProcessOptions
+impl core::marker::Unpin for zetesis_cli::testing::ProcessOptions
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::ProcessOptions
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::ProcessOptions
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::ProcessOptions
+pub struct zetesis_cli::testing::ScalabilityOptions
+pub zetesis_cli::testing::ScalabilityOptions::campaign_seconds: u64
+pub zetesis_cli::testing::ScalabilityOptions::clingo: std::path::PathBuf
+pub zetesis_cli::testing::ScalabilityOptions::examples: std::path::PathBuf
+pub zetesis_cli::testing::ScalabilityOptions::include_einstein: bool
+pub zetesis_cli::testing::ScalabilityOptions::memory: core::option::Option<u64>
+pub zetesis_cli::testing::ScalabilityOptions::process: zetesis_cli::testing::ProcessOptions
+pub zetesis_cli::testing::ScalabilityOptions::report_bytes: usize
+pub zetesis_cli::testing::ScalabilityOptions::root: std::path::PathBuf
+pub zetesis_cli::testing::ScalabilityOptions::threads: alloc::vec::Vec<core::num::nonzero::NonZeroUsize>
+pub zetesis_cli::testing::ScalabilityOptions::time_limit: core::option::Option<core::num::nonzero::NonZeroU64>
+pub zetesis_cli::testing::ScalabilityOptions::total_capture_bytes: usize
+pub zetesis_cli::testing::ScalabilityOptions::view: zetesis_cli::testing::ViewOptions
+pub zetesis_cli::testing::ScalabilityOptions::zetesis: core::option::Option<std::path::PathBuf>
+impl zetesis_cli::testing::ScalabilityOptions
+pub fn zetesis_cli::testing::ScalabilityOptions::plan(&self) -> core::result::Result<zetesis_validation::performance::matrix::config::Plan, zetesis_validation::performance::Error>
+impl clap_builder::derive::Args for zetesis_cli::testing::ScalabilityOptions
+pub fn zetesis_cli::testing::ScalabilityOptions::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ScalabilityOptions::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ScalabilityOptions::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::ScalabilityOptions
+pub fn zetesis_cli::testing::ScalabilityOptions::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ScalabilityOptions::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ScalabilityOptions::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::ScalabilityOptions::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl core::fmt::Debug for zetesis_cli::testing::ScalabilityOptions
+pub fn zetesis_cli::testing::ScalabilityOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::Freeze for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::Move for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::Send for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::Sync for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::Unpin for zetesis_cli::testing::ScalabilityOptions
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::ScalabilityOptions
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::ScalabilityOptions
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::ScalabilityOptions
+pub struct zetesis_cli::testing::ViewOptions
+pub zetesis_cli::testing::ViewOptions::color: zetesis_presentation::ColorMode
+pub zetesis_cli::testing::ViewOptions::json: bool
+pub zetesis_cli::testing::ViewOptions::report: core::option::Option<std::path::PathBuf>
+pub zetesis_cli::testing::ViewOptions::stats: bool
+impl clap_builder::derive::Args for zetesis_cli::testing::ViewOptions
+pub fn zetesis_cli::testing::ViewOptions::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ViewOptions::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::testing::ViewOptions::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::FromArgMatches for zetesis_cli::testing::ViewOptions
+pub fn zetesis_cli::testing::ViewOptions::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ViewOptions::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::testing::ViewOptions::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::testing::ViewOptions::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl core::fmt::Debug for zetesis_cli::testing::ViewOptions
+pub fn zetesis_cli::testing::ViewOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::testing::ViewOptions
+impl core::marker::Freeze for zetesis_cli::testing::ViewOptions
+impl core::marker::Move for zetesis_cli::testing::ViewOptions
+impl core::marker::Send for zetesis_cli::testing::ViewOptions
+impl core::marker::Sync for zetesis_cli::testing::ViewOptions
+impl core::marker::Unpin for zetesis_cli::testing::ViewOptions
+impl core::marker::UnsafeUnpin for zetesis_cli::testing::ViewOptions
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::testing::ViewOptions
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::testing::ViewOptions
+pub fn zetesis_cli::testing::execute(&zetesis_cli::testing::TestCommand, zetesis_presentation::table::Layout, &mut impl core::io::write::Write, &mut impl core::io::write::Write) -> core::result::Result<zetesis_cli::testing::Completion, zetesis_cli::testing::Error>
+pub fn zetesis_cli::testing::execute_with_cancellation(&zetesis_cli::testing::TestCommand, zetesis_presentation::table::Layout, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &core::sync::atomic::AtomicBool) -> core::result::Result<zetesis_cli::testing::Completion, zetesis_cli::testing::Error>
+pub enum zetesis_cli::BackendView<'a>
+pub zetesis_cli::BackendView::Cpu
+pub zetesis_cli::BackendView::Gpu
+pub zetesis_cli::BackendView::Gpu::adapter: &'a str
+pub zetesis_cli::BackendView::Gpu::api: &'a str
+pub zetesis_cli::BackendView::Gpu::cpu_completion: bool
+impl<'a> core::clone::Clone for zetesis_cli::BackendView<'a>
+pub fn zetesis_cli::BackendView<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for zetesis_cli::BackendView<'a>
+impl<'a> core::cmp::PartialEq for zetesis_cli::BackendView<'a>
+pub fn zetesis_cli::BackendView<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for zetesis_cli::BackendView<'a>
+pub fn zetesis_cli::BackendView<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::StructuralPartialEq for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Forget for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Freeze for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Move for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Send for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Sync for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::Unpin for zetesis_cli::BackendView<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_cli::BackendView<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::BackendView<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_cli::BackendView<'a>
+pub enum zetesis_cli::Command
+pub zetesis_cli::Command::Devices
+impl clap_builder::derive::FromArgMatches for zetesis_cli::Command
+pub fn zetesis_cli::Command::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::Command::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::Command::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::Command::update_from_arg_matches_mut<'b>(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl clap_builder::derive::Subcommand for zetesis_cli::Command
+pub fn zetesis_cli::Command::augment_subcommands<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::Command::augment_subcommands_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::Command::has_subcommand(&str) -> bool
+impl core::clone::Clone for zetesis_cli::Command
+pub fn zetesis_cli::Command::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::Command
+impl core::cmp::PartialEq for zetesis_cli::Command
+pub fn zetesis_cli::Command::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::Command
+pub fn zetesis_cli::Command::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::Command
+impl core::marker::StructuralPartialEq for zetesis_cli::Command
+impl core::marker::Forget for zetesis_cli::Command
+impl core::marker::Freeze for zetesis_cli::Command
+impl core::marker::Move for zetesis_cli::Command
+impl core::marker::Send for zetesis_cli::Command
+impl core::marker::Sync for zetesis_cli::Command
+impl core::marker::Unpin for zetesis_cli::Command
+impl core::marker::UnsafeUnpin for zetesis_cli::Command
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::Command
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::Command
+pub enum zetesis_cli::GroundingDisplay
+pub zetesis_cli::GroundingDisplay::Eager
+pub zetesis_cli::GroundingDisplay::Hybrid
+pub zetesis_cli::GroundingDisplay::Lazy
+pub zetesis_cli::GroundingDisplay::SourceEvaluation
+pub zetesis_cli::GroundingDisplay::TerminalDefinitions
+impl core::clone::Clone for zetesis_cli::GroundingDisplay
+pub fn zetesis_cli::GroundingDisplay::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::GroundingDisplay
+impl core::cmp::PartialEq for zetesis_cli::GroundingDisplay
+pub fn zetesis_cli::GroundingDisplay::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::GroundingDisplay
+pub fn zetesis_cli::GroundingDisplay::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::GroundingDisplay
+impl core::marker::StructuralPartialEq for zetesis_cli::GroundingDisplay
+impl core::marker::Forget for zetesis_cli::GroundingDisplay
+impl core::marker::Freeze for zetesis_cli::GroundingDisplay
+impl core::marker::Move for zetesis_cli::GroundingDisplay
+impl core::marker::Send for zetesis_cli::GroundingDisplay
+impl core::marker::Sync for zetesis_cli::GroundingDisplay
+impl core::marker::Unpin for zetesis_cli::GroundingDisplay
+impl core::marker::UnsafeUnpin for zetesis_cli::GroundingDisplay
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::GroundingDisplay
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::GroundingDisplay
+pub enum zetesis_cli::Invocation
+pub zetesis_cli::Invocation::Devices
+pub zetesis_cli::Invocation::Solve(alloc::boxed::Box<zetesis_cli::Options>)
+pub zetesis_cli::Invocation::Test(alloc::boxed::Box<zetesis_cli::testing::TestCommand>)
+impl zetesis_cli::Invocation
+pub fn zetesis_cli::Invocation::try_parse_from<I, T>(I) -> core::result::Result<Self, clap_builder::Error> where I: core::iter::traits::collect::IntoIterator<Item = T>, T: core::convert::Into<std::ffi::os_str::OsString>
+impl core::fmt::Debug for zetesis_cli::Invocation
+pub fn zetesis_cli::Invocation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::Invocation
+impl core::marker::Freeze for zetesis_cli::Invocation
+impl core::marker::Move for zetesis_cli::Invocation
+impl core::marker::Send for zetesis_cli::Invocation
+impl core::marker::Sync for zetesis_cli::Invocation
+impl core::marker::Unpin for zetesis_cli::Invocation
+impl core::marker::UnsafeUnpin for zetesis_cli::Invocation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::Invocation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::Invocation
+pub enum zetesis_cli::PublicationMode
+pub zetesis_cli::PublicationMode::Answers
+pub zetesis_cli::PublicationMode::Count
+impl core::clone::Clone for zetesis_cli::PublicationMode
+pub fn zetesis_cli::PublicationMode::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::PublicationMode
+impl core::cmp::PartialEq for zetesis_cli::PublicationMode
+pub fn zetesis_cli::PublicationMode::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_cli::PublicationMode
+pub fn zetesis_cli::PublicationMode::default() -> Self
+impl core::fmt::Debug for zetesis_cli::PublicationMode
+pub fn zetesis_cli::PublicationMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::PublicationMode
+impl core::marker::StructuralPartialEq for zetesis_cli::PublicationMode
+impl core::marker::Forget for zetesis_cli::PublicationMode
+impl core::marker::Freeze for zetesis_cli::PublicationMode
+impl core::marker::Move for zetesis_cli::PublicationMode
+impl core::marker::Send for zetesis_cli::PublicationMode
+impl core::marker::Sync for zetesis_cli::PublicationMode
+impl core::marker::Unpin for zetesis_cli::PublicationMode
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationMode
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationMode
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationMode
+pub enum zetesis_cli::PublicationOutcome
+pub zetesis_cli::PublicationOutcome::Completed(alloc::boxed::Box<zetesis_cli::PublicationReport>)
+pub zetesis_cli::PublicationOutcome::Stopped(alloc::boxed::Box<zetesis_cli::StoppedPublication>)
+impl zetesis_cli::PublicationOutcome
+pub fn zetesis_cli::PublicationOutcome::into_legacy(self) -> core::result::Result<zetesis_cli::PublicationReport, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::PublicationOutcome::publication(&self) -> zetesis_cli::Publication
+pub fn zetesis_cli::PublicationOutcome::report(&self) -> core::option::Option<&zetesis_cli::Report>
+pub fn zetesis_cli::PublicationOutcome::semantic(&self) -> &zetesis_solve::semantic_outcome::SemanticOutcome
+impl core::clone::Clone for zetesis_cli::PublicationOutcome
+pub fn zetesis_cli::PublicationOutcome::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::PublicationOutcome
+pub fn zetesis_cli::PublicationOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PublicationOutcome
+impl core::marker::Freeze for zetesis_cli::PublicationOutcome
+impl core::marker::Move for zetesis_cli::PublicationOutcome
+impl core::marker::Send for zetesis_cli::PublicationOutcome
+impl core::marker::Sync for zetesis_cli::PublicationOutcome
+impl core::marker::Unpin for zetesis_cli::PublicationOutcome
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationOutcome
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationOutcome
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationOutcome
+pub enum zetesis_cli::PublicationPhase
+pub zetesis_cli::PublicationPhase::Encoding
+pub zetesis_cli::PublicationPhase::Observation
+pub zetesis_cli::PublicationPhase::RecordPreparation
+impl core::clone::Clone for zetesis_cli::PublicationPhase
+pub fn zetesis_cli::PublicationPhase::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::PublicationPhase
+impl core::cmp::PartialEq for zetesis_cli::PublicationPhase
+pub fn zetesis_cli::PublicationPhase::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::PublicationPhase
+pub fn zetesis_cli::PublicationPhase::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::PublicationPhase
+impl core::marker::StructuralPartialEq for zetesis_cli::PublicationPhase
+impl core::marker::Forget for zetesis_cli::PublicationPhase
+impl core::marker::Freeze for zetesis_cli::PublicationPhase
+impl core::marker::Move for zetesis_cli::PublicationPhase
+impl core::marker::Send for zetesis_cli::PublicationPhase
+impl core::marker::Sync for zetesis_cli::PublicationPhase
+impl core::marker::Unpin for zetesis_cli::PublicationPhase
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationPhase
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationPhase
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationPhase
+pub enum zetesis_cli::RunError
+pub zetesis_cli::RunError::AnswerProjection(zetesis_solve::projective::ProjectiveError)
+pub zetesis_cli::RunError::BackendUnavailable
+pub zetesis_cli::RunError::BundleLoad(zetesis_themelios::bundle::BundleError)
+pub zetesis_cli::RunError::CandidateStreamNotExhausted
+pub zetesis_cli::RunError::CompletionPool(rayon_core::ThreadPoolBuildError)
+pub zetesis_cli::RunError::CompletionUnavailable
+pub zetesis_cli::RunError::Constraint(zetesis_themelios::formula_hybrid::ConstraintCheckFailure)
+pub zetesis_cli::RunError::ConstraintFailureMissing
+pub zetesis_cli::RunError::DeadlineTimer(core::io::error::Error)
+pub zetesis_cli::RunError::ExecutionObservation(alloc::boxed::Box<(dyn core::error::Error + core::marker::Send + core::marker::Sync)>)
+pub zetesis_cli::RunError::Executor(zetesis_solve::batch_executor::ExecutorError)
+pub zetesis_cli::RunError::FormulaAdmission(zetesis_themelios::formula::FormulaFailure)
+pub zetesis_cli::RunError::FormulaBatchShape
+pub zetesis_cli::RunError::FormulaBatchShape::actual: usize
+pub zetesis_cli::RunError::FormulaBatchShape::expected: usize
+pub zetesis_cli::RunError::FormulaBundleAdmission(zetesis_themelios::formula::FormulaBundleFailure)
+pub zetesis_cli::RunError::Gpu(zetesis_wgpu::GpuError)
+pub zetesis_cli::RunError::GpuExecutableUnavailable
+pub zetesis_cli::RunError::GpuExecutableUnavailable::error: core::io::error::Error
+pub zetesis_cli::RunError::GpuExecutableUnavailable::installed: bool
+pub zetesis_cli::RunError::GpuExecutableUnavailable::path: core::option::Option<std::path::PathBuf>
+pub zetesis_cli::RunError::HybridStatisticsOverflow
+pub zetesis_cli::RunError::Input(core::io::error::Error)
+pub zetesis_cli::RunError::JsonRecord(zetesis_themelios::observation::view::ViewError)
+pub zetesis_cli::RunError::MixedStandardInput
+pub zetesis_cli::RunError::Model(zetesis_core::model::ModelError)
+pub zetesis_cli::RunError::ModelStatisticsOverflow
+pub zetesis_cli::RunError::Observation(zetesis_themelios::observation::Error)
+pub zetesis_cli::RunError::ObservationOutputLimit
+pub zetesis_cli::RunError::ObservationOutputLimit::limit: usize
+pub zetesis_cli::RunError::ObservationOutputLimit::observed: u128
+pub zetesis_cli::RunError::Output(core::io::error::Error)
+pub zetesis_cli::RunError::PreparedInput
+pub zetesis_cli::RunError::PreparedInput::grounder: zetesis_solve::policy::Grounder
+pub zetesis_cli::RunError::PreparedInput::oracle: zetesis_solve::policy::Oracle
+pub zetesis_cli::RunError::PreparedInput::profile: zetesis_solve::session::PreparedProfile
+pub zetesis_cli::RunError::PublicationStopped(zetesis_algebra::cancellation::Stop)
+pub zetesis_cli::RunError::Reconstruction(zetesis_themelios::formula_terminal::reconstruct::ReconstructionError)
+pub zetesis_cli::RunError::TerminalStatisticsOverflow
+pub zetesis_cli::RunError::TimeLimitRange
+pub zetesis_cli::RunError::TimeLimitRange::seconds: u64
+pub zetesis_cli::RunError::UnsupportedCombination
+pub zetesis_cli::RunError::UnsupportedCombination::backend: zetesis_backend::Backend
+pub zetesis_cli::RunError::UnsupportedCombination::grounder: zetesis_solve::policy::Grounder
+pub zetesis_cli::RunError::UnsupportedOracle
+pub zetesis_cli::RunError::UnsupportedOracle::backend: zetesis_backend::Backend
+pub zetesis_cli::RunError::UnsupportedOracle::grounder: zetesis_solve::policy::Grounder
+impl core::convert::From<core::io::error::Error> for zetesis_cli::RunError
+pub fn zetesis_cli::RunError::from(core::io::error::Error) -> Self
+impl core::convert::From<zetesis_cli::RunError> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_cli::RunError) -> Self
+impl core::convert::From<zetesis_cli::RunError> for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::from(zetesis_cli::RunError) -> Self
+impl core::convert::From<zetesis_solve::error::SolveError> for zetesis_cli::RunError
+pub fn zetesis_cli::RunError::from(zetesis_solve::error::SolveError) -> Self
+impl core::error::Error for zetesis_cli::RunError
+pub fn zetesis_cli::RunError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_cli::RunError
+pub fn zetesis_cli::RunError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_cli::RunError
+pub fn zetesis_cli::RunError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::RunError
+impl core::marker::Freeze for zetesis_cli::RunError
+impl core::marker::Move for zetesis_cli::RunError
+impl core::marker::Send for zetesis_cli::RunError
+impl core::marker::Sync for zetesis_cli::RunError
+impl core::marker::Unpin for zetesis_cli::RunError
+impl core::marker::UnsafeUnpin for zetesis_cli::RunError
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::RunError
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_cli::RunError
+pub enum zetesis_cli::StatisticsView
+pub zetesis_cli::StatisticsView::Human
+pub zetesis_cli::StatisticsView::Records
+impl core::clone::Clone for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::statistics_view::StatisticsView
+impl core::cmp::PartialEq for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::default() -> Self
+impl core::fmt::Debug for zetesis_cli::statistics_view::StatisticsView
+pub fn zetesis_cli::statistics_view::StatisticsView::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::StructuralPartialEq for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Forget for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Freeze for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Move for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Send for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Sync for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::Unpin for zetesis_cli::statistics_view::StatisticsView
+impl core::marker::UnsafeUnpin for zetesis_cli::statistics_view::StatisticsView
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::statistics_view::StatisticsView
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::statistics_view::StatisticsView
+pub enum zetesis_cli::SummaryDelivery
+pub zetesis_cli::SummaryDelivery::Accepted
+pub zetesis_cli::SummaryDelivery::Omitted
+impl core::clone::Clone for zetesis_cli::SummaryDelivery
+pub fn zetesis_cli::SummaryDelivery::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::SummaryDelivery
+impl core::cmp::PartialEq for zetesis_cli::SummaryDelivery
+pub fn zetesis_cli::SummaryDelivery::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::SummaryDelivery
+pub fn zetesis_cli::SummaryDelivery::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::SummaryDelivery
+impl core::marker::StructuralPartialEq for zetesis_cli::SummaryDelivery
+impl core::marker::Forget for zetesis_cli::SummaryDelivery
+impl core::marker::Freeze for zetesis_cli::SummaryDelivery
+impl core::marker::Move for zetesis_cli::SummaryDelivery
+impl core::marker::Send for zetesis_cli::SummaryDelivery
+impl core::marker::Sync for zetesis_cli::SummaryDelivery
+impl core::marker::Unpin for zetesis_cli::SummaryDelivery
+impl core::marker::UnsafeUnpin for zetesis_cli::SummaryDelivery
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::SummaryDelivery
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::SummaryDelivery
+pub enum zetesis_cli::SummaryStage
+pub zetesis_cli::SummaryStage::Finalized
+pub zetesis_cli::SummaryStage::SearchFinished
+impl core::clone::Clone for zetesis_cli::SummaryStage
+pub fn zetesis_cli::SummaryStage::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::SummaryStage
+impl core::cmp::PartialEq for zetesis_cli::SummaryStage
+pub fn zetesis_cli::SummaryStage::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_cli::SummaryStage
+pub fn zetesis_cli::SummaryStage::default() -> Self
+impl core::fmt::Debug for zetesis_cli::SummaryStage
+pub fn zetesis_cli::SummaryStage::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::SummaryStage
+impl core::marker::StructuralPartialEq for zetesis_cli::SummaryStage
+impl core::marker::Forget for zetesis_cli::SummaryStage
+impl core::marker::Freeze for zetesis_cli::SummaryStage
+impl core::marker::Move for zetesis_cli::SummaryStage
+impl core::marker::Send for zetesis_cli::SummaryStage
+impl core::marker::Sync for zetesis_cli::SummaryStage
+impl core::marker::Unpin for zetesis_cli::SummaryStage
+impl core::marker::UnsafeUnpin for zetesis_cli::SummaryStage
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::SummaryStage
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::SummaryStage
+pub struct zetesis_cli::AnswerView<'a>
+impl zetesis_cli::AnswerView<'_>
+pub const fn zetesis_cli::AnswerView<'_>::model(&self) -> &zetesis_themelios::observation::view::ModelView<'_>
+pub const fn zetesis_cli::AnswerView<'_>::number(&self) -> usize
+impl<'a> core::clone::Clone for zetesis_cli::AnswerView<'a>
+pub fn zetesis_cli::AnswerView<'a>::clone(&self) -> Self
+impl<'a> core::marker::Copy for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Forget for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Freeze for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Move for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Send for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Sync for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::Unpin for zetesis_cli::AnswerView<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_cli::AnswerView<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::AnswerView<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_cli::AnswerView<'a>
+pub struct zetesis_cli::ConfigurationView<'a>
+pub zetesis_cli::ConfigurationView::backend: zetesis_cli::BackendView<'a>
+pub zetesis_cli::ConfigurationView::grounding: zetesis_cli::GroundingDisplay
+pub zetesis_cli::ConfigurationView::workers: core::num::nonzero::NonZeroUsize
+impl<'a> core::clone::Clone for zetesis_cli::ConfigurationView<'a>
+pub fn zetesis_cli::ConfigurationView<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::cmp::PartialEq for zetesis_cli::ConfigurationView<'a>
+pub fn zetesis_cli::ConfigurationView<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for zetesis_cli::ConfigurationView<'a>
+pub fn zetesis_cli::ConfigurationView<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::StructuralPartialEq for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Forget for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Freeze for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Move for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Send for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Sync for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::Unpin for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::ConfigurationView<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_cli::ConfigurationView<'a>
+pub struct zetesis_cli::CountRenderer<W>
+impl<W: core::io::write::Write> zetesis_cli::CountRenderer<W>
+pub fn zetesis_cli::CountRenderer<W>::into_inner(self) -> W
+pub const fn zetesis_cli::CountRenderer<W>::new(W) -> Self
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::CountRenderer<W>
+pub fn zetesis_cli::CountRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::CountRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W> core::marker::Forget for zetesis_cli::CountRenderer<W>
+impl<W> core::marker::Freeze for zetesis_cli::CountRenderer<W> where W: core::marker::Freeze
+impl<W> core::marker::Move for zetesis_cli::CountRenderer<W>
+impl<W> core::marker::Send for zetesis_cli::CountRenderer<W> where W: core::marker::Send
+impl<W> core::marker::Sync for zetesis_cli::CountRenderer<W> where W: core::marker::Sync
+impl<W> core::marker::Unpin for zetesis_cli::CountRenderer<W> where W: core::marker::Unpin
+impl<W> core::marker::UnsafeUnpin for zetesis_cli::CountRenderer<W> where W: core::marker::UnsafeUnpin
+impl<W> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::CountRenderer<W> where W: core::panic::unwind_safe::RefUnwindSafe
+impl<W> core::panic::unwind_safe::UnwindSafe for zetesis_cli::CountRenderer<W> where W: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_cli::HumanRenderer<W>
+impl<W: core::io::write::Write> zetesis_cli::HumanRenderer<W>
+pub fn zetesis_cli::HumanRenderer<W>::into_inner(self) -> W
+pub const fn zetesis_cli::HumanRenderer<W>::new(W, zetesis_presentation::ColorMode, usize) -> Self
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::HumanRenderer<W>
+pub fn zetesis_cli::HumanRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::HumanRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W> core::marker::Forget for zetesis_cli::HumanRenderer<W>
+impl<W> core::marker::Freeze for zetesis_cli::HumanRenderer<W> where W: core::marker::Freeze
+impl<W> core::marker::Move for zetesis_cli::HumanRenderer<W>
+impl<W> core::marker::Send for zetesis_cli::HumanRenderer<W> where W: core::marker::Send
+impl<W> core::marker::Sync for zetesis_cli::HumanRenderer<W> where W: core::marker::Sync
+impl<W> core::marker::Unpin for zetesis_cli::HumanRenderer<W> where W: core::marker::Unpin
+impl<W> core::marker::UnsafeUnpin for zetesis_cli::HumanRenderer<W> where W: core::marker::UnsafeUnpin
+impl<W> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::HumanRenderer<W> where W: core::panic::unwind_safe::RefUnwindSafe
+impl<W> core::panic::unwind_safe::UnwindSafe for zetesis_cli::HumanRenderer<W> where W: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_cli::JsonRenderer<W>
+impl<W: core::io::write::Write> zetesis_cli::JsonRenderer<W>
+pub fn zetesis_cli::JsonRenderer<W>::into_inner(self) -> W
+pub fn zetesis_cli::JsonRenderer<W>::new(W, usize, usize) -> Self
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::JsonRenderer<W>
+pub fn zetesis_cli::JsonRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::JsonRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W> core::marker::Forget for zetesis_cli::JsonRenderer<W>
+impl<W> core::marker::Freeze for zetesis_cli::JsonRenderer<W> where W: core::marker::Freeze
+impl<W> core::marker::Move for zetesis_cli::JsonRenderer<W>
+impl<W> core::marker::Send for zetesis_cli::JsonRenderer<W> where W: core::marker::Send
+impl<W> core::marker::Sync for zetesis_cli::JsonRenderer<W> where W: core::marker::Sync
+impl<W> core::marker::Unpin for zetesis_cli::JsonRenderer<W> where W: core::marker::Unpin
+impl<W> core::marker::UnsafeUnpin for zetesis_cli::JsonRenderer<W> where W: core::marker::UnsafeUnpin
+impl<W> core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::JsonRenderer<W> where W: core::panic::unwind_safe::RefUnwindSafe
+impl<W> core::panic::unwind_safe::UnwindSafe for zetesis_cli::JsonRenderer<W> where W: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_cli::Options
+pub zetesis_cli::Options::additional_inputs: alloc::vec::Vec<std::path::PathBuf>
+pub zetesis_cli::Options::backend: zetesis_backend::Backend
+pub zetesis_cli::Options::color: zetesis_presentation::ColorMode
+pub zetesis_cli::Options::command: core::option::Option<zetesis_cli::Command>
+pub zetesis_cli::Options::count: bool
+pub zetesis_cli::Options::disable_bound_learning: zetesis_cli::options::HiddenDisable
+pub zetesis_cli::Options::disable_conflict_learning: zetesis_cli::options::HiddenDisable
+pub zetesis_cli::Options::disable_learning: zetesis_cli::options::HiddenDisable
+pub zetesis_cli::Options::formula_joins: zetesis_themelios::grounding_options::JoinStrategy
+pub zetesis_cli::Options::grounder: zetesis_solve::policy::Grounder
+pub zetesis_cli::Options::input: std::path::PathBuf
+pub zetesis_cli::Options::json: bool
+pub zetesis_cli::Options::learning_conflict_core: zetesis_ferraris::regions::ledger::ConflictCore
+pub zetesis_cli::Options::learning_conflict_event_bytes: core::option::Option<u64>
+pub zetesis_cli::Options::memory: u64
+pub zetesis_cli::Options::models: usize
+pub zetesis_cli::Options::no_learning_attempt_scaling: zetesis_cli::options::HiddenDisable
+pub zetesis_cli::Options::oracle: zetesis_solve::policy::Oracle
+pub zetesis_cli::Options::residual_evidence_request: core::option::Option<std::path::PathBuf>
+pub zetesis_cli::Options::statistics_view: zetesis_cli::statistics_view::StatisticsView
+pub zetesis_cli::Options::stats: bool
+pub zetesis_cli::Options::time_limit: core::option::Option<u64>
+pub zetesis_cli::Options::workers: core::num::nonzero::NonZeroUsize
+impl zetesis_cli::Options
+pub fn zetesis_cli::Options::resources(&self) -> zetesis_solve::resources::Resources
+impl clap_builder::derive::Args for zetesis_cli::Options
+pub fn zetesis_cli::Options::augment_args<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::Options::augment_args_for_update<'b>(clap_builder::builder::command::Command) -> clap_builder::builder::command::Command
+pub fn zetesis_cli::Options::group_id() -> core::option::Option<clap_builder::util::id::Id>
+impl clap_builder::derive::CommandFactory for zetesis_cli::Options
+pub fn zetesis_cli::Options::command<'b>() -> clap_builder::builder::command::Command
+pub fn zetesis_cli::Options::command_for_update<'b>() -> clap_builder::builder::command::Command
+impl clap_builder::derive::FromArgMatches for zetesis_cli::Options
+pub fn zetesis_cli::Options::from_arg_matches(&clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::Options::from_arg_matches_mut(&mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<Self, clap_builder::Error>
+pub fn zetesis_cli::Options::update_from_arg_matches(&mut self, &clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+pub fn zetesis_cli::Options::update_from_arg_matches_mut(&mut self, &mut clap_builder::parser::matches::arg_matches::ArgMatches) -> core::result::Result<(), clap_builder::Error>
+impl clap_builder::derive::Parser for zetesis_cli::Options
+impl core::clone::Clone for zetesis_cli::Options
+pub fn zetesis_cli::Options::clone(&self) -> Self
+impl core::convert::From<&zetesis_cli::Options> for zetesis_cli::PublicationConfig
+pub fn zetesis_cli::PublicationConfig::from(&zetesis_cli::Options) -> Self
+impl core::convert::From<&zetesis_cli::Options> for zetesis_solve::solve_config::SolveConfig
+pub fn zetesis_solve::solve_config::SolveConfig::from(&zetesis_cli::Options) -> Self
+impl core::fmt::Debug for zetesis_cli::Options
+pub fn zetesis_cli::Options::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::Options
+impl core::marker::Freeze for zetesis_cli::Options
+impl core::marker::Move for zetesis_cli::Options
+impl core::marker::Send for zetesis_cli::Options
+impl core::marker::Sync for zetesis_cli::Options
+impl core::marker::Unpin for zetesis_cli::Options
+impl core::marker::UnsafeUnpin for zetesis_cli::Options
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::Options
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::Options
+pub struct zetesis_cli::PartialReport
+pub zetesis_cli::PartialReport::checked: u64
+pub zetesis_cli::PartialReport::completion: core::option::Option<zetesis_solve::completion::Completion>
+pub zetesis_cli::PartialReport::countermodel_statistics: core::option::Option<zetesis_stable::ferraris::Statistics>
+pub zetesis_cli::PartialReport::formula_execution: core::option::Option<zetesis_solve::formula_execution::FormulaExecutionStatistics>
+pub zetesis_cli::PartialReport::hybrid_execution: core::option::Option<zetesis_solve::hybrid_session::HybridExecutionStatistics>
+pub zetesis_cli::PartialReport::interruption: core::option::Option<zetesis_solve::completion::Interruption>
+pub zetesis_cli::PartialReport::model_construction: core::option::Option<zetesis_solve::model_construction::ModelConstructionStatistics>
+pub zetesis_cli::PartialReport::optimization: core::option::Option<zetesis_solve::optimization::Optimization>
+pub zetesis_cli::PartialReport::optimum_proved: bool
+pub zetesis_cli::PartialReport::published_models: usize
+pub zetesis_cli::PartialReport::source_evaluation: core::option::Option<zetesis_themelios::formula_source::SourceEvaluationStatistics>
+pub zetesis_cli::PartialReport::summary_published: bool
+pub zetesis_cli::PartialReport::terminal_execution: core::option::Option<zetesis_solve::terminal_session::TerminalExecutionStatistics>
+pub zetesis_cli::PartialReport::verified_models: u64
+impl core::clone::Clone for zetesis_cli::PartialReport
+pub fn zetesis_cli::PartialReport::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::PartialReport
+pub fn zetesis_cli::PartialReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PartialReport
+impl core::marker::Freeze for zetesis_cli::PartialReport
+impl core::marker::Move for zetesis_cli::PartialReport
+impl core::marker::Send for zetesis_cli::PartialReport
+impl core::marker::Sync for zetesis_cli::PartialReport
+impl core::marker::Unpin for zetesis_cli::PartialReport
+impl core::marker::UnsafeUnpin for zetesis_cli::PartialReport
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PartialReport
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PartialReport
+pub struct zetesis_cli::Publication
+impl zetesis_cli::Publication
+pub const fn zetesis_cli::Publication::models(self) -> usize
+pub const fn zetesis_cli::Publication::summary(self) -> bool
+impl core::clone::Clone for zetesis_cli::Publication
+pub fn zetesis_cli::Publication::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_cli::Publication
+impl core::cmp::PartialEq for zetesis_cli::Publication
+pub fn zetesis_cli::Publication::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_cli::Publication
+pub fn zetesis_cli::Publication::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_cli::Publication
+impl core::marker::StructuralPartialEq for zetesis_cli::Publication
+impl core::marker::Forget for zetesis_cli::Publication
+impl core::marker::Freeze for zetesis_cli::Publication
+impl core::marker::Move for zetesis_cli::Publication
+impl core::marker::Send for zetesis_cli::Publication
+impl core::marker::Sync for zetesis_cli::Publication
+impl core::marker::Unpin for zetesis_cli::Publication
+impl core::marker::UnsafeUnpin for zetesis_cli::Publication
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::Publication
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::Publication
+pub struct zetesis_cli::PublicationConfig
+pub zetesis_cli::PublicationConfig::mode: zetesis_cli::PublicationMode
+pub zetesis_cli::PublicationConfig::observations: zetesis_themelios::observation::Limits
+pub zetesis_cli::PublicationConfig::solve: zetesis_solve::solve_config::SolveConfig
+impl core::clone::Clone for zetesis_cli::PublicationConfig
+pub fn zetesis_cli::PublicationConfig::clone(&self) -> Self
+impl core::convert::From<&zetesis_cli::Options> for zetesis_cli::PublicationConfig
+pub fn zetesis_cli::PublicationConfig::from(&zetesis_cli::Options) -> Self
+impl core::default::Default for zetesis_cli::PublicationConfig
+pub fn zetesis_cli::PublicationConfig::default() -> Self
+impl core::fmt::Debug for zetesis_cli::PublicationConfig
+pub fn zetesis_cli::PublicationConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PublicationConfig
+impl core::marker::Freeze for zetesis_cli::PublicationConfig
+impl core::marker::Move for zetesis_cli::PublicationConfig
+impl core::marker::Send for zetesis_cli::PublicationConfig
+impl core::marker::Sync for zetesis_cli::PublicationConfig
+impl core::marker::Unpin for zetesis_cli::PublicationConfig
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationConfig
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationConfig
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationConfig
+pub struct zetesis_cli::PublicationFailure
+pub zetesis_cli::PublicationFailure::cause: alloc::boxed::Box<zetesis_cli::RunError>
+pub zetesis_cli::PublicationFailure::partial_report: core::option::Option<alloc::boxed::Box<zetesis_cli::PartialReport>>
+pub zetesis_cli::PublicationFailure::phase_timings: core::option::Option<alloc::boxed::Box<zetesis_solve::phase_timing::PhaseTimings>>
+pub zetesis_cli::PublicationFailure::secondary_output: core::option::Option<core::io::error::Error>
+impl zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::diagnostics_failure(&self) -> core::option::Option<&core::io::error::Error>
+pub fn zetesis_cli::PublicationFailure::into_legacy(self) -> zetesis_cli::RunFailure
+pub fn zetesis_cli::PublicationFailure::original(&self) -> core::option::Option<&zetesis_solve::session::Original>
+pub const fn zetesis_cli::PublicationFailure::publication(&self) -> core::option::Option<zetesis_cli::Publication>
+pub fn zetesis_cli::PublicationFailure::publication_stop(&self) -> core::option::Option<&zetesis_cli::PublicationStop>
+pub fn zetesis_cli::PublicationFailure::semantic(&self) -> core::option::Option<&zetesis_solve::semantic_outcome::SemanticOutcome>
+pub fn zetesis_cli::PublicationFailure::summary_failure(&self) -> core::option::Option<&core::io::error::Error>
+impl core::convert::From<core::io::error::Error> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(core::io::error::Error) -> Self
+impl core::convert::From<zetesis_cli::RunError> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_cli::RunError) -> Self
+impl core::convert::From<zetesis_cli::RunFailure> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_cli::RunFailure) -> Self
+impl core::convert::From<zetesis_solve::error::SolveError> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_solve::error::SolveError) -> Self
+impl core::convert::From<zetesis_solve::error::SolveFailure> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_solve::error::SolveFailure) -> Self
+impl core::error::Error for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PublicationFailure
+impl core::marker::Freeze for zetesis_cli::PublicationFailure
+impl core::marker::Move for zetesis_cli::PublicationFailure
+impl core::marker::Send for zetesis_cli::PublicationFailure
+impl core::marker::Sync for zetesis_cli::PublicationFailure
+impl core::marker::Unpin for zetesis_cli::PublicationFailure
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationFailure
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationFailure
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationFailure
+pub struct zetesis_cli::PublicationReport
+impl zetesis_cli::PublicationReport
+pub fn zetesis_cli::PublicationReport::into_report(self) -> zetesis_cli::Report
+pub const fn zetesis_cli::PublicationReport::publication(&self) -> zetesis_cli::Publication
+pub const fn zetesis_cli::PublicationReport::report(&self) -> &zetesis_cli::Report
+pub const fn zetesis_cli::PublicationReport::semantic(&self) -> &zetesis_solve::semantic_outcome::SemanticOutcome
+impl core::clone::Clone for zetesis_cli::PublicationReport
+pub fn zetesis_cli::PublicationReport::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::PublicationReport
+pub fn zetesis_cli::PublicationReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PublicationReport
+impl core::marker::Freeze for zetesis_cli::PublicationReport
+impl core::marker::Move for zetesis_cli::PublicationReport
+impl core::marker::Send for zetesis_cli::PublicationReport
+impl core::marker::Sync for zetesis_cli::PublicationReport
+impl core::marker::Unpin for zetesis_cli::PublicationReport
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationReport
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationReport
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationReport
+pub struct zetesis_cli::PublicationStop
+impl zetesis_cli::PublicationStop
+pub fn zetesis_cli::PublicationStop::observation(&self) -> core::option::Option<&zetesis_themelios::observation::Error>
+pub const fn zetesis_cli::PublicationStop::phase(&self) -> zetesis_cli::PublicationPhase
+pub const fn zetesis_cli::PublicationStop::reason(&self) -> zetesis_algebra::cancellation::Stop
+impl core::clone::Clone for zetesis_cli::PublicationStop
+pub fn zetesis_cli::PublicationStop::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::PublicationStop
+pub fn zetesis_cli::PublicationStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_cli::PublicationStop
+pub fn zetesis_cli::PublicationStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::PublicationStop
+impl core::marker::Freeze for zetesis_cli::PublicationStop
+impl core::marker::Move for zetesis_cli::PublicationStop
+impl core::marker::Send for zetesis_cli::PublicationStop
+impl core::marker::Sync for zetesis_cli::PublicationStop
+impl core::marker::Unpin for zetesis_cli::PublicationStop
+impl core::marker::UnsafeUnpin for zetesis_cli::PublicationStop
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationStop
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationStop
+pub struct zetesis_cli::PublicationView<'a>
+impl<'a> zetesis_cli::PublicationView<'a>
+pub const fn zetesis_cli::PublicationView<'a>::failure(self) -> core::option::Option<&'a zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::PublicationView<'a>::phase_timings(self) -> core::option::Option<&'a zetesis_solve::phase_timing::PhaseTimings>
+pub fn zetesis_cli::PublicationView<'a>::publication(self) -> core::option::Option<zetesis_cli::Publication>
+pub fn zetesis_cli::PublicationView<'a>::semantic(self) -> core::option::Option<&'a zetesis_solve::semantic_outcome::SemanticOutcome>
+pub fn zetesis_cli::PublicationView<'a>::stop(self) -> core::option::Option<&'a zetesis_cli::PublicationStop>
+impl<'a> core::clone::Clone for zetesis_cli::PublicationView<'a>
+pub fn zetesis_cli::PublicationView<'a>::clone(&self) -> Self
+impl<'a> core::marker::Copy for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Forget for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Freeze for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Move for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Send for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Sync for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::Unpin for zetesis_cli::PublicationView<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_cli::PublicationView<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::PublicationView<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for zetesis_cli::PublicationView<'a>
+pub struct zetesis_cli::Report
+pub zetesis_cli::Report::checked: u64
+pub zetesis_cli::Report::completion: zetesis_solve::completion::Completion
+pub zetesis_cli::Report::countermodel_statistics: core::option::Option<zetesis_stable::ferraris::Statistics>
+pub zetesis_cli::Report::formula_execution: core::option::Option<zetesis_solve::formula_execution::FormulaExecutionStatistics>
+pub zetesis_cli::Report::hybrid_execution: core::option::Option<zetesis_solve::hybrid_session::HybridExecutionStatistics>
+pub zetesis_cli::Report::interruption: core::option::Option<zetesis_solve::completion::Interruption>
+pub zetesis_cli::Report::model_construction: core::option::Option<zetesis_solve::model_construction::ModelConstructionStatistics>
+pub zetesis_cli::Report::models: usize
+pub zetesis_cli::Report::optimization: core::option::Option<zetesis_solve::optimization::Optimization>
+pub zetesis_cli::Report::optimum_proved: bool
+pub zetesis_cli::Report::phase_timings: core::option::Option<zetesis_solve::phase_timing::PhaseTimings>
+pub zetesis_cli::Report::source_evaluation: core::option::Option<zetesis_themelios::formula_source::SourceEvaluationStatistics>
+pub zetesis_cli::Report::terminal_execution: core::option::Option<zetesis_solve::terminal_session::TerminalExecutionStatistics>
+impl core::clone::Clone for zetesis_cli::Report
+pub fn zetesis_cli::Report::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::Report
+pub fn zetesis_cli::Report::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::Report
+impl core::marker::Freeze for zetesis_cli::Report
+impl core::marker::Move for zetesis_cli::Report
+impl core::marker::Send for zetesis_cli::Report
+impl core::marker::Sync for zetesis_cli::Report
+impl core::marker::Unpin for zetesis_cli::Report
+impl core::marker::UnsafeUnpin for zetesis_cli::Report
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::Report
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::Report
+pub struct zetesis_cli::RunFailure
+pub zetesis_cli::RunFailure::cause: alloc::boxed::Box<zetesis_cli::RunError>
+pub zetesis_cli::RunFailure::partial_report: core::option::Option<alloc::boxed::Box<zetesis_cli::PartialReport>>
+pub zetesis_cli::RunFailure::phase_timings: core::option::Option<alloc::boxed::Box<zetesis_solve::phase_timing::PhaseTimings>>
+pub zetesis_cli::RunFailure::secondary_output: core::option::Option<core::io::error::Error>
+impl core::convert::From<core::io::error::Error> for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::from(core::io::error::Error) -> Self
+impl core::convert::From<zetesis_cli::RunError> for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::from(zetesis_cli::RunError) -> Self
+impl core::convert::From<zetesis_cli::RunFailure> for zetesis_cli::PublicationFailure
+pub fn zetesis_cli::PublicationFailure::from(zetesis_cli::RunFailure) -> Self
+impl core::error::Error for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_cli::RunFailure
+pub fn zetesis_cli::RunFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::RunFailure
+impl core::marker::Freeze for zetesis_cli::RunFailure
+impl core::marker::Move for zetesis_cli::RunFailure
+impl core::marker::Send for zetesis_cli::RunFailure
+impl core::marker::Sync for zetesis_cli::RunFailure
+impl core::marker::Unpin for zetesis_cli::RunFailure
+impl core::marker::UnsafeUnpin for zetesis_cli::RunFailure
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::RunFailure
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_cli::RunFailure
+pub struct zetesis_cli::StoppedPublication
+impl zetesis_cli::StoppedPublication
+pub const fn zetesis_cli::StoppedPublication::phase_timings(&self) -> core::option::Option<&zetesis_solve::phase_timing::PhaseTimings>
+pub const fn zetesis_cli::StoppedPublication::publication(&self) -> zetesis_cli::Publication
+pub const fn zetesis_cli::StoppedPublication::semantic(&self) -> &zetesis_solve::semantic_outcome::SemanticOutcome
+pub const fn zetesis_cli::StoppedPublication::stop(&self) -> &zetesis_cli::PublicationStop
+impl core::clone::Clone for zetesis_cli::StoppedPublication
+pub fn zetesis_cli::StoppedPublication::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_cli::StoppedPublication
+pub fn zetesis_cli::StoppedPublication::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_cli::StoppedPublication
+impl core::marker::Freeze for zetesis_cli::StoppedPublication
+impl core::marker::Move for zetesis_cli::StoppedPublication
+impl core::marker::Send for zetesis_cli::StoppedPublication
+impl core::marker::Sync for zetesis_cli::StoppedPublication
+impl core::marker::Unpin for zetesis_cli::StoppedPublication
+impl core::marker::UnsafeUnpin for zetesis_cli::StoppedPublication
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_cli::StoppedPublication
+impl core::panic::unwind_safe::UnwindSafe for zetesis_cli::StoppedPublication
+pub trait zetesis_cli::AnswerRenderer
+pub fn zetesis_cli::AnswerRenderer::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::AnswerRenderer::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::AnswerRenderer::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::AnswerRenderer::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::AnswerRenderer::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::AnswerRenderer::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::CountRenderer<W>
+pub fn zetesis_cli::CountRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::CountRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::CountRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::HumanRenderer<W>
+pub fn zetesis_cli::HumanRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::HumanRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::HumanRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+impl<W: core::io::write::Write> zetesis_cli::AnswerRenderer for zetesis_cli::JsonRenderer<W>
+pub fn zetesis_cli::JsonRenderer<W>::answer(&mut self, zetesis_cli::AnswerView<'_>, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::begin(&mut self) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::configuration(&mut self, zetesis_cli::ConfigurationView<'_>) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::finish(&mut self, zetesis_cli::PublicationView<'_>) -> core::result::Result<zetesis_cli::SummaryDelivery, zetesis_cli::RunError>
+pub fn zetesis_cli::JsonRenderer<W>::needs_stage_timings(&self) -> bool
+pub fn zetesis_cli::JsonRenderer<W>::summary_stage(&self) -> zetesis_cli::SummaryStage
+pub fn zetesis_cli::devices(&mut impl core::io::write::Write) -> core::result::Result<(), zetesis_cli::RunError>
+pub fn zetesis_cli::entry() -> std::process::ExitCode
+pub fn zetesis_cli::publish_prepared(zetesis_solve::session::PreparedInput<'_>, &zetesis_cli::PublicationConfig, &mut impl zetesis_cli::AnswerRenderer, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::run(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunError>
+pub fn zetesis_cli::run_bundle_detailed_with_diagnostics(zetesis_themelios::bundle::SourceBundle, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunFailure>
+pub fn zetesis_cli::run_bundle_finalized_with_diagnostics(zetesis_themelios::bundle::SourceBundle, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::run_bundle_with_diagnostics(zetesis_themelios::bundle::SourceBundle, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunError>
+pub fn zetesis_cli::run_bundle_with_renderer(zetesis_themelios::bundle::SourceBundle, &zetesis_cli::Options, &mut impl zetesis_cli::AnswerRenderer, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::run_detailed(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunFailure>
+pub fn zetesis_cli::run_detailed_with_diagnostics(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunFailure>
+pub fn zetesis_cli::run_finalized(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::run_finalized_with_diagnostics(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>
+pub fn zetesis_cli::run_with_diagnostics(alloc::string::String, &zetesis_cli::Options, &mut impl core::io::write::Write, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::Report, zetesis_cli::RunError>
+pub fn zetesis_cli::run_with_renderer(alloc::string::String, &zetesis_cli::Options, &mut impl zetesis_cli::AnswerRenderer, &mut impl core::io::write::Write, &zetesis_algebra::cancellation::Cancellation) -> core::result::Result<zetesis_cli::PublicationOutcome, zetesis_cli::PublicationFailure>

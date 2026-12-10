@@ -1,0 +1,131 @@
+pub mod zetesis_engine
+pub enum zetesis_engine::Grounder
+pub zetesis_engine::Grounder::Auto
+pub zetesis_engine::Grounder::Eager
+pub zetesis_engine::Grounder::Lazy
+impl core::clone::Clone for zetesis_engine::Grounder
+pub fn zetesis_engine::Grounder::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_engine::Grounder
+impl core::cmp::PartialEq for zetesis_engine::Grounder
+pub fn zetesis_engine::Grounder::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_engine::Grounder
+pub fn zetesis_engine::Grounder::default() -> Self
+impl core::fmt::Debug for zetesis_engine::Grounder
+pub fn zetesis_engine::Grounder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_engine::Grounder
+impl core::marker::StructuralPartialEq for zetesis_engine::Grounder
+impl core::marker::Forget for zetesis_engine::Grounder
+impl core::marker::Freeze for zetesis_engine::Grounder
+impl core::marker::Move for zetesis_engine::Grounder
+impl core::marker::Send for zetesis_engine::Grounder
+impl core::marker::Sync for zetesis_engine::Grounder
+impl core::marker::Unpin for zetesis_engine::Grounder
+impl core::marker::UnsafeUnpin for zetesis_engine::Grounder
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::Grounder
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::Grounder
+pub enum zetesis_engine::OutputError
+pub zetesis_engine::OutputError::Atoms
+pub zetesis_engine::OutputError::Atoms::limit: usize
+pub zetesis_engine::OutputError::Atoms::observed: usize
+pub zetesis_engine::OutputError::Control(zetesis_algebra::cancellation::Stop)
+pub zetesis_engine::OutputError::Observation(zetesis_themelios::observation::Error)
+pub zetesis_engine::OutputError::ScoredAnswer
+pub zetesis_engine::OutputError::Symbol(zetesis_themelios::structural_value::BridgeFailure<zetesis_engine::SymbolStop>)
+impl core::error::Error for zetesis_engine::OutputError
+pub fn zetesis_engine::OutputError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_engine::OutputError
+pub fn zetesis_engine::OutputError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_engine::OutputError
+pub fn zetesis_engine::OutputError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_engine::OutputError
+impl core::marker::Freeze for zetesis_engine::OutputError
+impl core::marker::Move for zetesis_engine::OutputError
+impl core::marker::Send for zetesis_engine::OutputError
+impl core::marker::Sync for zetesis_engine::OutputError
+impl core::marker::Unpin for zetesis_engine::OutputError
+impl core::marker::UnsafeUnpin for zetesis_engine::OutputError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::OutputError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::OutputError
+pub enum zetesis_engine::SymbolStop
+pub zetesis_engine::SymbolStop::Control(zetesis_algebra::cancellation::Stop)
+pub zetesis_engine::SymbolStop::Work
+pub zetesis_engine::SymbolStop::Work::limit: u64
+pub zetesis_engine::SymbolStop::Work::observed: u128
+impl core::error::Error for zetesis_engine::SymbolStop
+pub fn zetesis_engine::SymbolStop::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_engine::SymbolStop
+pub fn zetesis_engine::SymbolStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_engine::SymbolStop
+pub fn zetesis_engine::SymbolStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_engine::SymbolStop
+impl core::marker::Freeze for zetesis_engine::SymbolStop
+impl core::marker::Move for zetesis_engine::SymbolStop
+impl core::marker::Send for zetesis_engine::SymbolStop
+impl core::marker::Sync for zetesis_engine::SymbolStop
+impl core::marker::Unpin for zetesis_engine::SymbolStop
+impl core::marker::UnsafeUnpin for zetesis_engine::SymbolStop
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::SymbolStop
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::SymbolStop
+pub struct zetesis_engine::Config
+pub zetesis_engine::Config::grounder: zetesis_engine::Grounder
+pub zetesis_engine::Config::memory: u64
+pub zetesis_engine::Config::workers: core::num::nonzero::NonZeroUsize
+impl core::clone::Clone for zetesis_engine::Config
+pub fn zetesis_engine::Config::clone(&self) -> Self
+impl core::default::Default for zetesis_engine::Config
+pub fn zetesis_engine::Config::default() -> Self
+impl core::fmt::Debug for zetesis_engine::Config
+pub fn zetesis_engine::Config::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_engine::Config
+impl core::marker::Forget for zetesis_engine::Config
+impl core::marker::Freeze for zetesis_engine::Config
+impl core::marker::Move for zetesis_engine::Config
+impl core::marker::Send for zetesis_engine::Config
+impl core::marker::Sync for zetesis_engine::Config
+impl core::marker::Unpin for zetesis_engine::Config
+impl core::marker::UnsafeUnpin for zetesis_engine::Config
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::Config
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::Config
+pub struct zetesis_engine::OutputLimits
+pub zetesis_engine::OutputLimits::construction: zetesis_themelios::observation::ConstructionLimits
+pub zetesis_engine::OutputLimits::max_atom_bytes: u128
+pub zetesis_engine::OutputLimits::max_atoms: usize
+pub zetesis_engine::OutputLimits::max_symbol_work: u64
+pub zetesis_engine::OutputLimits::observation: zetesis_themelios::observation::Limits
+impl core::clone::Clone for zetesis_engine::OutputLimits
+pub fn zetesis_engine::OutputLimits::clone(&self) -> Self
+impl core::default::Default for zetesis_engine::OutputLimits
+pub fn zetesis_engine::OutputLimits::default() -> Self
+impl core::fmt::Debug for zetesis_engine::OutputLimits
+pub fn zetesis_engine::OutputLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_engine::OutputLimits
+impl core::marker::Forget for zetesis_engine::OutputLimits
+impl core::marker::Freeze for zetesis_engine::OutputLimits
+impl core::marker::Move for zetesis_engine::OutputLimits
+impl core::marker::Send for zetesis_engine::OutputLimits
+impl core::marker::Sync for zetesis_engine::OutputLimits
+impl core::marker::Unpin for zetesis_engine::OutputLimits
+impl core::marker::UnsafeUnpin for zetesis_engine::OutputLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::OutputLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::OutputLimits
+pub struct zetesis_engine::Solver
+impl zetesis_engine::Solver
+pub fn zetesis_engine::Solver::new(zetesis_engine::Config) -> Self
+impl core::default::Default for zetesis_engine::Solver
+pub fn zetesis_engine::Solver::default() -> Self
+impl core::ops::drop::Drop for zetesis_engine::Solver
+pub fn zetesis_engine::Solver::drop(&mut self)
+impl themelios_solve::contract::Backend for zetesis_engine::Solver
+pub fn zetesis_engine::Solver::capabilities(&self) -> themelios_solve::contract::Capabilities
+pub fn zetesis_engine::Solver::interrupt(&self) -> core::option::Option<alloc::boxed::Box<dyn themelios_solve::contract::Cancel>>
+pub fn zetesis_engine::Solver::lower(&mut self, themelios_solve::bridge::Door<'_>) -> core::result::Result<(), themelios_solve::contract::Fault>
+pub fn zetesis_engine::Solver::solve(&mut self, &themelios_solve::contract::SolveRequest) -> core::result::Result<themelios_solve::outcome::Solved<'_>, themelios_solve::contract::Fault>
+impl core::marker::Forget for zetesis_engine::Solver
+impl core::marker::Freeze for zetesis_engine::Solver
+impl core::marker::Move for zetesis_engine::Solver
+impl core::marker::Send for zetesis_engine::Solver
+impl core::marker::Sync for zetesis_engine::Solver
+impl core::marker::Unpin for zetesis_engine::Solver
+impl core::marker::UnsafeUnpin for zetesis_engine::Solver
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_engine::Solver
+impl core::panic::unwind_safe::UnwindSafe for zetesis_engine::Solver

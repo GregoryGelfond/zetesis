@@ -1,0 +1,1902 @@
+pub mod zetesis_solve
+pub use zetesis_solve::Backend
+pub use zetesis_solve::BatchVerdict
+pub use zetesis_solve::GpuApi
+pub use zetesis_solve::GroundingMode
+pub use zetesis_solve::GroundingOperator
+pub use zetesis_solve::GroundingOutcome
+pub use zetesis_solve::GroundingPhase
+pub use zetesis_solve::GroundingWork
+pub use zetesis_solve::QueryDivision
+pub use zetesis_solve::SolveStage
+pub use zetesis_solve::StageMeasurement
+pub use zetesis_solve::StageTimings
+pub enum zetesis_solve::AnswerSelection
+pub zetesis_solve::AnswerSelection::All
+pub zetesis_solve::AnswerSelection::Optimal
+impl core::clone::Clone for zetesis_solve::AnswerSelection
+pub fn zetesis_solve::AnswerSelection::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::AnswerSelection
+impl core::cmp::PartialEq for zetesis_solve::AnswerSelection
+pub fn zetesis_solve::AnswerSelection::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::AnswerSelection
+pub fn zetesis_solve::AnswerSelection::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::AnswerSelection
+impl core::marker::StructuralPartialEq for zetesis_solve::AnswerSelection
+impl core::marker::Forget for zetesis_solve::AnswerSelection
+impl core::marker::Freeze for zetesis_solve::AnswerSelection
+impl core::marker::Move for zetesis_solve::AnswerSelection
+impl core::marker::Send for zetesis_solve::AnswerSelection
+impl core::marker::Sync for zetesis_solve::AnswerSelection
+impl core::marker::Unpin for zetesis_solve::AnswerSelection
+impl core::marker::UnsafeUnpin for zetesis_solve::AnswerSelection
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::AnswerSelection
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::AnswerSelection
+pub enum zetesis_solve::Completion
+pub zetesis_solve::Completion::Exhausted
+pub zetesis_solve::Completion::Interrupted
+pub zetesis_solve::Completion::RequestedModels
+impl core::clone::Clone for zetesis_solve::Completion
+pub fn zetesis_solve::Completion::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::Completion
+impl core::cmp::PartialEq for zetesis_solve::Completion
+pub fn zetesis_solve::Completion::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::Completion
+pub fn zetesis_solve::Completion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::Completion
+impl core::marker::StructuralPartialEq for zetesis_solve::Completion
+impl core::marker::Forget for zetesis_solve::Completion
+impl core::marker::Freeze for zetesis_solve::Completion
+impl core::marker::Move for zetesis_solve::Completion
+impl core::marker::Send for zetesis_solve::Completion
+impl core::marker::Sync for zetesis_solve::Completion
+impl core::marker::Unpin for zetesis_solve::Completion
+impl core::marker::UnsafeUnpin for zetesis_solve::Completion
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Completion
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Completion
+pub enum zetesis_solve::ExecutionObservation<'a>
+pub zetesis_solve::ExecutionObservation::ChoiceObjectiveBoundUnavailable(zetesis_themelios::objective_bound::ObjectiveBoundError)
+pub zetesis_solve::ExecutionObservation::CpuFormula
+pub zetesis_solve::ExecutionObservation::CpuFormula::grounder: zetesis_solve::Grounder
+pub zetesis_solve::ExecutionObservation::CpuFormula::oracle: zetesis_solve::Oracle
+pub zetesis_solve::ExecutionObservation::DeviceFormula
+pub zetesis_solve::ExecutionObservation::DeviceFormula::adapter: zetesis_wgpu::adapter::AdapterMetadata<'a>
+pub zetesis_solve::ExecutionObservation::DeviceFormula::batch_size: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::DeviceFormula::completion_workers: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::DeviceFormula::grounder: zetesis_solve::Grounder
+pub zetesis_solve::ExecutionObservation::DeviceFormula::node_kernel: zetesis_wgpu::formula::node_kernel::BinaryNodeKernel
+pub zetesis_solve::ExecutionObservation::DeviceTight
+pub zetesis_solve::ExecutionObservation::DeviceTight::adapter: zetesis_wgpu::adapter::AdapterMetadata<'a>
+pub zetesis_solve::ExecutionObservation::DeviceTight::batch_size: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::DeviceTight::grounder: zetesis_solve::Grounder
+pub zetesis_solve::ExecutionObservation::ExactCompletion
+pub zetesis_solve::ExecutionObservation::ExactCompletion::max_scratch_bytes: u64
+pub zetesis_solve::ExecutionObservation::ExactCompletion::workers: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::Formula
+pub zetesis_solve::ExecutionObservation::Formula::atoms: usize
+pub zetesis_solve::ExecutionObservation::Formula::keyed_constraints: usize
+pub zetesis_solve::ExecutionObservation::Formula::nodes: usize
+pub zetesis_solve::ExecutionObservation::Formula::operands: usize
+pub zetesis_solve::ExecutionObservation::Formula::roots: usize
+pub zetesis_solve::ExecutionObservation::GeneralMembership(zetesis_stable::ferraris::certified::types::CertificateError)
+pub zetesis_solve::ExecutionObservation::HybridGrounding
+pub zetesis_solve::ExecutionObservation::HybridGrounding::requested: zetesis_solve::Grounder
+pub zetesis_solve::ExecutionObservation::HybridGrounding::streamed: zetesis_solve::StreamedConstraints
+pub zetesis_solve::ExecutionObservation::KeyAnalysisStopped(zetesis_domain::limits::Stop)
+pub zetesis_solve::ExecutionObservation::ObjectiveBound
+pub zetesis_solve::ExecutionObservation::ObjectiveBound::costs: &'a [(i32, i64)]
+pub zetesis_solve::ExecutionObservation::ObjectiveBound::restrictions: u64
+pub zetesis_solve::ExecutionObservation::ObjectiveBound::strict: bool
+pub zetesis_solve::ExecutionObservation::ObjectiveBound::work: u64
+pub zetesis_solve::ExecutionObservation::ObjectiveBoundStopped(zetesis_themelios::objective_bound::ObjectiveBoundError)
+pub zetesis_solve::ExecutionObservation::ObjectiveReadSetUnavailable(zetesis_themelios::objective_bound::read_set::attempt::ObjectiveReadSetError)
+pub zetesis_solve::ExecutionObservation::ObjectiveRestrictionStopped(zetesis_stable::error::Incomplete)
+pub zetesis_solve::ExecutionObservation::ObjectiveTheoryMismatch
+pub zetesis_solve::ExecutionObservation::ObjectiveTiePass
+pub zetesis_solve::ExecutionObservation::ObjectiveTiePass::costs: &'a [(i32, i64)]
+pub zetesis_solve::ExecutionObservation::ObjectiveUnavailable(zetesis_themelios::objective_bound::ObjectiveBoundError)
+pub zetesis_solve::ExecutionObservation::ParallelProposals
+pub zetesis_solve::ExecutionObservation::ParallelProposals::workers: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::ParallelRegions
+pub zetesis_solve::ExecutionObservation::ParallelRegions::workers: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::ExecutionObservation::PositiveMembership
+pub zetesis_solve::ExecutionObservation::SourceEvaluation
+pub zetesis_solve::ExecutionObservation::StratifiedMembership
+pub zetesis_solve::ExecutionObservation::TerminalDefinitions
+pub zetesis_solve::ExecutionObservation::TerminalDefinitions::base: zetesis_themelios::formula_terminal::BaseKind
+pub zetesis_solve::ExecutionObservation::TerminalDefinitions::deferred_templates: usize
+pub zetesis_solve::ExecutionObservation::TerminalDefinitions::requested: zetesis_solve::Grounder
+pub zetesis_solve::ExecutionObservation::TerminalDefinitions::streamed: core::option::Option<zetesis_solve::StreamedConstraints>
+pub zetesis_solve::ExecutionObservation::TightMembership
+impl<'a> core::fmt::Debug for zetesis_solve::ExecutionObservation<'a>
+pub fn zetesis_solve::ExecutionObservation<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Forget for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::Freeze for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::Move for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::Send for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::Sync for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::Unpin for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ExecutionObservation<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_solve::ExecutionObservation<'a>
+pub enum zetesis_solve::ExecutorError
+pub zetesis_solve::ExecutorError::ForeignBatch
+pub zetesis_solve::ExecutorError::Shape
+pub zetesis_solve::ExecutorError::Shape::actual: usize
+pub zetesis_solve::ExecutorError::Shape::expected: usize
+impl core::error::Error for zetesis_solve::ExecutorError
+impl core::fmt::Debug for zetesis_solve::ExecutorError
+pub fn zetesis_solve::ExecutorError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::ExecutorError
+pub fn zetesis_solve::ExecutorError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ExecutorError
+impl core::marker::Freeze for zetesis_solve::ExecutorError
+impl core::marker::Move for zetesis_solve::ExecutorError
+impl core::marker::Send for zetesis_solve::ExecutorError
+impl core::marker::Sync for zetesis_solve::ExecutorError
+impl core::marker::Unpin for zetesis_solve::ExecutorError
+impl core::marker::UnsafeUnpin for zetesis_solve::ExecutorError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ExecutorError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ExecutorError
+#[non_exhaustive] pub enum zetesis_solve::GpuBatching
+pub zetesis_solve::GpuBatching::Adaptive
+pub zetesis_solve::GpuBatching::Fixed
+impl zetesis_solve::GpuBatching
+pub const zetesis_solve::GpuBatching::DEFAULT: Self
+impl core::clone::Clone for zetesis_solve::GpuBatching
+pub fn zetesis_solve::GpuBatching::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::GpuBatching
+impl core::cmp::PartialEq for zetesis_solve::GpuBatching
+pub fn zetesis_solve::GpuBatching::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::GpuBatching
+pub fn zetesis_solve::GpuBatching::default() -> Self
+impl core::fmt::Debug for zetesis_solve::GpuBatching
+pub fn zetesis_solve::GpuBatching::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::GpuBatching
+impl core::marker::StructuralPartialEq for zetesis_solve::GpuBatching
+impl core::marker::Forget for zetesis_solve::GpuBatching
+impl core::marker::Freeze for zetesis_solve::GpuBatching
+impl core::marker::Move for zetesis_solve::GpuBatching
+impl core::marker::Send for zetesis_solve::GpuBatching
+impl core::marker::Sync for zetesis_solve::GpuBatching
+impl core::marker::Unpin for zetesis_solve::GpuBatching
+impl core::marker::UnsafeUnpin for zetesis_solve::GpuBatching
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GpuBatching
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GpuBatching
+#[non_exhaustive] pub enum zetesis_solve::GpuLookahead
+pub zetesis_solve::GpuLookahead::Declined(zetesis_solve::GpuLookaheadDeclined)
+pub zetesis_solve::GpuLookahead::Engaged
+impl zetesis_solve::GpuLookahead
+pub const fn zetesis_solve::GpuLookahead::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::GpuLookahead
+pub fn zetesis_solve::GpuLookahead::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::GpuLookahead
+impl core::cmp::PartialEq for zetesis_solve::GpuLookahead
+pub fn zetesis_solve::GpuLookahead::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::GpuLookahead
+pub fn zetesis_solve::GpuLookahead::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::GpuLookahead
+impl core::marker::StructuralPartialEq for zetesis_solve::GpuLookahead
+impl core::marker::Forget for zetesis_solve::GpuLookahead
+impl core::marker::Freeze for zetesis_solve::GpuLookahead
+impl core::marker::Move for zetesis_solve::GpuLookahead
+impl core::marker::Send for zetesis_solve::GpuLookahead
+impl core::marker::Sync for zetesis_solve::GpuLookahead
+impl core::marker::Unpin for zetesis_solve::GpuLookahead
+impl core::marker::UnsafeUnpin for zetesis_solve::GpuLookahead
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GpuLookahead
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GpuLookahead
+#[non_exhaustive] pub enum zetesis_solve::GpuLookaheadDeclined
+pub zetesis_solve::GpuLookaheadDeclined::Optimizing
+pub zetesis_solve::GpuLookaheadDeclined::RequestedAnswers
+pub zetesis_solve::GpuLookaheadDeclined::Stream(zetesis_stable::ferraris::batch::LookaheadDeclined)
+impl zetesis_solve::GpuLookaheadDeclined
+pub const fn zetesis_solve::GpuLookaheadDeclined::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::GpuLookaheadDeclined
+pub fn zetesis_solve::GpuLookaheadDeclined::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::GpuLookaheadDeclined
+impl core::cmp::PartialEq for zetesis_solve::GpuLookaheadDeclined
+pub fn zetesis_solve::GpuLookaheadDeclined::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::GpuLookaheadDeclined
+pub fn zetesis_solve::GpuLookaheadDeclined::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::StructuralPartialEq for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Forget for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Freeze for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Move for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Send for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Sync for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::Unpin for zetesis_solve::GpuLookaheadDeclined
+impl core::marker::UnsafeUnpin for zetesis_solve::GpuLookaheadDeclined
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GpuLookaheadDeclined
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GpuLookaheadDeclined
+pub enum zetesis_solve::GroundedFormula
+pub zetesis_solve::GroundedFormula::Bundle(zetesis_themelios::formula::AdmittedFormulaBundle)
+pub zetesis_solve::GroundedFormula::Hybrid(zetesis_themelios::formula_hybrid::HybridFormula)
+pub zetesis_solve::GroundedFormula::Source(zetesis_themelios::formula::AdmittedFormula)
+pub zetesis_solve::GroundedFormula::Terminal(zetesis_themelios::formula_terminal::TerminalFormula)
+impl zetesis_solve::GroundedFormula
+pub fn zetesis_solve::GroundedFormula::input(&self) -> zetesis_solve::PreparedInput<'_>
+pub fn zetesis_solve::GroundedFormula::metadata(&self) -> &zetesis_themelios::metadata::SourceMetadata
+impl core::fmt::Debug for zetesis_solve::GroundedFormula
+pub fn zetesis_solve::GroundedFormula::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::GroundedFormula
+impl !core::marker::Freeze for zetesis_solve::GroundedFormula
+impl core::marker::Move for zetesis_solve::GroundedFormula
+impl core::marker::Send for zetesis_solve::GroundedFormula
+impl core::marker::Sync for zetesis_solve::GroundedFormula
+impl core::marker::Unpin for zetesis_solve::GroundedFormula
+impl core::marker::UnsafeUnpin for zetesis_solve::GroundedFormula
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GroundedFormula
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GroundedFormula
+pub enum zetesis_solve::Grounder
+pub zetesis_solve::Grounder::Auto
+pub zetesis_solve::Grounder::Eager
+pub zetesis_solve::Grounder::Lazy
+impl zetesis_solve::Grounder
+pub const fn zetesis_solve::Grounder::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::Grounder
+pub fn zetesis_solve::Grounder::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::Grounder
+impl core::cmp::PartialEq for zetesis_solve::Grounder
+pub fn zetesis_solve::Grounder::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::Grounder
+pub fn zetesis_solve::Grounder::default() -> Self
+impl core::fmt::Debug for zetesis_solve::Grounder
+pub fn zetesis_solve::Grounder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::Grounder
+impl core::marker::StructuralPartialEq for zetesis_solve::Grounder
+impl core::marker::Forget for zetesis_solve::Grounder
+impl core::marker::Freeze for zetesis_solve::Grounder
+impl core::marker::Move for zetesis_solve::Grounder
+impl core::marker::Send for zetesis_solve::Grounder
+impl core::marker::Sync for zetesis_solve::Grounder
+impl core::marker::Unpin for zetesis_solve::Grounder
+impl core::marker::UnsafeUnpin for zetesis_solve::Grounder
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Grounder
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Grounder
+pub enum zetesis_solve::Interruption
+pub zetesis_solve::Interruption::Constraint(zetesis_algebra::cancellation::Stop)
+pub zetesis_solve::Interruption::Countermodel(zetesis_stable::error::Incomplete)
+pub zetesis_solve::Interruption::Incumbent(zetesis_solve::OptimizationStop)
+pub zetesis_solve::Interruption::ModelConstruction(zetesis_solve::ModelConstructionStop)
+pub zetesis_solve::Interruption::Objective(zetesis_objective::error::Error)
+pub zetesis_solve::Interruption::Oracle(zetesis_algebra::cancellation::Stop)
+pub zetesis_solve::Interruption::Preparation(zetesis_algebra::cancellation::Stop)
+pub zetesis_solve::Interruption::PreparedObjective(zetesis_themelios::objective_bound::score::ObjectiveScoreError)
+pub zetesis_solve::Interruption::Reconstruction(zetesis_algebra::cancellation::Stop)
+impl core::clone::Clone for zetesis_solve::Interruption
+pub fn zetesis_solve::Interruption::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::Interruption
+impl core::cmp::PartialEq for zetesis_solve::Interruption
+pub fn zetesis_solve::Interruption::eq(&self, &Self) -> bool
+impl core::error::Error for zetesis_solve::Interruption
+pub fn zetesis_solve::Interruption::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::Interruption
+pub fn zetesis_solve::Interruption::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::Interruption
+pub fn zetesis_solve::Interruption::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::Interruption
+impl core::marker::StructuralPartialEq for zetesis_solve::Interruption
+impl core::marker::Forget for zetesis_solve::Interruption
+impl core::marker::Freeze for zetesis_solve::Interruption
+impl core::marker::Move for zetesis_solve::Interruption
+impl core::marker::Send for zetesis_solve::Interruption
+impl core::marker::Sync for zetesis_solve::Interruption
+impl core::marker::Unpin for zetesis_solve::Interruption
+impl core::marker::UnsafeUnpin for zetesis_solve::Interruption
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Interruption
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Interruption
+#[non_exhaustive] pub enum zetesis_solve::LearningSwitch
+pub zetesis_solve::LearningSwitch::Disabled
+pub zetesis_solve::LearningSwitch::Enabled
+impl zetesis_solve::LearningSwitch
+pub const zetesis_solve::LearningSwitch::DEFAULT: Self
+pub const fn zetesis_solve::LearningSwitch::is_enabled(self) -> bool
+impl core::clone::Clone for zetesis_solve::LearningSwitch
+pub fn zetesis_solve::LearningSwitch::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::LearningSwitch
+impl core::cmp::PartialEq for zetesis_solve::LearningSwitch
+pub fn zetesis_solve::LearningSwitch::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::LearningSwitch
+pub fn zetesis_solve::LearningSwitch::default() -> Self
+impl core::fmt::Debug for zetesis_solve::LearningSwitch
+pub fn zetesis_solve::LearningSwitch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::LearningSwitch
+impl core::marker::StructuralPartialEq for zetesis_solve::LearningSwitch
+impl core::marker::Forget for zetesis_solve::LearningSwitch
+impl core::marker::Freeze for zetesis_solve::LearningSwitch
+impl core::marker::Move for zetesis_solve::LearningSwitch
+impl core::marker::Send for zetesis_solve::LearningSwitch
+impl core::marker::Sync for zetesis_solve::LearningSwitch
+impl core::marker::Unpin for zetesis_solve::LearningSwitch
+impl core::marker::UnsafeUnpin for zetesis_solve::LearningSwitch
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::LearningSwitch
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::LearningSwitch
+pub enum zetesis_solve::ModelConstructionStop
+pub zetesis_solve::ModelConstructionStop::Bytes
+pub zetesis_solve::ModelConstructionStop::Bytes::limit: usize
+pub zetesis_solve::ModelConstructionStop::Bytes::required: u128
+pub zetesis_solve::ModelConstructionStop::Control(zetesis_algebra::cancellation::Stop)
+pub zetesis_solve::ModelConstructionStop::Work
+pub zetesis_solve::ModelConstructionStop::Work::limit: u64
+pub zetesis_solve::ModelConstructionStop::Work::observed: u128
+impl core::clone::Clone for zetesis_solve::ModelConstructionStop
+pub fn zetesis_solve::ModelConstructionStop::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ModelConstructionStop
+impl core::cmp::PartialEq for zetesis_solve::ModelConstructionStop
+pub fn zetesis_solve::ModelConstructionStop::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::ModelConstructionStop
+pub fn zetesis_solve::ModelConstructionStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::ModelConstructionStop
+pub fn zetesis_solve::ModelConstructionStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ModelConstructionStop
+impl core::marker::StructuralPartialEq for zetesis_solve::ModelConstructionStop
+impl core::marker::Forget for zetesis_solve::ModelConstructionStop
+impl core::marker::Freeze for zetesis_solve::ModelConstructionStop
+impl core::marker::Move for zetesis_solve::ModelConstructionStop
+impl core::marker::Send for zetesis_solve::ModelConstructionStop
+impl core::marker::Sync for zetesis_solve::ModelConstructionStop
+impl core::marker::Unpin for zetesis_solve::ModelConstructionStop
+impl core::marker::UnsafeUnpin for zetesis_solve::ModelConstructionStop
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ModelConstructionStop
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ModelConstructionStop
+pub enum zetesis_solve::OptimizationStop
+pub zetesis_solve::OptimizationStop::Allocation
+pub zetesis_solve::OptimizationStop::Atoms
+pub zetesis_solve::OptimizationStop::Bytes
+pub zetesis_solve::OptimizationStop::Models
+pub zetesis_solve::OptimizationStop::Overflow
+impl core::clone::Clone for zetesis_solve::OptimizationStop
+pub fn zetesis_solve::OptimizationStop::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::OptimizationStop
+impl core::cmp::PartialEq for zetesis_solve::OptimizationStop
+pub fn zetesis_solve::OptimizationStop::eq(&self, &Self) -> bool
+impl core::convert::From<zetesis_core::retention::RetentionError> for zetesis_solve::OptimizationStop
+pub fn zetesis_solve::OptimizationStop::from(zetesis_core::retention::RetentionError) -> Self
+impl core::error::Error for zetesis_solve::OptimizationStop
+impl core::fmt::Debug for zetesis_solve::OptimizationStop
+pub fn zetesis_solve::OptimizationStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::OptimizationStop
+pub fn zetesis_solve::OptimizationStop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::OptimizationStop
+impl core::marker::StructuralPartialEq for zetesis_solve::OptimizationStop
+impl core::marker::Forget for zetesis_solve::OptimizationStop
+impl core::marker::Freeze for zetesis_solve::OptimizationStop
+impl core::marker::Move for zetesis_solve::OptimizationStop
+impl core::marker::Send for zetesis_solve::OptimizationStop
+impl core::marker::Sync for zetesis_solve::OptimizationStop
+impl core::marker::Unpin for zetesis_solve::OptimizationStop
+impl core::marker::UnsafeUnpin for zetesis_solve::OptimizationStop
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::OptimizationStop
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::OptimizationStop
+#[non_exhaustive] pub enum zetesis_solve::OptimumSearch
+pub zetesis_solve::OptimumSearch::Inclusive
+pub zetesis_solve::OptimumSearch::StrictForOneAnswer
+pub zetesis_solve::OptimumSearch::StrictWithTiePass
+impl zetesis_solve::OptimumSearch
+pub const zetesis_solve::OptimumSearch::DEFAULT: Self
+impl core::clone::Clone for zetesis_solve::OptimumSearch
+pub fn zetesis_solve::OptimumSearch::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::OptimumSearch
+impl core::cmp::PartialEq for zetesis_solve::OptimumSearch
+pub fn zetesis_solve::OptimumSearch::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::OptimumSearch
+pub fn zetesis_solve::OptimumSearch::default() -> Self
+impl core::fmt::Debug for zetesis_solve::OptimumSearch
+pub fn zetesis_solve::OptimumSearch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::OptimumSearch
+impl core::marker::StructuralPartialEq for zetesis_solve::OptimumSearch
+impl core::marker::Forget for zetesis_solve::OptimumSearch
+impl core::marker::Freeze for zetesis_solve::OptimumSearch
+impl core::marker::Move for zetesis_solve::OptimumSearch
+impl core::marker::Send for zetesis_solve::OptimumSearch
+impl core::marker::Sync for zetesis_solve::OptimumSearch
+impl core::marker::Unpin for zetesis_solve::OptimumSearch
+impl core::marker::UnsafeUnpin for zetesis_solve::OptimumSearch
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::OptimumSearch
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::OptimumSearch
+pub enum zetesis_solve::Oracle
+pub zetesis_solve::Oracle::Auto
+pub zetesis_solve::Oracle::Countermodel
+impl zetesis_solve::Oracle
+pub const fn zetesis_solve::Oracle::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::Oracle
+pub fn zetesis_solve::Oracle::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::Oracle
+impl core::cmp::PartialEq for zetesis_solve::Oracle
+pub fn zetesis_solve::Oracle::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::Oracle
+pub fn zetesis_solve::Oracle::default() -> Self
+impl core::fmt::Debug for zetesis_solve::Oracle
+pub fn zetesis_solve::Oracle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::Oracle
+impl core::marker::StructuralPartialEq for zetesis_solve::Oracle
+impl core::marker::Forget for zetesis_solve::Oracle
+impl core::marker::Freeze for zetesis_solve::Oracle
+impl core::marker::Move for zetesis_solve::Oracle
+impl core::marker::Send for zetesis_solve::Oracle
+impl core::marker::Sync for zetesis_solve::Oracle
+impl core::marker::Unpin for zetesis_solve::Oracle
+impl core::marker::UnsafeUnpin for zetesis_solve::Oracle
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Oracle
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Oracle
+pub enum zetesis_solve::Original
+pub zetesis_solve::Original::Hybrid(zetesis_themelios::formula_hybrid::HybridFormula)
+pub zetesis_solve::Original::Source(zetesis_themelios::formula_source::AcyclicSource)
+pub zetesis_solve::Original::TerminalDefinitions(zetesis_themelios::formula_terminal::TerminalFormula)
+pub zetesis_solve::Original::Theory(zetesis_ferraris::theory::Theory)
+impl zetesis_solve::Original
+pub fn zetesis_solve::Original::same_instance(&self, &Self) -> bool
+impl core::clone::Clone for zetesis_solve::Original
+pub fn zetesis_solve::Original::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_solve::Original
+pub fn zetesis_solve::Original::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::Original
+impl core::marker::Freeze for zetesis_solve::Original
+impl core::marker::Move for zetesis_solve::Original
+impl core::marker::Send for zetesis_solve::Original
+impl core::marker::Sync for zetesis_solve::Original
+impl core::marker::Unpin for zetesis_solve::Original
+impl core::marker::UnsafeUnpin for zetesis_solve::Original
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Original
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Original
+pub enum zetesis_solve::PreparedExecution
+pub zetesis_solve::PreparedExecution::Grounded(alloc::boxed::Box<zetesis_solve::GroundedFormula>)
+pub zetesis_solve::PreparedExecution::Source(zetesis_themelios::formula_source::AcyclicSource)
+impl zetesis_solve::PreparedExecution
+pub fn zetesis_solve::PreparedExecution::input(&self) -> zetesis_solve::PreparedInput<'_>
+pub fn zetesis_solve::PreparedExecution::metadata(&self) -> &zetesis_themelios::metadata::SourceMetadata
+impl core::fmt::Debug for zetesis_solve::PreparedExecution
+pub fn zetesis_solve::PreparedExecution::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::PreparedExecution
+impl core::marker::Freeze for zetesis_solve::PreparedExecution
+impl core::marker::Move for zetesis_solve::PreparedExecution
+impl core::marker::Send for zetesis_solve::PreparedExecution
+impl core::marker::Sync for zetesis_solve::PreparedExecution
+impl core::marker::Unpin for zetesis_solve::PreparedExecution
+impl core::marker::UnsafeUnpin for zetesis_solve::PreparedExecution
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::PreparedExecution
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::PreparedExecution
+pub enum zetesis_solve::PreparedProfile
+pub zetesis_solve::PreparedProfile::AcyclicSource
+pub zetesis_solve::PreparedProfile::Formula
+pub zetesis_solve::PreparedProfile::Hybrid
+pub zetesis_solve::PreparedProfile::TerminalDefinitions
+impl core::clone::Clone for zetesis_solve::PreparedProfile
+pub fn zetesis_solve::PreparedProfile::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::PreparedProfile
+impl core::cmp::PartialEq for zetesis_solve::PreparedProfile
+pub fn zetesis_solve::PreparedProfile::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::PreparedProfile
+pub fn zetesis_solve::PreparedProfile::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::PreparedProfile
+impl core::marker::StructuralPartialEq for zetesis_solve::PreparedProfile
+impl core::marker::Forget for zetesis_solve::PreparedProfile
+impl core::marker::Freeze for zetesis_solve::PreparedProfile
+impl core::marker::Move for zetesis_solve::PreparedProfile
+impl core::marker::Send for zetesis_solve::PreparedProfile
+impl core::marker::Sync for zetesis_solve::PreparedProfile
+impl core::marker::Unpin for zetesis_solve::PreparedProfile
+impl core::marker::UnsafeUnpin for zetesis_solve::PreparedProfile
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::PreparedProfile
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::PreparedProfile
+pub enum zetesis_solve::ProjectiveError
+pub zetesis_solve::ProjectiveError::Allocation
+pub zetesis_solve::ProjectiveError::Control(zetesis_algebra::cancellation::Stop)
+pub zetesis_solve::ProjectiveError::Limit
+pub zetesis_solve::ProjectiveError::Limit::limit: u128
+pub zetesis_solve::ProjectiveError::Limit::observed: u128
+pub zetesis_solve::ProjectiveError::Limit::resource: zetesis_solve::ProjectiveResource
+pub zetesis_solve::ProjectiveError::MissingDeclaration
+pub zetesis_solve::ProjectiveError::Overflow
+impl core::clone::Clone for zetesis_solve::ProjectiveError
+pub fn zetesis_solve::ProjectiveError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ProjectiveError
+impl core::cmp::PartialEq for zetesis_solve::ProjectiveError
+pub fn zetesis_solve::ProjectiveError::eq(&self, &Self) -> bool
+impl core::error::Error for zetesis_solve::ProjectiveError
+impl core::fmt::Debug for zetesis_solve::ProjectiveError
+pub fn zetesis_solve::ProjectiveError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::ProjectiveError
+pub fn zetesis_solve::ProjectiveError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ProjectiveError
+impl core::marker::StructuralPartialEq for zetesis_solve::ProjectiveError
+impl core::marker::Forget for zetesis_solve::ProjectiveError
+impl core::marker::Freeze for zetesis_solve::ProjectiveError
+impl core::marker::Move for zetesis_solve::ProjectiveError
+impl core::marker::Send for zetesis_solve::ProjectiveError
+impl core::marker::Sync for zetesis_solve::ProjectiveError
+impl core::marker::Unpin for zetesis_solve::ProjectiveError
+impl core::marker::UnsafeUnpin for zetesis_solve::ProjectiveError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ProjectiveError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ProjectiveError
+pub enum zetesis_solve::ProjectiveResource
+pub zetesis_solve::ProjectiveResource::Bytes
+pub zetesis_solve::ProjectiveResource::Keys
+pub zetesis_solve::ProjectiveResource::Work
+impl core::clone::Clone for zetesis_solve::ProjectiveResource
+pub fn zetesis_solve::ProjectiveResource::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ProjectiveResource
+impl core::cmp::PartialEq for zetesis_solve::ProjectiveResource
+pub fn zetesis_solve::ProjectiveResource::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::ProjectiveResource
+pub fn zetesis_solve::ProjectiveResource::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ProjectiveResource
+impl core::marker::StructuralPartialEq for zetesis_solve::ProjectiveResource
+impl core::marker::Forget for zetesis_solve::ProjectiveResource
+impl core::marker::Freeze for zetesis_solve::ProjectiveResource
+impl core::marker::Move for zetesis_solve::ProjectiveResource
+impl core::marker::Send for zetesis_solve::ProjectiveResource
+impl core::marker::Sync for zetesis_solve::ProjectiveResource
+impl core::marker::Unpin for zetesis_solve::ProjectiveResource
+impl core::marker::UnsafeUnpin for zetesis_solve::ProjectiveResource
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ProjectiveResource
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ProjectiveResource
+pub enum zetesis_solve::QueryAnswer
+pub zetesis_solve::QueryAnswer::No
+pub zetesis_solve::QueryAnswer::Unknown
+pub zetesis_solve::QueryAnswer::Yes
+impl core::clone::Clone for zetesis_solve::QueryAnswer
+pub fn zetesis_solve::QueryAnswer::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::QueryAnswer
+impl core::cmp::PartialEq for zetesis_solve::QueryAnswer
+pub fn zetesis_solve::QueryAnswer::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::QueryAnswer
+pub fn zetesis_solve::QueryAnswer::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for zetesis_solve::QueryAnswer
+pub fn zetesis_solve::QueryAnswer::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for zetesis_solve::QueryAnswer
+impl core::marker::StructuralPartialEq for zetesis_solve::QueryAnswer
+impl core::marker::Forget for zetesis_solve::QueryAnswer
+impl core::marker::Freeze for zetesis_solve::QueryAnswer
+impl core::marker::Move for zetesis_solve::QueryAnswer
+impl core::marker::Send for zetesis_solve::QueryAnswer
+impl core::marker::Sync for zetesis_solve::QueryAnswer
+impl core::marker::Unpin for zetesis_solve::QueryAnswer
+impl core::marker::UnsafeUnpin for zetesis_solve::QueryAnswer
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::QueryAnswer
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::QueryAnswer
+pub enum zetesis_solve::ResidualQuantiles
+pub zetesis_solve::ResidualQuantiles::Estimated
+pub zetesis_solve::ResidualQuantiles::Exact
+pub zetesis_solve::ResidualQuantiles::Unavailable
+impl core::clone::Clone for zetesis_solve::ResidualQuantiles
+pub fn zetesis_solve::ResidualQuantiles::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ResidualQuantiles
+impl core::cmp::PartialEq for zetesis_solve::ResidualQuantiles
+pub fn zetesis_solve::ResidualQuantiles::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ResidualQuantiles
+pub fn zetesis_solve::ResidualQuantiles::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualQuantiles
+pub fn zetesis_solve::ResidualQuantiles::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ResidualQuantiles
+impl core::marker::StructuralPartialEq for zetesis_solve::ResidualQuantiles
+impl core::marker::Forget for zetesis_solve::ResidualQuantiles
+impl core::marker::Freeze for zetesis_solve::ResidualQuantiles
+impl core::marker::Move for zetesis_solve::ResidualQuantiles
+impl core::marker::Send for zetesis_solve::ResidualQuantiles
+impl core::marker::Sync for zetesis_solve::ResidualQuantiles
+impl core::marker::Unpin for zetesis_solve::ResidualQuantiles
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualQuantiles
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualQuantiles
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualQuantiles
+pub enum zetesis_solve::SearchState
+pub zetesis_solve::SearchState::Exhausted
+pub zetesis_solve::SearchState::Interrupted(zetesis_solve::Interruption)
+pub zetesis_solve::SearchState::PendingInterruption(zetesis_solve::Interruption)
+pub zetesis_solve::SearchState::RequestedModels
+impl zetesis_solve::SearchState
+pub const fn zetesis_solve::SearchState::completion(self) -> core::option::Option<zetesis_solve::Completion>
+pub const fn zetesis_solve::SearchState::interruption(self) -> core::option::Option<zetesis_solve::Interruption>
+impl core::clone::Clone for zetesis_solve::SearchState
+pub fn zetesis_solve::SearchState::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::SearchState
+impl core::cmp::PartialEq for zetesis_solve::SearchState
+pub fn zetesis_solve::SearchState::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::SearchState
+pub fn zetesis_solve::SearchState::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::SearchState
+impl core::marker::StructuralPartialEq for zetesis_solve::SearchState
+impl core::marker::Forget for zetesis_solve::SearchState
+impl core::marker::Freeze for zetesis_solve::SearchState
+impl core::marker::Move for zetesis_solve::SearchState
+impl core::marker::Send for zetesis_solve::SearchState
+impl core::marker::Sync for zetesis_solve::SearchState
+impl core::marker::Unpin for zetesis_solve::SearchState
+impl core::marker::UnsafeUnpin for zetesis_solve::SearchState
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SearchState
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::SearchState
+pub enum zetesis_solve::SolveError
+pub zetesis_solve::SolveError::AnswerProjection(zetesis_solve::ProjectiveError)
+pub zetesis_solve::SolveError::BackendUnavailable
+pub zetesis_solve::SolveError::CandidateStreamNotExhausted
+pub zetesis_solve::SolveError::CompletionPool(rayon_core::ThreadPoolBuildError)
+pub zetesis_solve::SolveError::Constraint(zetesis_themelios::formula_hybrid::ConstraintCheckFailure)
+pub zetesis_solve::SolveError::ConstraintFailureMissing
+pub zetesis_solve::SolveError::ExecutionObservation(alloc::boxed::Box<(dyn core::error::Error + core::marker::Send + core::marker::Sync)>)
+pub zetesis_solve::SolveError::Executor(zetesis_solve::ExecutorError)
+pub zetesis_solve::SolveError::FormulaBatchShape
+pub zetesis_solve::SolveError::FormulaBatchShape::actual: usize
+pub zetesis_solve::SolveError::FormulaBatchShape::expected: usize
+pub zetesis_solve::SolveError::Gpu(zetesis_wgpu::GpuError)
+pub zetesis_solve::SolveError::HybridStatisticsOverflow
+pub zetesis_solve::SolveError::Model(zetesis_core::model::ModelError)
+pub zetesis_solve::SolveError::ModelStatisticsOverflow
+pub zetesis_solve::SolveError::PreparedInput
+pub zetesis_solve::SolveError::PreparedInput::grounder: zetesis_solve::Grounder
+pub zetesis_solve::SolveError::PreparedInput::oracle: zetesis_solve::Oracle
+pub zetesis_solve::SolveError::PreparedInput::profile: zetesis_solve::PreparedProfile
+pub zetesis_solve::SolveError::Reconstruction(zetesis_themelios::formula_terminal::reconstruct::ReconstructionError)
+pub zetesis_solve::SolveError::TerminalStatisticsOverflow
+pub zetesis_solve::SolveError::UnsupportedOracle
+pub zetesis_solve::SolveError::UnsupportedOracle::backend: zetesis_backend::Backend
+pub zetesis_solve::SolveError::UnsupportedOracle::grounder: zetesis_solve::Grounder
+impl core::convert::From<zetesis_solve::SolveError> for zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::from(zetesis_solve::SolveError) -> Self
+impl core::error::Error for zetesis_solve::SolveError
+pub fn zetesis_solve::SolveError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::SolveError
+pub fn zetesis_solve::SolveError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::SolveError
+pub fn zetesis_solve::SolveError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::SolveError
+impl core::marker::Freeze for zetesis_solve::SolveError
+impl core::marker::Move for zetesis_solve::SolveError
+impl core::marker::Send for zetesis_solve::SolveError
+impl core::marker::Sync for zetesis_solve::SolveError
+impl core::marker::Unpin for zetesis_solve::SolveError
+impl core::marker::UnsafeUnpin for zetesis_solve::SolveError
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SolveError
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::SolveError
+pub enum zetesis_solve::SolvePhase
+pub zetesis_solve::SolvePhase::AdmissionMaterialization
+pub zetesis_solve::SolvePhase::AnswerReconstruction
+pub zetesis_solve::SolvePhase::CandidateGeneration
+pub zetesis_solve::SolvePhase::CandidateSetup
+pub zetesis_solve::SolvePhase::CertificateSetup
+pub zetesis_solve::SolvePhase::CertifiedMembership
+pub zetesis_solve::SolvePhase::ExactReductMembership
+pub zetesis_solve::SolvePhase::ExecutionSetup
+pub zetesis_solve::SolvePhase::GpuHostOracle
+pub zetesis_solve::SolvePhase::ModelConstruction
+pub zetesis_solve::SolvePhase::ObjectiveFeedback
+pub zetesis_solve::SolvePhase::ObjectiveScoringRetention
+pub zetesis_solve::SolvePhase::ObservationOutput
+pub zetesis_solve::SolvePhase::OriginalValidation
+impl zetesis_solve::SolvePhase
+pub const zetesis_solve::SolvePhase::ALL: [Self; 14]
+pub const fn zetesis_solve::SolvePhase::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::SolvePhase
+pub fn zetesis_solve::SolvePhase::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::SolvePhase
+impl core::cmp::PartialEq for zetesis_solve::SolvePhase
+pub fn zetesis_solve::SolvePhase::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::SolvePhase
+pub fn zetesis_solve::SolvePhase::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::SolvePhase
+impl core::marker::StructuralPartialEq for zetesis_solve::SolvePhase
+impl core::marker::Forget for zetesis_solve::SolvePhase
+impl core::marker::Freeze for zetesis_solve::SolvePhase
+impl core::marker::Move for zetesis_solve::SolvePhase
+impl core::marker::Send for zetesis_solve::SolvePhase
+impl core::marker::Sync for zetesis_solve::SolvePhase
+impl core::marker::Unpin for zetesis_solve::SolvePhase
+impl core::marker::UnsafeUnpin for zetesis_solve::SolvePhase
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SolvePhase
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::SolvePhase
+#[non_exhaustive] pub enum zetesis_solve::TightUpdateAvailability
+pub zetesis_solve::TightUpdateAvailability::Admitted
+pub zetesis_solve::TightUpdateAvailability::Bytes
+pub zetesis_solve::TightUpdateAvailability::CandidateCeiling
+pub zetesis_solve::TightUpdateAvailability::Declined
+pub zetesis_solve::TightUpdateAvailability::GuardDeclined
+pub zetesis_solve::TightUpdateAvailability::IndexBounds
+pub zetesis_solve::TightUpdateAvailability::NarrowSchedule
+pub zetesis_solve::TightUpdateAvailability::Pending
+pub zetesis_solve::TightUpdateAvailability::SerialSchedule
+pub zetesis_solve::TightUpdateAvailability::Work
+impl zetesis_solve::TightUpdateAvailability
+pub const fn zetesis_solve::TightUpdateAvailability::label(self) -> &'static str
+impl core::clone::Clone for zetesis_solve::TightUpdateAvailability
+pub fn zetesis_solve::TightUpdateAvailability::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::TightUpdateAvailability
+impl core::cmp::PartialEq for zetesis_solve::TightUpdateAvailability
+pub fn zetesis_solve::TightUpdateAvailability::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::TightUpdateAvailability
+pub fn zetesis_solve::TightUpdateAvailability::default() -> Self
+impl core::fmt::Debug for zetesis_solve::TightUpdateAvailability
+pub fn zetesis_solve::TightUpdateAvailability::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::TightUpdateAvailability
+impl core::marker::StructuralPartialEq for zetesis_solve::TightUpdateAvailability
+impl core::marker::Forget for zetesis_solve::TightUpdateAvailability
+impl core::marker::Freeze for zetesis_solve::TightUpdateAvailability
+impl core::marker::Move for zetesis_solve::TightUpdateAvailability
+impl core::marker::Send for zetesis_solve::TightUpdateAvailability
+impl core::marker::Sync for zetesis_solve::TightUpdateAvailability
+impl core::marker::Unpin for zetesis_solve::TightUpdateAvailability
+impl core::marker::UnsafeUnpin for zetesis_solve::TightUpdateAvailability
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::TightUpdateAvailability
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::TightUpdateAvailability
+pub enum zetesis_solve::WorldViewDecisionError
+pub zetesis_solve::WorldViewDecisionError::Allocation
+pub zetesis_solve::WorldViewDecisionError::Consequences(zetesis_core::model::ModelError)
+pub zetesis_solve::WorldViewDecisionError::NotExhausted
+pub zetesis_solve::WorldViewDecisionError::Solve(alloc::boxed::Box<zetesis_solve::SolveFailure>)
+impl core::error::Error for zetesis_solve::WorldViewDecisionError
+pub fn zetesis_solve::WorldViewDecisionError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::WorldViewDecisionError
+pub fn zetesis_solve::WorldViewDecisionError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::WorldViewDecisionError
+pub fn zetesis_solve::WorldViewDecisionError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldViewDecisionError
+impl core::marker::Freeze for zetesis_solve::WorldViewDecisionError
+impl core::marker::Move for zetesis_solve::WorldViewDecisionError
+impl core::marker::Send for zetesis_solve::WorldViewDecisionError
+impl core::marker::Sync for zetesis_solve::WorldViewDecisionError
+impl core::marker::Unpin for zetesis_solve::WorldViewDecisionError
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewDecisionError
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewDecisionError
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewDecisionError
+pub enum zetesis_solve::WorldViewError
+pub zetesis_solve::WorldViewError::Allocation
+pub zetesis_solve::WorldViewError::AnswerSets
+pub zetesis_solve::WorldViewError::Atoms
+pub zetesis_solve::WorldViewError::Bytes
+pub zetesis_solve::WorldViewError::NotExhausted
+pub zetesis_solve::WorldViewError::Overflow
+pub zetesis_solve::WorldViewError::Solve(alloc::boxed::Box<zetesis_solve::SolveFailure>)
+impl core::convert::From<zetesis_core::retention::RetentionError> for zetesis_solve::WorldViewError
+pub fn zetesis_solve::WorldViewError::from(zetesis_core::retention::RetentionError) -> Self
+impl core::error::Error for zetesis_solve::WorldViewError
+pub fn zetesis_solve::WorldViewError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::WorldViewError
+pub fn zetesis_solve::WorldViewError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::WorldViewError
+pub fn zetesis_solve::WorldViewError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldViewError
+impl core::marker::Freeze for zetesis_solve::WorldViewError
+impl core::marker::Move for zetesis_solve::WorldViewError
+impl core::marker::Send for zetesis_solve::WorldViewError
+impl core::marker::Sync for zetesis_solve::WorldViewError
+impl core::marker::Unpin for zetesis_solve::WorldViewError
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewError
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewError
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewError
+pub enum zetesis_solve::WorldViewVerdict<V>
+pub zetesis_solve::WorldViewVerdict::Complete(V)
+pub zetesis_solve::WorldViewVerdict::Decided
+pub zetesis_solve::WorldViewVerdict::Decided::value: V
+pub zetesis_solve::WorldViewVerdict::Decided::witnesses: alloc::vec::Vec<zetesis_solve::AnswerSet>
+pub zetesis_solve::WorldViewVerdict::Inconsistent
+impl<V> zetesis_solve::WorldViewVerdict<V>
+pub const fn zetesis_solve::WorldViewVerdict<V>::value(&self) -> core::option::Option<&V>
+impl<V: core::fmt::Debug> core::fmt::Debug for zetesis_solve::WorldViewVerdict<V>
+pub fn zetesis_solve::WorldViewVerdict<V>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<V> core::marker::Forget for zetesis_solve::WorldViewVerdict<V>
+impl<V> core::marker::Freeze for zetesis_solve::WorldViewVerdict<V> where V: core::marker::Freeze
+impl<V> core::marker::Move for zetesis_solve::WorldViewVerdict<V>
+impl<V> core::marker::Send for zetesis_solve::WorldViewVerdict<V> where V: core::marker::Send
+impl<V> core::marker::Sync for zetesis_solve::WorldViewVerdict<V> where V: core::marker::Sync
+impl<V> core::marker::Unpin for zetesis_solve::WorldViewVerdict<V> where V: core::marker::Unpin
+impl<V> core::marker::UnsafeUnpin for zetesis_solve::WorldViewVerdict<V> where V: core::marker::UnsafeUnpin
+impl<V> core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewVerdict<V> where V: core::panic::unwind_safe::RefUnwindSafe
+impl<V> core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewVerdict<V> where V: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_solve::AnswerSet
+impl zetesis_solve::AnswerSet
+pub const fn zetesis_solve::AnswerSet::interpretation(&self) -> &zetesis_core::model::Model
+pub fn zetesis_solve::AnswerSet::into_interpretation(self) -> zetesis_core::model::Model
+pub const fn zetesis_solve::AnswerSet::original(&self) -> &zetesis_solve::Original
+pub const fn zetesis_solve::AnswerSet::score(&self) -> core::option::Option<&zetesis_objective::score::Score>
+impl core::clone::Clone for zetesis_solve::AnswerSet
+pub fn zetesis_solve::AnswerSet::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_solve::AnswerSet
+pub fn zetesis_solve::AnswerSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::AnswerSet
+impl core::marker::Freeze for zetesis_solve::AnswerSet
+impl core::marker::Move for zetesis_solve::AnswerSet
+impl core::marker::Send for zetesis_solve::AnswerSet
+impl core::marker::Sync for zetesis_solve::AnswerSet
+impl core::marker::Unpin for zetesis_solve::AnswerSet
+impl core::marker::UnsafeUnpin for zetesis_solve::AnswerSet
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::AnswerSet
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::AnswerSet
+pub struct zetesis_solve::CompletionAccounting
+pub zetesis_solve::CompletionAccounting::completed: u64
+pub zetesis_solve::CompletionAccounting::effective_workers: usize
+pub zetesis_solve::CompletionAccounting::entered: u64
+pub zetesis_solve::CompletionAccounting::failed: u64
+pub zetesis_solve::CompletionAccounting::overflowed: bool
+pub zetesis_solve::CompletionAccounting::peak_scratch_bytes: u64
+pub zetesis_solve::CompletionAccounting::requested_scratch_bytes: u64
+pub zetesis_solve::CompletionAccounting::requested_workers: usize
+pub zetesis_solve::CompletionAccounting::residual_completed: u64
+pub zetesis_solve::CompletionAccounting::residual_failed: u64
+pub zetesis_solve::CompletionAccounting::residuals: u64
+pub zetesis_solve::CompletionAccounting::wall: core::option::Option<zetesis_stable::timing::PhaseMeasurement>
+pub zetesis_solve::CompletionAccounting::worker_original: core::option::Option<zetesis_stable::timing::PhaseMeasurement>
+pub zetesis_solve::CompletionAccounting::worker_reduct: core::option::Option<zetesis_stable::timing::PhaseMeasurement>
+impl core::clone::Clone for zetesis_solve::CompletionAccounting
+pub fn zetesis_solve::CompletionAccounting::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::CompletionAccounting
+impl core::cmp::PartialEq for zetesis_solve::CompletionAccounting
+pub fn zetesis_solve::CompletionAccounting::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::CompletionAccounting
+pub fn zetesis_solve::CompletionAccounting::default() -> Self
+impl core::fmt::Debug for zetesis_solve::CompletionAccounting
+pub fn zetesis_solve::CompletionAccounting::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::CompletionAccounting
+impl core::marker::StructuralPartialEq for zetesis_solve::CompletionAccounting
+impl core::marker::Forget for zetesis_solve::CompletionAccounting
+impl core::marker::Freeze for zetesis_solve::CompletionAccounting
+impl core::marker::Move for zetesis_solve::CompletionAccounting
+impl core::marker::Send for zetesis_solve::CompletionAccounting
+impl core::marker::Sync for zetesis_solve::CompletionAccounting
+impl core::marker::Unpin for zetesis_solve::CompletionAccounting
+impl core::marker::UnsafeUnpin for zetesis_solve::CompletionAccounting
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::CompletionAccounting
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::CompletionAccounting
+pub struct zetesis_solve::ExecutionResources
+impl zetesis_solve::ExecutionResources
+pub fn zetesis_solve::ExecutionResources::discovering(&zetesis_solve::SolveConfig) -> Self
+pub const fn zetesis_solve::ExecutionResources::formula_profile(&self) -> core::option::Option<&zetesis_wgpu::formula::profile::GpuFormulaProfile>
+pub fn zetesis_solve::ExecutionResources::gpu_context(&self) -> core::option::Option<&zetesis_wgpu::context::GpuContext>
+pub fn zetesis_solve::ExecutionResources::with_formula_profile(&zetesis_wgpu::formula::profile::GpuFormulaProfile) -> Self
+pub fn zetesis_solve::ExecutionResources::with_gpu(&zetesis_wgpu::context::GpuContext) -> Self
+impl core::clone::Clone for zetesis_solve::ExecutionResources
+pub fn zetesis_solve::ExecutionResources::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ExecutionResources
+pub fn zetesis_solve::ExecutionResources::default() -> Self
+impl core::marker::Forget for zetesis_solve::ExecutionResources
+impl core::marker::Freeze for zetesis_solve::ExecutionResources
+impl core::marker::Move for zetesis_solve::ExecutionResources
+impl core::marker::Send for zetesis_solve::ExecutionResources
+impl core::marker::Sync for zetesis_solve::ExecutionResources
+impl core::marker::Unpin for zetesis_solve::ExecutionResources
+impl core::marker::UnsafeUnpin for zetesis_solve::ExecutionResources
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ExecutionResources
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::ExecutionResources
+pub struct zetesis_solve::FailureParts
+pub zetesis_solve::FailureParts::cause: alloc::boxed::Box<zetesis_solve::SolveError>
+pub zetesis_solve::FailureParts::original: core::option::Option<zetesis_solve::Original>
+pub zetesis_solve::FailureParts::phase_timings: core::option::Option<alloc::boxed::Box<zetesis_solve::PhaseTimings>>
+pub zetesis_solve::FailureParts::semantic: core::option::Option<alloc::boxed::Box<zetesis_solve::SemanticOutcome>>
+impl core::fmt::Debug for zetesis_solve::FailureParts
+pub fn zetesis_solve::FailureParts::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::FailureParts
+impl core::marker::Freeze for zetesis_solve::FailureParts
+impl core::marker::Move for zetesis_solve::FailureParts
+impl core::marker::Send for zetesis_solve::FailureParts
+impl core::marker::Sync for zetesis_solve::FailureParts
+impl core::marker::Unpin for zetesis_solve::FailureParts
+impl core::marker::UnsafeUnpin for zetesis_solve::FailureParts
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::FailureParts
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::FailureParts
+pub struct zetesis_solve::FormulaDeviceLimits
+pub zetesis_solve::FormulaDeviceLimits::rounds_per_candidate: u32
+pub zetesis_solve::FormulaDeviceLimits::work_per_candidate: u32
+impl core::clone::Clone for zetesis_solve::FormulaDeviceLimits
+pub fn zetesis_solve::FormulaDeviceLimits::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::FormulaDeviceLimits
+impl core::cmp::PartialEq for zetesis_solve::FormulaDeviceLimits
+pub fn zetesis_solve::FormulaDeviceLimits::eq(&self, &Self) -> bool
+impl core::convert::From<&zetesis_solve::SolveConfig> for zetesis_solve::FormulaDeviceLimits
+pub fn zetesis_solve::FormulaDeviceLimits::from(&zetesis_solve::SolveConfig) -> Self
+impl core::fmt::Debug for zetesis_solve::FormulaDeviceLimits
+pub fn zetesis_solve::FormulaDeviceLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::FormulaDeviceLimits
+impl core::marker::StructuralPartialEq for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Forget for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Freeze for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Move for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Send for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Sync for zetesis_solve::FormulaDeviceLimits
+impl core::marker::Unpin for zetesis_solve::FormulaDeviceLimits
+impl core::marker::UnsafeUnpin for zetesis_solve::FormulaDeviceLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::FormulaDeviceLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::FormulaDeviceLimits
+#[non_exhaustive] pub struct zetesis_solve::FormulaExecutionStatistics
+pub zetesis_solve::FormulaExecutionStatistics::adapter: alloc::string::String
+pub zetesis_solve::FormulaExecutionStatistics::completion: zetesis_solve::CompletionAccounting
+pub zetesis_solve::FormulaExecutionStatistics::cpu_residuals: u64
+pub zetesis_solve::FormulaExecutionStatistics::first_answer_ns: core::option::Option<u64>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_batches: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_candidates: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_compute_timing: zetesis_backend::compute_timing::ComputeTiming
+pub zetesis_solve::FormulaExecutionStatistics::gpu_decided: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_largest_slate: core::option::Option<usize>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_limits: core::option::Option<zetesis_solve::FormulaDeviceLimits>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_lookahead: core::option::Option<zetesis_solve::GpuLookahead>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_lookahead_device_ns: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_lookahead_finish_wait_ns: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_lookahead_slates: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_lookahead_unmeasured: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_residual_handovers: core::option::Option<zetesis_solve::ResidualHandoverStatistics>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_residuals: core::option::Option<zetesis_solve::FormulaResidualStatistics>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_rounds: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_scheduled_work: core::option::Option<u64>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_slate_resets: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_slates: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_submitted_batches: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_submitted_candidates: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_tight_routes: core::option::Option<zetesis_solve::TightRouteStatistics>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_tight_updates: core::option::Option<zetesis_solve::TightUpdateStatistics>
+pub zetesis_solve::FormulaExecutionStatistics::gpu_work: u64
+pub zetesis_solve::FormulaExecutionStatistics::gpu_workgroup_size: core::option::Option<u32>
+pub zetesis_solve::FormulaExecutionStatistics::peak_accounted_bytes: u64
+pub zetesis_solve::FormulaExecutionStatistics::pending_candidates: usize
+pub zetesis_solve::FormulaExecutionStatistics::queued_models: usize
+pub zetesis_solve::FormulaExecutionStatistics::tight_work_per_candidate: core::option::Option<u64>
+impl core::clone::Clone for zetesis_solve::FormulaExecutionStatistics
+pub fn zetesis_solve::FormulaExecutionStatistics::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::FormulaExecutionStatistics
+pub fn zetesis_solve::FormulaExecutionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::FormulaExecutionStatistics
+pub fn zetesis_solve::FormulaExecutionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::Freeze for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::Move for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::Send for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::Sync for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::Unpin for zetesis_solve::FormulaExecutionStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::FormulaExecutionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::FormulaExecutionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::FormulaExecutionStatistics
+pub struct zetesis_solve::FormulaResidualStatistics
+pub zetesis_solve::FormulaResidualStatistics::fixed_point: u64
+pub zetesis_solve::FormulaResidualStatistics::round_limit: u64
+pub zetesis_solve::FormulaResidualStatistics::work_limit: u64
+impl core::clone::Clone for zetesis_solve::FormulaResidualStatistics
+pub fn zetesis_solve::FormulaResidualStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::FormulaResidualStatistics
+impl core::cmp::PartialEq for zetesis_solve::FormulaResidualStatistics
+pub fn zetesis_solve::FormulaResidualStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::FormulaResidualStatistics
+pub fn zetesis_solve::FormulaResidualStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::FormulaResidualStatistics
+pub fn zetesis_solve::FormulaResidualStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::FormulaResidualStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Forget for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Freeze for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Move for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Send for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Sync for zetesis_solve::FormulaResidualStatistics
+impl core::marker::Unpin for zetesis_solve::FormulaResidualStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::FormulaResidualStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::FormulaResidualStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::FormulaResidualStatistics
+pub struct zetesis_solve::GroundingMeasurement
+pub zetesis_solve::GroundingMeasurement::elapsed: core::option::Option<core::time::Duration>
+pub zetesis_solve::GroundingMeasurement::work: zetesis_themelios::grounding_observer::profile::GroundingWork
+impl zetesis_solve::GroundingMeasurement
+pub fn zetesis_solve::GroundingMeasurement::count(&self, zetesis_themelios::grounding_observer::profile::GroundingOutcome) -> core::option::Option<u64>
+impl core::clone::Clone for zetesis_solve::GroundingMeasurement
+pub fn zetesis_solve::GroundingMeasurement::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::GroundingMeasurement
+impl core::cmp::PartialEq for zetesis_solve::GroundingMeasurement
+pub fn zetesis_solve::GroundingMeasurement::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::GroundingMeasurement
+pub fn zetesis_solve::GroundingMeasurement::default() -> Self
+impl core::fmt::Debug for zetesis_solve::GroundingMeasurement
+pub fn zetesis_solve::GroundingMeasurement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::GroundingMeasurement
+impl core::marker::StructuralPartialEq for zetesis_solve::GroundingMeasurement
+impl core::marker::Forget for zetesis_solve::GroundingMeasurement
+impl core::marker::Freeze for zetesis_solve::GroundingMeasurement
+impl core::marker::Move for zetesis_solve::GroundingMeasurement
+impl core::marker::Send for zetesis_solve::GroundingMeasurement
+impl core::marker::Sync for zetesis_solve::GroundingMeasurement
+impl core::marker::Unpin for zetesis_solve::GroundingMeasurement
+impl core::marker::UnsafeUnpin for zetesis_solve::GroundingMeasurement
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GroundingMeasurement
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GroundingMeasurement
+pub struct zetesis_solve::GroundingTimings
+impl zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::get(&self, zetesis_themelios::grounding_observer::profile::GroundingPhase) -> core::option::Option<&zetesis_solve::GroundingMeasurement>
+impl zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::operator(&self, zetesis_themelios::grounding_observer::profile::GroundingOperator) -> core::option::Option<core::time::Duration>
+impl core::clone::Clone for zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::GroundingTimings
+impl core::cmp::PartialEq for zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::default() -> Self
+impl core::fmt::Debug for zetesis_solve::GroundingTimings
+pub fn zetesis_solve::GroundingTimings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::GroundingTimings
+impl core::marker::StructuralPartialEq for zetesis_solve::GroundingTimings
+impl core::marker::Forget for zetesis_solve::GroundingTimings
+impl core::marker::Freeze for zetesis_solve::GroundingTimings
+impl core::marker::Move for zetesis_solve::GroundingTimings
+impl core::marker::Send for zetesis_solve::GroundingTimings
+impl core::marker::Sync for zetesis_solve::GroundingTimings
+impl core::marker::Unpin for zetesis_solve::GroundingTimings
+impl core::marker::UnsafeUnpin for zetesis_solve::GroundingTimings
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::GroundingTimings
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::GroundingTimings
+pub struct zetesis_solve::HybridExecutionStatistics
+pub zetesis_solve::HybridExecutionStatistics::accepted: u64
+pub zetesis_solve::HybridExecutionStatistics::constraints: zetesis_themelios::formula_hybrid::ConstraintCheckStatistics
+pub zetesis_solve::HybridExecutionStatistics::core_answers: u64
+pub zetesis_solve::HybridExecutionStatistics::pending: u64
+pub zetesis_solve::HybridExecutionStatistics::rejected: u64
+pub zetesis_solve::HybridExecutionStatistics::streamed: zetesis_solve::StreamedConstraints
+impl core::clone::Clone for zetesis_solve::HybridExecutionStatistics
+pub fn zetesis_solve::HybridExecutionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::HybridExecutionStatistics
+impl core::cmp::PartialEq for zetesis_solve::HybridExecutionStatistics
+pub fn zetesis_solve::HybridExecutionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::HybridExecutionStatistics
+pub fn zetesis_solve::HybridExecutionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::HybridExecutionStatistics
+pub fn zetesis_solve::HybridExecutionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::HybridExecutionStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Forget for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Freeze for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Move for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Send for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Sync for zetesis_solve::HybridExecutionStatistics
+impl core::marker::Unpin for zetesis_solve::HybridExecutionStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::HybridExecutionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::HybridExecutionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::HybridExecutionStatistics
+pub struct zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Forget for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Freeze for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Move for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Send for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Sync for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::Unpin for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::MeasurementSpan<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_solve::MeasurementSpan<'a>
+pub struct zetesis_solve::ModelConstructionStatistics
+pub zetesis_solve::ModelConstructionStatistics::constructed: u64
+pub zetesis_solve::ModelConstructionStatistics::peak_bytes: u128
+pub zetesis_solve::ModelConstructionStatistics::prepared_bytes: u128
+pub zetesis_solve::ModelConstructionStatistics::work: u64
+impl core::clone::Clone for zetesis_solve::ModelConstructionStatistics
+pub fn zetesis_solve::ModelConstructionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ModelConstructionStatistics
+impl core::cmp::PartialEq for zetesis_solve::ModelConstructionStatistics
+pub fn zetesis_solve::ModelConstructionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ModelConstructionStatistics
+pub fn zetesis_solve::ModelConstructionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ModelConstructionStatistics
+pub fn zetesis_solve::ModelConstructionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ModelConstructionStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Forget for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Freeze for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Move for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Send for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Sync for zetesis_solve::ModelConstructionStatistics
+impl core::marker::Unpin for zetesis_solve::ModelConstructionStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::ModelConstructionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ModelConstructionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ModelConstructionStatistics
+pub struct zetesis_solve::Optimization
+pub zetesis_solve::Optimization::score: zetesis_objective::score::Score
+pub zetesis_solve::Optimization::scored_models: u64
+pub zetesis_solve::Optimization::tied_models: u64
+pub zetesis_solve::Optimization::ties_pruned: bool
+pub zetesis_solve::Optimization::work: u64
+impl core::clone::Clone for zetesis_solve::Optimization
+pub fn zetesis_solve::Optimization::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_solve::Optimization
+pub fn zetesis_solve::Optimization::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::Optimization
+impl core::marker::Freeze for zetesis_solve::Optimization
+impl core::marker::Move for zetesis_solve::Optimization
+impl core::marker::Send for zetesis_solve::Optimization
+impl core::marker::Sync for zetesis_solve::Optimization
+impl core::marker::Unpin for zetesis_solve::Optimization
+impl core::marker::UnsafeUnpin for zetesis_solve::Optimization
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Optimization
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Optimization
+pub struct zetesis_solve::PhaseTimings
+pub zetesis_solve::PhaseTimings::driver_elapsed: core::time::Duration
+pub zetesis_solve::PhaseTimings::grounding: zetesis_solve::GroundingTimings
+pub zetesis_solve::PhaseTimings::stages: zetesis_telemetry::StageTimings
+impl zetesis_solve::PhaseTimings
+pub const fn zetesis_solve::PhaseTimings::get(&self, zetesis_solve::SolvePhase) -> core::option::Option<zetesis_stable::timing::PhaseMeasurement>
+impl core::clone::Clone for zetesis_solve::PhaseTimings
+pub fn zetesis_solve::PhaseTimings::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::PhaseTimings
+impl core::cmp::PartialEq for zetesis_solve::PhaseTimings
+pub fn zetesis_solve::PhaseTimings::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_solve::PhaseTimings
+pub fn zetesis_solve::PhaseTimings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::PhaseTimings
+impl core::marker::StructuralPartialEq for zetesis_solve::PhaseTimings
+impl core::marker::Forget for zetesis_solve::PhaseTimings
+impl core::marker::Freeze for zetesis_solve::PhaseTimings
+impl core::marker::Move for zetesis_solve::PhaseTimings
+impl core::marker::Send for zetesis_solve::PhaseTimings
+impl core::marker::Sync for zetesis_solve::PhaseTimings
+impl core::marker::Unpin for zetesis_solve::PhaseTimings
+impl core::marker::UnsafeUnpin for zetesis_solve::PhaseTimings
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::PhaseTimings
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::PhaseTimings
+pub struct zetesis_solve::PreparedInput<'a>
+impl<'a> zetesis_solve::PreparedInput<'a>
+pub fn zetesis_solve::PreparedInput<'a>::formula(&'a zetesis_themelios::formula::AdmittedFormula) -> Self
+pub fn zetesis_solve::PreparedInput<'a>::formula_bundle(&'a zetesis_themelios::formula::AdmittedFormulaBundle) -> Self
+pub fn zetesis_solve::PreparedInput<'a>::hybrid(&'a zetesis_themelios::formula_hybrid::HybridFormula) -> Self
+pub const fn zetesis_solve::PreparedInput<'a>::metadata(self) -> core::option::Option<&'a zetesis_themelios::metadata::SourceMetadata>
+pub const fn zetesis_solve::PreparedInput<'a>::profile(self) -> zetesis_solve::PreparedProfile
+pub const fn zetesis_solve::PreparedInput<'a>::projective_domain(self) -> core::option::Option<&'a zetesis_themelios::metadata::projective::ProjectiveDomain>
+pub fn zetesis_solve::PreparedInput<'a>::source(&'a zetesis_themelios::formula_source::AcyclicSource) -> Self
+pub fn zetesis_solve::PreparedInput<'a>::terminal(&'a zetesis_themelios::formula_terminal::TerminalFormula) -> Self
+impl<'a> core::clone::Clone for zetesis_solve::PreparedInput<'a>
+pub fn zetesis_solve::PreparedInput<'a>::clone(&self) -> Self
+impl<'a> core::marker::Copy for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Forget for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Freeze for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Move for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Send for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Sync for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::Unpin for zetesis_solve::PreparedInput<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_solve::PreparedInput<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::PreparedInput<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_solve::PreparedInput<'a>
+pub struct zetesis_solve::ProjectiveLimits
+pub zetesis_solve::ProjectiveLimits::max_bytes: usize
+pub zetesis_solve::ProjectiveLimits::max_keys: usize
+pub zetesis_solve::ProjectiveLimits::max_work: u64
+impl core::clone::Clone for zetesis_solve::ProjectiveLimits
+pub fn zetesis_solve::ProjectiveLimits::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ProjectiveLimits
+impl core::cmp::PartialEq for zetesis_solve::ProjectiveLimits
+pub fn zetesis_solve::ProjectiveLimits::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ProjectiveLimits
+pub fn zetesis_solve::ProjectiveLimits::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ProjectiveLimits
+pub fn zetesis_solve::ProjectiveLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ProjectiveLimits
+impl core::marker::StructuralPartialEq for zetesis_solve::ProjectiveLimits
+impl core::marker::Forget for zetesis_solve::ProjectiveLimits
+impl core::marker::Freeze for zetesis_solve::ProjectiveLimits
+impl core::marker::Move for zetesis_solve::ProjectiveLimits
+impl core::marker::Send for zetesis_solve::ProjectiveLimits
+impl core::marker::Sync for zetesis_solve::ProjectiveLimits
+impl core::marker::Unpin for zetesis_solve::ProjectiveLimits
+impl core::marker::UnsafeUnpin for zetesis_solve::ProjectiveLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ProjectiveLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ProjectiveLimits
+pub struct zetesis_solve::ProjectiveStatistics
+pub zetesis_solve::ProjectiveStatistics::complete: bool
+pub zetesis_solve::ProjectiveStatistics::duplicates: u64
+pub zetesis_solve::ProjectiveStatistics::peak_bytes: u128
+pub zetesis_solve::ProjectiveStatistics::representatives: usize
+pub zetesis_solve::ProjectiveStatistics::retained_bytes: u128
+pub zetesis_solve::ProjectiveStatistics::work: u64
+impl core::clone::Clone for zetesis_solve::ProjectiveStatistics
+pub fn zetesis_solve::ProjectiveStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ProjectiveStatistics
+impl core::cmp::PartialEq for zetesis_solve::ProjectiveStatistics
+pub fn zetesis_solve::ProjectiveStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ProjectiveStatistics
+pub fn zetesis_solve::ProjectiveStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ProjectiveStatistics
+pub fn zetesis_solve::ProjectiveStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ProjectiveStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::ProjectiveStatistics
+impl core::marker::Forget for zetesis_solve::ProjectiveStatistics
+impl core::marker::Freeze for zetesis_solve::ProjectiveStatistics
+impl core::marker::Move for zetesis_solve::ProjectiveStatistics
+impl core::marker::Send for zetesis_solve::ProjectiveStatistics
+impl core::marker::Sync for zetesis_solve::ProjectiveStatistics
+impl core::marker::Unpin for zetesis_solve::ProjectiveStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::ProjectiveStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ProjectiveStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ProjectiveStatistics
+#[non_exhaustive] pub struct zetesis_solve::ResidualHandoverAttempt
+pub zetesis_solve::ResidualHandoverAttempt::by_reason: core::option::Option<zetesis_solve::ResidualHandoverByReason>
+pub zetesis_solve::ResidualHandoverAttempt::committed: bool
+pub zetesis_solve::ResidualHandoverAttempt::decode_complete: bool
+pub zetesis_solve::ResidualHandoverAttempt::open_atoms: u128
+pub zetesis_solve::ResidualHandoverAttempt::ordinal: u64
+pub zetesis_solve::ResidualHandoverAttempt::peak_observation_bytes: u64
+pub zetesis_solve::ResidualHandoverAttempt::residuals: zetesis_solve::FormulaResidualStatistics
+pub zetesis_solve::ResidualHandoverAttempt::retry: bool
+pub zetesis_solve::ResidualHandoverAttempt::search: core::option::Option<zetesis_solve::ResidualSearchStatistics>
+pub zetesis_solve::ResidualHandoverAttempt::slate_sequence: u64
+impl core::clone::Clone for zetesis_solve::ResidualHandoverAttempt
+pub fn zetesis_solve::ResidualHandoverAttempt::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ResidualHandoverAttempt
+pub fn zetesis_solve::ResidualHandoverAttempt::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualHandoverAttempt
+pub fn zetesis_solve::ResidualHandoverAttempt::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::Freeze for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::Move for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::Send for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::Sync for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::Unpin for zetesis_solve::ResidualHandoverAttempt
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualHandoverAttempt
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualHandoverAttempt
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualHandoverAttempt
+#[non_exhaustive] pub struct zetesis_solve::ResidualHandoverByReason
+pub zetesis_solve::ResidualHandoverByReason::fixed_point: zetesis_solve::ResidualReasonSearch
+pub zetesis_solve::ResidualHandoverByReason::round_limit: zetesis_solve::ResidualReasonSearch
+pub zetesis_solve::ResidualHandoverByReason::work_limit: zetesis_solve::ResidualReasonSearch
+impl core::clone::Clone for zetesis_solve::ResidualHandoverByReason
+pub fn zetesis_solve::ResidualHandoverByReason::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ResidualHandoverByReason
+pub fn zetesis_solve::ResidualHandoverByReason::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualHandoverByReason
+pub fn zetesis_solve::ResidualHandoverByReason::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ResidualHandoverByReason
+impl core::marker::Freeze for zetesis_solve::ResidualHandoverByReason
+impl core::marker::Move for zetesis_solve::ResidualHandoverByReason
+impl core::marker::Send for zetesis_solve::ResidualHandoverByReason
+impl core::marker::Sync for zetesis_solve::ResidualHandoverByReason
+impl core::marker::Unpin for zetesis_solve::ResidualHandoverByReason
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualHandoverByReason
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualHandoverByReason
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualHandoverByReason
+#[non_exhaustive] pub struct zetesis_solve::ResidualHandoverStatistics
+pub zetesis_solve::ResidualHandoverStatistics::attempts: u64
+pub zetesis_solve::ResidualHandoverStatistics::committed_slates: u64
+pub zetesis_solve::ResidualHandoverStatistics::complete_work: bool
+pub zetesis_solve::ResidualHandoverStatistics::counts_exact: bool
+pub zetesis_solve::ResidualHandoverStatistics::incomplete_attempts: u64
+pub zetesis_solve::ResidualHandoverStatistics::last_attempt: core::option::Option<zetesis_solve::ResidualHandoverAttempt>
+pub zetesis_solve::ResidualHandoverStatistics::query_work: u128
+pub zetesis_solve::ResidualHandoverStatistics::samples: core::option::Option<zetesis_solve::ResidualRunSamples>
+pub zetesis_solve::ResidualHandoverStatistics::zero_residual_slates: u64
+impl core::clone::Clone for zetesis_solve::ResidualHandoverStatistics
+pub fn zetesis_solve::ResidualHandoverStatistics::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ResidualHandoverStatistics
+pub fn zetesis_solve::ResidualHandoverStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualHandoverStatistics
+pub fn zetesis_solve::ResidualHandoverStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::Freeze for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::Move for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::Send for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::Sync for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::Unpin for zetesis_solve::ResidualHandoverStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualHandoverStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualHandoverStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualHandoverStatistics
+#[non_exhaustive] pub struct zetesis_solve::ResidualReasonSearch
+pub zetesis_solve::ResidualReasonSearch::attempted_splits: u128
+pub zetesis_solve::ResidualReasonSearch::certified: u64
+pub zetesis_solve::ResidualReasonSearch::exhausted: u64
+pub zetesis_solve::ResidualReasonSearch::open_atoms: u128
+pub zetesis_solve::ResidualReasonSearch::published_splits: u128
+pub zetesis_solve::ResidualReasonSearch::stopped: u64
+pub zetesis_solve::ResidualReasonSearch::unentered: u64
+pub zetesis_solve::ResidualReasonSearch::visited: u128
+pub zetesis_solve::ResidualReasonSearch::witnesses: u64
+pub zetesis_solve::ResidualReasonSearch::work: u128
+impl core::clone::Clone for zetesis_solve::ResidualReasonSearch
+pub fn zetesis_solve::ResidualReasonSearch::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ResidualReasonSearch
+pub fn zetesis_solve::ResidualReasonSearch::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualReasonSearch
+pub fn zetesis_solve::ResidualReasonSearch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ResidualReasonSearch
+impl core::marker::Freeze for zetesis_solve::ResidualReasonSearch
+impl core::marker::Move for zetesis_solve::ResidualReasonSearch
+impl core::marker::Send for zetesis_solve::ResidualReasonSearch
+impl core::marker::Sync for zetesis_solve::ResidualReasonSearch
+impl core::marker::Unpin for zetesis_solve::ResidualReasonSearch
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualReasonSearch
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualReasonSearch
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualReasonSearch
+#[non_exhaustive] pub struct zetesis_solve::ResidualRunSamples
+pub zetesis_solve::ResidualRunSamples::batches: zetesis_solve::ResidualSamplePopulation
+pub zetesis_solve::ResidualRunSamples::byte_limit: u64
+pub zetesis_solve::ResidualRunSamples::groups: core::option::Option<alloc::vec::Vec<zetesis_solve::ResidualSampleGroup>>
+pub zetesis_solve::ResidualRunSamples::peak_bytes: u64
+pub zetesis_solve::ResidualRunSamples::retained_bytes: u64
+pub zetesis_solve::ResidualRunSamples::seed: u64
+pub zetesis_solve::ResidualRunSamples::worlds: zetesis_solve::ResidualSamplePopulation
+impl core::clone::Clone for zetesis_solve::ResidualRunSamples
+pub fn zetesis_solve::ResidualRunSamples::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ResidualRunSamples
+impl core::cmp::PartialEq for zetesis_solve::ResidualRunSamples
+pub fn zetesis_solve::ResidualRunSamples::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ResidualRunSamples
+pub fn zetesis_solve::ResidualRunSamples::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualRunSamples
+pub fn zetesis_solve::ResidualRunSamples::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_solve::ResidualRunSamples
+impl core::marker::Forget for zetesis_solve::ResidualRunSamples
+impl core::marker::Freeze for zetesis_solve::ResidualRunSamples
+impl core::marker::Move for zetesis_solve::ResidualRunSamples
+impl core::marker::Send for zetesis_solve::ResidualRunSamples
+impl core::marker::Sync for zetesis_solve::ResidualRunSamples
+impl core::marker::Unpin for zetesis_solve::ResidualRunSamples
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualRunSamples
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualRunSamples
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualRunSamples
+#[non_exhaustive] pub struct zetesis_solve::ResidualSampleGroup
+pub zetesis_solve::ResidualSampleGroup::attempted_splits: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::batch_ns: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::depth: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::open_atoms: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::published_splits: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::query_ns: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::residuals: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::visited: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::width: zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleGroup::work: zetesis_solve::ResidualSampleMetric
+impl core::clone::Clone for zetesis_solve::ResidualSampleGroup
+pub fn zetesis_solve::ResidualSampleGroup::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ResidualSampleGroup
+impl core::cmp::PartialEq for zetesis_solve::ResidualSampleGroup
+pub fn zetesis_solve::ResidualSampleGroup::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ResidualSampleGroup
+pub fn zetesis_solve::ResidualSampleGroup::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualSampleGroup
+pub fn zetesis_solve::ResidualSampleGroup::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_solve::ResidualSampleGroup
+impl core::marker::Forget for zetesis_solve::ResidualSampleGroup
+impl core::marker::Freeze for zetesis_solve::ResidualSampleGroup
+impl core::marker::Move for zetesis_solve::ResidualSampleGroup
+impl core::marker::Send for zetesis_solve::ResidualSampleGroup
+impl core::marker::Sync for zetesis_solve::ResidualSampleGroup
+impl core::marker::Unpin for zetesis_solve::ResidualSampleGroup
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualSampleGroup
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualSampleGroup
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualSampleGroup
+#[non_exhaustive] pub struct zetesis_solve::ResidualSampleMetric
+pub zetesis_solve::ResidualSampleMetric::eligible: core::option::Option<u64>
+pub zetesis_solve::ResidualSampleMetric::known: core::option::Option<u64>
+pub zetesis_solve::ResidualSampleMetric::maximum: core::option::Option<u128>
+pub zetesis_solve::ResidualSampleMetric::median: core::option::Option<u128>
+pub zetesis_solve::ResidualSampleMetric::p90: core::option::Option<u128>
+pub zetesis_solve::ResidualSampleMetric::quantiles: zetesis_solve::ResidualQuantiles
+pub zetesis_solve::ResidualSampleMetric::retained: usize
+pub zetesis_solve::ResidualSampleMetric::sum: core::option::Option<u128>
+impl core::clone::Clone for zetesis_solve::ResidualSampleMetric
+pub fn zetesis_solve::ResidualSampleMetric::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ResidualSampleMetric
+impl core::cmp::PartialEq for zetesis_solve::ResidualSampleMetric
+pub fn zetesis_solve::ResidualSampleMetric::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ResidualSampleMetric
+pub fn zetesis_solve::ResidualSampleMetric::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualSampleMetric
+pub fn zetesis_solve::ResidualSampleMetric::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ResidualSampleMetric
+impl core::marker::StructuralPartialEq for zetesis_solve::ResidualSampleMetric
+impl core::marker::Forget for zetesis_solve::ResidualSampleMetric
+impl core::marker::Freeze for zetesis_solve::ResidualSampleMetric
+impl core::marker::Move for zetesis_solve::ResidualSampleMetric
+impl core::marker::Send for zetesis_solve::ResidualSampleMetric
+impl core::marker::Sync for zetesis_solve::ResidualSampleMetric
+impl core::marker::Unpin for zetesis_solve::ResidualSampleMetric
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualSampleMetric
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualSampleMetric
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualSampleMetric
+#[non_exhaustive] pub struct zetesis_solve::ResidualSamplePopulation
+pub zetesis_solve::ResidualSamplePopulation::capacity: usize
+pub zetesis_solve::ResidualSamplePopulation::retained: usize
+pub zetesis_solve::ResidualSamplePopulation::seen: core::option::Option<u64>
+impl core::clone::Clone for zetesis_solve::ResidualSamplePopulation
+pub fn zetesis_solve::ResidualSamplePopulation::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::ResidualSamplePopulation
+impl core::cmp::PartialEq for zetesis_solve::ResidualSamplePopulation
+pub fn zetesis_solve::ResidualSamplePopulation::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::ResidualSamplePopulation
+pub fn zetesis_solve::ResidualSamplePopulation::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualSamplePopulation
+pub fn zetesis_solve::ResidualSamplePopulation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::ResidualSamplePopulation
+impl core::marker::StructuralPartialEq for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Forget for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Freeze for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Move for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Send for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Sync for zetesis_solve::ResidualSamplePopulation
+impl core::marker::Unpin for zetesis_solve::ResidualSamplePopulation
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualSamplePopulation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualSamplePopulation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualSamplePopulation
+#[non_exhaustive] pub struct zetesis_solve::ResidualSearchStatistics
+pub zetesis_solve::ResidualSearchStatistics::deepest: core::option::Option<usize>
+pub zetesis_solve::ResidualSearchStatistics::host_time: core::option::Option<core::time::Duration>
+pub zetesis_solve::ResidualSearchStatistics::totals: zetesis_solve::ResidualReasonSearch
+pub zetesis_solve::ResidualSearchStatistics::width: core::option::Option<u64>
+impl core::clone::Clone for zetesis_solve::ResidualSearchStatistics
+pub fn zetesis_solve::ResidualSearchStatistics::clone(&self) -> Self
+impl core::default::Default for zetesis_solve::ResidualSearchStatistics
+pub fn zetesis_solve::ResidualSearchStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::ResidualSearchStatistics
+pub fn zetesis_solve::ResidualSearchStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::ResidualSearchStatistics
+impl core::marker::Freeze for zetesis_solve::ResidualSearchStatistics
+impl core::marker::Move for zetesis_solve::ResidualSearchStatistics
+impl core::marker::Send for zetesis_solve::ResidualSearchStatistics
+impl core::marker::Sync for zetesis_solve::ResidualSearchStatistics
+impl core::marker::Unpin for zetesis_solve::ResidualSearchStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::ResidualSearchStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::ResidualSearchStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::ResidualSearchStatistics
+pub struct zetesis_solve::Resources
+impl zetesis_solve::Resources
+pub const zetesis_solve::Resources::DEFAULT: Self
+pub const zetesis_solve::Resources::REFERENCE_MEMORY: u64
+pub fn zetesis_solve::Resources::admission_options(self) -> zetesis_themelios::AdmissionOptions
+pub fn zetesis_solve::Resources::bundle_limits(self) -> zetesis_themelios::bundle::BundleLimits
+pub fn zetesis_solve::Resources::expansion_limits(self) -> zetesis_themelios::expansion::ExpansionLimits
+pub fn zetesis_solve::Resources::formula_limits(self) -> zetesis_themelios::formula::FormulaLimits
+pub const fn zetesis_solve::Resources::json_record_bytes(self) -> usize
+pub fn zetesis_solve::Resources::new(u64, core::num::nonzero::NonZeroUsize) -> Self
+pub fn zetesis_solve::Resources::observation_limits(self) -> zetesis_themelios::observation::Limits
+pub fn zetesis_solve::Resources::program_admission_options(self) -> zetesis_themelios::program_admission::ProgramAdmissionOptions
+pub fn zetesis_solve::Resources::projective_limits(self) -> zetesis_solve::ProjectiveLimits
+pub const fn zetesis_solve::Resources::solve_config(self) -> zetesis_solve::SolveConfig
+impl core::clone::Clone for zetesis_solve::Resources
+pub fn zetesis_solve::Resources::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::Resources
+impl core::cmp::PartialEq for zetesis_solve::Resources
+pub fn zetesis_solve::Resources::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::Resources
+pub fn zetesis_solve::Resources::default() -> Self
+impl core::fmt::Debug for zetesis_solve::Resources
+pub fn zetesis_solve::Resources::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::Resources
+impl core::marker::StructuralPartialEq for zetesis_solve::Resources
+impl core::marker::Forget for zetesis_solve::Resources
+impl core::marker::Freeze for zetesis_solve::Resources
+impl core::marker::Move for zetesis_solve::Resources
+impl core::marker::Send for zetesis_solve::Resources
+impl core::marker::Sync for zetesis_solve::Resources
+impl core::marker::Unpin for zetesis_solve::Resources
+impl core::marker::UnsafeUnpin for zetesis_solve::Resources
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Resources
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::Resources
+pub struct zetesis_solve::SemanticOutcome
+impl zetesis_solve::SemanticOutcome
+pub const fn zetesis_solve::SemanticOutcome::candidate_progress(&self) -> u64
+pub const fn zetesis_solve::SemanticOutcome::complete_answer_count(&self) -> core::option::Option<u64>
+pub const fn zetesis_solve::SemanticOutcome::completion(&self) -> core::option::Option<zetesis_solve::Completion>
+pub const fn zetesis_solve::SemanticOutcome::countermodel_statistics(&self) -> core::option::Option<&zetesis_stable::ferraris::Statistics>
+pub const fn zetesis_solve::SemanticOutcome::formula_execution(&self) -> core::option::Option<&zetesis_solve::FormulaExecutionStatistics>
+pub const fn zetesis_solve::SemanticOutcome::hybrid_execution(&self) -> core::option::Option<&zetesis_solve::HybridExecutionStatistics>
+pub const fn zetesis_solve::SemanticOutcome::incumbent(&self) -> core::option::Option<&zetesis_solve::Optimization>
+pub const fn zetesis_solve::SemanticOutcome::interrupted_before_start(zetesis_solve::Interruption) -> Self
+pub const fn zetesis_solve::SemanticOutcome::interruption(&self) -> core::option::Option<zetesis_solve::Interruption>
+pub const fn zetesis_solve::SemanticOutcome::model_construction(&self) -> core::option::Option<&zetesis_solve::ModelConstructionStatistics>
+pub const fn zetesis_solve::SemanticOutcome::objective_work(&self) -> u64
+pub const fn zetesis_solve::SemanticOutcome::optimum_proved(&self) -> bool
+pub const fn zetesis_solve::SemanticOutcome::original(&self) -> core::option::Option<&zetesis_solve::Original>
+pub const fn zetesis_solve::SemanticOutcome::projective_statistics(&self) -> core::option::Option<&zetesis_solve::ProjectiveStatistics>
+pub const fn zetesis_solve::SemanticOutcome::retained_models(&self) -> usize
+pub const fn zetesis_solve::SemanticOutcome::scored_models(&self) -> u64
+pub const fn zetesis_solve::SemanticOutcome::search_state(&self) -> core::option::Option<zetesis_solve::SearchState>
+pub const fn zetesis_solve::SemanticOutcome::selection(&self) -> core::option::Option<zetesis_solve::AnswerSelection>
+pub const fn zetesis_solve::SemanticOutcome::source_evaluation(&self) -> core::option::Option<&zetesis_themelios::formula_source::SourceEvaluationStatistics>
+pub const fn zetesis_solve::SemanticOutcome::terminal_execution(&self) -> core::option::Option<&zetesis_solve::TerminalExecutionStatistics>
+pub const fn zetesis_solve::SemanticOutcome::unsatisfiable(&self) -> bool
+pub const fn zetesis_solve::SemanticOutcome::verified_models(&self) -> u64
+impl core::clone::Clone for zetesis_solve::SemanticOutcome
+pub fn zetesis_solve::SemanticOutcome::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_solve::SemanticOutcome
+pub fn zetesis_solve::SemanticOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::SemanticOutcome
+impl core::marker::Freeze for zetesis_solve::SemanticOutcome
+impl core::marker::Move for zetesis_solve::SemanticOutcome
+impl core::marker::Send for zetesis_solve::SemanticOutcome
+impl core::marker::Sync for zetesis_solve::SemanticOutcome
+impl core::marker::Unpin for zetesis_solve::SemanticOutcome
+impl core::marker::UnsafeUnpin for zetesis_solve::SemanticOutcome
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SemanticOutcome
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::SemanticOutcome
+pub struct zetesis_solve::Session<'a>
+impl zetesis_solve::Session<'_>
+pub fn zetesis_solve::Session<'_>::finish_residual_evidence(&mut self) -> core::option::Option<core::io::error::Result<zetesis_backend::residual_evidence::Header>>
+pub fn zetesis_solve::Session<'_>::request_residual_evidence(&mut self, std::fs::File, [u8; 16], u64) -> core::io::error::Result<()>
+impl<'a> zetesis_solve::Session<'a>
+pub fn zetesis_solve::Session<'a>::builder(zetesis_solve::PreparedInput<'a>, zetesis_solve::SolveConfig, zetesis_algebra::cancellation::Cancellation) -> zetesis_solve::SessionBuilder<'a>
+pub fn zetesis_solve::Session<'a>::enumerate(zetesis_solve::PreparedInput<'a>, zetesis_solve::SolveConfig, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::Session<'a>::enumerate_observed(zetesis_solve::PreparedInput<'a>, zetesis_solve::SolveConfig, zetesis_algebra::cancellation::Cancellation, &mut impl zetesis_solve::ExecutionObserver) -> core::result::Result<Self, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::Session<'a>::new(zetesis_solve::PreparedInput<'a>, zetesis_solve::SolveConfig, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::Session<'a>::new_observed(zetesis_solve::PreparedInput<'a>, zetesis_solve::SolveConfig, zetesis_algebra::cancellation::Cancellation, &mut impl zetesis_solve::ExecutionObserver) -> core::result::Result<Self, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::Session<'a>::next_observed(&mut self, &mut impl zetesis_solve::ExecutionObserver) -> core::option::Option<core::result::Result<zetesis_solve::AnswerSet, zetesis_solve::SolveFailure>>
+pub fn zetesis_solve::Session<'a>::outcome(&self) -> core::option::Option<zetesis_solve::SemanticOutcome>
+pub fn zetesis_solve::Session<'a>::phase_timings(&self) -> core::option::Option<zetesis_solve::PhaseTimings>
+pub fn zetesis_solve::Session<'a>::progress(&self) -> zetesis_solve::SemanticOutcome
+pub fn zetesis_solve::Session<'a>::stop(self) -> zetesis_solve::SemanticOutcome
+impl core::iter::traits::iterator::Iterator for zetesis_solve::Session<'_>
+pub type zetesis_solve::Session<'_>::Item = core::result::Result<zetesis_solve::AnswerSet, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::Session<'_>::next(&mut self) -> core::option::Option<Self::Item>
+impl core::iter::traits::marker::FusedIterator for zetesis_solve::Session<'_>
+impl<'a> core::marker::Forget for zetesis_solve::Session<'a>
+impl<'a> core::marker::Freeze for zetesis_solve::Session<'a>
+impl<'a> core::marker::Move for zetesis_solve::Session<'a>
+impl<'a> core::marker::Send for zetesis_solve::Session<'a>
+impl<'a> !core::marker::Sync for zetesis_solve::Session<'a>
+impl<'a> core::marker::Unpin for zetesis_solve::Session<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_solve::Session<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::Session<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for zetesis_solve::Session<'a>
+pub struct zetesis_solve::SessionBuilder<'a>
+impl zetesis_solve::SessionBuilder<'_>
+pub fn zetesis_solve::SessionBuilder<'_>::answer(self, &zetesis_core::value::Atom) -> core::result::Result<zetesis_solve::WorldViewDecision<zetesis_solve::QueryAnswer>, zetesis_solve::WorldViewDecisionFailure>
+pub fn zetesis_solve::SessionBuilder<'_>::brave(self) -> core::result::Result<zetesis_solve::WorldViewDecision<zetesis_core::model::Model>, zetesis_solve::WorldViewDecisionFailure>
+pub fn zetesis_solve::SessionBuilder<'_>::cautious(self) -> core::result::Result<zetesis_solve::WorldViewDecision<zetesis_core::model::Model>, zetesis_solve::WorldViewDecisionFailure>
+pub fn zetesis_solve::SessionBuilder<'_>::known(self, &zetesis_core::value::Atom) -> core::result::Result<zetesis_solve::WorldViewDecision<bool>, zetesis_solve::WorldViewDecisionFailure>
+pub fn zetesis_solve::SessionBuilder<'_>::possible(self, &zetesis_core::value::Atom) -> core::result::Result<zetesis_solve::WorldViewDecision<bool>, zetesis_solve::WorldViewDecisionFailure>
+impl<'a> zetesis_solve::SessionBuilder<'a>
+pub fn zetesis_solve::SessionBuilder<'a>::collect(self, zetesis_solve::WorldViewLimits) -> core::result::Result<zetesis_solve::WorldView, zetesis_solve::WorldViewFailure>
+pub fn zetesis_solve::SessionBuilder<'a>::collect_observed(self, zetesis_solve::WorldViewLimits, &mut impl zetesis_solve::ExecutionObserver) -> core::result::Result<zetesis_solve::WorldView, zetesis_solve::WorldViewFailure>
+pub const fn zetesis_solve::SessionBuilder<'a>::counting(self) -> Self
+pub fn zetesis_solve::SessionBuilder<'a>::measurements(self, &zetesis_solve::SolveMeasurements) -> Self
+pub const fn zetesis_solve::SessionBuilder<'a>::projected(self, zetesis_solve::ProjectiveLimits) -> Self
+pub fn zetesis_solve::SessionBuilder<'a>::resources(self, &zetesis_solve::ExecutionResources) -> Self
+pub const fn zetesis_solve::SessionBuilder<'a>::selection(self, zetesis_solve::AnswerSelection) -> Self
+pub fn zetesis_solve::SessionBuilder<'a>::start(self) -> core::result::Result<zetesis_solve::Session<'a>, zetesis_solve::SolveFailure>
+pub fn zetesis_solve::SessionBuilder<'a>::start_observed(self, &mut impl zetesis_solve::ExecutionObserver) -> core::result::Result<zetesis_solve::Session<'a>, zetesis_solve::SolveFailure>
+impl<'a> core::marker::Forget for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::Freeze for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::Move for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::Send for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::Sync for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::Unpin for zetesis_solve::SessionBuilder<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_solve::SessionBuilder<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SessionBuilder<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for zetesis_solve::SessionBuilder<'a>
+pub struct zetesis_solve::SolveConfig
+pub zetesis_solve::SolveConfig::backend: zetesis_backend::Backend
+pub zetesis_solve::SolveConfig::batch_size: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::SolveConfig::bound_learning: zetesis_solve::LearningSwitch
+pub zetesis_solve::SolveConfig::completion_workers: core::num::nonzero::NonZeroUsize
+pub zetesis_solve::SolveConfig::conflict_core: zetesis_ferraris::regions::ledger::ConflictCore
+pub zetesis_solve::SolveConfig::conflict_event_bytes: u64
+pub zetesis_solve::SolveConfig::conflict_learning: zetesis_solve::LearningSwitch
+pub zetesis_solve::SolveConfig::constraints: zetesis_themelios::formula_hybrid::ConstraintCheckLimits
+pub zetesis_solve::SolveConfig::gpu_batching: zetesis_solve::GpuBatching
+pub zetesis_solve::SolveConfig::gpu_formula_rounds: u32
+pub zetesis_solve::SolveConfig::gpu_formula_work: u32
+pub zetesis_solve::SolveConfig::grounder: zetesis_solve::Grounder
+pub zetesis_solve::SolveConfig::learning: bool
+pub zetesis_solve::SolveConfig::max_atoms: usize
+pub zetesis_solve::SolveConfig::max_batch_bytes: u64
+pub zetesis_solve::SolveConfig::max_candidate_bytes: usize
+pub zetesis_solve::SolveConfig::max_candidates: u64
+pub zetesis_solve::SolveConfig::max_completion_scratch_bytes: u64
+pub zetesis_solve::SolveConfig::max_model_bytes: usize
+pub zetesis_solve::SolveConfig::max_model_work: u64
+pub zetesis_solve::SolveConfig::max_objective_bindings: u64
+pub zetesis_solve::SolveConfig::max_objective_bound_work: u64
+pub zetesis_solve::SolveConfig::max_objective_key_bytes: usize
+pub zetesis_solve::SolveConfig::max_objective_keys: usize
+pub zetesis_solve::SolveConfig::max_objective_work: u64
+pub zetesis_solve::SolveConfig::max_optimal_atoms: usize
+pub zetesis_solve::SolveConfig::max_optimal_bytes: usize
+pub zetesis_solve::SolveConfig::max_optimal_models: usize
+pub zetesis_solve::SolveConfig::max_projection_bytes: usize
+pub zetesis_solve::SolveConfig::max_projection_entries: u64
+pub zetesis_solve::SolveConfig::max_reduct_bytes: u64
+pub zetesis_solve::SolveConfig::max_search_decisions: u64
+pub zetesis_solve::SolveConfig::max_search_work: u64
+pub zetesis_solve::SolveConfig::max_tight_batch_bytes: u64
+pub zetesis_solve::SolveConfig::max_work: u64
+pub zetesis_solve::SolveConfig::models: usize
+pub zetesis_solve::SolveConfig::optimum_search: zetesis_solve::OptimumSearch
+pub zetesis_solve::SolveConfig::oracle: zetesis_solve::Oracle
+pub zetesis_solve::SolveConfig::query_division: zetesis_stable::ferraris::parallel_regions::QueryDivision
+pub zetesis_solve::SolveConfig::scale_learning_attempts: zetesis_solve::LearningSwitch
+pub zetesis_solve::SolveConfig::share_learned_rows: bool
+pub zetesis_solve::SolveConfig::stats: bool
+pub zetesis_solve::SolveConfig::workers: core::num::nonzero::NonZeroUsize
+impl zetesis_solve::SolveConfig
+pub const zetesis_solve::SolveConfig::DEFAULT: Self
+impl zetesis_solve::SolveConfig
+pub const zetesis_solve::SolveConfig::REFERENCE_MEMORY: u64
+pub fn zetesis_solve::SolveConfig::for_allowance(u64, core::num::nonzero::NonZeroUsize) -> Self
+impl zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::region_producers(&self) -> core::option::Option<core::num::nonzero::NonZeroUsize>
+pub fn zetesis_solve::SolveConfig::region_workers(&self) -> core::option::Option<core::num::nonzero::NonZeroUsize>
+impl zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::validate_formula(&self) -> core::result::Result<(), zetesis_solve::SolveError>
+pub fn zetesis_solve::SolveConfig::validate_hybrid(&self) -> core::result::Result<(), zetesis_solve::SolveError>
+impl core::clone::Clone for zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::SolveConfig
+impl core::cmp::PartialEq for zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::eq(&self, &Self) -> bool
+impl core::convert::From<&zetesis_solve::SolveConfig> for zetesis_solve::FormulaDeviceLimits
+pub fn zetesis_solve::FormulaDeviceLimits::from(&zetesis_solve::SolveConfig) -> Self
+impl core::default::Default for zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::default() -> Self
+impl core::fmt::Debug for zetesis_solve::SolveConfig
+pub fn zetesis_solve::SolveConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::SolveConfig
+impl core::marker::StructuralPartialEq for zetesis_solve::SolveConfig
+impl core::marker::Forget for zetesis_solve::SolveConfig
+impl core::marker::Freeze for zetesis_solve::SolveConfig
+impl core::marker::Move for zetesis_solve::SolveConfig
+impl core::marker::Send for zetesis_solve::SolveConfig
+impl core::marker::Sync for zetesis_solve::SolveConfig
+impl core::marker::Unpin for zetesis_solve::SolveConfig
+impl core::marker::UnsafeUnpin for zetesis_solve::SolveConfig
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SolveConfig
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::SolveConfig
+pub struct zetesis_solve::SolveFailure
+pub zetesis_solve::SolveFailure::cause: alloc::boxed::Box<zetesis_solve::SolveError>
+pub zetesis_solve::SolveFailure::phase_timings: core::option::Option<alloc::boxed::Box<zetesis_solve::PhaseTimings>>
+impl zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::into_parts(self) -> zetesis_solve::FailureParts
+pub fn zetesis_solve::SolveFailure::original(&self) -> core::option::Option<&zetesis_solve::Original>
+pub fn zetesis_solve::SolveFailure::semantic(&self) -> core::option::Option<&zetesis_solve::SemanticOutcome>
+impl core::convert::From<zetesis_solve::SolveError> for zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::from(zetesis_solve::SolveError) -> Self
+impl core::error::Error for zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::SolveFailure
+pub fn zetesis_solve::SolveFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::SolveFailure
+impl core::marker::Freeze for zetesis_solve::SolveFailure
+impl core::marker::Move for zetesis_solve::SolveFailure
+impl core::marker::Send for zetesis_solve::SolveFailure
+impl core::marker::Sync for zetesis_solve::SolveFailure
+impl core::marker::Unpin for zetesis_solve::SolveFailure
+impl core::marker::UnsafeUnpin for zetesis_solve::SolveFailure
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SolveFailure
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::SolveFailure
+pub struct zetesis_solve::SolveMeasurements
+impl zetesis_solve::SolveMeasurements
+pub fn zetesis_solve::SolveMeasurements::details_enabled(&self) -> bool
+pub fn zetesis_solve::SolveMeasurements::enter(&self, zetesis_solve::SolvePhase) -> zetesis_solve::MeasurementSpan<'_>
+pub fn zetesis_solve::SolveMeasurements::grounding_observer(&self) -> core::option::Option<impl zetesis_themelios::grounding_observer::GroundingObserver + '_>
+pub fn zetesis_solve::SolveMeasurements::is_enabled(&self) -> bool
+pub fn zetesis_solve::SolveMeasurements::measure<T>(&self, zetesis_solve::SolvePhase, impl core::ops::function::FnOnce() -> T) -> T
+pub fn zetesis_solve::SolveMeasurements::new(bool) -> Self
+pub fn zetesis_solve::SolveMeasurements::snapshot(&self) -> core::option::Option<zetesis_solve::PhaseTimings>
+pub fn zetesis_solve::SolveMeasurements::stage(&self, zetesis_telemetry::SolveStage) -> zetesis_telemetry::StageSpan<'_>
+pub fn zetesis_solve::SolveMeasurements::stages_only() -> Self
+impl core::clone::Clone for zetesis_solve::SolveMeasurements
+pub fn zetesis_solve::SolveMeasurements::clone(&self) -> Self
+impl core::marker::Forget for zetesis_solve::SolveMeasurements
+impl core::marker::Freeze for zetesis_solve::SolveMeasurements
+impl core::marker::Move for zetesis_solve::SolveMeasurements
+impl core::marker::Send for zetesis_solve::SolveMeasurements
+impl core::marker::Sync for zetesis_solve::SolveMeasurements
+impl core::marker::Unpin for zetesis_solve::SolveMeasurements
+impl core::marker::UnsafeUnpin for zetesis_solve::SolveMeasurements
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::SolveMeasurements
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::SolveMeasurements
+pub struct zetesis_solve::StreamedConstraints
+pub zetesis_solve::StreamedConstraints::instances: u64
+pub zetesis_solve::StreamedConstraints::retained_instances: u64
+pub zetesis_solve::StreamedConstraints::retained_templates: usize
+pub zetesis_solve::StreamedConstraints::templates: usize
+impl zetesis_solve::StreamedConstraints
+pub fn zetesis_solve::StreamedConstraints::of(&zetesis_themelios::formula_hybrid::StreamedCore) -> Self
+impl core::clone::Clone for zetesis_solve::StreamedConstraints
+pub fn zetesis_solve::StreamedConstraints::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::StreamedConstraints
+impl core::cmp::PartialEq for zetesis_solve::StreamedConstraints
+pub fn zetesis_solve::StreamedConstraints::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::StreamedConstraints
+pub fn zetesis_solve::StreamedConstraints::default() -> Self
+impl core::fmt::Debug for zetesis_solve::StreamedConstraints
+pub fn zetesis_solve::StreamedConstraints::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::StreamedConstraints
+impl core::marker::StructuralPartialEq for zetesis_solve::StreamedConstraints
+impl core::marker::Forget for zetesis_solve::StreamedConstraints
+impl core::marker::Freeze for zetesis_solve::StreamedConstraints
+impl core::marker::Move for zetesis_solve::StreamedConstraints
+impl core::marker::Send for zetesis_solve::StreamedConstraints
+impl core::marker::Sync for zetesis_solve::StreamedConstraints
+impl core::marker::Unpin for zetesis_solve::StreamedConstraints
+impl core::marker::UnsafeUnpin for zetesis_solve::StreamedConstraints
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::StreamedConstraints
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::StreamedConstraints
+pub struct zetesis_solve::TerminalExecutionStatistics
+pub zetesis_solve::TerminalExecutionStatistics::base: zetesis_themelios::formula_terminal::BaseKind
+pub zetesis_solve::TerminalExecutionStatistics::base_answers: u64
+pub zetesis_solve::TerminalExecutionStatistics::pending: u64
+pub zetesis_solve::TerminalExecutionStatistics::reconstructed: u64
+pub zetesis_solve::TerminalExecutionStatistics::reconstruction: zetesis_themelios::formula_terminal::reconstruct::ReconstructionStatistics
+impl core::clone::Clone for zetesis_solve::TerminalExecutionStatistics
+pub fn zetesis_solve::TerminalExecutionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::TerminalExecutionStatistics
+impl core::cmp::PartialEq for zetesis_solve::TerminalExecutionStatistics
+pub fn zetesis_solve::TerminalExecutionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::TerminalExecutionStatistics
+pub fn zetesis_solve::TerminalExecutionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::TerminalExecutionStatistics
+pub fn zetesis_solve::TerminalExecutionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Forget for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Freeze for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Move for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Send for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Sync for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::Unpin for zetesis_solve::TerminalExecutionStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::TerminalExecutionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::TerminalExecutionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::TerminalExecutionStatistics
+#[non_exhaustive] pub struct zetesis_solve::TightRouteStatistics
+pub zetesis_solve::TightRouteStatistics::beyond_threshold: u64
+pub zetesis_solve::TightRouteStatistics::complete: u64
+pub zetesis_solve::TightRouteStatistics::dense_reuse: u64
+pub zetesis_solve::TightRouteStatistics::nodes_evaluated: u64
+pub zetesis_solve::TightRouteStatistics::update: u64
+impl core::clone::Clone for zetesis_solve::TightRouteStatistics
+pub fn zetesis_solve::TightRouteStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::TightRouteStatistics
+impl core::cmp::PartialEq for zetesis_solve::TightRouteStatistics
+pub fn zetesis_solve::TightRouteStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::TightRouteStatistics
+pub fn zetesis_solve::TightRouteStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::TightRouteStatistics
+pub fn zetesis_solve::TightRouteStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::TightRouteStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::TightRouteStatistics
+impl core::marker::Forget for zetesis_solve::TightRouteStatistics
+impl core::marker::Freeze for zetesis_solve::TightRouteStatistics
+impl core::marker::Move for zetesis_solve::TightRouteStatistics
+impl core::marker::Send for zetesis_solve::TightRouteStatistics
+impl core::marker::Sync for zetesis_solve::TightRouteStatistics
+impl core::marker::Unpin for zetesis_solve::TightRouteStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::TightRouteStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::TightRouteStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::TightRouteStatistics
+#[non_exhaustive] pub struct zetesis_solve::TightUpdateStatistics
+pub zetesis_solve::TightUpdateStatistics::availability: zetesis_solve::TightUpdateAvailability
+pub zetesis_solve::TightUpdateStatistics::count_bits: core::option::Option<u32>
+pub zetesis_solve::TightUpdateStatistics::guard_declined_batches: u64
+pub zetesis_solve::TightUpdateStatistics::steady_state: bool
+impl core::clone::Clone for zetesis_solve::TightUpdateStatistics
+pub fn zetesis_solve::TightUpdateStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::TightUpdateStatistics
+impl core::cmp::PartialEq for zetesis_solve::TightUpdateStatistics
+pub fn zetesis_solve::TightUpdateStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::TightUpdateStatistics
+pub fn zetesis_solve::TightUpdateStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_solve::TightUpdateStatistics
+pub fn zetesis_solve::TightUpdateStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::TightUpdateStatistics
+impl core::marker::StructuralPartialEq for zetesis_solve::TightUpdateStatistics
+impl core::marker::Forget for zetesis_solve::TightUpdateStatistics
+impl core::marker::Freeze for zetesis_solve::TightUpdateStatistics
+impl core::marker::Move for zetesis_solve::TightUpdateStatistics
+impl core::marker::Send for zetesis_solve::TightUpdateStatistics
+impl core::marker::Sync for zetesis_solve::TightUpdateStatistics
+impl core::marker::Unpin for zetesis_solve::TightUpdateStatistics
+impl core::marker::UnsafeUnpin for zetesis_solve::TightUpdateStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::TightUpdateStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::TightUpdateStatistics
+pub struct zetesis_solve::WorldView
+impl zetesis_solve::WorldView
+pub fn zetesis_solve::WorldView::answer_sets(&self) -> &[zetesis_solve::AnswerSet]
+pub fn zetesis_solve::WorldView::collect(zetesis_solve::PreparedInput<'_>, zetesis_solve::SolveConfig, zetesis_solve::WorldViewLimits, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_solve::WorldViewFailure>
+pub fn zetesis_solve::WorldView::into_answer_sets(self) -> alloc::vec::Vec<zetesis_solve::AnswerSet>
+pub fn zetesis_solve::WorldView::is_empty(&self) -> bool
+pub fn zetesis_solve::WorldView::len(&self) -> usize
+pub const fn zetesis_solve::WorldView::original(&self) -> &zetesis_solve::Original
+pub const fn zetesis_solve::WorldView::outcome(&self) -> &zetesis_solve::SemanticOutcome
+impl core::fmt::Debug for zetesis_solve::WorldView
+pub fn zetesis_solve::WorldView::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldView
+impl core::marker::Freeze for zetesis_solve::WorldView
+impl core::marker::Move for zetesis_solve::WorldView
+impl core::marker::Send for zetesis_solve::WorldView
+impl core::marker::Sync for zetesis_solve::WorldView
+impl core::marker::Unpin for zetesis_solve::WorldView
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldView
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldView
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldView
+pub struct zetesis_solve::WorldViewDecision<V>
+impl<V> zetesis_solve::WorldViewDecision<V>
+pub fn zetesis_solve::WorldViewDecision<V>::into_verdict(self) -> zetesis_solve::WorldViewVerdict<V>
+pub const fn zetesis_solve::WorldViewDecision<V>::original(&self) -> &zetesis_solve::Original
+pub const fn zetesis_solve::WorldViewDecision<V>::outcome(&self) -> &zetesis_solve::SemanticOutcome
+pub const fn zetesis_solve::WorldViewDecision<V>::verdict(&self) -> &zetesis_solve::WorldViewVerdict<V>
+impl<V: core::fmt::Debug> core::fmt::Debug for zetesis_solve::WorldViewDecision<V>
+pub fn zetesis_solve::WorldViewDecision<V>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<V> core::marker::Forget for zetesis_solve::WorldViewDecision<V>
+impl<V> core::marker::Freeze for zetesis_solve::WorldViewDecision<V> where V: core::marker::Freeze
+impl<V> core::marker::Move for zetesis_solve::WorldViewDecision<V>
+impl<V> core::marker::Send for zetesis_solve::WorldViewDecision<V> where V: core::marker::Send
+impl<V> core::marker::Sync for zetesis_solve::WorldViewDecision<V> where V: core::marker::Sync
+impl<V> core::marker::Unpin for zetesis_solve::WorldViewDecision<V> where V: core::marker::Unpin
+impl<V> core::marker::UnsafeUnpin for zetesis_solve::WorldViewDecision<V> where V: core::marker::UnsafeUnpin
+impl<V> core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewDecision<V> where V: core::panic::unwind_safe::RefUnwindSafe
+impl<V> core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewDecision<V> where V: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_solve::WorldViewDecisionFailure
+impl zetesis_solve::WorldViewDecisionFailure
+pub const fn zetesis_solve::WorldViewDecisionFailure::cause(&self) -> &zetesis_solve::WorldViewDecisionError
+pub const fn zetesis_solve::WorldViewDecisionFailure::original(&self) -> &zetesis_solve::Original
+pub fn zetesis_solve::WorldViewDecisionFailure::outcome(&self) -> core::option::Option<&zetesis_solve::SemanticOutcome>
+impl core::error::Error for zetesis_solve::WorldViewDecisionFailure
+pub fn zetesis_solve::WorldViewDecisionFailure::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::WorldViewDecisionFailure
+pub fn zetesis_solve::WorldViewDecisionFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::WorldViewDecisionFailure
+pub fn zetesis_solve::WorldViewDecisionFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::Freeze for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::Move for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::Send for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::Sync for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::Unpin for zetesis_solve::WorldViewDecisionFailure
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewDecisionFailure
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewDecisionFailure
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewDecisionFailure
+pub struct zetesis_solve::WorldViewFailure
+impl zetesis_solve::WorldViewFailure
+pub fn zetesis_solve::WorldViewFailure::answer_sets(&self) -> &[zetesis_solve::AnswerSet]
+pub const fn zetesis_solve::WorldViewFailure::cause(&self) -> &zetesis_solve::WorldViewError
+pub fn zetesis_solve::WorldViewFailure::into_answer_sets(self) -> alloc::vec::Vec<zetesis_solve::AnswerSet>
+pub fn zetesis_solve::WorldViewFailure::into_parts(self) -> zetesis_solve::WorldViewFailureParts
+pub const fn zetesis_solve::WorldViewFailure::original(&self) -> &zetesis_solve::Original
+pub fn zetesis_solve::WorldViewFailure::outcome(&self) -> core::option::Option<&zetesis_solve::SemanticOutcome>
+impl core::error::Error for zetesis_solve::WorldViewFailure
+pub fn zetesis_solve::WorldViewFailure::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_solve::WorldViewFailure
+pub fn zetesis_solve::WorldViewFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_solve::WorldViewFailure
+pub fn zetesis_solve::WorldViewFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldViewFailure
+impl core::marker::Freeze for zetesis_solve::WorldViewFailure
+impl core::marker::Move for zetesis_solve::WorldViewFailure
+impl core::marker::Send for zetesis_solve::WorldViewFailure
+impl core::marker::Sync for zetesis_solve::WorldViewFailure
+impl core::marker::Unpin for zetesis_solve::WorldViewFailure
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewFailure
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewFailure
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewFailure
+pub struct zetesis_solve::WorldViewFailureParts
+pub zetesis_solve::WorldViewFailureParts::answer_sets: alloc::vec::Vec<zetesis_solve::AnswerSet>
+pub zetesis_solve::WorldViewFailureParts::cause: zetesis_solve::WorldViewError
+pub zetesis_solve::WorldViewFailureParts::original: zetesis_solve::Original
+pub zetesis_solve::WorldViewFailureParts::outcome: core::option::Option<alloc::boxed::Box<zetesis_solve::SemanticOutcome>>
+impl core::fmt::Debug for zetesis_solve::WorldViewFailureParts
+pub fn zetesis_solve::WorldViewFailureParts::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_solve::WorldViewFailureParts
+impl core::marker::Freeze for zetesis_solve::WorldViewFailureParts
+impl core::marker::Move for zetesis_solve::WorldViewFailureParts
+impl core::marker::Send for zetesis_solve::WorldViewFailureParts
+impl core::marker::Sync for zetesis_solve::WorldViewFailureParts
+impl core::marker::Unpin for zetesis_solve::WorldViewFailureParts
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewFailureParts
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewFailureParts
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewFailureParts
+pub struct zetesis_solve::WorldViewLimits
+pub zetesis_solve::WorldViewLimits::max_answer_sets: usize
+pub zetesis_solve::WorldViewLimits::max_atoms: usize
+pub zetesis_solve::WorldViewLimits::max_bytes: usize
+impl core::clone::Clone for zetesis_solve::WorldViewLimits
+pub fn zetesis_solve::WorldViewLimits::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_solve::WorldViewLimits
+impl core::cmp::PartialEq for zetesis_solve::WorldViewLimits
+pub fn zetesis_solve::WorldViewLimits::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_solve::WorldViewLimits
+pub fn zetesis_solve::WorldViewLimits::default() -> Self
+impl core::fmt::Debug for zetesis_solve::WorldViewLimits
+pub fn zetesis_solve::WorldViewLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_solve::WorldViewLimits
+impl core::marker::StructuralPartialEq for zetesis_solve::WorldViewLimits
+impl core::marker::Forget for zetesis_solve::WorldViewLimits
+impl core::marker::Freeze for zetesis_solve::WorldViewLimits
+impl core::marker::Move for zetesis_solve::WorldViewLimits
+impl core::marker::Send for zetesis_solve::WorldViewLimits
+impl core::marker::Sync for zetesis_solve::WorldViewLimits
+impl core::marker::Unpin for zetesis_solve::WorldViewLimits
+impl core::marker::UnsafeUnpin for zetesis_solve::WorldViewLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_solve::WorldViewLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_solve::WorldViewLimits
+pub trait zetesis_solve::ExecutionObserver
+pub type zetesis_solve::ExecutionObserver::Error: core::error::Error + core::marker::Send + core::marker::Sync + 'static
+pub fn zetesis_solve::ExecutionObserver::observe(&mut self, zetesis_solve::ExecutionObservation<'_>) -> core::result::Result<(), Self::Error>
+pub fn zetesis_solve::ground_bundle(zetesis_themelios::formula::preparation::PreparedFormulaBundle, zetesis_solve::Grounder, core::option::Option<&dyn zetesis_themelios::grounding_observer::GroundingObserver>) -> core::result::Result<zetesis_solve::GroundedFormula, zetesis_themelios::formula::FormulaBundleFailure>
+pub fn zetesis_solve::ground_formula(zetesis_themelios::formula::preparation::PreparedFormula, zetesis_solve::Grounder, core::option::Option<&dyn zetesis_themelios::grounding_observer::GroundingObserver>) -> core::result::Result<zetesis_solve::GroundedFormula, zetesis_themelios::formula::FormulaFailure>
+pub fn zetesis_solve::prepare_bundle_execution(zetesis_themelios::formula::preparation::PreparedFormulaBundle, &zetesis_solve::SolveConfig, core::option::Option<&dyn zetesis_themelios::grounding_observer::GroundingObserver>) -> core::result::Result<zetesis_solve::PreparedExecution, zetesis_themelios::formula::FormulaBundleFailure>
+pub fn zetesis_solve::prepare_formula_execution(zetesis_themelios::formula::preparation::PreparedFormula, &zetesis_solve::SolveConfig, core::option::Option<&dyn zetesis_themelios::grounding_observer::GroundingObserver>) -> core::result::Result<zetesis_solve::PreparedExecution, zetesis_themelios::formula::FormulaFailure>
+pub type zetesis_solve::SessionModel = zetesis_solve::AnswerSet

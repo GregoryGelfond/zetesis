@@ -1,0 +1,1821 @@
+pub mod zetesis_algebra
+pub mod zetesis_algebra::class
+pub enum zetesis_algebra::class::AnswerSetsSought
+impl core::clone::Clone for zetesis_algebra::class::AnswerSetsSought
+pub fn zetesis_algebra::class::AnswerSetsSought::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::class::AnswerSetsSought
+pub fn zetesis_algebra::class::AnswerSetsSought::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::class::AnswerSetsSought
+impl zetesis_algebra::class::Class for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Forget for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Freeze for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Move for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Send for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Sync for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Unpin for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::UnsafeUnpin for zetesis_algebra::class::AnswerSetsSought
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::class::AnswerSetsSought
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::class::AnswerSetsSought
+pub enum zetesis_algebra::class::Countermodels
+impl core::clone::Clone for zetesis_algebra::class::Countermodels
+pub fn zetesis_algebra::class::Countermodels::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::class::Countermodels
+pub fn zetesis_algebra::class::Countermodels::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::class::Countermodels
+impl zetesis_algebra::class::Class for zetesis_algebra::class::Countermodels
+impl core::marker::Forget for zetesis_algebra::class::Countermodels
+impl core::marker::Freeze for zetesis_algebra::class::Countermodels
+impl core::marker::Move for zetesis_algebra::class::Countermodels
+impl core::marker::Send for zetesis_algebra::class::Countermodels
+impl core::marker::Sync for zetesis_algebra::class::Countermodels
+impl core::marker::Unpin for zetesis_algebra::class::Countermodels
+impl core::marker::UnsafeUnpin for zetesis_algebra::class::Countermodels
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::class::Countermodels
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::class::Countermodels
+pub trait zetesis_algebra::class::Class: zetesis_algebra::class::sealed::Sealed
+impl zetesis_algebra::class::Class for zetesis_algebra::class::AnswerSetsSought
+impl zetesis_algebra::class::Class for zetesis_algebra::class::Countermodels
+pub mod zetesis_algebra::operators
+pub enum zetesis_algebra::operators::JoinMethod
+pub zetesis_algebra::operators::JoinMethod::Hash
+pub zetesis_algebra::operators::JoinMethod::SortedMerge
+impl core::clone::Clone for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::JoinMethod
+impl core::cmp::PartialEq for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::JoinMethod
+impl core::marker::StructuralPartialEq for zetesis_algebra::JoinMethod
+impl core::marker::Forget for zetesis_algebra::JoinMethod
+impl core::marker::Freeze for zetesis_algebra::JoinMethod
+impl core::marker::Move for zetesis_algebra::JoinMethod
+impl core::marker::Send for zetesis_algebra::JoinMethod
+impl core::marker::Sync for zetesis_algebra::JoinMethod
+impl core::marker::Unpin for zetesis_algebra::JoinMethod
+impl core::marker::UnsafeUnpin for zetesis_algebra::JoinMethod
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::JoinMethod
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::JoinMethod
+pub enum zetesis_algebra::operators::LayoutError
+pub zetesis_algebra::operators::LayoutError::Duplicate
+pub zetesis_algebra::operators::LayoutError::EmptyWidth
+pub zetesis_algebra::operators::LayoutError::LengthMismatch
+pub zetesis_algebra::operators::LayoutError::Unsorted
+impl core::clone::Clone for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::LayoutError
+impl core::cmp::PartialEq for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::LayoutError
+impl core::marker::StructuralPartialEq for zetesis_algebra::LayoutError
+impl core::marker::Forget for zetesis_algebra::LayoutError
+impl core::marker::Freeze for zetesis_algebra::LayoutError
+impl core::marker::Move for zetesis_algebra::LayoutError
+impl core::marker::Send for zetesis_algebra::LayoutError
+impl core::marker::Sync for zetesis_algebra::LayoutError
+impl core::marker::Unpin for zetesis_algebra::LayoutError
+impl core::marker::UnsafeUnpin for zetesis_algebra::LayoutError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::LayoutError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::LayoutError
+pub enum zetesis_algebra::operators::Schedule
+pub zetesis_algebra::operators::Schedule::FilterOnly
+pub zetesis_algebra::operators::Schedule::Generating
+impl core::clone::Clone for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Schedule
+impl core::cmp::PartialEq for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::Schedule
+impl core::marker::StructuralPartialEq for zetesis_algebra::Schedule
+impl core::marker::Forget for zetesis_algebra::Schedule
+impl core::marker::Freeze for zetesis_algebra::Schedule
+impl core::marker::Move for zetesis_algebra::Schedule
+impl core::marker::Send for zetesis_algebra::Schedule
+impl core::marker::Sync for zetesis_algebra::Schedule
+impl core::marker::Unpin for zetesis_algebra::Schedule
+impl core::marker::UnsafeUnpin for zetesis_algebra::Schedule
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Schedule
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Schedule
+pub enum zetesis_algebra::operators::TemplateError
+pub zetesis_algebra::operators::TemplateError::MissingHead
+pub zetesis_algebra::operators::TemplateError::Slot
+impl core::clone::Clone for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::TemplateError
+impl core::cmp::PartialEq for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::TemplateError
+impl core::marker::StructuralPartialEq for zetesis_algebra::TemplateError
+impl core::marker::Forget for zetesis_algebra::TemplateError
+impl core::marker::Freeze for zetesis_algebra::TemplateError
+impl core::marker::Move for zetesis_algebra::TemplateError
+impl core::marker::Send for zetesis_algebra::TemplateError
+impl core::marker::Sync for zetesis_algebra::TemplateError
+impl core::marker::Unpin for zetesis_algebra::TemplateError
+impl core::marker::UnsafeUnpin for zetesis_algebra::TemplateError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::TemplateError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::TemplateError
+pub struct zetesis_algebra::operators::Atoms
+impl zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::column(&self, usize) -> &[i32]
+pub fn zetesis_algebra::Atoms::contains(&self, &[i32]) -> bool
+pub fn zetesis_algebra::Atoms::contains_with<E>(&self, &[i32], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E> + ?core::marker::Sized) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::Atoms::empty(usize) -> Self
+pub fn zetesis_algebra::Atoms::from_sorted_unique(alloc::vec::Vec<alloc::vec::Vec<i32>>) -> core::result::Result<Self, zetesis_algebra::LayoutError>
+pub fn zetesis_algebra::Atoms::from_unsorted<E>(&[alloc::vec::Vec<i32>], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<Self, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::Atoms::is_empty(&self) -> bool
+pub fn zetesis_algebra::Atoms::len(&self) -> usize
+pub fn zetesis_algebra::Atoms::to_rows(&self) -> alloc::vec::Vec<alloc::vec::Vec<i32>>
+pub fn zetesis_algebra::Atoms::width(&self) -> usize
+impl core::clone::Clone for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Atoms
+impl core::cmp::PartialEq for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Atoms
+impl core::marker::Forget for zetesis_algebra::Atoms
+impl core::marker::Freeze for zetesis_algebra::Atoms
+impl core::marker::Move for zetesis_algebra::Atoms
+impl core::marker::Send for zetesis_algebra::Atoms
+impl core::marker::Sync for zetesis_algebra::Atoms
+impl core::marker::Unpin for zetesis_algebra::Atoms
+impl core::marker::UnsafeUnpin for zetesis_algebra::Atoms
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Atoms
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Atoms
+pub struct zetesis_algebra::operators::Bindings
+impl zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::column(&self, usize) -> &[i32]
+pub fn zetesis_algebra::Bindings::empty(usize) -> Self
+pub fn zetesis_algebra::Bindings::from_columns(alloc::vec::Vec<alloc::vec::Vec<i32>>) -> core::result::Result<Self, zetesis_algebra::LayoutError>
+pub fn zetesis_algebra::Bindings::is_empty(&self) -> bool
+pub fn zetesis_algebra::Bindings::len(&self) -> usize
+pub fn zetesis_algebra::Bindings::row_into(&self, usize, &mut [i32])
+pub fn zetesis_algebra::Bindings::row_range(&self) -> core::ops::range::Range<usize>
+pub fn zetesis_algebra::Bindings::to_rows(&self) -> alloc::vec::Vec<alloc::vec::Vec<i32>>
+pub fn zetesis_algebra::Bindings::width(&self) -> usize
+impl core::clone::Clone for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Bindings
+impl core::cmp::PartialEq for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Bindings
+impl core::marker::Forget for zetesis_algebra::Bindings
+impl core::marker::Freeze for zetesis_algebra::Bindings
+impl core::marker::Move for zetesis_algebra::Bindings
+impl core::marker::Send for zetesis_algebra::Bindings
+impl core::marker::Sync for zetesis_algebra::Bindings
+impl core::marker::Unpin for zetesis_algebra::Bindings
+impl core::marker::UnsafeUnpin for zetesis_algebra::Bindings
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Bindings
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Bindings
+pub struct zetesis_algebra::operators::ColumnLayout
+impl zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::column_stride(self) -> u32
+pub fn zetesis_algebra::ColumnLayout::packed(usize, usize) -> core::option::Option<Self>
+pub fn zetesis_algebra::ColumnLayout::rows(self) -> u32
+pub fn zetesis_algebra::ColumnLayout::width(self) -> u32
+impl core::clone::Clone for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::ColumnLayout
+impl core::cmp::PartialEq for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::ColumnLayout
+impl core::marker::StructuralPartialEq for zetesis_algebra::ColumnLayout
+impl core::marker::Forget for zetesis_algebra::ColumnLayout
+impl core::marker::Freeze for zetesis_algebra::ColumnLayout
+impl core::marker::Move for zetesis_algebra::ColumnLayout
+impl core::marker::Send for zetesis_algebra::ColumnLayout
+impl core::marker::Sync for zetesis_algebra::ColumnLayout
+impl core::marker::Unpin for zetesis_algebra::ColumnLayout
+impl core::marker::UnsafeUnpin for zetesis_algebra::ColumnLayout
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::ColumnLayout
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::ColumnLayout
+pub struct zetesis_algebra::operators::Cpu
+impl core::clone::Clone for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::clone(&self) -> Self
+impl core::default::Default for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::operators::Cpu
+impl zetesis_algebra::operators::RelationalOps for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::Cpu::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::Cpu::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::Cpu::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+impl core::marker::Forget for zetesis_algebra::operators::Cpu
+impl core::marker::Freeze for zetesis_algebra::operators::Cpu
+impl core::marker::Move for zetesis_algebra::operators::Cpu
+impl core::marker::Send for zetesis_algebra::operators::Cpu
+impl core::marker::Sync for zetesis_algebra::operators::Cpu
+impl core::marker::Unpin for zetesis_algebra::operators::Cpu
+impl core::marker::UnsafeUnpin for zetesis_algebra::operators::Cpu
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::operators::Cpu
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::operators::Cpu
+pub struct zetesis_algebra::operators::EnumerationStats
+pub zetesis_algebra::operators::EnumerationStats::candidates: u64
+pub zetesis_algebra::operators::EnumerationStats::expression_evaluations: u64
+pub zetesis_algebra::operators::EnumerationStats::integer_comparisons: u64
+pub zetesis_algebra::operators::EnumerationStats::retained: u64
+impl core::clone::Clone for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::EnumerationStats
+impl core::cmp::PartialEq for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::EnumerationStats
+impl core::marker::StructuralPartialEq for zetesis_algebra::EnumerationStats
+impl core::marker::Forget for zetesis_algebra::EnumerationStats
+impl core::marker::Freeze for zetesis_algebra::EnumerationStats
+impl core::marker::Move for zetesis_algebra::EnumerationStats
+impl core::marker::Send for zetesis_algebra::EnumerationStats
+impl core::marker::Sync for zetesis_algebra::EnumerationStats
+impl core::marker::Unpin for zetesis_algebra::EnumerationStats
+impl core::marker::UnsafeUnpin for zetesis_algebra::EnumerationStats
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::EnumerationStats
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::EnumerationStats
+pub struct zetesis_algebra::operators::JoinStats
+pub zetesis_algebra::operators::JoinStats::comparisons: u64
+pub zetesis_algebra::operators::JoinStats::output_rows: u64
+pub zetesis_algebra::operators::JoinStats::probes: u64
+impl core::clone::Clone for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::JoinStats
+impl core::cmp::PartialEq for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::JoinStats
+impl core::marker::StructuralPartialEq for zetesis_algebra::JoinStats
+impl core::marker::Forget for zetesis_algebra::JoinStats
+impl core::marker::Freeze for zetesis_algebra::JoinStats
+impl core::marker::Move for zetesis_algebra::JoinStats
+impl core::marker::Send for zetesis_algebra::JoinStats
+impl core::marker::Sync for zetesis_algebra::JoinStats
+impl core::marker::Unpin for zetesis_algebra::JoinStats
+impl core::marker::UnsafeUnpin for zetesis_algebra::JoinStats
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::JoinStats
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::JoinStats
+pub struct zetesis_algebra::operators::Template
+impl zetesis_algebra::Template
+pub fn zetesis_algebra::Template::new(usize) -> Self
+pub fn zetesis_algebra::Template::schedule(&self) -> zetesis_algebra::Schedule
+pub fn zetesis_algebra::Template::width(&self) -> usize
+pub fn zetesis_algebra::Template::with_abs(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_dependent_range(self, usize, i32, usize, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_eq(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_eq_const(self, usize, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_facts(self, usize, alloc::vec::Vec<i32>) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_ge(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_gt(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_head_const(self, i32) -> Self
+pub fn zetesis_algebra::Template::with_head_slot(self, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_head_slots(self, &[usize]) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_le(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_lt(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_ne(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_plus(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_quotient(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_range(self, usize, i32, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_remainder(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_schedule(self, zetesis_algebra::Schedule) -> Self
+pub fn zetesis_algebra::Template::with_times(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+impl core::clone::Clone for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Template
+impl core::cmp::PartialEq for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Template
+impl core::marker::Forget for zetesis_algebra::Template
+impl core::marker::Freeze for zetesis_algebra::Template
+impl core::marker::Move for zetesis_algebra::Template
+impl core::marker::Send for zetesis_algebra::Template
+impl core::marker::Sync for zetesis_algebra::Template
+impl core::marker::Unpin for zetesis_algebra::Template
+impl core::marker::UnsafeUnpin for zetesis_algebra::Template
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Template
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Template
+pub trait zetesis_algebra::operators::RelationalOps
+pub fn zetesis_algebra::operators::RelationalOps::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::RelationalOps::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::RelationalOps::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::RelationalOps::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::RelationalOps::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::RelationalOps::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+impl zetesis_algebra::operators::RelationalOps for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::Cpu::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::Cpu::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::Cpu::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::bind<E>(&zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::filter<E>(&zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::join<E>(&zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::JoinStats) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::least<E, A, F>(usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::project<E>(&zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::rows<E>(&zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::union<E>(&zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub mod zetesis_algebra::reduction
+pub mod zetesis_algebra::reduction::sets
+pub struct zetesis_algebra::reduction::sets::Intersection<I>
+impl<I, T> core::iter::traits::iterator::Iterator for zetesis_algebra::reduction::sets::Intersection<I> where I: core::iter::traits::iterator::Iterator<Item = (T, bool)>, T: core::marker::Copy
+pub type zetesis_algebra::reduction::sets::Intersection<I>::Item = T
+pub fn zetesis_algebra::reduction::sets::Intersection<I>::next(&mut self) -> core::option::Option<T>
+impl<I> core::marker::Forget for zetesis_algebra::reduction::sets::Intersection<I>
+impl<I> core::marker::Freeze for zetesis_algebra::reduction::sets::Intersection<I> where I: core::marker::Freeze
+impl<I> core::marker::Move for zetesis_algebra::reduction::sets::Intersection<I>
+impl<I> core::marker::Send for zetesis_algebra::reduction::sets::Intersection<I> where I: core::marker::Send
+impl<I> core::marker::Sync for zetesis_algebra::reduction::sets::Intersection<I> where I: core::marker::Sync
+impl<I> core::marker::Unpin for zetesis_algebra::reduction::sets::Intersection<I> where I: core::marker::Unpin
+impl<I> core::marker::UnsafeUnpin for zetesis_algebra::reduction::sets::Intersection<I> where I: core::marker::UnsafeUnpin
+impl<I> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::sets::Intersection<I> where I: core::panic::unwind_safe::RefUnwindSafe
+impl<I> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::sets::Intersection<I> where I: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_algebra::reduction::sets::OrderedUnion<I: core::iter::traits::iterator::Iterator, J: core::iter::traits::iterator::Iterator<Item = <I as core::iter::traits::iterator::Iterator>::Item>>
+impl<I, J> core::iter::traits::iterator::Iterator for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::iter::traits::iterator::Iterator, J: core::iter::traits::iterator::Iterator<Item = <I as core::iter::traits::iterator::Iterator>::Item>, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Copy + core::cmp::Ord
+pub type zetesis_algebra::reduction::sets::OrderedUnion<I, J>::Item = <I as core::iter::traits::iterator::Iterator>::Item
+pub fn zetesis_algebra::reduction::sets::OrderedUnion<I, J>::next(&mut self) -> core::option::Option<Self::Item>
+impl<I, J> core::marker::Forget for zetesis_algebra::reduction::sets::OrderedUnion<I, J>
+impl<I, J> core::marker::Freeze for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::marker::Freeze, J: core::marker::Freeze, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Freeze
+impl<I, J> core::marker::Move for zetesis_algebra::reduction::sets::OrderedUnion<I, J>
+impl<I, J> core::marker::Send for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where J: core::marker::Send, I: core::marker::Send, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Send
+impl<I, J> core::marker::Sync for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where J: core::marker::Sync, I: core::marker::Sync, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Sync
+impl<I, J> core::marker::Unpin for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where J: core::marker::Unpin, I: core::marker::Unpin, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Unpin
+impl<I, J> core::marker::UnsafeUnpin for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::marker::UnsafeUnpin, J: core::marker::UnsafeUnpin, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::UnsafeUnpin
+impl<I, J> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::panic::unwind_safe::RefUnwindSafe, J: core::panic::unwind_safe::RefUnwindSafe, <I as core::iter::traits::iterator::Iterator>::Item: core::panic::unwind_safe::RefUnwindSafe
+impl<I, J> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::panic::unwind_safe::UnwindSafe, J: core::panic::unwind_safe::UnwindSafe, <I as core::iter::traits::iterator::Iterator>::Item: core::panic::unwind_safe::UnwindSafe
+pub fn zetesis_algebra::reduction::sets::intersection<I, T>(I) -> zetesis_algebra::reduction::sets::Intersection<I> where I: core::iter::traits::iterator::Iterator<Item = (T, bool)>, T: core::marker::Copy
+pub fn zetesis_algebra::reduction::sets::ordered_union<I, J>(I, J) -> zetesis_algebra::reduction::sets::OrderedUnion<I, J> where I: core::iter::traits::iterator::Iterator, J: core::iter::traits::iterator::Iterator<Item = <I as core::iter::traits::iterator::Iterator>::Item>, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Copy + core::cmp::Ord
+pub fn zetesis_algebra::reduction::sets::union<I, J>(I, J) -> core::iter::adapters::chain::Chain<I, J> where I: core::iter::traits::iterator::Iterator, J: core::iter::traits::iterator::Iterator<Item = <I as core::iter::traits::iterator::Iterator>::Item>, <I as core::iter::traits::iterator::Iterator>::Item: core::marker::Copy
+pub enum zetesis_algebra::reduction::Verdict<V, W, E>
+pub zetesis_algebra::reduction::Verdict::Absorbed
+pub zetesis_algebra::reduction::Verdict::Absorbed::value: V
+pub zetesis_algebra::reduction::Verdict::Absorbed::witnesses: W
+pub zetesis_algebra::reduction::Verdict::Complete(V)
+pub zetesis_algebra::reduction::Verdict::Empty
+pub zetesis_algebra::reduction::Verdict::Undecided(E)
+impl<V, W, E> zetesis_algebra::reduction::Verdict<V, W, E>
+pub fn zetesis_algebra::reduction::Verdict<V, W, E>::completed(core::option::Option<V>) -> Self
+impl<V: core::fmt::Debug, W: core::fmt::Debug, E: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::reduction::Verdict<V, W, E>
+pub fn zetesis_algebra::reduction::Verdict<V, W, E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<V, W, E> core::marker::Forget for zetesis_algebra::reduction::Verdict<V, W, E>
+impl<V, W, E> core::marker::Freeze for zetesis_algebra::reduction::Verdict<V, W, E> where V: core::marker::Freeze, W: core::marker::Freeze, E: core::marker::Freeze
+impl<V, W, E> core::marker::Move for zetesis_algebra::reduction::Verdict<V, W, E>
+impl<V, W, E> core::marker::Send for zetesis_algebra::reduction::Verdict<V, W, E> where E: core::marker::Send, W: core::marker::Send, V: core::marker::Send
+impl<V, W, E> core::marker::Sync for zetesis_algebra::reduction::Verdict<V, W, E> where E: core::marker::Sync, W: core::marker::Sync, V: core::marker::Sync
+impl<V, W, E> core::marker::Unpin for zetesis_algebra::reduction::Verdict<V, W, E> where E: core::marker::Unpin, W: core::marker::Unpin, V: core::marker::Unpin
+impl<V, W, E> core::marker::UnsafeUnpin for zetesis_algebra::reduction::Verdict<V, W, E> where V: core::marker::UnsafeUnpin, W: core::marker::UnsafeUnpin, E: core::marker::UnsafeUnpin
+impl<V, W, E> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::Verdict<V, W, E> where V: core::panic::unwind_safe::RefUnwindSafe, W: core::panic::unwind_safe::RefUnwindSafe, E: core::panic::unwind_safe::RefUnwindSafe
+impl<V, W, E> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::Verdict<V, W, E> where V: core::panic::unwind_safe::UnwindSafe, W: core::panic::unwind_safe::UnwindSafe, E: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_algebra::reduction::All
+impl core::clone::Clone for zetesis_algebra::reduction::All
+pub fn zetesis_algebra::reduction::All::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::reduction::All
+pub fn zetesis_algebra::reduction::All::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::reduction::All
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::All
+pub type zetesis_algebra::reduction::All::Value = bool
+pub fn zetesis_algebra::reduction::All::combine(&self, bool, bool) -> bool
+pub fn zetesis_algebra::reduction::All::is_absorbing(&self, &bool) -> bool
+pub fn zetesis_algebra::reduction::All::unit(&self) -> bool
+impl core::marker::Forget for zetesis_algebra::reduction::All
+impl core::marker::Freeze for zetesis_algebra::reduction::All
+impl core::marker::Move for zetesis_algebra::reduction::All
+impl core::marker::Send for zetesis_algebra::reduction::All
+impl core::marker::Sync for zetesis_algebra::reduction::All
+impl core::marker::Unpin for zetesis_algebra::reduction::All
+impl core::marker::UnsafeUnpin for zetesis_algebra::reduction::All
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::All
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::All
+pub struct zetesis_algebra::reduction::Any
+impl core::clone::Clone for zetesis_algebra::reduction::Any
+pub fn zetesis_algebra::reduction::Any::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::reduction::Any
+pub fn zetesis_algebra::reduction::Any::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::reduction::Any
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::Any
+pub type zetesis_algebra::reduction::Any::Value = bool
+pub fn zetesis_algebra::reduction::Any::combine(&self, bool, bool) -> bool
+pub fn zetesis_algebra::reduction::Any::is_absorbing(&self, &bool) -> bool
+pub fn zetesis_algebra::reduction::Any::unit(&self) -> bool
+impl core::marker::Forget for zetesis_algebra::reduction::Any
+impl core::marker::Freeze for zetesis_algebra::reduction::Any
+impl core::marker::Move for zetesis_algebra::reduction::Any
+impl core::marker::Send for zetesis_algebra::reduction::Any
+impl core::marker::Sync for zetesis_algebra::reduction::Any
+impl core::marker::Unpin for zetesis_algebra::reduction::Any
+impl core::marker::UnsafeUnpin for zetesis_algebra::reduction::Any
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::Any
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::Any
+pub struct zetesis_algebra::reduction::CheckedSum
+impl core::clone::Clone for zetesis_algebra::reduction::CheckedSum
+pub fn zetesis_algebra::reduction::CheckedSum::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::reduction::CheckedSum
+pub fn zetesis_algebra::reduction::CheckedSum::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::reduction::CheckedSum
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::CheckedSum
+pub type zetesis_algebra::reduction::CheckedSum::Value = core::option::Option<u64>
+pub fn zetesis_algebra::reduction::CheckedSum::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn zetesis_algebra::reduction::CheckedSum::is_absorbing(&self, &Self::Value) -> bool
+pub fn zetesis_algebra::reduction::CheckedSum::unit(&self) -> Self::Value
+impl core::marker::Forget for zetesis_algebra::reduction::CheckedSum
+impl core::marker::Freeze for zetesis_algebra::reduction::CheckedSum
+impl core::marker::Move for zetesis_algebra::reduction::CheckedSum
+impl core::marker::Send for zetesis_algebra::reduction::CheckedSum
+impl core::marker::Sync for zetesis_algebra::reduction::CheckedSum
+impl core::marker::Unpin for zetesis_algebra::reduction::CheckedSum
+impl core::marker::UnsafeUnpin for zetesis_algebra::reduction::CheckedSum
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::CheckedSum
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::CheckedSum
+pub struct zetesis_algebra::reduction::Minimum<V>(_)
+impl<V: core::marker::Copy + core::cmp::Ord> zetesis_algebra::reduction::Minimum<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::step(&self, core::option::Option<V>, V) -> zetesis_algebra::reduction::MinimumStep<V>
+impl<V> zetesis_algebra::reduction::Minimum<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::new() -> Self
+impl<V: core::clone::Clone> core::clone::Clone for zetesis_algebra::reduction::Minimum<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::clone(&self) -> Self
+impl<V: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::reduction::Minimum<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<V: core::marker::Copy + core::cmp::Ord> zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::Minimum<V>
+pub type zetesis_algebra::reduction::Minimum<V>::Value = core::option::Option<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn zetesis_algebra::reduction::Minimum<V>::is_absorbing(&self, &Self::Value) -> bool
+pub fn zetesis_algebra::reduction::Minimum<V>::unit(&self) -> Self::Value
+impl<V: core::marker::Copy> core::marker::Copy for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::default::Default for zetesis_algebra::reduction::Minimum<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::default() -> Self
+impl<V> core::marker::Forget for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::Freeze for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::Move for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::Send for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::Sync for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::Unpin for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::marker::UnsafeUnpin for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::Minimum<V>
+impl<V> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::Minimum<V>
+pub struct zetesis_algebra::reduction::MinimumStep<V>
+pub zetesis_algebra::reduction::MinimumStep::incoming: core::cmp::Ordering
+pub zetesis_algebra::reduction::MinimumStep::value: V
+impl<V: core::clone::Clone> core::clone::Clone for zetesis_algebra::reduction::MinimumStep<V>
+pub fn zetesis_algebra::reduction::MinimumStep<V>::clone(&self) -> Self
+impl<V: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::reduction::MinimumStep<V>
+pub fn zetesis_algebra::reduction::MinimumStep<V>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<V: core::marker::Copy> core::marker::Copy for zetesis_algebra::reduction::MinimumStep<V>
+impl<V> core::marker::Forget for zetesis_algebra::reduction::MinimumStep<V>
+impl<V> core::marker::Freeze for zetesis_algebra::reduction::MinimumStep<V> where V: core::marker::Freeze
+impl<V> core::marker::Move for zetesis_algebra::reduction::MinimumStep<V>
+impl<V> core::marker::Send for zetesis_algebra::reduction::MinimumStep<V> where V: core::marker::Send
+impl<V> core::marker::Sync for zetesis_algebra::reduction::MinimumStep<V> where V: core::marker::Sync
+impl<V> core::marker::Unpin for zetesis_algebra::reduction::MinimumStep<V> where V: core::marker::Unpin
+impl<V> core::marker::UnsafeUnpin for zetesis_algebra::reduction::MinimumStep<V> where V: core::marker::UnsafeUnpin
+impl<V> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::reduction::MinimumStep<V> where V: core::panic::unwind_safe::RefUnwindSafe
+impl<V> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::reduction::MinimumStep<V> where V: core::panic::unwind_safe::UnwindSafe
+pub trait zetesis_algebra::reduction::Reduction: zetesis_algebra::reduction::sealed::Sealed + core::marker::Sized
+pub type zetesis_algebra::reduction::Reduction::Value
+pub fn zetesis_algebra::reduction::Reduction::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn zetesis_algebra::reduction::Reduction::is_absorbing(&self, &Self::Value) -> bool
+pub fn zetesis_algebra::reduction::Reduction::unit(&self) -> Self::Value
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::All
+pub type zetesis_algebra::reduction::All::Value = bool
+pub fn zetesis_algebra::reduction::All::combine(&self, bool, bool) -> bool
+pub fn zetesis_algebra::reduction::All::is_absorbing(&self, &bool) -> bool
+pub fn zetesis_algebra::reduction::All::unit(&self) -> bool
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::Any
+pub type zetesis_algebra::reduction::Any::Value = bool
+pub fn zetesis_algebra::reduction::Any::combine(&self, bool, bool) -> bool
+pub fn zetesis_algebra::reduction::Any::is_absorbing(&self, &bool) -> bool
+pub fn zetesis_algebra::reduction::Any::unit(&self) -> bool
+impl zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::CheckedSum
+pub type zetesis_algebra::reduction::CheckedSum::Value = core::option::Option<u64>
+pub fn zetesis_algebra::reduction::CheckedSum::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn zetesis_algebra::reduction::CheckedSum::is_absorbing(&self, &Self::Value) -> bool
+pub fn zetesis_algebra::reduction::CheckedSum::unit(&self) -> Self::Value
+impl<L: zetesis_algebra::reduction::Reduction, R: zetesis_algebra::reduction::Reduction> zetesis_algebra::reduction::Reduction for (L, R)
+pub type (L, R)::Value = (<L as zetesis_algebra::reduction::Reduction>::Value, <R as zetesis_algebra::reduction::Reduction>::Value)
+pub fn (L, R)::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn (L, R)::is_absorbing(&self, &Self::Value) -> bool
+pub fn (L, R)::unit(&self) -> Self::Value
+impl<V: core::marker::Copy + core::cmp::Ord> zetesis_algebra::reduction::Reduction for zetesis_algebra::reduction::Minimum<V>
+pub type zetesis_algebra::reduction::Minimum<V>::Value = core::option::Option<V>
+pub fn zetesis_algebra::reduction::Minimum<V>::combine(&self, Self::Value, Self::Value) -> Self::Value
+pub fn zetesis_algebra::reduction::Minimum<V>::is_absorbing(&self, &Self::Value) -> bool
+pub fn zetesis_algebra::reduction::Minimum<V>::unit(&self) -> Self::Value
+pub mod zetesis_algebra::region
+pub enum zetesis_algebra::region::Narrowing
+pub zetesis_algebra::region::Narrowing::Fixed
+pub zetesis_algebra::region::Narrowing::Fixed::changed: bool
+pub zetesis_algebra::region::Narrowing::Refuted
+impl core::clone::Clone for zetesis_algebra::region::Narrowing
+pub fn zetesis_algebra::region::Narrowing::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::region::Narrowing
+impl core::cmp::PartialEq for zetesis_algebra::region::Narrowing
+pub fn zetesis_algebra::region::Narrowing::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::region::Narrowing
+pub fn zetesis_algebra::region::Narrowing::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::region::Narrowing
+impl core::marker::StructuralPartialEq for zetesis_algebra::region::Narrowing
+impl core::marker::Forget for zetesis_algebra::region::Narrowing
+impl core::marker::Freeze for zetesis_algebra::region::Narrowing
+impl core::marker::Move for zetesis_algebra::region::Narrowing
+impl core::marker::Send for zetesis_algebra::region::Narrowing
+impl core::marker::Sync for zetesis_algebra::region::Narrowing
+impl core::marker::Unpin for zetesis_algebra::region::Narrowing
+impl core::marker::UnsafeUnpin for zetesis_algebra::region::Narrowing
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::region::Narrowing
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::region::Narrowing
+pub enum zetesis_algebra::region::SubjectStep
+pub zetesis_algebra::region::SubjectStep::Changed
+pub zetesis_algebra::region::SubjectStep::Refuted
+pub zetesis_algebra::region::SubjectStep::Unchanged
+impl zetesis_algebra::region::SubjectStep
+pub fn zetesis_algebra::region::SubjectStep::narrowing(self) -> zetesis_algebra::region::Narrowing
+impl core::clone::Clone for zetesis_algebra::region::SubjectStep
+pub fn zetesis_algebra::region::SubjectStep::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::region::SubjectStep
+impl core::cmp::PartialEq for zetesis_algebra::region::SubjectStep
+pub fn zetesis_algebra::region::SubjectStep::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::region::SubjectStep
+pub fn zetesis_algebra::region::SubjectStep::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::region::SubjectStep
+impl core::marker::StructuralPartialEq for zetesis_algebra::region::SubjectStep
+impl core::marker::Forget for zetesis_algebra::region::SubjectStep
+impl core::marker::Freeze for zetesis_algebra::region::SubjectStep
+impl core::marker::Move for zetesis_algebra::region::SubjectStep
+impl core::marker::Send for zetesis_algebra::region::SubjectStep
+impl core::marker::Sync for zetesis_algebra::region::SubjectStep
+impl core::marker::Unpin for zetesis_algebra::region::SubjectStep
+impl core::marker::UnsafeUnpin for zetesis_algebra::region::SubjectStep
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::region::SubjectStep
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::region::SubjectStep
+pub struct zetesis_algebra::region::Entry<S>
+pub zetesis_algebra::region::Entry::region: zetesis_algebra::region::Region
+pub zetesis_algebra::region::Entry::state: S
+impl<S> zetesis_algebra::region::Entry<S>
+pub const fn zetesis_algebra::region::Entry<S>::defer(&mut self)
+pub fn zetesis_algebra::region::Entry<S>::into_parts(self) -> (zetesis_algebra::region::Region, S)
+pub const fn zetesis_algebra::region::Entry<S>::new(zetesis_algebra::region::Region, S) -> Self
+pub fn zetesis_algebra::region::Entry<S>::parts_mut(&mut self) -> (&mut zetesis_algebra::region::Region, &mut S)
+pub fn zetesis_algebra::region::Entry<S>::prefer(&mut self, usize)
+pub fn zetesis_algebra::region::Entry<S>::split_atom(&self) -> core::option::Option<usize>
+pub fn zetesis_algebra::region::Entry<S>::split_with(self, usize, impl core::ops::function::FnOnce(S) -> (S, S)) -> (Self, Self)
+pub const fn zetesis_algebra::region::Entry<S>::take_deferred(&mut self) -> bool
+impl<S: core::clone::Clone> core::clone::Clone for zetesis_algebra::region::Entry<S>
+pub fn zetesis_algebra::region::Entry<S>::clone(&self) -> Self
+impl<S: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::region::Entry<S>
+pub fn zetesis_algebra::region::Entry<S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<S: zetesis_algebra::walk::frontier::Payload> zetesis_algebra::walk::frontier::Payload for zetesis_algebra::region::Entry<S>
+pub fn zetesis_algebra::region::Entry<S>::allocated_bytes(&self) -> u128
+impl<S> core::marker::Forget for zetesis_algebra::region::Entry<S>
+impl<S> core::marker::Freeze for zetesis_algebra::region::Entry<S> where S: core::marker::Freeze
+impl<S> core::marker::Move for zetesis_algebra::region::Entry<S>
+impl<S> core::marker::Send for zetesis_algebra::region::Entry<S> where S: core::marker::Send
+impl<S> core::marker::Sync for zetesis_algebra::region::Entry<S> where S: core::marker::Sync
+impl<S> core::marker::Unpin for zetesis_algebra::region::Entry<S> where S: core::marker::Unpin
+impl<S> core::marker::UnsafeUnpin for zetesis_algebra::region::Entry<S> where S: core::marker::UnsafeUnpin
+impl<S> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::region::Entry<S> where S: core::panic::unwind_safe::RefUnwindSafe
+impl<S> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::region::Entry<S> where S: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_algebra::region::Region
+impl zetesis_algebra::region::Region
+pub fn zetesis_algebra::region::Region::all_open(usize) -> Self
+pub fn zetesis_algebra::region::Region::cut(&mut self, usize) -> bool
+pub fn zetesis_algebra::region::Region::decided(&self) -> impl core::iter::traits::iterator::Iterator<Item = (usize, bool)> + '_
+pub fn zetesis_algebra::region::Region::decided_since<'a>(&'a self, &'a [u64]) -> impl core::iter::traits::iterator::Iterator<Item = (usize, bool)> + 'a
+pub fn zetesis_algebra::region::Region::decision(&self, usize) -> core::option::Option<bool>
+pub fn zetesis_algebra::region::Region::decision_words(&self) -> (&[u64], &[u64])
+pub fn zetesis_algebra::region::Region::held(&self) -> impl core::iter::traits::iterator::Iterator<Item = usize> + '_
+pub fn zetesis_algebra::region::Region::highest_open(&self) -> core::option::Option<usize>
+pub fn zetesis_algebra::region::Region::hold(&mut self, usize) -> bool
+pub fn zetesis_algebra::region::Region::is_cut(&self, usize) -> bool
+pub fn zetesis_algebra::region::Region::is_empty(&self) -> bool
+pub fn zetesis_algebra::region::Region::is_held(&self, usize) -> bool
+pub fn zetesis_algebra::region::Region::is_open(&self, usize) -> bool
+pub fn zetesis_algebra::region::Region::len(&self) -> usize
+pub fn zetesis_algebra::region::Region::mask_words(&self) -> usize
+pub fn zetesis_algebra::region::Region::open(&self) -> impl core::iter::traits::iterator::Iterator<Item = usize> + '_
+pub fn zetesis_algebra::region::Region::open_in<'a>(&'a self, &'a [u64]) -> impl core::iter::traits::iterator::Iterator<Item = usize> + 'a
+pub fn zetesis_algebra::region::Region::open_word(&self, usize, u64) -> u64
+pub fn zetesis_algebra::region::Region::retained_bytes(&self) -> u128
+pub fn zetesis_algebra::region::Region::snapshot_decided(&self, &mut [u64])
+pub fn zetesis_algebra::region::Region::split(self, usize) -> (Self, Self)
+pub fn zetesis_algebra::region::Region::try_all_open(usize) -> core::result::Result<Self, zetesis_algebra::Stop>
+pub fn zetesis_algebra::region::Region::try_all_open_with<C, E: core::convert::From<zetesis_algebra::Stop>>(usize, &mut C, &mut impl core::ops::function::FnMut(&mut C, u64) -> core::result::Result<(), E>, &mut impl core::ops::function::FnMut(&mut C, u128) -> core::result::Result<(), E>) -> core::result::Result<Self, E>
+impl core::clone::Clone for zetesis_algebra::region::Region
+pub fn zetesis_algebra::region::Region::clone(&self) -> Self
+pub fn zetesis_algebra::region::Region::clone_from(&mut self, &Self)
+impl core::cmp::Eq for zetesis_algebra::region::Region
+impl core::cmp::PartialEq for zetesis_algebra::region::Region
+pub fn zetesis_algebra::region::Region::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::region::Region
+pub fn zetesis_algebra::region::Region::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_algebra::region::Region
+impl core::marker::Freeze for zetesis_algebra::region::Region
+impl core::marker::Move for zetesis_algebra::region::Region
+impl core::marker::Send for zetesis_algebra::region::Region
+impl core::marker::Sync for zetesis_algebra::region::Region
+impl core::marker::Unpin for zetesis_algebra::region::Region
+impl core::marker::UnsafeUnpin for zetesis_algebra::region::Region
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::region::Region
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::region::Region
+pub mod zetesis_algebra::threads
+pub struct zetesis_algebra::threads::Pool
+impl zetesis_algebra::threads::Pool
+pub fn zetesis_algebra::threads::Pool::new(core::num::nonzero::NonZeroUsize, impl core::ops::function::Fn(usize) -> alloc::string::String + 'static) -> core::result::Result<Self, rayon_core::ThreadPoolBuildError>
+impl core::fmt::Debug for zetesis_algebra::threads::Pool
+pub fn zetesis_algebra::threads::Pool::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::ops::deref::Deref for zetesis_algebra::threads::Pool
+pub type zetesis_algebra::threads::Pool::Target = rayon_core::thread_pool::ThreadPool
+pub fn zetesis_algebra::threads::Pool::deref(&self) -> &rayon_core::thread_pool::ThreadPool
+impl core::ops::drop::Drop for zetesis_algebra::threads::Pool
+pub fn zetesis_algebra::threads::Pool::drop(&mut self)
+impl core::marker::Forget for zetesis_algebra::threads::Pool
+impl core::marker::Freeze for zetesis_algebra::threads::Pool
+impl core::marker::Move for zetesis_algebra::threads::Pool
+impl core::marker::Send for zetesis_algebra::threads::Pool
+impl core::marker::Sync for zetesis_algebra::threads::Pool
+impl core::marker::Unpin for zetesis_algebra::threads::Pool
+impl core::marker::UnsafeUnpin for zetesis_algebra::threads::Pool
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::threads::Pool
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_algebra::threads::Pool
+pub fn zetesis_algebra::threads::live() -> usize
+pub fn zetesis_algebra::threads::peak() -> usize
+pub fn zetesis_algebra::threads::spawn<T: core::marker::Send + 'static>(impl core::convert::Into<alloc::string::String>, impl core::ops::function::FnOnce() -> T + core::marker::Send + 'static) -> core::io::error::Result<std::thread::join_handle::JoinHandle<T>>
+pub mod zetesis_algebra::walk
+pub mod zetesis_algebra::walk::frontier
+pub enum zetesis_algebra::walk::frontier::Attempt
+pub zetesis_algebra::walk::frontier::Attempt::Outside
+pub zetesis_algebra::walk::frontier::Attempt::UnderGate
+impl core::clone::Clone for zetesis_algebra::walk::frontier::Attempt
+pub fn zetesis_algebra::walk::frontier::Attempt::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::frontier::Attempt
+impl core::cmp::PartialEq for zetesis_algebra::walk::frontier::Attempt
+pub fn zetesis_algebra::walk::frontier::Attempt::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::walk::frontier::Attempt
+pub fn zetesis_algebra::walk::frontier::Attempt::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Forget for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Freeze for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Move for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Send for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Sync for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::Unpin for zetesis_algebra::walk::frontier::Attempt
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::frontier::Attempt
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::frontier::Attempt
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::frontier::Attempt
+pub struct zetesis_algebra::walk::frontier::Busy
+impl core::clone::Clone for zetesis_algebra::walk::frontier::Busy
+pub fn zetesis_algebra::walk::frontier::Busy::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::frontier::Busy
+impl core::cmp::PartialEq for zetesis_algebra::walk::frontier::Busy
+pub fn zetesis_algebra::walk::frontier::Busy::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::walk::frontier::Busy
+pub fn zetesis_algebra::walk::frontier::Busy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::frontier::Busy
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Forget for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Freeze for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Move for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Send for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Sync for zetesis_algebra::walk::frontier::Busy
+impl core::marker::Unpin for zetesis_algebra::walk::frontier::Busy
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::frontier::Busy
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::frontier::Busy
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::frontier::Busy
+pub struct zetesis_algebra::walk::frontier::Frontier<E, R>
+pub zetesis_algebra::walk::frontier::Frontier::queues: alloc::vec::Vec<std::sync::poison::mutex::Mutex<alloc::collections::vec_deque::VecDeque<E>>>
+pub zetesis_algebra::walk::frontier::Frontier::termination: zetesis_algebra::walk::frontier::Termination
+impl<E: zetesis_algebra::walk::frontier::Payload, R: core::convert::From<zetesis_algebra::Stop>> zetesis_algebra::walk::frontier::Frontier<E, R>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::find_work<T>(&self, core::time::Duration, &zetesis_algebra::Cancellation, impl core::ops::function::FnMut(zetesis_algebra::walk::frontier::Attempt) -> core::option::Option<T>, impl core::ops::function::FnOnce(R)) -> core::option::Option<T>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::measured(usize, E) -> core::result::Result<Self, R>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::new(usize, E) -> core::result::Result<Self, R>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::publish_split_shedding<const N: usize, H>(&self, usize, E, impl core::ops::function::FnOnce(&mut alloc::collections::vec_deque::VecDeque<E>, usize) -> core::result::Result<(), R>, impl core::ops::function::FnOnce(E) -> ([E; N], H), usize, impl core::ops::function::FnMut(&mut E)) -> core::result::Result<H, (R, E)>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::publish_split_with<const N: usize, H>(&self, usize, E, impl core::ops::function::FnOnce(&mut alloc::collections::vec_deque::VecDeque<E>, usize) -> core::result::Result<(), R>, impl core::ops::function::FnOnce(E) -> ([E; N], H)) -> core::result::Result<H, (R, E)>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::queue(&self, usize) -> std::sync::poison::mutex::MutexGuard<'_, alloc::collections::vec_deque::VecDeque<E>>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::release(&self)
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::requeue(&self, usize, E, impl core::ops::function::FnOnce(&mut alloc::collections::vec_deque::VecDeque<E>, usize) -> core::result::Result<(), R>) -> core::result::Result<(), (R, E)>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::requeue_oldest(&self, usize, E, impl core::ops::function::FnOnce(&mut alloc::collections::vec_deque::VecDeque<E>, usize) -> core::result::Result<(), R>) -> core::result::Result<(), (R, E)>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::statistics(&self) -> core::option::Option<zetesis_algebra::walk::frontier::Statistics>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::steal(&self, usize) -> core::option::Option<E>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::take_local(&self, usize) -> core::option::Option<E>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::try_take_local(&self, usize) -> core::result::Result<core::option::Option<E>, zetesis_algebra::walk::frontier::Busy>
+pub fn zetesis_algebra::walk::frontier::Frontier<E, R>::wait_for_work<T>(&self, core::time::Duration, impl core::ops::function::FnMut(zetesis_algebra::walk::frontier::Attempt) -> core::option::Option<T>) -> core::option::Option<T>
+impl<E, R> core::marker::Forget for zetesis_algebra::walk::frontier::Frontier<E, R>
+impl<E, R> !core::marker::Freeze for zetesis_algebra::walk::frontier::Frontier<E, R>
+impl<E, R> core::marker::Move for zetesis_algebra::walk::frontier::Frontier<E, R>
+impl<E, R> core::marker::Send for zetesis_algebra::walk::frontier::Frontier<E, R> where E: core::marker::Send
+impl<E, R> core::marker::Sync for zetesis_algebra::walk::frontier::Frontier<E, R> where E: core::marker::Send
+impl<E, R> core::marker::Unpin for zetesis_algebra::walk::frontier::Frontier<E, R> where E: core::marker::Unpin
+impl<E, R> core::marker::UnsafeUnpin for zetesis_algebra::walk::frontier::Frontier<E, R>
+impl<E, R> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::frontier::Frontier<E, R>
+impl<E, R> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::frontier::Frontier<E, R>
+pub struct zetesis_algebra::walk::frontier::Statistics
+pub zetesis_algebra::walk::frontier::Statistics::capacity: usize
+pub zetesis_algebra::walk::frontier::Statistics::peak_capacity: usize
+pub zetesis_algebra::walk::frontier::Statistics::peak_regions: usize
+pub zetesis_algebra::walk::frontier::Statistics::peak_retained_bytes: u128
+pub zetesis_algebra::walk::frontier::Statistics::regions: usize
+pub zetesis_algebra::walk::frontier::Statistics::retained_bytes: u128
+impl core::clone::Clone for zetesis_algebra::walk::frontier::Statistics
+pub fn zetesis_algebra::walk::frontier::Statistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::frontier::Statistics
+impl core::cmp::PartialEq for zetesis_algebra::walk::frontier::Statistics
+pub fn zetesis_algebra::walk::frontier::Statistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::walk::frontier::Statistics
+pub fn zetesis_algebra::walk::frontier::Statistics::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::walk::frontier::Statistics
+pub fn zetesis_algebra::walk::frontier::Statistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Forget for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Freeze for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Move for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Send for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Sync for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::Unpin for zetesis_algebra::walk::frontier::Statistics
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::frontier::Statistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::frontier::Statistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::frontier::Statistics
+pub struct zetesis_algebra::walk::frontier::Termination
+pub zetesis_algebra::walk::frontier::Termination::gate: std::sync::poison::mutex::Mutex<()>
+pub zetesis_algebra::walk::frontier::Termination::idle_waiters: alloc::rcs::arc::Arc<core::sync::atomic::AtomicUsize>
+impl zetesis_algebra::walk::frontier::Termination
+pub fn zetesis_algebra::walk::frontier::Termination::close(&self)
+pub fn zetesis_algebra::walk::frontier::Termination::grow(&self)
+pub fn zetesis_algebra::walk::frontier::Termination::has_ended(&self) -> bool
+pub fn zetesis_algebra::walk::frontier::Termination::is_closed(&self) -> bool
+pub fn zetesis_algebra::walk::frontier::Termination::is_resolved(&self) -> bool
+pub fn zetesis_algebra::walk::frontier::Termination::resolve(&self)
+pub fn zetesis_algebra::walk::frontier::Termination::resuming(usize) -> Self
+pub fn zetesis_algebra::walk::frontier::Termination::unresolved(&self) -> usize
+pub fn zetesis_algebra::walk::frontier::Termination::wake_one(&self)
+impl core::marker::Forget for zetesis_algebra::walk::frontier::Termination
+impl !core::marker::Freeze for zetesis_algebra::walk::frontier::Termination
+impl core::marker::Move for zetesis_algebra::walk::frontier::Termination
+impl core::marker::Send for zetesis_algebra::walk::frontier::Termination
+impl core::marker::Sync for zetesis_algebra::walk::frontier::Termination
+impl core::marker::Unpin for zetesis_algebra::walk::frontier::Termination
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::frontier::Termination
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::frontier::Termination
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::frontier::Termination
+pub trait zetesis_algebra::walk::frontier::Payload
+pub fn zetesis_algebra::walk::frontier::Payload::allocated_bytes(&self) -> u128
+impl<S: zetesis_algebra::walk::frontier::Payload> zetesis_algebra::walk::frontier::Payload for zetesis_algebra::region::Entry<S>
+pub fn zetesis_algebra::region::Entry<S>::allocated_bytes(&self) -> u128
+pub fn zetesis_algebra::walk::frontier::reserve_entries<E, R: core::convert::From<zetesis_algebra::Stop>>(&mut alloc::collections::vec_deque::VecDeque<E>, usize) -> core::result::Result<(), R>
+pub enum zetesis_algebra::walk::Counting
+pub zetesis_algebra::walk::Counting::Never
+pub zetesis_algebra::walk::Counting::Unchanged
+impl core::clone::Clone for zetesis_algebra::walk::Counting
+pub fn zetesis_algebra::walk::Counting::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::Counting
+impl core::cmp::PartialEq for zetesis_algebra::walk::Counting
+pub fn zetesis_algebra::walk::Counting::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::walk::Counting
+pub fn zetesis_algebra::walk::Counting::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::Counting
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::Counting
+impl core::marker::Forget for zetesis_algebra::walk::Counting
+impl core::marker::Freeze for zetesis_algebra::walk::Counting
+impl core::marker::Move for zetesis_algebra::walk::Counting
+impl core::marker::Send for zetesis_algebra::walk::Counting
+impl core::marker::Sync for zetesis_algebra::walk::Counting
+impl core::marker::Unpin for zetesis_algebra::walk::Counting
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::Counting
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::Counting
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::Counting
+pub enum zetesis_algebra::walk::Step
+pub zetesis_algebra::walk::Step::Counted
+pub zetesis_algebra::walk::Step::Leaf
+pub zetesis_algebra::walk::Step::Refuted
+pub zetesis_algebra::walk::Step::Split(usize)
+impl core::clone::Clone for zetesis_algebra::walk::Step
+pub fn zetesis_algebra::walk::Step::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::Step
+impl core::cmp::PartialEq for zetesis_algebra::walk::Step
+pub fn zetesis_algebra::walk::Step::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::walk::Step
+pub fn zetesis_algebra::walk::Step::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::Step
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::Step
+impl core::marker::Forget for zetesis_algebra::walk::Step
+impl core::marker::Freeze for zetesis_algebra::walk::Step
+impl core::marker::Move for zetesis_algebra::walk::Step
+impl core::marker::Send for zetesis_algebra::walk::Step
+impl core::marker::Sync for zetesis_algebra::walk::Step
+impl core::marker::Unpin for zetesis_algebra::walk::Step
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::Step
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::Step
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::Step
+pub enum zetesis_algebra::walk::Visit<S>
+pub zetesis_algebra::walk::Visit::Counted(zetesis_algebra::region::Region, S)
+pub zetesis_algebra::walk::Visit::Leaf(zetesis_algebra::region::Region, S)
+impl<S: core::clone::Clone> core::clone::Clone for zetesis_algebra::walk::Visit<S>
+pub fn zetesis_algebra::walk::Visit<S>::clone(&self) -> Self
+impl<S: core::cmp::Eq> core::cmp::Eq for zetesis_algebra::walk::Visit<S>
+impl<S: core::cmp::PartialEq> core::cmp::PartialEq for zetesis_algebra::walk::Visit<S>
+pub fn zetesis_algebra::walk::Visit<S>::eq(&self, &Self) -> bool
+impl<S: core::cmp::PartialEq> core::marker::StructuralPartialEq for zetesis_algebra::walk::Visit<S>
+impl<S: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::walk::Visit<S>
+pub fn zetesis_algebra::walk::Visit<S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<S> core::marker::Forget for zetesis_algebra::walk::Visit<S>
+impl<S> core::marker::Freeze for zetesis_algebra::walk::Visit<S> where S: core::marker::Freeze
+impl<S> core::marker::Move for zetesis_algebra::walk::Visit<S>
+impl<S> core::marker::Send for zetesis_algebra::walk::Visit<S> where S: core::marker::Send
+impl<S> core::marker::Sync for zetesis_algebra::walk::Visit<S> where S: core::marker::Sync
+impl<S> core::marker::Unpin for zetesis_algebra::walk::Visit<S> where S: core::marker::Unpin
+impl<S> core::marker::UnsafeUnpin for zetesis_algebra::walk::Visit<S> where S: core::marker::UnsafeUnpin
+impl<S> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::Visit<S> where S: core::panic::unwind_safe::RefUnwindSafe
+impl<S> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::Visit<S> where S: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_algebra::walk::RegionStatistics
+pub zetesis_algebra::walk::RegionStatistics::counted: usize
+pub zetesis_algebra::walk::RegionStatistics::leaves: usize
+pub zetesis_algebra::walk::RegionStatistics::refuted: usize
+pub zetesis_algebra::walk::RegionStatistics::regions: usize
+impl zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::RegionStatistics::splits_since(self, Self) -> usize
+impl core::clone::Clone for zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::RegionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::walk::RegionStatistics
+impl core::cmp::PartialEq for zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::RegionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::RegionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::RegionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::walk::RegionStatistics
+impl core::marker::StructuralPartialEq for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Forget for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Freeze for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Move for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Send for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Sync for zetesis_algebra::walk::RegionStatistics
+impl core::marker::Unpin for zetesis_algebra::walk::RegionStatistics
+impl core::marker::UnsafeUnpin for zetesis_algebra::walk::RegionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::RegionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::RegionStatistics
+pub struct zetesis_algebra::walk::Walk<S>
+impl zetesis_algebra::walk::Walk
+pub fn zetesis_algebra::walk::Walk::new(zetesis_algebra::region::Region, zetesis_algebra::walk::Counting) -> Self
+impl<S> zetesis_algebra::walk::Walk<S>
+pub fn zetesis_algebra::walk::Walk<S>::next<E: core::convert::From<zetesis_algebra::Stop>>(&mut self, impl core::ops::function::FnMut(&mut zetesis_algebra::region::Entry<S>) -> core::result::Result<zetesis_algebra::region::Narrowing, E>) -> core::result::Result<core::option::Option<zetesis_algebra::walk::Visit<S>>, E> where S: core::clone::Clone
+pub fn zetesis_algebra::walk::Walk<S>::next_with_copy<C, E: core::convert::From<zetesis_algebra::Stop>>(&mut self, &mut C, impl core::ops::function::FnMut(&mut C, &mut zetesis_algebra::region::Entry<S>) -> core::result::Result<zetesis_algebra::region::Narrowing, E>, impl core::ops::function::FnMut(&mut C, &S) -> core::result::Result<S, E>) -> core::result::Result<core::option::Option<zetesis_algebra::walk::Visit<S>>, E>
+pub fn zetesis_algebra::walk::Walk<S>::pending(&self) -> usize
+pub const fn zetesis_algebra::walk::Walk<S>::statistics(&self) -> zetesis_algebra::walk::RegionStatistics
+pub fn zetesis_algebra::walk::Walk<S>::surrender(&mut self) -> alloc::vec::Vec<zetesis_algebra::region::Entry<S>>
+pub fn zetesis_algebra::walk::Walk<S>::with_entry(zetesis_algebra::region::Entry<S>, zetesis_algebra::walk::Counting) -> Self
+pub const fn zetesis_algebra::walk::Walk<S>::with_held_first(self) -> Self
+pub fn zetesis_algebra::walk::Walk<S>::with_narrowed_root(zetesis_algebra::region::Entry<S>, zetesis_algebra::walk::Counting) -> Self
+pub fn zetesis_algebra::walk::Walk<S>::with_recomputation(self, usize, fn(&mut S)) -> Self
+pub fn zetesis_algebra::walk::Walk<S>::with_state(zetesis_algebra::region::Region, zetesis_algebra::walk::Counting, S) -> Self
+impl<S: core::clone::Clone> core::clone::Clone for zetesis_algebra::walk::Walk<S>
+pub fn zetesis_algebra::walk::Walk<S>::clone(&self) -> Self
+impl<S: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::walk::Walk<S>
+pub fn zetesis_algebra::walk::Walk<S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<S> core::marker::Forget for zetesis_algebra::walk::Walk<S>
+impl<S> core::marker::Freeze for zetesis_algebra::walk::Walk<S>
+impl<S> core::marker::Move for zetesis_algebra::walk::Walk<S>
+impl<S> core::marker::Send for zetesis_algebra::walk::Walk<S> where S: core::marker::Send
+impl<S> core::marker::Sync for zetesis_algebra::walk::Walk<S> where S: core::marker::Sync
+impl<S> core::marker::Unpin for zetesis_algebra::walk::Walk<S> where S: core::marker::Unpin
+impl<S> core::marker::UnsafeUnpin for zetesis_algebra::walk::Walk<S>
+impl<S> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::walk::Walk<S> where S: core::panic::unwind_safe::RefUnwindSafe
+impl<S> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::walk::Walk<S> where S: core::panic::unwind_safe::UnwindSafe
+pub fn zetesis_algebra::walk::inspect<S>(&zetesis_algebra::region::Entry<S>, zetesis_algebra::region::Narrowing, zetesis_algebra::walk::Counting, bool) -> zetesis_algebra::walk::Step
+pub mod zetesis_algebra::words
+pub struct zetesis_algebra::words::SetBits<L>
+impl zetesis_algebra::words::SetBits<u32>
+pub fn zetesis_algebra::words::SetBits<u32>::next_with<E>(&mut self, impl core::ops::function::FnOnce() -> core::result::Result<(), E>) -> core::result::Result<core::option::Option<usize>, E>
+pub fn zetesis_algebra::words::SetBits<u32>::visit_next<E, T>(&mut self, impl core::ops::function::FnOnce(usize) -> core::result::Result<T, E>) -> core::result::Result<core::option::Option<T>, E>
+impl zetesis_algebra::words::SetBits<u64>
+pub fn zetesis_algebra::words::SetBits<u64>::next_with<E>(&mut self, impl core::ops::function::FnOnce() -> core::result::Result<(), E>) -> core::result::Result<core::option::Option<usize>, E>
+pub fn zetesis_algebra::words::SetBits<u64>::visit_next<E, T>(&mut self, impl core::ops::function::FnOnce(usize) -> core::result::Result<T, E>) -> core::result::Result<core::option::Option<T>, E>
+impl core::iter::traits::iterator::Iterator for zetesis_algebra::words::SetBits<u32>
+pub type zetesis_algebra::words::SetBits<u32>::Item = usize
+pub fn zetesis_algebra::words::SetBits<u32>::next(&mut self) -> core::option::Option<Self::Item>
+impl core::iter::traits::iterator::Iterator for zetesis_algebra::words::SetBits<u64>
+pub type zetesis_algebra::words::SetBits<u64>::Item = usize
+pub fn zetesis_algebra::words::SetBits<u64>::next(&mut self) -> core::option::Option<Self::Item>
+impl core::iter::traits::marker::FusedIterator for zetesis_algebra::words::SetBits<u32>
+impl core::iter::traits::marker::FusedIterator for zetesis_algebra::words::SetBits<u64>
+impl<L: core::clone::Clone> core::clone::Clone for zetesis_algebra::words::SetBits<L>
+pub fn zetesis_algebra::words::SetBits<L>::clone(&self) -> Self
+impl<L: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::words::SetBits<L>
+pub fn zetesis_algebra::words::SetBits<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Forget for zetesis_algebra::words::SetBits<L>
+impl<L> core::marker::Freeze for zetesis_algebra::words::SetBits<L> where L: core::marker::Freeze
+impl<L> core::marker::Move for zetesis_algebra::words::SetBits<L>
+impl<L> core::marker::Send for zetesis_algebra::words::SetBits<L> where L: core::marker::Send
+impl<L> core::marker::Sync for zetesis_algebra::words::SetBits<L> where L: core::marker::Sync
+impl<L> core::marker::Unpin for zetesis_algebra::words::SetBits<L> where L: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for zetesis_algebra::words::SetBits<L> where L: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::words::SetBits<L> where L: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::words::SetBits<L> where L: core::panic::unwind_safe::UnwindSafe
+#[repr(transparent)] pub struct zetesis_algebra::words::Words<L, S>
+impl<L, S> zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::into_storage(self) -> S
+pub const fn zetesis_algebra::words::Words<L, S>::new(S) -> Self
+pub fn zetesis_algebra::words::Words<L, S>::storage(&self) -> &S
+pub fn zetesis_algebra::words::Words<L, S>::storage_mut(&mut self) -> &mut S
+impl<L> zetesis_algebra::words::Words<L>
+pub fn zetesis_algebra::words::Words<L>::capacity(&self) -> usize
+impl<S: core::convert::AsRef<[u32]> + core::convert::AsMut<[u32]>> zetesis_algebra::words::Words<u32, S>
+pub fn zetesis_algebra::words::Words<u32, S>::fill_with<E>(&mut self, u32, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u32, S>::insert(&mut self, usize)
+pub fn zetesis_algebra::words::Words<u32, S>::intersect_assign<E>(&mut self, zetesis_algebra::words::Words<u32, &[u32]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u32, S>::remove(&mut self, usize)
+pub fn zetesis_algebra::words::Words<u32, S>::union_assign<E>(&mut self, zetesis_algebra::words::Words<u32, &[u32]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u32, S>::xor_assign<E>(&mut self, zetesis_algebra::words::Words<u32, &[u32]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+impl<S: core::convert::AsRef<[u32]>> zetesis_algebra::words::Words<u32, S>
+pub fn zetesis_algebra::words::Words<u32, S>::contains(&self, usize) -> bool
+pub fn zetesis_algebra::words::Words<u32, S>::get_bit(&self, usize) -> core::option::Option<bool>
+pub fn zetesis_algebra::words::Words<u32, S>::intersects<E>(&self, zetesis_algebra::words::Words<u32, &[u32]>, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::Words<u32, S>::is_subset_of<E>(&self, zetesis_algebra::words::Words<u32, &[u32]>, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::Words<u32, S>::next_from(&self, usize) -> core::option::Option<usize>
+pub fn zetesis_algebra::words::Words<u32, S>::next_from_with<E>(&self, usize, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<core::option::Option<usize>, E>
+pub fn zetesis_algebra::words::Words<u32, S>::positions(&self) -> impl core::iter::traits::iterator::Iterator<Item = usize> + '_
+impl<S: core::convert::AsRef<[u64]> + core::convert::AsMut<[u64]>> zetesis_algebra::words::Words<u64, S>
+pub fn zetesis_algebra::words::Words<u64, S>::fill_with<E>(&mut self, u64, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u64, S>::insert(&mut self, usize)
+pub fn zetesis_algebra::words::Words<u64, S>::intersect_assign<E>(&mut self, zetesis_algebra::words::Words<u64, &[u64]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u64, S>::remove(&mut self, usize)
+pub fn zetesis_algebra::words::Words<u64, S>::union_assign<E>(&mut self, zetesis_algebra::words::Words<u64, &[u64]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::Words<u64, S>::xor_assign<E>(&mut self, zetesis_algebra::words::Words<u64, &[u64]>, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+impl<S: core::convert::AsRef<[u64]>> zetesis_algebra::words::Words<u64, S>
+pub fn zetesis_algebra::words::Words<u64, S>::contains(&self, usize) -> bool
+pub fn zetesis_algebra::words::Words<u64, S>::get_bit(&self, usize) -> core::option::Option<bool>
+pub fn zetesis_algebra::words::Words<u64, S>::intersects<E>(&self, zetesis_algebra::words::Words<u64, &[u64]>, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::Words<u64, S>::is_subset_of<E>(&self, zetesis_algebra::words::Words<u64, &[u64]>, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::Words<u64, S>::next_from(&self, usize) -> core::option::Option<usize>
+pub fn zetesis_algebra::words::Words<u64, S>::next_from_with<E>(&self, usize, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<core::option::Option<usize>, E>
+pub fn zetesis_algebra::words::Words<u64, S>::positions(&self) -> impl core::iter::traits::iterator::Iterator<Item = usize> + '_
+impl<S: core::convert::AsRef<[u64]>> zetesis_algebra::words::Words<u64, S>
+pub fn zetesis_algebra::words::Words<u64, S>::half32(&self, usize) -> u32
+impl<S> zetesis_algebra::words::Words<u32, S>
+pub const fn zetesis_algebra::words::Words<u32, S>::bits(u32) -> zetesis_algebra::words::SetBits<u32>
+pub const fn zetesis_algebra::words::Words<u32, S>::first_bit(u32) -> usize
+pub const fn zetesis_algebra::words::Words<u32, S>::last_bit(u32) -> usize
+pub const fn zetesis_algebra::words::Words<u32, S>::locate(usize) -> (usize, u32)
+pub const fn zetesis_algebra::words::Words<u32, S>::lowest_bit(u32) -> u32
+pub const fn zetesis_algebra::words::Words<u32, S>::popcount(u32) -> u32
+impl<S> zetesis_algebra::words::Words<u64, S>
+pub const fn zetesis_algebra::words::Words<u64, S>::bits(u64) -> zetesis_algebra::words::SetBits<u64>
+pub const fn zetesis_algebra::words::Words<u64, S>::first_bit(u64) -> usize
+pub const fn zetesis_algebra::words::Words<u64, S>::last_bit(u64) -> usize
+pub const fn zetesis_algebra::words::Words<u64, S>::locate(usize) -> (usize, u64)
+pub const fn zetesis_algebra::words::Words<u64, S>::lowest_bit(u64) -> u64
+pub const fn zetesis_algebra::words::Words<u64, S>::popcount(u64) -> u32
+impl<'a, L, S: core::convert::AsRef<[L]>> core::iter::traits::collect::IntoIterator for &'a zetesis_algebra::words::Words<L, S>
+pub type &'a zetesis_algebra::words::Words<L, S>::IntoIter = core::slice::iter::Iter<'a, L>
+pub type &'a zetesis_algebra::words::Words<L, S>::Item = &'a L
+pub fn &'a zetesis_algebra::words::Words<L, S>::into_iter(self) -> Self::IntoIter
+impl<L, S: core::clone::Clone> core::clone::Clone for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::clone(&self) -> Self
+pub fn zetesis_algebra::words::Words<L, S>::clone_from(&mut self, &Self)
+impl<L, S: core::convert::AsRef<[L]> + core::convert::AsMut<[L]>> core::ops::deref::DerefMut for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::deref_mut(&mut self) -> &mut [L]
+impl<L, S: core::convert::AsRef<[L]>> core::ops::deref::Deref for zetesis_algebra::words::Words<L, S>
+pub type zetesis_algebra::words::Words<L, S>::Target = [L]
+pub fn zetesis_algebra::words::Words<L, S>::deref(&self) -> &[L]
+impl<L, S: core::default::Default> core::default::Default for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::default() -> Self
+impl<L, S: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L, S: core::marker::Copy> core::marker::Copy for zetesis_algebra::words::Words<L, S>
+impl<L, S> core::convert::From<S> for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::from(S) -> Self
+impl<L: core::cmp::Eq, S: core::cmp::Eq> core::cmp::Eq for zetesis_algebra::words::Words<L, S>
+impl<L: core::cmp::PartialEq, S: core::cmp::PartialEq> core::cmp::PartialEq for zetesis_algebra::words::Words<L, S>
+pub fn zetesis_algebra::words::Words<L, S>::eq(&self, &Self) -> bool
+impl<L: core::cmp::PartialEq, S: core::cmp::PartialEq> core::marker::StructuralPartialEq for zetesis_algebra::words::Words<L, S>
+impl<L, S> core::marker::Forget for zetesis_algebra::words::Words<L, S>
+impl<L, S> core::marker::Freeze for zetesis_algebra::words::Words<L, S> where S: core::marker::Freeze
+impl<L, S> core::marker::Move for zetesis_algebra::words::Words<L, S>
+impl<L, S> core::marker::Send for zetesis_algebra::words::Words<L, S> where S: core::marker::Send, L: core::marker::Send
+impl<L, S> core::marker::Sync for zetesis_algebra::words::Words<L, S> where S: core::marker::Sync, L: core::marker::Sync
+impl<L, S> core::marker::Unpin for zetesis_algebra::words::Words<L, S> where S: core::marker::Unpin, L: core::marker::Unpin
+impl<L, S> core::marker::UnsafeUnpin for zetesis_algebra::words::Words<L, S> where S: core::marker::UnsafeUnpin
+impl<L, S> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::words::Words<L, S> where S: core::panic::unwind_safe::RefUnwindSafe, L: core::panic::unwind_safe::RefUnwindSafe
+impl<L, S> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::words::Words<L, S> where S: core::panic::unwind_safe::UnwindSafe, L: core::panic::unwind_safe::UnwindSafe
+pub fn zetesis_algebra::words::count<E>(&[u64], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<usize, E>
+pub fn zetesis_algebra::words::disjoint<E>(&[u64], &[u64], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::first<E>(&[u64], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::option::Option<usize>, E>
+pub fn zetesis_algebra::words::intersection_count<E>(&[u64], &[u64], &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<usize, E>
+pub fn zetesis_algebra::words::union_assign<E>(&mut [u64], &[u64], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::union_shifted<E>(&mut [u64], usize, usize, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::union_shifted_until_hit<E>(&mut [u64], usize, usize, core::ops::range::RangeInclusive<usize>, &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::words::visit_set_bits<C, E>(&[u64], &mut C, &mut impl core::ops::function::FnMut(&mut C, u64) -> core::result::Result<(), E>, &mut impl core::ops::function::FnMut(&mut C, usize) -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::words::xor_assign<E>(&mut [u64], &[u64], &mut impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub enum zetesis_algebra::AnswerSetsSought
+impl core::clone::Clone for zetesis_algebra::class::AnswerSetsSought
+pub fn zetesis_algebra::class::AnswerSetsSought::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::class::AnswerSetsSought
+pub fn zetesis_algebra::class::AnswerSetsSought::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::class::AnswerSetsSought
+impl zetesis_algebra::class::Class for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Forget for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Freeze for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Move for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Send for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Sync for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::Unpin for zetesis_algebra::class::AnswerSetsSought
+impl core::marker::UnsafeUnpin for zetesis_algebra::class::AnswerSetsSought
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::class::AnswerSetsSought
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::class::AnswerSetsSought
+pub enum zetesis_algebra::CancellationSlotError
+pub zetesis_algebra::CancellationSlotError::Deadline(core::io::error::Error)
+pub zetesis_algebra::CancellationSlotError::GenerationExhausted
+impl core::error::Error for zetesis_algebra::CancellationSlotError
+pub fn zetesis_algebra::CancellationSlotError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_algebra::CancellationSlotError
+pub fn zetesis_algebra::CancellationSlotError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_algebra::CancellationSlotError
+pub fn zetesis_algebra::CancellationSlotError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_algebra::CancellationSlotError
+impl core::marker::Freeze for zetesis_algebra::CancellationSlotError
+impl core::marker::Move for zetesis_algebra::CancellationSlotError
+impl core::marker::Send for zetesis_algebra::CancellationSlotError
+impl core::marker::Sync for zetesis_algebra::CancellationSlotError
+impl core::marker::Unpin for zetesis_algebra::CancellationSlotError
+impl core::marker::UnsafeUnpin for zetesis_algebra::CancellationSlotError
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::CancellationSlotError
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_algebra::CancellationSlotError
+pub enum zetesis_algebra::ChargeError
+pub zetesis_algebra::ChargeError::Stopped(zetesis_algebra::Stop)
+pub zetesis_algebra::ChargeError::WorkLimit
+impl zetesis_algebra::ChargeError
+pub const fn zetesis_algebra::ChargeError::into_stop(self) -> zetesis_algebra::Stop
+impl core::clone::Clone for zetesis_algebra::ChargeError
+pub fn zetesis_algebra::ChargeError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::ChargeError
+impl core::cmp::PartialEq for zetesis_algebra::ChargeError
+pub fn zetesis_algebra::ChargeError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::ChargeError
+pub fn zetesis_algebra::ChargeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::ChargeError
+impl core::marker::StructuralPartialEq for zetesis_algebra::ChargeError
+impl core::marker::Forget for zetesis_algebra::ChargeError
+impl core::marker::Freeze for zetesis_algebra::ChargeError
+impl core::marker::Move for zetesis_algebra::ChargeError
+impl core::marker::Send for zetesis_algebra::ChargeError
+impl core::marker::Sync for zetesis_algebra::ChargeError
+impl core::marker::Unpin for zetesis_algebra::ChargeError
+impl core::marker::UnsafeUnpin for zetesis_algebra::ChargeError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::ChargeError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::ChargeError
+pub enum zetesis_algebra::Countermodels
+impl core::clone::Clone for zetesis_algebra::class::Countermodels
+pub fn zetesis_algebra::class::Countermodels::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_algebra::class::Countermodels
+pub fn zetesis_algebra::class::Countermodels::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::class::Countermodels
+impl zetesis_algebra::class::Class for zetesis_algebra::class::Countermodels
+impl core::marker::Forget for zetesis_algebra::class::Countermodels
+impl core::marker::Freeze for zetesis_algebra::class::Countermodels
+impl core::marker::Move for zetesis_algebra::class::Countermodels
+impl core::marker::Send for zetesis_algebra::class::Countermodels
+impl core::marker::Sync for zetesis_algebra::class::Countermodels
+impl core::marker::Unpin for zetesis_algebra::class::Countermodels
+impl core::marker::UnsafeUnpin for zetesis_algebra::class::Countermodels
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::class::Countermodels
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::class::Countermodels
+pub enum zetesis_algebra::Failure<E>
+pub zetesis_algebra::Failure::Refused(E)
+pub zetesis_algebra::Failure::Stopped(zetesis_algebra::Stop)
+impl zetesis_algebra::Failure<zetesis_algebra::Stop>
+pub const fn zetesis_algebra::Failure<zetesis_algebra::Stop>::into_stop(self) -> zetesis_algebra::Stop
+impl<E: core::clone::Clone> core::clone::Clone for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::clone(&self) -> Self
+impl<E: core::cmp::Eq> core::cmp::Eq for zetesis_algebra::Failure<E>
+impl<E: core::cmp::PartialEq> core::cmp::PartialEq for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::eq(&self, &Self) -> bool
+impl<E: core::cmp::PartialEq> core::marker::StructuralPartialEq for zetesis_algebra::Failure<E>
+impl<E: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E: core::marker::Copy> core::marker::Copy for zetesis_algebra::Failure<E>
+impl<E: zetesis_algebra::Refusal> zetesis_algebra::Refusal for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::from_stop(zetesis_algebra::Stop) -> Self
+pub fn zetesis_algebra::Failure<E>::is_resource_refusal(&self) -> bool
+impl<E> core::convert::From<zetesis_algebra::Stop> for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::from(zetesis_algebra::Stop) -> Self
+impl<E> core::marker::Forget for zetesis_algebra::Failure<E>
+impl<E> core::marker::Freeze for zetesis_algebra::Failure<E> where E: core::marker::Freeze
+impl<E> core::marker::Move for zetesis_algebra::Failure<E>
+impl<E> core::marker::Send for zetesis_algebra::Failure<E> where E: core::marker::Send
+impl<E> core::marker::Sync for zetesis_algebra::Failure<E> where E: core::marker::Sync
+impl<E> core::marker::Unpin for zetesis_algebra::Failure<E> where E: core::marker::Unpin
+impl<E> core::marker::UnsafeUnpin for zetesis_algebra::Failure<E> where E: core::marker::UnsafeUnpin
+impl<E> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Failure<E> where E: core::panic::unwind_safe::RefUnwindSafe
+impl<E> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Failure<E> where E: core::panic::unwind_safe::UnwindSafe
+pub enum zetesis_algebra::JoinMethod
+pub zetesis_algebra::JoinMethod::Hash
+pub zetesis_algebra::JoinMethod::SortedMerge
+impl core::clone::Clone for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::JoinMethod
+impl core::cmp::PartialEq for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::JoinMethod
+pub fn zetesis_algebra::JoinMethod::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::JoinMethod
+impl core::marker::StructuralPartialEq for zetesis_algebra::JoinMethod
+impl core::marker::Forget for zetesis_algebra::JoinMethod
+impl core::marker::Freeze for zetesis_algebra::JoinMethod
+impl core::marker::Move for zetesis_algebra::JoinMethod
+impl core::marker::Send for zetesis_algebra::JoinMethod
+impl core::marker::Sync for zetesis_algebra::JoinMethod
+impl core::marker::Unpin for zetesis_algebra::JoinMethod
+impl core::marker::UnsafeUnpin for zetesis_algebra::JoinMethod
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::JoinMethod
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::JoinMethod
+pub enum zetesis_algebra::LayoutError
+pub zetesis_algebra::LayoutError::Duplicate
+pub zetesis_algebra::LayoutError::EmptyWidth
+pub zetesis_algebra::LayoutError::LengthMismatch
+pub zetesis_algebra::LayoutError::Unsorted
+impl core::clone::Clone for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::LayoutError
+impl core::cmp::PartialEq for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::LayoutError
+pub fn zetesis_algebra::LayoutError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::LayoutError
+impl core::marker::StructuralPartialEq for zetesis_algebra::LayoutError
+impl core::marker::Forget for zetesis_algebra::LayoutError
+impl core::marker::Freeze for zetesis_algebra::LayoutError
+impl core::marker::Move for zetesis_algebra::LayoutError
+impl core::marker::Send for zetesis_algebra::LayoutError
+impl core::marker::Sync for zetesis_algebra::LayoutError
+impl core::marker::Unpin for zetesis_algebra::LayoutError
+impl core::marker::UnsafeUnpin for zetesis_algebra::LayoutError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::LayoutError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::LayoutError
+pub enum zetesis_algebra::LocalQuota
+impl core::fmt::Debug for zetesis_algebra::LocalQuota
+pub fn zetesis_algebra::LocalQuota::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl zetesis_algebra::Quota for zetesis_algebra::LocalQuota
+pub type zetesis_algebra::LocalQuota::Error = zetesis_algebra::Stop
+pub fn zetesis_algebra::LocalQuota::refund(&mut self, u64)
+pub fn zetesis_algebra::LocalQuota::replenish(&mut self, &mut u64, u64, u64) -> core::result::Result<(), zetesis_algebra::Failure<Self::Error>>
+pub fn zetesis_algebra::LocalQuota::reserve(&mut self, u64) -> core::result::Result<u64, zetesis_algebra::Stop>
+impl core::marker::Forget for zetesis_algebra::LocalQuota
+impl core::marker::Freeze for zetesis_algebra::LocalQuota
+impl core::marker::Move for zetesis_algebra::LocalQuota
+impl core::marker::Send for zetesis_algebra::LocalQuota
+impl core::marker::Sync for zetesis_algebra::LocalQuota
+impl core::marker::Unpin for zetesis_algebra::LocalQuota
+impl core::marker::UnsafeUnpin for zetesis_algebra::LocalQuota
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::LocalQuota
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::LocalQuota
+pub enum zetesis_algebra::MeterBytesError
+pub zetesis_algebra::MeterBytesError::Allocation
+pub zetesis_algebra::MeterBytesError::Limit
+pub zetesis_algebra::MeterBytesError::Limit::limit: u128
+pub zetesis_algebra::MeterBytesError::Limit::observed: u128
+pub zetesis_algebra::MeterBytesError::Overflow
+impl core::clone::Clone for zetesis_algebra::MeterBytesError
+pub fn zetesis_algebra::MeterBytesError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::MeterBytesError
+impl core::cmp::PartialEq for zetesis_algebra::MeterBytesError
+pub fn zetesis_algebra::MeterBytesError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::MeterBytesError
+pub fn zetesis_algebra::MeterBytesError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::MeterBytesError
+impl core::marker::StructuralPartialEq for zetesis_algebra::MeterBytesError
+impl core::marker::Forget for zetesis_algebra::MeterBytesError
+impl core::marker::Freeze for zetesis_algebra::MeterBytesError
+impl core::marker::Move for zetesis_algebra::MeterBytesError
+impl core::marker::Send for zetesis_algebra::MeterBytesError
+impl core::marker::Sync for zetesis_algebra::MeterBytesError
+impl core::marker::Unpin for zetesis_algebra::MeterBytesError
+impl core::marker::UnsafeUnpin for zetesis_algebra::MeterBytesError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::MeterBytesError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::MeterBytesError
+pub enum zetesis_algebra::MeterCountError
+pub zetesis_algebra::MeterCountError::Limit
+pub zetesis_algebra::MeterCountError::Limit::limit: usize
+pub zetesis_algebra::MeterCountError::Limit::observed: usize
+pub zetesis_algebra::MeterCountError::Overflow
+impl core::clone::Clone for zetesis_algebra::MeterCountError
+pub fn zetesis_algebra::MeterCountError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::MeterCountError
+impl core::cmp::PartialEq for zetesis_algebra::MeterCountError
+pub fn zetesis_algebra::MeterCountError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::MeterCountError
+pub fn zetesis_algebra::MeterCountError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::MeterCountError
+impl core::marker::StructuralPartialEq for zetesis_algebra::MeterCountError
+impl core::marker::Forget for zetesis_algebra::MeterCountError
+impl core::marker::Freeze for zetesis_algebra::MeterCountError
+impl core::marker::Move for zetesis_algebra::MeterCountError
+impl core::marker::Send for zetesis_algebra::MeterCountError
+impl core::marker::Sync for zetesis_algebra::MeterCountError
+impl core::marker::Unpin for zetesis_algebra::MeterCountError
+impl core::marker::UnsafeUnpin for zetesis_algebra::MeterCountError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::MeterCountError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::MeterCountError
+pub enum zetesis_algebra::MeterWideCountError
+pub zetesis_algebra::MeterWideCountError::Limit
+pub zetesis_algebra::MeterWideCountError::Limit::limit: u128
+pub zetesis_algebra::MeterWideCountError::Limit::observed: u128
+pub zetesis_algebra::MeterWideCountError::Overflow
+impl core::clone::Clone for zetesis_algebra::MeterWideCountError
+pub fn zetesis_algebra::MeterWideCountError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::MeterWideCountError
+impl core::cmp::PartialEq for zetesis_algebra::MeterWideCountError
+pub fn zetesis_algebra::MeterWideCountError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::MeterWideCountError
+pub fn zetesis_algebra::MeterWideCountError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::MeterWideCountError
+impl core::marker::StructuralPartialEq for zetesis_algebra::MeterWideCountError
+impl core::marker::Forget for zetesis_algebra::MeterWideCountError
+impl core::marker::Freeze for zetesis_algebra::MeterWideCountError
+impl core::marker::Move for zetesis_algebra::MeterWideCountError
+impl core::marker::Send for zetesis_algebra::MeterWideCountError
+impl core::marker::Sync for zetesis_algebra::MeterWideCountError
+impl core::marker::Unpin for zetesis_algebra::MeterWideCountError
+impl core::marker::UnsafeUnpin for zetesis_algebra::MeterWideCountError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::MeterWideCountError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::MeterWideCountError
+pub enum zetesis_algebra::MeterWorkError
+pub zetesis_algebra::MeterWorkError::Limit
+pub zetesis_algebra::MeterWorkError::Limit::limit: u128
+pub zetesis_algebra::MeterWorkError::Limit::observed: u128
+pub zetesis_algebra::MeterWorkError::Overflow
+impl core::clone::Clone for zetesis_algebra::MeterWorkError
+pub fn zetesis_algebra::MeterWorkError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::MeterWorkError
+impl core::cmp::PartialEq for zetesis_algebra::MeterWorkError
+pub fn zetesis_algebra::MeterWorkError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::MeterWorkError
+pub fn zetesis_algebra::MeterWorkError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::MeterWorkError
+impl core::marker::StructuralPartialEq for zetesis_algebra::MeterWorkError
+impl core::marker::Forget for zetesis_algebra::MeterWorkError
+impl core::marker::Freeze for zetesis_algebra::MeterWorkError
+impl core::marker::Move for zetesis_algebra::MeterWorkError
+impl core::marker::Send for zetesis_algebra::MeterWorkError
+impl core::marker::Sync for zetesis_algebra::MeterWorkError
+impl core::marker::Unpin for zetesis_algebra::MeterWorkError
+impl core::marker::UnsafeUnpin for zetesis_algebra::MeterWorkError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::MeterWorkError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::MeterWorkError
+pub enum zetesis_algebra::Schedule
+pub zetesis_algebra::Schedule::FilterOnly
+pub zetesis_algebra::Schedule::Generating
+impl core::clone::Clone for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Schedule
+impl core::cmp::PartialEq for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Schedule
+pub fn zetesis_algebra::Schedule::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::Schedule
+impl core::marker::StructuralPartialEq for zetesis_algebra::Schedule
+impl core::marker::Forget for zetesis_algebra::Schedule
+impl core::marker::Freeze for zetesis_algebra::Schedule
+impl core::marker::Move for zetesis_algebra::Schedule
+impl core::marker::Send for zetesis_algebra::Schedule
+impl core::marker::Sync for zetesis_algebra::Schedule
+impl core::marker::Unpin for zetesis_algebra::Schedule
+impl core::marker::UnsafeUnpin for zetesis_algebra::Schedule
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Schedule
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Schedule
+pub enum zetesis_algebra::Stop
+pub zetesis_algebra::Stop::Allocation
+pub zetesis_algebra::Stop::Cancelled
+pub zetesis_algebra::Stop::CandidateLimit
+pub zetesis_algebra::Stop::CarrierLimit
+pub zetesis_algebra::Stop::Deadline
+pub zetesis_algebra::Stop::DerivedAtomLimit
+pub zetesis_algebra::Stop::InvalidProgram
+pub zetesis_algebra::Stop::RoundLimit
+pub zetesis_algebra::Stop::StorageLimit
+pub zetesis_algebra::Stop::WorkLimit
+pub zetesis_algebra::Stop::WrongProgram
+impl core::clone::Clone for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Stop
+impl core::cmp::PartialEq for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::eq(&self, &Self) -> bool
+impl core::error::Error for zetesis_algebra::Stop
+impl core::fmt::Debug for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::Stop
+impl core::marker::StructuralPartialEq for zetesis_algebra::Stop
+impl zetesis_algebra::Refusal for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::from_stop(zetesis_algebra::Stop) -> Self
+pub fn zetesis_algebra::Stop::is_resource_refusal(&self) -> bool
+impl<E> core::convert::From<zetesis_algebra::Stop> for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::from(zetesis_algebra::Stop) -> Self
+impl core::marker::Forget for zetesis_algebra::Stop
+impl core::marker::Freeze for zetesis_algebra::Stop
+impl core::marker::Move for zetesis_algebra::Stop
+impl core::marker::Send for zetesis_algebra::Stop
+impl core::marker::Sync for zetesis_algebra::Stop
+impl core::marker::Unpin for zetesis_algebra::Stop
+impl core::marker::UnsafeUnpin for zetesis_algebra::Stop
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Stop
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Stop
+pub enum zetesis_algebra::TemplateError
+pub zetesis_algebra::TemplateError::MissingHead
+pub zetesis_algebra::TemplateError::Slot
+impl core::clone::Clone for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::TemplateError
+impl core::cmp::PartialEq for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::TemplateError
+pub fn zetesis_algebra::TemplateError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::TemplateError
+impl core::marker::StructuralPartialEq for zetesis_algebra::TemplateError
+impl core::marker::Forget for zetesis_algebra::TemplateError
+impl core::marker::Freeze for zetesis_algebra::TemplateError
+impl core::marker::Move for zetesis_algebra::TemplateError
+impl core::marker::Send for zetesis_algebra::TemplateError
+impl core::marker::Sync for zetesis_algebra::TemplateError
+impl core::marker::Unpin for zetesis_algebra::TemplateError
+impl core::marker::UnsafeUnpin for zetesis_algebra::TemplateError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::TemplateError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::TemplateError
+pub struct zetesis_algebra::Atoms
+impl zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::column(&self, usize) -> &[i32]
+pub fn zetesis_algebra::Atoms::contains(&self, &[i32]) -> bool
+pub fn zetesis_algebra::Atoms::contains_with<E>(&self, &[i32], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E> + ?core::marker::Sized) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::Atoms::empty(usize) -> Self
+pub fn zetesis_algebra::Atoms::from_sorted_unique(alloc::vec::Vec<alloc::vec::Vec<i32>>) -> core::result::Result<Self, zetesis_algebra::LayoutError>
+pub fn zetesis_algebra::Atoms::from_unsorted<E>(&[alloc::vec::Vec<i32>], &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<Self, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::Atoms::is_empty(&self) -> bool
+pub fn zetesis_algebra::Atoms::len(&self) -> usize
+pub fn zetesis_algebra::Atoms::to_rows(&self) -> alloc::vec::Vec<alloc::vec::Vec<i32>>
+pub fn zetesis_algebra::Atoms::width(&self) -> usize
+impl core::clone::Clone for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Atoms
+impl core::cmp::PartialEq for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Atoms
+pub fn zetesis_algebra::Atoms::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Atoms
+impl core::marker::Forget for zetesis_algebra::Atoms
+impl core::marker::Freeze for zetesis_algebra::Atoms
+impl core::marker::Move for zetesis_algebra::Atoms
+impl core::marker::Send for zetesis_algebra::Atoms
+impl core::marker::Sync for zetesis_algebra::Atoms
+impl core::marker::Unpin for zetesis_algebra::Atoms
+impl core::marker::UnsafeUnpin for zetesis_algebra::Atoms
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Atoms
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Atoms
+pub struct zetesis_algebra::Bindings
+impl zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::column(&self, usize) -> &[i32]
+pub fn zetesis_algebra::Bindings::empty(usize) -> Self
+pub fn zetesis_algebra::Bindings::from_columns(alloc::vec::Vec<alloc::vec::Vec<i32>>) -> core::result::Result<Self, zetesis_algebra::LayoutError>
+pub fn zetesis_algebra::Bindings::is_empty(&self) -> bool
+pub fn zetesis_algebra::Bindings::len(&self) -> usize
+pub fn zetesis_algebra::Bindings::row_into(&self, usize, &mut [i32])
+pub fn zetesis_algebra::Bindings::row_range(&self) -> core::ops::range::Range<usize>
+pub fn zetesis_algebra::Bindings::to_rows(&self) -> alloc::vec::Vec<alloc::vec::Vec<i32>>
+pub fn zetesis_algebra::Bindings::width(&self) -> usize
+impl core::clone::Clone for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Bindings
+impl core::cmp::PartialEq for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Bindings
+pub fn zetesis_algebra::Bindings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Bindings
+impl core::marker::Forget for zetesis_algebra::Bindings
+impl core::marker::Freeze for zetesis_algebra::Bindings
+impl core::marker::Move for zetesis_algebra::Bindings
+impl core::marker::Send for zetesis_algebra::Bindings
+impl core::marker::Sync for zetesis_algebra::Bindings
+impl core::marker::Unpin for zetesis_algebra::Bindings
+impl core::marker::UnsafeUnpin for zetesis_algebra::Bindings
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Bindings
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Bindings
+pub struct zetesis_algebra::Cancellation
+impl zetesis_algebra::Cancellation
+pub fn zetesis_algebra::Cancellation::cancel(&self)
+pub fn zetesis_algebra::Cancellation::metered<'a, T, E: zetesis_algebra::Refusal>(&'a self, u64, impl core::ops::function::FnOnce(&mut zetesis_algebra::Meter<'a>) -> core::result::Result<T, E>) -> zetesis_algebra::Metered<T, E>
+pub fn zetesis_algebra::Cancellation::poll(&self) -> core::result::Result<(), zetesis_algebra::Stop>
+pub fn zetesis_algebra::Cancellation::polling(&self) -> zetesis_algebra::CancellationPoll<'_>
+pub fn zetesis_algebra::Cancellation::with_deadline(std::time::Instant) -> core::io::error::Result<Self>
+impl core::clone::Clone for zetesis_algebra::Cancellation
+pub fn zetesis_algebra::Cancellation::clone(&self) -> Self
+impl core::default::Default for zetesis_algebra::Cancellation
+pub fn zetesis_algebra::Cancellation::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::Cancellation
+pub fn zetesis_algebra::Cancellation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_algebra::Cancellation
+impl core::marker::Freeze for zetesis_algebra::Cancellation
+impl core::marker::Move for zetesis_algebra::Cancellation
+impl core::marker::Send for zetesis_algebra::Cancellation
+impl core::marker::Sync for zetesis_algebra::Cancellation
+impl core::marker::Unpin for zetesis_algebra::Cancellation
+impl core::marker::UnsafeUnpin for zetesis_algebra::Cancellation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Cancellation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Cancellation
+pub struct zetesis_algebra::CancellationPoll<'a>
+impl zetesis_algebra::CancellationPoll<'_>
+pub fn zetesis_algebra::CancellationPoll<'_>::poll(&self) -> core::result::Result<(), zetesis_algebra::Stop>
+pub fn zetesis_algebra::CancellationPoll<'_>::poll_deadline(&self) -> core::result::Result<(), zetesis_algebra::Stop>
+impl<'a> core::clone::Clone for zetesis_algebra::CancellationPoll<'a>
+pub fn zetesis_algebra::CancellationPoll<'a>::clone(&self) -> Self
+impl<'a> core::fmt::Debug for zetesis_algebra::CancellationPoll<'a>
+pub fn zetesis_algebra::CancellationPoll<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Forget for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Freeze for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Move for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Send for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Sync for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::Unpin for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::marker::UnsafeUnpin for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::CancellationPoll<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::CancellationPoll<'a>
+pub struct zetesis_algebra::CancellationRun
+impl zetesis_algebra::CancellationRun
+pub fn zetesis_algebra::CancellationRun::cancellation(&self) -> &zetesis_algebra::Cancellation
+impl core::fmt::Debug for zetesis_algebra::CancellationRun
+pub fn zetesis_algebra::CancellationRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::ops::drop::Drop for zetesis_algebra::CancellationRun
+pub fn zetesis_algebra::CancellationRun::drop(&mut self)
+impl core::marker::Forget for zetesis_algebra::CancellationRun
+impl core::marker::Freeze for zetesis_algebra::CancellationRun
+impl core::marker::Move for zetesis_algebra::CancellationRun
+impl core::marker::Send for zetesis_algebra::CancellationRun
+impl core::marker::Sync for zetesis_algebra::CancellationRun
+impl core::marker::Unpin for zetesis_algebra::CancellationRun
+impl core::marker::UnsafeUnpin for zetesis_algebra::CancellationRun
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::CancellationRun
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::CancellationRun
+pub struct zetesis_algebra::CancellationSlot
+impl zetesis_algebra::CancellationSlot
+pub fn zetesis_algebra::CancellationSlot::cancel(&self)
+pub fn zetesis_algebra::CancellationSlot::clear(&self)
+pub fn zetesis_algebra::CancellationSlot::open(&self, core::option::Option<std::time::Instant>) -> core::result::Result<zetesis_algebra::CancellationRun, zetesis_algebra::CancellationSlotError>
+impl core::clone::Clone for zetesis_algebra::CancellationSlot
+pub fn zetesis_algebra::CancellationSlot::clone(&self) -> Self
+impl core::default::Default for zetesis_algebra::CancellationSlot
+pub fn zetesis_algebra::CancellationSlot::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::CancellationSlot
+pub fn zetesis_algebra::CancellationSlot::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_algebra::CancellationSlot
+impl core::marker::Freeze for zetesis_algebra::CancellationSlot
+impl core::marker::Move for zetesis_algebra::CancellationSlot
+impl core::marker::Send for zetesis_algebra::CancellationSlot
+impl core::marker::Sync for zetesis_algebra::CancellationSlot
+impl core::marker::Unpin for zetesis_algebra::CancellationSlot
+impl core::marker::UnsafeUnpin for zetesis_algebra::CancellationSlot
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::CancellationSlot
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::CancellationSlot
+pub struct zetesis_algebra::ColumnLayout
+impl zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::column_stride(self) -> u32
+pub fn zetesis_algebra::ColumnLayout::packed(usize, usize) -> core::option::Option<Self>
+pub fn zetesis_algebra::ColumnLayout::rows(self) -> u32
+pub fn zetesis_algebra::ColumnLayout::width(self) -> u32
+impl core::clone::Clone for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::ColumnLayout
+impl core::cmp::PartialEq for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::ColumnLayout
+pub fn zetesis_algebra::ColumnLayout::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::ColumnLayout
+impl core::marker::StructuralPartialEq for zetesis_algebra::ColumnLayout
+impl core::marker::Forget for zetesis_algebra::ColumnLayout
+impl core::marker::Freeze for zetesis_algebra::ColumnLayout
+impl core::marker::Move for zetesis_algebra::ColumnLayout
+impl core::marker::Send for zetesis_algebra::ColumnLayout
+impl core::marker::Sync for zetesis_algebra::ColumnLayout
+impl core::marker::Unpin for zetesis_algebra::ColumnLayout
+impl core::marker::UnsafeUnpin for zetesis_algebra::ColumnLayout
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::ColumnLayout
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::ColumnLayout
+pub struct zetesis_algebra::Cpu
+impl core::clone::Clone for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::clone(&self) -> Self
+impl core::default::Default for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::operators::Cpu
+impl zetesis_algebra::operators::RelationalOps for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::Cpu::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::Cpu::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::Cpu::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+impl core::marker::Forget for zetesis_algebra::operators::Cpu
+impl core::marker::Freeze for zetesis_algebra::operators::Cpu
+impl core::marker::Move for zetesis_algebra::operators::Cpu
+impl core::marker::Send for zetesis_algebra::operators::Cpu
+impl core::marker::Sync for zetesis_algebra::operators::Cpu
+impl core::marker::Unpin for zetesis_algebra::operators::Cpu
+impl core::marker::UnsafeUnpin for zetesis_algebra::operators::Cpu
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::operators::Cpu
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::operators::Cpu
+pub struct zetesis_algebra::EnumerationStats
+pub zetesis_algebra::EnumerationStats::candidates: u64
+pub zetesis_algebra::EnumerationStats::expression_evaluations: u64
+pub zetesis_algebra::EnumerationStats::integer_comparisons: u64
+pub zetesis_algebra::EnumerationStats::retained: u64
+impl core::clone::Clone for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::EnumerationStats
+impl core::cmp::PartialEq for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::EnumerationStats
+pub fn zetesis_algebra::EnumerationStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::EnumerationStats
+impl core::marker::StructuralPartialEq for zetesis_algebra::EnumerationStats
+impl core::marker::Forget for zetesis_algebra::EnumerationStats
+impl core::marker::Freeze for zetesis_algebra::EnumerationStats
+impl core::marker::Move for zetesis_algebra::EnumerationStats
+impl core::marker::Send for zetesis_algebra::EnumerationStats
+impl core::marker::Sync for zetesis_algebra::EnumerationStats
+impl core::marker::Unpin for zetesis_algebra::EnumerationStats
+impl core::marker::UnsafeUnpin for zetesis_algebra::EnumerationStats
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::EnumerationStats
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::EnumerationStats
+pub struct zetesis_algebra::JoinStats
+pub zetesis_algebra::JoinStats::comparisons: u64
+pub zetesis_algebra::JoinStats::output_rows: u64
+pub zetesis_algebra::JoinStats::probes: u64
+impl core::clone::Clone for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::JoinStats
+impl core::cmp::PartialEq for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::JoinStats
+pub fn zetesis_algebra::JoinStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::JoinStats
+impl core::marker::StructuralPartialEq for zetesis_algebra::JoinStats
+impl core::marker::Forget for zetesis_algebra::JoinStats
+impl core::marker::Freeze for zetesis_algebra::JoinStats
+impl core::marker::Move for zetesis_algebra::JoinStats
+impl core::marker::Send for zetesis_algebra::JoinStats
+impl core::marker::Sync for zetesis_algebra::JoinStats
+impl core::marker::Unpin for zetesis_algebra::JoinStats
+impl core::marker::UnsafeUnpin for zetesis_algebra::JoinStats
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::JoinStats
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::JoinStats
+pub struct zetesis_algebra::Meter<'a, Q: zetesis_algebra::Quota + ?core::marker::Sized>
+impl zetesis_algebra::Meter<'static>
+pub fn zetesis_algebra::Meter<'static>::charge_receipt(&mut u64, u128, u64) -> core::result::Result<(), zetesis_algebra::MeterWorkError>
+pub fn zetesis_algebra::Meter<'static>::check_count(usize, usize, usize) -> core::result::Result<usize, zetesis_algebra::MeterCountError>
+pub fn zetesis_algebra::Meter<'static>::check_receipt(u64, u128, u64) -> core::result::Result<u64, zetesis_algebra::MeterWorkError>
+pub fn zetesis_algebra::Meter<'static>::check_wide_count(u128, u128, u128) -> core::result::Result<u128, zetesis_algebra::MeterWideCountError>
+pub fn zetesis_algebra::Meter<'static>::check_wide_receipt(u128, u128, u128) -> core::result::Result<u128, zetesis_algebra::MeterWorkError>
+pub const fn zetesis_algebra::Meter<'static>::local(u64) -> Self
+pub fn zetesis_algebra::Meter<'static>::under_reservation<R, T, E>(R, impl core::ops::function::FnOnce(u64) -> core::result::Result<(T, u64), E>) -> core::result::Result<(T, u64), zetesis_algebra::Failure<E>> where R: zetesis_algebra::Reservation, E: zetesis_algebra::Refusal
+impl<'a, Q: zetesis_algebra::Quota + ?core::marker::Sized> zetesis_algebra::Meter<'a, Q>
+pub fn zetesis_algebra::Meter<'a, Q>::bounded<T>(&mut self, u64, impl core::ops::function::FnOnce() -> (T, u64)) -> core::result::Result<T, zetesis_algebra::Failure<<Q as zetesis_algebra::Quota>::Error>>
+pub const fn zetesis_algebra::Meter<'a, Q>::charged(&self) -> u64
+pub fn zetesis_algebra::Meter<'a, Q>::poll(&self) -> core::result::Result<(), zetesis_algebra::Stop>
+pub fn zetesis_algebra::Meter<'a, Q>::refund(&mut self)
+pub const fn zetesis_algebra::Meter<'a, Q>::remaining(&self) -> u64
+pub fn zetesis_algebra::Meter<'a, Q>::reserved(&'a mut Q) -> Self
+pub fn zetesis_algebra::Meter<'a, Q>::tick(&mut self) -> core::result::Result<(), zetesis_algebra::Failure<<Q as zetesis_algebra::Quota>::Error>>
+pub fn zetesis_algebra::Meter<'a, Q>::tick_within(&mut self, &mut u64) -> core::result::Result<bool, zetesis_algebra::Failure<<Q as zetesis_algebra::Quota>::Error>>
+impl<'a> zetesis_algebra::Meter<'a>
+pub fn zetesis_algebra::Meter<'a>::absorb(&mut self, u64) -> core::result::Result<(), zetesis_algebra::ChargeError>
+pub fn zetesis_algebra::Meter<'a>::charge(&mut self) -> core::result::Result<(), zetesis_algebra::ChargeError>
+pub const fn zetesis_algebra::Meter<'a>::limit(&self) -> u64
+impl<Q: zetesis_algebra::Quota + ?core::marker::Sized> zetesis_algebra::Meter<'_, Q>
+pub fn zetesis_algebra::Meter<'_, Q>::within<T>(&mut self, &mut u64, impl core::ops::function::FnOnce(&mut Self) -> core::result::Result<T, zetesis_algebra::Failure<<Q as zetesis_algebra::Quota>::Error>>) -> core::result::Result<core::option::Option<T>, zetesis_algebra::Failure<<Q as zetesis_algebra::Quota>::Error>>
+impl<'a, Q: core::fmt::Debug + zetesis_algebra::Quota + ?core::marker::Sized> core::fmt::Debug for zetesis_algebra::Meter<'a, Q>
+pub fn zetesis_algebra::Meter<'a, Q>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a, Q> core::marker::Forget for zetesis_algebra::Meter<'a, Q> where Q: ?core::marker::Sized
+impl<'a, Q> core::marker::Freeze for zetesis_algebra::Meter<'a, Q> where Q: ?core::marker::Sized
+impl<'a, Q> core::marker::Move for zetesis_algebra::Meter<'a, Q> where Q: ?core::marker::Sized
+impl<'a, Q> core::marker::Send for zetesis_algebra::Meter<'a, Q> where Q: core::marker::Send + ?core::marker::Sized
+impl<'a, Q> core::marker::Sync for zetesis_algebra::Meter<'a, Q> where Q: core::marker::Sync + ?core::marker::Sized
+impl<'a, Q> core::marker::Unpin for zetesis_algebra::Meter<'a, Q> where Q: ?core::marker::Sized
+impl<'a, Q> core::marker::UnsafeUnpin for zetesis_algebra::Meter<'a, Q> where Q: ?core::marker::Sized
+impl<'a, Q> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Meter<'a, Q> where Q: core::panic::unwind_safe::RefUnwindSafe + ?core::marker::Sized
+impl<'a, Q> !core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Meter<'a, Q>
+#[repr(transparent)] pub struct zetesis_algebra::MeterBytes
+impl zetesis_algebra::MeterBytes
+pub fn zetesis_algebra::MeterBytes::check(u128, u128) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub const fn zetesis_algebra::MeterBytes::new() -> Self
+pub fn zetesis_algebra::MeterBytes::observe(&mut self, u128, u128, &mut u128) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub fn zetesis_algebra::MeterBytes::observe_peak(u128, u128, &mut u128) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub fn zetesis_algebra::MeterBytes::observe_peak_u64(u64, u64, &mut u64) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub fn zetesis_algebra::MeterBytes::observe_peak_usize(usize, usize, &mut usize) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub fn zetesis_algebra::MeterBytes::release<T>(&mut self, alloc::vec::Vec<T>) -> core::result::Result<(), zetesis_algebra::MeterBytesError>
+pub fn zetesis_algebra::MeterBytes::reserve<T>(&mut self, usize, u128, &mut u128) -> core::result::Result<alloc::vec::Vec<T>, zetesis_algebra::MeterBytesError>
+impl core::default::Default for zetesis_algebra::MeterBytes
+pub fn zetesis_algebra::MeterBytes::default() -> Self
+impl core::fmt::Debug for zetesis_algebra::MeterBytes
+pub fn zetesis_algebra::MeterBytes::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_algebra::MeterBytes
+impl core::marker::Freeze for zetesis_algebra::MeterBytes
+impl core::marker::Move for zetesis_algebra::MeterBytes
+impl core::marker::Send for zetesis_algebra::MeterBytes
+impl core::marker::Sync for zetesis_algebra::MeterBytes
+impl core::marker::Unpin for zetesis_algebra::MeterBytes
+impl core::marker::UnsafeUnpin for zetesis_algebra::MeterBytes
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::MeterBytes
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::MeterBytes
+pub struct zetesis_algebra::Metered<T, E>
+pub zetesis_algebra::Metered::charged: u64
+pub zetesis_algebra::Metered::result: core::result::Result<T, E>
+impl<T: core::clone::Clone, E: core::clone::Clone> core::clone::Clone for zetesis_algebra::Metered<T, E>
+pub fn zetesis_algebra::Metered<T, E>::clone(&self) -> Self
+impl<T: core::cmp::Eq, E: core::cmp::Eq> core::cmp::Eq for zetesis_algebra::Metered<T, E>
+impl<T: core::cmp::PartialEq, E: core::cmp::PartialEq> core::cmp::PartialEq for zetesis_algebra::Metered<T, E>
+pub fn zetesis_algebra::Metered<T, E>::eq(&self, &Self) -> bool
+impl<T: core::cmp::PartialEq, E: core::cmp::PartialEq> core::marker::StructuralPartialEq for zetesis_algebra::Metered<T, E>
+impl<T: core::fmt::Debug, E: core::fmt::Debug> core::fmt::Debug for zetesis_algebra::Metered<T, E>
+pub fn zetesis_algebra::Metered<T, E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T: core::marker::Copy, E: core::marker::Copy> core::marker::Copy for zetesis_algebra::Metered<T, E>
+impl<T, E> core::marker::Forget for zetesis_algebra::Metered<T, E>
+impl<T, E> core::marker::Freeze for zetesis_algebra::Metered<T, E> where T: core::marker::Freeze, E: core::marker::Freeze
+impl<T, E> core::marker::Move for zetesis_algebra::Metered<T, E>
+impl<T, E> core::marker::Send for zetesis_algebra::Metered<T, E> where E: core::marker::Send, T: core::marker::Send
+impl<T, E> core::marker::Sync for zetesis_algebra::Metered<T, E> where E: core::marker::Sync, T: core::marker::Sync
+impl<T, E> core::marker::Unpin for zetesis_algebra::Metered<T, E> where E: core::marker::Unpin, T: core::marker::Unpin
+impl<T, E> core::marker::UnsafeUnpin for zetesis_algebra::Metered<T, E> where T: core::marker::UnsafeUnpin, E: core::marker::UnsafeUnpin
+impl<T, E> core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Metered<T, E> where T: core::panic::unwind_safe::RefUnwindSafe, E: core::panic::unwind_safe::RefUnwindSafe
+impl<T, E> core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Metered<T, E> where T: core::panic::unwind_safe::UnwindSafe, E: core::panic::unwind_safe::UnwindSafe
+pub struct zetesis_algebra::PermitLease
+impl zetesis_algebra::PermitLease
+pub fn zetesis_algebra::PermitLease::give_back(&self, u64)
+pub const fn zetesis_algebra::PermitLease::new() -> Self
+pub fn zetesis_algebra::PermitLease::renew<E>(&self, impl core::ops::function::FnOnce(zetesis_algebra::PermitSettlement) -> core::result::Result<core::option::Option<u64>, E>) -> core::result::Result<bool, E>
+pub fn zetesis_algebra::PermitLease::settle(&self, impl core::ops::function::FnOnce(zetesis_algebra::PermitSettlement))
+pub fn zetesis_algebra::PermitLease::take<E>(&self, u64, impl core::ops::function::FnMut() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn zetesis_algebra::PermitLease::take_up_to<E>(&self, u64, impl core::ops::function::FnOnce() -> core::result::Result<(), E>) -> core::result::Result<u64, E>
+pub fn zetesis_algebra::PermitLease::tick<E>(&self, impl core::ops::function::FnOnce() -> core::result::Result<(), E>) -> core::result::Result<(), E>
+impl core::default::Default for zetesis_algebra::PermitLease
+pub fn zetesis_algebra::PermitLease::default() -> Self
+impl core::marker::Forget for zetesis_algebra::PermitLease
+impl !core::marker::Freeze for zetesis_algebra::PermitLease
+impl core::marker::Move for zetesis_algebra::PermitLease
+impl core::marker::Send for zetesis_algebra::PermitLease
+impl !core::marker::Sync for zetesis_algebra::PermitLease
+impl core::marker::Unpin for zetesis_algebra::PermitLease
+impl core::marker::UnsafeUnpin for zetesis_algebra::PermitLease
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::PermitLease
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::PermitLease
+pub struct zetesis_algebra::PermitSettlement
+impl zetesis_algebra::PermitSettlement
+pub const fn zetesis_algebra::PermitSettlement::granted(&self) -> u64
+pub const fn zetesis_algebra::PermitSettlement::unused(&self) -> u64
+pub const fn zetesis_algebra::PermitSettlement::used(&self) -> u64
+impl core::clone::Clone for zetesis_algebra::PermitSettlement
+pub fn zetesis_algebra::PermitSettlement::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::PermitSettlement
+impl core::cmp::PartialEq for zetesis_algebra::PermitSettlement
+pub fn zetesis_algebra::PermitSettlement::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::PermitSettlement
+pub fn zetesis_algebra::PermitSettlement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_algebra::PermitSettlement
+impl core::marker::StructuralPartialEq for zetesis_algebra::PermitSettlement
+impl core::marker::Forget for zetesis_algebra::PermitSettlement
+impl core::marker::Freeze for zetesis_algebra::PermitSettlement
+impl core::marker::Move for zetesis_algebra::PermitSettlement
+impl core::marker::Send for zetesis_algebra::PermitSettlement
+impl core::marker::Sync for zetesis_algebra::PermitSettlement
+impl core::marker::Unpin for zetesis_algebra::PermitSettlement
+impl core::marker::UnsafeUnpin for zetesis_algebra::PermitSettlement
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::PermitSettlement
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::PermitSettlement
+pub struct zetesis_algebra::Template
+impl zetesis_algebra::Template
+pub fn zetesis_algebra::Template::new(usize) -> Self
+pub fn zetesis_algebra::Template::schedule(&self) -> zetesis_algebra::Schedule
+pub fn zetesis_algebra::Template::width(&self) -> usize
+pub fn zetesis_algebra::Template::with_abs(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_dependent_range(self, usize, i32, usize, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_eq(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_eq_const(self, usize, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_facts(self, usize, alloc::vec::Vec<i32>) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_ge(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_gt(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_head_const(self, i32) -> Self
+pub fn zetesis_algebra::Template::with_head_slot(self, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_head_slots(self, &[usize]) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_le(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_lt(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_ne(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_plus(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_quotient(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_range(self, usize, i32, i32) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_remainder(self, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+pub fn zetesis_algebra::Template::with_schedule(self, zetesis_algebra::Schedule) -> Self
+pub fn zetesis_algebra::Template::with_times(self, usize, usize, usize) -> core::result::Result<Self, zetesis_algebra::TemplateError>
+impl core::clone::Clone for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_algebra::Template
+impl core::cmp::PartialEq for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_algebra::Template
+pub fn zetesis_algebra::Template::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for zetesis_algebra::Template
+impl core::marker::Forget for zetesis_algebra::Template
+impl core::marker::Freeze for zetesis_algebra::Template
+impl core::marker::Move for zetesis_algebra::Template
+impl core::marker::Send for zetesis_algebra::Template
+impl core::marker::Sync for zetesis_algebra::Template
+impl core::marker::Unpin for zetesis_algebra::Template
+impl core::marker::UnsafeUnpin for zetesis_algebra::Template
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_algebra::Template
+impl core::panic::unwind_safe::UnwindSafe for zetesis_algebra::Template
+pub const zetesis_algebra::POLL_INTERVAL: u64
+pub trait zetesis_algebra::Class: zetesis_algebra::class::sealed::Sealed
+impl zetesis_algebra::class::Class for zetesis_algebra::class::AnswerSetsSought
+impl zetesis_algebra::class::Class for zetesis_algebra::class::Countermodels
+pub trait zetesis_algebra::Quota
+pub type zetesis_algebra::Quota::Error: zetesis_algebra::Refusal
+pub fn zetesis_algebra::Quota::refund(&mut self, u64)
+pub fn zetesis_algebra::Quota::replenish(&mut self, &mut u64, u64, u64) -> core::result::Result<(), zetesis_algebra::Failure<Self::Error>>
+pub fn zetesis_algebra::Quota::reserve(&mut self, u64) -> core::result::Result<u64, Self::Error>
+impl zetesis_algebra::Quota for zetesis_algebra::LocalQuota
+pub type zetesis_algebra::LocalQuota::Error = zetesis_algebra::Stop
+pub fn zetesis_algebra::LocalQuota::refund(&mut self, u64)
+pub fn zetesis_algebra::LocalQuota::replenish(&mut self, &mut u64, u64, u64) -> core::result::Result<(), zetesis_algebra::Failure<Self::Error>>
+pub fn zetesis_algebra::LocalQuota::reserve(&mut self, u64) -> core::result::Result<u64, zetesis_algebra::Stop>
+pub trait zetesis_algebra::Refusal: core::marker::Sized
+pub fn zetesis_algebra::Refusal::from_stop(zetesis_algebra::Stop) -> Self
+pub fn zetesis_algebra::Refusal::is_resource_refusal(&self) -> bool
+impl zetesis_algebra::Refusal for zetesis_algebra::Stop
+pub fn zetesis_algebra::Stop::from_stop(zetesis_algebra::Stop) -> Self
+pub fn zetesis_algebra::Stop::is_resource_refusal(&self) -> bool
+impl<E: zetesis_algebra::Refusal> zetesis_algebra::Refusal for zetesis_algebra::Failure<E>
+pub fn zetesis_algebra::Failure<E>::from_stop(zetesis_algebra::Stop) -> Self
+pub fn zetesis_algebra::Failure<E>::is_resource_refusal(&self) -> bool
+pub trait zetesis_algebra::RelationalOps
+pub fn zetesis_algebra::RelationalOps::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::RelationalOps::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::RelationalOps::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::RelationalOps::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::RelationalOps::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::RelationalOps::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+impl zetesis_algebra::operators::RelationalOps for zetesis_algebra::operators::Cpu
+pub fn zetesis_algebra::operators::Cpu::bind<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::filter<E>(&self, &zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::operators::Cpu::join<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::operators::Cpu::least<E, A, F>(&self, usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub fn zetesis_algebra::operators::Cpu::project<E>(&self, &zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::operators::Cpu::union<E>(&self, &zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub trait zetesis_algebra::Reservation
+pub fn zetesis_algebra::Reservation::allowance(&self) -> u64
+pub fn zetesis_algebra::Reservation::commit(self, u64)
+pub fn zetesis_algebra::bind<E>(&zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::filter<E>(&zetesis_algebra::Template, zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::join<E>(&zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &[usize], &[usize], zetesis_algebra::JoinMethod, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::JoinStats) -> core::result::Result<core::result::Result<zetesis_algebra::Bindings, zetesis_algebra::LayoutError>, E>
+pub fn zetesis_algebra::least<E, A, F>(usize, F, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E> where A: core::ops::function::FnMut(u64) -> core::result::Result<(), E>, F: core::ops::function::FnMut(&zetesis_algebra::Atoms, &mut A) -> core::result::Result<zetesis_algebra::Atoms, E>
+pub const fn zetesis_algebra::poll_due(u64, u64) -> bool
+pub fn zetesis_algebra::project<E>(&zetesis_algebra::Template, &zetesis_algebra::Bindings, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<core::result::Result<zetesis_algebra::Atoms, zetesis_algebra::TemplateError>, E>
+pub fn zetesis_algebra::rows<E>(&zetesis_algebra::Template, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>, &mut zetesis_algebra::EnumerationStats) -> core::result::Result<zetesis_algebra::Bindings, E>
+pub fn zetesis_algebra::union<E>(&zetesis_algebra::Atoms, &zetesis_algebra::Atoms, &mut impl core::ops::function::FnMut(u64) -> core::result::Result<(), E>) -> core::result::Result<zetesis_algebra::Atoms, E>
