@@ -7,6 +7,9 @@ Notable changes by release. Versions follow Semantic Versioning.
 ### Fixed
 
 - An interrupted optimization run now prints its incumbent model.
+- Safe programs that bind a symbol by copying an already safe variable now
+  solve. In release builds, a staged row whose width disagrees with the
+  admitted pattern count reports source activity rather than a foreign owner.
 
 ## 0.9.0 — 2026-11-30
 
