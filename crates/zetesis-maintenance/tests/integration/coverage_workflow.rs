@@ -778,6 +778,9 @@ fn the_oracle_gate_refuses_a_release_its_pin_file_does_not_name() {
         .env("CHECK_TEST_CLINGO_VERSION", &repository_pin)
         .bounded_output();
     assert_eq!(result.status.code(), Some(2));
+    let expected =
+        format!("Oracle checks require clingo 9.9.9; found clingo version {repository_pin}\n");
+    assert_eq!(String::from_utf8_lossy(&result.stderr), expected);
     let trace = fs::read_to_string(fixture.root().join("trace")).unwrap_or_default();
     assert!(!trace.contains("cargo test "), "{trace}");
     assert!(!fixture.root().join("target/oracle-checks").exists());

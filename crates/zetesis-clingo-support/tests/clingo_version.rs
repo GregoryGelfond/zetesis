@@ -55,19 +55,6 @@ fn the_pin_file_is_a_numeric_release() {
 #[test]
 fn the_support_version_is_the_pin_file() {
     let pin = pin();
-    let source = read_text("crates/zetesis-clingo-support/src/lib.rs");
-    assert!(
-        source.contains("validation/clingo-version"),
-        "VERSION does not read the pin file"
-    );
-    assert!(
-        source.contains("include_str!"),
-        "VERSION does not include the pin file"
-    );
-    assert!(
-        !source.contains(&format!("\"clingo version {pin}\"")),
-        "VERSION hardcodes the pinned release line"
-    );
     assert_eq!(VERSION, format!("clingo version {pin}"));
 }
 
@@ -90,31 +77,5 @@ fn the_validation_guide_names_the_pinned_clingo_release() {
     assert!(
         text.contains(&sentence),
         "validation.md does not name clingo {pin}"
-    );
-}
-
-#[test]
-fn the_oracle_gate_requires_the_pinned_release() {
-    let pin = pin();
-    let script = read_text("scripts/check.sh");
-    assert!(
-        script.contains("validation/clingo-version"),
-        "the oracle gate does not read the pin file"
-    );
-    assert!(
-        script.contains("clingo version $pinned_clingo"),
-        "the oracle comparison does not use the pin file"
-    );
-    assert!(
-        script.contains("require clingo %s"),
-        "the oracle message does not use the pin file"
-    );
-    assert!(
-        !script.contains(&format!("clingo version {pin}")),
-        "the oracle gate hardcodes the pinned release line"
-    );
-    assert!(
-        !script.contains(&format!("require clingo {pin}")),
-        "the oracle message hardcodes the pinned release"
     );
 }

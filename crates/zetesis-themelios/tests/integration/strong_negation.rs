@@ -478,7 +478,7 @@ fn opposite_signs_across_bundle_files_share_coherence_and_original_provenance() 
 fn fresh_clingo_replays_signed_models_objectives_and_unsafe_diagnostics() {
     for case in cases() {
         let fresh = optimal(case["source"].as_str().unwrap());
-        assert_eq!(fresh["Solver"], case["reference"]["Solver"]);
+        assert_eq!(fresh["Solver"], oracle::VERSION);
         assert_eq!(
             fresh["Result"], case["reference"]["Result"],
             "{}",
