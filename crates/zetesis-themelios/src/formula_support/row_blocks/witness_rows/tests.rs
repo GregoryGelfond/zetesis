@@ -1029,3 +1029,16 @@ fn a_reused_prefix_longer_than_its_row_is_rejected() {
         first: false,
     });
 }
+
+#[cfg(not(debug_assertions))]
+#[test]
+fn an_illegal_staged_width_reports_source_activity_in_release() {
+    let error = super::WitnessWidth {
+        rows: 1,
+        unchanged: 0,
+        expected: 2,
+        first: false,
+    }
+    .require(crate::test_support::location());
+    assert!(matches!(error, Err(FormulaFailure::SourceActivity { .. })));
+}
