@@ -1,0 +1,86 @@
+# 0016 Rust API breaks in 0.10.0: deprecate first or clean break
+
+**Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented.
+
+**Date:** 2026-12-10
+
+## Decision
+
+Card: to be recorded: the owner's 2026-12-08 decision recorded as OD-5 in the 0.10.0 implementation plan
+Asked: to be recorded with the card
+Picked: not recorded
+Record: The owner's words are not in the repository or in the 0.10.0 work packet; the plan records only a
+paraphrase (OD-5). They are to be copied here verbatim, with the card or typed form, before confirmation.
+Meaning: operationalization by the 0.10.0 implementation plan, revision 1.1 (OD-5): breaking the public Rust
+API in 0.10.0 is acceptable when the break is an actual improvement. Deprecating first is acceptable, and so
+is a clean break and replacement without a 0.9.x deprecation release. The reasons recorded with the decision:
+the Rust API has almost no known users, and zetesis has always been marked experimental.
+
+## Context
+
+[0008](0008-preserve-0.9.0.md) Ruling 4 schedules every breaking change for 0.10.0 after a deprecation
+ships additively in 0.9.x, and Ruling 5 holds Stage B until that 0.9.x release exists. 0008's Context
+already records that "the Rust API is experimental, not SemVer-stable", and no crate is published to a
+registry: a consumer depends on the source tree by git or path.
+
+The 0.10.0 plan expects some Rust API changes to be improvements whose deprecation-first route would cost
+a 0.9.x release and a period of carrying both forms, for an API with almost no users. OD-5 admits a second
+route for those changes. Because it changes 0008 Rulings 4 and 5, it is recorded here as a ruling before
+any clean break merges to `main`.
+
+## Ruling
+
+1. **Scope: the Rust API.** This ruling covers Rust items a consumer reaches from a crate root of the
+   workspace, as 0008's Context defines them, and the consumer fixture
+   `crates/zetesis/tests/fixtures/consumer`. Surfaces beyond the Rust API are governed by item 6.
+2. **Two routes in 0.10.0.** A breaking Rust API change in 0.10.0 takes one of two routes:
+   - **deprecate first**, as 0008 Rulings 4 and 5 state; or
+   - **clean break and replacement**, without a 0.9.x deprecation release, when the owner accepts the
+     particular break as an improvement. The acceptance is recorded with the change: the item, its
+     replacement and the reason it is an improvement.
+3. **What a clean break carries.** The pull request that makes it:
+   - adds migration notes to the changelog and to the affected manual pages: the old item, its
+     replacement and how to move;
+   - updates every workspace consumer and the consumer fixture, so `scripts/check.sh full` stays green;
+   - leaves outputs and receipts as [0008](0008-preserve-0.9.0.md) Ruling 6 and, once accepted, proposed
+     ruling [0015](0015-output-and-receipt-identity.md) require. A Rust API break does not license an
+     output or receipt change.
+4. **`main` becomes the 0.10.0 line.** Once the first clean break merges to `main`, `main` is the 0.10.0
+   line. A 0.9.x fix is then cut from `release/0.9`, made at the last 0.9.x tag.
+5. **Unchanged.** 0008 Rulings 1 and 2 (the tag is never touched and stays reproducible) and Ruling 6
+   (outputs) stand. 0008 Ruling 7's machine check applies to 0.10.0 in this form: the release's public
+   API diff against `v0.9.0` lists exactly the breaks its changelog names, and additions.
+6. **Surfaces beyond the Rust API.** CLI flags and output, JSON fields, exit statuses, record and manifest
+   formats and receipts stay under 0008, unless the owner and the implementer agree on a particular case;
+   the agreement is recorded with that case. The owner is asked to pick one of these for the statistics
+   output:
+   - **(a)** No standing extension: every case is agreed separately.
+   - **(b)** The human-readable `--stats` text on standard error may be redesigned in 0.10.0, as a clean
+     break, for legibility to users who are not specialists. The `--stats --json` statistics stay
+     additive: fields are added, none removed or reinterpreted, under 0008 and proposed 0015.
+
+   The draft recommends (b). It follows the owner's direction of 2026-12-10 that the 0.10.x statistics
+   be meaningful and legible to ordinary users, not only to specialists; that reading is the drafter's,
+   not the owner's ruling.
+
+## Consequences
+
+- A Rust API improvement no longer waits for a 0.9.x deprecation release when the owner accepts it as a
+  clean break.
+- Consumers that depend on the Rust API by git follow the migration notes when they move to 0.10.0.
+- After the first clean break, 0.9.x fixes come only from `release/0.9`.
+- Output, JSON and receipt compatibility does not change because of this ruling.
+
+## 0.9.0 compatibility
+
+Not breaking for 0.9.0. The `v0.9.0` tag, its release and `release/0.9` are untouched. A clean break lands
+only on the 0.10.0 line.
+
+## Implementation notes
+
+1. Before confirmation, record the Decision lines verbatim from the owner's 2026-12-08 decision.
+2. Add to CONTRIBUTING the clean-break checklist of Ruling 3 and the 0.10.0 form of the API-diff check of
+   Ruling 5. *Accept:* the checklist names the changelog entry, the migration notes, the consumer
+   fixture and `scripts/check.sh full`.
+3. Record each accepted clean break in the changelog with the owner's acceptance. *Accept:* the 0.10.0
+   API diff against `v0.9.0` and the changelog name the same breaks.
