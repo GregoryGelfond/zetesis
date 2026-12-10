@@ -1,0 +1,136 @@
+# Proposed review rules for zetesis (plan WP-00 item 5). Not a gate: a rule
+# becomes one only when the owner accepts it.
+#
+# Run against a base so that only new or changed findings are reported:
+#   semgrep scan --config .semgrep/zetesis.yml --baseline-commit <base> --error
+# Semgrep sees findings, not their absence: a removed `Meter` charge or a
+# removed field leaves no finding. Removal is detected by comparing the
+# rule's finding count at the base and at the head (see the observation).
+#
+# Library code means `crates/*/src`, without tests, benches and the CLI's
+# executable entry points.
+#
+# Rule fixtures: `semgrep scan --test --config .semgrep/zetesis.yml
+# .semgrep/zetesis.rs` (5 of 5 pass).
+#
+# Measured at 678f57353 with semgrep 1.188.0, without a baseline:
+#   Apple M4 Pro, macOS 27.2.1: 10.3 s wall, 47.4 s user.
+#   Linux: not yet measured.
+# Findings: zetesis-unwrap-without-message 1380, zetesis-meter-charge-changed
+# 786, zetesis-public-struct-field 732, zetesis-global-mutable-state 49,
+# zetesis-profiling-marker 3. These are the base counts that a removal check
+# compares with.
+
+rules:
+  - id: zetesis-global-mutable-state
+    message: >-
+      Process-global mutable state in library code. Diagnostics and counters
+      are owned by a session or solver value (plan WP-02); a static atomic,
+      lock, cell or thread-local shares them between sessions.
+    severity: WARNING
+    languages: [rust]
+    paths:
+      include:
+        - "/crates/*/src/**/*.rs"
+      exclude:
+        - "/crates/*/src/**/tests/**"
+        - "/crates/*/src/**/tests.rs"
+        - "/crates/*/src/main.rs"
+        - "/crates/*/src/bin/**"
+    pattern-either:
+      - pattern: "static mut $NAME: $TYPE = $INIT;"
+      - patterns:
+          - pattern: "static $NAME: $TYPE = $INIT;"
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: "(Atomic|Mutex|RwLock|Cell|OnceLock|LazyLock|OnceCell)"
+      - pattern: "thread_local! { ... }"
+
+  - id: zetesis-meter-charge-changed
+    message: >-
+      A work charge was added, moved or conditioned. Review cue, not an
+      accounting check: confirm the charge still covers the attempted work
+      and that receipts stay as ruled (ruling 0009; proposed 0015).
+    severity: INFO
+    languages: [rust]
+    paths:
+      include:
+        - "/crates/*/src/**/*.rs"
+      exclude:
+        - "/crates/*/src/**/tests/**"
+        - "/crates/*/src/**/tests.rs"
+        - "/crates/*/src/main.rs"
+        - "/crates/*/src/bin/**"
+    pattern-either:
+      - pattern: $METER.charge()
+      - pattern: $METER.charge_receipt(...)
+      - pattern: $METER.absorb(...)
+      - pattern: $METER.tick()
+      - pattern: $METER.tick_within(...)
+      - pattern: $METER.refund()
+
+  - id: zetesis-unwrap-without-message
+    message: >-
+      `unwrap` or an empty `expect` in library code. State the invariant
+      that makes the value present, or return the failure.
+    severity: WARNING
+    languages: [rust]
+    paths:
+      include:
+        - "/crates/*/src/**/*.rs"
+      exclude:
+        - "/crates/*/src/**/tests/**"
+        - "/crates/*/src/**/tests.rs"
+        - "/crates/*/src/main.rs"
+        - "/crates/*/src/bin/**"
+    patterns:
+      - pattern-either:
+          - pattern: $VALUE.unwrap()
+          - pattern: $VALUE.expect("")
+      # Semgrep's Rust grammar matches neither `#[cfg(test)]` on a module nor
+      # a regex on a module name inside a negation, so the common test
+      # module names are excluded by name. At 678f57353, 75 other test
+      # modules (for example `frozen_tests`, `hooks`, `fixtures`) still report.
+      - pattern-not-inside: |
+          mod tests { ... }
+      - pattern-not-inside: |
+          mod testing { ... }
+      - pattern-not-inside: |
+          mod test_support { ... }
+
+  - id: zetesis-profiling-marker
+    message: >-
+      A temporary profiling or debugging marker. Measurements belong in
+      statistics or a sampled profile, not in library output.
+    severity: WARNING
+    languages: [rust]
+    paths:
+      include:
+        - "/crates/*/src/**/*.rs"
+      exclude:
+        - "/crates/*/src/**/tests/**"
+        - "/crates/*/src/**/tests.rs"
+        - "/crates/*/src/main.rs"
+        - "/crates/*/src/bin/**"
+    pattern-either:
+      - pattern: dbg!(...)
+      - pattern: eprintln!(...)
+      - pattern: println!(...)
+
+  - id: zetesis-public-struct-field
+    message: >-
+      A public field on a public struct. Adding one to a struct exported from
+      a crate root breaks exhaustive construction by consumers (ruling 0008;
+      plan A4 section 3). Review cue: with a baseline, this reports new fields.
+    severity: INFO
+    languages: [rust]
+    paths:
+      include:
+        - "/crates/*/src/**/*.rs"
+      exclude:
+        - "/crates/*/src/**/tests/**"
+        - "/crates/*/src/**/tests.rs"
+        - "/crates/*/src/main.rs"
+        - "/crates/*/src/bin/**"
+    pattern: |
+      pub struct $STRUCT { ..., pub $FIELD: $TYPE, ... }
