@@ -6,11 +6,11 @@
 
 ## Decision
 
-Card: "Ruling 0008 §6 requires --all output AND grounding receipts to stay byte-identical. Performance work like composite indexes and join planning changes work receipts while keeping answers identical. How should the plan treat that?", 2026-12-08, answer time to be supplied, America/Chicago
+Card: "Ruling 0008 §6 requires --all output AND grounding receipts to stay byte-identical. Performance work like composite indexes and join planning changes work receipts while keeping answers identical. How should the plan treat that?", 2026-12-08
 Asked: Ruling 0008 §6 requires --all output AND grounding receipts to stay byte-identical. Performance work like composite indexes and join planning changes work receipts while keeping answers identical. How should the plan treat that? Options: "Outputs identical, receipts may change (Recommended)" / "Keep receipts identical" / "Decide per work package"
 Picked: "Outputs identical, receipts may change (Recommended)"
 
-Card: "Phase 1's plan still lists D1–D14 as recommendations pending your confirmation (D12 answer order, D13 receipt families and D14 the S7 evidence burden among them). How should the docket record them?", 2026-12-09, answer time to be supplied, America/Chicago
+Card: "Phase 1's plan still lists D1–D14 as recommendations pending your confirmation (D12 answer order, D13 receipt families and D14 the S7 evidence burden among them). How should the docket record them?", 2026-12-09
 Asked: Phase 1's plan still lists D1–D14 as recommendations pending your confirmation (D12 answer order, D13 receipt families and D14 the S7 evidence burden among them). How should the docket record them? Options: "Record as recommended (Recommended)" / "Record D1–D11 only" / "Leave all pending"
 Picked: "Record as recommended (Recommended)"
 
@@ -21,6 +21,9 @@ identity, enumeration order, accounting integrity) and three receipt families. T
 ruling; the plan's wording of D12 and D13 is quoted in Context.
 
 ## Context
+
+The two cards' answer times are not recoverable, so the Card lines carry dates only. The OD-2 card
+was answered on 2026-12-08 before 6:23 PM America/Chicago; the D1–D14 card on 2026-12-09 after 6:14 PM.
 
 [0008](0008-preserve-0.9.0.md) Ruling 6 requires that "the CPU corpus's `--all` output and the grounding
 receipts" stay "unchanged at one and many workers". [0012](0012-cleanup-and-optimization.md) §5 repeats it
@@ -112,8 +115,7 @@ untouched. Receipt changes follow 0008's additive staging (Ruling 7).
 
 ## Implementation notes
 
-1. Before confirmation, supply the answer times of the two cards in the Decision.
-2. Name `scripts/byte-identity.sh` in CONTRIBUTING as the check for Rulings 1 to 5. *Accept:* the contributor
+1. Name `scripts/byte-identity.sh` in CONTRIBUTING as the check for Rulings 1 to 5. *Accept:* the contributor
    guide names the command, the required verdicts and the meaning of `unstable`.
-3. Record each mechanism that changes S or M receipts in its pull request and in the changelog. *Accept:* the
+2. Record each mechanism that changes S or M receipts in its pull request and in the changelog. *Accept:* the
    harness run of that pull request shows the change only in the named fields.

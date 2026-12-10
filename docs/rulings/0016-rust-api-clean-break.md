@@ -21,22 +21,25 @@ settled case by case between the owner and the implementer, and until they agree
 ## Context
 
 [0008](0008-preserve-0.9.0.md) Ruling 4 schedules every breaking change for 0.10.0 after a deprecation
-ships additively in 0.9.x, and Ruling 5 holds Stage B until that 0.9.x release exists. 0008's Context
+ships additively in 0.9.x, and Ruling 5 holds Stage B until that 0.9.x release exists.
+[0012](0012-cleanup-and-optimization.md) applies the same staging to the 0.10.0 cleanup. Its card of
+2026-12-04 on how far the cleanup may cut the public API settled on deprecation in 0.9.x and removal in
+0.10.0, and its §5 states the rule: no removal without a deprecation first. 0008's Context
 already records that "the Rust API is experimental, not SemVer-stable", and no crate is published to a
 registry: a consumer depends on the source tree by git or path.
 
 The 0.10.0 plan expects some Rust API changes to be improvements whose deprecation-first route would cost
 a 0.9.x release and a period of carrying both forms, for an API with almost no users. OD-5 admits a second
-route for those changes. Because it changes 0008 Rulings 4 and 5, it is recorded here as a ruling before
-any clean break merges to `main`.
+route for those changes. Because it changes 0008 Rulings 4 and 5 and 0012 §5, it is recorded here as a ruling
+before any clean break merges to `main`.
 
 ## Ruling
 
 1. **Scope: the Rust API.** This ruling covers Rust items a consumer reaches from a crate root of the
    workspace, as 0008's Context defines them, and the consumer fixture
-   `crates/zetesis/tests/fixtures/consumer`. Surfaces beyond the Rust API are governed by item 6.
+   `crates/zetesis/tests/fixtures/consumer`. Surfaces beyond the Rust API are governed by item 7.
 2. **Two routes in 0.10.0.** A breaking Rust API change in 0.10.0 takes one of two routes:
-   - **deprecate first**, as 0008 Rulings 4 and 5 state; or
+   - **deprecate first**, as 0008 Rulings 4 and 5 and 0012 §5 state; or
    - **clean break and replacement**, without a 0.9.x deprecation release, when the owner accepts the
      particular break as an improvement. The acceptance is recorded with the change: the item, its
      replacement and the reason it is an improvement.
@@ -49,10 +52,13 @@ any clean break merges to `main`.
      output or receipt change.
 4. **`main` becomes the 0.10.0 line.** Once the first clean break merges to `main`, `main` is the 0.10.0
    line. A 0.9.x fix is then cut from `release/0.9`, made at the last 0.9.x tag.
-5. **Unchanged.** 0008 Rulings 1 and 2 (the tag is never touched and stays reproducible) and Ruling 6
+5. **Amended.** This ruling amends 0008 Rulings 4 and 5, 0012 §5's first bullet, and the Meaning of 0012's
+   2026-12-04 card on the public API, only by adding the clean-break route of Ruling 2. For every other
+   change, deprecate-first stays the rule.
+6. **Unchanged.** 0008 Rulings 1 and 2 (the tag is never touched and stays reproducible) and Ruling 6
    (outputs) stand. 0008 Ruling 7's machine check applies to 0.10.0 in this form: the release's public
    API diff against `v0.9.0` lists exactly the breaks its changelog names, and additions.
-6. **Surfaces beyond the Rust API.** CLI flags and output, JSON fields, exit statuses, record and manifest
+7. **Surfaces beyond the Rust API.** CLI flags and output, JSON fields, exit statuses, record and manifest
    formats and receipts stay under 0008, unless the owner and the implementer agree on a particular case;
    the agreement is recorded with that case. The owner is asked to pick one of these for the statistics
    output:
