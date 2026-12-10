@@ -85,7 +85,7 @@ The proof gate runs Lake from `proofs`, where the checked-in toolchain applies.
 
 ### Clingo
 
-Oracle checks require clingo 5.8.2. That release is the text of
+Oracle checks require clingo 5.8.3. That release is the text of
 `validation/clingo-version`. Set its absolute executable path in
 `CLINGO` and select the same installation through `PATH`:
 
