@@ -207,7 +207,9 @@ fn intern<'source>(
 
 #[cfg(test)]
 mod tests {
+    #[cfg(debug_assertions)]
     use super::FirstRound;
+    #[cfg(debug_assertions)]
     use crate::formula_facts::Items;
 
     #[test]
