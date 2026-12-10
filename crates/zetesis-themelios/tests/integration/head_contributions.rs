@@ -410,7 +410,7 @@ fn neutral_rows_obey_inclusive_expansion_limits() {
 fn source_comparisons_preserve_complete_records() {
     for &(source, _) in CASES {
         let result = external(source, true);
-        assert_eq!(result["Solver"], "clingo version 5.8.2");
+        assert_eq!(result["Solver"], oracle::VERSION);
         let expected = oracle::objective_free_models(&result);
         let actual = native(&input(source));
         if let Some((_, records)) = CLINGO_DIFFERENCES.iter().find(|(case, _)| *case == source) {

@@ -545,7 +545,8 @@ fn clingo_refuses_anonymous_strongly_signed_projections() {
     for case in signed_projection_cases() {
         let run = observation_reference::run(case["source"].as_str().unwrap(), &[65]);
         let report = zetesis_clingo_support::json(&run);
-        assert_eq!(report["Solver"], case["solver"]);
+        assert_eq!(case["solver"], "clingo version 5.8.2");
+        assert_eq!(report["Solver"], zetesis_clingo_support::VERSION);
         assert_eq!(report["Result"], "UNKNOWN");
         assert_eq!(report["Models"]["More"], "yes");
         assert_eq!(report["Models"]["Number"], 0);

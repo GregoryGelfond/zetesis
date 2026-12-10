@@ -63,6 +63,13 @@ pub fn native_answers(mut base: native_json::Limits) -> native_json::Limits {
 /// Reviewed metadata for the default scalability fixtures.
 pub const MANIFEST_SHA256: &str =
     "75b83b6666efe9563cdaaf2a1a15afef801987409954b960b486d3a20d898abe";
+
+/// The clingo release the sealed scalability manifest records.
+///
+/// It is that manifest's history, sealed by [`MANIFEST_SHA256`], and does not
+/// follow the oracle's pin in `validation/clingo-version`.
+const REFERENCE_TOOLCHAIN: &str = "clingo version 5.8.2";
+
 const SUDOKU_SHA256: &str = "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
 const EINSTEIN_SHA256: &str = "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
 
@@ -85,6 +92,19 @@ struct Fixture {
     source_sha256: String,
 }
 
+/// Whether `toolchain` is [`REFERENCE_TOOLCHAIN`].
+fn sealed_reference_toolchain(toolchain: &str) -> bool {
+    toolchain == REFERENCE_TOOLCHAIN
+}
+
+/// Whether `manifest` is outside the reviewed scalability manifest contract.
+fn unsupported(manifest: &Manifest) -> bool {
+    manifest.schema_version != 1
+        || manifest.description.is_empty()
+        || !sealed_reference_toolchain(&manifest.reference_toolchain)
+        || manifest.cases.len() != 6
+}
+
 fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> {
     let root = examples::Files::canonical(root).map_err(Error::Corpus)?;
     let path =
@@ -99,11 +119,7 @@ fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> 
         .map_err(Error::Corpus)?;
     let manifest: Manifest = serde_json::from_slice(&bytes)
         .map_err(|error| Error::Corpus(examples::Error::Json(error)))?;
-    if manifest.schema_version != 1
-        || manifest.description.is_empty()
-        || manifest.reference_toolchain != "clingo version 5.8.2"
-        || manifest.cases.len() != 6
-    {
+    if unsupported(&manifest) {
         return Err(Error::Configuration("unsupported scalability manifest"));
     }
     Ok(manifest.cases)
@@ -306,4 +322,56 @@ pub fn run_with_cancellation(
     };
     let workloads = workloads(&corpus, root, include_einstein, limits)?;
     matrix::run_workloads_with_cancellation(request, &workloads, invocation, cancelled)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Manifest, REFERENCE_TOOLCHAIN, sealed_reference_toolchain, unsupported};
+
+    fn sealed() -> Manifest {
+        serde_json::from_slice(include_bytes!(
+            "../../../../examples/scalability/manifest.json"
+        ))
+        .expect("the reviewed manifest parses")
+    }
+
+    #[test]
+    fn the_sealed_manifest_is_supported() {
+        assert!(!unsupported(&sealed()));
+    }
+
+    #[test]
+    fn another_schema_version_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.schema_version = 2;
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn an_empty_description_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.description.clear();
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn another_toolchain_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.reference_toolchain = "clingo version 0.0.0".into();
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn another_case_count_is_unsupported() {
+        let mut manifest = sealed();
+        manifest.cases.pop();
+        assert!(unsupported(&manifest));
+    }
+
+    #[test]
+    fn the_scalability_gate_accepts_only_the_sealed_release() {
+        assert_eq!(sealed().reference_toolchain, REFERENCE_TOOLCHAIN);
+        assert!(sealed_reference_toolchain(REFERENCE_TOOLCHAIN));
+        assert!(!sealed_reference_toolchain("clingo version 0.0.0"));
+    }
 }

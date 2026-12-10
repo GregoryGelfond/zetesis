@@ -170,7 +170,7 @@ fn original_boundary_sources_retain_reference_outcomes() {
             serde_json::from_str(case["reference_stdout"].as_str().unwrap()).unwrap();
         let actual = oracle::json(&run);
         assert_eq!(reference["Solver"], "clingo version 5.8.2");
-        assert_eq!(actual["Solver"], reference["Solver"], "{source}");
+        assert_eq!(actual["Solver"], oracle::VERSION, "{source}");
         assert_eq!(reference["Input"], serde_json::json!(["-"]));
         assert_eq!(actual["Input"], serde_json::json!([input]), "{source}");
         for field in ["Result", "Models", "Calls"] {
