@@ -6,15 +6,19 @@
 
 ## Decision
 
-Card: to be recorded: the owner's 2026-12-08 decision recorded as OD-2 in the 0.10.0 implementation plan
-Asked: to be recorded with the card
-Picked: not recorded
-Record: The owner's words are not in the repository or in the 0.10.0 work packet; the plan records only a
-paraphrase (OD-2). They are to be copied here verbatim, with the card or typed form, before confirmation.
-Meaning: operationalization by the 0.10.0 implementation plan, revision 1.1 (OD-2, D12, D13): answers and
-`--all` output stay byte-identical; work receipts may change, provided accounting integrity is preserved and
-receipts at one and many workers still agree. Until this ruling is accepted, every receipt-changing
-mechanism stays off by default.
+Card: "Ruling 0008 §6 requires --all output AND grounding receipts to stay byte-identical. Performance work like composite indexes and join planning changes work receipts while keeping answers identical. How should the plan treat that?", 2026-12-08, answer time to be supplied, America/Chicago
+Asked: Ruling 0008 §6 requires --all output AND grounding receipts to stay byte-identical. Performance work like composite indexes and join planning changes work receipts while keeping answers identical. How should the plan treat that? Options: "Outputs identical, receipts may change (Recommended)" / "Keep receipts identical" / "Decide per work package"
+Picked: "Outputs identical, receipts may change (Recommended)"
+
+Card: "Phase 1's plan still lists D1–D14 as recommendations pending your confirmation (D12 answer order, D13 receipt families and D14 the S7 evidence burden among them). How should the docket record them?", 2026-12-09, answer time to be supplied, America/Chicago
+Asked: Phase 1's plan still lists D1–D14 as recommendations pending your confirmation (D12 answer order, D13 receipt families and D14 the S7 evidence burden among them). How should the docket record them? Options: "Record as recommended (Recommended)" / "Record D1–D11 only" / "Leave all pending"
+Picked: "Record as recommended (Recommended)"
+
+Meaning: operationalization by the 0.10.0 implementer: answers stay identical; work receipts may change
+when accounting integrity is kept and grounding receipts agree at one and many workers (O2). The second
+pick confirms the plan's D12 and D13 as recommended: four contracts (semantic identity, representation
+identity, enumeration order, accounting integrity) and three receipt families. The precise rule is this
+ruling; the plan's wording of D12 and D13 is quoted in Context.
 
 ## Context
 
@@ -37,7 +41,19 @@ measured the base against itself, at one and at 14 workers, with five repeats:
 
 `solve --help-all` and the outcomes chapter of the manual promise no answer order under more than one
 worker. Read literally, 0008 Ruling 6 asks the base for an order it does not reproduce itself. The 0.10.0
-plan therefore separates four contracts (D12) and three receipt families (D13).
+plan therefore separates four contracts (D12) and three receipt families (D13). Its revision 1.1, §A2.8,
+words them as follows; the owner confirmed them as recommended on 2026-12-09.
+
+> **D12.** Proposed ruling 0015 distinguishes four contracts: semantic identity, representation identity,
+> enumeration order and accounting integrity. Semantic identity is exact: answer families, multiplicities,
+> costs, optimum ties and completion status, checked per mode (all, bounded `-n`, projection, optimization)
+> by that mode's API semantics, not only by comparing whole families. Representation identity covers atom
+> and term printing. Enumeration order may differ for an enabled mechanism (and, after the ruling, by
+> default) wherever no deterministic order is documented. Accounting integrity means charges for attempted
+> work and typed refusals (O13). Until decided, OD-2's byte identity governs (A2.3).
+>
+> **D13.** Receipt families G/S/M as in A2.3, and the reading of 0009 actions 3 and 5's "receipts equal at t1
+> and tN" as family G (O2's subject). Search and storage receipts report the work actually performed.
 
 ## Ruling
 
@@ -49,17 +65,11 @@ plan therefore separates four contracts (D12) and three receipt families (D13).
    - projection: the projected family;
    - optimization: optimality, the optimal costs and the set of tied optima.
 2. **Representation identity.** Atom and term printing is unchanged.
-3. **Enumeration order.** The owner is asked to pick one:
-   - **(a) Byte-identical at every worker count.** Normalized `--all` text stays byte-identical at one and
-     many workers. At the base this does not hold on nine programs at 14 workers. It would need a
-     documented deterministic answer order under parallel search, which is a production change in its own
-     right.
-   - **(b) Byte-identical at one worker; free where no order is documented.** Normalized `--all` text is
-     byte-identical to the base at one worker. At many workers, the order may differ where no
-     deterministic order is documented, and Ruling 1 must hold. An order-only difference is reported,
-     not hidden.
-
-   The draft recommends (b). It is what the base delivers today and what the solver documents.
+3. **Enumeration order (D12).** Normalized `--all` text is byte-identical to the base at one worker. At
+   many workers, the order may differ wherever no deterministic order is documented, for an enabled
+   mechanism and by default, and Ruling 1 must hold. An order-only difference is reported, not hidden.
+   Byte identity at every worker count is not required: at the base it does not hold on nine programs at
+   14 workers, and it would need a documented deterministic order under parallel search.
 4. **Normalization.** The only normalization of `--all` text is the removal of lines that start with
    `Backend: ` or `Time: `. The check is `scripts/byte-identity.sh`. Production code does not sort or
    materialize answer families to restore byte identity.
@@ -70,7 +80,8 @@ plan therefore separates four contracts (D12) and three receipt families (D13).
    - **S (search, membership and model construction):** may change only for a recorded mechanism. The
      change is named in the pull request that makes it. S reports the work actually performed. It is
      compared with the base at one worker. Agreement between one and many workers is recorded, not
-     required. The owner is asked to pick for many workers:
+     required. D13 does not settle the comparison at many workers, where the base itself varies, so the
+     owner is asked to pick:
      - **(a)** compared with the base at the same worker count; or
      - **(b)** recorded only, since the base itself varies there.
 
@@ -101,7 +112,7 @@ untouched. Receipt changes follow 0008's additive staging (Ruling 7).
 
 ## Implementation notes
 
-1. Before confirmation, record the Decision lines verbatim from the owner's 2026-12-08 decision.
+1. Before confirmation, supply the answer times of the two cards in the Decision.
 2. Name `scripts/byte-identity.sh` in CONTRIBUTING as the check for Rulings 1 to 5. *Accept:* the contributor
    guide names the command, the required verdicts and the meaning of `unstable`.
 3. Record each mechanism that changes S or M receipts in its pull request and in the changelog. *Accept:* the

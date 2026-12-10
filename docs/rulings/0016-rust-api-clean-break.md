@@ -6,15 +6,17 @@
 
 ## Decision
 
-Card: to be recorded: the owner's 2026-12-08 decision recorded as OD-5 in the 0.10.0 implementation plan
-Asked: to be recorded with the card
-Picked: not recorded
-Record: The owner's words are not in the repository or in the 0.10.0 work packet; the plan records only a
-paraphrase (OD-5). They are to be copied here verbatim, with the card or typed form, before confirmation.
-Meaning: operationalization by the 0.10.0 implementation plan, revision 1.1 (OD-5): breaking the public Rust
-API in 0.10.0 is acceptable when the break is an actual improvement. Deprecating first is acceptable, and so
-is a clean break and replacement without a 0.9.x deprecation release. The reasons recorded with the decision:
-the Rust API has almost no known users, and zetesis has always been marked experimental.
+Card: none (typed)
+Asked: none (typed)
+Picked, 6:23 PM America/Chicago: "Breaking a public API for version 0.10.0 is acceptable so long as it's an actual improvement"
+Picked, 6:26 PM America/Chicago: "I don't mind deprecate-first but I also don't mind a clean break and replacement since we have almost no users to my knowledge (of the API itself) and zetesis has always been clearly marked as experimental"
+Picked, 6:28 PM America/Chicago: "this can be left to a discussion between me and implementing agent"
+Meaning: operationalization by the 0.10.0 implementer, of three messages typed on 2026-12-08: a breaking
+change to the public Rust API is acceptable in 0.10.0 when it is an actual improvement, by either route:
+deprecate first, as 0008 stages it, or a clean break and replacement. The third message answered whether the
+allowance also covers CLI flags and output, JSON fields, exit statuses, manifest formats and receipts: that is
+settled case by case between the owner and the implementer, and until they agree those surfaces stay under
+0008.
 
 ## Context
 
@@ -78,9 +80,8 @@ only on the 0.10.0 line.
 
 ## Implementation notes
 
-1. Before confirmation, record the Decision lines verbatim from the owner's 2026-12-08 decision.
-2. Add to CONTRIBUTING the clean-break checklist of Ruling 3 and the 0.10.0 form of the API-diff check of
+1. Add to CONTRIBUTING the clean-break checklist of Ruling 3 and the 0.10.0 form of the API-diff check of
    Ruling 5. *Accept:* the checklist names the changelog entry, the migration notes, the consumer
    fixture and `scripts/check.sh full`.
-3. Record each accepted clean break in the changelog with the owner's acceptance. *Accept:* the 0.10.0
+2. Record each accepted clean break in the changelog with the owner's acceptance. *Accept:* the 0.10.0
    API diff against `v0.9.0` and the changelog name the same breaks.
