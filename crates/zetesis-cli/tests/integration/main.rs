@@ -13,6 +13,7 @@ mod choice_intervals;
 mod clingo;
 mod color;
 mod command_options;
+mod constants;
 mod command_views;
 mod compact_output;
 mod commands;

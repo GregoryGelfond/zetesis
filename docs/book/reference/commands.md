@@ -63,6 +63,35 @@ difficult search benchmark. Its complete displayed grid is checked by the CLI te
 under default resource limits and independently compared with clingo. The same
 authored source and exact display contract are included in the scalability suite.
 
+### Set program constants
+
+`-c NAME=VALUE`, or `--const NAME=VALUE`, gives the constant `NAME` a value, as
+clingo's `-c` does. The value replaces every `#const NAME = ...` statement of
+the program, in any loaded file, and defines `NAME` when no statement does.
+Repeat the option for several constants.
+
+```sh
+zetesis solve examples/scalability/n-queens.lp -c n=4 --all
+```
+
+The example's own `#const n = 8.` gives 92 answers; with `-c n=4` it gives 2.
+
+The name must be a constant name (a lowercase identifier) and the value exactly
+one term without variables, such as `10`, `a`, `"text"`, `(1,b)` or `m+1`. A
+value may name other constants, from the program or from another `-c`, and
+constants defined from `NAME` see the given value. `-c n=n` leaves `n` an
+ordinary symbol; any other value that reaches its own name, such as `n=f(n)`,
+is refused as a cyclic definition (clingo 5.8.3 accepts it and expands the name
+once). The definitions are held to the source limits on bytes, syntax nodes
+and nesting depth. A malformed definition, or a name given twice, is an
+argument error before any input is read.
+
+Library callers bind the same values with `ConstantBindings` and
+`ParsedSource::with_constants` or `SourceBundle::with_constants`. A runner given
+a bundle with its own bindings adds those of `--const`; a name bound in both is
+refused. Bindings, merged or not, are checked again against the limits of the
+program they are applied to.
+
 ## Select answers
 
 The default displays one answer set. Use a positive `--answers N` to request a

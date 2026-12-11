@@ -1,5 +1,6 @@
 //! Bounded original-file loading and include graphs, separate from semantic admission.
 
+use crate::ConstantBindings;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs::File;
@@ -170,9 +171,26 @@ pub struct SourceBundle {
     working_directory: PathBuf,
     sources: Vec<BundleSource>,
     total_bytes: usize,
+    // Boxed: a bundle travels inside admission failures, and an inline map
+    // would widen every `Result` that carries one.
+    constants: Box<ConstantBindings>,
 }
 
 impl SourceBundle {
+    /// Bind constants for every later preparation of this bundle, replacing
+    /// any earlier bindings. See [`ConstantBindings`] for their meaning.
+    #[must_use]
+    pub fn with_constants(mut self, constants: ConstantBindings) -> Self {
+        self.constants = Box::new(constants);
+        self
+    }
+
+    /// The constants bound for preparation; empty unless set.
+    #[must_use]
+    pub fn constants(&self) -> &ConstantBindings {
+        &self.constants
+    }
+
     /// Load one original file and its include closure. See [`Self::load_many`]
     /// for the captured-cwd lookup policy and globally shared resource bounds.
     ///
@@ -463,6 +481,7 @@ impl Loader {
                 working_directory,
                 sources: Vec::new(),
                 total_bytes: 0,
+                constants: Box::default(),
             },
             ids: BTreeMap::new(),
             active: BTreeSet::new(),

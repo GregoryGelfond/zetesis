@@ -168,6 +168,7 @@ pub(crate) fn source(
     }
     let admission = options.resources().admission_options();
     validate_formula(options)?;
+    let constants = options.constant_bindings()?;
     if let Some(report) =
         crate::publication::check_cancellation(renderer, diagnostics, cancellation, phases)?
     {
@@ -176,6 +177,7 @@ pub(crate) fn source(
     let prepared = phases.measure(SolvePhase::AdmissionMaterialization, || {
         ParsedSource::new(source, admission)
             .map_err(zetesis_themelios::FormulaFailure::from)?
+            .with_constants(constants)
             .prepare_formula_with_cancellation(
                 expansion_limits(options),
                 formula_limits(options),
@@ -257,6 +259,14 @@ pub(crate) fn bundle(
     }
     report_bundle_sources(&bundle, diagnostics)?;
     validate_formula(options)?;
+    // A caller may have bound constants on the bundle already; `--const`
+    // adds to them, and a name bound in both is refused.
+    let constants = bundle
+        .constants()
+        .clone()
+        .merge(options.constant_bindings()?)
+        .map_err(|error| RunError::Constants(Box::new(error)))?;
+    let bundle = bundle.with_constants(constants);
     if let Some(report) =
         crate::publication::check_cancellation(renderer, diagnostics, cancellation, phases)?
     {

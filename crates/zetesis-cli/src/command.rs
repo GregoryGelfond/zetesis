@@ -185,7 +185,7 @@ fn solve_argument(argument: Arg) -> Arg {
             .help_heading("Limits"),
         "time_limit" => argument.help_heading("Limits"),
         "stats" | "json" | "count" | "color" => argument.help_heading("Output"),
-        "input" | "additional_inputs" => argument,
+        "input" | "additional_inputs" | "constants" => argument,
         "help" | "help-all" => argument.help_heading("Help"),
         _ => argument.help_heading("Advanced controls"),
     }
@@ -200,6 +200,13 @@ fn solve(matches: &ArgMatches, legacy: bool) -> Result<Invocation, clap::Error> 
     }
     if !legacy && !options.json {
         options.statistics_view = StatisticsView::Human;
+    }
+    // The complete set, under the configured limits, before any input is read.
+    if let Err(error) = options.constant_bindings() {
+        return Err(clap::Error::raw(
+            clap::error::ErrorKind::ValueValidation,
+            format!("{error}\n"),
+        ));
     }
     Ok(Invocation::Solve(Box::new(options)))
 }

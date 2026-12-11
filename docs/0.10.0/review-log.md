@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 54 |
+| Defects the review caught | 71 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -169,3 +169,51 @@ first whole-function form stopped Semgrep on nine files with an empty
 function body (no range for the body). It cost no finding at the reviewed
 head and is fixed in the same commit. It is not counted as a slip: the
 reviewed rule did not have it.
+
+## 6. `perf/clingo6-lessons/wp-01-const`
+
+- Adds `-c`/`--const NAME=VALUE` through the library's `ConstantBindings`,
+  and makes `Options` and `RunError` non-exhaustive (accepted break, see
+  [api-changes.md](api-changes.md)).
+- Head reviewed: `7b03f13c4`.
+- Verdict: values skip source limits; the runner drops a bundle's bindings;
+  several cases differ from clingo 5.8.3's `-c`.
+- Disposition: fixed in `9f4c2174d`, each clingo case checked with clingo
+  5.8.3; re-reviewed once, as findings 1 and 2 are must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Values skip the source byte, node and depth limits | Fixed: checked under the source's `AdmissionOptions`; bytes and nodes counted over all definitions; a mutant without the check fails the depth test |
+| 2 | P1 | The runner replaces bindings set on a `SourceBundle` | Fixed: `--const` is merged with them, a shared name refused; a replacing mutant fails both new tests |
+| 3 | P2 | A value can end its statement and add a directive | Fixed: exactly one `#const` required in the syntax tree, before raising |
+| 4 | P2 | Duplicate names found only after input loading | Fixed: the whole set is checked when the invocation is parsed, under the configured limits |
+| 5 | P2 | Errors in a bound value point at the replaced `#const` | Partly fixed: the replaced statement is removed, so it is no longer named. Not fixed: clingo names the argument (`<n=1/0>:1:3-6`); that needs bindings in the diagnostic source catalog, left for later |
+| 6 | P2 | `-c n=n` refused as a cycle | Fixed: the identity binding removes the definitions and adds none, giving `p(n)` as clingo |
+| 7 | P2 | A binding replaces only the first of several definitions | Fixed: every definition of a bound name is removed and not checked for duplicates |
+| 8 | P3 | The refusal test cannot tell refusal before loading | Fixed: run against a missing input; the refusal must name the constant, not the file |
+| 9 | P3 | Cost statements are not worst-case | Fixed: parse and bind costs restated |
+| 10 | P3 | Manual example names a missing `queens.lp` | Fixed: `examples/scalability/n-queens.lp -c n=4`, 2 answers in zetesis and clingo |
+
+- A difference from clingo is kept on purpose: `-c n=f(n)` is refused as a
+  cyclic definition, where clingo 5.8.3 gives `p(f(f(n)))`.
+- Checks on `9f4c2174d`: tests of `zetesis-cli` and `zetesis-themelios`
+  pass; the three Clippy profiles of `scripts/check.sh` and the workspace
+  docs pass with warnings denied. `scripts/check.sh portable` passed on
+  `7b03f13c4` (exit 0, 128 test groups).
+
+Re-review of `c8f0393f6`. Fixed in `295b05d84`, after the one re-review and
+not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 11 | P1 | `merge` skips the combined limit check | Fixed: bindings keep bytes, nodes and depth; `merge` adds them; preparation checks the totals against the source's limits, or the bundle's remaining node budget and depth |
+| 12 | P2 | A line comment swallows the appended period | Fixed: the period stands on its own line; `n=2 %note` gives 2 atoms and `n=1. %note` is refused, as clingo 5.8.3; both tests fail without the fix |
+| 13 | P2 | A bound value's error names the input file's span | Fixed: a constructed definition gets a site with its statement and no source span; the CLI test fails without the fix. The clingo form (`<n=1/0>:1:3-6`) is still open, as finding 5 |
+| 14 | P2 | A refusal copies an oversized definition whole | Fixed: a limit refusal keeps at most a 64-byte excerpt |
+| 15 | P2 | An out-of-range numeral is reported as malformed | Fixed: `ConstantBindingError::NumberOutOfRange` |
+| 16 | P3 | Definitions are parsed twice on a successful run | Not fixed: the second parse is bounded by the limits and small; keeping the checked set in `Options` could go stale when a caller changes `constants` afterwards |
+| 17 | P3 | `bind` scans every statement when nothing is bound | Fixed: it returns the statements unchanged |
+
+- Checks on `295b05d84`: tests of `zetesis-cli` and `zetesis-themelios`
+  pass; the three Clippy profiles of `scripts/check.sh` and the workspace
+  docs pass with warnings denied.

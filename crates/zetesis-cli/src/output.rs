@@ -291,6 +291,7 @@ fn error_kind(error: &RunError) -> &'static str {
         RunError::JsonRecord(_) => "json_record",
         RunError::ObservationOutputLimit { .. } => "observation_output_limit",
         RunError::MixedStandardInput => "mixed_standard_input",
+        RunError::Constants(_) => "constant_definition",
         RunError::BundleLoad(_) => "bundle_load",
         RunError::CompletionPool(_) => "completion_pool",
         RunError::CompletionUnavailable => "completion_unavailable",

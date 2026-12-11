@@ -1441,12 +1441,20 @@ fn prepare_source(
         .with_cancellation(cancellation);
     budget.poll(location)?;
     profile::check_formula(parsed, options, false)?;
-    extended::check_definitions_in(parsed, expansion, &mut BTreeMap::new())?;
+    source.constants().check_limits(options)?;
+    extended::check_definitions_in(parsed, expansion, &mut BTreeMap::new(), source.constants())?;
     metadata::check_count(parsed, expansion, &mut 0)?;
     formula_ir::check_objectives(parsed, limits, &mut 0)?;
     let mut metadata = metadata::Builder::new(limits.metadata_storage);
     budget.poll(location)?;
-    let raised = Arc::new(crate::formula_raise::raise(parsed, &mut metadata)?);
+    let raised = if source.constants().is_empty() {
+        crate::formula_raise::raise(parsed, &mut metadata)?
+    } else {
+        // Collecting the raised statements merges them as `raise` does.
+        let statements = crate::formula_raise::raise_statements(parsed, &mut metadata)?;
+        SourceProgram::of_nodes(source.constants().bind(statements))
+    };
+    let raised = Arc::new(raised);
     budget.poll(location)?;
     let (preparation, metadata) =
         prepare(&raised, options.into(), budget, limits, location, metadata)?;
@@ -1589,7 +1597,12 @@ fn prepare_bundle(
                 },
                 other => other,
             })?;
-        extended::check_definitions_in(source.parsed(), expansion, &mut definitions)?;
+        extended::check_definitions_in(
+            source.parsed(),
+            expansion,
+            &mut definitions,
+            bundle.constants(),
+        )?;
         metadata::check_count(source.parsed(), expansion, &mut metadata_count)?;
         formula_ir::check_objectives(source.parsed(), limits, &mut objective_count)?;
         budget.poll(site)?;
@@ -1601,6 +1614,17 @@ fn prepare_bundle(
                 .filter(|carrier| !matches!(carrier.get(), Statement::Include(_))),
         );
     }
+    // Bindings share the sources' node budget and per-file depth. Bytes are
+    // a loading limit, which bindings do not pass through; they were bounded
+    // when parsed.
+    bundle.constants().check_limits(AdmissionOptions {
+        source_id: bundle.entry(),
+        max_source_bytes: usize::MAX,
+        max_syntax_nodes: options.max_syntax_nodes.saturating_sub(visited),
+        max_syntax_depth: options.max_syntax_depth,
+        max_body_elements: options.max_body_elements,
+        core_limits: options.core_limits,
+    })?;
     let entry = bundle
         .get(bundle.entry())
         .expect("loaded bundle has its entry");
@@ -1608,7 +1632,7 @@ fn prepare_bundle(
         source: entry.id(),
         span: entry.source().span(),
     });
-    let program = Arc::new(SourceProgram::of_nodes(statements));
+    let program = Arc::new(SourceProgram::of_nodes(bundle.constants().bind(statements)));
     let (preparation, metadata) =
         prepare(&program, options.into(), budget, limits, location, metadata)?;
     Ok((preparation, metadata, program))
