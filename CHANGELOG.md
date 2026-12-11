@@ -4,6 +4,24 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- `-c NAME=VALUE`, or `--const NAME=VALUE`, gives a program constant a value,
+  as clingo's `-c`: it replaces every `#const NAME` of the program and defines
+  `NAME` when none does. Library callers use `ConstantBindings` with
+  `ParsedSource::with_constants` or `SourceBundle::with_constants`.
+
+### Compatibility and limits
+
+- `zetesis_cli::Options` and `zetesis_cli::RunError` are `#[non_exhaustive]`,
+  a break accepted for 0.10.0 so that later options and failures are additive.
+  Build `Options` with `Options::try_parse_from` and set its public fields
+  afterwards; match `RunError` with a wildcard arm. See
+  `docs/0.10.0/api-changes.md`.
+- `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
+  expands the name once. An error in a bound value names no source location
+  yet.
+
 ### Fixed
 
 - An interrupted optimization run now prints its incumbent model.
