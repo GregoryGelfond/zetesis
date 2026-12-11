@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "description": "Harness fixtures for scripts/byte-identity.sh; not corpus programs. Lists one case twice, which the harness must refuse.",
+  "cases": [
+    {
+      "path": "three-free-atoms.lp",
+      "sha256": "b97653c43c7e52bfea7f301a3632ec0b99aeccf34c4999ffe23c71cecc9aa7b9",
+      "includes": [],
+      "transitive_source_paths": [
+        "three-free-atoms.lp"
+      ]
+    },
+    {
+      "path": "three-free-atoms.lp",
+      "sha256": "b97653c43c7e52bfea7f301a3632ec0b99aeccf34c4999ffe23c71cecc9aa7b9",
+      "includes": [],
+      "transitive_source_paths": [
+        "three-free-atoms.lp"
+      ]
+    }
+  ]
+}

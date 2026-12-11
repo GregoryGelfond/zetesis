@@ -1,0 +1,1207 @@
+pub mod zetesis_stable
+pub use zetesis_stable::Cancellation
+pub use zetesis_stable::CardinalityStatistics
+pub use zetesis_stable::ParityStatistics
+pub use zetesis_stable::PreparationStatus
+pub use zetesis_stable::PreparationWork
+pub use zetesis_stable::RegionFrontierStatistics
+pub use zetesis_stable::RootImageStatistics
+pub use zetesis_stable::partition
+pub enum zetesis_stable::BatchError<E>
+pub zetesis_stable::BatchError::Checker(E)
+pub zetesis_stable::BatchError::Limits(zetesis_stable::Incomplete)
+pub zetesis_stable::BatchError::Search(zetesis_stable::Incomplete)
+pub zetesis_stable::BatchError::Shape
+pub zetesis_stable::BatchError::Shape::actual: usize
+pub zetesis_stable::BatchError::Shape::expected: usize
+pub zetesis_stable::BatchError::SlateOrder
+impl<E: core::error::Error + 'static> core::error::Error for zetesis_stable::BatchError<E>
+pub fn zetesis_stable::BatchError<E>::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl<E: core::fmt::Debug> core::fmt::Debug for zetesis_stable::BatchError<E>
+pub fn zetesis_stable::BatchError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E: core::fmt::Display> core::fmt::Display for zetesis_stable::BatchError<E>
+pub fn zetesis_stable::BatchError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E> core::marker::Forget for zetesis_stable::BatchError<E>
+impl<E> core::marker::Freeze for zetesis_stable::BatchError<E> where E: core::marker::Freeze
+impl<E> core::marker::Move for zetesis_stable::BatchError<E>
+impl<E> core::marker::Send for zetesis_stable::BatchError<E> where E: core::marker::Send
+impl<E> core::marker::Sync for zetesis_stable::BatchError<E> where E: core::marker::Sync
+impl<E> core::marker::Unpin for zetesis_stable::BatchError<E> where E: core::marker::Unpin
+impl<E> core::marker::UnsafeUnpin for zetesis_stable::BatchError<E> where E: core::marker::UnsafeUnpin
+impl<E> core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::BatchError<E> where E: core::panic::unwind_safe::RefUnwindSafe
+impl<E> core::panic::unwind_safe::UnwindSafe for zetesis_stable::BatchError<E> where E: core::panic::unwind_safe::UnwindSafe
+pub enum zetesis_stable::BatchVerdict
+pub zetesis_stable::BatchVerdict::NoProperSubset
+pub zetesis_stable::BatchVerdict::NotModel
+pub zetesis_stable::BatchVerdict::Refuted
+pub zetesis_stable::BatchVerdict::Residual
+impl core::clone::Clone for zetesis_stable::BatchVerdict
+pub fn zetesis_stable::BatchVerdict::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::BatchVerdict
+impl core::cmp::PartialEq for zetesis_stable::BatchVerdict
+pub fn zetesis_stable::BatchVerdict::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::BatchVerdict
+pub fn zetesis_stable::BatchVerdict::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::BatchVerdict
+impl core::marker::StructuralPartialEq for zetesis_stable::BatchVerdict
+impl core::marker::Forget for zetesis_stable::BatchVerdict
+impl core::marker::Freeze for zetesis_stable::BatchVerdict
+impl core::marker::Move for zetesis_stable::BatchVerdict
+impl core::marker::Send for zetesis_stable::BatchVerdict
+impl core::marker::Sync for zetesis_stable::BatchVerdict
+impl core::marker::Unpin for zetesis_stable::BatchVerdict
+impl core::marker::UnsafeUnpin for zetesis_stable::BatchVerdict
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::BatchVerdict
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::BatchVerdict
+pub enum zetesis_stable::CertificateError
+pub zetesis_stable::CertificateError::Evaluation(zetesis_ferraris::evaluation::EvaluationError)
+pub zetesis_stable::CertificateError::Positive(zetesis_ferraris::positive::PositiveError)
+pub zetesis_stable::CertificateError::Stratified(zetesis_ferraris::stratified::StratifiedError)
+pub zetesis_stable::CertificateError::Tight(zetesis_ferraris::tight::TightError)
+impl core::clone::Clone for zetesis_stable::CertificateError
+pub fn zetesis_stable::CertificateError::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::CertificateError
+impl core::cmp::PartialEq for zetesis_stable::CertificateError
+pub fn zetesis_stable::CertificateError::eq(&self, &Self) -> bool
+impl core::error::Error for zetesis_stable::CertificateError
+pub fn zetesis_stable::CertificateError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_stable::CertificateError
+pub fn zetesis_stable::CertificateError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_stable::CertificateError
+pub fn zetesis_stable::CertificateError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CertificateError
+impl core::marker::StructuralPartialEq for zetesis_stable::CertificateError
+impl core::marker::Forget for zetesis_stable::CertificateError
+impl core::marker::Freeze for zetesis_stable::CertificateError
+impl core::marker::Move for zetesis_stable::CertificateError
+impl core::marker::Send for zetesis_stable::CertificateError
+impl core::marker::Sync for zetesis_stable::CertificateError
+impl core::marker::Unpin for zetesis_stable::CertificateError
+impl core::marker::UnsafeUnpin for zetesis_stable::CertificateError
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CertificateError
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CertificateError
+pub enum zetesis_stable::CertificateOrder
+pub zetesis_stable::CertificateOrder::PositiveFirst
+pub zetesis_stable::CertificateOrder::StratifiedFirst
+pub zetesis_stable::CertificateOrder::TightFirst
+impl core::clone::Clone for zetesis_stable::CertificateOrder
+pub fn zetesis_stable::CertificateOrder::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::CertificateOrder
+impl core::cmp::PartialEq for zetesis_stable::CertificateOrder
+pub fn zetesis_stable::CertificateOrder::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::CertificateOrder
+pub fn zetesis_stable::CertificateOrder::default() -> Self
+impl core::fmt::Debug for zetesis_stable::CertificateOrder
+pub fn zetesis_stable::CertificateOrder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CertificateOrder
+impl core::marker::StructuralPartialEq for zetesis_stable::CertificateOrder
+impl core::marker::Forget for zetesis_stable::CertificateOrder
+impl core::marker::Freeze for zetesis_stable::CertificateOrder
+impl core::marker::Move for zetesis_stable::CertificateOrder
+impl core::marker::Send for zetesis_stable::CertificateOrder
+impl core::marker::Sync for zetesis_stable::CertificateOrder
+impl core::marker::Unpin for zetesis_stable::CertificateOrder
+impl core::marker::UnsafeUnpin for zetesis_stable::CertificateOrder
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CertificateOrder
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CertificateOrder
+pub enum zetesis_stable::CertificatePlanStatistics
+pub zetesis_stable::CertificatePlanStatistics::Positive(zetesis_ferraris::positive::PositivePlanStatistics)
+pub zetesis_stable::CertificatePlanStatistics::Stratified(zetesis_ferraris::stratified::StratifiedPlanStatistics)
+pub zetesis_stable::CertificatePlanStatistics::Tight(zetesis_ferraris::tight::TightPlanStatistics)
+impl core::clone::Clone for zetesis_stable::CertificatePlanStatistics
+pub fn zetesis_stable::CertificatePlanStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::CertificatePlanStatistics
+impl core::cmp::PartialEq for zetesis_stable::CertificatePlanStatistics
+pub fn zetesis_stable::CertificatePlanStatistics::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::CertificatePlanStatistics
+pub fn zetesis_stable::CertificatePlanStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CertificatePlanStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Forget for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Freeze for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Move for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Send for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Sync for zetesis_stable::CertificatePlanStatistics
+impl core::marker::Unpin for zetesis_stable::CertificatePlanStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::CertificatePlanStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CertificatePlanStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CertificatePlanStatistics
+pub enum zetesis_stable::Check
+pub zetesis_stable::Check::Inconclusive(zetesis_stable::Incomplete)
+pub zetesis_stable::Check::NonMinimal(zetesis_ferraris::theory::Interpretation)
+pub zetesis_stable::Check::NotModel
+pub zetesis_stable::Check::Stable
+impl zetesis_stable::Check
+pub fn zetesis_stable::Check::accepted(&self) -> bool
+impl core::clone::Clone for zetesis_stable::Check
+pub fn zetesis_stable::Check::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_stable::Check
+pub fn zetesis_stable::Check::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::Check
+impl core::marker::Freeze for zetesis_stable::Check
+impl core::marker::Move for zetesis_stable::Check
+impl core::marker::Send for zetesis_stable::Check
+impl core::marker::Sync for zetesis_stable::Check
+impl core::marker::Unpin for zetesis_stable::Check
+impl core::marker::UnsafeUnpin for zetesis_stable::Check
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Check
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Check
+#[non_exhaustive] pub enum zetesis_stable::Engagement
+pub zetesis_stable::Engagement::After(core::time::Duration)
+pub zetesis_stable::Engagement::AfterStartCost
+pub zetesis_stable::Engagement::Immediate
+impl core::clone::Clone for zetesis_stable::Engagement
+pub fn zetesis_stable::Engagement::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::Engagement
+impl core::cmp::PartialEq for zetesis_stable::Engagement
+pub fn zetesis_stable::Engagement::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::Engagement
+pub fn zetesis_stable::Engagement::default() -> Self
+impl core::fmt::Debug for zetesis_stable::Engagement
+pub fn zetesis_stable::Engagement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::Engagement
+impl core::marker::StructuralPartialEq for zetesis_stable::Engagement
+impl core::marker::Forget for zetesis_stable::Engagement
+impl core::marker::Freeze for zetesis_stable::Engagement
+impl core::marker::Move for zetesis_stable::Engagement
+impl core::marker::Send for zetesis_stable::Engagement
+impl core::marker::Sync for zetesis_stable::Engagement
+impl core::marker::Unpin for zetesis_stable::Engagement
+impl core::marker::UnsafeUnpin for zetesis_stable::Engagement
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Engagement
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Engagement
+#[non_exhaustive] pub enum zetesis_stable::FrontierOrder
+pub zetesis_stable::FrontierOrder::PerProducer
+pub zetesis_stable::FrontierOrder::Shared
+impl zetesis_stable::FrontierOrder
+pub const fn zetesis_stable::FrontierOrder::label(self) -> &'static str
+impl core::clone::Clone for zetesis_stable::FrontierOrder
+pub fn zetesis_stable::FrontierOrder::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::FrontierOrder
+impl core::cmp::PartialEq for zetesis_stable::FrontierOrder
+pub fn zetesis_stable::FrontierOrder::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::FrontierOrder
+pub fn zetesis_stable::FrontierOrder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::FrontierOrder
+impl core::marker::StructuralPartialEq for zetesis_stable::FrontierOrder
+impl core::marker::Forget for zetesis_stable::FrontierOrder
+impl core::marker::Freeze for zetesis_stable::FrontierOrder
+impl core::marker::Move for zetesis_stable::FrontierOrder
+impl core::marker::Send for zetesis_stable::FrontierOrder
+impl core::marker::Sync for zetesis_stable::FrontierOrder
+impl core::marker::Unpin for zetesis_stable::FrontierOrder
+impl core::marker::UnsafeUnpin for zetesis_stable::FrontierOrder
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::FrontierOrder
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::FrontierOrder
+#[non_exhaustive] pub enum zetesis_stable::GeneratorOrderStatus
+pub zetesis_stable::GeneratorOrderStatus::Incomplete
+pub zetesis_stable::GeneratorOrderStatus::NotApplicable
+pub zetesis_stable::GeneratorOrderStatus::NotPrepared
+pub zetesis_stable::GeneratorOrderStatus::Prepared
+pub zetesis_stable::GeneratorOrderStatus::StorageDeclined
+impl zetesis_stable::GeneratorOrderStatus
+pub const fn zetesis_stable::GeneratorOrderStatus::label(self) -> &'static str
+impl core::clone::Clone for zetesis_stable::GeneratorOrderStatus
+pub fn zetesis_stable::GeneratorOrderStatus::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::GeneratorOrderStatus
+impl core::cmp::PartialEq for zetesis_stable::GeneratorOrderStatus
+pub fn zetesis_stable::GeneratorOrderStatus::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::GeneratorOrderStatus
+pub fn zetesis_stable::GeneratorOrderStatus::default() -> Self
+impl core::fmt::Debug for zetesis_stable::GeneratorOrderStatus
+pub fn zetesis_stable::GeneratorOrderStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::GeneratorOrderStatus
+impl core::marker::StructuralPartialEq for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Forget for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Freeze for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Move for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Send for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Sync for zetesis_stable::GeneratorOrderStatus
+impl core::marker::Unpin for zetesis_stable::GeneratorOrderStatus
+impl core::marker::UnsafeUnpin for zetesis_stable::GeneratorOrderStatus
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::GeneratorOrderStatus
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::GeneratorOrderStatus
+pub enum zetesis_stable::Incomplete
+pub zetesis_stable::Incomplete::Allocation
+pub zetesis_stable::Incomplete::ArithmeticSource(zetesis_ferraris::theory::AdmissionError)
+pub zetesis_stable::Incomplete::BatchCandidateLimit
+pub zetesis_stable::Incomplete::Cancelled
+pub zetesis_stable::Incomplete::CandidateBoundNotImproving
+pub zetesis_stable::Incomplete::CandidateBoundPlan
+pub zetesis_stable::Incomplete::CandidateLimit
+pub zetesis_stable::Incomplete::Certificate(zetesis_stable::CertificateError)
+pub zetesis_stable::Incomplete::ClosedEnumerator
+pub zetesis_stable::Incomplete::CompletionScratch
+pub zetesis_stable::Incomplete::ConstraintRefutation
+pub zetesis_stable::Incomplete::ConstraintRefuterAlreadySet
+pub zetesis_stable::Incomplete::CounterOverflow
+pub zetesis_stable::Incomplete::Deadline
+pub zetesis_stable::Incomplete::DecisionLimit
+pub zetesis_stable::Incomplete::InvalidRegionConsequence
+pub zetesis_stable::Incomplete::InvalidWitness
+pub zetesis_stable::Incomplete::LateCandidateBounds
+pub zetesis_stable::Incomplete::LateCertificate
+pub zetesis_stable::Incomplete::LateConstraintRefuter
+pub zetesis_stable::Incomplete::LateLearnedStore
+pub zetesis_stable::Incomplete::LearnedStoreAlreadySet
+pub zetesis_stable::Incomplete::NativeNarrowingStorage
+pub zetesis_stable::Incomplete::NativeNarrowingStorage::limit: u128
+pub zetesis_stable::Incomplete::NativeNarrowingStorage::required: u128
+pub zetesis_stable::Incomplete::PendingBatch
+pub zetesis_stable::Incomplete::PendingBytes
+pub zetesis_stable::Incomplete::ReductStorage
+pub zetesis_stable::Incomplete::ReductStorage::limit: u128
+pub zetesis_stable::Incomplete::ReductStorage::required: u128
+pub zetesis_stable::Incomplete::RestrictionUniverse
+pub zetesis_stable::Incomplete::RestrictionUniverse::actual: usize
+pub zetesis_stable::Incomplete::RestrictionUniverse::expected: usize
+pub zetesis_stable::Incomplete::Verification(zetesis_algebra::cancellation::Stop)
+pub zetesis_stable::Incomplete::WorkLimit
+pub zetesis_stable::Incomplete::WorkerPanicked
+pub zetesis_stable::Incomplete::WrongTheory
+impl core::clone::Clone for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::Incomplete
+impl core::cmp::PartialEq for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::eq(&self, &Self) -> bool
+impl core::convert::From<zetesis_algebra::cancellation::Stop> for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::from(zetesis_algebra::cancellation::Stop) -> Self
+impl core::error::Error for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::Incomplete
+impl core::marker::StructuralPartialEq for zetesis_stable::Incomplete
+impl zetesis_algebra::cancellation::Refusal for zetesis_stable::Incomplete
+pub fn zetesis_stable::Incomplete::from_stop(zetesis_algebra::cancellation::Stop) -> Self
+pub fn zetesis_stable::Incomplete::is_resource_refusal(&self) -> bool
+impl core::marker::Forget for zetesis_stable::Incomplete
+impl core::marker::Freeze for zetesis_stable::Incomplete
+impl core::marker::Move for zetesis_stable::Incomplete
+impl core::marker::Send for zetesis_stable::Incomplete
+impl core::marker::Sync for zetesis_stable::Incomplete
+impl core::marker::Unpin for zetesis_stable::Incomplete
+impl core::marker::UnsafeUnpin for zetesis_stable::Incomplete
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Incomplete
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Incomplete
+#[non_exhaustive] pub enum zetesis_stable::Lookahead
+pub zetesis_stable::Lookahead::Declined(zetesis_stable::LookaheadDeclined)
+pub zetesis_stable::Lookahead::Exhausted
+pub zetesis_stable::Lookahead::Proposed(zetesis_ferraris::slate::SlateId)
+pub zetesis_stable::Lookahead::Stopped
+impl core::clone::Clone for zetesis_stable::Lookahead
+pub fn zetesis_stable::Lookahead::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::Lookahead
+impl core::cmp::PartialEq for zetesis_stable::Lookahead
+pub fn zetesis_stable::Lookahead::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::Lookahead
+pub fn zetesis_stable::Lookahead::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::Lookahead
+impl core::marker::StructuralPartialEq for zetesis_stable::Lookahead
+impl core::marker::Forget for zetesis_stable::Lookahead
+impl core::marker::Freeze for zetesis_stable::Lookahead
+impl core::marker::Move for zetesis_stable::Lookahead
+impl core::marker::Send for zetesis_stable::Lookahead
+impl core::marker::Sync for zetesis_stable::Lookahead
+impl core::marker::Unpin for zetesis_stable::Lookahead
+impl core::marker::UnsafeUnpin for zetesis_stable::Lookahead
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Lookahead
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Lookahead
+#[non_exhaustive] pub enum zetesis_stable::LookaheadDeclined
+pub zetesis_stable::LookaheadDeclined::Allocation
+pub zetesis_stable::LookaheadDeclined::AlreadyProposed
+pub zetesis_stable::LookaheadDeclined::CandidateBounds
+pub zetesis_stable::LookaheadDeclined::IndependentCheck
+pub zetesis_stable::LookaheadDeclined::NoPendingSlate
+pub zetesis_stable::LookaheadDeclined::PendingBytes
+pub zetesis_stable::LookaheadDeclined::PendingStop
+impl zetesis_stable::LookaheadDeclined
+pub const fn zetesis_stable::LookaheadDeclined::label(self) -> &'static str
+impl core::clone::Clone for zetesis_stable::LookaheadDeclined
+pub fn zetesis_stable::LookaheadDeclined::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::LookaheadDeclined
+impl core::cmp::PartialEq for zetesis_stable::LookaheadDeclined
+pub fn zetesis_stable::LookaheadDeclined::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::LookaheadDeclined
+pub fn zetesis_stable::LookaheadDeclined::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::LookaheadDeclined
+impl core::marker::StructuralPartialEq for zetesis_stable::LookaheadDeclined
+impl core::marker::Forget for zetesis_stable::LookaheadDeclined
+impl core::marker::Freeze for zetesis_stable::LookaheadDeclined
+impl core::marker::Move for zetesis_stable::LookaheadDeclined
+impl core::marker::Send for zetesis_stable::LookaheadDeclined
+impl core::marker::Sync for zetesis_stable::LookaheadDeclined
+impl core::marker::Unpin for zetesis_stable::LookaheadDeclined
+impl core::marker::UnsafeUnpin for zetesis_stable::LookaheadDeclined
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::LookaheadDeclined
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::LookaheadDeclined
+#[non_exhaustive] pub enum zetesis_stable::QueryDivision
+pub zetesis_stable::QueryDivision::Immediate
+pub zetesis_stable::QueryDivision::Never
+pub zetesis_stable::QueryDivision::WhenIdle
+impl zetesis_stable::QueryDivision
+pub const fn zetesis_stable::QueryDivision::label(self) -> &'static str
+impl core::clone::Clone for zetesis_stable::QueryDivision
+pub fn zetesis_stable::QueryDivision::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::QueryDivision
+impl core::cmp::PartialEq for zetesis_stable::QueryDivision
+pub fn zetesis_stable::QueryDivision::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::QueryDivision
+pub fn zetesis_stable::QueryDivision::default() -> Self
+impl core::fmt::Debug for zetesis_stable::QueryDivision
+pub fn zetesis_stable::QueryDivision::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::QueryDivision
+impl core::marker::StructuralPartialEq for zetesis_stable::QueryDivision
+impl core::marker::Forget for zetesis_stable::QueryDivision
+impl core::marker::Freeze for zetesis_stable::QueryDivision
+impl core::marker::Move for zetesis_stable::QueryDivision
+impl core::marker::Send for zetesis_stable::QueryDivision
+impl core::marker::Sync for zetesis_stable::QueryDivision
+impl core::marker::Unpin for zetesis_stable::QueryDivision
+impl core::marker::UnsafeUnpin for zetesis_stable::QueryDivision
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::QueryDivision
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::QueryDivision
+#[non_exhaustive] pub enum zetesis_stable::RegionWalkEngagement
+pub zetesis_stable::RegionWalkEngagement::Engaged
+pub zetesis_stable::RegionWalkEngagement::Engaged::after: core::time::Duration
+pub zetesis_stable::RegionWalkEngagement::Engaged::launched: usize
+pub zetesis_stable::RegionWalkEngagement::Engaged::spawn: core::time::Duration
+pub zetesis_stable::RegionWalkEngagement::Engaged::walking: core::time::Duration
+pub zetesis_stable::RegionWalkEngagement::NotBegun
+pub zetesis_stable::RegionWalkEngagement::Unengaged
+pub zetesis_stable::RegionWalkEngagement::Unengaged::elapsed: core::time::Duration
+pub zetesis_stable::RegionWalkEngagement::Unengaged::walking: core::time::Duration
+impl zetesis_stable::RegionWalkEngagement
+pub const fn zetesis_stable::RegionWalkEngagement::label(self) -> &'static str
+impl core::clone::Clone for zetesis_stable::RegionWalkEngagement
+pub fn zetesis_stable::RegionWalkEngagement::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionWalkEngagement
+impl core::cmp::PartialEq for zetesis_stable::RegionWalkEngagement
+pub fn zetesis_stable::RegionWalkEngagement::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionWalkEngagement
+pub fn zetesis_stable::RegionWalkEngagement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionWalkEngagement
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionWalkEngagement
+impl core::marker::Forget for zetesis_stable::RegionWalkEngagement
+impl core::marker::Freeze for zetesis_stable::RegionWalkEngagement
+impl core::marker::Move for zetesis_stable::RegionWalkEngagement
+impl core::marker::Send for zetesis_stable::RegionWalkEngagement
+impl core::marker::Sync for zetesis_stable::RegionWalkEngagement
+impl core::marker::Unpin for zetesis_stable::RegionWalkEngagement
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionWalkEngagement
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionWalkEngagement
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionWalkEngagement
+pub enum zetesis_stable::RegionalOutcome
+pub zetesis_stable::RegionalOutcome::NoWitnessInSuppliedRegion
+pub zetesis_stable::RegionalOutcome::ValidatedCountermodel
+impl core::clone::Clone for zetesis_stable::RegionalOutcome
+pub fn zetesis_stable::RegionalOutcome::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionalOutcome
+impl core::cmp::PartialEq for zetesis_stable::RegionalOutcome
+pub fn zetesis_stable::RegionalOutcome::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionalOutcome
+pub fn zetesis_stable::RegionalOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionalOutcome
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionalOutcome
+impl core::marker::Forget for zetesis_stable::RegionalOutcome
+impl core::marker::Freeze for zetesis_stable::RegionalOutcome
+impl core::marker::Move for zetesis_stable::RegionalOutcome
+impl core::marker::Send for zetesis_stable::RegionalOutcome
+impl core::marker::Sync for zetesis_stable::RegionalOutcome
+impl core::marker::Unpin for zetesis_stable::RegionalOutcome
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionalOutcome
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalOutcome
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalOutcome
+pub enum zetesis_stable::RegionalSlotState
+pub zetesis_stable::RegionalSlotState::Certified
+pub zetesis_stable::RegionalSlotState::NoWitnessInSuppliedRegion
+pub zetesis_stable::RegionalSlotState::Stopped(zetesis_stable::Incomplete)
+pub zetesis_stable::RegionalSlotState::Unentered
+pub zetesis_stable::RegionalSlotState::ValidatedCountermodel
+impl core::clone::Clone for zetesis_stable::RegionalSlotState
+pub fn zetesis_stable::RegionalSlotState::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionalSlotState
+impl core::cmp::PartialEq for zetesis_stable::RegionalSlotState
+pub fn zetesis_stable::RegionalSlotState::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionalSlotState
+pub fn zetesis_stable::RegionalSlotState::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionalSlotState
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionalSlotState
+impl core::marker::Forget for zetesis_stable::RegionalSlotState
+impl core::marker::Freeze for zetesis_stable::RegionalSlotState
+impl core::marker::Move for zetesis_stable::RegionalSlotState
+impl core::marker::Send for zetesis_stable::RegionalSlotState
+impl core::marker::Sync for zetesis_stable::RegionalSlotState
+impl core::marker::Unpin for zetesis_stable::RegionalSlotState
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionalSlotState
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalSlotState
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalSlotState
+#[non_exhaustive] pub enum zetesis_stable::SlateProposal
+pub zetesis_stable::SlateProposal::Ahead(zetesis_stable::SlateTicket)
+pub zetesis_stable::SlateProposal::Exhausted
+pub zetesis_stable::SlateProposal::New(zetesis_stable::SlateTicket)
+pub zetesis_stable::SlateProposal::Retry(zetesis_stable::SlateTicket)
+impl core::fmt::Debug for zetesis_stable::SlateProposal
+pub fn zetesis_stable::SlateProposal::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::SlateProposal
+impl core::marker::Freeze for zetesis_stable::SlateProposal
+impl core::marker::Move for zetesis_stable::SlateProposal
+impl core::marker::Send for zetesis_stable::SlateProposal
+impl core::marker::Sync for zetesis_stable::SlateProposal
+impl core::marker::Unpin for zetesis_stable::SlateProposal
+impl core::marker::UnsafeUnpin for zetesis_stable::SlateProposal
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::SlateProposal
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::SlateProposal
+pub struct zetesis_stable::BatchLimits
+pub zetesis_stable::BatchLimits::max_candidates: core::num::nonzero::NonZeroUsize
+pub zetesis_stable::BatchLimits::max_pending_bytes: u64
+impl core::clone::Clone for zetesis_stable::BatchLimits
+pub fn zetesis_stable::BatchLimits::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_stable::BatchLimits
+pub fn zetesis_stable::BatchLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::BatchLimits
+impl core::marker::Forget for zetesis_stable::BatchLimits
+impl core::marker::Freeze for zetesis_stable::BatchLimits
+impl core::marker::Move for zetesis_stable::BatchLimits
+impl core::marker::Send for zetesis_stable::BatchLimits
+impl core::marker::Sync for zetesis_stable::BatchLimits
+impl core::marker::Unpin for zetesis_stable::BatchLimits
+impl core::marker::UnsafeUnpin for zetesis_stable::BatchLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::BatchLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::BatchLimits
+#[non_exhaustive] pub struct zetesis_stable::BatchStatistics
+pub zetesis_stable::BatchStatistics::checker_calls: u64
+pub zetesis_stable::BatchStatistics::committed: u64
+pub zetesis_stable::BatchStatistics::completion_calls: u64
+pub zetesis_stable::BatchStatistics::lookahead_slates: u64
+pub zetesis_stable::BatchStatistics::original_validation_bytes: u128
+pub zetesis_stable::BatchStatistics::original_validation_work: u64
+pub zetesis_stable::BatchStatistics::pending: usize
+pub zetesis_stable::BatchStatistics::propagated: u64
+pub zetesis_stable::BatchStatistics::residuals: u64
+impl core::clone::Clone for zetesis_stable::BatchStatistics
+pub fn zetesis_stable::BatchStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::BatchStatistics
+impl core::cmp::PartialEq for zetesis_stable::BatchStatistics
+pub fn zetesis_stable::BatchStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::BatchStatistics
+pub fn zetesis_stable::BatchStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::BatchStatistics
+pub fn zetesis_stable::BatchStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::BatchStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::BatchStatistics
+impl core::marker::Forget for zetesis_stable::BatchStatistics
+impl core::marker::Freeze for zetesis_stable::BatchStatistics
+impl core::marker::Move for zetesis_stable::BatchStatistics
+impl core::marker::Send for zetesis_stable::BatchStatistics
+impl core::marker::Sync for zetesis_stable::BatchStatistics
+impl core::marker::Unpin for zetesis_stable::BatchStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::BatchStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::BatchStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::BatchStatistics
+pub struct zetesis_stable::CertificateLimits
+pub zetesis_stable::CertificateLimits::positive: zetesis_ferraris::positive::PositivePlanLimits
+pub zetesis_stable::CertificateLimits::stratified: zetesis_ferraris::stratified::StratifiedPlanLimits
+pub zetesis_stable::CertificateLimits::tight: zetesis_ferraris::tight::TightPlanLimits
+impl core::clone::Clone for zetesis_stable::CertificateLimits
+pub fn zetesis_stable::CertificateLimits::clone(&self) -> Self
+impl core::default::Default for zetesis_stable::CertificateLimits
+pub fn zetesis_stable::CertificateLimits::default() -> Self
+impl core::fmt::Debug for zetesis_stable::CertificateLimits
+pub fn zetesis_stable::CertificateLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CertificateLimits
+impl core::marker::Forget for zetesis_stable::CertificateLimits
+impl core::marker::Freeze for zetesis_stable::CertificateLimits
+impl core::marker::Move for zetesis_stable::CertificateLimits
+impl core::marker::Send for zetesis_stable::CertificateLimits
+impl core::marker::Sync for zetesis_stable::CertificateLimits
+impl core::marker::Unpin for zetesis_stable::CertificateLimits
+impl core::marker::UnsafeUnpin for zetesis_stable::CertificateLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CertificateLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CertificateLimits
+pub struct zetesis_stable::CertifiedStatistics
+pub zetesis_stable::CertifiedStatistics::checking_work: u64
+pub zetesis_stable::CertifiedStatistics::checks: u64
+pub zetesis_stable::CertifiedStatistics::construction_work: u64
+pub zetesis_stable::CertifiedStatistics::failed: u64
+pub zetesis_stable::CertifiedStatistics::plan: core::option::Option<zetesis_stable::CertificatePlanStatistics>
+pub zetesis_stable::CertifiedStatistics::positive_attempt: core::option::Option<zetesis_ferraris::positive::PositivePlanStatistics>
+pub zetesis_stable::CertifiedStatistics::positive_check_peak_bytes: core::option::Option<u128>
+pub zetesis_stable::CertifiedStatistics::positive_refusal: core::option::Option<zetesis_ferraris::positive::PositiveError>
+pub zetesis_stable::CertifiedStatistics::refusal: core::option::Option<zetesis_stable::CertificateError>
+pub zetesis_stable::CertifiedStatistics::refuted: u64
+pub zetesis_stable::CertifiedStatistics::stable: u64
+pub zetesis_stable::CertifiedStatistics::stratified_attempt: core::option::Option<zetesis_ferraris::stratified::StratifiedPlanStatistics>
+pub zetesis_stable::CertifiedStatistics::stratified_check_peak_bytes: core::option::Option<u128>
+pub zetesis_stable::CertifiedStatistics::stratified_refusal: core::option::Option<zetesis_ferraris::stratified::StratifiedError>
+pub zetesis_stable::CertifiedStatistics::tight_check_peak_bytes: core::option::Option<u128>
+pub zetesis_stable::CertifiedStatistics::tight_refusal: core::option::Option<zetesis_ferraris::tight::TightError>
+impl core::clone::Clone for zetesis_stable::CertifiedStatistics
+pub fn zetesis_stable::CertifiedStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::CertifiedStatistics
+impl core::cmp::PartialEq for zetesis_stable::CertifiedStatistics
+pub fn zetesis_stable::CertifiedStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::CertifiedStatistics
+pub fn zetesis_stable::CertifiedStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::CertifiedStatistics
+pub fn zetesis_stable::CertifiedStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CertifiedStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::CertifiedStatistics
+impl core::marker::Forget for zetesis_stable::CertifiedStatistics
+impl core::marker::Freeze for zetesis_stable::CertifiedStatistics
+impl core::marker::Move for zetesis_stable::CertifiedStatistics
+impl core::marker::Send for zetesis_stable::CertifiedStatistics
+impl core::marker::Sync for zetesis_stable::CertifiedStatistics
+impl core::marker::Unpin for zetesis_stable::CertifiedStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::CertifiedStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CertifiedStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CertifiedStatistics
+pub struct zetesis_stable::CheckedInterpretation
+impl zetesis_stable::CheckedInterpretation
+pub fn zetesis_stable::CheckedInterpretation::accepted(&self) -> bool
+pub const fn zetesis_stable::CheckedInterpretation::candidate(&self) -> &zetesis_ferraris::theory::Interpretation
+pub fn zetesis_stable::CheckedInterpretation::into_stable_interpretation(self) -> core::result::Result<zetesis_stable::StableInterpretation, Self>
+pub const fn zetesis_stable::CheckedInterpretation::verdict(&self) -> &zetesis_stable::Check
+impl core::clone::Clone for zetesis_stable::CheckedInterpretation
+pub fn zetesis_stable::CheckedInterpretation::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_stable::CheckedInterpretation
+pub fn zetesis_stable::CheckedInterpretation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::CheckedInterpretation
+impl core::marker::Freeze for zetesis_stable::CheckedInterpretation
+impl core::marker::Move for zetesis_stable::CheckedInterpretation
+impl core::marker::Send for zetesis_stable::CheckedInterpretation
+impl core::marker::Sync for zetesis_stable::CheckedInterpretation
+impl core::marker::Unpin for zetesis_stable::CheckedInterpretation
+impl core::marker::UnsafeUnpin for zetesis_stable::CheckedInterpretation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CheckedInterpretation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CheckedInterpretation
+pub struct zetesis_stable::CompletionExecutor
+impl zetesis_stable::CompletionExecutor
+pub const fn zetesis_stable::CompletionExecutor::last_regional_observations(&self) -> core::option::Option<&zetesis_stable::RegionalObservations>
+pub fn zetesis_stable::CompletionExecutor::observe_next_regional_pass(&mut self, u64, u64)
+pub fn zetesis_stable::CompletionExecutor::take_regional_observations(&mut self) -> core::option::Option<zetesis_stable::RegionalObservations>
+impl zetesis_stable::CompletionExecutor
+pub const fn zetesis_stable::CompletionExecutor::last_statistics(&self) -> core::option::Option<zetesis_stable::CompletionStatistics>
+pub fn zetesis_stable::CompletionExecutor::new(core::num::nonzero::NonZeroUsize) -> core::result::Result<Self, rayon_core::ThreadPoolBuildError>
+pub const fn zetesis_stable::CompletionExecutor::scratch_limit(&self) -> u64
+pub fn zetesis_stable::CompletionExecutor::with_scratch_limit(core::num::nonzero::NonZeroUsize, u64) -> core::result::Result<Self, rayon_core::ThreadPoolBuildError>
+pub fn zetesis_stable::CompletionExecutor::workers(&self) -> usize
+impl core::default::Default for zetesis_stable::CompletionExecutor
+pub fn zetesis_stable::CompletionExecutor::default() -> Self
+impl core::fmt::Debug for zetesis_stable::CompletionExecutor
+pub fn zetesis_stable::CompletionExecutor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::CompletionExecutor
+impl core::marker::Freeze for zetesis_stable::CompletionExecutor
+impl core::marker::Move for zetesis_stable::CompletionExecutor
+impl core::marker::Send for zetesis_stable::CompletionExecutor
+impl core::marker::Sync for zetesis_stable::CompletionExecutor
+impl core::marker::Unpin for zetesis_stable::CompletionExecutor
+impl core::marker::UnsafeUnpin for zetesis_stable::CompletionExecutor
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CompletionExecutor
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_stable::CompletionExecutor
+pub struct zetesis_stable::CompletionStatistics
+pub zetesis_stable::CompletionStatistics::candidates: usize
+pub zetesis_stable::CompletionStatistics::completed: usize
+pub zetesis_stable::CompletionStatistics::effective_workers: usize
+pub zetesis_stable::CompletionStatistics::elapsed: core::option::Option<core::time::Duration>
+pub zetesis_stable::CompletionStatistics::failed: usize
+pub zetesis_stable::CompletionStatistics::peak_scratch_bytes: u64
+pub zetesis_stable::CompletionStatistics::requested_scratch_bytes: u64
+pub zetesis_stable::CompletionStatistics::residual_completed: usize
+pub zetesis_stable::CompletionStatistics::residual_failed: usize
+pub zetesis_stable::CompletionStatistics::residuals: usize
+pub zetesis_stable::CompletionStatistics::worker_original_validation: core::option::Option<zetesis_stable::PhaseMeasurement>
+pub zetesis_stable::CompletionStatistics::worker_reduct: core::option::Option<zetesis_stable::PhaseMeasurement>
+pub zetesis_stable::CompletionStatistics::workers: usize
+impl core::clone::Clone for zetesis_stable::CompletionStatistics
+pub fn zetesis_stable::CompletionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::CompletionStatistics
+impl core::cmp::PartialEq for zetesis_stable::CompletionStatistics
+pub fn zetesis_stable::CompletionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::CompletionStatistics
+pub fn zetesis_stable::CompletionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::CompletionStatistics
+pub fn zetesis_stable::CompletionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::CompletionStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::CompletionStatistics
+impl core::marker::Forget for zetesis_stable::CompletionStatistics
+impl core::marker::Freeze for zetesis_stable::CompletionStatistics
+impl core::marker::Move for zetesis_stable::CompletionStatistics
+impl core::marker::Send for zetesis_stable::CompletionStatistics
+impl core::marker::Sync for zetesis_stable::CompletionStatistics
+impl core::marker::Unpin for zetesis_stable::CompletionStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::CompletionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::CompletionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::CompletionStatistics
+pub struct zetesis_stable::ConstraintRefutationStatistics
+pub zetesis_stable::ConstraintRefutationStatistics::checks: u64
+pub zetesis_stable::ConstraintRefutationStatistics::failed: u64
+pub zetesis_stable::ConstraintRefutationStatistics::overflowed: bool
+pub zetesis_stable::ConstraintRefutationStatistics::preparations: u64
+pub zetesis_stable::ConstraintRefutationStatistics::refuted: u64
+impl core::clone::Clone for zetesis_stable::ConstraintRefutationStatistics
+pub fn zetesis_stable::ConstraintRefutationStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::ConstraintRefutationStatistics
+impl core::cmp::PartialEq for zetesis_stable::ConstraintRefutationStatistics
+pub fn zetesis_stable::ConstraintRefutationStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::ConstraintRefutationStatistics
+pub fn zetesis_stable::ConstraintRefutationStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::ConstraintRefutationStatistics
+pub fn zetesis_stable::ConstraintRefutationStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Forget for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Freeze for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Move for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Send for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Sync for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::Unpin for zetesis_stable::ConstraintRefutationStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::ConstraintRefutationStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::ConstraintRefutationStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::ConstraintRefutationStatistics
+pub struct zetesis_stable::ConstructionAttempt
+pub zetesis_stable::ConstructionAttempt::result: core::result::Result<zetesis_stable::StableModels, zetesis_stable::Incomplete>
+pub zetesis_stable::ConstructionAttempt::statistics: zetesis_stable::Statistics
+impl core::fmt::Debug for zetesis_stable::ConstructionAttempt
+pub fn zetesis_stable::ConstructionAttempt::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::ConstructionAttempt
+impl core::marker::Freeze for zetesis_stable::ConstructionAttempt
+impl core::marker::Move for zetesis_stable::ConstructionAttempt
+impl core::marker::Send for zetesis_stable::ConstructionAttempt
+impl !core::marker::Sync for zetesis_stable::ConstructionAttempt
+impl core::marker::Unpin for zetesis_stable::ConstructionAttempt
+impl core::marker::UnsafeUnpin for zetesis_stable::ConstructionAttempt
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::ConstructionAttempt
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_stable::ConstructionAttempt
+pub struct zetesis_stable::GeneratorOrderStatistics
+pub zetesis_stable::GeneratorOrderStatistics::peak_bytes: u128
+pub zetesis_stable::GeneratorOrderStatistics::retained_bytes: u128
+pub zetesis_stable::GeneratorOrderStatistics::status: zetesis_stable::GeneratorOrderStatus
+pub zetesis_stable::GeneratorOrderStatistics::work: u64
+impl core::clone::Clone for zetesis_stable::GeneratorOrderStatistics
+pub fn zetesis_stable::GeneratorOrderStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::GeneratorOrderStatistics
+impl core::cmp::PartialEq for zetesis_stable::GeneratorOrderStatistics
+pub fn zetesis_stable::GeneratorOrderStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::GeneratorOrderStatistics
+pub fn zetesis_stable::GeneratorOrderStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::GeneratorOrderStatistics
+pub fn zetesis_stable::GeneratorOrderStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Forget for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Freeze for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Move for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Send for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Sync for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::Unpin for zetesis_stable::GeneratorOrderStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::GeneratorOrderStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::GeneratorOrderStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::GeneratorOrderStatistics
+pub struct zetesis_stable::LearnedStore
+impl zetesis_stable::LearnedStore
+pub fn zetesis_stable::LearnedStore::drop_bound_class(&self)
+pub fn zetesis_stable::LearnedStore::new() -> Self
+impl core::default::Default for zetesis_stable::LearnedStore
+pub fn zetesis_stable::LearnedStore::default() -> Self
+impl core::fmt::Debug for zetesis_stable::LearnedStore
+pub fn zetesis_stable::LearnedStore::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::LearnedStore
+impl !core::marker::Freeze for zetesis_stable::LearnedStore
+impl core::marker::Move for zetesis_stable::LearnedStore
+impl core::marker::Send for zetesis_stable::LearnedStore
+impl core::marker::Sync for zetesis_stable::LearnedStore
+impl core::marker::Unpin for zetesis_stable::LearnedStore
+impl core::marker::UnsafeUnpin for zetesis_stable::LearnedStore
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::LearnedStore
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::LearnedStore
+pub struct zetesis_stable::Limits
+pub zetesis_stable::Limits::learning: zetesis_ferraris::regions::ledger::LearningLimits
+pub zetesis_stable::Limits::max_candidates: u64
+pub zetesis_stable::Limits::max_native_narrowing_bytes: u64
+pub zetesis_stable::Limits::max_reduct_bytes: u64
+pub zetesis_stable::Limits::max_verification_work: u64
+pub zetesis_stable::Limits::search: zetesis_stable::SearchLimits
+impl zetesis_stable::Limits
+pub const fn zetesis_stable::Limits::remaining_after(self, &zetesis_stable::Statistics) -> Self
+impl core::clone::Clone for zetesis_stable::Limits
+pub fn zetesis_stable::Limits::clone(&self) -> Self
+impl core::default::Default for zetesis_stable::Limits
+pub fn zetesis_stable::Limits::default() -> Self
+impl core::fmt::Debug for zetesis_stable::Limits
+pub fn zetesis_stable::Limits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::Limits
+impl core::marker::Forget for zetesis_stable::Limits
+impl core::marker::Freeze for zetesis_stable::Limits
+impl core::marker::Move for zetesis_stable::Limits
+impl core::marker::Send for zetesis_stable::Limits
+impl core::marker::Sync for zetesis_stable::Limits
+impl core::marker::Unpin for zetesis_stable::Limits
+impl core::marker::UnsafeUnpin for zetesis_stable::Limits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Limits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Limits
+pub struct zetesis_stable::PhaseMeasurement
+pub zetesis_stable::PhaseMeasurement::calls: u64
+pub zetesis_stable::PhaseMeasurement::elapsed: core::time::Duration
+pub zetesis_stable::PhaseMeasurement::overflowed: bool
+impl zetesis_stable::PhaseMeasurement
+pub fn zetesis_stable::PhaseMeasurement::record(&mut self, core::time::Duration)
+impl core::clone::Clone for zetesis_stable::PhaseMeasurement
+pub fn zetesis_stable::PhaseMeasurement::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::PhaseMeasurement
+impl core::cmp::PartialEq for zetesis_stable::PhaseMeasurement
+pub fn zetesis_stable::PhaseMeasurement::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::PhaseMeasurement
+pub fn zetesis_stable::PhaseMeasurement::default() -> Self
+impl core::fmt::Debug for zetesis_stable::PhaseMeasurement
+pub fn zetesis_stable::PhaseMeasurement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::PhaseMeasurement
+impl core::marker::StructuralPartialEq for zetesis_stable::PhaseMeasurement
+impl core::marker::Forget for zetesis_stable::PhaseMeasurement
+impl core::marker::Freeze for zetesis_stable::PhaseMeasurement
+impl core::marker::Move for zetesis_stable::PhaseMeasurement
+impl core::marker::Send for zetesis_stable::PhaseMeasurement
+impl core::marker::Sync for zetesis_stable::PhaseMeasurement
+impl core::marker::Unpin for zetesis_stable::PhaseMeasurement
+impl core::marker::UnsafeUnpin for zetesis_stable::PhaseMeasurement
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::PhaseMeasurement
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::PhaseMeasurement
+#[non_exhaustive] pub struct zetesis_stable::QueryDivisionStatistics
+pub zetesis_stable::QueryDivisionStatistics::division: zetesis_stable::QueryDivision
+pub zetesis_stable::QueryDivisionStatistics::peak_served: u64
+pub zetesis_stable::QueryDivisionStatistics::published: u64
+pub zetesis_stable::QueryDivisionStatistics::served: u64
+pub zetesis_stable::QueryDivisionStatistics::servers: usize
+pub zetesis_stable::QueryDivisionStatistics::stolen: u64
+impl core::clone::Clone for zetesis_stable::QueryDivisionStatistics
+pub fn zetesis_stable::QueryDivisionStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::QueryDivisionStatistics
+impl core::cmp::PartialEq for zetesis_stable::QueryDivisionStatistics
+pub fn zetesis_stable::QueryDivisionStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::QueryDivisionStatistics
+pub fn zetesis_stable::QueryDivisionStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::QueryDivisionStatistics
+pub fn zetesis_stable::QueryDivisionStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::QueryDivisionStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Forget for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Freeze for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Move for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Send for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Sync for zetesis_stable::QueryDivisionStatistics
+impl core::marker::Unpin for zetesis_stable::QueryDivisionStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::QueryDivisionStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::QueryDivisionStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::QueryDivisionStatistics
+#[non_exhaustive] pub struct zetesis_stable::ReductStatistics
+pub zetesis_stable::ReductStatistics::frozen_positive_attempts: u64
+pub zetesis_stable::ReductStatistics::frozen_positive_completed: u64
+pub zetesis_stable::ReductStatistics::frozen_positive_preparation_work: u64
+pub zetesis_stable::ReductStatistics::frozen_positive_work: u64
+pub zetesis_stable::ReductStatistics::inner_preparation: zetesis_stable::reduct::InnerPreparationStatistics
+pub zetesis_stable::ReductStatistics::original_work: u64
+pub zetesis_stable::ReductStatistics::peak_workspace_bytes: u128
+pub zetesis_stable::ReductStatistics::regions: zetesis_stable::RegionCounts
+impl core::clone::Clone for zetesis_stable::ReductStatistics
+pub fn zetesis_stable::ReductStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::ReductStatistics
+impl core::cmp::PartialEq for zetesis_stable::ReductStatistics
+pub fn zetesis_stable::ReductStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::ReductStatistics
+pub fn zetesis_stable::ReductStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::ReductStatistics
+pub fn zetesis_stable::ReductStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::ReductStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::ReductStatistics
+impl core::marker::Forget for zetesis_stable::ReductStatistics
+impl core::marker::Freeze for zetesis_stable::ReductStatistics
+impl core::marker::Move for zetesis_stable::ReductStatistics
+impl core::marker::Send for zetesis_stable::ReductStatistics
+impl core::marker::Sync for zetesis_stable::ReductStatistics
+impl core::marker::Unpin for zetesis_stable::ReductStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::ReductStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::ReductStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::ReductStatistics
+#[non_exhaustive] pub struct zetesis_stable::RegionCounts
+pub zetesis_stable::RegionCounts::bound_explanations: zetesis_ferraris::regions::BoundLearningStatistics
+pub zetesis_stable::RegionCounts::conflict_explanations: zetesis_ferraris::regions::ConflictLearningStatistics
+pub zetesis_stable::RegionCounts::cut: u64
+pub zetesis_stable::RegionCounts::founded_work: u64
+pub zetesis_stable::RegionCounts::held: u64
+pub zetesis_stable::RegionCounts::learning_occupancy: zetesis_ferraris::regions::LearningOccupancy
+pub zetesis_stable::RegionCounts::leaves: usize
+pub zetesis_stable::RegionCounts::propagations: u64
+pub zetesis_stable::RegionCounts::refuted: usize
+pub zetesis_stable::RegionCounts::regions: usize
+pub zetesis_stable::RegionCounts::support_explanations: zetesis_ferraris::regions::SupportExplanationStatistics
+pub zetesis_stable::RegionCounts::support_work: u64
+pub zetesis_stable::RegionCounts::work: u64
+impl zetesis_stable::RegionCounts
+pub fn zetesis_stable::RegionCounts::add(&mut self, Self) -> core::result::Result<(), zetesis_stable::Incomplete>
+impl core::clone::Clone for zetesis_stable::RegionCounts
+pub fn zetesis_stable::RegionCounts::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionCounts
+impl core::cmp::PartialEq for zetesis_stable::RegionCounts
+pub fn zetesis_stable::RegionCounts::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::RegionCounts
+pub fn zetesis_stable::RegionCounts::default() -> Self
+impl core::fmt::Debug for zetesis_stable::RegionCounts
+pub fn zetesis_stable::RegionCounts::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionCounts
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionCounts
+impl core::marker::Forget for zetesis_stable::RegionCounts
+impl core::marker::Freeze for zetesis_stable::RegionCounts
+impl core::marker::Move for zetesis_stable::RegionCounts
+impl core::marker::Send for zetesis_stable::RegionCounts
+impl core::marker::Sync for zetesis_stable::RegionCounts
+impl core::marker::Unpin for zetesis_stable::RegionCounts
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionCounts
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionCounts
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionCounts
+#[non_exhaustive] pub struct zetesis_stable::RegionSearchStatistics
+pub zetesis_stable::RegionSearchStatistics::cardinality: zetesis_ferraris::regions::arithmetic::CardinalityStatistics
+pub zetesis_stable::RegionSearchStatistics::counts: zetesis_stable::RegionCounts
+pub zetesis_stable::RegionSearchStatistics::frontier: core::option::Option<zetesis_algebra::walk::frontier::Statistics>
+pub zetesis_stable::RegionSearchStatistics::frontier_order: core::option::Option<zetesis_stable::FrontierOrder>
+pub zetesis_stable::RegionSearchStatistics::generator_order: zetesis_stable::GeneratorOrderStatistics
+pub zetesis_stable::RegionSearchStatistics::images: zetesis_ferraris::regions::arithmetic::images::RootImageStatistics
+pub zetesis_stable::RegionSearchStatistics::parity: zetesis_ferraris::regions::arithmetic::ParityStatistics
+pub zetesis_stable::RegionSearchStatistics::producers: bool
+pub zetesis_stable::RegionSearchStatistics::workers: core::option::Option<zetesis_stable::RegionWorkerStatistics>
+impl core::clone::Clone for zetesis_stable::RegionSearchStatistics
+pub fn zetesis_stable::RegionSearchStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionSearchStatistics
+impl core::cmp::PartialEq for zetesis_stable::RegionSearchStatistics
+pub fn zetesis_stable::RegionSearchStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::RegionSearchStatistics
+pub fn zetesis_stable::RegionSearchStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::RegionSearchStatistics
+pub fn zetesis_stable::RegionSearchStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionSearchStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionSearchStatistics
+impl core::marker::Forget for zetesis_stable::RegionSearchStatistics
+impl core::marker::Freeze for zetesis_stable::RegionSearchStatistics
+impl core::marker::Move for zetesis_stable::RegionSearchStatistics
+impl core::marker::Send for zetesis_stable::RegionSearchStatistics
+impl core::marker::Sync for zetesis_stable::RegionSearchStatistics
+impl core::marker::Unpin for zetesis_stable::RegionSearchStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionSearchStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionSearchStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionSearchStatistics
+#[non_exhaustive] pub struct zetesis_stable::RegionWorkerStatistics
+pub zetesis_stable::RegionWorkerStatistics::configured: usize
+pub zetesis_stable::RegionWorkerStatistics::engagement: zetesis_stable::RegionWalkEngagement
+pub zetesis_stable::RegionWorkerStatistics::engagement_delay: core::option::Option<core::time::Duration>
+pub zetesis_stable::RegionWorkerStatistics::query_division: zetesis_stable::QueryDivisionStatistics
+impl core::clone::Clone for zetesis_stable::RegionWorkerStatistics
+pub fn zetesis_stable::RegionWorkerStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionWorkerStatistics
+impl core::cmp::PartialEq for zetesis_stable::RegionWorkerStatistics
+pub fn zetesis_stable::RegionWorkerStatistics::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionWorkerStatistics
+pub fn zetesis_stable::RegionWorkerStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionWorkerStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Forget for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Freeze for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Move for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Send for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Sync for zetesis_stable::RegionWorkerStatistics
+impl core::marker::Unpin for zetesis_stable::RegionWorkerStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionWorkerStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionWorkerStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionWorkerStatistics
+pub struct zetesis_stable::RegionalObservations
+impl zetesis_stable::RegionalObservations
+pub const fn zetesis_stable::RegionalObservations::attempt(&self) -> u64
+pub fn zetesis_stable::RegionalObservations::host_time(&self) -> core::option::Option<core::time::Duration>
+pub const fn zetesis_stable::RegionalObservations::peak_bytes(&self) -> u64
+pub const fn zetesis_stable::RegionalObservations::retained_bytes(&self) -> u64
+pub const fn zetesis_stable::RegionalObservations::slate(&self) -> zetesis_ferraris::slate::SlateId
+pub fn zetesis_stable::RegionalObservations::slots(&self) -> core::option::Option<&[core::option::Option<zetesis_stable::RegionalSlotObservation>]>
+pub const fn zetesis_stable::RegionalObservations::width(&self) -> core::option::Option<u64>
+impl core::fmt::Debug for zetesis_stable::RegionalObservations
+pub fn zetesis_stable::RegionalObservations::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::RegionalObservations
+impl core::marker::Freeze for zetesis_stable::RegionalObservations
+impl core::marker::Move for zetesis_stable::RegionalObservations
+impl core::marker::Send for zetesis_stable::RegionalObservations
+impl core::marker::Sync for zetesis_stable::RegionalObservations
+impl core::marker::Unpin for zetesis_stable::RegionalObservations
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionalObservations
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalObservations
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalObservations
+pub struct zetesis_stable::RegionalPass<'s>
+impl zetesis_stable::RegionalPass<'_>
+pub fn zetesis_stable::RegionalPass<'_>::finish(self, alloc::vec::Vec<zetesis_stable::BatchVerdict>) -> core::result::Result<alloc::vec::Vec<zetesis_ferraris::theory::Interpretation>, zetesis_stable::BatchError<core::convert::Infallible>>
+pub fn zetesis_stable::RegionalPass<'_>::outcomes(&self) -> impl core::iter::traits::iterator::Iterator<Item = (usize, zetesis_stable::RegionalOutcome)> + '_
+impl<'s> core::fmt::Debug for zetesis_stable::RegionalPass<'s>
+pub fn zetesis_stable::RegionalPass<'s>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'s> core::marker::Forget for zetesis_stable::RegionalPass<'s>
+impl<'s> core::marker::Freeze for zetesis_stable::RegionalPass<'s>
+impl<'s> core::marker::Move for zetesis_stable::RegionalPass<'s>
+impl<'s> core::marker::Send for zetesis_stable::RegionalPass<'s>
+impl<'s> !core::marker::Sync for zetesis_stable::RegionalPass<'s>
+impl<'s> core::marker::Unpin for zetesis_stable::RegionalPass<'s>
+impl<'s> core::marker::UnsafeUnpin for zetesis_stable::RegionalPass<'s>
+impl<'s> !core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalPass<'s>
+impl<'s> !core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalPass<'s>
+pub struct zetesis_stable::RegionalQueryObservation
+pub zetesis_stable::RegionalQueryObservation::attempted_splits: usize
+pub zetesis_stable::RegionalQueryObservation::deepest: core::option::Option<usize>
+pub zetesis_stable::RegionalQueryObservation::host_time: core::option::Option<core::time::Duration>
+pub zetesis_stable::RegionalQueryObservation::published_splits: usize
+pub zetesis_stable::RegionalQueryObservation::visited: usize
+pub zetesis_stable::RegionalQueryObservation::work: u64
+impl core::clone::Clone for zetesis_stable::RegionalQueryObservation
+pub fn zetesis_stable::RegionalQueryObservation::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionalQueryObservation
+impl core::cmp::PartialEq for zetesis_stable::RegionalQueryObservation
+pub fn zetesis_stable::RegionalQueryObservation::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionalQueryObservation
+pub fn zetesis_stable::RegionalQueryObservation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionalQueryObservation
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionalQueryObservation
+impl core::marker::Forget for zetesis_stable::RegionalQueryObservation
+impl core::marker::Freeze for zetesis_stable::RegionalQueryObservation
+impl core::marker::Move for zetesis_stable::RegionalQueryObservation
+impl core::marker::Send for zetesis_stable::RegionalQueryObservation
+impl core::marker::Sync for zetesis_stable::RegionalQueryObservation
+impl core::marker::Unpin for zetesis_stable::RegionalQueryObservation
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionalQueryObservation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalQueryObservation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalQueryObservation
+pub struct zetesis_stable::RegionalSlotObservation
+pub zetesis_stable::RegionalSlotObservation::query: core::option::Option<zetesis_stable::RegionalQueryObservation>
+pub zetesis_stable::RegionalSlotObservation::state: zetesis_stable::RegionalSlotState
+impl core::clone::Clone for zetesis_stable::RegionalSlotObservation
+pub fn zetesis_stable::RegionalSlotObservation::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::RegionalSlotObservation
+impl core::cmp::PartialEq for zetesis_stable::RegionalSlotObservation
+pub fn zetesis_stable::RegionalSlotObservation::eq(&self, &Self) -> bool
+impl core::fmt::Debug for zetesis_stable::RegionalSlotObservation
+pub fn zetesis_stable::RegionalSlotObservation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::RegionalSlotObservation
+impl core::marker::StructuralPartialEq for zetesis_stable::RegionalSlotObservation
+impl core::marker::Forget for zetesis_stable::RegionalSlotObservation
+impl core::marker::Freeze for zetesis_stable::RegionalSlotObservation
+impl core::marker::Move for zetesis_stable::RegionalSlotObservation
+impl core::marker::Send for zetesis_stable::RegionalSlotObservation
+impl core::marker::Sync for zetesis_stable::RegionalSlotObservation
+impl core::marker::Unpin for zetesis_stable::RegionalSlotObservation
+impl core::marker::UnsafeUnpin for zetesis_stable::RegionalSlotObservation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::RegionalSlotObservation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::RegionalSlotObservation
+pub struct zetesis_stable::SearchLimits
+pub zetesis_stable::SearchLimits::max_decisions: u64
+pub zetesis_stable::SearchLimits::max_work: u64
+impl core::clone::Clone for zetesis_stable::SearchLimits
+pub fn zetesis_stable::SearchLimits::clone(&self) -> Self
+impl core::default::Default for zetesis_stable::SearchLimits
+pub fn zetesis_stable::SearchLimits::default() -> Self
+impl core::fmt::Debug for zetesis_stable::SearchLimits
+pub fn zetesis_stable::SearchLimits::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::SearchLimits
+impl core::marker::Forget for zetesis_stable::SearchLimits
+impl core::marker::Freeze for zetesis_stable::SearchLimits
+impl core::marker::Move for zetesis_stable::SearchLimits
+impl core::marker::Send for zetesis_stable::SearchLimits
+impl core::marker::Sync for zetesis_stable::SearchLimits
+impl core::marker::Unpin for zetesis_stable::SearchLimits
+impl core::marker::UnsafeUnpin for zetesis_stable::SearchLimits
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::SearchLimits
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::SearchLimits
+pub struct zetesis_stable::SearchPhaseTimings
+pub zetesis_stable::SearchPhaseTimings::candidates: zetesis_stable::PhaseMeasurement
+pub zetesis_stable::SearchPhaseTimings::certified: zetesis_stable::PhaseMeasurement
+pub zetesis_stable::SearchPhaseTimings::original_validation: zetesis_stable::PhaseMeasurement
+pub zetesis_stable::SearchPhaseTimings::reduct: zetesis_stable::PhaseMeasurement
+impl core::clone::Clone for zetesis_stable::SearchPhaseTimings
+pub fn zetesis_stable::SearchPhaseTimings::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::SearchPhaseTimings
+impl core::cmp::PartialEq for zetesis_stable::SearchPhaseTimings
+pub fn zetesis_stable::SearchPhaseTimings::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::SearchPhaseTimings
+pub fn zetesis_stable::SearchPhaseTimings::default() -> Self
+impl core::fmt::Debug for zetesis_stable::SearchPhaseTimings
+pub fn zetesis_stable::SearchPhaseTimings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::SearchPhaseTimings
+impl core::marker::StructuralPartialEq for zetesis_stable::SearchPhaseTimings
+impl core::marker::Forget for zetesis_stable::SearchPhaseTimings
+impl core::marker::Freeze for zetesis_stable::SearchPhaseTimings
+impl core::marker::Move for zetesis_stable::SearchPhaseTimings
+impl core::marker::Send for zetesis_stable::SearchPhaseTimings
+impl core::marker::Sync for zetesis_stable::SearchPhaseTimings
+impl core::marker::Unpin for zetesis_stable::SearchPhaseTimings
+impl core::marker::UnsafeUnpin for zetesis_stable::SearchPhaseTimings
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::SearchPhaseTimings
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::SearchPhaseTimings
+pub struct zetesis_stable::SearchStatistics
+pub zetesis_stable::SearchStatistics::decisions: u64
+pub zetesis_stable::SearchStatistics::work: u64
+impl core::clone::Clone for zetesis_stable::SearchStatistics
+pub fn zetesis_stable::SearchStatistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::SearchStatistics
+impl core::cmp::PartialEq for zetesis_stable::SearchStatistics
+pub fn zetesis_stable::SearchStatistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::SearchStatistics
+pub fn zetesis_stable::SearchStatistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::SearchStatistics
+pub fn zetesis_stable::SearchStatistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::SearchStatistics
+impl core::marker::StructuralPartialEq for zetesis_stable::SearchStatistics
+impl core::marker::Forget for zetesis_stable::SearchStatistics
+impl core::marker::Freeze for zetesis_stable::SearchStatistics
+impl core::marker::Move for zetesis_stable::SearchStatistics
+impl core::marker::Send for zetesis_stable::SearchStatistics
+impl core::marker::Sync for zetesis_stable::SearchStatistics
+impl core::marker::Unpin for zetesis_stable::SearchStatistics
+impl core::marker::UnsafeUnpin for zetesis_stable::SearchStatistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::SearchStatistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::SearchStatistics
+pub struct zetesis_stable::SlateTicket
+impl zetesis_stable::SlateTicket
+pub const fn zetesis_stable::SlateTicket::slate(&self) -> zetesis_ferraris::slate::SlateId
+impl core::fmt::Debug for zetesis_stable::SlateTicket
+pub fn zetesis_stable::SlateTicket::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::SlateTicket
+impl core::marker::Freeze for zetesis_stable::SlateTicket
+impl core::marker::Move for zetesis_stable::SlateTicket
+impl core::marker::Send for zetesis_stable::SlateTicket
+impl core::marker::Sync for zetesis_stable::SlateTicket
+impl core::marker::Unpin for zetesis_stable::SlateTicket
+impl core::marker::UnsafeUnpin for zetesis_stable::SlateTicket
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::SlateTicket
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::SlateTicket
+pub struct zetesis_stable::StableInterpretation
+impl zetesis_stable::StableInterpretation
+pub const fn zetesis_stable::StableInterpretation::interpretation(&self) -> &zetesis_ferraris::theory::Interpretation
+pub fn zetesis_stable::StableInterpretation::into_interpretation(self) -> zetesis_ferraris::theory::Interpretation
+pub fn zetesis_stable::StableInterpretation::theory(&self) -> &zetesis_ferraris::theory::Theory
+impl core::clone::Clone for zetesis_stable::StableInterpretation
+pub fn zetesis_stable::StableInterpretation::clone(&self) -> Self
+impl core::fmt::Debug for zetesis_stable::StableInterpretation
+pub fn zetesis_stable::StableInterpretation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::StableInterpretation
+impl core::marker::Freeze for zetesis_stable::StableInterpretation
+impl core::marker::Move for zetesis_stable::StableInterpretation
+impl core::marker::Send for zetesis_stable::StableInterpretation
+impl core::marker::Sync for zetesis_stable::StableInterpretation
+impl core::marker::Unpin for zetesis_stable::StableInterpretation
+impl core::marker::UnsafeUnpin for zetesis_stable::StableInterpretation
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::StableInterpretation
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::StableInterpretation
+pub struct zetesis_stable::StableModels
+impl zetesis_stable::StableModels
+pub fn zetesis_stable::StableModels::batch_statistics(&self) -> zetesis_stable::BatchStatistics
+pub fn zetesis_stable::StableModels::commit_slate(&mut self, zetesis_stable::SlateTicket, alloc::vec::Vec<zetesis_stable::BatchVerdict>, &mut zetesis_stable::CompletionExecutor) -> core::result::Result<alloc::vec::Vec<zetesis_ferraris::theory::Interpretation>, zetesis_stable::BatchError<core::convert::Infallible>>
+pub fn zetesis_stable::StableModels::joint_batch_capacity(&self, u64) -> usize
+pub fn zetesis_stable::StableModels::lookahead_capacity(&self, u64) -> usize
+pub fn zetesis_stable::StableModels::next_batch<E>(&mut self, zetesis_stable::BatchLimits, impl core::ops::function::FnOnce(&zetesis_ferraris::theory::Theory, &[zetesis_ferraris::theory::Interpretation]) -> core::result::Result<alloc::vec::Vec<zetesis_stable::BatchVerdict>, E>) -> core::result::Result<alloc::vec::Vec<zetesis_ferraris::theory::Interpretation>, zetesis_stable::BatchError<E>>
+pub fn zetesis_stable::StableModels::next_batch_with_completion<E>(&mut self, zetesis_stable::BatchLimits, &mut zetesis_stable::CompletionExecutor, impl core::ops::function::FnOnce(&zetesis_ferraris::theory::Theory, &[zetesis_ferraris::theory::Interpretation]) -> core::result::Result<alloc::vec::Vec<zetesis_stable::BatchVerdict>, E>) -> core::result::Result<alloc::vec::Vec<zetesis_ferraris::theory::Interpretation>, zetesis_stable::BatchError<E>>
+pub fn zetesis_stable::StableModels::next_batch_with_joint_completion<E>(&mut self, zetesis_stable::BatchLimits, &mut zetesis_stable::CompletionExecutor, impl core::ops::function::FnOnce(&zetesis_ferraris::theory::Theory, &[zetesis_ferraris::theory::Interpretation]) -> core::result::Result<alloc::vec::Vec<zetesis_stable::BatchVerdict>, E>) -> core::result::Result<alloc::vec::Vec<zetesis_ferraris::theory::Interpretation>, zetesis_stable::BatchError<E>>
+pub fn zetesis_stable::StableModels::pending_batch_bytes(&self) -> core::result::Result<u128, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::propose_lookahead(&mut self, zetesis_stable::BatchLimits) -> core::result::Result<zetesis_stable::Lookahead, zetesis_stable::BatchError<core::convert::Infallible>>
+pub fn zetesis_stable::StableModels::propose_slate(&mut self, zetesis_stable::BatchLimits) -> core::result::Result<zetesis_stable::SlateProposal, zetesis_stable::BatchError<core::convert::Infallible>>
+pub fn zetesis_stable::StableModels::slate(&self, &zetesis_stable::SlateTicket) -> core::result::Result<zetesis_ferraris::slate::SlateRef<'_>, zetesis_stable::BatchError<core::convert::Infallible>>
+impl zetesis_stable::StableModels
+pub fn zetesis_stable::StableModels::begin_regional_pass<'s>(&'s mut self, zetesis_stable::SlateTicket, alloc::vec::Vec<zetesis_stable::BatchVerdict>, alloc::vec::Vec<(usize, zetesis_algebra::region::Region)>, &mut zetesis_stable::CompletionExecutor) -> core::result::Result<zetesis_stable::RegionalPass<'s>, zetesis_stable::BatchError<core::convert::Infallible>>
+impl zetesis_stable::StableModels
+pub const fn zetesis_stable::StableModels::bound_generation(&self) -> u64
+pub fn zetesis_stable::StableModels::enable_phase_timing(&mut self)
+pub const fn zetesis_stable::StableModels::exhausted(&self) -> bool
+pub fn zetesis_stable::StableModels::expect_candidate_bounds(&mut self) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::follow(&mut self, &zetesis_stable::StableModels) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::improve_candidate_bound(&mut self, zetesis_objective::identity::PlanIdentity, &zetesis_objective::score::Score, &zetesis_ferraris::theory::Theory) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::new(&zetesis_ferraris::theory::Theory, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::note_objective(&mut self, bool)
+pub fn zetesis_stable::StableModels::prepare(&zetesis_ferraris::theory::Theory, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> zetesis_stable::ConstructionAttempt
+pub fn zetesis_stable::StableModels::prepare_with_region_producers(&zetesis_ferraris::theory::Theory, core::num::nonzero::NonZeroUsize, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> zetesis_stable::ConstructionAttempt
+pub fn zetesis_stable::StableModels::prepare_with_region_workers(&zetesis_ferraris::theory::Theory, core::num::nonzero::NonZeroUsize, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> zetesis_stable::ConstructionAttempt
+pub fn zetesis_stable::StableModels::restrict_candidates(&mut self, &zetesis_ferraris::theory::Theory) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub const fn zetesis_stable::StableModels::root_refuted(&self) -> bool
+pub fn zetesis_stable::StableModels::set_learned_store(&mut self, alloc::rcs::arc::Arc<zetesis_stable::LearnedStore>) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::set_query_division(&mut self, zetesis_stable::QueryDivision)
+pub fn zetesis_stable::StableModels::set_streamed_constraints(&mut self, alloc::rcs::arc::Arc<zetesis_stable::StreamedConstraints>) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::statistics(&self) -> zetesis_stable::Statistics
+pub fn zetesis_stable::StableModels::stop(&mut self) -> core::result::Result<(), zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::theory(&self) -> &zetesis_ferraris::theory::Theory
+pub fn zetesis_stable::StableModels::with_region_producers(&zetesis_ferraris::theory::Theory, core::num::nonzero::NonZeroUsize, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::with_region_workers(&zetesis_ferraris::theory::Theory, core::num::nonzero::NonZeroUsize, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::with_region_workers_engaging(&zetesis_ferraris::theory::Theory, core::num::nonzero::NonZeroUsize, zetesis_stable::Engagement, zetesis_stable::Limits, zetesis_algebra::cancellation::Cancellation) -> core::result::Result<Self, zetesis_stable::Incomplete>
+impl zetesis_stable::StableModels
+pub fn zetesis_stable::StableModels::enable_certified_checking(&mut self, zetesis_ferraris::tight::TightPlanLimits) -> core::result::Result<bool, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::enable_class_checking(&mut self, zetesis_stable::CertificateLimits, zetesis_stable::CertificateOrder) -> core::result::Result<bool, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::prepare_tight_certificate(&mut self, zetesis_ferraris::tight::TightPlanLimits) -> core::result::Result<core::option::Option<alloc::rcs::arc::Arc<zetesis_ferraris::tight::TightPlan>>, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::prepared_tight_certificate(&self) -> core::option::Option<alloc::rcs::arc::Arc<zetesis_ferraris::tight::TightPlan>>
+impl zetesis_stable::StableModels
+pub fn zetesis_stable::StableModels::next_verified(&mut self) -> core::option::Option<core::result::Result<zetesis_stable::StableInterpretation, zetesis_stable::Incomplete>>
+impl core::fmt::Debug for zetesis_stable::StableModels
+pub fn zetesis_stable::StableModels::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::iter::traits::iterator::Iterator for zetesis_stable::StableModels
+pub type zetesis_stable::StableModels::Item = core::result::Result<zetesis_ferraris::theory::Interpretation, zetesis_stable::Incomplete>
+pub fn zetesis_stable::StableModels::next(&mut self) -> core::option::Option<Self::Item>
+impl core::iter::traits::marker::FusedIterator for zetesis_stable::StableModels
+impl core::marker::Forget for zetesis_stable::StableModels
+impl core::marker::Freeze for zetesis_stable::StableModels
+impl core::marker::Move for zetesis_stable::StableModels
+impl core::marker::Send for zetesis_stable::StableModels
+impl !core::marker::Sync for zetesis_stable::StableModels
+impl core::marker::Unpin for zetesis_stable::StableModels
+impl core::marker::UnsafeUnpin for zetesis_stable::StableModels
+impl !core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::StableModels
+impl !core::panic::unwind_safe::UnwindSafe for zetesis_stable::StableModels
+pub struct zetesis_stable::Statistics
+pub zetesis_stable::Statistics::candidate_restrictions: u64
+pub zetesis_stable::Statistics::candidates: u64
+pub zetesis_stable::Statistics::certified: core::option::Option<zetesis_stable::CertifiedStatistics>
+pub zetesis_stable::Statistics::constraint_refutation: core::option::Option<zetesis_stable::ConstraintRefutationStatistics>
+pub zetesis_stable::Statistics::countermodel_queries: u64
+pub zetesis_stable::Statistics::countermodels: u64
+pub zetesis_stable::Statistics::phase_timings: core::option::Option<zetesis_stable::SearchPhaseTimings>
+pub zetesis_stable::Statistics::reduct: zetesis_stable::ReductStatistics
+pub zetesis_stable::Statistics::regions: core::option::Option<zetesis_stable::RegionSearchStatistics>
+pub zetesis_stable::Statistics::search: zetesis_stable::SearchStatistics
+pub zetesis_stable::Statistics::stable_models: u64
+impl zetesis_stable::Statistics
+pub fn zetesis_stable::Statistics::followed_by(&self, &Self) -> Self
+impl core::clone::Clone for zetesis_stable::Statistics
+pub fn zetesis_stable::Statistics::clone(&self) -> Self
+impl core::cmp::Eq for zetesis_stable::Statistics
+impl core::cmp::PartialEq for zetesis_stable::Statistics
+pub fn zetesis_stable::Statistics::eq(&self, &Self) -> bool
+impl core::default::Default for zetesis_stable::Statistics
+pub fn zetesis_stable::Statistics::default() -> Self
+impl core::fmt::Debug for zetesis_stable::Statistics
+pub fn zetesis_stable::Statistics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for zetesis_stable::Statistics
+impl core::marker::StructuralPartialEq for zetesis_stable::Statistics
+impl core::marker::Forget for zetesis_stable::Statistics
+impl core::marker::Freeze for zetesis_stable::Statistics
+impl core::marker::Move for zetesis_stable::Statistics
+impl core::marker::Send for zetesis_stable::Statistics
+impl core::marker::Sync for zetesis_stable::Statistics
+impl core::marker::Unpin for zetesis_stable::Statistics
+impl core::marker::UnsafeUnpin for zetesis_stable::Statistics
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::Statistics
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::Statistics
+pub struct zetesis_stable::StreamedConstraints
+impl zetesis_stable::StreamedConstraints
+pub fn zetesis_stable::StreamedConstraints::new(zetesis_themelios::formula_hybrid::StreamedCore, zetesis_themelios::constraint_allowance::ConstraintAllowance) -> Self
+pub fn zetesis_stable::StreamedConstraints::record_failure(&self, zetesis_themelios::formula_hybrid::ConstraintCheckFailure)
+pub fn zetesis_stable::StreamedConstraints::take_failure(&self) -> core::option::Option<zetesis_themelios::formula_hybrid::ConstraintCheckFailure>
+impl core::fmt::Debug for zetesis_stable::StreamedConstraints
+pub fn zetesis_stable::StreamedConstraints::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Forget for zetesis_stable::StreamedConstraints
+impl !core::marker::Freeze for zetesis_stable::StreamedConstraints
+impl core::marker::Move for zetesis_stable::StreamedConstraints
+impl core::marker::Send for zetesis_stable::StreamedConstraints
+impl core::marker::Sync for zetesis_stable::StreamedConstraints
+impl core::marker::Unpin for zetesis_stable::StreamedConstraints
+impl core::marker::UnsafeUnpin for zetesis_stable::StreamedConstraints
+impl core::panic::unwind_safe::RefUnwindSafe for zetesis_stable::StreamedConstraints
+impl core::panic::unwind_safe::UnwindSafe for zetesis_stable::StreamedConstraints
+pub fn zetesis_stable::check(&zetesis_ferraris::theory::Theory, &zetesis_ferraris::theory::Interpretation, zetesis_stable::Limits, &zetesis_algebra::cancellation::Cancellation) -> zetesis_stable::Check
+pub fn zetesis_stable::check_interpretation(zetesis_ferraris::theory::Interpretation, zetesis_stable::Limits, &zetesis_algebra::cancellation::Cancellation) -> zetesis_stable::CheckedInterpretation

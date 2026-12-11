@@ -12,8 +12,8 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 14 |
-| Defects that slipped past it, found later | 0 |
+| Defects the review caught | 54 |
+| Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
 finds a defect in a change the review passed.
@@ -27,13 +27,13 @@ finds a defect in a change the review passed.
 
 | # | Sev. | Finding | Disposition |
 | --- | --- | --- | --- |
-| 1 | P1 | The API listing omits re-exports and gives definition paths, not importable ones | Open: WP-00's API baseline lists reachable paths |
-| 2 | P1 | No CRAP scores with coverage | Open: WP-00, with `crapper` over the 0007 LCOV |
-| 3 | P1 | No `target/` size after `check.sh full` on either host | Open: macOS row here; Linux row requested |
-| 4 | P2 | 68 dryer pairs left AMBIGUOUS | Open: WP-00 addendum |
-| 5 | P2 | dryer run at 0.82, not the 0.80 the review asks for | Open: WP-00 addendum |
-| 6 | P2 | Commands carry machine-local paths | Open: WP-00 addendum |
-| 7 | P3 | udeps command does not pin its nightly | Open: WP-00 addendum |
+| 1 | P1 | The API listing omits re-exports and gives definition paths, not importable ones | Fixed in `5b5acd422`: the API baseline lists importable paths; its limits name the unexpanded prelude globs |
+| 2 | P1 | No CRAP scores with coverage | Fixed in `0b3fd2bb1`: `crapper` over the workspace coverage LCOV, macOS |
+| 3 | P1 | No `target/` size after `check.sh full` on either host | Partly fixed in `0b3fd2bb1` and `199d84da8`: macOS sizes per step of a split run; the uninterrupted-run size is unmeasured on both hosts |
+| 4 | P2 | 68 dryer pairs left AMBIGUOUS | Deferred on the owner's word: classified with 43 new pairs at the start of the cleanup package (`41ee08cbc`) |
+| 5 | P2 | dryer run at 0.82, not the 0.80 the review asks for | Fixed in `41ee08cbc`: 0.82 reproduces the survey; 0.80 gives 75 more pairs |
+| 6 | P2 | Commands carry machine-local paths | Fixed in `41ee08cbc`: the addendum's commands use placeholders |
+| 7 | P3 | udeps command does not pin its nightly | Fixed in `41ee08cbc`: run with `+nightly-2026-12-04`; same finding |
 
 ## 2. PR #59, `clingo-version-source` (one source for the clingo pin)
 
@@ -69,3 +69,103 @@ finds a defect in a change the review passed.
   5.8.3 passed on `cc55d2753` (15 campaigns, each exit 0); the touched
   ignored oracle tests pass with 5.8.3 on `556b7a90c`; strict Clippy on the
   four touched crates passes. The portable gate has not run on this branch.
+
+## 4. `perf/clingo6-lessons/wp-00-guardrails`
+
+- Byte-identity harness and baseline, API baseline, survey addendum, tool
+  readiness, and draft rulings 0015 and 0016.
+- Head reviewed: `0b3fd2bb1`.
+- Verdict: the harness can certify failed or empty runs as identical and
+  reject valid projected answers.
+- Disposition: fixed in `8124188d5` (harness) and `199d84da8` (records).
+  Findings 1 and 2 are must-fix, so one re-review follows. The harness's
+  self-test (`scripts/byte-identity/self-test.sh`) plants a defect for each
+  check and passes 17 of 17 rows; with the old receipt selection restored
+  in a scratch copy, its false-receipt row fails.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A failed solve on both sides compares as identical | Fixed: every `--all` run must exit 0 with an exhausted, error-free outcome |
+| 2 | P1 | One varying repeat exempts every many-worker difference | Fixed: text differences pass only as answer order; receipts are judged per field |
+| 3 | P2 | `paths(scalars)` drops `false` receipts | Fixed: leaves chosen by type |
+| 4 | P2 | Bounded check ignores completion and coverage | Fixed: checked against the bounded-mode outcome |
+| 5 | P2 | Bounded run only at many workers | Fixed: at one and many workers |
+| 6 | P2 | Projected answers compared by representative | Fixed: by shown output and class counts; representatives and projection work recorded apart; a projected fixture added |
+| 7 | P2 | Receipt extraction errors pass as empty receipts | Fixed: each stage's status checked; the run stops with status 2 |
+| 8 | P2 | Source bytes not checked against the manifest | Fixed: entry and include digests checked before any run |
+| 9 | P2 | An empty population reports identical | Fixed: refused, and verdict rows counted |
+| 10 | P2 | Repeats' G receipts not compared | Fixed: each repeat's G must equal the one-worker G |
+| 11 | P2 | Listing does not expand the facade's prelude globs | Fixed: claim narrowed; limit recorded |
+| 12 | P2 | Split-run sizes presented as the full-build figure | Fixed: marked as per-step; the 20 GiB limit stated as local to this host |
+| 13 | P3 | Book links to rulings leave the rendered manual | Fixed: repository links |
+
+Re-review of `b1830ec8a`. Fixed in `0f9b2c61e` (harness) and `5df713e8f`
+(records). These fixes follow the one re-review and are not reviewed again.
+Checks: the self-test passes 27 of 27 rows; the corpus baseline was re-run
+(base against base `identical`; base against head failed S at 14 workers on
+one program). After the owner settled draft 0015 Ruling 5 on 2026-12-11, S
+at many workers is recorded, and both runs are `identical`.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 14 | P1 | A bounded optimization run must deliver every tie | Fixed: min(2, family size) members; optimum, costs and tie count checked apart from delivery; a four-tie fixture |
+| 15 | P1 | Incomplete repeats feed receipts | Fixed: each repeat must complete; S and M at many workers are `incomplete` without samples |
+| 16 | P2 | Projected classes compared by display | Fixed: keyed by the `#project NAME/ARITY.` domain; other forms `unsupported`, which fails |
+| 17 | P2 | A missing or unknown required cell passes | Fixed: allowed verdicts per column; a failure inside a verdict is recorded; `--summarize` tests a blank cell |
+| 18 | P2 | A renumbered answer passes as order | Fixed: answer numbers must run 1, 2, 3; blocks sort within their own section |
+| 19 | P2 | jq failures enter comparison files | Fixed: each extraction checked, diagnostics apart; failed runs are not extracted |
+| 20 | P2 | Missing statistics yield empty receipts | Fixed: a `--stats` document without statistics is a tooling failure |
+| 21 | P2 | Digest list not checked against the include closure | Fixed: includes followed from each entry; every file read must be listed and match |
+| 22 | P2 | `--repeats 0` passes repeat checks | Fixed: refused |
+| 23 | P2 | Baseline page qualifies an older harness | Fixed: corpus re-run with the delivered harness; page and TSVs replaced |
+| 24 | P2 | Self-test state directory relative | Fixed: output resolved to an absolute path |
+| 25 | P3 | Case artifact names can collide | Fixed: duplicate names refused |
+| 26 | P3 | API listings linked as a directory | Fixed: each crate links to its listing |
+
+Slipped past both reviews, found by the baseline re-run: the harness
+required M receipts equal to the base at 14 workers, which draft 0015
+Ruling 5 does not ask; one executable differed from itself there. Fixed in
+`0f9b2c61e`: M at many workers is recorded.
+
+## 5. `perf/clingo6-lessons/wp-00-semgrep`
+
+- Five proposed semgrep review rules and their fixtures.
+- Head reviewed: `6d95761bd`.
+- Verdict: the rules miss real work charges and report crate-private
+  structs as public API.
+- Disposition: fixed in `4a56b7a2c`. Finding 1 is a must-fix, so one
+  re-review follows. Checks: rule fixtures 5 of 5; a baseline scan of a
+  committed guard-only change reports the function with the new rule and
+  nothing with the old; a full scan at `678f57353` has no matching errors.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Charge sites compared by text and count miss a charge moved under a guard | Fixed: the finding is the whole charging function |
+| 2 | P2 | `Meter::bounded` not matched | Fixed: `bounded` added; methods match any arguments |
+| 3 | P2 | One finding per struct field misses removals and unit-struct changes | Fixed: the finding is the whole exported struct, of any shape |
+| 4 | P2 | `pub(crate)` structs reported as public API | Fixed: matched by text, `pub struct` only |
+| 5 | P2 | Probe markers of the portable check not matched | Fixed: its three spellings added, case-insensitive |
+| 6 | P2 | Test-only sources reported | Fixed: one exclusion list for every rule, checked against each file's `cfg(test)` declaration |
+
+Re-review of `4a56b7a2c`. Fixed in `1b6490a99`, after the one re-review and
+not reviewed again. Checks: rule fixtures 5 of 5, and the prior rules fail
+four of them; a full scan at `678f57353` has no matching errors; in a
+scratch tree, the inventory lists a function that lost its charge while
+another gained one.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 8 | P2 | Reservations charge without a listed call | Fixed: `Meter::under_reservation` and `Meter::charge_receipt` matched; `with_reservation` reported |
+| 9 | P2 | Equal totals hide a lost item | Fixed: `.semgrep/inventory.sh` lists items; `comm -23` shows those only at the base |
+| 10 | P2 | A generic default's parentheses end the struct late | Fixed: generic parameters read before the body; `Entry` ends at its brace |
+| 11 | P2 | Macro-declared structs not matched | Fixed: `$name` accepted |
+| 12 | P2 | Inline test exclusions on one rule only | Fixed: on every rule, with fixtures |
+| 13 | P2 | Fixture command finds no rules | Fixed: the configuration is named in both files |
+| 14 | P3 | One fixture covers all charging operations | Fixed: one function per operation |
+| 7 | P3 | Compiled-regex statics reported as shared state | Fixed: `LazyLock<Regex>` and `OnceLock<Regex>` exempt |
+
+One further defect was found while fixing finding 1, not by the review: the
+first whole-function form stopped Semgrep on nine files with an empty
+function body (no range for the body). It cost no finding at the reviewed
+head and is fixed in the same commit. It is not counted as a slip: the
+reviewed rule did not have it.

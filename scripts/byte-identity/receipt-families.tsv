@@ -1,0 +1,42 @@
+# Field-to-family table for `solve --stats --json` statistics.
+#
+# Each row: an extended regular expression over a dotted field path, the
+# field's class, and the reason. Array positions are written `[]`. Rows are
+# tried in order; the first match decides. A populated field that no row
+# matches fails the harness, so the table stays complete.
+#
+# Classes:
+#   G         grounding and Join charged work and byte receipts. Equal base
+#             against head at each worker count (0008 section 6) and equal at
+#             t1 and tN (O2).
+#   S         search, membership and model-construction work and counts.
+#             Equal base against head at the same worker count; t1/tN
+#             agreement is recorded, not required.
+#   M         storage receipts and peak bytes. Equal base against head at the
+#             same worker count; never required equal across worker counts.
+#   schedule  worker configuration and work division. Reported; compared
+#             nowhere, since division depends on scheduling.
+#   timing    clock readings, host identity and timer scaffolding. Excluded,
+#             as the 0.9.0 receipt comparison excluded clock fields.
+#
+# `source_evaluation`, `execution`, `hybrid_execution` and
+# `terminal_execution` are null on every CPU-corpus run, so only
+# `source_evaluation` has a row (the 0.9.0 record counts it as a grounding
+# receipt). The others fail as unclassified when first populated.
+
+^executable$	timing	host path of the executable
+(^|\.)clock$	timing	clock identifier
+_ns$	timing	clock reading in nanoseconds
+^phase_timings\.	timing	driver phase timer
+^stage_timings\.	timing	driver stage timer
+^grounding_attribution\.overhead$	timing	timer overhead disclosure
+^grounding_attribution\.operators\.	timing	operator durations (Duration, nanoseconds; key has no unit)
+^grounding_attribution\.(schema|scope)$	G	grounding attribution identity
+^grounding_attribution\.measurements\.[a-z_]+\.(outcomes|work)\.	G	charged grounding work and outcomes
+^source_evaluation\.	G	source evaluation receipt
+^search\.candidate_regions\.workers\.	schedule	region worker launch and query division
+^search\.candidate_regions\.learning_occupancy\.	M	learned-row occupancy and peak bytes
+bytes$	M	storage or peak bytes
+^model_construction\.(work|constructed)$	S	model construction work and count
+^objective_work$	S	objective evaluation work
+^search\.	S	search work, counts and status
