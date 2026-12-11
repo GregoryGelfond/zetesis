@@ -192,7 +192,7 @@ corpus is not yet what these messages ask:
    a batch naming an unknown id; an instance without a contract; a recorded occurrence or unscheduled
    entry with no id; and a graph in `shared/graphs/` outside rule 4.
 10. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
-   for corpus programs, replaces its Ruling 5's panels in the index with rule 7's batches, moves
+   for corpus programs, replaces its Ruling 5's panels in the index with rule 8's batches, moves
    0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 7.
 
 ## Consequences
