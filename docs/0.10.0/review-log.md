@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 115 |
+| Defects the review caught | 126 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -313,5 +313,25 @@ and not reviewed again.
 | 18 | P2 | No 0.9.x deprecation step for version 2 manifests | Fixed: stated as needing the owner's decision under 0008 |
 | 19 | P2 | `Workload::authored` also takes amendments | Fixed: named in the break |
 | 20 | P2 | The oracle gate population is undefined for absent sources | Fixed: verified local sources only; the rest reported apart |
+
+The owner then recast the ruling (one corpus tree filed by problem;
+items from other sources as edited copies; a procedure for adding items;
+the manifest forms removed without a deprecation release), and allowed a
+third review, beyond the kickoff's limit, of `5287978ef`. Answered in
+`bd1c8382d`, not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 21 | P1 | Completeness by id does not make the baseline runnable | Fixed: catalog and runnable completeness reported apart; an unresolved baseline workload blocks unless the owner records an exception |
+| 22 | P1 | Moving files leaves the sealed readers on old paths | Fixed: a branch that moves a program migrates its readers and seals in the same branch |
+| 23 | P1 | Edited clingo copies lose the upstream assertion check | Fixed: the original is decoded from the retained excerpt and checked as today; the copy is qualified by its own contract |
+| 24 | P2 | Contract refusals ignore qualification | Fixed: qualified programs need contracts, unqualified ones none; qualified batches refuse unqualified and unresolved ids |
+| 25 | P2 | Occurrences of two release records collide | Fixed: keyed by release record, panel and position |
+| 26 | P2 | A list of ids loses the execution budgets | Fixed: a batch records or names its execution profile |
+| 27 | P2 | Intake copies without checking redistribution rights | Fixed: licence check first, else `external`; one notice file per source |
+| 28 | P2 | No authoritative input for new provenance | Fixed: `zetesis-corpus add` records origin in the committed index |
+| 29 | P2 | Per-instance elenctic runs fail on sibling includes | Fixed: `--root corpus` |
+| 30 | P2 | The unindexed-file refusal catches metadata | Fixed: ASP files and their includes only; metadata validated apart |
+| 31 | P2 | Decision fields do not follow the ruling format | Fixed: one timed `Picked` per message, verbatim; `Meaning` credited |
 
 - Checks: documentation only; `git diff --check` passes.
