@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "description": "Harness fixtures for scripts/byte-identity.sh; not corpus programs.",
+  "cases": [
+    {
+      "path": "projected-classes.lp",
+      "sha256": "e621d61f4bf02c9943430c078cc21d5ef2452494df9d3ebc8767cec4142eda4d",
+      "includes": [],
+      "transitive_source_paths": [
+        "projected-classes.lp"
+      ]
+    },
+    {
+      "path": "three-free-atoms.lp",
+      "sha256": "b97653c43c7e52bfea7f301a3632ec0b99aeccf34c4999ffe23c71cecc9aa7b9",
+      "includes": [],
+      "transitive_source_paths": [
+        "three-free-atoms.lp"
+      ]
+    },
+    {
+      "path": "no-answer-set.lp",
+      "sha256": "bab9c3e604c2195811c71d582d07c3eba91056fd593610fc74dd37200cba7308",
+      "includes": [],
+      "transitive_source_paths": [
+        "no-answer-set.lp"
+      ]
+    }
+  ]
+}
