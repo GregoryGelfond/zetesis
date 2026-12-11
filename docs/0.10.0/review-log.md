@@ -334,4 +334,9 @@ third review, beyond the kickoff's limit, of `5287978ef`. Answered in
 | 30 | P2 | The unindexed-file refusal catches metadata | Fixed: ASP files and their includes only; metadata validated apart |
 | 31 | P2 | Decision fields do not follow the ruling format | Fixed: one timed `Picked` per message, verbatim; `Meaning` credited |
 
-- Checks: documentation only; `git diff --check` passes.
+After the third review the owner asked for one source for each fact,
+which commands also respect; rule 9 of 0018 (`19197cbf4`, `6475cc647`)
+states it. That rule is not reviewed.
+
+- Checks: documentation only; `git diff --check` passes; portable passed
+  on `a350d3df5` (exit 0, 128 suites ok, none failed).
