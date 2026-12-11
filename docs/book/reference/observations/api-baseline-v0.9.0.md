@@ -43,19 +43,19 @@ features are used, as a git consumer receives them.
 update required".
 
 `cargo public-api`: the head's listing is byte-identical to the `v0.9.0` listing for all eight crates, as far
-as the listings resolve paths (see Limits for the facade's prelude). The
-[`v0.9.0` listings](api-v0.9.0/) are retained:
+as the listings resolve paths (see Limits for the facade's prelude). The `v0.9.0` listings are
+retained; each crate name links to its listing:
 
 | Crate | Lines | SHA-256 |
 | --- | ---: | --- |
-| `zetesis` | 31 | `dca59b988f2c2e55cedf02dd6236de0ec572dcd380ea67349eb151c7ad158840` |
-| `zetesis-solve` | 1902 | `72a24398c5e396e0e490b3d424fe36757d210a50798a422c764eeeae4c1ea217` |
-| `zetesis-engine` | 131 | `95774a662e65a28f9e9069da4438f6ea791527fc143ca4653e90c8bbc6effe88` |
-| `zetesis-cli` | 1037 | `0248ac3aa0c90862becb5649c5fac79bdd49813b0ca48e0a06156b06c45e8701` |
-| `zetesis-ferraris` | 4089 | `4b6a2c8f3c3908fa18d7cb97b096ed973c264015eb154d721804146bec3fd88e` |
-| `zetesis-algebra` | 1821 | `58ac9e3ec73f0ba01b2f24af1e04c519b74e81ed316678cda41534b1afb6b0e4` |
-| `zetesis-stable` | 1207 | `e3737dfcd6ab31eaa41fe8d13e598c22123aaadda7967982daad2410d1e1e190` |
-| `zetesis-themelios` | 3880 | `ac470f76e8886c684a1ab5c3f4dbc4a3440a94416bb629138a2e7ccbdfcf25df` |
+| [`zetesis`](api-v0.9.0/zetesis.txt) | 31 | `dca59b988f2c2e55cedf02dd6236de0ec572dcd380ea67349eb151c7ad158840` |
+| [`zetesis-solve`](api-v0.9.0/zetesis-solve.txt) | 1902 | `72a24398c5e396e0e490b3d424fe36757d210a50798a422c764eeeae4c1ea217` |
+| [`zetesis-engine`](api-v0.9.0/zetesis-engine.txt) | 131 | `95774a662e65a28f9e9069da4438f6ea791527fc143ca4653e90c8bbc6effe88` |
+| [`zetesis-cli`](api-v0.9.0/zetesis-cli.txt) | 1037 | `0248ac3aa0c90862becb5649c5fac79bdd49813b0ca48e0a06156b06c45e8701` |
+| [`zetesis-ferraris`](api-v0.9.0/zetesis-ferraris.txt) | 4089 | `4b6a2c8f3c3908fa18d7cb97b096ed973c264015eb154d721804146bec3fd88e` |
+| [`zetesis-algebra`](api-v0.9.0/zetesis-algebra.txt) | 1821 | `58ac9e3ec73f0ba01b2f24af1e04c519b74e81ed316678cda41534b1afb6b0e4` |
+| [`zetesis-stable`](api-v0.9.0/zetesis-stable.txt) | 1207 | `e3737dfcd6ab31eaa41fe8d13e598c22123aaadda7967982daad2410d1e1e190` |
+| [`zetesis-themelios`](api-v0.9.0/zetesis-themelios.txt) | 3880 | `ac470f76e8886c684a1ab5c3f4dbc4a3440a94416bb629138a2e7ccbdfcf25df` |
 
 The facade's listing names its re-exports as importable paths, for example `pub use zetesis::Solver` and
 `pub use zetesis::Program`. The [0012 survey](survey-0012.md)'s listing gave definition paths and omitted
