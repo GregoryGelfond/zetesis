@@ -591,3 +591,57 @@ fn a_non_waiting_comparison_rejects_before_the_later_bind_is_charged() {
     };
     assert!(rejected < accepted, "{kept:?}");
 }
+
+/// Admission of a symbol copy is prime. This plan is the same body with the
+/// flag cleared, which is the non-prime gate in `replay_plan`.
+#[test]
+fn a_non_prime_plan_does_not_owner_replay_a_symbol_bind() {
+    let mut replays = None;
+    open_source(
+        "aw(w1,n1). rw(a,1).\n p(N,R,W) :- aw(V,N), rw(S,R), W = V, S = a.",
+        keep_body_order,
+        |program, support, computation, counters| {
+            let rule = program
+                .rules_without_facts()
+                .iter()
+                .find(|rule| {
+                    rule.body
+                        .iter()
+                        .any(|literal| matches!(literal, crate::formula_ir::LiteralIr::Bind { .. }))
+                })
+                .unwrap_or_else(|| panic!("no bind"));
+            let limits = FormulaLimits::default();
+            let mut budget = testing::budget();
+            let mut cursor = Join::rule(
+                Ir::Source(rule),
+                support,
+                computation,
+                &limits,
+                &mut budget,
+                counters,
+            )
+            .unwrap_or_else(|error| panic!("{error}"));
+            let admitted = CursorRows::prepare(rule, &mut cursor, computation, &limits, counters)
+                .unwrap_or_else(|error| panic!("{error}"))
+                .unwrap_or_else(|| panic!("row blocks declined"));
+            let descriptor = crate::formula_support::row_blocks::cursor_rows::Descriptor {
+                prime: false,
+                ..admitted.descriptor()
+            };
+            let plan = WitnessPlan::new(
+                descriptor,
+                support.relations(),
+                support,
+                computation,
+                &limits,
+                counters,
+            )
+            .unwrap_or_else(|error| panic!("{error}"));
+            replays = Some(
+                super::super::owner_replays(&plan, computation, &limits, counters)
+                    .unwrap_or_else(|error| panic!("{error}")),
+            );
+        },
+    );
+    assert_eq!(replays, Some(false));
+}
