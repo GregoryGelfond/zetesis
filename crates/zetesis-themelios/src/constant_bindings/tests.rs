@@ -291,3 +291,62 @@ fn merging_bindings_of_one_name_is_refused() {
     let error = first.merge(second).expect_err("shared name");
     assert!(matches!(error, ConstantBindingError::Duplicate { ref name } if name == "n"));
 }
+
+#[test]
+fn a_line_comment_after_the_value_is_ignored() {
+    // As clingo 5.8.3: the comment cannot swallow the closing period.
+    assert_eq!(atoms("p(1..n).", &["n=2 %note"]), 2);
+}
+
+#[test]
+fn a_period_before_a_line_comment_is_refused() {
+    let error = refused("n=1. %note");
+    assert!(
+        matches!(error, ConstantBindingError::InvalidValue { .. }),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn merged_bindings_are_held_to_the_source_limits() {
+    // Each three-byte set fits under five bytes; merged they use six.
+    let first = ConstantBindings::parse(["n=1"], AdmissionOptions::default()).expect("valid");
+    let second = ConstantBindings::parse(["m=2"], AdmissionOptions::default()).expect("valid");
+    let options = AdmissionOptions {
+        max_source_bytes: 5,
+        ..AdmissionOptions::default()
+    };
+    let failure = ParsedSource::new("p.".into(), options)
+        .expect("parsed")
+        .with_constants(first.merge(second).expect("disjoint"))
+        .prepare_formula(ExpansionLimits::default(), FormulaLimits::default())
+        .expect_err("over the byte limit");
+    let text = format!("{:?}", failure.error());
+    assert!(
+        text.contains("SourceBytes") && text.contains("observed: 6"),
+        "{text}"
+    );
+}
+
+#[test]
+fn an_unrepresentable_numeral_is_named_as_such() {
+    let error = refused("n=2147483648");
+    assert!(
+        matches!(error, ConstantBindingError::NumberOutOfRange { .. }),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn an_oversized_definition_is_reported_by_an_excerpt() {
+    let options = AdmissionOptions {
+        max_source_bytes: 100,
+        ..AdmissionOptions::default()
+    };
+    let definition = format!("n={}", "1".repeat(1_000));
+    let error = limited(&[&definition], options);
+    let ConstantBindingError::Limit { definition, .. } = error else {
+        panic!("expected a limit refusal: {error:?}");
+    };
+    assert!(definition.len() < 100, "{definition}");
+}

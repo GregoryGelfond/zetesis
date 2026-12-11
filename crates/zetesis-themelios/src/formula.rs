@@ -1441,6 +1441,7 @@ fn prepare_source(
         .with_cancellation(cancellation);
     budget.poll(location)?;
     profile::check_formula(parsed, options, false)?;
+    source.constants().check_limits(options)?;
     extended::check_definitions_in(parsed, expansion, &mut BTreeMap::new(), source.constants())?;
     metadata::check_count(parsed, expansion, &mut 0)?;
     formula_ir::check_objectives(parsed, limits, &mut 0)?;
@@ -1613,6 +1614,17 @@ fn prepare_bundle(
                 .filter(|carrier| !matches!(carrier.get(), Statement::Include(_))),
         );
     }
+    // Bindings share the sources' node budget and per-file depth. Bytes are
+    // a loading limit, which bindings do not pass through; they were bounded
+    // when parsed.
+    bundle.constants().check_limits(AdmissionOptions {
+        source_id: bundle.entry(),
+        max_source_bytes: usize::MAX,
+        max_syntax_nodes: options.max_syntax_nodes.saturating_sub(visited),
+        max_syntax_depth: options.max_syntax_depth,
+        max_body_elements: options.max_body_elements,
+        core_limits: options.core_limits,
+    })?;
     let entry = bundle
         .get(bundle.entry())
         .expect("loaded bundle has its entry");

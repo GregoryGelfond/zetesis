@@ -123,3 +123,12 @@ fn a_name_bound_on_the_bundle_and_by_the_option_is_refused() {
     .unwrap_err();
     assert!(matches!(error, RunError::Constants(_)), "{error}");
 }
+
+#[test]
+fn an_error_in_a_bound_value_does_not_name_the_input() {
+    // The value came from the command line; `entry.lp` does not hold it.
+    let (success, _, stderr) = answers("p(n).", &["-c", "n=1/0"]);
+    assert!(!success);
+    assert!(stderr.contains("undefined operation"), "{stderr}");
+    assert!(!stderr.contains("entry.lp"), "{stderr}");
+}

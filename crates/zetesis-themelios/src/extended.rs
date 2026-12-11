@@ -79,6 +79,13 @@ pub(crate) fn resolve(
         let Statement::Const(constant) = carrier.get() else {
             continue;
         };
+        // A constructed definition is a binding from outside every source:
+        // it names its statement, never the span of the fallback source.
+        let location = if is_parsed(carrier) {
+            location
+        } else {
+            ProgramSite::program().with_statement(StatementId::new(index))
+        };
         if constant.policy.is_some() {
             return Err(ExpansionFailure::ConstantPolicy { location });
         }
@@ -430,6 +437,14 @@ pub(crate) fn program_sites(
 }
 
 /// Attach actual parsed evidence without changing a caller-assigned statement ID.
+/// Whether any origin of the statement is a parsed source span.
+fn is_parsed(carrier: &WithProvenance<Statement>) -> bool {
+    carrier
+        .provenance()
+        .origins()
+        .any(|origin| matches!(origin, Origin::Parsed(_)))
+}
+
 pub(crate) fn origin(
     carrier: &WithProvenance<Statement>,
     fallback: impl Into<ProgramSite>,

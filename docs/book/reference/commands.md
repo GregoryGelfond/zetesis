@@ -89,7 +89,8 @@ argument error before any input is read.
 Library callers bind the same values with `ConstantBindings` and
 `ParsedSource::with_constants` or `SourceBundle::with_constants`. A runner given
 a bundle with its own bindings adds those of `--const`; a name bound in both is
-refused.
+refused. Bindings, merged or not, are checked again against the limits of the
+program they are applied to.
 
 ## Select answers
 

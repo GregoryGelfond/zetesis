@@ -14,11 +14,27 @@ pub(crate) fn check_formula(
     options: AdmissionOptions,
     includes: bool,
 ) -> Result<usize, AdmissionFailure> {
-    let nodes = check_traversal(parsed, options)?;
+    check_formula_extent(parsed, options, includes).map(|extent| extent.nodes)
+}
+
+/// The syntax nodes a checked parse visited and its deepest nesting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Extent {
+    pub nodes: usize,
+    pub depth: usize,
+}
+
+/// [`check_formula`], also reporting the deepest nesting it saw.
+pub(crate) fn check_formula_extent(
+    parsed: &Parse<ast::Program>,
+    options: AdmissionOptions,
+    includes: bool,
+) -> Result<Extent, AdmissionFailure> {
+    let extent = check_traversal(parsed, options)?;
     for statement in parsed.tree().statements() {
         check_statement(&statement, parsed, options, includes)?;
     }
-    Ok(nodes)
+    Ok(extent)
 }
 
 fn check_statement(
@@ -133,10 +149,11 @@ fn check_program_part(
 fn check_traversal(
     parsed: &Parse<ast::Program>,
     options: AdmissionOptions,
-) -> Result<usize, AdmissionFailure> {
+) -> Result<Extent, AdmissionFailure> {
     let root = parsed.syntax();
     let mut observation_depth = None;
     let mut count = 0;
+    let mut deepest = 0;
     let mut offset = root.text_range().start();
     let mut node = (root.green(), offset);
     // The children still to visit of each open node, outermost first.
@@ -145,6 +162,7 @@ fn check_traversal(
         let (green, start) = node;
         count += 1;
         let depth = open.len() + 1;
+        deepest = deepest.max(depth);
         let kind = green.kind().0;
         if kind == SyntaxKind::SHOW_STATEMENT as u16 {
             observation_depth = Some(depth);
@@ -177,7 +195,12 @@ fn check_traversal(
         };
         match next {
             Some(child) => node = child,
-            None => return Ok(count),
+            None => {
+                return Ok(Extent {
+                    nodes: count,
+                    depth: deepest,
+                });
+            }
         }
     }
 }
