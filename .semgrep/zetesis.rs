@@ -1,4 +1,5 @@
-// Fixtures for .semgrep/zetesis.yml: `semgrep scan --test .semgrep`.
+// Fixtures for .semgrep/zetesis.yml:
+// `semgrep scan --test --config .semgrep/zetesis.yml .semgrep/zetesis.rs`.
 
 use std::cell::Cell;
 use std::sync::atomic::AtomicU64;
@@ -32,13 +33,45 @@ static VERSION: LazyLock<Regex> = LazyLock::new(|| Regex::new("[0-9]+").expect("
 // ok: zetesis-global-mutable-state
 static NAMES: [&str; 2] = ["a", "b"];
 
+// One function per charging operation, so that dropping any one from the
+// rule fails its fixture.
 // ruleid: zetesis-meter-charge-changed
-fn search(meter: &mut Meter, reader: &mut Reader) -> Result<(), Error> {
+fn charges(meter: &mut Meter) -> Result<(), Error> {
     meter.charge()?;
-    meter.tick()?;
-    meter.absorb(3)?;
-    meter.refund();
     Ok(())
+}
+
+// ruleid: zetesis-meter-charge-changed
+fn ticks(meter: &mut Meter) -> Result<(), Error> {
+    meter.tick()?;
+    Ok(())
+}
+
+// ruleid: zetesis-meter-charge-changed
+fn ticks_within(meter: &mut Meter, remaining: &mut u64) -> Result<bool, Error> {
+    meter.tick_within(remaining)
+}
+
+// ruleid: zetesis-meter-charge-changed
+fn absorbs(meter: &mut Meter) -> Result<(), Error> {
+    meter.absorb(3)?;
+    Ok(())
+}
+
+// ruleid: zetesis-meter-charge-changed
+fn refunds(meter: &mut Meter) {
+    meter.refund();
+}
+
+// ruleid: zetesis-meter-charge-changed
+fn receipt(recorded: u64, count: u128) -> Result<u64, Error> {
+    Meter::charge_receipt(recorded, count)
+}
+
+// The reservation commits the work its callback reports.
+// ruleid: zetesis-meter-charge-changed
+fn with_reservation(quota: &mut Quota) -> Result<(), Error> {
+    Meter::under_reservation(quota, |meter| run(meter))
 }
 
 // A charge under a condition: the whole function is the finding, so moving
@@ -80,6 +113,26 @@ mod tests {
         // ok: zetesis-unwrap-without-message
         input.unwrap()
     }
+
+    // ok: zetesis-global-mutable-state
+    thread_local! {
+        static SEEN: Cell<u64> = const { Cell::new(0) };
+    }
+
+    // ok: zetesis-meter-charge-changed
+    fn charged(meter: &mut Meter) {
+        meter.charge().expect("a test budget");
+    }
+
+    fn traced(value: u64) {
+        // ok: zetesis-profiling-marker
+        eprintln!("{value}");
+    }
+
+    // ok: zetesis-exported-struct-changed
+    pub struct Probe {
+        pub value: u64,
+    }
 }
 
 fn report(value: u64) {
@@ -114,6 +167,30 @@ pub struct BackendParser;
 
 // ruleid: zetesis-exported-struct-changed
 pub struct Width(pub u32, u16);
+
+// A generic default with parentheses ends at the struct's closing brace,
+// not at a later one; the method below is outside the finding.
+// ruleid: zetesis-exported-struct-changed
+pub struct Entry<S = ()> {
+    pub state: S,
+}
+
+impl<S> Entry<S> {
+    // ok: zetesis-exported-struct-changed
+    pub fn prefer(&self) -> bool {
+        true
+    }
+}
+
+// A struct declared by a macro.
+macro_rules! coordinate {
+    ($name:ident) => {
+        // ruleid: zetesis-exported-struct-changed
+        pub struct $name {
+            pub value: u64,
+        }
+    };
+}
 
 // ok: zetesis-exported-struct-changed
 pub(crate) struct Budget {

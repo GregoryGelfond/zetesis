@@ -7,25 +7,35 @@
 # The charge and struct rules report whole functions and whole exported
 # structs, so any edit inside one is reported, including a charge moved
 # under a condition or a field removed. Semgrep sees findings, not their
-# absence: a function or struct deleted outright leaves none, so compare
-# each rule's finding count at the base and at the head as well.
+# absence: a function that loses its last charge, or a struct deleted
+# outright, leaves none, and equal totals can hide one item lost and
+# another gained. So also compare the inventories, item by item:
+#   .semgrep/inventory.sh > head.tsv     (in the head checkout)
+#   .semgrep/inventory.sh > base.tsv     (in a base checkout)
+#   comm -23 base.tsv head.tsv           (items present only at the base)
+# An item is a rule, a file and the first line of its finding.
 #
 # Library code means `crates/*/src`, without the `*-support` crates, the
 # CLI's executable entry points and the test-only files: `tests.rs`,
 # `*_tests.rs` and `tests/` everywhere, and themelios's `testing` modules,
 # all declared under `cfg(test)` at 678f57353. The CLI's `testing` module is
-# public library code and stays in scope. Inline test modules other than
-# `tests`, `testing` and `test_support` still report.
+# public library code and stays in scope. Every rule also skips inline
+# modules named `tests`, `testing` and `test_support`; inline test modules
+# with other names still report.
 #
-# Rule fixtures: `semgrep scan --test --config .semgrep/zetesis.yml
-# .semgrep/zetesis.rs` (5 of 5 pass).
+# Rule fixtures, with the configuration named explicitly (Semgrep's test
+# discovery skips a directory whose name starts with a dot):
+#   semgrep scan --test --config .semgrep/zetesis.yml .semgrep/zetesis.rs
+#
+# Rule fixtures: 5 of 5 pass; each charging operation, the struct shapes
+# and the inline test modules have their own fixture.
 #
 # Measured at 678f57353 with semgrep 1.188.0, without a baseline, no
-# matching errors: Apple M4 Pro, macOS 27.2.1: 8.9 s wall, 24.8 s user.
+# matching errors: Apple M4 Pro, macOS 27.2.1: 7.6 s wall, 20.1 s user.
 # Linux: not measured.
-# Findings: zetesis-meter-charge-changed 823 functions,
-# zetesis-exported-struct-changed 695 structs,
-# zetesis-unwrap-without-message 380, zetesis-global-mutable-state 29,
+# Findings: zetesis-meter-charge-changed 815 functions,
+# zetesis-exported-struct-changed 697 structs,
+# zetesis-unwrap-without-message 380, zetesis-global-mutable-state 24,
 # zetesis-profiling-marker 3.
 
 rules:
@@ -60,6 +70,12 @@ rules:
       # A compiled regular expression is an immutable cache, not shared state.
       - pattern-not: "static $NAME: LazyLock<Regex> = $INIT;"
       - pattern-not: "static $NAME: OnceLock<Regex> = $INIT;"
+      - pattern-not-inside: |
+          mod tests { ... }
+      - pattern-not-inside: |
+          mod testing { ... }
+      - pattern-not-inside: |
+          mod test_support { ... }
 
   - id: zetesis-meter-charge-changed
     message: >-
@@ -99,6 +115,16 @@ rules:
             - pattern: $METER.tick(...)
             - pattern: $METER.tick_within(...)
             - pattern: $METER.refund(...)
+            # Associated functions: a receipt charged by count, and a
+            # reservation whose callback reports the work it commits.
+            - pattern: Meter::charge_receipt(...)
+            - pattern: Meter::under_reservation(...)
+      - pattern-not-inside: |
+          mod tests { ... }
+      - pattern-not-inside: |
+          mod testing { ... }
+      - pattern-not-inside: |
+          mod test_support { ... }
 
   - id: zetesis-unwrap-without-message
     message: >-
@@ -151,13 +177,20 @@ rules:
         - "/crates/zetesis-themelios/src/**/testing/**"
         - "/crates/*/src/main.rs"
         - "/crates/*/src/bin/**"
-    pattern-either:
-      - pattern: dbg!(...)
-      - pattern: eprintln!(...)
-      - pattern: println!(...)
-      # The markers `scripts/check.sh portable` rejects, in any letter case,
-      # including a probe that prints nothing.
-      - pattern-regex: (?i)(ZETESIS_PROBE|quickxplain_probe|PROBE_LEARN)
+    patterns:
+      - pattern-either:
+          - pattern: dbg!(...)
+          - pattern: eprintln!(...)
+          - pattern: println!(...)
+          # The markers `scripts/check.sh portable` rejects, in any letter
+          # case, including a probe that prints nothing.
+          - pattern-regex: (?i)(ZETESIS_PROBE|quickxplain_probe|PROBE_LEARN)
+      - pattern-not-inside: |
+          mod tests { ... }
+      - pattern-not-inside: |
+          mod testing { ... }
+      - pattern-not-inside: |
+          mod test_support { ... }
 
   - id: zetesis-exported-struct-changed
     message: >-
@@ -180,8 +213,18 @@ rules:
         - "/crates/*/src/main.rs"
         - "/crates/*/src/bin/**"
     # Semgrep's Rust patterns ignore visibility and struct shape, so the
-    # struct is matched by text: `pub struct` at the start of a line, then a
-    # braced, tuple or unit body. `pub(crate)` and other restricted
-    # visibilities do not match. The whole struct is the finding, so a
-    # baseline scan reports a change to any field, public or private.
-    pattern-regex: '(?m)^([ \t]*)pub[ \t]+struct[ \t]+\w+[^;{(]*(?:\{[^\n]*\}[ \t]*$|\{(?s:.*?)\n\1\}|\((?s:.*?)\)[^;\n]*;|;)'
+    # struct is matched by text: `pub struct` at the start of a line, its
+    # name (a macro's `$name` too), generic parameters up to three levels
+    # deep, which may hold parentheses, then a braced, tuple or unit body.
+    # `pub(crate)` and other restricted visibilities do not match. The whole
+    # struct is the finding, so a baseline scan reports a change to any
+    # field, public or private.
+    patterns:
+      - pattern-regex: '(?m)^([ \t]*)pub[ \t]+struct[ \t]+\$?\w+(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?[^;{(]*(?:\{[^\n]*\}[ \t]*$|\{(?s:.*?)\n\1\}|\((?s:.*?)\)[^;\n]*;|;)'
+      - pattern-not-inside: |
+          mod tests { ... }
+      - pattern-not-inside: |
+          mod testing { ... }
+      - pattern-not-inside: |
+          mod test_support { ... }
+
