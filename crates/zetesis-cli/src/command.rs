@@ -185,7 +185,7 @@ fn solve_argument(argument: Arg) -> Arg {
             .help_heading("Limits"),
         "time_limit" => argument.help_heading("Limits"),
         "stats" | "json" | "count" | "color" => argument.help_heading("Output"),
-        "input" | "additional_inputs" => argument,
+        "input" | "additional_inputs" | "constants" => argument,
         "help" | "help-all" => argument.help_heading("Help"),
         _ => argument.help_heading("Advanced controls"),
     }

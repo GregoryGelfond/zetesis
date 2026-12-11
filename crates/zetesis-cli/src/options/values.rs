@@ -7,6 +7,14 @@ pub(super) fn seconds(value: &str) -> Result<u64, String> {
     })
 }
 
+/// One `NAME=VALUE` constant definition, checked on its own; a name given
+/// twice is refused when the definitions are bound together.
+pub(super) fn constant(value: &str) -> Result<String, String> {
+    zetesis_themelios::ConstantBindings::parse([value])
+        .map(|_| value.to_owned())
+        .map_err(|error| error.to_string())
+}
+
 fn quantity(value: &str, units: &[(&str, u64)]) -> Result<u64, ()> {
     let boundary = value
         .find(|character: char| !character.is_ascii_digit())

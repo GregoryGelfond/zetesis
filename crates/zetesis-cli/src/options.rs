@@ -30,6 +30,7 @@ pub enum Command {
     args_conflicts_with_subcommands = true,
     about = "An answer-set solver"
 )]
+#[non_exhaustive]
 pub struct Options {
     /// Statistics presentation selected by the invocation adapter.
     /// Legacy library/parser callers retain the line-oriented record view.
@@ -50,6 +51,13 @@ pub struct Options {
     /// cannot be combined with file roots in this source-bundle profile.
     #[arg(value_name = "FILE")]
     pub additional_inputs: Vec<PathBuf>,
+    /// Give a program constant a value, as clingo's `-c`; repeatable.
+    ///
+    /// The value replaces the program's own `#const NAME = ...` and defines
+    /// NAME when the program has none. It must be one ground term, such as
+    /// `10`, `a`, `"text"` or `(1,b)`. Each name may be given once.
+    #[arg(short = 'c', long = "const", value_name = "NAME=VALUE", value_parser = values::constant)]
+    pub constants: Vec<String>,
     /// Execution backend: cpu (the default) or gpu.
     // clap lists an argument's possible values in both helps or hides them from
     // both, and the everyday help must not offer `metal` or `vulkan`; so the
@@ -360,6 +368,18 @@ fn allowance(available: Option<u64>) -> u64 {
 }
 
 impl Options {
+    /// The checked `--const` bindings, applied to every source this
+    /// invocation admits.
+    ///
+    /// # Errors
+    /// Refuses a malformed definition or a name given twice.
+    pub fn constant_bindings(
+        &self,
+    ) -> Result<zetesis_themelios::ConstantBindings, crate::RunError> {
+        zetesis_themelios::ConstantBindings::parse(self.constants.iter().map(String::as_str))
+            .map_err(|error| crate::RunError::Constants(Box::new(error)))
+    }
+
     /// The same ordinary resource policy used by the library engine.
     #[must_use]
     pub fn resources(&self) -> zetesis_solve::Resources {

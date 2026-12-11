@@ -168,6 +168,7 @@ pub(crate) fn source(
     }
     let admission = options.resources().admission_options();
     validate_formula(options)?;
+    let constants = options.constant_bindings()?;
     if let Some(report) =
         crate::publication::check_cancellation(renderer, diagnostics, cancellation, phases)?
     {
@@ -176,6 +177,7 @@ pub(crate) fn source(
     let prepared = phases.measure(SolvePhase::AdmissionMaterialization, || {
         ParsedSource::new(source, admission)
             .map_err(zetesis_themelios::FormulaFailure::from)?
+            .with_constants(constants)
             .prepare_formula_with_cancellation(
                 expansion_limits(options),
                 formula_limits(options),
@@ -257,6 +259,7 @@ pub(crate) fn bundle(
     }
     report_bundle_sources(&bundle, diagnostics)?;
     validate_formula(options)?;
+    let bundle = bundle.with_constants(options.constant_bindings()?);
     if let Some(report) =
         crate::publication::check_cancellation(renderer, diagnostics, cancellation, phases)?
     {

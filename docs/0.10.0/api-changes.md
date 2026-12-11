@@ -1,0 +1,49 @@
+# Public API changes in 0.10.0
+
+Each change to the 0.9.0 public API is listed here with the owner's acceptance.
+The recorded 0.9.0 surface is in
+[api-baseline-v0.9.0.md](../book/reference/observations/api-baseline-v0.9.0.md).
+
+## Accepted
+
+### `zetesis_cli::Options` and `zetesis_cli::RunError` are non-exhaustive
+
+Accepted by Gregory Gelfond on 2026-12-11.
+
+In 0.9.0 every field of `Options` is public and `RunError` is an exhaustive
+enum, so each new command-line option or failure is a breaking change: callers
+that build `Options` field by field, or match every `RunError` variant, stop
+compiling. Both types are now `#[non_exhaustive]`. This breaks those callers
+once; later options and failures are additive.
+
+- Build `Options` by parsing arguments (`Options::try_parse_from`) and set
+  the public fields afterwards.
+- Match `RunError` with a wildcard arm.
+
+The first addition under this rule is `-c`/`--const NAME=VALUE`
+(`Options::constants`, `Options::constant_bindings`, `RunError::Constants`).
+
+### Additive
+
+- `zetesis_themelios::ConstantBindings` and `ConstantBindingError`
+  (non-exhaustive).
+- `ParsedSource::with_constants`, `ParsedSource::constants`,
+  `SourceBundle::with_constants` and `SourceBundle::constants`.
+
+## Candidates, not yet accepted
+
+### Measurement switches of the solve command
+
+Gregory Gelfond, 2026-12-11: consider removing these once 0.10.0 is feature
+complete and meets its goals, since they serve measurement and will not be
+needed afterwards. Until then they stay as they are.
+
+- `--disable-learning`, `--disable-conflict-learning`,
+  `--disable-bound-learning`
+- `--learning-conflict-core`, `--learning-conflict-event-bytes`
+- `--no-learning-attempt-scaling`
+- `--residual-evidence-request`
+
+`--oracle` and `--formula-joins` select execution routes rather than measurement
+and are not in this list. Each removal needs the measurement it supports to have
+another home, such as `zetesis-bench`, and its own acceptance.

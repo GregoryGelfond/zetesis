@@ -63,6 +63,24 @@ difficult search benchmark. Its complete displayed grid is checked by the CLI te
 under default resource limits and independently compared with clingo. The same
 authored source and exact display contract are included in the scalability suite.
 
+### Set program constants
+
+`-c NAME=VALUE`, or `--const NAME=VALUE`, gives the constant `NAME` a value, as
+clingo's `-c` does. The value replaces the program's own `#const NAME = ...`
+statement, in any loaded file, and defines `NAME` when no statement does.
+Constants defined from `NAME` see the given value. Repeat the option for
+several constants.
+
+```sh
+zetesis solve queens.lp -c n=8 --all
+```
+
+The name must be a constant name (a lowercase identifier) and the value one
+ground term, such as `10`, `a`, `"text"` or `(1,b)`. A malformed definition,
+or a name given twice, is an argument error before any source is solved.
+Library callers bind the same values with `ConstantBindings` and
+`ParsedSource::with_constants` or `SourceBundle::with_constants`.
+
 ## Select answers
 
 The default displays one answer set. Use a positive `--answers N` to request a

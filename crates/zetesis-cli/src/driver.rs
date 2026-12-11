@@ -64,6 +64,7 @@ pub struct Report {
 
 /// A failed input, transport, or backend operation; never a claim of UNSAT.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum RunError {
     /// A verified base answer could not be completely reconstructed.
     Reconstruction(zetesis_themelios::ReconstructionError),
@@ -99,6 +100,8 @@ pub enum RunError {
     },
     /// This input profile requires standard input to be the only source root.
     MixedStandardInput,
+    /// A `--const` definition was refused.
+    Constants(Box<zetesis_themelios::ConstantBindingError>),
     /// Loading the original source graph failed before semantic admission.
     BundleLoad(BundleError),
     /// Dedicated exact-completion pool construction failed.
@@ -193,6 +196,7 @@ impl fmt::Display for RunError {
             Self::Input(error) => write!(f, "standard input ('-'): {error}"),
             Self::TimeLimitRange { seconds } => write!(f, "--time-limit {seconds}: time limit exceeds the platform clock range"),
             Self::DeadlineTimer(error) => write!(f, "--time-limit: the deadline timer could not be started: {error}"),
+            Self::Constants(error) => write!(f, "--const: {error}"),
             Self::MixedStandardInput => f.write_str(
                 "standard input ('-') must be the only input; mixed or repeated stdin roots are unsupported",
             ),
@@ -338,6 +342,7 @@ impl std::error::Error for RunError {
             Self::GpuExecutableUnavailable { error, .. } => Some(error),
             Self::ExecutionObservation(error) => Some(error.as_ref()),
             Self::Executor(error) => Some(error),
+            Self::Constants(error) => Some(error.as_ref()),
             Self::PublicationStopped(error) => Some(error),
             Self::Observation(error) => Some(error),
             Self::JsonRecord(error) => Some(error),
