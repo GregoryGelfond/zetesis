@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 64 |
+| Defects the review caught | 71 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -200,3 +200,20 @@ reviewed rule did not have it.
   pass; the three Clippy profiles of `scripts/check.sh` and the workspace
   docs pass with warnings denied. `scripts/check.sh portable` passed on
   `7b03f13c4` (exit 0, 128 test groups).
+
+Re-review of `c8f0393f6`. Fixed in `295b05d84`, after the one re-review and
+not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 11 | P1 | `merge` skips the combined limit check | Fixed: bindings keep bytes, nodes and depth; `merge` adds them; preparation checks the totals against the source's limits, or the bundle's remaining node budget and depth |
+| 12 | P2 | A line comment swallows the appended period | Fixed: the period stands on its own line; `n=2 %note` gives 2 atoms and `n=1. %note` is refused, as clingo 5.8.3; both tests fail without the fix |
+| 13 | P2 | A bound value's error names the input file's span | Fixed: a constructed definition gets a site with its statement and no source span; the CLI test fails without the fix. The clingo form (`<n=1/0>:1:3-6`) is still open, as finding 5 |
+| 14 | P2 | A refusal copies an oversized definition whole | Fixed: a limit refusal keeps at most a 64-byte excerpt |
+| 15 | P2 | An out-of-range numeral is reported as malformed | Fixed: `ConstantBindingError::NumberOutOfRange` |
+| 16 | P3 | Definitions are parsed twice on a successful run | Not fixed: the second parse is bounded by the limits and small; keeping the checked set in `Options` could go stale when a caller changes `constants` afterwards |
+| 17 | P3 | `bind` scans every statement when nothing is bound | Fixed: it returns the statements unchanged |
+
+- Checks on `295b05d84`: tests of `zetesis-cli` and `zetesis-themelios`
+  pass; the three Clippy profiles of `scripts/check.sh` and the workspace
+  docs pass with warnings denied.
