@@ -43,13 +43,13 @@ Every statistics field has a class in that table. A populated field without one 
 | Class | Content | Requirement |
 | --- | --- | --- |
 | G | grounding and Join charged work and byte receipts | equal to the base at each worker count; equal at one and many workers |
-| S | search, membership and model-construction work and counts | equal to the base at the same worker count |
+| S | search, membership and model-construction work and counts | equal to the base at one worker; recorded at many |
 | M | storage receipts and peak bytes | equal to the base at one worker; recorded at many |
 | schedule | region workers and query division | reported; not compared |
 | timing | clock readings, the executable path, timer scaffolding | excluded |
 
-The M requirement follows draft ruling 0015 Ruling 5. The S requirement at many workers is the harness's
-current setting; draft 0015 leaves it open for the owner.
+The S and M requirements follow draft ruling 0015 Ruling 5, whose S question the owner settled on
+2026-12-11. "Many workers" is the host's count, 14 on this Mac; one worker is the primary comparison.
 
 The base receipts of both runs populate 701 distinct field paths: 466 G, 124 S, 14 M, 9 schedule and 88
 timing. `source_evaluation` counts as G, as in the 0.9.0 record. `execution`, `hybrid_execution` and
@@ -90,29 +90,27 @@ The [base-against-base verdicts](byte-identity-0e2888fc6-base.tsv) and the
 | Head | `678f57353`, executable SHA-256 `6d14e440a68e4b96434e2c4f4a0df9ba738913120671b4a9e980a3c6d3c98140` |
 | Version line | `zetesis 0.9.0` for both |
 | Manifest SHA-256 | `372f44c59f3b6c530d50e6683e087dbceda028d54195b9f1de1ef610803c71fb` |
-| Harness SHA-256 | `fb7ceb2f3e4b923ed7a1c86ecc8ee84a3b9b6b377960ec746b48b044d1215992` (the script, both jq programs and the table, concatenated) |
-| Runs | 2026-12-11 14:46 and 14:48 UTC; workers 1 and 14; 5 repeats; 300 s limit per solve |
+| Harness SHA-256 | `8c1ed1116377aea1ccfc34e1c23fc728db6ad0352a58339f8ab611b6219d6096` (the script, both jq programs and the table, concatenated) |
+| Runs | 2026-12-11 16:08 and 16:10 UTC; workers 1 and 14; 5 repeats; 300 s limit per solve |
 
 Between the two commits, no solver source changed: the differences are in tests, `zetesis-clingo-support`
 and `zetesis-validation`.
 
 ## Results
 
-Base against base passes every required verdict (`identical`). Base against head fails one: S at 14
-workers on one program (`differs`). Counts are programs out of 94.
+Both runs pass every required verdict (`identical`). Counts are programs out of 94.
 
 | Verdict | Base against base | Base against head |
 | --- | --- | --- |
 | Runs complete (base, head, repeats) | 94 | 94 |
 | Text at one worker | 94 same | 94 same |
-| Text at 14 workers | 84 same, 10 order | 85 same, 9 order |
+| Text at 14 workers | 85 same, 9 order | 85 same, 9 order |
 | Semantic at one and at 14 workers | 94 same | 94 same |
 | Semantic, one against 14 workers | 94 same | 94 same |
 | Bounded run, each side and worker count | 94 valid | 94 valid |
 | G at one and at 14 workers | 94 same | 94 same |
 | G, one against 14 workers; base repeats | 94 same | 94 same |
 | S at one worker | 94 same | 94 same |
-| S at 14 workers | 79 same, 15 unstable | 78 same, 15 unstable, **1 differs** |
 | M at one worker | 94 same | 94 same |
 | Unclassified fields | none | none |
 
@@ -120,20 +118,21 @@ Recorded, not required:
 
 | Observation | Base against base | Base against head |
 | --- | --- | --- |
-| Base text varies between repeats at 14 workers | 10 | 10 |
+| S at 14 workers | 78 same, 16 unstable | 79 same, 15 unstable |
+| M at 14 workers | 92 same, 1 unstable, 1 differs | 94 same |
+| Base text varies between repeats at 14 workers | 9 | 9 |
 | Text differs between one and 14 workers (base) | 9 | 9 |
-| Base S varies between repeats at 14 workers | 18 | 16 |
+| Base S varies between repeats at 14 workers | 17 | 18 |
 | S differs between one and 14 workers | 81 | 81 |
-| M at 14 workers | 94 same | 94 same |
 | Base M varies between repeats at 14 workers | 1 | 1 |
 
 ### Answer order at many workers
 
-Ten programs varied in answer order at 14 workers in one run or the other: the six `standalone/n-queens`
-variants, `scenarios/task-allocation/variant-04` programs `01-basic`, `03-agent-serialization` and
-`05-larger-mix`, and `scenarios/shortest-path/variant-03/07-layered-dag-tight-cap`. On each, the semantic
-family is identical; only the order of the printed answers changes. At one worker, every program's text is
-identical across runs and against the head.
+Nine programs varied in answer order at 14 workers in both runs: the six `standalone/n-queens` variants and
+`scenarios/task-allocation/variant-04` programs `01-basic`, `03-agent-serialization` and `05-larger-mix`.
+An earlier run of the same day also saw `scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp`
+vary. On each, the semantic family is identical; only the order of the printed answers changes. At one
+worker, every program's text is identical across runs and against the head.
 
 The base therefore does not reproduce its own `--all` text at 14 workers. Ruling 0008 Ruling 6 asks for
 byte-identical `--all` output "at one and many workers". `solve --help-all` promises no answer order under
@@ -143,18 +142,15 @@ The harness does not sort answers to hide the difference.
 ### Receipts at many workers
 
 G receipts are equal at one and 14 workers on all 94 programs, so O2 holds at the base. S receipts vary
-between identical 14-worker runs on 16 to 18 programs. Examples are `founded_work`, `reading_work` and
+between identical 14-worker runs on 17 to 18 programs. Examples are `founded_work`, `reading_work` and
 `candidate_restrictions`. S also differs between one and 14 workers on 81 programs.
 
-The one S failure, on `scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp`, is a
-`reading_work` and `search.work` difference of 2 units in about 340,000. No solver source changed between the
-two commits, and the five base repeats did not happen to show that field varying. The failure therefore shows
-that an S comparison at many workers cannot separate a change from scheduling variation with this many
-repeats. An earlier run with the same executables differed in this way on two programs: this one and
-`scenarios/traveling-salesman/variant-01/05-ring.lp`. M varied on
-one program between base repeats; on `scenarios/traveling-salesman/variant-01/03-asymmetric.lp`, an earlier
-run recorded 2 and then 3 learned theory rows at 14 workers from one executable. These are inputs to the
-plan's decision D13 and to draft 0015 Ruling 5.
+Five base repeats do not capture all of that variation. In the base-against-base run, one executable's M
+receipts differed from themselves on `scenarios/traveling-salesman/variant-01/03-asymmetric.lp`, where an
+earlier run recorded 2 and then 3 learned theory rows. Two earlier runs of the same day, with the same
+executables and S required at 14 workers, failed on one and two programs by a few units of `reading_work`,
+although no solver source changed between the commits. These are the evidence for draft 0015 Ruling 5:
+S and M are required equal at one worker and recorded at many.
 
 ## Self-test
 
@@ -171,16 +167,16 @@ must fail, and no others. All 27 rows held on the head executable.
 | semantic | the last answer removed from the JSON family | semantic at one and 14 workers; bounded (head) |
 | grounding | a grounding work receipt raised by one | G at one and 14 workers |
 | search | search work raised by one at one worker | S at one worker |
-| stableN | a stable search count raised at 14 workers | S at 14 workers |
+| stableN | a stable search count raised at 14 workers | passes: S at many workers is recorded |
 | falseleaf | a `false` statistics field removed | S at one worker |
 | boundedlie | a bounded run claims an exhausted search | bounded (head) |
 | bounded1 | a bounded run at one worker loses an answer | bounded (head, one worker) |
 | order | two answers swapped at 14 workers | passes as `order` |
 | orderplus | as order, and an atom added | text at 14 workers |
 | numbering | answer 2 renumbered 1 without moving | text at 14 workers |
-| failed | every run fails | completeness, repeats, bounded, S at 14 workers |
+| failed | every run fails | completeness, repeats, bounded |
 | grepeat | grounding raised on repeats after the first | G across base repeats |
-| repeatfail | repeats after the first stop during search | repeats; S at 14 workers (`incomplete`) |
+| repeatfail | repeats after the first stop during search | repeats |
 | memoryN | a storage receipt raised at 14 workers | passes: M at many workers is recorded |
 | projmerge | projected representatives lose their full models | semantic; bounded (head) |
 | nostats | a `--stats` run without statistics | setup failure, status 2 |
@@ -199,7 +195,7 @@ must fail, and no others. All 27 rows held on the head executable.
 - `unstable` masks a head difference at many workers on that program. The one-worker comparison still
   covers it.
 - The harness detects base variation only through the repeats it takes. A field that varies more rarely
-  shows as `differs`; this record has one such case.
+  shows as `differs` in the recorded many-worker columns.
 - The corpus fills no `execution`, `hybrid_execution` or `terminal_execution` statistics, so this run does
   not classify or compare those receipts.
 - Projection is exercised only by the fixtures; the corpus has no projected program.

@@ -99,11 +99,12 @@ finds a defect in a change the review passed.
 | 12 | P2 | Split-run sizes presented as the full-build figure | Fixed: marked as per-step; the 20 GiB limit stated as local to this host |
 | 13 | P3 | Book links to rulings leave the rendered manual | Fixed: repository links |
 
-Re-review of `b1830ec8a`. Fixed in `1110832c8` (harness) and `9c3811235`
+Re-review of `b1830ec8a`. Fixed in `0f9b2c61e` (harness) and `5df713e8f`
 (records). These fixes follow the one re-review and are not reviewed again.
 Checks: the self-test passes 27 of 27 rows; the corpus baseline was re-run
-(base against base `identical`; base against head fails S at 14 workers on
-one program, the open question of draft 0015 Ruling 5).
+(base against base `identical`; base against head failed S at 14 workers on
+one program). After the owner settled draft 0015 Ruling 5 on 2026-12-11, S
+at many workers is recorded, and both runs are `identical`.
 
 | # | Sev. | Finding | Disposition |
 | --- | --- | --- | --- |
@@ -124,7 +125,7 @@ one program, the open question of draft 0015 Ruling 5).
 Slipped past both reviews, found by the baseline re-run: the harness
 required M receipts equal to the base at 14 workers, which draft 0015
 Ruling 5 does not ask; one executable differed from itself there. Fixed in
-`1110832c8`: M at many workers is recorded.
+`0f9b2c61e`: M at many workers is recorded.
 
 ## 5. `perf/clingo6-lessons/wp-00-semgrep`
 
