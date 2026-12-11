@@ -122,6 +122,7 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
     pub(crate) fn replay_residuals(
         &mut self,
         skip: ResidualSkip,
+        waiting: &[bool],
         decided: impl Iterator<Item = usize>,
         context: Context<'_, &mut Computation<'_, '_>>,
     ) -> Result<bool, FormulaFailure> {
@@ -146,13 +147,15 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
         // comparisons are recorded here and applied after every bind. Every
         // other literal stays in this visit, charged where it always was, so
         // a rejecting comparison still stops before the literals that follow it.
+        // `waiting` is a property of the rule, computed once for the plan.
+        debug_assert_eq!(waiting.len(), rule.body.len());
         let mut deferred = Vec::new();
         for (index, literal) in rule.body.iter().enumerate() {
             if let LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) = literal
                 && skip.contains(index)
-                && comparison_waits(comparison, &rule.body, index)
+                && waiting[index]
             {
-                deferred.push(index);
+                deferred.push(comparison);
                 continue;
             }
             counters.work(limits, location)?;
@@ -192,12 +195,7 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
                 _ => {}
             }
         }
-        for index in deferred {
-            let literal = &rule.body[index];
-            let (LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison)) = literal
-            else {
-                continue;
-            };
+        for comparison in deferred {
             counters.work(limits, location)?;
             if !comparison_holds(
                 comparison,
@@ -213,6 +211,21 @@ impl<'plan, 'source: 'plan> RowBinding<'plan, 'source> {
         }
         decided_negations_hold(rule, decided, &self.values, computation, limits, counters)
     }
+}
+
+/// One entry per body literal. A comparison is `true` when it reads a bind that
+/// is still ahead of it; every other literal is `false`. The answer depends
+/// only on the rule, so a plan computes it once and replays every row with it.
+pub(super) fn waiting_residuals(body: &[LiteralIr]) -> Vec<bool> {
+    body.iter()
+        .enumerate()
+        .map(|(index, literal)| match literal {
+            LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) => {
+                comparison_waits(comparison, body, index)
+            }
+            _ => false,
+        })
+        .collect()
 }
 
 /// Whether `comparison` reads a variable a bind after `index` still has to write.
