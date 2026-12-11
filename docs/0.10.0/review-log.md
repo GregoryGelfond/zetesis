@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 95 |
+| Defects the review caught | 126 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -273,3 +273,70 @@ not reviewed again. All thirteen are counted as caught.
   pass (37 index tests); Clippy on `zetesis-validation` and its docs pass with
   warnings denied; `zetesis-corpus check` verifies 164 entries, 183 files and
   3 panels.
+
+## 8. `perf/clingo6-lessons/wp-01-corpus-ruling`
+
+- Proposes ruling 0018: an ASP corpus in kr-domains form, complete before
+  the 0.10.0 solver work (documentation only).
+- Head reviewed: `0fc8ab21f`.
+- Verdict: the rules cannot keep vendored bytes while requiring annotations
+  in them, and a case name can certify the wrong historical workload.
+- Disposition: answered in `59b6009d4`, which also adds the owner's rule on
+  the copy's annotation syntax; re-reviewed once, as findings 1 and 2 are
+  must-fix. All twenty findings are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Contracts required inside byte-exact sources that lack them | Fixed: an authored scenario includes the vendored file and carries its contract |
+| 2 | P1 | Case names resolve historical workloads ambiguously | Fixed: workloads are looked up by panel position |
+| 3 | P2 | A panel digest is not a program identity | Fixed: `unresolved` entries where only a panel digest is known |
+| 4 | P2 | No state for a case without a verdict | Fixed: `unqualified` entries, out of qualified panels |
+| 5 | P2 | Queens variant 01 has a literal board | Fixed: an authored parameterized form for other sizes |
+| 6 | P2 | Removed measurement interfaces not named as breaking | Fixed: named under 0008, with the replacement and stage |
+| 7 | P2 | Shared graphs do not supply every encoding's inputs | Fixed: each scenario supplies its encoding's inputs |
+| 8 | P2 | Unindexed cells cannot be retired | Fixed: registered first; only existing ids retire |
+| 9 | P2 | The completeness scan would reject teaching examples | Fixed: declared exclusion |
+| 10 | P2 | The owner's decisions and the drafter's rules are not separated | Fixed: one `Picked:` line each; the rules credited to the drafter |
+
+Re-review of `59b6009d4`. Answered in `308ca8f48`, after the one re-review
+and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 11 | P1 | zetesis does not admit `#const ... [override]` | Fixed: native admission of `#const` policies is a prerequisite change; sized scenarios are checked with both solvers |
+| 12 | P1 | The retained 0.8.0 manifests do not have the 0.9.0 digests | Fixed: `external` needs evidence tying a hash to the run, otherwise `unresolved` |
+| 13 | P2 | elenctic counts distinct displays, not tied models | Fixed: that multiplicity stays a native check beside the annotation |
+| 14 | P2 | Editing the sealed copy breaks its seals | Fixed: the edit lands with the move of its readers and seals, a named exception to 0002 Ruling 4 |
+| 15 | P2 | A position is not a workload identity | Fixed: occurrences map many-to-one, checked against the release's aliases |
+| 16 | P2 | Unscheduled release entries are not checked | Fixed: they resolve to ids, in no qualified panel |
+| 17 | P2 | Replacements are linked only when the path is unchanged | Fixed: a retirement may name its replacement explicitly, verified by the index |
+| 18 | P2 | No 0.9.x deprecation step for version 2 manifests | Fixed: stated as needing the owner's decision under 0008 |
+| 19 | P2 | `Workload::authored` also takes amendments | Fixed: named in the break |
+| 20 | P2 | The oracle gate population is undefined for absent sources | Fixed: verified local sources only; the rest reported apart |
+
+The owner then recast the ruling (one corpus tree filed by problem;
+items from other sources as edited copies; a procedure for adding items;
+the manifest forms removed without a deprecation release), and allowed a
+third review, beyond the kickoff's limit, of `5287978ef`. Answered in
+`bd1c8382d`, not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 21 | P1 | Completeness by id does not make the baseline runnable | Fixed: catalog and runnable completeness reported apart; an unresolved baseline workload blocks unless the owner records an exception |
+| 22 | P1 | Moving files leaves the sealed readers on old paths | Fixed: a branch that moves a program migrates its readers and seals in the same branch |
+| 23 | P1 | Edited clingo copies lose the upstream assertion check | Fixed: the original is decoded from the retained excerpt and checked as today; the copy is qualified by its own contract |
+| 24 | P2 | Contract refusals ignore qualification | Fixed: qualified programs need contracts, unqualified ones none; qualified batches refuse unqualified and unresolved ids |
+| 25 | P2 | Occurrences of two release records collide | Fixed: keyed by release record, panel and position |
+| 26 | P2 | A list of ids loses the execution budgets | Fixed: a batch records or names its execution profile |
+| 27 | P2 | Intake copies without checking redistribution rights | Fixed: licence check first, else `external`; one notice file per source |
+| 28 | P2 | No authoritative input for new provenance | Fixed: `zetesis-corpus add` records origin in the committed index |
+| 29 | P2 | Per-instance elenctic runs fail on sibling includes | Fixed: `--root corpus` |
+| 30 | P2 | The unindexed-file refusal catches metadata | Fixed: ASP files and their includes only; metadata validated apart |
+| 31 | P2 | Decision fields do not follow the ruling format | Fixed: one timed `Picked` per message, verbatim; `Meaning` credited |
+
+After the third review the owner asked for one source for each fact,
+which commands also respect; rule 9 of 0018 (`19197cbf4`, `6475cc647`)
+states it. That rule is not reviewed.
+
+- Checks: documentation only; `git diff --check` passes; portable passed
+  on `a350d3df5` (exit 0, 128 suites ok, none failed).
