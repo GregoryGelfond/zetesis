@@ -12,8 +12,8 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 34 |
-| Defects that slipped past it, found later | 0 |
+| Defects the review caught | 54 |
+| Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
 finds a defect in a change the review passed.
@@ -99,6 +99,33 @@ finds a defect in a change the review passed.
 | 12 | P2 | Split-run sizes presented as the full-build figure | Fixed: marked as per-step; the 20 GiB limit stated as local to this host |
 | 13 | P3 | Book links to rulings leave the rendered manual | Fixed: repository links |
 
+Re-review of `b1830ec8a`. Fixed in `1110832c8` (harness) and `9c3811235`
+(records). These fixes follow the one re-review and are not reviewed again.
+Checks: the self-test passes 27 of 27 rows; the corpus baseline was re-run
+(base against base `identical`; base against head fails S at 14 workers on
+one program, the open question of draft 0015 Ruling 5).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 14 | P1 | A bounded optimization run must deliver every tie | Fixed: min(2, family size) members; optimum, costs and tie count checked apart from delivery; a four-tie fixture |
+| 15 | P1 | Incomplete repeats feed receipts | Fixed: each repeat must complete; S and M at many workers are `incomplete` without samples |
+| 16 | P2 | Projected classes compared by display | Fixed: keyed by the `#project NAME/ARITY.` domain; other forms `unsupported`, which fails |
+| 17 | P2 | A missing or unknown required cell passes | Fixed: allowed verdicts per column; a failure inside a verdict is recorded; `--summarize` tests a blank cell |
+| 18 | P2 | A renumbered answer passes as order | Fixed: answer numbers must run 1, 2, 3; blocks sort within their own section |
+| 19 | P2 | jq failures enter comparison files | Fixed: each extraction checked, diagnostics apart; failed runs are not extracted |
+| 20 | P2 | Missing statistics yield empty receipts | Fixed: a `--stats` document without statistics is a tooling failure |
+| 21 | P2 | Digest list not checked against the include closure | Fixed: includes followed from each entry; every file read must be listed and match |
+| 22 | P2 | `--repeats 0` passes repeat checks | Fixed: refused |
+| 23 | P2 | Baseline page qualifies an older harness | Fixed: corpus re-run with the delivered harness; page and TSVs replaced |
+| 24 | P2 | Self-test state directory relative | Fixed: output resolved to an absolute path |
+| 25 | P3 | Case artifact names can collide | Fixed: duplicate names refused |
+| 26 | P3 | API listings linked as a directory | Fixed: each crate links to its listing |
+
+Slipped past both reviews, found by the baseline re-run: the harness
+required M receipts equal to the base at 14 workers, which draft 0015
+Ruling 5 does not ask; one executable differed from itself there. Fixed in
+`1110832c8`: M at many workers is recorded.
+
 ## 5. `perf/clingo6-lessons/wp-00-semgrep`
 
 - Five proposed semgrep review rules and their fixtures.
@@ -118,6 +145,22 @@ finds a defect in a change the review passed.
 | 4 | P2 | `pub(crate)` structs reported as public API | Fixed: matched by text, `pub struct` only |
 | 5 | P2 | Probe markers of the portable check not matched | Fixed: its three spellings added, case-insensitive |
 | 6 | P2 | Test-only sources reported | Fixed: one exclusion list for every rule, checked against each file's `cfg(test)` declaration |
+
+Re-review of `4a56b7a2c`. Fixed in `1b6490a99`, after the one re-review and
+not reviewed again. Checks: rule fixtures 5 of 5, and the prior rules fail
+four of them; a full scan at `678f57353` has no matching errors; in a
+scratch tree, the inventory lists a function that lost its charge while
+another gained one.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 8 | P2 | Reservations charge without a listed call | Fixed: `Meter::under_reservation` and `Meter::charge_receipt` matched; `with_reservation` reported |
+| 9 | P2 | Equal totals hide a lost item | Fixed: `.semgrep/inventory.sh` lists items; `comm -23` shows those only at the base |
+| 10 | P2 | A generic default's parentheses end the struct late | Fixed: generic parameters read before the body; `Entry` ends at its brace |
+| 11 | P2 | Macro-declared structs not matched | Fixed: `$name` accepted |
+| 12 | P2 | Inline test exclusions on one rule only | Fixed: on every rule, with fixtures |
+| 13 | P2 | Fixture command finds no rules | Fixed: the configuration is named in both files |
+| 14 | P3 | One fixture covers all charging operations | Fixed: one function per operation |
 | 7 | P3 | Compiled-regex statics reported as shared state | Fixed: `LazyLock<Regex>` and `OnceLock<Regex>` exempt |
 
 One further defect was found while fixing finding 1, not by the review: the
