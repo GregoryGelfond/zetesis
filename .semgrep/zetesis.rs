@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 use std::sync::atomic::AtomicU64;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{LazyLock, Mutex, OnceLock};
 
 // ruleid: zetesis-global-mutable-state
 static COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -21,23 +21,47 @@ thread_local! {
     static LOCAL: Cell<u64> = const { Cell::new(0) };
 }
 
+// A lazily built value that holds counters is shared mutable state.
+// ruleid: zetesis-global-mutable-state
+static HITS: LazyLock<Mutex<u64>> = LazyLock::new(|| Mutex::new(0));
+
+// A compiled regular expression is an immutable cache.
+// ok: zetesis-global-mutable-state
+static VERSION: LazyLock<Regex> = LazyLock::new(|| Regex::new("[0-9]+").expect("a valid pattern"));
+
 // ok: zetesis-global-mutable-state
 static NAMES: [&str; 2] = ["a", "b"];
 
+// ruleid: zetesis-meter-charge-changed
 fn search(meter: &mut Meter, reader: &mut Reader) -> Result<(), Error> {
-    // ruleid: zetesis-meter-charge-changed
     meter.charge()?;
-    // ruleid: zetesis-meter-charge-changed
     meter.tick()?;
-    // ruleid: zetesis-meter-charge-changed
     meter.absorb(3)?;
-    // ruleid: zetesis-meter-charge-changed
     meter.refund();
-    // ok: zetesis-meter-charge-changed
-    let limit = meter.limit();
-    // ok: zetesis-meter-charge-changed
-    reader.charged_bytes();
     Ok(())
+}
+
+// A charge under a condition: the whole function is the finding, so moving
+// a charge under a guard changes it (see the baseline check in the header).
+// ruleid: zetesis-meter-charge-changed
+fn guarded(meter: &mut Meter, needed: bool) -> Result<(), Error> {
+    if needed {
+        meter.charge()?;
+    }
+    Ok(())
+}
+
+// `bounded` records the work its callback reports.
+// ruleid: zetesis-meter-charge-changed
+fn copy_reserved<Q: Quota>(work: &mut Meter<'_, Q>) -> Result<(), Failure> {
+    work.bounded(1, || ((), 1))?;
+    Ok(())
+}
+
+// ok: zetesis-meter-charge-changed
+fn inspect(meter: &Meter, reader: &mut Reader) -> u64 {
+    reader.charged_bytes();
+    meter.limit()
 }
 
 fn values(input: Option<u64>, other: Option<u64>) -> u64 {
@@ -67,13 +91,36 @@ fn report(value: u64) {
     write_statistics(value);
 }
 
-// ruleid: zetesis-public-struct-field
+// A probe that prints nothing is still a marker.
+fn probed() -> bool {
+    // ruleid: zetesis-profiling-marker
+    std::env::var_os("ZETESIS_PROBE").is_some()
+}
+
+// ruleid: zetesis-exported-struct-changed
 pub struct Statistics {
     pub visited: u64,
     hidden: u64,
 }
 
-// ok: zetesis-public-struct-field
+// A private field still decides how consumers construct the struct.
+// ruleid: zetesis-exported-struct-changed
 pub struct Opaque {
     hidden: u64,
+}
+
+// ruleid: zetesis-exported-struct-changed
+pub struct BackendParser;
+
+// ruleid: zetesis-exported-struct-changed
+pub struct Width(pub u32, u16);
+
+// ok: zetesis-exported-struct-changed
+pub(crate) struct Budget {
+    pub(crate) remaining: u64,
+}
+
+// ok: zetesis-exported-struct-changed
+struct Scratch {
+    rows: Vec<u64>,
 }
