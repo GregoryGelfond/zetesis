@@ -1,3 +1,0 @@
-# Survivors accepted from `cargo mutants` on the equality-chain edit.
-# None. Loop 2 visits only the comparisons loop 1 deferred, so it has no
-# second copy of the wait condition to replace.
