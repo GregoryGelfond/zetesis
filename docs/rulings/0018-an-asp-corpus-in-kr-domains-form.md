@@ -1,4 +1,4 @@
-# 0018 An ASP corpus in kr-domains form, complete before the 0.10.0 solver work
+# 0018 An ASP corpus, filed by problem, complete before the 0.10.0 solver work
 
 **Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented.
 
@@ -40,12 +40,36 @@ Picked, 2026-12-11, America/Chicago (each a typed message):
 - Picked, on the copy's outdated `@model` tag: "we shuold fix the annotation to be updated with
   elenctic on our end - meaning that we don't touch kr-domains, I'll do that myself, but the versions
   we have in our corpus should use the correct and currently supported elenctic syntax"
+- Picked, on native `#const` policies: "this is fine, our corpus should be neutral in terms of feature
+  support. We should be targettign the common items of both clingo and zetesis. when it comes to
+  elenctic, it shuold be worth a double check if we cannot run it on all files in the corpus
+  (obviously with the appropriate caveats)"
+- Picked: "I would file program by the problem - that's a clearer taxonomy and seems like a good way
+  to navigate the tree/corpus"; then, of a flat and a grouped layout, "I can accept your lean on (A)"
+- Picked, on batches: "if we do want to run distinct \"test batches\" (e.g., correcntess vs.
+  scalabilty) that can be handled by the test runner which should know which problems of the corpus
+  comprise each named batch (e.g., via a manifest)"
+- Picked, on contracts: "in a standalone it belongs with the encoding since there's no where else to
+  put it. For an individual problem instance (e.g., the graph applied to a 3-coloring) I would have
+  the contract there. If we want to have the graphs be written once, then an individual 3-coloring
+  scenario would have an \"include\" for the domain model, and an \"include\" for the
+  graph/instance/scenario and the contracts would be written there"
+- Picked, on names: "I would have `corpus` as top-level. `domain` (or `problem`) for the our general
+  encodings (e.g., blocks world, 3-coloring, tsp, etc.), then `instances`. As a sibling to
+  `instances` we can have a `shared` (or a subdirectory of instances. The `shared` directory contains
+  those items that are shared by scenarios but are POD (plain old data) - e.g., the graphs."
+- Picked, on the renaming's effect on paths taken from kr-domains: "I have no objection to this
+  renaming and this is not \"kr-domains\" this is a corpus that takes items from kr-domains. Whether I
+  modify kr-domains is not germane to the discussion of zetesis"
 
-Meaning: the owner decided the direction in those messages: an ASP corpus with no run-time
-generators, in kr-domains form, one graph form, elenctic contracts, one copy of kr-domains whose
-annotations follow the supported elenctic syntax, and completeness before the solver work. The
-rules below, including what each program's contract must state and what `zetesis-corpus check`
-refuses, are the drafter's proposal for his confirmation.
+Meaning: the owner decided, in those messages: an ASP corpus with no run-time generators; programs
+filed by problem in one flat level under a top-level `corpus/`, with domain models, instances, shared
+plain data and standalone programs; contracts in standalone programs and in instances; named batches
+read by the runner; the language common to clingo and zetesis; elenctic contracts in current syntax
+on every file it can check; items taken from kr-domains as the corpus's own copies; and completeness
+before the solver work. The names `domains/` and `standalone/`, the sibling placement of `shared/`,
+and the rules below that state what a contract must contain and what `zetesis-corpus check`
+refuses are the drafter's proposal for his confirmation.
 
 ## Context
 
@@ -54,116 +78,118 @@ refuses, are the drafter's proposal for his confirmation.
 `validation/corpus/index.json`. The index covers 164 programs and the three in-tree 0.9.0 panels. The
 corpus is not yet what these messages ask:
 
+- Its programs lie in nine places (`examples/correctness/`, `examples/scalability/`,
+  `examples/vaelii-*`, `validation/upstream/`, and others); `validation/corpus/` holds only the index,
+  the schema 1 manifest and a copy of kr-domains.
 - Campaigns build programs at run time: the 17 generated cells of `series22` and the generated
   programs of `typed65` (`Workload::generated`), and amended queens boards (`Workload::amended`
-  rewrites a `#const` line). Their contracts for generated families are closed-form counts in code.
-  None of these has an id in the index.
+  rewrites a `#const` line). Their contracts are closed-form counts in code. None has an id.
 - The 14 reconstructed Vaelii-shaped programs are generator dumps: one to five rules each among
-  thousands of facts, no comments. The programs of one size share one graph; `queens12` repeats a
-  problem kr-domains has in six forms.
+  thousands of facts, no comments. The programs of one size share one graph, each with its own copy;
+  `queens12` repeats a problem kr-domains has in six forms.
 - Graphs are written four ways: kr-domains' `vertex/1`, `edge(X,Y,W)`, `start/1`; the reconstructed
-  `node/1`, `edge(C,P)`, a `reach/1` seed; the Tseitin programs' `edge(E,U,V)`, whose name and arity
-  are kr-domains' weighted edge; and the vertex covers of `vaelii-exact`, ground transcriptions in
-  which the graph is not visible.
-- kr-domains is in the tree twice: byte-exact in `validation/corpus/kr-domains/` and as cleaned copies
-  in `examples/correctness/`. 107 of the 108 copies differ from their originals only by the removed
-  elenctic annotations; one, `standalone/n-queens/variant-01.lp`, also replaces its literal
-  `row(1..8)` and `column(1..8)` board with `#const n = 8`. elenctic 1.1.0 with clingo 5.8.3 passes 93
-  of the 94 annotated originals; `standalone/send-money/send-money.lp` uses the retired `@model` tag.
-- Twelve 0.9.0 panels ran programs that are not in the tree. For some the tree keeps their manifests
-  with per-file hashes (`docs/book/reference/observations/cpu-0.8.0-manifests/`); for others, such as
-  `guerin`, only the panel's manifest hash. Two Guerin cases have no established verdict: the
-  reference timed out.
-- clingo 5.8.3 refuses a second `#const n` for a name an included file defines, and accepts
-  `#const n = 10. [override]` in the including file in either order. zetesis does not yet admit a
-  `#const` with a `[default]` or `[override]` policy.
-- The 12 retained `cpu-0.8.0-manifests/` files do not have the manifest digests the 0.9.0 release
-  records for the panels of the same names, so they do not by themselves identify the 0.9.0 bytes.
-- The 0.9.0 release records 419 scheduled panel positions and 414 workload identities (its `aliases`
-  record five positions that ran a workload another position also ran), and two `unscheduled`
-  Guerin entries.
+  `node/1`, `edge(C,P)`, a `reach/1` seed; the Tseitin programs' `edge(E,U,V)`; and ground
+  transcriptions in the `vaelii-exact` vertex covers.
+- kr-domains is in the tree twice: annotated in `validation/corpus/kr-domains/` and with annotations
+  removed in `examples/correctness/`. elenctic 1.1.0 with clingo 5.8.3 passes 93 of the 94 annotated
+  programs; `send-money.lp` uses the retired `@model` tag. Run over the 164 indexed programs, elenctic
+  checks none: every one is a file without a contract.
+- Twelve 0.9.0 panels ran programs not in the tree. The 12 retained `cpu-0.8.0-manifests/` files do
+  not have the digests the 0.9.0 release records for their panels. The release records 419 scheduled
+  positions, 414 workload identities and two `unscheduled` Guerin entries with no verdict.
+- clingo 5.8.3 refuses a second `#const` for a name an included file defines; zetesis does not admit
+  `#const` policies (`[default]`, `[override]`).
 
 ## Ruling
 
 1. **The corpus is ASP.** Every corpus program is an ASP file in the repository. A generator may
    produce a program once; the program is committed with its provenance (the generator, its
-   parameters and the commit it ran at) and no generator runs when the corpus is used. No generator
-   is maintained or checked after its output is committed. A contract computed in code becomes a
-   recorded contract.
-2. **One corpus runner.** A campaign is a panel: a list of corpus ids. The corpus runner runs the
-   programs those ids name. A size other than an encoding's default is a scenario file that includes
-   the encoding and sets the size with `#const NAME = VALUE. [override]`, with its own contract, and
-   is checked with clingo and zetesis both. Native admission of `#const` policies (`[default]`,
-   `[override]`), as clingo 5.8.3 defines them, is a prerequisite of such scenarios and is its own
-   change. An encoding that writes its size literally, such as n-queens variant 01, gets an authored
-   parameterized form (`derived_from` the original) for other sizes; the original is not run at a
-   size it does not have.
-3. **kr-domains form.** Corpus programs follow the kr-domains taxonomy and house style:
-   `encodings/<problem>/variant-NN.lp`, documented encodings of one problem, competing where there
-   are several; `scenarios/<problem>/variant-NN/NN-<name>.lp`, each including its encoding;
-   `standalone/<problem>/variant-NN.lp`. Data shared by several scenarios, such as a graph's
-   vertices and edges, is an instance file under `instances/`, the one addition to the kr-domains
-   taxonomy. Inputs particular to a problem (a start and an end for shortest path, a seed, a
-   threshold) are stated in the scenario, which supplies every input its encoding requires.
+   parameters and the commit it ran at), and no generator runs when the corpus is used or is
+   maintained afterwards. A contract computed in code becomes a contract in the file.
+2. **The common language.** Corpus programs use only what clingo 5.8.3 and zetesis both admit. A size
+   is set by a single `#const` in the instance; a domain model that varies in size declares none.
+3. **One tree, filed by problem.** The corpus is the top-level `corpus/` directory:
+
+   ```text
+   corpus/
+     README.md       conventions, layout, how to run
+     index.json      ids, origins, licenses
+     batches/        named batches: lists of ids
+     licenses/       the licences of taken items
+     domains/<problem>/variant-NN.lp
+     instances/<problem>/variant-NN/NN-<name>.lp
+     shared/<kind>/<name>.lp
+     standalone/<problem>/variant-NN.lp
+   ```
+
+   - A **domain model** (`domains/`) holds a problem's rules and no data or contract; competing
+     encodings of one problem are its variants.
+   - An **instance** (`instances/`) is one situation of a problem: it includes its domain model and any
+     shared data, states its own facts, and carries the contract. Every file in `instances/` runs.
+   - **Shared data** (`shared/`) is plain facts that several instances include, such as a graph. It
+     includes nothing, carries no contract and never runs alone.
+   - A **standalone** program (`standalone/`) is self-contained: the encoding is the problem, and the
+     contract is in the file.
+   - Problems are one flat level, named for the problem stated (`graph-colouring`, `shortest-path`,
+     `n-queens`). Programs that test a language feature rather than a problem are filed under the
+     feature (`aggregates`, `pooling`). The README groups the problems for reading.
 4. **One graph form.** A graph is `vertex/1` and `edge(X,Y,W)`, directed, with weight `W` (1 when the
-   source is unweighted); a distinguished vertex is `start/1`. Encodings that ignore weights read
-   `edge(X,Y,_)`, so one graph instance can serve several graph problems, each scenario adding its
-   problem's inputs. Node labels are `label(X,V)`. An edge named by an identifier is
-   `incidence(E,U,V)`, never `edge/3`. Vendored programs keep their own predicates; the corpus README
-   lists them.
-5. **Contracts in the files.** Each authored program, and each program of the kr-domains copy, carries
-   an elenctic contract in its comments: `@expect` and the claims that pin its result (`@count`,
+   source is unweighted); a distinguished vertex is `start/1`. Node labels are `label(X,V)`. An edge
+   named by an identifier is `incidence(E,U,V)`, never `edge/3`. Encodings that ignore weights read
+   `edge(X,Y,_)`, so one graph in `shared/graphs/` serves every graph problem; each instance adds its
+   problem's inputs (both endpoints for shortest path, a seed, a threshold).
+5. **Contracts in the files.** Every instance and standalone program carries an elenctic contract in
+   the syntax elenctic currently supports: `@expect` and the claims that pin its result (`@count`,
    `@cost`, `@count optimal`, and witnesses, or `@cautious` and `@query` claims where a full answer
-   set is too large to write). A byte-exact vendored program without annotations (the curated clingo
-   programs, the `vaelii-exact` transcriptions) is not edited: an authored scenario includes it and
-   carries its contract. Every contract is checked with clingo 5.8.3 before it is committed, and
-   annotations are never stripped. elenctic counts distinct shown answer sets; where a recorded
-   contract counts models whose displays coincide (optimal ties with one display), that multiplicity
-   stays a native check beside the annotation, and the corpus README says which count each states. A program without a completed verdict, such as a case whose
-   reference timed out, is an `unqualified` entry: it keeps its id and evidence, has no contract,
-   stays out of qualified panels, and gains a contract only after a completed check.
-6. **One copy of kr-domains.** The corpus holds exactly one copy of kr-domains, with its license and
-   annotations: `validation/corpus/kr-domains/` (`sources/kr-domains/` at Stage B). It is byte-exact
-   except for edits that bring its annotations to the elenctic syntax current when they are made; each
-   such edit is recorded with the file, the bytes changed, the reason, the elenctic version and the
-   file's original digest, and a refresh from a new kr-domains revision supersedes it. This is the one
-   exception to 0002 Ruling 4's byte-exact requirement, and it lands in the same change that moves
-   the readers and seals of the copy (the schema 1 manifest and its seal, the byte-identity harness),
-   so no seal is left stale. kr-domains itself is changed only by its owner. The cleaned copies in
-   `examples/correctness/` are retired; campaigns run the one copy.
-7. **Complete, and kept complete.** Every workload a campaign, panel or release record names has an
+   set is too large to write). Each is checked with clingo 5.8.3 before it is committed, and with
+   zetesis. Annotations are never stripped. elenctic counts distinct shown answer sets; where a
+   recorded count is of models whose displays coincide (optimal ties with one display), that
+   multiplicity stays a native check beside the annotation, and the README says which count each
+   states. A program without a completed verdict (a reference that timed out) is `unqualified`: it
+   keeps its id and evidence, has no contract and is in no qualified batch until a check completes.
+6. **Items taken from other sources are the corpus's copies.** Programs taken from kr-domains, clingo's
+   tests or Vaelii's examples are placed in the tree like any other and may be edited as the corpus
+   needs: paths and include lines, annotations, a size moved from the domain model to the instance.
+   Each records its origin in the index: the source, its revision, its path there, its licence, the
+   digest of the bytes taken, and the edits made. One copy of each item is kept; the corpus does not
+   keep a pristine copy beside an edited one. This replaces 0002 Ruling 4's byte-exact requirement for
+   corpus programs and amends the contributor guide's line on byte-exact corpus sources to match. The
+   sources themselves are changed only by their owners.
+7. **Batches.** A batch is a named list of ids in its own file under `corpus/batches/`. It lists
+   instances and standalone programs, not problems, since a problem's sizes differ by batch. The
+   runner runs a batch by name; today's panels (correctness, corpus, scalability) become batches.
+8. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
    id. A recorded panel position is an occurrence, looked up by panel and position, not by case name:
    one case name can name several workloads (the 0.9.0 `series22` rows 17 and 18 both name
    `standalone/n-queens/variant-01.lp`, at different sizes), and several occurrences can be one
    workload (the release's five recorded aliases). The index maps each occurrence to the id of the
-   workload it ran, many to one, and agrees with the release's aliases; case names and paths are
-   search aliases only. The release's `unscheduled` entries resolve to ids too, with their evidence,
-   in no qualified panel. A workload whose bytes are not in the tree is an `external` entry (0002
-   Ruling 4) when a hash of its program is recorded *and* evidence ties that hash to the run (a
-   retained manifest whose own digest the release records); otherwise it is `unresolved`, not
-   runnable. A workload with no id yet is registered first; only an id that existed is retired, and
-   a retirement may name its replacement explicitly where the path and the bytes both change, which
-   the index verifies.
-   `zetesis-corpus check` refuses: a tracked `.lp` file that no entry contains and that lies outside
-   the declared exclusions (the crates' test fixtures and the byte-identity fixtures, which test code
-   paths, and the teaching examples 0002 keeps in `examples/`); a program manifest that is not a source
-   of the index; a recorded occurrence or unscheduled entry with no id; and a graph instance outside
-   rule 4.
-8. **Amended.** This ruling amends 0002's Stage B layout (rule 3 inside its provenance trees;
-   `instances/`), its Ruling 1 (rule 6 replaces the cleaned correctness tree), and 0017's import rules
-   (an imported program follows rules 3 to 5).
+   workload it ran, many to one, and agrees with the release's aliases; case names and old paths are
+   search aliases. The release's `unscheduled` entries resolve to ids with their evidence. A workload
+   whose bytes are not in the tree is `external` (0002 Ruling 4) when a hash of its program is
+   recorded and evidence ties that hash to the run; otherwise it is `unresolved`, not runnable. A
+   workload with no id is registered first; only an existing id is retired, and a retirement names
+   its replacement explicitly where the path and the bytes both change, which the index verifies.
+   `zetesis-corpus check` refuses: a tracked `.lp` file outside `corpus/` that the index does not
+   list, unless it lies in a declared exclusion (the crates' test fixtures, the byte-identity fixtures
+   and the teaching examples 0002 keeps in `examples/`); a file in `corpus/` the index does not list;
+   a batch naming an unknown id; an instance without a contract; a recorded occurrence or unscheduled
+   entry with no id; and a graph in `shared/graphs/` outside rule 4.
+9. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
+   for corpus programs, replaces its Ruling 5's panels in the index with rule 7's batches, moves
+   0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 6.
 
 ## Consequences
 
-- The corpus is readable, runnable and checkable with clingo and elenctic alone, on any platform.
+- The corpus is one tree that can be read, run and checked with clingo and elenctic alone, on any
+  platform; every runnable file carries its contract.
 - The run-time generation and amendment paths, their limits and their tests are removed with their
   callers; nothing is maintained in their place.
-- The generated and reconstructed programs become a few short encodings over shared instances, and
-  the graph problems can share graph instances, each scenario stating its own inputs.
-- Ids: workloads with ids whose bytes change (the 94 correctness programs, the reconstructed programs)
-  retire to their replacements, named explicitly where the path changes too; workloads without ids (the
-  generated cells) are registered, with their historical panel positions; the 0.9.0 report names
-  resolve through the recorded positions and aliases.
+- `examples/correctness/`, `validation/corpus/` with its schema 1 manifest and seal, and the
+  programs' other old places leave the tree; their paths stay in the index as aliases.
+- The generated and reconstructed programs become a few short domain models with instances over
+  shared graphs.
+- Ids: workloads whose bytes change retire to their named replacements; workloads without ids are
+  registered with their historical panel positions; the 0.9.0 report names resolve.
 - The solver work of 0.10.0 starts after the corpus is complete.
 
 ## 0.9.0 compatibility
@@ -175,21 +201,18 @@ the signature of `Workload::authored`, the `generated` cases of version 2 benchm
 amendment paths are removed, in 0.10.0. 0008 asks for a 0.9.x release that accepts both forms and
 warns first; this ruling does not schedule one. Breaking the manifest format without it needs the
 owner's explicit decision, as [0016](0016-rust-api-clean-break.md)'s route covers Rust interfaces
-only. Their replacement is a panel of corpus ids, whose sized
-scenarios are files; `docs/book/examples/workload.rs` and the benchmarking manual change with them,
-and the changelog and `docs/0.10.0/api-changes.md` record the break and the migration. The solver,
-its library and the CLI's solving behaviour are not affected. `zetesis-validate`, `zetesis-bench`
-and `zetesis test scalability` read the corpus by id; their populations and contracts are kept or
-retired by id, never silently changed.
+only. The replacement is a batch of corpus ids; `docs/book/examples/workload.rs`, the benchmarking
+manual, the changelog and `docs/0.10.0/api-changes.md` change with it. The solver, its library and
+the CLI's solving behaviour are not affected.
 
 ## Implementation notes
 
-1. Each step is its own reviewed branch: this ruling and the corpus README's conventions; one
-   kr-domains copy; the graph problems and instances; the generated programs; the external,
-   unresolved and unqualified entries with the recorded panel positions and the completeness checks.
-2. Every contract is checked with clingo 5.8.3: `scripts/check.sh oracle` runs elenctic over the
-   qualified entries whose sources are verified in the checkout, and reports the other ids
-   (unqualified, unresolved, external not fetched) separately, never as passed; fetched external
-   inputs are checked on a prepared host, as 0002 requires. The portable gate runs
-   `zetesis-corpus check`.
-3. Native admission of `#const` policies is a change of its own, before the sized scenarios.
+1. Each step is its own reviewed branch: the tree, its README and the move of every program into it
+   (ids kept where bytes are kept); the kr-domains items with current annotations; the graph problems
+   and shared graphs; the generated programs; the third-party items with contracts; the external,
+   unresolved and unqualified entries with the recorded occurrences and the completeness checks;
+   batches in place of panels and campaign manifests.
+2. `scripts/check.sh oracle` runs elenctic over the instances and standalone programs whose files are
+   in the checkout and reports every other id (unqualified, unresolved, external not fetched)
+   separately, never as passed; a timeout is undecided. Fetched external inputs are checked on a
+   prepared host, as 0002 requires. The portable gate runs `zetesis-corpus check`.
