@@ -9,8 +9,8 @@ use themelios_syntax::dialect::Dialect;
 use themelios_syntax::parse::{Parse, parse};
 
 use crate::{
-    AdmissionFailure, AdmissionOptions, ExpansionLimits, FormulaFailure, FormulaLimits, InputLimit,
-    PreparedFormula, SyntaxFailure, formula,
+    AdmissionFailure, AdmissionOptions, ConstantBindings, ExpansionLimits, FormulaFailure,
+    FormulaLimits, InputLimit, PreparedFormula, SyntaxFailure, formula,
 };
 
 /// One syntax-checked input with fixed source-admission options.
@@ -39,6 +39,7 @@ pub struct ParsedSource {
     source: Source,
     parsed: Parse<ast::Program>,
     options: AdmissionOptions,
+    constants: ConstantBindings,
 }
 
 impl ParsedSource {
@@ -78,7 +79,22 @@ impl ParsedSource {
             source,
             parsed,
             options,
+            constants: ConstantBindings::default(),
         })
+    }
+
+    /// Bind constants for every later preparation of this source, replacing
+    /// any earlier bindings. See [`ConstantBindings`] for their meaning.
+    #[must_use]
+    pub fn with_constants(mut self, constants: ConstantBindings) -> Self {
+        self.constants = constants;
+        self
+    }
+
+    /// The constants bound for preparation; empty unless set.
+    #[must_use]
+    pub fn constants(&self) -> &ConstantBindings {
+        &self.constants
     }
 
     /// Original source identity and bytes, borrowed without reconstruction.

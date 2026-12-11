@@ -1446,7 +1446,14 @@ fn prepare_source(
     formula_ir::check_objectives(parsed, limits, &mut 0)?;
     let mut metadata = metadata::Builder::new(limits.metadata_storage);
     budget.poll(location)?;
-    let raised = Arc::new(crate::formula_raise::raise(parsed, &mut metadata)?);
+    let raised = if source.constants().is_empty() {
+        crate::formula_raise::raise(parsed, &mut metadata)?
+    } else {
+        // Collecting the raised statements merges them as `raise` does.
+        let statements = crate::formula_raise::raise_statements(parsed, &mut metadata)?;
+        SourceProgram::of_nodes(source.constants().bind(statements))
+    };
+    let raised = Arc::new(raised);
     budget.poll(location)?;
     let (preparation, metadata) =
         prepare(&raised, options.into(), budget, limits, location, metadata)?;
@@ -1608,7 +1615,7 @@ fn prepare_bundle(
         source: entry.id(),
         span: entry.source().span(),
     });
-    let program = Arc::new(SourceProgram::of_nodes(statements));
+    let program = Arc::new(SourceProgram::of_nodes(bundle.constants().bind(statements)));
     let (preparation, metadata) =
         prepare(&program, options.into(), budget, limits, location, metadata)?;
     Ok((preparation, metadata, program))

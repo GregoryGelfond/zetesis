@@ -76,6 +76,7 @@ mod formula_program_check;
 mod formula_project_ir;
 mod formula_anonymous_ir;
 mod formula_raise;
+mod constant_bindings;
 mod formula_range_ir;
 mod formula_source;
 mod formula_source_activity;
@@ -93,6 +94,7 @@ pub mod observation;
 mod scalar_arithmetic;
 pub mod symbols;
 
+pub use constant_bindings::{ConstantBindingError, ConstantBindings};
 pub use parsed_source::{ParsedSource, SourceFailure};
 pub use program_admission::{
     CompilationFailure, ProgramAdmissionFailure, ProgramAdmissionOptions, ProgramFailureKind,
