@@ -20,17 +20,22 @@ harness=$here/../byte-identity.sh
 mutant=$here/mutant.sh
 fixtures=$here/fixtures
 mkdir -p -- "$out" || exit 2
+# The harness solves from the corpus root, so the mutants' state directory
+# must be an absolute path.
+out=$(CDPATH='' cd -- "$out" && pwd) || exit 2
 failures=0
 
-# check NAME EXPECTED_EXIT EXPECTED_FAILING BASE HEAD [CORPUS_ROOT]
+# check NAME EXPECTED_EXIT EXPECTED_FAILING BASE HEAD [CORPUS_ROOT [MANIFEST]]
+# NAME selects the mutant; a name with a `.` suffix runs the mutant before
+# the dot on its own output directory.
 check() {
     mkdir -p -- "$out/state-$1"
-    MUTANT=$1 MUTANT_STATE=$out/state-$1 REAL_ZETESIS=$real \
+    MUTANT=${1%%.*} MUTANT_STATE=$out/state-$1 REAL_ZETESIS=$real \
         "$harness" --base "$4" --head "$5" --out "$out/$1" --threads 6 --repeats 3 \
-        --manifest "$fixtures/manifest.json" --corpus-root "${6:-$fixtures/programs}" \
+        --manifest "${7:-$fixtures/manifest.json}" --corpus-root "${6:-$fixtures/programs}" \
         > "$out/$1.summary" 2> "$out/$1.err"
     status=$?
-    failing=$(awk -F'\t' '$2 == "required" && /(differs|invalid|incomplete)=/ { print $1 }' \
+    failing=$(awk -F'\t' '$2 == "required" && /(differs|invalid|incomplete|unsupported|<empty>)=/ { print $1 }' \
         "$out/$1.summary" | tr '\n' ' ' | sed 's/ $//')
     if [ "$status" = "$2" ] && [ "$failing" = "$3" ]; then
         printf 'ok\t%s\n' "$1"
@@ -52,12 +57,28 @@ check boundedlie 1 'bounded_head_t1 bounded_head_tN' "$real" "$mutant"
 check bounded1 1 'bounded_head_t1' "$real" "$mutant"
 check order 0 '' "$real" "$mutant"
 check orderplus 1 'text_tN' "$real" "$mutant"
-check failed 1 'complete_base complete_head bounded_base_t1 bounded_base_tN bounded_head_t1 bounded_head_tN' "$mutant" "$mutant"
+check failed 1 'complete_base complete_head complete_repeats bounded_base_t1 bounded_base_tN bounded_head_t1 bounded_head_tN S_tN' "$mutant" "$mutant"
 check grepeat 1 'G_repeats_base_tN' "$mutant" "$real"
+# Storage receipts are required equal at one worker only (draft 0015).
+check memoryN 0 '' "$real" "$mutant"
+check numbering 1 'text_tN' "$real" "$mutant"
+check projmerge 1 'semantic_t1 semantic_tN bounded_head_t1 bounded_head_tN' "$real" "$mutant"
+check repeatfail 1 'complete_repeats S_tN' "$mutant" "$real"
+# A missing statistics object is a tooling failure, not empty receipts.
+check nostats 2 '' "$real" "$mutant"
+# A #project form whose domain cannot be read fails as unsupported.
+check unsupported 1 'semantic_t1 semantic_tN semantic_t1_tN_base semantic_t1_tN_head bounded_base_t1 bounded_base_tN bounded_head_t1 bounded_head_tN' \
+    "$real" "$real" "$fixtures/programs" "$fixtures/unsupported-manifest.json"
+# A source the case reads but the manifest does not list stops the run.
+check missinginclude 2 '' "$real" "$real" "$fixtures/programs" "$fixtures/missing-include-manifest.json"
+# Two cases with one artifact name stop the run.
+check duplicate 2 '' "$real" "$real" "$fixtures/programs" "$fixtures/duplicate-manifest.json"
 # An unclassified field fails through its own count, not a verdict column.
 check field 1 '' "$real" "$mutant"
-grep -q '^unclassified_cases	3$' "$out/field.summary" \
-    || { printf 'FAIL\tfield\tunclassified_cases is not 3\n'; failures=$((failures + 1)); }
+# The planted object appears in every case.
+fixture_cases=$(jq '.cases | length' "$fixtures/manifest.json")
+grep -q "^unclassified_cases	$fixture_cases\$" "$out/field.summary" \
+    || { printf 'FAIL\tfield\tunclassified_cases is not %s\n' "$fixture_cases"; failures=$((failures + 1)); }
 
 # A source that differs from its manifest digest stops the run before solving.
 cp -R -- "$fixtures/programs" "$out/tampered"
@@ -69,6 +90,21 @@ check digest 2 '' "$real" "$real" "$out/tampered"
     --manifest "$fixtures/empty-manifest.json" --corpus-root "$fixtures/programs" \
     > /dev/null 2> "$out/empty.err"
 [ $? = 2 ] && printf 'ok\tempty\n' || { printf 'FAIL\tempty\n'; failures=$((failures + 1)); }
+
+# Zero repeats would pass the repeat checks vacuously: a setup error.
+"$harness" --base "$real" --head "$real" --out "$out/norepeats" --repeats 0 \
+    --manifest "$fixtures/manifest.json" --corpus-root "$fixtures/programs" \
+    > /dev/null 2> "$out/norepeats.err"
+[ $? = 2 ] && printf 'ok\tnorepeats\n' || { printf 'FAIL\tnorepeats\n'; failures=$((failures + 1)); }
+
+# A verdict table with an empty required cell is incomplete, never identical.
+# The planted row copies a passing row and blanks text_tN.
+mkdir -p -- "$out/blank"
+awk -F'\t' 'BEGIN { OFS = "\t" } NR == 1 { for (i = 1; i <= NF; i++) if ($i == "text_tN") c = i }
+    NR == 2 { $c = "" } { print }' "$out/none/verdicts.tsv" > "$out/blank/verdicts.tsv"
+cp -- "$out/none/cases.txt" "$out/blank/cases.txt"
+"$harness" --summarize "$out/blank" > "$out/blank.summary" 2> "$out/blank.err"
+[ $? = 2 ] && printf 'ok\tblank\n' || { printf 'FAIL\tblank\n'; failures=$((failures + 1)); }
 
 # A tool failure stops the run: a receipt program that cannot load must not
 # yield empty, equal receipts.

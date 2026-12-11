@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "description": "Harness fixtures for scripts/byte-identity.sh; not corpus programs. A #project form the harness cannot read.",
+  "cases": [
+    {
+      "path": "projected-conditional.lp",
+      "sha256": "500e85110515f36924f939bf1063a99980a052d5f46a58f32ba4e1d1e7304eeb",
+      "includes": [],
+      "transitive_source_paths": [
+        "projected-conditional.lp"
+      ]
+    }
+  ]
+}

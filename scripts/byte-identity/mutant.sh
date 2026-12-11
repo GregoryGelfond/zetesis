@@ -44,6 +44,20 @@ case $MUTANT in
         else cat "$tmp"; fi ;;
     stableN)   # a stable search count raised at many workers only
         if [ $stats = 1 ] && [ $one = 0 ]; then jq -c '.statistics.search.decisions += 1' "$tmp"; else cat "$tmp"; fi ;;
+    memoryN)   # a storage receipt raised at many workers only (recorded, not required)
+        if [ $stats = 1 ] && [ $one = 0 ]; then jq -c 'if .statistics.search.candidate_regions.learning_occupancy.peak_bytes != null then .statistics.search.candidate_regions.learning_occupancy.peak_bytes += 1 else . end' "$tmp"; else cat "$tmp"; fi ;;
+    numbering) # at many workers, the second answer renumbered 1 without moving it
+        if [ $json = 0 ] && [ $one = 0 ]; then sed 's/^Answer: 2$/Answer: 1/' "$tmp"; else cat "$tmp"; fi ;;
+    nostats)   # a --stats run without its statistics object
+        if [ $stats = 1 ]; then jq -c 'del(.statistics)' "$tmp"; else cat "$tmp"; fi ;;
+    projmerge) # under projection, every representative loses its full model
+        if [ $json = 1 ]; then jq -c 'if .outcome.projection != null then .models |= map(.model.full_model = []) else . end' "$tmp"; else cat "$tmp"; fi ;;
+    repeatfail) # every many-worker stats run after the first stops during search
+        if [ $stats = 1 ] && [ $one = 0 ]; then
+            key=$(printf '%s' "$2" | tr '/' '_'); n=$(cat "$MUTANT_STATE/$key" 2>/dev/null || echo 0); n=$((n + 1)); echo $n > "$MUTANT_STATE/$key"
+            if [ $n -gt 1 ]; then jq -c '.outcome.completion = "interrupted" | .outcome.coverage = "partial"' "$tmp"; rm -f "$tmp"; exit 3; fi
+        fi
+        cat "$tmp" ;;
     *) cat "$tmp" ;;
 esac
 rm -f "$tmp"

@@ -9,7 +9,12 @@
 # `false` is a leaf like any other. `paths(scalars)` would drop it, because
 # `paths(f)` uses f's value as its condition; leaves are chosen by type.
 
-.statistics
+# Every run classified here was asked for `--stats`: a missing, null or
+# empty statistics object is an error, never an empty set of receipts.
+
+if (.statistics | type) != "object" or (.statistics | length) == 0 then
+  error("the document carries no statistics")
+else .statistics end
 | paths(type == "boolean" or type == "number" or type == "string") as $path
 | getpath($path) as $value
 | [

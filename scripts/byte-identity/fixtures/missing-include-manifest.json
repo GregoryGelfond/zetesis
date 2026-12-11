@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "description": "Harness fixtures for scripts/byte-identity.sh; not corpus programs. Omits an include, which the harness must refuse.",
+  "cases": [
+    {
+      "path": "included.lp",
+      "sha256": "9093cc2924815771948ea6a95b7ecd0d0c80e4c701f70fbef5a404e6573216c4",
+      "includes": [],
+      "transitive_source_paths": [
+        "included.lp"
+      ]
+    }
+  ]
+}

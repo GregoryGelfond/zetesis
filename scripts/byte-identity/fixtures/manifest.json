@@ -11,6 +11,14 @@
       ]
     },
     {
+      "path": "projected-hidden.lp",
+      "sha256": "3140880f081c154eab8ed6d3d878d92f0fdeacfc03d1b91c4d2c9a4d9c9c24d8",
+      "includes": [],
+      "transitive_source_paths": [
+        "projected-hidden.lp"
+      ]
+    },
+    {
       "path": "three-free-atoms.lp",
       "sha256": "b97653c43c7e52bfea7f301a3632ec0b99aeccf34c4999ffe23c71cecc9aa7b9",
       "includes": [],
@@ -24,6 +32,28 @@
       "includes": [],
       "transitive_source_paths": [
         "no-answer-set.lp"
+      ]
+    },
+    {
+      "path": "optimal-ties.lp",
+      "sha256": "148ce91e2043faa20767d0ca31024be12d913e9c1ca4c7ae8d5268db82c6a731",
+      "includes": [],
+      "transitive_source_paths": [
+        "optimal-ties.lp"
+      ]
+    },
+    {
+      "path": "included.lp",
+      "sha256": "9093cc2924815771948ea6a95b7ecd0d0c80e4c701f70fbef5a404e6573216c4",
+      "includes": [
+        {
+          "path": "parts/choice.lp",
+          "sha256": "89e5a131b10de189adc0484ffa44fee4a6a737d072c9754d261326a694a4a2e9"
+        }
+      ],
+      "transitive_source_paths": [
+        "included.lp",
+        "parts/choice.lp"
       ]
     }
   ]
