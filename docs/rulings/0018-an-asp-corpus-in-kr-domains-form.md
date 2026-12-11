@@ -130,10 +130,9 @@ corpus is not yet what these messages ask:
       source even where two sources share a licence;
    4. write its contract under rule 5, and check it with elenctic (`--root corpus`), clingo 5.8.3 and
       zetesis;
-   5. register it with `zetesis-corpus add`, which takes the origin fields of rule 6 as arguments,
-      gives each new program an id and writes them to the committed index; `zetesis-corpus index`
-      later recomputes digests and contracts from the files, keeps the recorded origin, and refuses a
-      changed or vanished program, so a clean checkout regenerates and verifies the index;
+   5. register it with `zetesis-corpus add`, which takes the origin fields of rule 6 as arguments and
+      writes the new ids and origins to the index's registry; `zetesis-corpus index` recomputes the
+      derived fields from the files under rule 9, so a clean checkout regenerates and verifies them;
    6. add its ids to the batches that should run it;
    7. run `zetesis-corpus check`, which must pass.
 8. **Batches.** A batch is a named list of ids in its own file under `corpus/batches/`. It lists
@@ -142,7 +141,27 @@ corpus is not yet what these messages ask:
    limits, threads and other settings under which a timeout counts, so that one batch gives one
    verdict on one input. The runner runs a batch by name; today's panels (correctness, corpus,
    scalability) become batches with the profiles their manifests recorded.
-9. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
+9. **One source for each fact.** Each fact about the corpus is stated in one place; anything else
+   that shows it is derived from that place and checked against it, never edited by hand:
+
+   | Fact | Its one source |
+   | --- | --- |
+   | a program | its ASP file |
+   | its expected result | the elenctic contract in that file (and the native multiplicity check of rule 5) |
+   | ids, aliases, retirements, origins | the index's registry |
+   | a licence and notice | its file in `licenses/`, which an origin names by path |
+   | batch membership | the batch's file in `batches/` |
+   | execution settings | a versioned profile, which a batch names |
+   | the graph form | the README's statement of rule 4, which `check` enforces |
+   | recorded 0.9.0 occurrences | the release records, read in place |
+
+   The index holds the registry and, beside it, derived fields (file digests, include closures) that
+   any checkout recomputes; it holds no batch, panel or contract digest. ASP files carry no origin
+   comments. A contract stated in code moves into its file and leaves the code. Each command writes
+   only the facts it owns: `add` and `retire` write the registry; `index` writes only derived fields
+   and refuses a change it cannot account for; `check` writes nothing. `add`, `index` and `check`
+   derive through one builder, so no fact is computed two ways.
+10. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
    id. A recorded panel position is an occurrence, keyed by its release record, panel and position, not by
    case name, so that two records of one panel (0.8.0 and 0.9.0 `reported-default-120s`) stay apart:
    one case name can name several workloads (the 0.9.0 `series22` rows 17 and 18 both name
@@ -167,8 +186,8 @@ corpus is not yet what these messages ask:
    or a qualified batch naming an `unqualified` or `unresolved` id; a recorded occurrence or unscheduled
    entry with no id; and a graph in `shared/graphs/` outside rule 4. The README, index, batches and
    licences are validated as metadata, not as programs.
-10. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
-   for corpus programs, replaces its Ruling 5's panels in the index with rule 8's batches, moves
+11. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
+   for corpus programs, replaces its Ruling 5's panels in the index with rule 8's batches, gives each corpus fact one source under rule 9, moves
    0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 7.
 
 ## Consequences
