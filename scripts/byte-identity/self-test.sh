@@ -51,19 +51,19 @@ check text 1 'text_t1 text_tN' "$real" "$mutant"
 check semantic 1 'semantic_t1 semantic_tN bounded_head_t1 bounded_head_tN' "$real" "$mutant"
 check grounding 1 'G_t1 G_tN' "$real" "$mutant"
 check search 1 'S_t1' "$real" "$mutant"
-check stableN 1 'S_tN' "$real" "$mutant"
+check stableN 0 '' "$real" "$mutant"
 check falseleaf 1 'S_t1' "$real" "$mutant"
 check boundedlie 1 'bounded_head_t1 bounded_head_tN' "$real" "$mutant"
 check bounded1 1 'bounded_head_t1' "$real" "$mutant"
 check order 0 '' "$real" "$mutant"
 check orderplus 1 'text_tN' "$real" "$mutant"
-check failed 1 'complete_base complete_head complete_repeats bounded_base_t1 bounded_base_tN bounded_head_t1 bounded_head_tN S_tN' "$mutant" "$mutant"
+check failed 1 'complete_base complete_head complete_repeats bounded_base_t1 bounded_base_tN bounded_head_t1 bounded_head_tN' "$mutant" "$mutant"
 check grepeat 1 'G_repeats_base_tN' "$mutant" "$real"
-# Storage receipts are required equal at one worker only (draft 0015).
+# Search and storage receipts at many workers are recorded (draft 0015).
 check memoryN 0 '' "$real" "$mutant"
 check numbering 1 'text_tN' "$real" "$mutant"
 check projmerge 1 'semantic_t1 semantic_tN bounded_head_t1 bounded_head_tN' "$real" "$mutant"
-check repeatfail 1 'complete_repeats S_tN' "$mutant" "$real"
+check repeatfail 1 'complete_repeats' "$mutant" "$real"
 # A missing statistics object is a tooling failure, not empty receipts.
 check nostats 2 '' "$real" "$mutant"
 # A #project form whose domain cannot be read fails as unsupported.

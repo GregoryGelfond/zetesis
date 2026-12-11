@@ -17,8 +17,8 @@
 # repeat must complete too. A receipt that varies between those repeats is
 # a varying field; a head difference confined to varying fields is
 # `unstable`, any other `differs`. Grounding receipts of every repeat must
-# equal the one-worker run (O2). Storage receipts are required equal at one
-# worker only (draft 0015 Ruling 5).
+# equal the one-worker run (O2). Search and storage receipts are required
+# equal at one worker only, and recorded at many (draft 0015 Ruling 5).
 #
 # The volatile lines are exactly those starting `Backend: ` (backend and
 # worker count) and `Time: ` (wall times). No other normalization applies.
@@ -74,13 +74,13 @@ summarize() {
 # counted, never hidden: D12 admits answer order at many workers, and the
 # base's own repeats vary in exactly those receipt fields. The rest are
 # recorded for the owner (t1/tN order and receipts; repeat stability;
-# projection evidence; storage receipts at many workers, which draft 0015
-# compares with the base at one worker only). A field that varied only
+# projection evidence; search and storage receipts at many workers, which
+# draft 0015 Ruling 5 requires equal to the base at one worker only). A field that varied only
 # outside the repeats taken shows as `differs`; more repeats lower that
 # chance. A recorded column may hold only known verdicts. A cell outside
 # them, a missing row or a tool failure inside a verdict (setup-failures.txt)
 # makes the run `incomplete`, status 2.
-required='complete_base=complete complete_head=complete complete_repeats=complete text_t1=same text_tN=same,order semantic_t1=same semantic_tN=same semantic_t1_tN_base=same semantic_t1_tN_head=same bounded_base_t1=valid bounded_base_tN=valid bounded_head_t1=valid bounded_head_tN=valid G_t1=same G_tN=same G_t1_tN_base=same G_t1_tN_head=same G_repeats_base_tN=same S_t1=same S_tN=same,unstable M_t1=same'
+required='complete_base=complete complete_head=complete complete_repeats=complete text_t1=same text_tN=same,order semantic_t1=same semantic_tN=same semantic_t1_tN_base=same semantic_t1_tN_head=same bounded_base_t1=valid bounded_base_tN=valid bounded_head_t1=valid bounded_head_tN=valid G_t1=same G_tN=same G_t1_tN_base=same G_t1_tN_head=same G_repeats_base_tN=same S_t1=same M_t1=same'
 known='same,differs,order,unstable,valid,invalid,unsupported,complete,incomplete'
 setup_failed=0
 [ -s "$out/setup-failures.txt" ] && setup_failed=1
