@@ -975,23 +975,26 @@ struct WitnessWidth {
 }
 
 impl WitnessWidth {
-    fn holds(&self) -> bool {
-        self.rows == self.expected
+    /// The width rule. An illegal staged row is source activity. Callers that
+    /// treat a mismatch as a local defect use [`Self::require`].
+    fn check(self, location: ProgramSite) -> Result<(), FormulaFailure> {
+        let holds = self.rows == self.expected
             && self.unchanged <= self.rows
-            && (!self.first || self.unchanged == 0)
-    }
-
-    fn require(self, location: ProgramSite) -> Result<(), FormulaFailure> {
-        let holds = self.holds();
-        debug_assert!(
-            holds,
-            "staged witness width is fixed by the admitted pattern count"
-        );
+            && (!self.first || self.unchanged == 0);
         if holds {
             Ok(())
         } else {
             Err(FormulaFailure::SourceActivity { location })
         }
+    }
+
+    fn require(self, location: ProgramSite) -> Result<(), FormulaFailure> {
+        let checked = self.check(location);
+        debug_assert!(
+            checked.is_ok(),
+            "staged witness width is fixed by the admitted pattern count"
+        );
+        checked
     }
 }
 
