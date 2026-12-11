@@ -3,23 +3,32 @@
 //! locations.
 //!
 //! [`build`] derives the index from the source manifests and the files on
-//! disk. It reads every file of every program, recomputes its SHA-256 and
-//! parses its `#include` directives, and refuses any difference from what a
-//! manifest records. [`check`] also requires the committed
-//! [`INDEX_PATH`] to equal what [`build`] renders, so an index that has not
-//! been regenerated after a change is refused. Neither runs a solver.
+//! disk. It admits every manifest as the campaign that runs it does, with the
+//! same seals; reads every program file inside the repository, at most
+//! [`MAX_FILE_BYTES`] of it; recomputes its SHA-256 and parses its `#include`
+//! directives; and refuses any difference from what a manifest records.
+//!
+//! The committed [`INDEX_PATH`] is the registry of ids. An entry whose bytes
+//! and contract are unchanged keeps its id, also when its files move. An entry
+//! whose bytes or contract changed, or that is gone, is refused until its id
+//! is retired with [`retire`], so a saved report always names exactly one
+//! program. [`check`] also requires the committed file to equal what
+//! [`build`] renders. Nothing here runs a solver.
 
 mod collect;
 mod model;
+mod registry;
 #[cfg(test)]
 mod tests;
 
 use std::collections::{BTreeSet, VecDeque};
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use sha2::{Digest, Sha256};
 use themelios_syntax::{dialect::Dialect, parse::parse_str};
+
+use crate::corpus_files::{self, Failure};
+use crate::digest::sha256;
 
 pub use model::{
     ContractRef, DerivedFrom, Entry, File, Flag, Include, Index, Origin, OriginKind, Panel,
@@ -29,44 +38,58 @@ pub use model::{
 /// The committed index, relative to the repository root.
 pub const INDEX_PATH: &str = "validation/corpus/index.json";
 
-/// Largest file the index reads, in bytes.
-pub const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
+/// Largest file the index reads or writes, in bytes.
+pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
 
-/// Why the index could not be built or does not match.
+/// The confined, bounded reads of the corpus index.
+type Files = corpus_files::Files<Error>;
+
+/// Why the index could not be built, written or verified.
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {
-    /// A file could not be read.
+    /// A file could not be read or written.
     Io {
-        /// Repository-relative path.
+        /// The path.
         path: String,
         /// The underlying failure.
         error: std::io::Error,
     },
+    /// A path names something outside the repository root.
+    Unconfined {
+        /// The path as written.
+        path: String,
+    },
+    /// A path names something other than a regular file.
+    Irregular {
+        /// The path.
+        path: String,
+    },
     /// A file exceeds [`MAX_FILE_BYTES`].
     TooLarge {
-        /// Repository-relative path.
+        /// The path.
         path: String,
-        /// Its size in bytes.
-        bytes: u64,
+        /// Its size in bytes, as far as it was read.
+        bytes: u128,
     },
-    /// A manifest is not the JSON its reader expects.
+    /// A manifest or the committed index is not the JSON expected.
     Json {
         /// Repository-relative path.
         path: String,
         /// The underlying failure.
         error: serde_json::Error,
     },
-    /// A manifest's shape or content is outside what the index supports.
+    /// A manifest is refused by its campaign's admission, or is outside what
+    /// the index supports.
     Manifest {
         /// Repository-relative path.
         path: String,
         /// What is wrong.
         detail: String,
     },
-    /// A file's bytes differ from the digest a manifest records for them.
+    /// Bytes differ from the digest recorded for them.
     Digest {
-        /// Repository-relative path.
+        /// Repository-relative path, or what the bytes are.
         path: String,
         /// The recorded digest.
         recorded: String,
@@ -86,7 +109,7 @@ pub enum Error {
         /// What is wrong.
         detail: String,
     },
-    /// Two entries share an id or an alias.
+    /// Two entries share an id or an alias, or a live id is also retired.
     Duplicate {
         /// The shared value.
         value: String,
@@ -98,17 +121,86 @@ pub enum Error {
         /// The missing id.
         id: String,
     },
+    /// The bytes or contract of a registered id changed.
+    Changed {
+        /// The id.
+        id: String,
+    },
+    /// A registered id names no program any more.
+    Vanished {
+        /// The id.
+        id: String,
+    },
+    /// [`retire`] was asked for an id that no entry has.
+    UnknownId {
+        /// The id.
+        id: String,
+    },
     /// The committed index differs from the one the manifests give.
     Stale {
-        /// The first differing line, counted from 1.
+        /// The line of the first differing byte, counted from 1.
         line: usize,
     },
+}
+
+impl Error {
+    /// The same failure, naming the repository-relative `path` in place of
+    /// the resolved one.
+    fn at(self, path: &str) -> Self {
+        let path = path.to_owned();
+        match self {
+            Self::Io { error, .. } => Self::Io { path, error },
+            Self::Irregular { .. } => Self::Irregular { path },
+            Self::TooLarge { bytes, .. } => Self::TooLarge { path, bytes },
+            other => other,
+        }
+    }
+}
+
+impl Failure for Error {
+    type Resource = ();
+
+    fn io(path: &Path, error: std::io::Error) -> Self {
+        Self::Io {
+            path: path.display().to_string(),
+            error,
+        }
+    }
+
+    fn unconfined(path: String) -> Self {
+        Self::Unconfined { path }
+    }
+
+    fn irregular(path: &Path) -> Self {
+        Self::Irregular {
+            path: path.display().to_string(),
+        }
+    }
+
+    fn limit((): (), observed: u128, _limit: usize) -> Self {
+        Self::TooLarge {
+            path: String::new(),
+            bytes: observed,
+        }
+    }
+
+    fn digest(path: String, recorded: String, actual: String) -> Self {
+        Self::Digest {
+            path,
+            recorded,
+            actual,
+        }
+    }
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io { path, error } => write!(formatter, "{path}: {error}"),
+            Self::Unconfined { path } => {
+                write!(formatter, "{path}: names something outside the repository")
+            }
+            Self::Irregular { path } => write!(formatter, "{path}: not a regular file"),
             Self::TooLarge { path, bytes } => write!(
                 formatter,
                 "{path}: {bytes} bytes exceed the {MAX_FILE_BYTES}-byte limit"
@@ -123,7 +215,7 @@ impl fmt::Display for Error {
                 actual,
             } => write!(
                 formatter,
-                "{path}: SHA-256 is {actual}, but the manifest records {recorded}"
+                "{path}: SHA-256 is {actual}, but {recorded} is recorded"
             ),
             Self::Syntax { path } => {
                 write!(formatter, "{path}: the parser reports syntax errors")
@@ -134,6 +226,17 @@ impl fmt::Display for Error {
             Self::UnknownPanelEntry { panel, id } => {
                 write!(formatter, "panel `{panel}` names `{id}`, which is no entry")
             }
+            Self::Changed { id } => write!(
+                formatter,
+                "the bytes or contract of `{id}` changed; retire it with \
+                 `zetesis-corpus retire {id} --reason <why>`"
+            ),
+            Self::Vanished { id } => write!(
+                formatter,
+                "`{id}` names no program any more; retire it with \
+                 `zetesis-corpus retire {id} --reason <why>`"
+            ),
+            Self::UnknownId { id } => write!(formatter, "`{id}` is no entry of {INDEX_PATH}"),
             Self::Stale { line } => write!(
                 formatter,
                 "{INDEX_PATH} differs from the manifests at line {line}; regenerate it with \
@@ -165,17 +268,57 @@ pub struct Summary {
 }
 
 /// Derive the index from the manifests and files under the repository
-/// `root`.
+/// `root`, with the ids the committed [`INDEX_PATH`] registers, if it exists.
 ///
-/// Cost: one read, digest and parse of each program file per entry that
-/// reaches it, each file at most [`MAX_FILE_BYTES`].
+/// Cost: each manifest's campaign admission, and one bounded read, digest
+/// and parse of each program file per entry that reaches it.
 ///
 /// # Errors
-/// Refuses unreadable or oversized files, manifests outside the supported
-/// shapes, digests or includes that differ from a manifest, duplicate ids or
-/// aliases, and panels that name a missing entry.
+/// Refuses unreadable, unconfined or oversized files; manifests their
+/// campaign refuses or whose seal differs; digests or includes that differ
+/// from a manifest; [`Error::Changed`] and [`Error::Vanished`] ids; duplicate
+/// ids or aliases; and panels that name a missing entry.
 pub fn build(root: &Path) -> Result<Index, Error> {
-    collect::index(root)
+    let root = Files::canonical(root)?;
+    let prior = committed(&root)?;
+    registry::assign(prior.as_ref(), collect::index(&root)?)
+}
+
+/// Build the index and replace the committed [`INDEX_PATH`] with it. A
+/// failure leaves the committed file as it was.
+///
+/// # Errors
+/// Any [`build`] refusal, a rendered index beyond [`MAX_FILE_BYTES`], or a
+/// failed write.
+pub fn write(root: &Path) -> Result<Index, Error> {
+    let index = build(root)?;
+    persist(&Files::canonical(root)?, &index)?;
+    Ok(index)
+}
+
+/// Retire the id `id` of the committed index for `reason`, and write the
+/// index rebuilt without it. A program still at the retired entry's place
+/// gets a new id, which the retirement names as its replacement.
+///
+/// # Errors
+/// [`Error::UnknownId`], or any [`write()`] refusal.
+pub fn retire(root: &Path, id: &str, reason: &str) -> Result<Index, Error> {
+    let root = Files::canonical(root)?;
+    let mut prior = committed(&root)?.ok_or_else(|| Error::UnknownId { id: id.to_owned() })?;
+    let position = prior
+        .entries
+        .iter()
+        .position(|entry| entry.id == id)
+        .ok_or_else(|| Error::UnknownId { id: id.to_owned() })?;
+    prior.entries.remove(position);
+    prior.retired.push(Retired {
+        id: id.to_owned(),
+        replaced_by: None,
+        reason: reason.to_owned(),
+    });
+    let index = registry::assign(Some(&prior), collect::index(&root)?)?;
+    persist(&root, &index)?;
+    Ok(index)
 }
 
 /// The index as committed: pretty JSON with a final newline.
@@ -191,23 +334,19 @@ pub fn render(index: &Index) -> String {
     text
 }
 
-/// Build the index and require the committed [`INDEX_PATH`] to equal it.
+/// Build the index and require the committed [`INDEX_PATH`] to equal it
+/// byte for byte.
 ///
 /// # Errors
 /// Any [`build`] refusal, an unreadable index file, or [`Error::Stale`].
 pub fn check(root: &Path) -> Result<Summary, Error> {
     let index = build(root)?;
     let expected = render(&index);
-    let committed = read(root, INDEX_PATH)?;
+    let committed = read(&Files::canonical(root)?, INDEX_PATH)?;
     if committed != expected.as_bytes() {
-        let committed = String::from_utf8_lossy(&committed);
-        let line = expected
-            .lines()
-            .zip(committed.lines())
-            .position(|(left, right)| left != right)
-            .unwrap_or_else(|| expected.lines().count().min(committed.lines().count()))
-            + 1;
-        return Err(Error::Stale { line });
+        return Err(Error::Stale {
+            line: first_difference(expected.as_bytes(), &committed),
+        });
     }
     let files: BTreeSet<&str> = index
         .entries
@@ -221,32 +360,67 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
     })
 }
 
-/// The bytes of a repository file, refusing one beyond [`MAX_FILE_BYTES`].
-fn read(root: &Path, path: &str) -> Result<Vec<u8>, Error> {
-    let full: PathBuf = root.join(path);
-    let io = |error| Error::Io {
-        path: path.to_owned(),
-        error,
-    };
-    let bytes = std::fs::metadata(&full).map_err(io)?.len();
-    if bytes > MAX_FILE_BYTES {
-        return Err(Error::TooLarge {
-            path: path.to_owned(),
-            bytes,
-        });
-    }
-    std::fs::read(&full).map_err(io)
+/// The line, counted from 1, of the first byte where `left` and `right`
+/// differ, or where the shorter one ends.
+fn first_difference(left: &[u8], right: &[u8]) -> usize {
+    let at = left
+        .iter()
+        .zip(right)
+        .position(|(left, right)| left != right)
+        .unwrap_or(left.len().min(right.len()));
+    // Splitting at each newline gives one more piece than there are newlines.
+    left[..at].split(|byte| *byte == b'\n').count()
 }
 
-/// Lowercase hexadecimal SHA-256.
-fn sha256(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .fold(String::with_capacity(64), |mut text, byte| {
-            use std::fmt::Write as _;
-            let _ = write!(text, "{byte:02x}");
-            text
+/// The committed index, if the file exists.
+fn committed(root: &Path) -> Result<Option<Index>, Error> {
+    if !root.join(INDEX_PATH).exists() {
+        return Ok(None);
+    }
+    let bytes = read(root, INDEX_PATH)?;
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(|error| Error::Json {
+            path: INDEX_PATH.to_owned(),
+            error,
         })
+}
+
+/// Replace the committed index through a staged file in its directory,
+/// keeping the existing file's permissions.
+fn persist(root: &Path, index: &Index) -> Result<(), Error> {
+    let text = render(index);
+    if text.len() > MAX_FILE_BYTES {
+        return Err(Error::TooLarge {
+            path: INDEX_PATH.to_owned(),
+            bytes: text.len() as u128,
+        });
+    }
+    let target = root.join(INDEX_PATH);
+    let staged = root.join(format!("{INDEX_PATH}.partial"));
+    let result = std::fs::write(&staged, text).and_then(|()| {
+        if let Ok(existing) = std::fs::metadata(&target) {
+            std::fs::set_permissions(&staged, existing.permissions())?;
+        }
+        std::fs::rename(&staged, &target)
+    });
+    if result.is_err() {
+        // The staged copy is incomplete or unplaced; the committed index is
+        // untouched either way, and the first failure is the one reported.
+        let _ = std::fs::remove_file(&staged);
+    }
+    result.map_err(|error| Error::Io {
+        path: INDEX_PATH.to_owned(),
+        error,
+    })
+}
+
+/// The bytes of the regular file `path` names inside the canonical `root`,
+/// at most [`MAX_FILE_BYTES`] of them.
+fn read(root: &Path, path: &str) -> Result<Vec<u8>, Error> {
+    Files::confined(root, path)
+        .and_then(|full| Files::read(&full, MAX_FILE_BYTES, ()))
+        .map_err(|error| error.at(path))
 }
 
 /// `relative` resolved lexically against the directory `base`, both with
@@ -273,8 +447,9 @@ fn parent(path: &str) -> &str {
     path.rsplit_once('/').map_or("", |(directory, _)| directory)
 }
 
-/// The file's includes, parsed and resolved from its directory.
-fn includes(root: &Path, path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
+/// The file's includes, parsed and resolved lexically from its directory.
+/// [`closure`] then reads each target through [`read`], which confines it.
+fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
     let syntax = || Error::Syntax {
         path: path.to_owned(),
     };
@@ -302,9 +477,6 @@ fn includes(root: &Path, path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error
                 "`{spelling}` is absolute or leaves the repository"
             ))
         })?;
-        if !root.join(&target).is_file() {
-            return Err(include(&format!("`{spelling}` names no file ({target})")));
-        }
         found.push(Include { spelling, target });
     }
     Ok(found)
@@ -318,7 +490,7 @@ fn closure(root: &Path, program: &str) -> Result<Vec<File>, Error> {
     let mut files = Vec::new();
     while let Some(path) = queue.pop_front() {
         let bytes = read(root, &path)?;
-        let includes = includes(root, &path, &bytes)?;
+        let includes = includes(&path, &bytes)?;
         for include in &includes {
             if seen.insert(include.target.clone()) {
                 queue.push_back(include.target.clone());

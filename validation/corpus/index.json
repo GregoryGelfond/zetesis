@@ -102,7 +102,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/equality-generalized-tsp/01-basic.lp"
+        "case": "scenarios/equality-generalized-tsp/01-basic.lp",
+        "sha256": "8ba62a950b19f8ba6a2b25f22347f3ed0b22b84bcc95dbde91f5c4759c20835c"
       },
       "origin": {
         "kind": "vendored",
@@ -120,7 +121,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/equality-generalized-tsp/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/01-basic.lp",
+        "scenarios/equality-generalized-tsp/01-basic.lp"
       ]
     },
     {
@@ -145,7 +147,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/equality-generalized-tsp/02-larger.lp"
+        "case": "scenarios/equality-generalized-tsp/02-larger.lp",
+        "sha256": "c944a4936760cc8825e88a6752db56569e35b78d7c85ee46a6af654a11c29bf2"
       },
       "origin": {
         "kind": "vendored",
@@ -163,7 +166,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/equality-generalized-tsp/02-larger.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/02-larger.lp"
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/02-larger.lp",
+        "scenarios/equality-generalized-tsp/02-larger.lp"
       ]
     },
     {
@@ -188,7 +192,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp"
+        "case": "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -203,7 +208,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+        "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp"
       ]
     },
     {
@@ -228,7 +234,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/01-basic.lp"
+        "case": "scenarios/shortest-path/variant-01/01-basic.lp",
+        "sha256": "5d01a56fb7b93e7c190caf4d810ebc02d97e7697b9b1dd2b1b1f128a7d4a3c0e"
       },
       "origin": {
         "kind": "vendored",
@@ -246,7 +253,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/01-basic.lp",
+        "scenarios/shortest-path/variant-01/01-basic.lp"
       ]
     },
     {
@@ -271,7 +279,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/02-start-equals-end.lp"
+        "case": "scenarios/shortest-path/variant-01/02-start-equals-end.lp",
+        "sha256": "645b10e0a19babe989d4eb61e75e7fd6b822da4aed8737b13d98e2ed2246033c"
       },
       "origin": {
         "kind": "vendored",
@@ -289,7 +298,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/02-start-equals-end.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-01/02-start-equals-end.lp"
       ]
     },
     {
@@ -314,7 +324,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp"
+        "case": "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
+        "sha256": "20474b9c0d1199a6d6c374073ce7966545939532fe0178ba96f0e08ae1782d6f"
       },
       "origin": {
         "kind": "vendored",
@@ -332,7 +343,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
+        "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp"
       ]
     },
     {
@@ -357,7 +369,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/04-no-path.lp"
+        "case": "scenarios/shortest-path/variant-01/04-no-path.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -372,7 +385,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/04-no-path.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/04-no-path.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/04-no-path.lp",
+        "scenarios/shortest-path/variant-01/04-no-path.lp"
       ]
     },
     {
@@ -397,7 +411,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/05-multi-path.lp"
+        "case": "scenarios/shortest-path/variant-01/05-multi-path.lp",
+        "sha256": "c036c0b1536ad458898232ca31ec4e53f55da7c56f82673b81c9c5b327d07d08"
       },
       "origin": {
         "kind": "vendored",
@@ -415,7 +430,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/05-multi-path.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/05-multi-path.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/05-multi-path.lp",
+        "scenarios/shortest-path/variant-01/05-multi-path.lp"
       ]
     },
     {
@@ -440,7 +456,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/06-layered-dag.lp"
+        "case": "scenarios/shortest-path/variant-01/06-layered-dag.lp",
+        "sha256": "6429107d9950a950a48d1f65d7fea4d9d271bcc69de01cc7f96e13b087847450"
       },
       "origin": {
         "kind": "vendored",
@@ -458,7 +475,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/06-layered-dag.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/06-layered-dag.lp",
+        "scenarios/shortest-path/variant-01/06-layered-dag.lp"
       ]
     },
     {
@@ -483,7 +501,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/07-cycles.lp"
+        "case": "scenarios/shortest-path/variant-01/07-cycles.lp",
+        "sha256": "ef50d93eb5335a43a1f73ef71f18d1b1679cc96e527ac04b29f1015fae917112"
       },
       "origin": {
         "kind": "vendored",
@@ -501,7 +520,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/07-cycles.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/07-cycles.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/07-cycles.lp",
+        "scenarios/shortest-path/variant-01/07-cycles.lp"
       ]
     },
     {
@@ -526,7 +546,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-01/08-negative-weights.lp"
+        "case": "scenarios/shortest-path/variant-01/08-negative-weights.lp",
+        "sha256": "5d01a56fb7b93e7c190caf4d810ebc02d97e7697b9b1dd2b1b1f128a7d4a3c0e"
       },
       "origin": {
         "kind": "vendored",
@@ -544,7 +565,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-01/08-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/08-negative-weights.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/08-negative-weights.lp",
+        "scenarios/shortest-path/variant-01/08-negative-weights.lp"
       ]
     },
     {
@@ -569,7 +591,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/01-basic.lp"
+        "case": "scenarios/shortest-path/variant-02/01-basic.lp",
+        "sha256": "5d01a56fb7b93e7c190caf4d810ebc02d97e7697b9b1dd2b1b1f128a7d4a3c0e"
       },
       "origin": {
         "kind": "vendored",
@@ -587,7 +610,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/01-basic.lp",
+        "scenarios/shortest-path/variant-02/01-basic.lp"
       ]
     },
     {
@@ -612,7 +636,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/02-start-equals-end.lp"
+        "case": "scenarios/shortest-path/variant-02/02-start-equals-end.lp",
+        "sha256": "645b10e0a19babe989d4eb61e75e7fd6b822da4aed8737b13d98e2ed2246033c"
       },
       "origin": {
         "kind": "vendored",
@@ -630,7 +655,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/02-start-equals-end.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-02/02-start-equals-end.lp"
       ]
     },
     {
@@ -655,7 +681,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/03-before-forces-detour.lp"
+        "case": "scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
+        "sha256": "2838a2b292669e4784af84f40a9f8487dd86b79503e868a691e734c1ca5b24a5"
       },
       "origin": {
         "kind": "vendored",
@@ -673,7 +700,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/03-before-forces-detour.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
+        "scenarios/shortest-path/variant-02/03-before-forces-detour.lp"
       ]
     },
     {
@@ -698,7 +726,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/04-after-forces-extension.lp"
+        "case": "scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
+        "sha256": "1dc5fd2e51768b90a0c13d0ba277ebcdbbec25ad113a001cbe689c7fd7e63133"
       },
       "origin": {
         "kind": "vendored",
@@ -716,7 +745,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/04-after-forces-extension.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
+        "scenarios/shortest-path/variant-02/04-after-forces-extension.lp"
       ]
     },
     {
@@ -741,7 +771,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/05-ordering-unsat.lp"
+        "case": "scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -756,7 +787,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/05-ordering-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
+        "scenarios/shortest-path/variant-02/05-ordering-unsat.lp"
       ]
     },
     {
@@ -781,7 +813,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/06-layered-dag-before.lp"
+        "case": "scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
+        "sha256": "f97f21146380387dafcfb683a014ea6d3de1ae80a99f84430d95e62983121afb"
       },
       "origin": {
         "kind": "vendored",
@@ -799,7 +832,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/06-layered-dag-before.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
+        "scenarios/shortest-path/variant-02/06-layered-dag-before.lp"
       ]
     },
     {
@@ -824,7 +858,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp"
+        "case": "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
+        "sha256": "293a3b8ba92c607b5ef5f1be5d6bbc45c308cda72605618408a16c155b89b4b6"
       },
       "origin": {
         "kind": "vendored",
@@ -842,7 +877,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
+        "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp"
       ]
     },
     {
@@ -867,7 +903,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp"
+        "case": "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+        "sha256": "21b4cded6dbb6a1cc7e60a056359fd6b75cca7108964cd3e92ea3b0367dc652a"
       },
       "origin": {
         "kind": "vendored",
@@ -885,7 +922,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+        "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp"
       ]
     },
     {
@@ -910,7 +948,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-02/09-negative-weights.lp"
+        "case": "scenarios/shortest-path/variant-02/09-negative-weights.lp",
+        "sha256": "5d01a56fb7b93e7c190caf4d810ebc02d97e7697b9b1dd2b1b1f128a7d4a3c0e"
       },
       "origin": {
         "kind": "vendored",
@@ -928,7 +967,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-02/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/09-negative-weights.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-02/09-negative-weights.lp"
       ]
     },
     {
@@ -953,7 +993,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/01-basic.lp"
+        "case": "scenarios/shortest-path/variant-03/01-basic.lp",
+        "sha256": "df5d88f79b5c89344b5a3df096536f65794c68d0f759e92b78b977ed25c05d13"
       },
       "origin": {
         "kind": "vendored",
@@ -971,7 +1012,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/01-basic.lp",
+        "scenarios/shortest-path/variant-03/01-basic.lp"
       ]
     },
     {
@@ -996,7 +1038,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/02-start-equals-end.lp"
+        "case": "scenarios/shortest-path/variant-03/02-start-equals-end.lp",
+        "sha256": "645b10e0a19babe989d4eb61e75e7fd6b822da4aed8737b13d98e2ed2246033c"
       },
       "origin": {
         "kind": "vendored",
@@ -1014,7 +1057,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/02-start-equals-end.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-03/02-start-equals-end.lp"
       ]
     },
     {
@@ -1039,7 +1083,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp"
+        "case": "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
+        "sha256": "076dffb102732473d565688937e7caa6d586a5e7da06ff7ec29100f8c97387a0"
       },
       "origin": {
         "kind": "vendored",
@@ -1057,7 +1102,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
+        "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp"
       ]
     },
     {
@@ -1082,7 +1128,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp"
+        "case": "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+        "sha256": "25da7698050aec2424de76a6d38247d37cfeb7d2303d8f5c9b88077c2134e71a"
       },
       "origin": {
         "kind": "vendored",
@@ -1100,7 +1147,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+        "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp"
       ]
     },
     {
@@ -1125,7 +1173,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/05-budget-unsat.lp"
+        "case": "scenarios/shortest-path/variant-03/05-budget-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -1140,7 +1189,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/05-budget-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
+        "scenarios/shortest-path/variant-03/05-budget-unsat.lp"
       ]
     },
     {
@@ -1165,7 +1215,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp"
+        "case": "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
+        "sha256": "8ee4f958ee665917aa5e6ee3ee95a3838a20908a0362f0e38731cc2d4814ba55"
       },
       "origin": {
         "kind": "vendored",
@@ -1183,7 +1234,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
+        "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp"
       ]
     },
     {
@@ -1208,7 +1260,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp"
+        "case": "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+        "sha256": "767590db1c05de3620231b47e657e01c495ef8ea38ef4efbe7480702d2e49535"
       },
       "origin": {
         "kind": "vendored",
@@ -1226,7 +1279,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+        "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp"
       ]
     },
     {
@@ -1251,7 +1305,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp"
+        "case": "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
+        "sha256": "036ebd389f4ab0de7fcbc9f3a51cf836de5431d8ee65b683bdbf727f22ffc78c"
       },
       "origin": {
         "kind": "vendored",
@@ -1269,7 +1324,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
+        "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp"
       ]
     },
     {
@@ -1294,7 +1350,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-03/09-negative-weights.lp"
+        "case": "scenarios/shortest-path/variant-03/09-negative-weights.lp",
+        "sha256": "0c5f8b40580d6f0646bd723aa24206a6c76772f95f0772ead988146b1371d892"
       },
       "origin": {
         "kind": "vendored",
@@ -1312,7 +1369,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-03/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/09-negative-weights.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-03/09-negative-weights.lp"
       ]
     },
     {
@@ -1337,7 +1395,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/01-basic.lp"
+        "case": "scenarios/shortest-path/variant-04/01-basic.lp",
+        "sha256": "df5d88f79b5c89344b5a3df096536f65794c68d0f759e92b78b977ed25c05d13"
       },
       "origin": {
         "kind": "vendored",
@@ -1355,7 +1414,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/01-basic.lp",
+        "scenarios/shortest-path/variant-04/01-basic.lp"
       ]
     },
     {
@@ -1380,7 +1440,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/02-start-equals-end.lp"
+        "case": "scenarios/shortest-path/variant-04/02-start-equals-end.lp",
+        "sha256": "645b10e0a19babe989d4eb61e75e7fd6b822da4aed8737b13d98e2ed2246033c"
       },
       "origin": {
         "kind": "vendored",
@@ -1398,7 +1459,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/02-start-equals-end.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-04/02-start-equals-end.lp"
       ]
     },
     {
@@ -1423,7 +1485,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp"
+        "case": "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+        "sha256": "a4c9692323dfc14c2e4101d2df802381b6b19af889f0265fd611156cd03b9993"
       },
       "origin": {
         "kind": "vendored",
@@ -1441,7 +1504,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+        "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp"
       ]
     },
     {
@@ -1466,7 +1530,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp"
+        "case": "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -1481,7 +1546,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
+        "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp"
       ]
     },
     {
@@ -1506,7 +1572,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp"
+        "case": "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
+        "sha256": "1974be4dcf72877adf8c2c0bcb065bfca63b7268490f0bbf6ee4fee21d2c8341"
       },
       "origin": {
         "kind": "vendored",
@@ -1524,7 +1591,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
+        "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp"
       ]
     },
     {
@@ -1549,7 +1617,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
+        "case": "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+        "sha256": "3020d9d72c658340b3cc2ab59075709d9142cd522a27fd2569345cf168c8d873"
       },
       "origin": {
         "kind": "vendored",
@@ -1567,7 +1636,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+        "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
       ]
     },
     {
@@ -1592,7 +1662,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp"
+        "case": "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
+        "sha256": "3cfab9ec4a17cb3e0e173f9c52033140d349183409e5e31a4132ddffa4d5d022"
       },
       "origin": {
         "kind": "vendored",
@@ -1610,7 +1681,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
+        "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp"
       ]
     },
     {
@@ -1635,7 +1707,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp"
+        "case": "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+        "sha256": "6f31d76d00f029b8087d70395e213c9ff8cf48d19af8486702290a3dcbd18f19"
       },
       "origin": {
         "kind": "vendored",
@@ -1653,7 +1726,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+        "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp"
       ]
     },
     {
@@ -1678,7 +1752,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/shortest-path/variant-04/09-negative-weights.lp"
+        "case": "scenarios/shortest-path/variant-04/09-negative-weights.lp",
+        "sha256": "0c5f8b40580d6f0646bd723aa24206a6c76772f95f0772ead988146b1371d892"
       },
       "origin": {
         "kind": "vendored",
@@ -1696,7 +1771,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/shortest-path/variant-04/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/09-negative-weights.lp"
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-04/09-negative-weights.lp"
       ]
     },
     {
@@ -1721,7 +1797,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-01/01-basic.lp"
+        "case": "scenarios/task-allocation/variant-01/01-basic.lp",
+        "sha256": "85206a1197b8fbfabe97d7154ddcc3e2cf295cd1a234f2a7ff089eaef8ebcadb"
       },
       "origin": {
         "kind": "vendored",
@@ -1739,7 +1816,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/01-basic.lp",
+        "scenarios/task-allocation/variant-01/01-basic.lp"
       ]
     },
     {
@@ -1764,7 +1842,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-01/02-agent-reuse.lp"
+        "case": "scenarios/task-allocation/variant-01/02-agent-reuse.lp",
+        "sha256": "3a9b025fecb1cdc040945e388fa822323a35d3369fb6bdd6c9fa35afeb4b378c"
       },
       "origin": {
         "kind": "vendored",
@@ -1782,7 +1861,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/02-agent-reuse.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
+        "scenarios/task-allocation/variant-01/02-agent-reuse.lp"
       ]
     },
     {
@@ -1807,7 +1887,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-01/03-selective-compatibility.lp"
+        "case": "scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
+        "sha256": "6784e0511c102e84aff246d33ea3cf065c27d60dd5a04a3ffec15e1bfadd37cb"
       },
       "origin": {
         "kind": "vendored",
@@ -1825,7 +1906,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/03-selective-compatibility.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
+        "scenarios/task-allocation/variant-01/03-selective-compatibility.lp"
       ]
     },
     {
@@ -1850,7 +1932,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp"
+        "case": "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -1865,7 +1948,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+        "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp"
       ]
     },
     {
@@ -1890,7 +1974,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-01/05-larger-mix.lp"
+        "case": "scenarios/task-allocation/variant-01/05-larger-mix.lp",
+        "sha256": "3e0ddab9a70e9492ad70eccb4749a514ffa2c0e881a0ccfd83569e8078fbf2cc"
       },
       "origin": {
         "kind": "vendored",
@@ -1908,7 +1993,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-01/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/05-larger-mix.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-01/05-larger-mix.lp"
       ]
     },
     {
@@ -1933,7 +2019,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-02/01-basic.lp"
+        "case": "scenarios/task-allocation/variant-02/01-basic.lp",
+        "sha256": "003bf2615bbfd1f365695bef5fe7b12595129d1726bf2ed42f34371d9fb04410"
       },
       "origin": {
         "kind": "vendored",
@@ -1951,7 +2038,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/01-basic.lp",
+        "scenarios/task-allocation/variant-02/01-basic.lp"
       ]
     },
     {
@@ -1976,7 +2064,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp"
+        "case": "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
+        "sha256": "b838138880e1150b7a1f065b0693cd0e4e29492ca9fe453b1ce88fd9672f83b1"
       },
       "origin": {
         "kind": "vendored",
@@ -1994,7 +2083,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
+        "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp"
       ]
     },
     {
@@ -2019,7 +2109,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-02/03-cost-dominates.lp"
+        "case": "scenarios/task-allocation/variant-02/03-cost-dominates.lp",
+        "sha256": "82ddbc148beda8ce3a44bd62e19a63f2df3a6216e136bc4b53cea6a1b9884c37"
       },
       "origin": {
         "kind": "vendored",
@@ -2037,7 +2128,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/03-cost-dominates.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
+        "scenarios/task-allocation/variant-02/03-cost-dominates.lp"
       ]
     },
     {
@@ -2062,7 +2154,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp"
+        "case": "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -2077,7 +2170,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+        "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp"
       ]
     },
     {
@@ -2102,7 +2196,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-02/05-larger-mix.lp"
+        "case": "scenarios/task-allocation/variant-02/05-larger-mix.lp",
+        "sha256": "8b73195b8a4cf51fa4888557f8084865424ce46f623bd992abd231161555b920"
       },
       "origin": {
         "kind": "vendored",
@@ -2120,7 +2215,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-02/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/05-larger-mix.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-02/05-larger-mix.lp"
       ]
     },
     {
@@ -2145,7 +2241,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-03/01-basic.lp"
+        "case": "scenarios/task-allocation/variant-03/01-basic.lp",
+        "sha256": "fe463e2f08fe3f5830ac0914561e46c92629d19086ebfe65f53a65153c147c0f"
       },
       "origin": {
         "kind": "vendored",
@@ -2163,7 +2260,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/01-basic.lp",
+        "scenarios/task-allocation/variant-03/01-basic.lp"
       ]
     },
     {
@@ -2188,7 +2286,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-03/02-multiple-groups.lp"
+        "case": "scenarios/task-allocation/variant-03/02-multiple-groups.lp",
+        "sha256": "9be76d200b2b3077108f3dea9d0c882c767db4f8666bf957ae51cbe7d777fb35"
       },
       "origin": {
         "kind": "vendored",
@@ -2206,7 +2305,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/02-multiple-groups.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
+        "scenarios/task-allocation/variant-03/02-multiple-groups.lp"
       ]
     },
     {
@@ -2231,7 +2331,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp"
+        "case": "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+        "sha256": "d4990c2e9d71db92529190a11e3aee2ce3d7979a54db7809a8cb8d4e560b4b5f"
       },
       "origin": {
         "kind": "vendored",
@@ -2249,7 +2350,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+        "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp"
       ]
     },
     {
@@ -2274,7 +2376,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp"
+        "case": "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -2289,7 +2392,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+        "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp"
       ]
     },
     {
@@ -2314,7 +2418,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-03/05-larger-mix.lp"
+        "case": "scenarios/task-allocation/variant-03/05-larger-mix.lp",
+        "sha256": "6b396aade873b9d13f2bf805115d82e884bb68bfe962e39d1c49bea0250df27d"
       },
       "origin": {
         "kind": "vendored",
@@ -2332,7 +2437,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-03/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/05-larger-mix.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-03/05-larger-mix.lp"
       ]
     },
     {
@@ -2357,7 +2463,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-04/01-basic.lp"
+        "case": "scenarios/task-allocation/variant-04/01-basic.lp",
+        "sha256": "1ac5f2cd4bf321d9c64b5640bb7dfbc644f0fba8e739f282a2a59148eb09d4e0"
       },
       "origin": {
         "kind": "vendored",
@@ -2375,7 +2482,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/01-basic.lp",
+        "scenarios/task-allocation/variant-04/01-basic.lp"
       ]
     },
     {
@@ -2400,7 +2508,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-04/02-precedence.lp"
+        "case": "scenarios/task-allocation/variant-04/02-precedence.lp",
+        "sha256": "1ac5f2cd4bf321d9c64b5640bb7dfbc644f0fba8e739f282a2a59148eb09d4e0"
       },
       "origin": {
         "kind": "vendored",
@@ -2418,7 +2527,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-04/02-precedence.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/02-precedence.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/02-precedence.lp",
+        "scenarios/task-allocation/variant-04/02-precedence.lp"
       ]
     },
     {
@@ -2443,7 +2553,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-04/03-agent-serialization.lp"
+        "case": "scenarios/task-allocation/variant-04/03-agent-serialization.lp",
+        "sha256": "7458e196e69b00714c1b8898a3b8c18e59bae7abd98bd2109bc0ed68e975b655"
       },
       "origin": {
         "kind": "vendored",
@@ -2461,7 +2572,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/03-agent-serialization.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
+        "scenarios/task-allocation/variant-04/03-agent-serialization.lp"
       ]
     },
     {
@@ -2486,7 +2598,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp"
+        "case": "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -2501,7 +2614,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+        "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp"
       ]
     },
     {
@@ -2526,7 +2640,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/task-allocation/variant-04/05-larger-mix.lp"
+        "case": "scenarios/task-allocation/variant-04/05-larger-mix.lp",
+        "sha256": "f5a622fce4bdc2bd5ff812ef66fd129d2d9fbfce971a1b0bfe4425897c84b62f"
       },
       "origin": {
         "kind": "vendored",
@@ -2544,7 +2659,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/05-larger-mix.lp"
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-04/05-larger-mix.lp"
       ]
     },
     {
@@ -2569,7 +2685,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-01/01-basic.lp"
+        "case": "scenarios/traveling-salesman/variant-01/01-basic.lp",
+        "sha256": "25c7353b09abd0052b0142cdcad28df3c120a64ca28ac9f438212ef373e1cb11"
       },
       "origin": {
         "kind": "vendored",
@@ -2587,7 +2704,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/01-basic.lp",
+        "scenarios/traveling-salesman/variant-01/01-basic.lp"
       ]
     },
     {
@@ -2612,7 +2730,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp"
+        "case": "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
+        "sha256": "6ac1a2cf06c5f313dee52e15401d5065361cd59a0df9b89eae8008793b9671d7"
       },
       "origin": {
         "kind": "vendored",
@@ -2630,7 +2749,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
+        "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp"
       ]
     },
     {
@@ -2655,7 +2775,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-01/03-asymmetric.lp"
+        "case": "scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
+        "sha256": "ff26b8f0045246a0cd241da8be25618f458bbd25d3524ad8bb677365bb98ec35"
       },
       "origin": {
         "kind": "vendored",
@@ -2673,7 +2794,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/03-asymmetric.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
+        "scenarios/traveling-salesman/variant-01/03-asymmetric.lp"
       ]
     },
     {
@@ -2698,7 +2820,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -2713,7 +2836,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
+        "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp"
       ]
     },
     {
@@ -2738,7 +2862,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-01/05-ring.lp"
+        "case": "scenarios/traveling-salesman/variant-01/05-ring.lp",
+        "sha256": "a1006186188ee6845fb877976dff9e1f634ecd05d1a42b6c2837726c41f55cc4"
       },
       "origin": {
         "kind": "vendored",
@@ -2756,7 +2881,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-01/05-ring.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/05-ring.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/05-ring.lp",
+        "scenarios/traveling-salesman/variant-01/05-ring.lp"
       ]
     },
     {
@@ -2781,7 +2907,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/01-basic.lp"
+        "case": "scenarios/traveling-salesman/variant-02/01-basic.lp",
+        "sha256": "a1006186188ee6845fb877976dff9e1f634ecd05d1a42b6c2837726c41f55cc4"
       },
       "origin": {
         "kind": "vendored",
@@ -2799,7 +2926,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/01-basic.lp",
+        "scenarios/traveling-salesman/variant-02/01-basic.lp"
       ]
     },
     {
@@ -2824,7 +2952,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/02-single-salesman.lp"
+        "case": "scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
+        "sha256": "4ac9cf3a0bcfbcc2af0a001dd245bfede67f90f781af9a6174ff95392ca5a796"
       },
       "origin": {
         "kind": "vendored",
@@ -2842,7 +2971,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/02-single-salesman.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-02/02-single-salesman.lp"
       ]
     },
     {
@@ -2867,7 +2997,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -2882,7 +3013,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+        "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp"
       ]
     },
     {
@@ -2907,7 +3039,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp"
+        "case": "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
+        "sha256": "a68ac5d09ef9112fdf3b31f2036b4d05ad3c7af35ba8d1750875fae88d2ec5b0"
       },
       "origin": {
         "kind": "vendored",
@@ -2925,7 +3058,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
+        "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp"
       ]
     },
     {
@@ -2950,7 +3084,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp"
+        "case": "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+        "sha256": "7aaea412452ac71001773a59ead6502863936a7d76582ae3d2869c22ec23a4e1"
       },
       "origin": {
         "kind": "vendored",
@@ -2968,7 +3103,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+        "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp"
       ]
     },
     {
@@ -2993,7 +3129,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp"
+        "case": "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
+        "sha256": "fe463e2f08fe3f5830ac0914561e46c92629d19086ebfe65f53a65153c147c0f"
       },
       "origin": {
         "kind": "vendored",
@@ -3011,7 +3148,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp"
       ]
     },
     {
@@ -3036,7 +3174,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/01-basic.lp"
+        "case": "scenarios/traveling-salesman/variant-03/01-basic.lp",
+        "sha256": "98aa98b79d8601fe6e77183d16c012bc9547bd0cd64383fae27339f0edd88024"
       },
       "origin": {
         "kind": "vendored",
@@ -3054,7 +3193,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/01-basic.lp",
+        "scenarios/traveling-salesman/variant-03/01-basic.lp"
       ]
     },
     {
@@ -3079,7 +3219,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/02-single-salesman.lp"
+        "case": "scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
+        "sha256": "5ac614b735dff8e319bc2178c8ae4a07093533abb746759ab6529e8e6ac52054"
       },
       "origin": {
         "kind": "vendored",
@@ -3097,7 +3238,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/02-single-salesman.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-03/02-single-salesman.lp"
       ]
     },
     {
@@ -3122,7 +3264,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -3137,7 +3280,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+        "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp"
       ]
     },
     {
@@ -3162,7 +3306,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp"
+        "case": "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
+        "sha256": "a68ac5d09ef9112fdf3b31f2036b4d05ad3c7af35ba8d1750875fae88d2ec5b0"
       },
       "origin": {
         "kind": "vendored",
@@ -3180,7 +3325,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
+        "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp"
       ]
     },
     {
@@ -3205,7 +3351,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp"
+        "case": "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
+        "sha256": "c5ba87c7776013aa1f01f3a5ad241947c38af386e42f917e7a10d91dbab3beb6"
       },
       "origin": {
         "kind": "vendored",
@@ -3223,7 +3370,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
+        "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp"
       ]
     },
     {
@@ -3248,7 +3396,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp"
+        "case": "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
+        "sha256": "9c3ef196358c6dae0cb1a4b1e5c834e37f6a875d329cee06d3c4b5ae70798f73"
       },
       "origin": {
         "kind": "vendored",
@@ -3266,7 +3415,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp"
       ]
     },
     {
@@ -3291,7 +3441,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/01-basic.lp"
+        "case": "scenarios/traveling-salesman/variant-04/01-basic.lp",
+        "sha256": "de3211e5b408ea6fa8e013e3f2be6204a7bd399459e5f35dcd3939e9515915d1"
       },
       "origin": {
         "kind": "vendored",
@@ -3309,7 +3460,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/01-basic.lp",
+        "scenarios/traveling-salesman/variant-04/01-basic.lp"
       ]
     },
     {
@@ -3334,7 +3486,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/02-single-salesman.lp"
+        "case": "scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
+        "sha256": "2865d1f3d2f3e9bcd0e890c461d0dd12bd6a85e6aa68573f16ba3d5c677e5db4"
       },
       "origin": {
         "kind": "vendored",
@@ -3352,7 +3505,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/02-single-salesman.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-04/02-single-salesman.lp"
       ]
     },
     {
@@ -3377,7 +3531,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -3392,7 +3547,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp"
       ]
     },
     {
@@ -3417,7 +3573,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -3432,7 +3589,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp"
       ]
     },
     {
@@ -3457,7 +3615,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp"
+        "case": "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+        "sha256": "5787d6820553efc6f8cf59d056902409c6353253c3d999846823cf620bc0ec15"
       },
       "origin": {
         "kind": "vendored",
@@ -3475,7 +3634,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+        "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp"
       ]
     },
     {
@@ -3500,7 +3660,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp"
+        "case": "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
+        "sha256": "9c3ef196358c6dae0cb1a4b1e5c834e37f6a875d329cee06d3c4b5ae70798f73"
       },
       "origin": {
         "kind": "vendored",
@@ -3518,7 +3679,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp"
       ]
     },
     {
@@ -3543,7 +3705,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/01-basic.lp"
+        "case": "scenarios/traveling-salesman/variant-05/01-basic.lp",
+        "sha256": "de3211e5b408ea6fa8e013e3f2be6204a7bd399459e5f35dcd3939e9515915d1"
       },
       "origin": {
         "kind": "vendored",
@@ -3561,7 +3724,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/01-basic.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/01-basic.lp",
+        "scenarios/traveling-salesman/variant-05/01-basic.lp"
       ]
     },
     {
@@ -3586,7 +3750,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp"
+        "case": "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+        "sha256": "010b4eb12de50fe43af7bd272aa56936dee2da1571043145d1b53de3c698b5cc"
       },
       "origin": {
         "kind": "vendored",
@@ -3604,7 +3769,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+        "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp"
       ]
     },
     {
@@ -3629,7 +3795,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp"
+        "case": "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+        "sha256": "7b707581d5d857a67af709a1fa769a948033b71f88e85555423c671740a1905c"
       },
       "origin": {
         "kind": "vendored",
@@ -3644,7 +3811,8 @@
       },
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp"
       ]
     },
     {
@@ -3669,7 +3837,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp"
+        "case": "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+        "sha256": "010b4eb12de50fe43af7bd272aa56936dee2da1571043145d1b53de3c698b5cc"
       },
       "origin": {
         "kind": "vendored",
@@ -3687,7 +3856,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+        "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp"
       ]
     },
     {
@@ -3712,7 +3882,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
+        "case": "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+        "sha256": "5787d6820553efc6f8cf59d056902409c6353253c3d999846823cf620bc0ec15"
       },
       "origin": {
         "kind": "vendored",
@@ -3730,7 +3901,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+        "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
       ]
     },
     {
@@ -3755,7 +3927,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp"
+        "case": "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
+        "sha256": "9c3ef196358c6dae0cb1a4b1e5c834e37f6a875d329cee06d3c4b5ae70798f73"
       },
       "origin": {
         "kind": "vendored",
@@ -3773,7 +3946,8 @@
       ],
       "aliases": [
         "examples/correctness/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp"
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp"
       ]
     },
     {
@@ -3788,7 +3962,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-01.lp"
+        "case": "standalone/n-queens/variant-01.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3803,7 +3978,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-01.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-01.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-01.lp",
+        "standalone/n-queens/variant-01.lp"
       ]
     },
     {
@@ -3818,7 +3994,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-02.lp"
+        "case": "standalone/n-queens/variant-02.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3833,7 +4010,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-02.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-02.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-02.lp",
+        "standalone/n-queens/variant-02.lp"
       ]
     },
     {
@@ -3848,7 +4026,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-03.lp"
+        "case": "standalone/n-queens/variant-03.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3863,7 +4042,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-03.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-03.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-03.lp",
+        "standalone/n-queens/variant-03.lp"
       ]
     },
     {
@@ -3878,7 +4058,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-04.lp"
+        "case": "standalone/n-queens/variant-04.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3893,7 +4074,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-04.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-04.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-04.lp",
+        "standalone/n-queens/variant-04.lp"
       ]
     },
     {
@@ -3908,7 +4090,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-05.lp"
+        "case": "standalone/n-queens/variant-05.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3923,7 +4106,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-05.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-05.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-05.lp",
+        "standalone/n-queens/variant-05.lp"
       ]
     },
     {
@@ -3938,7 +4122,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/n-queens/variant-06.lp"
+        "case": "standalone/n-queens/variant-06.lp",
+        "sha256": "ec6ab24bcd3c14f9c5ec94b9df530cd5a8722d44c7c59377800cd07e180fe1a9"
       },
       "origin": {
         "kind": "vendored",
@@ -3953,7 +4138,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/n-queens/variant-06.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-06.lp"
+        "validation/corpus/kr-domains/standalone/n-queens/variant-06.lp",
+        "standalone/n-queens/variant-06.lp"
       ]
     },
     {
@@ -3968,7 +4154,8 @@
       ],
       "contract": {
         "manifest": "examples/correctness/manifest.json",
-        "case": "standalone/send-money/send-money.lp"
+        "case": "standalone/send-money/send-money.lp",
+        "sha256": "50156adb1ed53a5fb917ef33090c9acf88dc1709a901c010d75333884e2b772e"
       },
       "origin": {
         "kind": "vendored",
@@ -3983,7 +4170,8 @@
       },
       "aliases": [
         "examples/correctness/standalone/send-money/send-money.lp",
-        "validation/corpus/kr-domains/standalone/send-money/send-money.lp"
+        "validation/corpus/kr-domains/standalone/send-money/send-money.lp",
+        "standalone/send-money/send-money.lp"
       ]
     },
     {
@@ -4018,7 +4206,8 @@
       ],
       "contract": {
         "manifest": "examples/family-crossing/manifest.json",
-        "case": "family-crossing/integrated.lp"
+        "case": "family-crossing/integrated.lp",
+        "sha256": "025a12a90266ee9d05df56f0613b18fc5d52722a5c802ccb59223ac5b26b912e"
       },
       "origin": {
         "kind": "authored",
@@ -4028,7 +4217,8 @@
         "optimization"
       ],
       "aliases": [
-        "examples/family-crossing/integrated.lp"
+        "examples/family-crossing/integrated.lp",
+        "family-crossing/integrated.lp"
       ]
     },
     {
@@ -4043,14 +4233,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/parity-chain/manifest.json",
-        "case": "parity_chain.lp"
+        "case": "parity_chain.lp",
+        "sha256": "0417a8e2ac4043bd3df10800c7451359471be75382145f3986e139a9bec05d91"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/parity-chain/README.md"
       },
       "aliases": [
-        "examples/scalability/parity-chain/parity_chain.lp"
+        "examples/scalability/parity-chain/parity_chain.lp",
+        "scalability/parity-chain/parity_chain.lp"
       ]
     },
     {
@@ -4065,14 +4257,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/parity-mixed/manifest.json",
-        "case": "parity_mixed.lp"
+        "case": "parity_mixed.lp",
+        "sha256": "2e25858f42e0677f3a673d7b8ecb336be492424fe3f95cec5bb969b749233f04"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/parity-mixed/README.md"
       },
       "aliases": [
-        "examples/scalability/parity-mixed/parity_mixed.lp"
+        "examples/scalability/parity-mixed/parity_mixed.lp",
+        "scalability/parity-mixed/parity_mixed.lp"
       ]
     },
     {
@@ -4087,14 +4281,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/parity-tseitin/manifest.json",
-        "case": "parity_tseitin.lp"
+        "case": "parity_tseitin.lp",
+        "sha256": "c8fa24f0752160993414ca52d93388479fa3a2c18328ad242ccfd1ac761cc38d"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/parity-tseitin/README.md"
       },
       "aliases": [
-        "examples/scalability/parity-tseitin/parity_tseitin.lp"
+        "examples/scalability/parity-tseitin/parity_tseitin.lp",
+        "scalability/parity-tseitin/parity_tseitin.lp"
       ]
     },
     {
@@ -4109,14 +4305,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/pigeonhole-clauses/manifest.json",
-        "case": "pigeonhole_clauses.lp"
+        "case": "pigeonhole_clauses.lp",
+        "sha256": "c13a117e68b3f423e289b6c2867551ff486b8783233f2449c38aa17553678518"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/pigeonhole-clauses/README.md"
       },
       "aliases": [
-        "examples/scalability/pigeonhole-clauses/pigeonhole_clauses.lp"
+        "examples/scalability/pigeonhole-clauses/pigeonhole_clauses.lp",
+        "scalability/pigeonhole-clauses/pigeonhole_clauses.lp"
       ]
     },
     {
@@ -4141,14 +4339,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/poker/manifest.json",
-        "case": "draw_poker_tests.lp"
+        "case": "draw_poker_tests.lp",
+        "sha256": "6c7315bae290bfa928106243e31ea63183e34daa2251c9354c582b3749cffa68"
       },
       "origin": {
-        "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "kind": "vendored",
+        "record": "examples/scalability/poker/README.md"
       },
       "aliases": [
-        "examples/scalability/poker/draw_poker_tests.lp"
+        "examples/scalability/poker/draw_poker_tests.lp",
+        "scalability/poker/draw_poker_tests.lp"
       ]
     },
     {
@@ -4163,14 +4363,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/shifted-subset-sum/manifest.json",
-        "case": "subset_sum.lp"
+        "case": "subset_sum.lp",
+        "sha256": "0b316ccec6bc346958f08f4e15d61ae8e3b7b89e837c4dfa97c8feb085f7a7ae"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/shifted-subset-sum/README.md"
       },
       "aliases": [
-        "examples/scalability/shifted-subset-sum/subset_sum.lp"
+        "examples/scalability/shifted-subset-sum/subset_sum.lp",
+        "scalability/shifted-subset-sum/subset_sum.lp"
       ]
     },
     {
@@ -4185,14 +4387,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/strategic-companies/manifest.json",
-        "case": "strategic_companies.lp"
+        "case": "strategic_companies.lp",
+        "sha256": "947b6ec01273e9c40d3bfa746c8113be6f27935bbe43f6b229c59d213079a5d8"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/strategic-companies/README.md"
       },
       "aliases": [
-        "examples/scalability/strategic-companies/strategic_companies.lp"
+        "examples/scalability/strategic-companies/strategic_companies.lp",
+        "scalability/strategic-companies/strategic_companies.lp"
       ]
     },
     {
@@ -4207,14 +4411,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/two-qbf-parity/manifest.json",
-        "case": "two_qbf_parity.lp"
+        "case": "two_qbf_parity.lp",
+        "sha256": "091479d13bd558a7957666e2d6a6bf3031e3b6545698e1817f9021b4de3d8a2f"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/two-qbf-parity/README.md"
       },
       "aliases": [
-        "examples/scalability/two-qbf-parity/two_qbf_parity.lp"
+        "examples/scalability/two-qbf-parity/two_qbf_parity.lp",
+        "scalability/two-qbf-parity/two_qbf_parity.lp"
       ]
     },
     {
@@ -4229,14 +4435,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/two-qbf-pigeonhole/manifest.json",
-        "case": "two_qbf_pigeonhole.lp"
+        "case": "two_qbf_pigeonhole.lp",
+        "sha256": "c48fc76da20a868644dd240d46dc1efe02b60b0bd4b7156a73d2810f7ce8f980"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/two-qbf-pigeonhole/README.md"
       },
       "aliases": [
-        "examples/scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp"
+        "examples/scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp",
+        "scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp"
       ]
     },
     {
@@ -4251,14 +4459,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/two-qbf-tseitin/manifest.json",
-        "case": "two_qbf_tseitin.lp"
+        "case": "two_qbf_tseitin.lp",
+        "sha256": "3843a705803656d9f253e409f2e427198582b35ae289338b1c45dca81821c98e"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/two-qbf-tseitin/README.md"
       },
       "aliases": [
-        "examples/scalability/two-qbf-tseitin/two_qbf_tseitin.lp"
+        "examples/scalability/two-qbf-tseitin/two_qbf_tseitin.lp",
+        "scalability/two-qbf-tseitin/two_qbf_tseitin.lp"
       ]
     },
     {
@@ -4273,14 +4483,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/two-qbf/manifest.json",
-        "case": "two_qbf.lp"
+        "case": "two_qbf.lp",
+        "sha256": "e83a67adf5af86da9de85bf55291fe4ebbac264349a914a6c0a3d1b51400726c"
       },
       "origin": {
         "kind": "authored",
-        "record": "examples/scalability/README.md"
+        "record": "examples/scalability/two-qbf/README.md"
       },
       "aliases": [
-        "examples/scalability/two-qbf/two_qbf.lp"
+        "examples/scalability/two-qbf/two_qbf.lp",
+        "scalability/two-qbf/two_qbf.lp"
       ]
     },
     {
@@ -4295,14 +4507,18 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/fact.lp"
+        "case": "vaelii-exact/fact.lp",
+        "sha256": "0377202c2be54c211d6203a89596b8ad7a1c0e32d420ce4f48e787dbddaa6d22"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "aliases": [
-        "examples/vaelii-exact/fact.lp"
+        "examples/vaelii-exact/fact.lp",
+        "vaelii-exact/fact.lp"
       ]
     },
     {
@@ -4317,14 +4533,18 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/unsat.lp"
+        "case": "vaelii-exact/unsat.lp",
+        "sha256": "244ed7b145ce8332ddd94164a8d41c1097867df77bdf788bec22e1f1d8113320"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "aliases": [
-        "examples/vaelii-exact/unsat.lp"
+        "examples/vaelii-exact/unsat.lp",
+        "vaelii-exact/unsat.lp"
       ]
     },
     {
@@ -4339,14 +4559,18 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/free-choices.lp"
+        "case": "vaelii-exact/free-choices.lp",
+        "sha256": "aaa2c83eeeabd550da200203d03179ed32ed2d78d75499e45b3f0e4a7681585b"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "aliases": [
-        "examples/vaelii-exact/free-choices.lp"
+        "examples/vaelii-exact/free-choices.lp",
+        "vaelii-exact/free-choices.lp"
       ]
     },
     {
@@ -4361,17 +4585,21 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/integrity.lp"
+        "case": "vaelii-exact/integrity.lp",
+        "sha256": "2c98e47ce9d2a864485bc31410c9be7aaf569f10e86b447a4d26d67062c25b46"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
         "optimization"
       ],
       "aliases": [
-        "examples/vaelii-exact/integrity.lp"
+        "examples/vaelii-exact/integrity.lp",
+        "vaelii-exact/integrity.lp"
       ]
     },
     {
@@ -4386,17 +4614,21 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/two-level.lp"
+        "case": "vaelii-exact/two-level.lp",
+        "sha256": "bbc9486a450c141a57263c810605ca0d6b7d3353bd5406094cf93dc6605a0744"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
         "optimization"
       ],
       "aliases": [
-        "examples/vaelii-exact/two-level.lp"
+        "examples/vaelii-exact/two-level.lp",
+        "vaelii-exact/two-level.lp"
       ]
     },
     {
@@ -4411,17 +4643,21 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/weight-constraint.lp"
+        "case": "vaelii-exact/weight-constraint.lp",
+        "sha256": "ea30ff78c428c9c75b2a8c284e53b8b73bc17f748505bd67524b2edb3b4e060d"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
         "optimization"
       ],
       "aliases": [
-        "examples/vaelii-exact/weight-constraint.lp"
+        "examples/vaelii-exact/weight-constraint.lp",
+        "vaelii-exact/weight-constraint.lp"
       ]
     },
     {
@@ -4436,14 +4672,18 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/pigeonhole6.lp"
+        "case": "vaelii-exact/pigeonhole6.lp",
+        "sha256": "e646386bab2a2a4d274a3a2794413061953b4d287599e45c6de8ad5404e9f3b4"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "aliases": [
-        "examples/vaelii-exact/pigeonhole6.lp"
+        "examples/vaelii-exact/pigeonhole6.lp",
+        "vaelii-exact/pigeonhole6.lp"
       ]
     },
     {
@@ -4458,14 +4698,18 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/pigeonhole9.lp"
+        "case": "vaelii-exact/pigeonhole9.lp",
+        "sha256": "314fb66424a1d6f25979c56d8f0477728ad99e4293fd0d3f5726b907b349843e"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "aliases": [
-        "examples/vaelii-exact/pigeonhole9.lp"
+        "examples/vaelii-exact/pigeonhole9.lp",
+        "vaelii-exact/pigeonhole9.lp"
       ]
     },
     {
@@ -4480,17 +4724,21 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-exact/manifest.json",
-        "case": "vaelii-exact/cover60.lp"
+        "case": "vaelii-exact/cover60.lp",
+        "sha256": "6f3e8e105b479686f16d8aad7ac157f4161e5ea72f5e01af6c6770fe101948b2"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
         "optimization"
       ],
       "aliases": [
-        "examples/vaelii-exact/cover60.lp"
+        "examples/vaelii-exact/cover60.lp",
+        "vaelii-exact/cover60.lp"
       ]
     },
     {
@@ -4505,14 +4753,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/arith1k.lp"
+        "case": "vaelii-reconstructed/arith1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/arith1k.lp"
+        "examples/vaelii-reconstructed/arith1k.lp",
+        "vaelii-reconstructed/arith1k.lp"
       ]
     },
     {
@@ -4527,14 +4777,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/arith10k.lp"
+        "case": "vaelii-reconstructed/arith10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/arith10k.lp"
+        "examples/vaelii-reconstructed/arith10k.lp",
+        "vaelii-reconstructed/arith10k.lp"
       ]
     },
     {
@@ -4549,14 +4801,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/closure1k.lp"
+        "case": "vaelii-reconstructed/closure1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/closure1k.lp"
+        "examples/vaelii-reconstructed/closure1k.lp",
+        "vaelii-reconstructed/closure1k.lp"
       ]
     },
     {
@@ -4571,14 +4825,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/closure10k.lp"
+        "case": "vaelii-reconstructed/closure10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/closure10k.lp"
+        "examples/vaelii-reconstructed/closure10k.lp",
+        "vaelii-reconstructed/closure10k.lp"
       ]
     },
     {
@@ -4593,14 +4849,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/firstask1k.lp"
+        "case": "vaelii-reconstructed/firstask1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/firstask1k.lp"
+        "examples/vaelii-reconstructed/firstask1k.lp",
+        "vaelii-reconstructed/firstask1k.lp"
       ]
     },
     {
@@ -4615,14 +4873,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/firstask10k.lp"
+        "case": "vaelii-reconstructed/firstask10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/firstask10k.lp"
+        "examples/vaelii-reconstructed/firstask10k.lp",
+        "vaelii-reconstructed/firstask10k.lp"
       ]
     },
     {
@@ -4637,14 +4897,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/naf1k.lp"
+        "case": "vaelii-reconstructed/naf1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/naf1k.lp"
+        "examples/vaelii-reconstructed/naf1k.lp",
+        "vaelii-reconstructed/naf1k.lp"
       ]
     },
     {
@@ -4659,14 +4921,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/naf10k.lp"
+        "case": "vaelii-reconstructed/naf10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/naf10k.lp"
+        "examples/vaelii-reconstructed/naf10k.lp",
+        "vaelii-reconstructed/naf10k.lp"
       ]
     },
     {
@@ -4681,14 +4945,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/agg1k.lp"
+        "case": "vaelii-reconstructed/agg1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/agg1k.lp"
+        "examples/vaelii-reconstructed/agg1k.lp",
+        "vaelii-reconstructed/agg1k.lp"
       ]
     },
     {
@@ -4703,14 +4969,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/agg10k.lp"
+        "case": "vaelii-reconstructed/agg10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/agg10k.lp"
+        "examples/vaelii-reconstructed/agg10k.lp",
+        "vaelii-reconstructed/agg10k.lp"
       ]
     },
     {
@@ -4725,14 +4993,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/stratrec1k.lp"
+        "case": "vaelii-reconstructed/stratrec1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/stratrec1k.lp"
+        "examples/vaelii-reconstructed/stratrec1k.lp",
+        "vaelii-reconstructed/stratrec1k.lp"
       ]
     },
     {
@@ -4747,14 +5017,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/stratrec10k.lp"
+        "case": "vaelii-reconstructed/stratrec10k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/stratrec10k.lp"
+        "examples/vaelii-reconstructed/stratrec10k.lp",
+        "vaelii-reconstructed/stratrec10k.lp"
       ]
     },
     {
@@ -4769,14 +5041,16 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-reconstructed/manifest.json",
-        "case": "vaelii-reconstructed/queens12.lp"
+        "case": "vaelii-reconstructed/queens12.lp",
+        "sha256": "dff2f6b7ee25657a9db2a69412623871398707d7a13f0852cb3ea5ae19b98e15"
       },
       "origin": {
         "kind": "reconstructed",
         "record": "examples/vaelii-reconstructed/README.md"
       },
       "aliases": [
-        "examples/vaelii-reconstructed/queens12.lp"
+        "examples/vaelii-reconstructed/queens12.lp",
+        "vaelii-reconstructed/queens12.lp"
       ]
     },
     {
@@ -4791,7 +5065,8 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-slow/manifest.json",
-        "case": "vaelii-reconstructed/sg1k.lp"
+        "case": "vaelii-reconstructed/sg1k.lp",
+        "sha256": "ea7b8d5884926b8c7871c42b371b29443796bdcfd905c8caa3c742d10bdae8fb"
       },
       "origin": {
         "kind": "reconstructed",
@@ -4801,7 +5076,8 @@
         "slow"
       ],
       "aliases": [
-        "examples/vaelii-reconstructed/sg1k.lp"
+        "examples/vaelii-reconstructed/sg1k.lp",
+        "vaelii-reconstructed/sg1k.lp"
       ]
     },
     {
@@ -4816,10 +5092,13 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-slow/manifest.json",
-        "case": "vaelii-exact/cover90.lp"
+        "case": "vaelii-exact/cover90.lp",
+        "sha256": "d6c5081942209ea3bbc528ca2475eb7754b68072933ccaa30ff7ee93cc3e53cc"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
@@ -4827,7 +5106,8 @@
         "optimization"
       ],
       "aliases": [
-        "examples/vaelii-exact/cover90.lp"
+        "examples/vaelii-exact/cover90.lp",
+        "vaelii-exact/cover90.lp"
       ]
     },
     {
@@ -4842,17 +5122,21 @@
       ],
       "contract": {
         "manifest": "examples/vaelii-slow/manifest.json",
-        "case": "vaelii-exact/pigeonhole13.lp"
+        "case": "vaelii-exact/pigeonhole13.lp",
+        "sha256": "8a47d06e7a64b142e2073ccbdccd727f491d460420720e6a1ab99e38dd9bd76f"
       },
       "origin": {
         "kind": "generated",
+        "upstream": "https://github.com/vaelii/vaelii",
+        "revision": "03c728ce8a66",
         "record": "examples/vaelii-exact/README.md"
       },
       "flags": [
         "slow"
       ],
       "aliases": [
-        "examples/vaelii-exact/pigeonhole13.lp"
+        "examples/vaelii-exact/pigeonhole13.lp",
+        "vaelii-exact/pigeonhole13.lp"
       ]
     },
     {
@@ -4886,14 +5170,16 @@
       ],
       "contract": {
         "manifest": "examples/wide-mastermind/manifest.json",
-        "case": "wide-mastermind/68/mm-68-examples.lp"
+        "case": "wide-mastermind/68/mm-68-examples.lp",
+        "sha256": "de9eeca6dc16968ddc036aef985e2cd9da8827766bc9b0dbcb34169c019949ba"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/wide-mastermind/README.md"
       },
       "aliases": [
-        "examples/wide-mastermind/68/mm-68-examples.lp"
+        "examples/wide-mastermind/68/mm-68-examples.lp",
+        "wide-mastermind/68/mm-68-examples.lp"
       ]
     },
     {
@@ -4908,14 +5194,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "n-queens.lp"
+        "case": "n-queens.lp",
+        "sha256": "205124757b2a7b4c924d5e43cd81e7faf68d8eb722c930ce9a2449151598a134"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/n-queens.lp"
+        "examples/scalability/n-queens.lp",
+        "scalability/n-queens.lp"
       ]
     },
     {
@@ -4930,14 +5218,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "pigeonhole.lp"
+        "case": "pigeonhole.lp",
+        "sha256": "5a6fa5526801ab2924b80e6b1778d130e7055c1762004c6f48770ad59f7f95bf"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/pigeonhole.lp"
+        "examples/scalability/pigeonhole.lp",
+        "scalability/pigeonhole.lp"
       ]
     },
     {
@@ -4952,14 +5242,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "mastermind.lp"
+        "case": "mastermind.lp",
+        "sha256": "a5791636cc73e23e04ad62dfb9f0e13826ccf1c1f77720e3307fd93a89140abd"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/mastermind.lp"
+        "examples/scalability/mastermind.lp",
+        "scalability/mastermind.lp"
       ]
     },
     {
@@ -4974,14 +5266,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "mastermind-nested.lp"
+        "case": "mastermind-nested.lp",
+        "sha256": "47a7df0a009b180f5cd7a65ccc6477c0b1a7b185c242287116850a526a4fd44f"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/mastermind-nested.lp"
+        "examples/scalability/mastermind-nested.lp",
+        "scalability/mastermind-nested.lp"
       ]
     },
     {
@@ -4996,14 +5290,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "prime-sieve.lp"
+        "case": "prime-sieve.lp",
+        "sha256": "b5b32a7596ee776ac1166903a9fc599ed1b61673f359afad80652390a2ac526c"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/prime-sieve.lp"
+        "examples/scalability/prime-sieve.lp",
+        "scalability/prime-sieve.lp"
       ]
     },
     {
@@ -5018,14 +5314,16 @@
       ],
       "contract": {
         "manifest": "examples/scalability/manifest.json",
-        "case": "subset-sum.lp"
+        "case": "subset-sum.lp",
+        "sha256": "6aa2eaffab834bb3932162286faa24b2085afe2e1639d9d6d59e975d231a035b"
       },
       "origin": {
         "kind": "authored",
         "record": "examples/scalability/README.md"
       },
       "aliases": [
-        "examples/scalability/subset-sum.lp"
+        "examples/scalability/subset-sum.lp",
+        "scalability/subset-sum.lp"
       ]
     },
     {
@@ -5040,7 +5338,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/bug-disjunction-range/01"
+        "case": "lparse/bug-disjunction-range/01",
+        "sha256": "b49f96b01557252d8c64ebe6453712d7b87262c667cb00bf6c74a5ea0ec23e11"
       },
       "origin": {
         "kind": "vendored",
@@ -5065,7 +5364,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/bug-disjunction-range/05"
+        "case": "lparse/bug-disjunction-range/05",
+        "sha256": "96e0669509c9e8436408928745181ec2d6e2d622ee8e1bf5b8224635cd88bc61"
       },
       "origin": {
         "kind": "vendored",
@@ -5090,7 +5390,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/bug-disjunction-range/13"
+        "case": "lparse/bug-disjunction-range/13",
+        "sha256": "ba2532cfa170dd4f1a11e516b490a7c7ebec23ec15241576bdf73d8afb162fce"
       },
       "origin": {
         "kind": "vendored",
@@ -5115,7 +5416,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/bug-disjunction-pools/01"
+        "case": "lparse/bug-disjunction-pools/01",
+        "sha256": "ba2532cfa170dd4f1a11e516b490a7c7ebec23ec15241576bdf73d8afb162fce"
       },
       "origin": {
         "kind": "vendored",
@@ -5140,7 +5442,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/unpool/01"
+        "case": "lparse/unpool/01",
+        "sha256": "aa005ae709daa56e344c8c7cbdf5453f4efb02bbada04b5b35fa450a8469762e"
       },
       "origin": {
         "kind": "vendored",
@@ -5165,7 +5468,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/projectionBug/01"
+        "case": "lparse/projectionBug/01",
+        "sha256": "360f19148cef269126b83a39409a63878ae0d5e67648ffdb14c451a01a31b4c9"
       },
       "origin": {
         "kind": "vendored",
@@ -5190,7 +5494,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/aggregateMinBug/01"
+        "case": "lparse/aggregateMinBug/01",
+        "sha256": "7ad5b593d748fd24b66f4f90c621132ee72d973adb99fbdb1e3153becc19a356"
       },
       "origin": {
         "kind": "vendored",
@@ -5215,7 +5520,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/aggregateRecBug/02"
+        "case": "lparse/aggregateRecBug/02",
+        "sha256": "7a31e235e5347e14349cc7e454f53edb8749b5052e8d92170f6e09b06e2b326b"
       },
       "origin": {
         "kind": "vendored",
@@ -5240,7 +5546,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/recAntiAggr/05"
+        "case": "lparse/recAntiAggr/05",
+        "sha256": "d58455a37395b53ddd0d4bc326960c28e93b3d8aaacf3886a060fa3cb58337b7"
       },
       "origin": {
         "kind": "vendored",
@@ -5265,7 +5572,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/head/03"
+        "case": "lparse/head/03",
+        "sha256": "0ac961bf5bde989e3fd7adcff336aa0c2f35fb9fb420d5a76be7a391e1079a51"
       },
       "origin": {
         "kind": "vendored",
@@ -5290,7 +5598,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/assign/01"
+        "case": "lparse/assign/01",
+        "sha256": "bc573a89402e21cc7950913db3afe3c692f4d44c81eae5c7554718cb3d0d989f"
       },
       "origin": {
         "kind": "vendored",
@@ -5315,7 +5624,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/assign/03"
+        "case": "lparse/assign/03",
+        "sha256": "bc573a89402e21cc7950913db3afe3c692f4d44c81eae5c7554718cb3d0d989f"
       },
       "origin": {
         "kind": "vendored",
@@ -5340,7 +5650,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/assign/04"
+        "case": "lparse/assign/04",
+        "sha256": "aa114a7ef836b7a07b4bf7b244fc7d236a4d220c2a923b7f3ba04570f88aa03b"
       },
       "origin": {
         "kind": "vendored",
@@ -5365,7 +5676,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/assign/05"
+        "case": "lparse/assign/05",
+        "sha256": "c189ff93f5cce4420bce70b75c08625e1fda20f0944e2c89ef81d821a5ea10e7"
       },
       "origin": {
         "kind": "vendored",
@@ -5390,7 +5702,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/assign/06"
+        "case": "lparse/assign/06",
+        "sha256": "a7f7fdb2fe5b99bc3a1c3c9dcb5463ede69d17f7b570714b7a63f4de98b094f0"
       },
       "origin": {
         "kind": "vendored",
@@ -5415,7 +5728,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/conjunction/02"
+        "case": "lparse/conjunction/02",
+        "sha256": "3137b672675611d31aae8100d1dcd55e8e82963c0a5a67092104e28fc38d81e8"
       },
       "origin": {
         "kind": "vendored",
@@ -5440,7 +5754,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/conjunction/04"
+        "case": "lparse/conjunction/04",
+        "sha256": "5236f5a87aa11c90db909b9c65d45f4c6bcb6565d3f96baa629f2d459445cbc8"
       },
       "origin": {
         "kind": "vendored",
@@ -5465,7 +5780,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/conjunction/05"
+        "case": "lparse/conjunction/05",
+        "sha256": "65a6fbb7d846954b8fe06ac90228c6b767a8b9927bab21423dab8f3a4ac2f934"
       },
       "origin": {
         "kind": "vendored",
@@ -5490,7 +5806,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/conjunction/07"
+        "case": "lparse/conjunction/07",
+        "sha256": "377712225194f3976f9909fd6a9345ab058cb83c83e33a244d5802817fcbb5c8"
       },
       "origin": {
         "kind": "vendored",
@@ -5515,7 +5832,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/minMax/01"
+        "case": "lparse/minMax/01",
+        "sha256": "f512e039c6991414266dbc559967f873b03a6a06a36de7adc7a839edadbc2380"
       },
       "origin": {
         "kind": "vendored",
@@ -5540,7 +5858,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "lparse/IESolver/01"
+        "case": "lparse/IESolver/01",
+        "sha256": "e41de529372a183a201e8a703c5f8f9869af24986a152ebf9849aaa1caa41360"
       },
       "origin": {
         "kind": "vendored",
@@ -5565,7 +5884,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "aspcomp13/aspcomp2013_01/01"
+        "case": "aspcomp13/aspcomp2013_01/01",
+        "sha256": "4cbadfac82ec6840a711614f2b0811e87f5c334509dfeceb22a5c96b85031da8"
       },
       "origin": {
         "kind": "vendored",
@@ -5590,7 +5910,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "aspcomp13/aspcomp2013_05/01"
+        "case": "aspcomp13/aspcomp2013_05/01",
+        "sha256": "7462bf0aaed2fc1b10e4d0385c79cad2446d029836774b5cac622ff2975bc640"
       },
       "origin": {
         "kind": "vendored",
@@ -5615,7 +5936,8 @@
       ],
       "contract": {
         "manifest": "validation/upstream/clingo-5.8.2/curated/manifest.json",
-        "case": "aspcomp13/aspcomp2013_27/01"
+        "case": "aspcomp13/aspcomp2013_27/01",
+        "sha256": "4384da181ef1d88b51228b206593d0235e7e3ce521cc38113a348ec03f213758"
       },
       "origin": {
         "kind": "vendored",
@@ -5646,7 +5968,8 @@
         "record": "examples/sudoku.lp"
       },
       "aliases": [
-        "examples/sudoku.lp"
+        "examples/sudoku.lp",
+        "sudoku.lp"
       ]
     },
     {
@@ -5667,7 +5990,8 @@
         "record": "examples/einstein-riddle.lp"
       },
       "aliases": [
-        "examples/einstein-riddle.lp"
+        "examples/einstein-riddle.lp",
+        "einstein-riddle.lp"
       ]
     }
   ],

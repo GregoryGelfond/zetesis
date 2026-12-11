@@ -1,9 +1,14 @@
-//! Readers of the current manifests, each turning its cases into entries.
+//! Readers of the current manifests, each turning its cases into entries
+//! with the ids their paths propose.
 //!
-//! Every reader recomputes the files from disk with [`closure`] and requires
-//! them to agree with what its manifest records: the same files, digests and,
-//! where recorded, includes. A manifest is the authority for its contracts;
-//! the index points to them.
+//! Every manifest is first admitted as the campaign that runs it admits it:
+//! [`examples::load`] and [`examples::verify_originals`] for the correctness
+//! catalog, [`performance::bundles::load`] and the campaign seals for bundles,
+//! [`curated::open`] for the curated programs. Each reader then recomputes
+//! the files from disk with [`closure`] and requires them to agree with what
+//! its manifest records: the same files, digests and includes. A manifest
+//! stays the authority for its contracts; an entry points to its contract and
+//! records the contract's digest.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -12,11 +17,13 @@ use serde::Deserialize;
 
 use super::{
     ContractRef, DerivedFrom, Entry, Error, File, Flag, Index, Origin, OriginKind, Panel,
-    PanelEntry, SourceManifest, closure, read, resolve, sha256,
+    PanelEntry, SourceManifest, closure, parent, read, resolve,
 };
-use crate::examples;
+use crate::digest::sha256;
 use crate::performance::{self, scalability};
+use crate::{curated, examples};
 
+const EXAMPLES: &str = "examples";
 const CORRECTNESS: &str = "examples/correctness";
 const CORRECTNESS_MANIFEST: &str = "examples/correctness/manifest.json";
 const KR_DOMAINS: &str = "validation/corpus/kr-domains";
@@ -24,42 +31,32 @@ const KR_DOMAINS_RECORD: &str = "validation/corpus/README.md";
 const SCALABILITY_MANIFEST: &str = "examples/scalability/manifest.json";
 const CURATED: &str = "validation/upstream/clingo-5.8.2/curated";
 const CURATED_MANIFEST: &str = "validation/upstream/clingo-5.8.2/curated/manifest.json";
-const EXAMPLES: &str = "examples";
-
-/// The provenance of each authored or generated collection under
-/// `examples/`, by its directory, with the file that states it.
-const COLLECTIONS: [(&str, OriginKind, &str); 5] = [
-    (
-        "family-crossing",
-        OriginKind::Authored,
-        "examples/family-crossing/README.md",
-    ),
-    (
-        "wide-mastermind",
-        OriginKind::Authored,
-        "examples/wide-mastermind/README.md",
-    ),
-    (
-        "vaelii-exact",
-        OriginKind::Generated,
-        "examples/vaelii-exact/README.md",
-    ),
-    (
-        "vaelii-reconstructed",
-        OriginKind::Reconstructed,
-        "examples/vaelii-reconstructed/README.md",
-    ),
-    (
-        "scalability",
-        OriginKind::Authored,
-        "examples/scalability/README.md",
-    ),
-];
 
 /// The bundle manifest whose cases are run separately for their length.
 const SLOW_BUNDLE: &str = "examples/vaelii-slow/manifest.json";
 
-/// Entries as they are collected, with the cases of each manifest by key.
+/// How the programs of each `examples` collection came to be, by its
+/// directory. A bundle's own README, when it has one, is its record;
+/// otherwise its collection's README is.
+const COLLECTIONS: [(&str, OriginKind); 5] = [
+    ("family-crossing", OriginKind::Authored),
+    ("wide-mastermind", OriginKind::Authored),
+    ("vaelii-exact", OriginKind::Generated),
+    ("vaelii-reconstructed", OriginKind::Reconstructed),
+    ("scalability", OriginKind::Authored),
+];
+
+/// Bundles whose provenance differs from their collection's.
+const SUPPLIED: [&str; 1] = [
+    // Supplied by a user, with the original digests in its README.
+    "examples/scalability/poker",
+];
+
+/// The upstream of the exact Vaelii transcriptions, as their README records
+/// it.
+const VAELII_UPSTREAM: (&str, &str) = ("https://github.com/vaelii/vaelii", "03c728ce8a66");
+
+/// Entries as they are collected, with each manifest's cases by key.
 struct Collector<'a> {
     root: &'a Path,
     sources: Vec<SourceManifest>,
@@ -77,8 +74,15 @@ pub(super) fn index(root: &Path) -> Result<Index, Error> {
         by_manifest: BTreeMap::new(),
     };
     collector.correctness()?;
-    for manifest in bundle_manifests(root)? {
-        collector.bundle(&manifest)?;
+    let bundles = bundle_manifests(root)?;
+    for (manifest, _) in performance::corpus::BUNDLES {
+        let manifest = format!("{EXAMPLES}/{manifest}");
+        if !bundles.contains(&manifest) {
+            return Err(manifest_error(&manifest, "a campaign manifest is missing"));
+        }
+    }
+    for manifest in &bundles {
+        collector.bundle(manifest)?;
     }
     collector.scalability()?;
     collector.curated()?;
@@ -107,57 +111,38 @@ pub(super) fn index(root: &Path) -> Result<Index, Error> {
 /// path order: the bundle manifests.
 fn bundle_manifests(root: &Path) -> Result<Vec<String>, Error> {
     let mut found = Vec::new();
-    for pattern in [1, 2] {
-        let mut directories = vec![EXAMPLES.to_owned()];
-        for _ in 0..pattern {
-            directories = directories
-                .iter()
-                .flat_map(|directory| subdirectories(root, directory))
-                .collect::<Result<Vec<_>, _>>()?
-                .into_iter()
-                .flatten()
-                .collect();
-        }
-        for directory in directories {
-            let manifest = format!("{directory}/manifest.json");
-            if root.join(&manifest).is_file() && has_root(root, &manifest)? {
-                found.push(manifest);
-            }
+    let mut directories = subdirectories(root, EXAMPLES)?;
+    let mut nested = Vec::new();
+    for directory in &directories {
+        nested.extend(subdirectories(root, directory)?);
+    }
+    directories.extend(nested);
+    for directory in directories {
+        let manifest = format!("{directory}/manifest.json");
+        if root.join(&manifest).is_file() && has_root(root, &manifest)? {
+            found.push(manifest);
         }
     }
     found.sort();
     Ok(found)
 }
 
-fn subdirectories(root: &Path, directory: &str) -> Vec<Result<Vec<String>, Error>> {
-    let listing = match std::fs::read_dir(root.join(directory)) {
-        Ok(listing) => listing,
-        Err(error) => {
-            return vec![Err(Error::Io {
-                path: directory.to_owned(),
-                error,
-            })];
-        }
+fn subdirectories(root: &Path, directory: &str) -> Result<Vec<String>, Error> {
+    let io = |error| Error::Io {
+        path: directory.to_owned(),
+        error,
     };
     let mut names = Vec::new();
-    for item in listing {
-        match item {
-            Ok(item) if item.path().is_dir() => {
-                names.push(format!(
-                    "{directory}/{}",
-                    item.file_name().to_string_lossy()
-                ));
-            }
-            Ok(_) => {}
-            Err(error) => {
-                return vec![Err(Error::Io {
-                    path: directory.to_owned(),
-                    error,
-                })];
-            }
+    for item in std::fs::read_dir(root.join(directory)).map_err(io)? {
+        let item = item.map_err(io)?;
+        if item.file_type().map_err(io)?.is_dir() {
+            names.push(format!(
+                "{directory}/{}",
+                item.file_name().to_string_lossy()
+            ));
         }
     }
-    vec![Ok(names)]
+    Ok(names)
 }
 
 fn has_root(root: &Path, manifest: &str) -> Result<bool, Error> {
@@ -179,22 +164,57 @@ fn manifest_error(path: &str, detail: impl Into<String>) -> Error {
     }
 }
 
-/// The id of a program under `examples/`: its path there without `.lp`.
-fn example_id(program: &str) -> String {
-    let relative = program.strip_prefix("examples/").unwrap_or(program);
-    relative.strip_suffix(".lp").unwrap_or(relative).to_owned()
+/// A path under `examples/` without that prefix: the name the campaigns and
+/// their reports give the program.
+fn runner_name(program: &str) -> &str {
+    program.strip_prefix("examples/").unwrap_or(program)
 }
 
-/// Whether a contract value is the family of optimal answer sets.
+/// The id a program under `examples/` proposes: its runner name without
+/// `.lp`.
+fn example_id(program: &str) -> String {
+    let name = runner_name(program);
+    name.strip_suffix(".lp").unwrap_or(name).to_owned()
+}
+
+/// Whether a contract is the family of optimal answer sets.
 fn optimizing(contract: &serde_json::Value) -> bool {
     contract.get("family").and_then(serde_json::Value::as_str) == Some("optimal")
 }
 
-/// One recorded file: its digest and, when recorded, its includes as
-/// (spelling, repository-relative target) pairs.
+/// A manifest case's contract reference, with the digest of the contract as
+/// compact JSON. `serde_json` keeps an object's keys sorted, so the digest
+/// does not depend on the manifest's key order.
+fn contract(manifest: &str, case: &str, value: &serde_json::Value) -> ContractRef {
+    ContractRef::Manifest {
+        manifest: manifest.to_owned(),
+        case: case.to_owned(),
+        sha256: sha256(value.to_string().as_bytes()),
+    }
+}
+
+/// One recorded file: its digest and its includes as (spelling,
+/// repository-relative target) pairs.
 struct Recorded {
     sha256: String,
-    includes: Option<Vec<(String, String)>>,
+    includes: Vec<(String, String)>,
+}
+
+/// Record `file` under `path`, refusing a second record of one path.
+fn record(
+    recorded: &mut BTreeMap<String, Recorded>,
+    manifest: &str,
+    path: String,
+    file: Recorded,
+) -> Result<(), Error> {
+    if recorded.contains_key(&path) {
+        return Err(manifest_error(
+            manifest,
+            format!("{path} is recorded twice"),
+        ));
+    }
+    recorded.insert(path, file);
+    Ok(())
 }
 
 /// Require the files found on disk to be exactly those recorded.
@@ -222,29 +242,123 @@ fn agree(
                 actual: file.sha256.clone(),
             });
         }
-        if let Some(includes) = &record.includes {
-            let parsed: Vec<(String, String)> = file
-                .includes
-                .iter()
-                .map(|include| (include.spelling.clone(), include.target.clone()))
-                .collect();
-            if &parsed != includes {
-                return Err(Error::Include {
-                    path: file.path.clone(),
-                    detail: format!("parsed includes {parsed:?} differ from {manifest}"),
-                });
-            }
+        let parsed: Vec<(String, String)> = file
+            .includes
+            .iter()
+            .map(|include| (include.spelling.clone(), include.target.clone()))
+            .collect();
+        if parsed != record.includes {
+            return Err(Error::Include {
+                path: file.path.clone(),
+                detail: format!("parsed includes {parsed:?} differ from {manifest}"),
+            });
         }
     }
     Ok(())
 }
 
+/// The one-file record of a program with no includes.
+fn single(program: &str, sha256: &str) -> BTreeMap<String, Recorded> {
+    BTreeMap::from([(
+        program.to_owned(),
+        Recorded {
+            sha256: sha256.to_owned(),
+            includes: Vec::new(),
+        },
+    )])
+}
+
+/// The origin of a program in a bundle: its kind and record by its bundle
+/// and collection.
+fn bundle_origin(root: &Path, manifest: &str, program: &str) -> Result<Origin, Error> {
+    let directory = parent(manifest);
+    let collection = runner_name(program).split('/').next().unwrap_or_default();
+    let mut kind = COLLECTIONS
+        .iter()
+        .find(|(name, _)| *name == collection)
+        .map(|(_, kind)| *kind)
+        .ok_or_else(|| manifest_error(manifest, format!("{program}: no provenance record")))?;
+    if SUPPLIED.contains(&directory) {
+        kind = OriginKind::Vendored;
+    }
+    let own = format!("{directory}/README.md");
+    let record = if root.join(&own).is_file() {
+        own
+    } else {
+        format!("{EXAMPLES}/{collection}/README.md")
+    };
+    let (upstream, revision) = if collection == "vaelii-exact" {
+        (
+            Some(VAELII_UPSTREAM.0.to_owned()),
+            Some(VAELII_UPSTREAM.1.to_owned()),
+        )
+    } else {
+        (None, None)
+    };
+    Ok(Origin {
+        kind,
+        upstream,
+        revision,
+        license: None,
+        derived_from: None,
+        record,
+    })
+}
+
+/// The bundle admission limits `zetesis-bench run` uses by default: the
+/// campaign's corpus limits, with the default amendment allowance.
+fn workload_limits() -> performance::matrix::WorkloadLimits {
+    let corpus = performance::Limits::default().corpus;
+    performance::matrix::WorkloadLimits {
+        source_bytes: corpus.source_bytes,
+        total_source_bytes: corpus.total_source_bytes,
+        metadata_bytes: corpus.manifest_bytes,
+        amendments: performance::matrix::WorkloadLimits::default().amendments,
+    }
+}
+
+fn authored(record: &str) -> Origin {
+    Origin {
+        kind: OriginKind::Authored,
+        upstream: None,
+        revision: None,
+        license: None,
+        derived_from: None,
+        record: record.to_owned(),
+    }
+}
+
+fn plain(id: &str) -> PanelEntry {
+    PanelEntry {
+        id: id.to_owned(),
+        constants: BTreeMap::new(),
+    }
+}
+
+fn optimization(contract: &serde_json::Value) -> Vec<Flag> {
+    if optimizing(contract) {
+        vec![Flag::Optimization]
+    } else {
+        Vec::new()
+    }
+}
+
 impl Collector<'_> {
-    fn source(&mut self, manifest: &str) -> Result<Vec<u8>, Error> {
+    /// Read a manifest, recording it among the sources, and require its
+    /// campaign seal when it has one.
+    fn source(&mut self, manifest: &str, seal: Option<&str>) -> Result<Vec<u8>, Error> {
         let bytes = read(self.root, manifest)?;
+        let digest = sha256(&bytes);
+        if let Some(seal) = seal.filter(|seal| *seal != digest) {
+            return Err(Error::Digest {
+                path: manifest.to_owned(),
+                recorded: seal.to_owned(),
+                actual: digest,
+            });
+        }
         self.sources.push(SourceManifest {
             path: manifest.to_owned(),
-            sha256: sha256(&bytes),
+            sha256: digest,
         });
         Ok(bytes)
     }
@@ -287,10 +401,14 @@ impl Collector<'_> {
             path: String,
             contract: serde_json::Value,
         }
-        let bytes = self.source(CORRECTNESS_MANIFEST)?;
+        let bytes = self.source(CORRECTNESS_MANIFEST, Some(examples::MANIFEST_SHA256))?;
         let header: Header = json(CORRECTNESS_MANIFEST, &bytes)?;
-        let corpus = examples::load(&self.root.join(CORRECTNESS), examples::Limits::default())
-            .map_err(|error| manifest_error(CORRECTNESS_MANIFEST, error.to_string()))?;
+        let admission =
+            |error: examples::Error| manifest_error(CORRECTNESS_MANIFEST, error.to_string());
+        let limits = examples::Limits::default();
+        let corpus = examples::load(&self.root.join(CORRECTNESS), limits).map_err(admission)?;
+        examples::verify_originals(&corpus, &self.root.join(KR_DOMAINS), limits)
+            .map_err(admission)?;
         let sources: BTreeMap<&str, &examples::Source> = corpus
             .files()
             .iter()
@@ -319,40 +437,32 @@ impl Collector<'_> {
                         )
                     })
                     .collect();
-                recorded.insert(
+                record(
+                    &mut recorded,
+                    CORRECTNESS_MANIFEST,
                     format!("{CORRECTNESS}/{path}"),
                     Recorded {
                         sha256: source.source_sha256().to_owned(),
-                        includes: Some(includes),
+                        includes,
                     },
-                );
+                )?;
             }
             agree(CORRECTNESS_MANIFEST, &files, &recorded)?;
+            let value = contracts.get(case.path()).ok_or_else(|| {
+                manifest_error(
+                    CORRECTNESS_MANIFEST,
+                    format!("no contract for {}", case.path()),
+                )
+            })?;
             let original = format!("{KR_DOMAINS}/{}", case.path());
-            let actual = sha256(&read(self.root, &original)?);
-            if actual != case.original_sha256() {
-                return Err(Error::Digest {
-                    path: original,
-                    recorded: case.original_sha256().to_owned(),
-                    actual,
-                });
-            }
-            let id = format!(
-                "kr-domains/{}",
-                case.path().strip_suffix(".lp").unwrap_or(case.path())
-            );
-            let flags = contracts
-                .get(case.path())
-                .filter(|contract| optimizing(contract))
-                .map_or_else(Vec::new, |_| vec![Flag::Optimization]);
             let entry = Entry {
-                id,
+                id: format!(
+                    "kr-domains/{}",
+                    case.path().strip_suffix(".lp").unwrap_or(case.path())
+                ),
                 program: program.clone(),
                 files,
-                contract: Some(ContractRef::Manifest {
-                    manifest: CORRECTNESS_MANIFEST.to_owned(),
-                    case: case.path().to_owned(),
-                }),
+                contract: Some(contract(CORRECTNESS_MANIFEST, case.path(), value)),
                 origin: Origin {
                     kind: OriginKind::Vendored,
                     upstream: Some(corpus.upstream().to_owned()),
@@ -360,20 +470,21 @@ impl Collector<'_> {
                     license: Some(header.license.clone()),
                     derived_from: Some(DerivedFrom {
                         path: original.clone(),
-                        sha256: actual,
+                        // verify_originals checked these bytes against it.
+                        sha256: case.original_sha256().to_owned(),
                     }),
                     record: KR_DOMAINS_RECORD.to_owned(),
                 },
-                flags,
-                aliases: vec![program, original],
+                flags: optimization(value),
+                aliases: vec![program, original, case.path().to_owned()],
             };
             self.add(CORRECTNESS_MANIFEST, case.path(), entry)?;
         }
         Ok(())
     }
 
-    /// A schema 1 bundle manifest: `root` relative to its directory, and per
-    /// case an entry and its files with digests and includes.
+    /// A schema 1 bundle manifest, admitted by the benchmark's loader and,
+    /// for a campaign bundle, its seal.
     fn bundle(&mut self, manifest: &str) -> Result<(), Error> {
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
@@ -402,12 +513,18 @@ impl Collector<'_> {
             spelling: String,
             target: String,
         }
-        let bytes = self.source(manifest)?;
+        let seal = performance::corpus::BUNDLES
+            .iter()
+            .find(|(path, _)| format!("{EXAMPLES}/{path}") == manifest)
+            .map(|(_, seal)| *seal);
+        let bytes = self.source(manifest, seal)?;
+        performance::bundles::load(&self.root.join(manifest), workload_limits())
+            .map_err(|error| manifest_error(manifest, error.to_string()))?;
         let bundle: Bundle = json(manifest, &bytes)?;
         if bundle.schema_version != 1 {
             return Err(manifest_error(manifest, "only bundle schema 1 is indexed"));
         }
-        let base = resolve(super::parent(manifest), &bundle.root)
+        let base = resolve(parent(manifest), &bundle.root)
             .ok_or_else(|| manifest_error(manifest, "its root leaves the repository"))?;
         let under = |path: &str| -> Result<String, Error> {
             resolve(&base, path)
@@ -415,7 +532,7 @@ impl Collector<'_> {
         };
         for case in bundle.cases {
             let program = under(&case.entry)?;
-            let files = super::closure(self.root, &program)?;
+            let files = closure(self.root, &program)?;
             let mut recorded = BTreeMap::new();
             for file in &case.files {
                 let includes = file
@@ -423,43 +540,30 @@ impl Collector<'_> {
                     .iter()
                     .map(|include| Ok((include.spelling.clone(), under(&include.target)?)))
                     .collect::<Result<Vec<_>, Error>>()?;
-                recorded.insert(
+                record(
+                    &mut recorded,
+                    manifest,
                     under(&file.path)?,
                     Recorded {
                         sha256: file.sha256.clone(),
-                        includes: Some(includes),
+                        includes,
                     },
-                );
+                )?;
             }
             agree(manifest, &files, &recorded)?;
-            let (kind, record) = collection(&program).ok_or_else(|| {
-                manifest_error(manifest, format!("{program}: no provenance record"))
-            })?;
             let mut flags = Vec::new();
             if manifest == SLOW_BUNDLE {
                 flags.push(Flag::Slow);
             }
-            if optimizing(&case.contract) {
-                flags.push(Flag::Optimization);
-            }
+            flags.extend(optimization(&case.contract));
             let entry = Entry {
                 id: example_id(&program),
                 program: program.clone(),
                 files,
-                contract: Some(ContractRef::Manifest {
-                    manifest: manifest.to_owned(),
-                    case: case.entry.clone(),
-                }),
-                origin: Origin {
-                    kind,
-                    upstream: None,
-                    revision: None,
-                    license: None,
-                    derived_from: None,
-                    record: record.to_owned(),
-                },
+                contract: Some(contract(manifest, &case.entry, &case.contract)),
+                origin: bundle_origin(self.root, manifest, &program)?,
                 flags,
-                aliases: vec![program],
+                aliases: vec![program.clone(), runner_name(&program).to_owned()],
             };
             self.add(manifest, &case.entry, entry)?;
         }
@@ -478,50 +582,32 @@ impl Collector<'_> {
             contract: serde_json::Value,
             source_sha256: String,
         }
-        let bytes = self.source(SCALABILITY_MANIFEST)?;
-        let digest = sha256(&bytes);
-        if digest != scalability::MANIFEST_SHA256 {
-            return Err(Error::Digest {
-                path: SCALABILITY_MANIFEST.to_owned(),
-                recorded: scalability::MANIFEST_SHA256.to_owned(),
-                actual: digest,
-            });
-        }
+        let bytes = self.source(SCALABILITY_MANIFEST, Some(scalability::MANIFEST_SHA256))?;
         let manifest: Manifest = json(SCALABILITY_MANIFEST, &bytes)?;
         for case in manifest.cases {
-            let program = format!("examples/scalability/{}", case.path);
+            let program = format!("{EXAMPLES}/scalability/{}", case.path);
             let files = closure(self.root, &program)?;
-            let recorded = BTreeMap::from([(
-                program.clone(),
-                Recorded {
-                    sha256: case.source_sha256.clone(),
-                    includes: Some(Vec::new()),
-                },
-            )]);
-            agree(SCALABILITY_MANIFEST, &files, &recorded)?;
-            let flags = if optimizing(&case.contract) {
-                vec![Flag::Optimization]
-            } else {
-                Vec::new()
-            };
+            agree(
+                SCALABILITY_MANIFEST,
+                &files,
+                &single(&program, &case.source_sha256),
+            )?;
             let entry = Entry {
                 id: example_id(&program),
                 program: program.clone(),
                 files,
-                contract: Some(ContractRef::Manifest {
-                    manifest: SCALABILITY_MANIFEST.to_owned(),
-                    case: case.path.clone(),
-                }),
+                contract: Some(contract(SCALABILITY_MANIFEST, &case.path, &case.contract)),
                 origin: authored("examples/scalability/README.md"),
-                flags,
-                aliases: vec![program],
+                flags: optimization(&case.contract),
+                aliases: vec![program.clone(), runner_name(&program).to_owned()],
             };
             self.add(SCALABILITY_MANIFEST, &case.path, entry)?;
         }
         Ok(())
     }
 
-    /// The curated clingo programs, vendored from clingo's own tests.
+    /// The curated clingo programs, vendored from clingo's own tests and
+    /// admitted by [`curated::open`].
     fn curated(&mut self) -> Result<(), Error> {
         #[derive(Deserialize)]
         struct Manifest {
@@ -541,12 +627,15 @@ impl Collector<'_> {
             source_sha256: String,
             license: String,
             provenance: Provenance,
+            contract: serde_json::Value,
         }
         #[derive(Deserialize)]
         struct Provenance {
             source_file: String,
         }
-        let bytes = self.source(CURATED_MANIFEST)?;
+        let bytes = self.source(CURATED_MANIFEST, Some(curated::MANIFEST_SHA256))?;
+        curated::open(&self.root.join(CURATED), curated::Limits::default())
+            .map_err(|error| manifest_error(CURATED_MANIFEST, error.to_string()))?;
         let manifest: Manifest = json(CURATED_MANIFEST, &bytes)?;
         let urls: BTreeMap<&str, &str> = manifest
             .origins
@@ -556,14 +645,11 @@ impl Collector<'_> {
         for case in &manifest.cases {
             let program = format!("{CURATED}/{}", case.path);
             let files = closure(self.root, &program)?;
-            let recorded = BTreeMap::from([(
-                program.clone(),
-                Recorded {
-                    sha256: case.source_sha256.clone(),
-                    includes: Some(Vec::new()),
-                },
-            )]);
-            agree(CURATED_MANIFEST, &files, &recorded)?;
+            agree(
+                CURATED_MANIFEST,
+                &files,
+                &single(&program, &case.source_sha256),
+            )?;
             let upstream = urls
                 .get(case.provenance.source_file.as_str())
                 .ok_or_else(|| {
@@ -576,10 +662,7 @@ impl Collector<'_> {
                 id: format!("clingo-curated/{}", case.id),
                 program: program.clone(),
                 files,
-                contract: Some(ContractRef::Manifest {
-                    manifest: CURATED_MANIFEST.to_owned(),
-                    case: case.id.clone(),
-                }),
+                contract: Some(contract(CURATED_MANIFEST, &case.id, &case.contract)),
                 origin: Origin {
                     kind: OriginKind::Vendored,
                     upstream: Some((*upstream).to_owned()),
@@ -602,14 +685,7 @@ impl Collector<'_> {
         let program = format!("{EXAMPLES}/{entry}");
         let files = closure(self.root, &program)?;
         let code = format!("zetesis_validation::performance::scalability::{function}");
-        let records = BTreeMap::from([(
-            program.clone(),
-            Recorded {
-                sha256: recorded.to_owned(),
-                includes: Some(Vec::new()),
-            },
-        )]);
-        agree(&code, &files, &records)?;
+        agree(&code, &files, &single(&program, recorded))?;
         let entry = Entry {
             id: example_id(&program),
             program: program.clone(),
@@ -617,42 +693,43 @@ impl Collector<'_> {
             contract: Some(ContractRef::Code { code: code.clone() }),
             origin: authored(&program),
             flags: Vec::new(),
-            aliases: vec![program],
+            aliases: vec![program.clone(), runner_name(&program).to_owned()],
         };
-        let key = entry_key(&entry.program).to_owned();
-        self.add(&code, &key, entry)
+        self.add(&code, runner_name(&program), entry)
     }
 
     /// The case id that `manifest` gives the case `key`.
-    fn id_of(&self, manifest: &str, key: &str) -> Option<&str> {
-        self.by_manifest
-            .get(manifest)?
-            .iter()
-            .find(|(case, _)| case == key)
-            .map(|(_, id)| id.as_str())
-    }
-
-    fn ids_of(&self, manifest: &str) -> Vec<PanelEntry> {
+    fn id_of(&self, manifest: &str, key: &str) -> Result<&str, Error> {
         self.by_manifest
             .get(manifest)
             .into_iter()
             .flatten()
-            .map(|(_, id)| plain(id))
-            .collect()
+            .find(|(case, _)| case == key)
+            .map(|(_, id)| id.as_str())
+            .ok_or_else(|| manifest_error(manifest, format!("no case {key}")))
+    }
+
+    /// Every case of a manifest the panels require, in manifest order.
+    fn ids_of(&self, manifest: &str) -> Result<Vec<PanelEntry>, Error> {
+        let cases = self
+            .by_manifest
+            .get(manifest)
+            .filter(|cases| !cases.is_empty())
+            .ok_or_else(|| manifest_error(manifest, "a panel requires its cases"))?;
+        Ok(cases.iter().map(|(_, id)| plain(id)).collect())
     }
 
     /// The three in-tree 0.9.0 populations, from the code that runs them.
     fn panels(&self) -> Result<Vec<Panel>, Error> {
-        let correctness = self.ids_of(CORRECTNESS_MANIFEST);
+        let correctness = self.ids_of(CORRECTNESS_MANIFEST)?;
         let mut corpus = correctness.clone();
         for (manifest, _) in performance::corpus::BUNDLES {
-            corpus.extend(self.ids_of(&format!("{EXAMPLES}/{manifest}")));
+            corpus.extend(self.ids_of(&format!("{EXAMPLES}/{manifest}"))?);
         }
-        let fixtures: Vec<(String, String)> = self
+        let fixtures = self
             .by_manifest
             .get(SCALABILITY_MANIFEST)
-            .cloned()
-            .unwrap_or_default();
+            .map_or(&[][..], Vec::as_slice);
         let mut scaled = Vec::new();
         for step in &scalability::STEPS {
             match step {
@@ -669,25 +746,14 @@ impl Collector<'_> {
                     }
                 }
                 scalability::Step::Original(case) => {
-                    let id = self
-                        .id_of(CORRECTNESS_MANIFEST, case.path())
-                        .ok_or_else(|| {
-                            manifest_error(CORRECTNESS_MANIFEST, format!("no case {}", case.path()))
-                        })?;
-                    scaled.push(plain(id));
+                    scaled.push(plain(self.id_of(CORRECTNESS_MANIFEST, case.path())?));
                 }
                 scalability::Step::Sudoku => {
-                    scaled.push(plain(&example_id(&format!(
-                        "{EXAMPLES}/{}",
-                        scalability::SUDOKU_ENTRY
-                    ))));
+                    scaled.push(plain(&example_id(scalability::SUDOKU_ENTRY)));
                 }
             }
         }
-        scaled.push(plain(&example_id(&format!(
-            "{EXAMPLES}/{}",
-            scalability::EINSTEIN_ENTRY
-        ))));
+        scaled.push(plain(&example_id(scalability::EINSTEIN_ENTRY)));
         let panels = vec![
             Panel {
                 id: "correctness-94".to_owned(),
@@ -748,35 +814,4 @@ impl Collector<'_> {
             .map(|case| case.scaling_constant)
             .ok_or_else(|| manifest_error(SCALABILITY_MANIFEST, format!("no case {path}")))
     }
-}
-
-/// The provenance of an `examples` collection, by the program's directory.
-fn collection(program: &str) -> Option<(OriginKind, &'static str)> {
-    let directory = program.strip_prefix("examples/")?.split('/').next()?;
-    COLLECTIONS
-        .iter()
-        .find(|(name, ..)| *name == directory)
-        .map(|(_, kind, record)| (*kind, *record))
-}
-
-fn authored(record: &str) -> Origin {
-    Origin {
-        kind: OriginKind::Authored,
-        upstream: None,
-        revision: None,
-        license: None,
-        derived_from: None,
-        record: record.to_owned(),
-    }
-}
-
-fn plain(id: &str) -> PanelEntry {
-    PanelEntry {
-        id: id.to_owned(),
-        constants: BTreeMap::new(),
-    }
-}
-
-fn entry_key(program: &str) -> &str {
-    program.strip_prefix("examples/").unwrap_or(program)
 }

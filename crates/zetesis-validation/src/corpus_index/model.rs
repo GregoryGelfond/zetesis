@@ -92,12 +92,26 @@ pub enum ContractRef {
         manifest: String,
         /// The case's key: its path or id in that manifest.
         case: String,
+        /// SHA-256 of the case's contract, as compact JSON with sorted keys.
+        sha256: String,
     },
     /// A contract written in code, by its item path.
     Code {
         /// The Rust item that states the contract.
         code: String,
     },
+}
+
+impl ContractRef {
+    /// What identifies the contract's content: its digest, or the item that
+    /// states it in code.
+    #[must_use]
+    pub fn identity(&self) -> &str {
+        match self {
+            Self::Manifest { sha256, .. } => sha256,
+            Self::Code { code } => code,
+        }
+    }
 }
 
 /// Where a program came from.

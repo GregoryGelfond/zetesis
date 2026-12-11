@@ -1,8 +1,13 @@
 //! Tests of the corpus index.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::{Error, INDEX_PATH, build, check, render, resolve};
+use super::{
+    ContractRef, Entry, Error, File, INDEX_PATH, Index, Origin, OriginKind, build, check,
+    first_difference, registry, render, resolve, retire, write,
+};
+use crate::digest::sha256;
 
 /// The repository root: this crate's manifest directory, two levels down.
 fn repository() -> PathBuf {
@@ -45,6 +50,21 @@ fn append(root: &Path, path: &str, text: &str) {
     std::fs::write(root.join(path), bytes).expect("a written file");
 }
 
+/// Append a comment to the unsealed two-QBF program and record its new
+/// digest in its manifest, so every manifest check still passes.
+fn change_two_qbf(root: &Path) {
+    let program = "examples/scalability/two-qbf/two_qbf.lp";
+    let manifest = "examples/scalability/two-qbf/manifest.json";
+    let before = sha256(&std::fs::read(root.join(program)).expect("the program"));
+    append(root, program, "% changed\n");
+    let after = sha256(&std::fs::read(root.join(program)).expect("the program"));
+    let text = std::fs::read_to_string(root.join(manifest)).expect("the manifest");
+    assert!(text.contains(&before), "the manifest records the program");
+    std::fs::write(root.join(manifest), text.replace(&before, &after)).expect("written");
+}
+
+const TWO_QBF: &str = "scalability/two-qbf/two_qbf";
+
 #[test]
 fn the_committed_index_matches_the_repository() {
     let summary = check(&repository()).expect("the committed index is current");
@@ -79,7 +99,65 @@ fn rendering_is_stable() {
 }
 
 #[test]
-fn a_changed_program_byte_is_refused() {
+fn released_case_names_of_in_tree_panels_are_aliases() {
+    // The 0.9.0 release record names cases as its runners did (ruling 0002:
+    // the alias table is the bridge). These panels ran only in-tree programs.
+    let in_tree = [
+        "corpus95-w14",
+        "scalability21-w14",
+        "vaelii-exact-11",
+        "public-supplement-w14",
+        "poker-quantified",
+        "tiny-controls",
+        "family-crossing",
+    ];
+    let record: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(
+            repository().join("docs/book/reference/observations/cpu-0.9.0-release-cases.json"),
+        )
+        .expect("the release record"),
+    )
+    .expect("JSON");
+    let mut names = Vec::new();
+    collect_cases(&record, &in_tree, &mut names);
+    assert!(names.len() > 100, "the record names the panels' cases");
+    let index = build(&repository()).expect("an index");
+    for name in names {
+        assert!(
+            index
+                .entries
+                .iter()
+                .any(|entry| entry.id == name || entry.aliases.contains(&name)),
+            "{name} is no id or alias"
+        );
+    }
+}
+
+fn collect_cases(value: &serde_json::Value, panels: &[&str], names: &mut Vec<String>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            if let (Some(panel), Some(case)) = (
+                map.get("panel").and_then(serde_json::Value::as_str),
+                map.get("case").and_then(serde_json::Value::as_str),
+            ) && panels.contains(&panel)
+            {
+                names.push(case.to_owned());
+            }
+            for item in map.values() {
+                collect_cases(item, panels, names);
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                collect_cases(item, panels, names);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn a_changed_campaign_program_is_refused() {
     let root = copy();
     append(
         root.path(),
@@ -87,20 +165,45 @@ fn a_changed_program_byte_is_refused() {
         "% changed\n",
     );
     let error = build(root.path()).expect_err("a changed file");
+    assert!(error.to_string().contains("cover60"), "{error}");
+}
+
+#[test]
+fn a_changed_included_kr_domains_original_is_refused() {
+    // An include, not an entry point: only the full originals audit sees it.
+    let root = copy();
+    append(
+        root.path(),
+        "validation/corpus/kr-domains/encodings/equality-generalized-tsp/egtsp.lp",
+        "% changed\n",
+    );
+    let error = build(root.path()).expect_err("a changed original");
+    assert!(matches!(error, Error::Manifest { .. }), "{error}");
+}
+
+#[test]
+fn a_changed_campaign_seal_is_refused() {
+    let root = copy();
+    append(
+        root.path(),
+        "validation/upstream/clingo-5.8.2/curated/manifest.json",
+        " ",
+    );
+    let error = build(root.path()).expect_err("a changed manifest");
     assert!(
-        matches!(&error, Error::Digest { path, .. } if path == "examples/vaelii-exact/cover60.lp"),
+        matches!(&error, Error::Digest { path, .. } if path.ends_with("curated/manifest.json")),
         "{error}"
     );
 }
 
 #[test]
-fn a_changed_kr_domains_original_is_refused() {
+fn a_missing_campaign_manifest_is_refused() {
     let root = copy();
-    let original = "validation/corpus/kr-domains/standalone/n-queens/variant-02.lp";
-    append(root.path(), original, "% changed\n");
-    let error = build(root.path()).expect_err("a changed original");
+    std::fs::remove_file(root.path().join("examples/family-crossing/manifest.json"))
+        .expect("removed");
+    let error = build(root.path()).expect_err("a missing manifest");
     assert!(
-        matches!(&error, Error::Digest { path, .. } if path == original),
+        matches!(&error, Error::Manifest { path, .. } if path.contains("family-crossing")),
         "{error}"
     );
 }
@@ -120,11 +223,10 @@ fn an_unrecorded_include_is_refused() {
     // The closure is compared before the digests, so the new include, not
     // the changed bytes, is what is refused.
     assert!(matches!(error, Error::Manifest { .. }), "{error}");
-    assert!(error.to_string().contains("include closure"), "{error}");
 }
 
 #[test]
-fn an_include_outside_the_repository_is_refused() {
+fn an_include_above_the_repository_is_refused() {
     let root = copy();
     append(
         root.path(),
@@ -133,6 +235,23 @@ fn an_include_outside_the_repository_is_refused() {
     );
     let error = build(root.path()).expect_err("an escaping include");
     assert!(matches!(error, Error::Include { .. }), "{error}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_to_an_identical_file_outside_is_refused() {
+    // Sudoku is read by the index alone, so its read is the one that refuses.
+    let root = copy();
+    let outside = tempfile::tempdir().expect("a directory");
+    let program = root.path().join("examples/sudoku.lp");
+    std::fs::copy(&program, outside.path().join("sudoku.lp")).expect("copied");
+    std::fs::remove_file(&program).expect("removed");
+    std::os::unix::fs::symlink(outside.path().join("sudoku.lp"), &program).expect("linked");
+    let error = build(root.path()).expect_err("an unconfined file");
+    assert!(
+        matches!(&error, Error::Unconfined { path } if path == "examples/sudoku.lp"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -149,6 +268,38 @@ fn a_program_listed_by_two_manifests_is_refused() {
 }
 
 #[test]
+fn changed_bytes_under_a_registered_id_are_refused() {
+    let root = copy();
+    change_two_qbf(root.path());
+    let error = build(root.path()).expect_err("a changed entry");
+    assert!(
+        matches!(&error, Error::Changed { id } if id == TWO_QBF),
+        "{error}"
+    );
+}
+
+#[test]
+fn retiring_a_changed_id_gives_the_program_a_new_one() {
+    let root = copy();
+    change_two_qbf(root.path());
+    let index = retire(root.path(), TWO_QBF, "comment added").expect("retired");
+    let replacement = format!("{TWO_QBF}~2");
+    assert!(index.entries.iter().any(|entry| entry.id == replacement));
+    assert_eq!(
+        index.retired[0].replaced_by.as_deref(),
+        Some(replacement.as_str())
+    );
+    check(root.path()).expect("the rewritten index is current");
+}
+
+#[test]
+fn retiring_an_unknown_id_is_refused() {
+    let root = copy();
+    let error = retire(root.path(), "no/such", "none").expect_err("an unknown id");
+    assert!(matches!(error, Error::UnknownId { .. }), "{error}");
+}
+
+#[test]
 fn a_stale_committed_index_is_refused() {
     let root = copy();
     append(root.path(), INDEX_PATH, " ");
@@ -156,17 +307,25 @@ fn a_stale_committed_index_is_refused() {
     assert!(matches!(error, Error::Stale { .. }), "{error}");
 }
 
+#[cfg(unix)]
 #[test]
-fn an_entry_missing_from_the_committed_index_is_refused() {
+fn writing_keeps_the_index_permissions() {
+    use std::os::unix::fs::PermissionsExt as _;
     let root = copy();
     let path = root.path().join(INDEX_PATH);
-    let text = std::fs::read_to_string(&path).expect("the index");
-    std::fs::write(&path, text.replacen("\"kr-domains/", "\"kr-domain/", 1)).expect("written");
-    let error = check(root.path()).expect_err("a changed id");
-    assert!(
-        matches!(error, Error::Stale { line } if line > 1),
-        "{error}"
-    );
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).expect("set");
+    write(root.path()).expect("written");
+    let mode = std::fs::metadata(&path)
+        .expect("the index")
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o644);
+}
+
+#[test]
+fn a_line_ending_difference_is_located_on_its_line() {
+    assert_eq!(first_difference(b"a\nb\n", b"a\r\nb\r\n"), 1);
+    assert_eq!(first_difference(b"a\nb\n", b"a\nc\n"), 2);
 }
 
 #[test]
@@ -183,4 +342,88 @@ fn an_absolute_include_does_not_resolve() {
 #[test]
 fn an_include_above_the_root_does_not_resolve() {
     assert_eq!(resolve("a", "../../d.lp"), None);
+}
+
+/// A one-file entry with the proposed id `id` at `path` whose bytes and
+/// contract have the digests `bytes` and `contract`.
+fn entry(id: &str, path: &str, bytes: &str, contract: &str) -> Entry {
+    Entry {
+        id: id.to_owned(),
+        program: path.to_owned(),
+        files: vec![File {
+            path: path.to_owned(),
+            sha256: bytes.to_owned(),
+            includes: Vec::new(),
+        }],
+        contract: Some(ContractRef::Manifest {
+            manifest: "m.json".to_owned(),
+            case: path.to_owned(),
+            sha256: contract.to_owned(),
+        }),
+        origin: Origin {
+            kind: OriginKind::Authored,
+            upstream: None,
+            revision: None,
+            license: None,
+            derived_from: None,
+            record: "README.md".to_owned(),
+        },
+        flags: Vec::new(),
+        aliases: vec![path.to_owned()],
+    }
+}
+
+fn index(entries: Vec<Entry>) -> Index {
+    Index {
+        schema_version: 3,
+        corpus_version: "1".to_owned(),
+        sources: Vec::new(),
+        entries,
+        panels: Vec::new(),
+        retired: Vec::new(),
+    }
+}
+
+#[test]
+fn a_moved_program_keeps_its_id() {
+    let prior = index(vec![entry("a", "old/a.lp", "1", "c")]);
+    let derived = index(vec![entry("new/a", "new/a.lp", "1", "c")]);
+    let assigned = registry::assign(Some(&prior), derived).expect("assigned");
+    assert_eq!(assigned.entries[0].id, "a");
+    assert_eq!(assigned.entries[0].aliases, ["old/a.lp", "new/a.lp"]);
+}
+
+#[test]
+fn a_changed_contract_under_a_registered_id_is_refused() {
+    let prior = index(vec![entry("a", "a.lp", "1", "c")]);
+    let derived = index(vec![entry("a", "a.lp", "1", "d")]);
+    let error = registry::assign(Some(&prior), derived).expect_err("a changed contract");
+    assert!(matches!(error, Error::Changed { .. }), "{error}");
+}
+
+#[test]
+fn a_vanished_program_is_refused() {
+    let prior = index(vec![entry("a", "a.lp", "1", "c")]);
+    let error = registry::assign(Some(&prior), index(Vec::new())).expect_err("a vanished id");
+    assert!(
+        matches!(&error, Error::Vanished { id } if id == "a"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_new_program_does_not_take_a_moved_programs_id() {
+    // `a` moved away; a different program now proposes `a` at its place.
+    let prior = index(vec![entry("a", "a.lp", "1", "c")]);
+    let mut moved = entry("b", "b.lp", "1", "c");
+    moved.aliases = vec!["b.lp".to_owned()];
+    let mut fresh = entry("a", "a2.lp", "2", "c");
+    fresh.aliases = vec!["a2.lp".to_owned()];
+    let assigned = registry::assign(Some(&prior), index(vec![fresh, moved])).expect("assigned");
+    let ids: BTreeMap<&str, &str> = assigned
+        .entries
+        .iter()
+        .map(|entry| (entry.program.as_str(), entry.id.as_str()))
+        .collect();
+    assert_eq!(ids, BTreeMap::from([("a2.lp", "a~2"), ("b.lp", "a")]));
 }

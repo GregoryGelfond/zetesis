@@ -50,6 +50,18 @@ enum Action {
         #[arg(default_value = ".")]
         root: PathBuf,
     },
+    /// Retire an id of validation/corpus/index.json whose bytes or contract
+    /// changed, or whose program is gone, and rewrite the index.
+    Retire {
+        /// The id to retire.
+        id: String,
+        /// Why it is retired; kept in the index.
+        #[arg(long)]
+        reason: String,
+        /// Repository root.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+    },
     /// Require validation/corpus/index.json to match the manifests and the files.
     Check {
         /// Repository root.
@@ -109,18 +121,28 @@ fn execute(options: Options) -> Result<ExitCode, Box<dyn std::error::Error>> {
         }
         Action::Verify { root } => curated::open(&root, Limits::default())?,
         Action::Index { root } => {
-            let index = corpus_index::build(&root)?;
-            let target = root.join(corpus_index::INDEX_PATH);
-            let directory = target.parent().ok_or("the index path has no directory")?;
-            // A failed write leaves the committed index as it was.
-            let mut staged = tempfile::NamedTempFile::new_in(directory)?;
-            staged.write_all(corpus_index::render(&index).as_bytes())?;
-            staged.persist(&target)?;
+            let index = corpus_index::write(&root)?;
             write_json(&serde_json::json!({
                 "schema": 1,
                 "index": corpus_index::INDEX_PATH,
                 "entries": index.entries.len(),
                 "panels": index.panels.len(),
+                "retired": index.retired.len(),
+            }))?;
+            return Ok(ExitCode::SUCCESS);
+        }
+        Action::Retire { id, reason, root } => {
+            let index = corpus_index::retire(&root, &id, &reason)?;
+            let replaced_by = index
+                .retired
+                .iter()
+                .find(|record| record.id == id)
+                .and_then(|record| record.replaced_by.clone());
+            write_json(&serde_json::json!({
+                "schema": 1,
+                "index": corpus_index::INDEX_PATH,
+                "retired": id,
+                "replaced_by": replaced_by,
             }))?;
             return Ok(ExitCode::SUCCESS);
         }

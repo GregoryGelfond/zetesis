@@ -32,13 +32,24 @@ proposed). It is generated, never edited by hand:
 ```sh
 cargo run -p zetesis-validation --bin zetesis-corpus -- index    # write it
 cargo run -p zetesis-validation --bin zetesis-corpus -- check    # verify it
+cargo run -p zetesis-validation --bin zetesis-corpus -- retire ID --reason TEXT
 ```
 
-`index` reads the manifests listed in its `sources`, recomputes every file's
-SHA-256 and parses its `#include` directives, and refuses any difference from
-what a manifest records. `check` also requires the committed file to equal
-what `index` writes; `scripts/check.sh portable` runs it. Neither runs a
-solver.
+`index` admits each manifest listed in its `sources` as the campaign that
+runs it does, with the same seals; reads every program file inside the
+repository; recomputes its SHA-256 and parses its `#include` directives; and
+refuses any difference from what a manifest records. `check` also requires
+the committed file to equal what `index` writes; `scripts/check.sh portable`
+runs it. None of them runs a solver.
+
+The committed `index.json` is the registry of ids. A program whose bytes and
+contract are unchanged keeps its id, also when its files move; the new path
+is added to its aliases. When a registered program's bytes or contract
+change, or it is gone, `index` and `check` refuse and name the id. `retire`
+records the id in `retired` with the reason and rewrites the index; a program
+still at that place then gets the id with `~2` appended (or the next free
+number), and the retirement names it as `replaced_by`. No id ever names two
+programs.
 
 ### Schema 3
 
@@ -52,14 +63,16 @@ Every path is relative to the repository root and uses `/`.
 | `entries[].id` | Stable identity, independent of file locations. |
 | `entries[].program` | The entry file a solver is given. |
 | `entries[].files[]` | The program and every file it includes, transitively, in breadth-first order: `path`, `sha256`, and `includes[]` of `spelling` (as written) and `target` (resolved from the including file's directory). |
-| `entries[].contract` | Where the expected result is recorded: `{manifest, case}`, the case's key in that manifest, or `{code}`, the Rust item that states it. Until Stage B the contract stays there. |
+| `entries[].contract` | Where the expected result is recorded: `{manifest, case, sha256}`, the case's key in that manifest and the SHA-256 of its contract as compact JSON with sorted keys, or `{code}`, the Rust item that states it. Until Stage B the contract stays there. |
 | `entries[].origin` | `kind` (below), and when known `upstream`, `revision`, `license`, `derived_from` (`path` and `sha256` of the original an adapted program came from), and `record`, the file that states the provenance. |
 | `entries[].flags` | A closed list: `slow` (run separately for its length) and `optimization` (the contract is the optimal family). Omitted when empty. |
-| `entries[].aliases` | Every earlier path of the program, so saved reports stay readable. |
+| `entries[].aliases` | The program's repository paths, earlier and current, and the name its campaign gives it (the path under `examples/`, or a correctness case's path in its manifest), so saved reports stay readable. |
 | `panels[]` | `id`, `description` (what runs it) and `entries[]` of `id` and, when given, `constants`: values by name, as terms, as `zetesis solve -c NAME=VALUE` takes them. |
 | `retired[]` | `id`, `replaced_by` and `reason` of each id no longer in use. |
 
-Origin kinds: `vendored` (third-party bytes with their upstream identity),
+Origin kinds: `vendored` (third-party bytes with their upstream identity,
+such as the user-supplied poker programs whose original digests their README
+records),
 `authored` (written for this repository), `generated` (produced by a
 generator in the repository), `reconstructed` (generated to match the shape
 of a third-party workload without being it).
