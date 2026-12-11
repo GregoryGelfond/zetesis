@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 71 |
+| Defects the review caught | 95 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -217,3 +217,59 @@ not reviewed again.
 - Checks on `295b05d84`: tests of `zetesis-cli` and `zetesis-themelios`
   pass; the three Clippy profiles of `scripts/check.sh` and the workspace
   docs pass with warnings denied.
+
+## 7. `perf/clingo6-lessons/wp-01-corpus-index`
+
+- Adds the schema 3 corpus index (`validation/corpus/index.json`,
+  rulings 0002 and 0017) and `zetesis-corpus index` and `check`, run in
+  `scripts/check.sh portable`.
+- Head reviewed: `4dac9a816`.
+- Verdict: regeneration does not keep ids; the checker accepts inputs the
+  campaign loaders refuse.
+- Disposition: fixed in `e4805e072`; re-reviewed once, as findings 1 to 3
+  are must-fix. Eleven findings are counted as caught; finding 6 is a gap
+  in scope, deferred, and not counted.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Ids are derived from paths, not kept across changes and moves | Fixed: the committed index is the registry; unchanged bytes and contract keep an id, also when moved; a change or a vanished program is refused until `zetesis-corpus retire` records it; the new program gets `id~N`, named as `replaced_by`. A mutant without the change check fails two tests |
+| 2 | P1 | Reads are not confined to the repository | Fixed: every read goes through `corpus_files` (canonical root, confined, regular file); a link to an identical copy outside is refused, and the test fails without the confinement |
+| 3 | P1 | Campaign seals are not required; a missing manifest shrinks a panel | Fixed: the correctness, scalability, curated and three corpus bundle seals are required; a missing campaign manifest or a panel without its cases is refused. A mutant without the curated seal fails its test |
+| 4 | P2 | The runners' case names are not aliases | Fixed: each entry also has its campaign name; every case name of the seven in-tree panels of the 0.9.0 release record resolves (test) |
+| 5 | P2 | Included kr-domains originals are not verified | Fixed: `examples::verify_originals` audits all originals; a changed included original is refused (test) |
+| 6 | P2 | The generated `series22` workloads have no ids | Deferred: the approved plan indexes the three panels; generated workloads and the other campaign panels go with the rebuilt panels of WP-01 |
+| 7 | P2 | The bundle reader admits what the workload loader refuses | Fixed: each bundle is admitted by `performance::bundles::load` with the campaign's default limits; a member recorded twice is refused |
+| 8 | P2 | The byte ceiling is checked on one observation, then read unbounded | Fixed: the opened handle is checked and at most the limit plus one byte is read (`corpus_files`) |
+| 9 | P2 | Bundle provenance is inferred from the directory | Fixed: a bundle's own README is its record; the supplied poker programs are `vendored`; the exact Vaelii programs carry their upstream and revision |
+| 10 | P2 | `index` can write an index that `check` cannot read | Fixed: the rendered index is refused above the limit before it is written |
+| 11 | P3 | Regeneration makes the index owner-readable only | Fixed: written through a staged file with the existing file's permissions, or the umask's (test) |
+| 12 | P3 | The stale line is found after line endings are removed | Fixed: the first differing byte is located; a CRLF-only difference is reported on line 1 (test) |
+
+- Checks on `e4805e072`: the `zetesis-validation` and `zetesis-bench` tests
+  pass (25 index tests); Clippy on `zetesis-validation` and its docs pass with
+  warnings denied; `zetesis-corpus check` verifies 164 entries, 183 files and
+  3 panels.
+
+Re-review of `8b155a044`. Fixed in `bfdd6f54a`, after the one re-review and
+not reviewed again. All thirteen are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 13 | P1 | One change to a shared include cannot be retired id by id | Fixed: `retire` takes several ids and applies them together; a test changes two programs and shows one id alone is refused and both together pass |
+| 14 | P1 | Contracts built in code are identified by the function's name | Fixed: the entry records the SHA-256 of the contract the campaign constructor builds |
+| 15 | P1 | The staging file is truncated and followed, not created exclusively | Fixed: a uniquely named file created exclusively in the confined index directory, permissions set on its handle |
+| 16 | P2 | The runners' own entry names and curated ids are not aliases | Fixed: each bundle's manifest entry and each curated id are aliases (test) |
+| 17 | P2 | A second revision at one path leaves the earlier link empty | Fixed: a retirement records its program, and the new id links to the retirement at its place; a mutant linking by proposed id fails the test |
+| 18 | P2 | A program back at an earlier path is refused as changed | Fixed: registered entries are compared by content (digests and contract) at any place they have had (test) |
+| 19 | P2 | The originals directory may be a link outside the repository | Fixed: every directory given to a loader is confined first; a mutant without it fails the test |
+| 20 | P2 | The bundle loader reads before the root is confined | Fixed: the root is resolved and confined before admission (test) |
+| 21 | P2 | Rows with other constants point at the default-size contract | Fixed: such rows carry `"qualification": "reference"` (test) |
+| 22 | P2 | The contract digest follows the build's map order | Fixed: keys are sorted by the index itself (test) |
+| 23 | P2 | A missing provenance record passes | Fixed: every record must be a regular file in the repository (test) |
+| 24 | P2 | Replacement links are not checked | Fixed: each link must name an id and chains must not cycle (tests) |
+| 25 | P3 | A test finds the retirement by position | Fixed: by id |
+
+- Checks on `bfdd6f54a`: the `zetesis-validation` and `zetesis-bench` tests
+  pass (37 index tests); Clippy on `zetesis-validation` and its docs pass with
+  warnings denied; `zetesis-corpus check` verifies 164 entries, 183 files and
+  3 panels.

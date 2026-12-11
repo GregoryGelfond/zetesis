@@ -18,6 +18,14 @@ const VAELII_MANIFEST_SHA256: &str =
 const VAELII_EXACT_MANIFEST_SHA256: &str =
     "4d3c20133189f46128d0a487e536b3c6ee20cb1a3baf153415be7f20976080fa";
 
+/// The reviewed bundles that follow the correctness catalog, in order: each
+/// manifest, relative to the examples directory, with its sealed digest.
+pub(crate) const BUNDLES: [(&str, &str); 3] = [
+    ("family-crossing/manifest.json", FAMILY_MANIFEST_SHA256),
+    ("vaelii-reconstructed/manifest.json", VAELII_MANIFEST_SHA256),
+    ("vaelii-exact/manifest.json", VAELII_EXACT_MANIFEST_SHA256),
+];
+
 /// Assemble the original 94 cases, integrated Family Crossing, 13 of the 14
 /// reconstructed Vaelii-shaped workloads (`sg1k` is in the `vaelii-slow`
 /// supplement) and the 9 exact Vaelii test programs
@@ -38,26 +46,17 @@ pub fn workloads(
     root: &Path,
     limits: WorkloadLimits,
 ) -> Result<Vec<Workload>, Error> {
-    let manifest = root.join("family-crossing/manifest.json");
     let mut workloads = catalog
         .cases()
         .iter()
         .map(|case| Workload::original(catalog, case.path(), limits))
         .collect::<Result<Vec<_>, _>>()?;
-    workloads.extend(bundles::load_reviewed(
-        &manifest,
-        limits,
-        FAMILY_MANIFEST_SHA256,
-    )?);
-    workloads.extend(bundles::load_reviewed(
-        &root.join("vaelii-reconstructed/manifest.json"),
-        limits,
-        VAELII_MANIFEST_SHA256,
-    )?);
-    workloads.extend(bundles::load_reviewed(
-        &root.join("vaelii-exact/manifest.json"),
-        limits,
-        VAELII_EXACT_MANIFEST_SHA256,
-    )?);
+    for (manifest, sha256) in BUNDLES {
+        workloads.extend(bundles::load_reviewed(
+            &root.join(manifest),
+            limits,
+            sha256,
+        )?);
+    }
     Ok(workloads)
 }

@@ -70,8 +70,60 @@ pub const MANIFEST_SHA256: &str =
 /// follow the oracle's pin in `validation/clingo-version`.
 const REFERENCE_TOOLCHAIN: &str = "clingo version 5.8.2";
 
-const SUDOKU_SHA256: &str = "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
-const EINSTEIN_SHA256: &str = "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
+pub(crate) const SUDOKU_SHA256: &str =
+    "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
+pub(crate) const EINSTEIN_SHA256: &str =
+    "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
+/// The Sudoku workload's entry, relative to the examples directory.
+pub(crate) const SUDOKU_ENTRY: &str = "sudoku.lp";
+/// The optional Einstein workload's entry, relative to the examples directory.
+pub(crate) const EINSTEIN_ENTRY: &str = "einstein-riddle.lp";
+
+/// One step of the suite, in its order; the optional Einstein case follows.
+pub(crate) enum Step {
+    /// The scalability manifest's fixture at this position, at each size of
+    /// its scaling constant.
+    Scaled {
+        fixture: usize,
+        sizes: &'static [i32],
+    },
+    /// An unchanged correctness case.
+    Original(super::Case),
+    /// The authored Sudoku grid.
+    Sudoku,
+}
+
+/// The suite's twenty required workloads, in order.
+pub(crate) const STEPS: [Step; 10] = [
+    Step::Scaled {
+        fixture: 0,
+        sizes: &[8, 9, 10],
+    },
+    Step::Scaled {
+        fixture: 1,
+        sizes: &[5, 6, 7],
+    },
+    Step::Scaled {
+        fixture: 2,
+        sizes: &[5, 6, 8],
+    },
+    Step::Scaled {
+        fixture: 3,
+        sizes: &[8],
+    },
+    Step::Original(super::Case::Queens02),
+    Step::Original(super::Case::Send),
+    Step::Original(super::Case::TaskAllocation),
+    Step::Sudoku,
+    Step::Scaled {
+        fixture: 4,
+        sizes: &[30, 100, 300],
+    },
+    Step::Scaled {
+        fixture: 5,
+        sizes: &[12, 20, 30],
+    },
+];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -188,7 +240,7 @@ pub fn sudoku(root: &Path, limits: WorkloadLimits) -> Result<Workload, Error> {
     Workload::authored(
         AuthoredProgram {
             root,
-            entry: "sudoku.lp",
+            entry: SUDOKU_ENTRY,
             sha256: SUDOKU_SHA256,
             contract: &contract,
         },
@@ -217,7 +269,7 @@ pub fn einstein(root: &Path, limits: WorkloadLimits) -> Result<Workload, Error> 
     Workload::authored(
         AuthoredProgram {
             root,
-            entry: "einstein-riddle.lp",
+            entry: EINSTEIN_ENTRY,
             sha256: EINSTEIN_SHA256,
             contract: &contract,
         },
@@ -243,25 +295,20 @@ pub fn workloads(
 ) -> Result<Vec<Workload>, Error> {
     let fixtures = fixtures(root, limits)?;
     let mut result = Vec::with_capacity(21);
-    let sizes: [&[i32]; 4] = [&[8, 9, 10], &[5, 6, 7], &[5, 6, 8], &[8]];
-    let (established, arithmetic) = fixtures.split_at(sizes.len());
-    for (fixture, sizes) in established.iter().zip(sizes) {
-        for &size in sizes {
-            result.push(workload(root, fixture, size, limits)?);
-        }
-    }
-    for case in [
-        super::Case::Queens02,
-        super::Case::Send,
-        super::Case::TaskAllocation,
-    ] {
-        result.push(Workload::original(corpus, case.path(), limits)?);
-    }
-    result.push(sudoku(root, limits)?);
-    let arithmetic_sizes: [&[i32]; 2] = [&[30, 100, 300], &[12, 20, 30]];
-    for (fixture, sizes) in arithmetic.iter().zip(arithmetic_sizes) {
-        for &size in sizes {
-            result.push(workload(root, fixture, size, limits)?);
+    for step in &STEPS {
+        match step {
+            Step::Scaled { fixture, sizes } => {
+                let fixture = fixtures
+                    .get(*fixture)
+                    .ok_or(Error::Configuration("unsupported scalability manifest"))?;
+                for &size in *sizes {
+                    result.push(workload(root, fixture, size, limits)?);
+                }
+            }
+            Step::Original(case) => {
+                result.push(Workload::original(corpus, case.path(), limits)?);
+            }
+            Step::Sudoku => result.push(sudoku(root, limits)?),
         }
     }
     if include_einstein {

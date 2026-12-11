@@ -38,6 +38,9 @@ if [ "$mode" = portable ] || [ "$mode" = full ]; then
     esac
     cargo fmt --all -- --check
     cargo test --locked --workspace --all-features --no-fail-fast
+    # The corpus index must equal what the manifests and files give
+    # (rulings 0002 and 0017); the refusal names how to regenerate it.
+    cargo run --locked -q -p zetesis-validation --bin zetesis-corpus -- check .
     cargo test --locked -p zetesis-cli -p zetesis-solve -p zetesis-engine -p zetesis --no-default-features --no-fail-fast
     # The default install's front: the CPU-only command line that hands GPU
     # requests to the sibling the installer builds beside it. A fixed identity

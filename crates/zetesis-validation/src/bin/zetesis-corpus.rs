@@ -4,7 +4,7 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use zetesis_validation::curated::{self, Limits};
-use zetesis_validation::{examples, selected};
+use zetesis_validation::{corpus_index, examples, selected};
 
 #[derive(Parser)]
 #[command(
@@ -42,6 +42,32 @@ enum Action {
     /// Verify retained source bytes, license, assertion excerpts and model contracts.
     Verify {
         /// Curated directory containing manifest.json and programs/.
+        root: PathBuf,
+    },
+    /// Write validation/corpus/index.json from the manifests and the files.
+    Index {
+        /// Repository root.
+        #[arg(default_value = ".")]
+        root: PathBuf,
+    },
+    /// Retire ids of validation/corpus/index.json whose bytes or contract
+    /// changed, or whose programs are gone, together, and rewrite the index.
+    Retire {
+        /// The ids to retire; one change that affects several retires them
+        /// together.
+        #[arg(required = true)]
+        ids: Vec<String>,
+        /// Why it is retired; kept in the index.
+        #[arg(long)]
+        reason: String,
+        /// Repository root.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+    },
+    /// Require validation/corpus/index.json to match the manifests and the files.
+    Check {
+        /// Repository root.
+        #[arg(default_value = ".")]
         root: PathBuf,
     },
 }
@@ -96,6 +122,44 @@ fn execute(options: Options) -> Result<ExitCode, Box<dyn std::error::Error>> {
             });
         }
         Action::Verify { root } => curated::open(&root, Limits::default())?,
+        Action::Index { root } => {
+            let index = corpus_index::write(&root)?;
+            write_json(&serde_json::json!({
+                "schema": 1,
+                "index": corpus_index::INDEX_PATH,
+                "entries": index.entries.len(),
+                "panels": index.panels.len(),
+                "retired": index.retired.len(),
+            }))?;
+            return Ok(ExitCode::SUCCESS);
+        }
+        Action::Retire { ids, reason, root } => {
+            let index = corpus_index::retire(&root, &ids, &reason)?;
+            let retired: Vec<_> = index
+                .retired
+                .iter()
+                .filter(|record| ids.contains(&record.id))
+                .map(|record| serde_json::json!({"id": record.id, "replaced_by": record.replaced_by}))
+                .collect();
+            write_json(&serde_json::json!({
+                "schema": 1,
+                "index": corpus_index::INDEX_PATH,
+                "retired": retired,
+            }))?;
+            return Ok(ExitCode::SUCCESS);
+        }
+        Action::Check { root } => {
+            let summary = corpus_index::check(&root)?;
+            write_json(&serde_json::json!({
+                "schema": 1,
+                "index": corpus_index::INDEX_PATH,
+                "integrity": "verified",
+                "entries": summary.entries,
+                "files": summary.files,
+                "panels": summary.panels,
+            }))?;
+            return Ok(ExitCode::SUCCESS);
+        }
     };
     let report = serde_json::json!({"schema":1,"integrity":"verified","semantic_solver_run":false,"manifest_sha256":curated::MANIFEST_SHA256,"cases":corpus.cases().len(),"full_model_occurrences":corpus.cases().iter().map(|case|case.contract().full_models().len()).sum::<usize>()});
     write_json(&report)?;
