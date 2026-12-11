@@ -1,8 +1,8 @@
 # Code survey at 0e2888fc: macOS addendum
 
 This addendum repeats two of the [survey](survey-0012.md)'s measurements on
-macOS and records the ones the survey's review asked for. Every run read the
-source at `0e2888fc689474799bf32d4a052b5100801feb8c`, in a clean detached
+macOS and records the ones the survey's review asked for. The dryer and udeps runs read
+the source at `0e2888fc689474799bf32d4a052b5100801feb8c`, in a clean detached
 checkout. Host: Apple M4 Pro, macOS 27.2 (Darwin 27.2.0), arm64.
 Linux was not run for this addendum.
 
@@ -145,3 +145,56 @@ unused dependencies:
 The checkout path in the first line is shortened here. Stderr has 552
 lines; its `warning` and `error` lines, counted with `sort | uniq -c`, equal
 the survey's 16 distinct lines with the same counts.
+
+## Full check, target size and CRAP
+
+These measurements read the WP-00 head, `41ee08cbc`, not `0e2888fc`. That
+head changes no crate source, `Cargo.toml` or `Cargo.lock` relative to the
+0.10.0 integration head `678f57353`. `scripts/check.sh full` ran in split
+form, with `cargo clean` between proofs and coverage:
+
+| Step | Exit | Seconds | `target/` after (GiB) |
+| --- | ---: | ---: | ---: |
+| portable | 0 | 699 | 19.3 |
+| book | 0 | 32 | 21.0 |
+| oracle | 0 | 117 | (rerun alone) |
+| proofs | 0 | 37 | 21.0 |
+| `cargo clean` | 0 | 5 | 0 |
+| coverage | 0 | 1434 | 15.8 |
+| compatibility report | 0 | 170 | (before coverage) |
+
+The book step took `target/` over the 20 GiB cap, so on this host another
+`cargo clean` between portable and book keeps a full run under it.
+
+Coverage, with cargo-llvm-cov 0.8.7:
+
+| Population | Regions | Functions | Lines |
+| --- | ---: | ---: | ---: |
+| workspace | 89.64% | 89.97% | 92.42% |
+| CPU-only solver, API and CLI | 89.13% | 93.27% | 91.94% |
+
+CRAP: crapper 0.1.0 (`fdd0c013`) over an LCOV export of the workspace
+population, with the coverage gate's ignore pattern. crapper scores any file
+absent from the LCOV as 0 percent covered, so it was given the LCOV's own 909
+files. Of 11,894 functions, 198 score above 30:
+
+| Crate | Functions over 30 |
+| --- | ---: |
+| `zetesis_ferraris` | 54 |
+| `zetesis_themelios` | 54 |
+| `zetesis_wgpu` | 28 |
+| `zetesis_cli` | 15 |
+| `zetesis_validation` | 9 |
+| `zetesis_algebra` | 8 |
+| `zetesis_core` | 8 |
+| `zetesis_solve` | 8 |
+| `zetesis_domain` | 4 |
+| `zetesis_bench` | 2 |
+| `zetesis_engine` | 2 |
+| `zetesis_maintenance` | 2 |
+| `zetesis_objective` | 2 |
+| `zetesis_stable` | 2 |
+
+About 30 of the 198 are GPU device functions, at 0 percent in this CPU
+population; their scores wait for device coverage. The 198 functions are
+classified with the dryer pairs at the start of the cleanup work package.
