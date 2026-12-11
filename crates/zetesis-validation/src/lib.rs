@@ -5,6 +5,7 @@ pub mod answers;
 pub mod backend_check;
 pub mod curated;
 pub mod corpus_comparison;
+pub mod corpus_index;
 mod corpus_files;
 mod digest;
 mod phase;
