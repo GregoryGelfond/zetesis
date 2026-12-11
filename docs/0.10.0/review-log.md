@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 82 |
+| Defects the review caught | 95 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -247,5 +247,29 @@ not reviewed again.
 
 - Checks on `e4805e072`: the `zetesis-validation` and `zetesis-bench` tests
   pass (25 index tests); Clippy on `zetesis-validation` and its docs pass with
+  warnings denied; `zetesis-corpus check` verifies 164 entries, 183 files and
+  3 panels.
+
+Re-review of `8b155a044`. Fixed in `bfdd6f54a`, after the one re-review and
+not reviewed again. All thirteen are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 13 | P1 | One change to a shared include cannot be retired id by id | Fixed: `retire` takes several ids and applies them together; a test changes two programs and shows one id alone is refused and both together pass |
+| 14 | P1 | Contracts built in code are identified by the function's name | Fixed: the entry records the SHA-256 of the contract the campaign constructor builds |
+| 15 | P1 | The staging file is truncated and followed, not created exclusively | Fixed: a uniquely named file created exclusively in the confined index directory, permissions set on its handle |
+| 16 | P2 | The runners' own entry names and curated ids are not aliases | Fixed: each bundle's manifest entry and each curated id are aliases (test) |
+| 17 | P2 | A second revision at one path leaves the earlier link empty | Fixed: a retirement records its program, and the new id links to the retirement at its place; a mutant linking by proposed id fails the test |
+| 18 | P2 | A program back at an earlier path is refused as changed | Fixed: registered entries are compared by content (digests and contract) at any place they have had (test) |
+| 19 | P2 | The originals directory may be a link outside the repository | Fixed: every directory given to a loader is confined first; a mutant without it fails the test |
+| 20 | P2 | The bundle loader reads before the root is confined | Fixed: the root is resolved and confined before admission (test) |
+| 21 | P2 | Rows with other constants point at the default-size contract | Fixed: such rows carry `"qualification": "reference"` (test) |
+| 22 | P2 | The contract digest follows the build's map order | Fixed: keys are sorted by the index itself (test) |
+| 23 | P2 | A missing provenance record passes | Fixed: every record must be a regular file in the repository (test) |
+| 24 | P2 | Replacement links are not checked | Fixed: each link must name an id and chains must not cycle (tests) |
+| 25 | P3 | A test finds the retirement by position | Fixed: by id |
+
+- Checks on `bfdd6f54a`: the `zetesis-validation` and `zetesis-bench` tests
+  pass (37 index tests); Clippy on `zetesis-validation` and its docs pass with
   warnings denied; `zetesis-corpus check` verifies 164 entries, 183 files and
   3 panels.
