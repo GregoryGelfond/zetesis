@@ -24,6 +24,7 @@ pub(crate) fn check_definitions_in(
     parsed: &Parse<ast::Program>,
     limits: ExpansionLimits,
     names: &mut BTreeMap<String, Location>,
+    bound: &crate::ConstantBindings,
 ) -> Result<(), ExpansionFailure> {
     for statement in parsed.tree().statements() {
         let ast::Statement::Const(constant) = statement else {
@@ -38,6 +39,11 @@ pub(crate) fn check_definitions_in(
         let Some(name) = constant.name() else {
             return Err(unsupported(ProfileFeature::Statement, location).into());
         };
+        // A bound name's definitions are all replaced, so they cannot clash;
+        // the resolved program's constants are counted again in `resolve`.
+        if bound.binds(name.text()) {
+            continue;
+        }
         if let Some(first) = names.insert(name.text().to_owned(), location) {
             return Err(ExpansionFailure::DuplicateConstant {
                 name: name.text().to_owned(),
@@ -540,7 +546,7 @@ pub(crate) fn normalize_node(
     }
 }
 
-fn constant_name(symbol: &Symbol) -> Option<&str> {
+pub(crate) fn constant_name(symbol: &Symbol) -> Option<&str> {
     match symbol {
         Symbol::Function {
             name,

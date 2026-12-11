@@ -53,10 +53,11 @@ pub struct Options {
     pub additional_inputs: Vec<PathBuf>,
     /// Give a program constant a value, as clingo's `-c`; repeatable.
     ///
-    /// The value replaces the program's own `#const NAME = ...` and defines
-    /// NAME when the program has none. It must be one ground term, such as
-    /// `10`, `a`, `"text"` or `(1,b)`. Each name may be given once.
-    #[arg(short = 'c', long = "const", value_name = "NAME=VALUE", value_parser = values::constant)]
+    /// The value replaces every `#const NAME = ...` of the program and
+    /// defines NAME when the program has none. It is one term without
+    /// variables, such as `10`, `a`, `"text"`, `(1,b)` or `m+1`, and may name
+    /// other constants. Each name may be given once.
+    #[arg(short = 'c', long = "const", value_name = "NAME=VALUE")]
     pub constants: Vec<String>,
     /// Execution backend: cpu (the default) or gpu.
     // clap lists an argument's possible values in both helps or hides them from
@@ -376,8 +377,11 @@ impl Options {
     pub fn constant_bindings(
         &self,
     ) -> Result<zetesis_themelios::ConstantBindings, crate::RunError> {
-        zetesis_themelios::ConstantBindings::parse(self.constants.iter().map(String::as_str))
-            .map_err(|error| crate::RunError::Constants(Box::new(error)))
+        zetesis_themelios::ConstantBindings::parse(
+            self.constants.iter().map(String::as_str),
+            self.resources().admission_options(),
+        )
+        .map_err(|error| crate::RunError::Constants(Box::new(error)))
     }
 
     /// The same ordinary resource policy used by the library engine.

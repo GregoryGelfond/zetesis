@@ -25,7 +25,8 @@ The first addition under this rule is `-c`/`--const NAME=VALUE`
 
 ### Additive
 
-- `zetesis_themelios::ConstantBindings` and `ConstantBindingError`
+- `zetesis_themelios::ConstantBindings` (`parse` under a source's
+  `AdmissionOptions`, `merge`, `is_empty`) and `ConstantBindingError`
   (non-exhaustive).
 - `ParsedSource::with_constants`, `ParsedSource::constants`,
   `SourceBundle::with_constants` and `SourceBundle::constants`.

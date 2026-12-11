@@ -259,7 +259,14 @@ pub(crate) fn bundle(
     }
     report_bundle_sources(&bundle, diagnostics)?;
     validate_formula(options)?;
-    let bundle = bundle.with_constants(options.constant_bindings()?);
+    // A caller may have bound constants on the bundle already; `--const`
+    // adds to them, and a name bound in both is refused.
+    let constants = bundle
+        .constants()
+        .clone()
+        .merge(options.constant_bindings()?)
+        .map_err(|error| RunError::Constants(Box::new(error)))?;
+    let bundle = bundle.with_constants(constants);
     if let Some(report) =
         crate::publication::check_cancellation(renderer, diagnostics, cancellation, phases)?
     {

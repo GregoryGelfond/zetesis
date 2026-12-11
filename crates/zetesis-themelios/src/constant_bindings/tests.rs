@@ -1,8 +1,10 @@
 use super::{ConstantBindingError, ConstantBindings};
-use crate::{AdmissionOptions, ExpansionLimits, FormulaLimits, ParsedSource};
+use crate::{AdmissionOptions, ExpansionLimits, FormulaLimits, InputLimit, ParsedSource};
 
 fn atoms(program: &str, definitions: &[&str]) -> usize {
-    let bindings = ConstantBindings::parse(definitions.iter().copied()).expect("valid bindings");
+    let bindings =
+        ConstantBindings::parse(definitions.iter().copied(), AdmissionOptions::default())
+            .expect("valid bindings");
     ParsedSource::new(program.into(), AdmissionOptions::default())
         .expect("parsed")
         .with_constants(bindings)
@@ -57,7 +59,7 @@ fn spaces_around_the_sign_are_accepted() {
 }
 
 fn refused(definition: &str) -> ConstantBindingError {
-    ConstantBindings::parse([definition]).expect_err("refused binding")
+    ConstantBindings::parse([definition], AdmissionOptions::default()).expect_err("refused binding")
 }
 
 #[test]
@@ -102,13 +104,15 @@ fn a_value_with_a_variable_is_refused() {
 
 #[test]
 fn a_name_bound_twice_is_refused() {
-    let error = ConstantBindings::parse(["n=1", "n=2"]).expect_err("refused binding");
+    let error = ConstantBindings::parse(["n=1", "n=2"], AdmissionOptions::default())
+        .expect_err("refused binding");
     assert!(matches!(error, ConstantBindingError::Duplicate { ref name } if name == "n"));
 }
 
 #[test]
 fn an_empty_list_binds_nothing() {
-    let bindings = ConstantBindings::parse(std::iter::empty::<&str>()).expect("empty bindings");
+    let bindings = ConstantBindings::parse(std::iter::empty::<&str>(), AdmissionOptions::default())
+        .expect("empty bindings");
     assert!(bindings.is_empty());
 }
 
@@ -129,7 +133,9 @@ fn bundle_atoms(definitions: &[&str]) -> usize {
     let entry = root.join("entry.lp");
     std::fs::write(&entry, format!("#include \"{}\". p(1..n).", part.display()))
         .expect("written entry");
-    let bindings = ConstantBindings::parse(definitions.iter().copied()).expect("valid bindings");
+    let bindings =
+        ConstantBindings::parse(definitions.iter().copied(), AdmissionOptions::default())
+            .expect("valid bindings");
     let bundle = crate::SourceBundle::load(&entry, crate::BundleLimits::default())
         .expect("loaded bundle")
         .with_constants(bindings);
@@ -155,4 +161,133 @@ fn a_binding_replaces_a_value_from_an_included_file() {
 #[test]
 fn an_included_value_holds_without_a_binding() {
     assert_eq!(bundle_atoms(&[]), 2);
+}
+
+#[test]
+fn a_binding_replaces_every_program_definition_of_its_name() {
+    assert_eq!(atoms("#const n = 1. #const n = 2. p(1..n).", &["n=3"]), 3);
+}
+
+#[test]
+fn two_program_definitions_of_an_unbound_name_are_still_refused() {
+    let bindings = ConstantBindings::parse(["m=1"], AdmissionOptions::default()).expect("valid");
+    let failure = ParsedSource::new(
+        "#const n = 1. #const n = 2. p(n).".into(),
+        AdmissionOptions::default(),
+    )
+    .expect("parsed")
+    .with_constants(bindings)
+    .prepare_formula(ExpansionLimits::default(), FormulaLimits::default())
+    .expect_err("duplicate definition");
+    assert!(format!("{:?}", failure.error()).contains("DuplicateConstant"));
+}
+
+#[test]
+fn a_value_may_name_a_program_constant() {
+    assert_eq!(atoms("#const m = 3. p(1..n).", &["n=m"]), 3);
+}
+
+#[test]
+fn a_value_may_name_another_bound_constant() {
+    assert_eq!(atoms("p(1..n).", &["n=m", "m=2"]), 2);
+}
+
+#[test]
+fn a_value_that_contains_its_own_name_is_a_cycle() {
+    let bindings = ConstantBindings::parse(["n=f(n)"], AdmissionOptions::default()).expect("valid");
+    let failure = ParsedSource::new("p(n).".into(), AdmissionOptions::default())
+        .expect("parsed")
+        .with_constants(bindings)
+        .prepare_formula(ExpansionLimits::default(), FormulaLimits::default())
+        .expect_err("cyclic definition");
+    assert!(format!("{:?}", failure.error()).contains("ConstantCycle"));
+}
+
+fn limited(definitions: &[&str], options: AdmissionOptions) -> ConstantBindingError {
+    ConstantBindings::parse(definitions.iter().copied(), options).expect_err("over a limit")
+}
+
+#[test]
+fn a_value_deeper_than_the_source_limit_is_refused() {
+    // Sixty nested terms pass the parser but exceed the default depth of
+    // 128 syntax nodes, as the same `#const` in a source file would.
+    let value = format!("{}a{}", "f(".repeat(60), ")".repeat(60));
+    let error = limited(&[&format!("n={value}")], AdmissionOptions::default());
+    assert!(
+        matches!(
+            error,
+            ConstantBindingError::Limit {
+                resource: InputLimit::SyntaxDepth,
+                ..
+            }
+        ),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn definition_bytes_are_counted_together() {
+    // Each three-byte definition fits under five bytes alone; the two do not.
+    let options = AdmissionOptions {
+        max_source_bytes: 5,
+        ..AdmissionOptions::default()
+    };
+    let error = limited(&["n=1", "m=2"], options);
+    assert!(
+        matches!(
+            error,
+            ConstantBindingError::Limit {
+                resource: InputLimit::SourceBytes,
+                observed: 6,
+                ..
+            }
+        ),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn syntax_nodes_are_counted_together() {
+    // The smallest node limit one definition fits under; the two exceed it.
+    let fits = |max_syntax_nodes| {
+        let options = AdmissionOptions {
+            max_syntax_nodes,
+            ..AdmissionOptions::default()
+        };
+        ConstantBindings::parse(["n=1"], options).is_ok()
+    };
+    let max_syntax_nodes = (1..1_000)
+        .find(|&limit| fits(limit))
+        .expect("a fitting limit");
+    let options = AdmissionOptions {
+        max_syntax_nodes,
+        ..AdmissionOptions::default()
+    };
+    let error = limited(&["n=1", "m=2"], options);
+    assert!(
+        matches!(
+            error,
+            ConstantBindingError::Limit {
+                resource: InputLimit::SyntaxNodes,
+                ..
+            }
+        ),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn merging_disjoint_bindings_keeps_both() {
+    let first = ConstantBindings::parse(["n=1"], AdmissionOptions::default()).expect("valid");
+    let second = ConstantBindings::parse(["m=2"], AdmissionOptions::default()).expect("valid");
+    let merged = first.merge(second).expect("disjoint");
+    assert!(merged.binds("n") && merged.binds("m"));
+}
+
+#[test]
+fn merging_bindings_of_one_name_is_refused() {
+    let first = ConstantBindings::parse(["n=1"], AdmissionOptions::default()).expect("valid");
+    let second = ConstantBindings::parse(["n=1"], AdmissionOptions::default()).expect("valid");
+    let error = first.merge(second).expect_err("shared name");
+    assert!(matches!(error, ConstantBindingError::Duplicate { ref name } if name == "n"));
 }

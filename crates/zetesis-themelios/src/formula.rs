@@ -1441,7 +1441,7 @@ fn prepare_source(
         .with_cancellation(cancellation);
     budget.poll(location)?;
     profile::check_formula(parsed, options, false)?;
-    extended::check_definitions_in(parsed, expansion, &mut BTreeMap::new())?;
+    extended::check_definitions_in(parsed, expansion, &mut BTreeMap::new(), source.constants())?;
     metadata::check_count(parsed, expansion, &mut 0)?;
     formula_ir::check_objectives(parsed, limits, &mut 0)?;
     let mut metadata = metadata::Builder::new(limits.metadata_storage);
@@ -1596,7 +1596,12 @@ fn prepare_bundle(
                 },
                 other => other,
             })?;
-        extended::check_definitions_in(source.parsed(), expansion, &mut definitions)?;
+        extended::check_definitions_in(
+            source.parsed(),
+            expansion,
+            &mut definitions,
+            bundle.constants(),
+        )?;
         metadata::check_count(source.parsed(), expansion, &mut metadata_count)?;
         formula_ir::check_objectives(source.parsed(), limits, &mut objective_count)?;
         budget.poll(site)?;
