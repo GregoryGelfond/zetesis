@@ -171,7 +171,9 @@ pub struct SourceBundle {
     working_directory: PathBuf,
     sources: Vec<BundleSource>,
     total_bytes: usize,
-    constants: ConstantBindings,
+    // Boxed: a bundle travels inside admission failures, and an inline map
+    // would widen every `Result` that carries one.
+    constants: Box<ConstantBindings>,
 }
 
 impl SourceBundle {
@@ -179,7 +181,7 @@ impl SourceBundle {
     /// any earlier bindings. See [`ConstantBindings`] for their meaning.
     #[must_use]
     pub fn with_constants(mut self, constants: ConstantBindings) -> Self {
-        self.constants = constants;
+        self.constants = Box::new(constants);
         self
     }
 
@@ -479,7 +481,7 @@ impl Loader {
                 working_directory,
                 sources: Vec::new(),
                 total_bytes: 0,
-                constants: ConstantBindings::default(),
+                constants: Box::default(),
             },
             ids: BTreeMap::new(),
             active: BTreeSet::new(),
