@@ -6,7 +6,7 @@ members = ["crates/*", "crates/zetesis/tests/fixtures/consumer"]
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-version = "0.9.0"
+version = "0.9.1"
 
 [profile.dev]
 # Keep source locations in backtraces without embedding full variable/type

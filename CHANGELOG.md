@@ -4,6 +4,8 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ## Unreleased
 
+## 0.9.1 — 2026-12-11
+
 ### Fixed
 
 - An interrupted optimization run now prints its incumbent model.
