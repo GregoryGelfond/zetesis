@@ -163,8 +163,16 @@ form, with `cargo clean` between proofs and coverage:
 | coverage | 0 | 1434 | 15.8 |
 | compatibility report | 0 | 170 | (before coverage) |
 
-The book step took `target/` over the 20 GiB cap, so on this host another
-`cargo clean` between portable and book keeps a full run under it.
+These are sizes at points of a split run, not the size an uninterrupted
+`check.sh full` leaves. The cleaning before coverage removes the portable and
+book artifacts, so no figure here is that size, and none can serve as the
+macOS denominator for ruling 0012 §8's per-pull-request comparison. That
+figure is not yet measured on this host.
+
+The 0.10.0 work on this Mac holds `target/` under 20 GiB as a host-local
+limit; ruling 0012 sets no fixed cap. The book step took `target/` to
+21.0 GiB, over that local limit, so a run here needs another `cargo clean`
+between portable and book to stay under it.
 
 Coverage, with cargo-llvm-cov 0.8.7:
 

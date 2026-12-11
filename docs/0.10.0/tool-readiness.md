@@ -18,9 +18,11 @@ Linux run exists, recorded below.
 
 `scripts/check.sh full` passed at `41ee08cbc` in split form: portable, book,
 oracle and proofs; then `cargo clean`; then coverage and the compatibility
-report. The `target/` directory reached 21.0 GiB after the book step. This
-is over the 20 GiB cap, so on this host a full run needs one more
-`cargo clean`, between portable and book.
+report. The `target/` directory reached 21.0 GiB after the book step,
+over the 20 GiB host-local limit this Mac holds for the 0.10.0 work (ruling
+0012 sets no fixed cap), so a run here needs one more `cargo clean`, between
+portable and book. The size an uninterrupted `check.sh full` leaves, which
+ruling 0012 §8 compares, is not yet measured on this host.
 
 ## Survey and review tools
 

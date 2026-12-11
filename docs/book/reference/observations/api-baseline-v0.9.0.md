@@ -3,7 +3,7 @@
 <!-- A dated record: its commands keep the spellings of the binaries it records. -->
 
 This record fixes the public Rust API baseline for the 0.10.0 work. It covers the four crates of ruling
-[0008](../../../rulings/0008-preserve-0.9.0.md) Ruling 7 (`zetesis`, `zetesis-solve`, `zetesis-engine`,
+[0008](https://github.com/GregoryGelfond/zetesis/blob/main/docs/rulings/0008-preserve-0.9.0.md) Ruling 7 (`zetesis`, `zetesis-solve`, `zetesis-engine`,
 `zetesis-cli`), and the four crate roots the 0.10.0 plan changes (`zetesis-ferraris`, `zetesis-algebra`,
 `zetesis-stable`, `zetesis-themelios`). Ruling 0008's rustdoc-JSON machine check does not exist yet, so this
 is the interim baseline.
@@ -42,7 +42,8 @@ features are used, as a git consumer receives them.
 `cargo semver-checks`: each of the four crates passes 208 checks, with 71 skipped, and reports "no semver
 update required".
 
-`cargo public-api`: the head's listing is byte-identical to the `v0.9.0` listing for all eight crates. The
+`cargo public-api`: the head's listing is byte-identical to the `v0.9.0` listing for all eight crates, as far
+as the listings resolve paths (see Limits for the facade's prelude). The
 [`v0.9.0` listings](api-v0.9.0/) are retained:
 
 | Crate | Lines | SHA-256 |
@@ -77,6 +78,13 @@ the listing diff for paths.
 
 ## Limits
 
+- The facade's prelude re-exports four external preludes by glob. The listing records each glob as written,
+  for example `pub use zetesis::prelude::<<themelios_solve::prelude::*>>`, and not the paths it brings in,
+  such as `zetesis::prelude::Agent`. If an item leaves one of those preludes, the listing stays
+  byte-identical while a consumer that imports the item stops compiling. Such a change arrives only through
+  the reviewed `themelios` pin, and the facade's consumer fixture compiles one `use z::prelude::*` test, but
+  neither names every item. The listing diff therefore does not cover the glob-imported paths; a resolved
+  listing of them is part of ruling 0008's machine check, which does not exist yet.
 - Default features only. `gpu` is a default of `zetesis-solve` and `zetesis-cli`, so their GPU items are
   listed. Items behind non-default features, and the surface of the CPU build (`--no-default-features`), are
   not listed separately.

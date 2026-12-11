@@ -5,8 +5,8 @@
 This record runs the byte-identity harness, `scripts/byte-identity.sh`, on the CPU corpus at the base commit
 `0e2888fc6`. It runs the base against itself, which is the harness's acceptance run, and the base against
 the 0.10.0 integration head `678f57353`. It is the baseline that later 0.10.0 changes are compared with
-(rulings [0008](../../../rulings/0008-preserve-0.9.0.md) Ruling 6 and
-[0000](../../../rulings/0000-standing-rulings.md) O2).
+(rulings [0008](https://github.com/GregoryGelfond/zetesis/blob/main/docs/rulings/0008-preserve-0.9.0.md) Ruling 6 and
+[0000](https://github.com/GregoryGelfond/zetesis/blob/main/docs/rulings/0000-standing-rulings.md) O2).
 
 ## What the harness compares
 
