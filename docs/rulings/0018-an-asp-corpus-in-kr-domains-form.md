@@ -61,13 +61,19 @@ Picked, 2026-12-11, America/Chicago (each a typed message):
 - Picked, on the renaming's effect on paths taken from kr-domains: "I have no objection to this
   renaming and this is not \"kr-domains\" this is a corpus that takes items from kr-domains. Whether I
   modify kr-domains is not germane to the discussion of zetesis"
+- Picked, on the drafter's questions whether rule 6 covers clingo's and Vaelii's programs, whether
+  the recast ruling may have another review, and whether the version 2 manifest forms may be removed
+  without a 0.9.x deprecation release: "I approve of extending the ruling to the Vaelii and clingo
+  corpus (and any others we choose to introduce later. We should have a clear means of adding new
+  items to the corpus. You can do another astra review. I approve of (3)"
 
 Meaning: the owner decided, in those messages: an ASP corpus with no run-time generators; programs
 filed by problem in one flat level under a top-level `corpus/`, with domain models, instances, shared
 plain data and standalone programs; contracts in standalone programs and in instances; named batches
 read by the runner; the language common to clingo and zetesis; elenctic contracts in current syntax
-on every file it can check; items taken from kr-domains as the corpus's own copies; and completeness
-before the solver work. The names `domains/` and `standalone/`, the sibling placement of `shared/`,
+on every file it can check; items taken from kr-domains, clingo, Vaelii or any later source as the
+corpus's own copies; a clear means of adding items; the removal of the version 2 manifest forms
+without a deprecation release; and completeness before the solver work. The names `domains/` and `standalone/`, the sibling placement of `shared/`,
 and the rules below that state what a contract must contain and what `zetesis-corpus check`
 refuses are the drafter's proposal for his confirmation.
 
@@ -148,17 +154,28 @@ corpus is not yet what these messages ask:
    states. A program without a completed verdict (a reference that timed out) is `unqualified`: it
    keeps its id and evidence, has no contract and is in no qualified batch until a check completes.
 6. **Items taken from other sources are the corpus's copies.** Programs taken from kr-domains, clingo's
-   tests or Vaelii's examples are placed in the tree like any other and may be edited as the corpus
+   tests, Vaelii's examples or any source added later are placed in the tree like any other and may be edited as the corpus
    needs: paths and include lines, annotations, a size moved from the domain model to the instance.
    Each records its origin in the index: the source, its revision, its path there, its licence, the
    digest of the bytes taken, and the edits made. One copy of each item is kept; the corpus does not
    keep a pristine copy beside an edited one. This replaces 0002 Ruling 4's byte-exact requirement for
    corpus programs and amends the contributor guide's line on byte-exact corpus sources to match. The
    sources themselves are changed only by their owners.
-7. **Batches.** A batch is a named list of ids in its own file under `corpus/batches/`. It lists
+7. **Adding an item.** An item is added in one reviewed change, by one procedure, written in the
+   corpus README:
+   1. place its files under rule 3, in the problem's folder (a new problem gets a new folder), in the
+      graph form of rule 4 where it is a graph;
+   2. for a taken item, copy its licence to `licenses/` if it is new, and record its origin under
+      rule 6;
+   3. write its contract under rule 5, and check it with elenctic and clingo 5.8.3 and with zetesis;
+   4. run `zetesis-corpus index`, which gives each new program an id and refuses a changed or vanished
+      one;
+   5. add its ids to the batches that should run it;
+   6. run `zetesis-corpus check`, which must pass.
+8. **Batches.** A batch is a named list of ids in its own file under `corpus/batches/`. It lists
    instances and standalone programs, not problems, since a problem's sizes differ by batch. The
    runner runs a batch by name; today's panels (correctness, corpus, scalability) become batches.
-8. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
+9. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
    id. A recorded panel position is an occurrence, looked up by panel and position, not by case name:
    one case name can name several workloads (the 0.9.0 `series22` rows 17 and 18 both name
    `standalone/n-queens/variant-01.lp`, at different sizes), and several occurrences can be one
@@ -174,9 +191,9 @@ corpus is not yet what these messages ask:
    and the teaching examples 0002 keeps in `examples/`); a file in `corpus/` the index does not list;
    a batch naming an unknown id; an instance without a contract; a recorded occurrence or unscheduled
    entry with no id; and a graph in `shared/graphs/` outside rule 4.
-9. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
+10. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
    for corpus programs, replaces its Ruling 5's panels in the index with rule 7's batches, moves
-   0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 6.
+   0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 7.
 
 ## Consequences
 
@@ -199,9 +216,8 @@ Breaking for the measurement interfaces, under [0008](0008-preserve-0.9.0.md):
 the signature of `Workload::authored`, the `generated` cases of version 2 benchmark manifests and the
 `amendments` field of their `authored` and `corpus` cases stop working when the generation and
 amendment paths are removed, in 0.10.0. 0008 asks for a 0.9.x release that accepts both forms and
-warns first; this ruling does not schedule one. Breaking the manifest format without it needs the
-owner's explicit decision, as [0016](0016-rust-api-clean-break.md)'s route covers Rust interfaces
-only. The replacement is a batch of corpus ids; `docs/book/examples/workload.rs`, the benchmarking
+warns first; the owner decided to remove the manifest forms in 0.10.0 without one (his answer above),
+as [0016](0016-rust-api-clean-break.md)'s route covers Rust interfaces only. The replacement is a batch of corpus ids; `docs/book/examples/workload.rs`, the benchmarking
 manual, the changelog and `docs/0.10.0/api-changes.md` change with it. The solver, its library and
 the CLI's solving behaviour are not affected.
 
