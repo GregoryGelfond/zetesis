@@ -12,7 +12,10 @@ fn values(
     computation: &Computation<'_, '_>,
     location: crate::ProgramSite,
 ) -> Vec<Value> {
+    // A rejection before a later bind leaves that variable unset. The charge
+    // is the observation; the missing term is not part of the row.
     (0..binding.len())
+        .filter(|&slot| binding.is_bound(slot, location).unwrap())
         .map(|slot| {
             computation
                 .read()
@@ -260,9 +263,28 @@ fn comparisons_last(body: &mut Vec<crate::formula_ir::LiteralIr>) {
     *body = rest;
 }
 
+fn keep_body_order(_body: &mut Vec<crate::formula_ir::LiteralIr>) {}
+
+/// The planner emits a worker-pure comparison before the residual binds, so the
+/// worker filters it and replay never sees the rejected row. Place it after the
+/// first bind and before the last: the suffix still contains it, and a miss
+/// still has a bind ahead of it.
+fn comparison_before_the_last_bind(body: &mut Vec<crate::formula_ir::LiteralIr>) {
+    let compare_at = body
+        .iter()
+        .position(|literal| matches!(literal, crate::formula_ir::LiteralIr::Compare(_)))
+        .unwrap_or_else(|| panic!("no comparison"));
+    let compare = body.remove(compare_at);
+    let last_bind = body
+        .iter()
+        .rposition(|literal| matches!(literal, crate::formula_ir::LiteralIr::Bind { .. }))
+        .unwrap_or_else(|| panic!("no bind after the comparison"));
+    body.insert(last_bind, compare);
+}
+
 fn open_source(
     source: &str,
-    reorder: bool,
+    reorder: fn(&mut Vec<crate::formula_ir::LiteralIr>),
     run: impl for<'source> FnOnce(
         &'source crate::formula_ir::Prepared,
         &crate::formula_support::Support<'source>,
@@ -271,19 +293,17 @@ fn open_source(
     ),
 ) {
     let mut prepared = testing::prepare(source);
-    if reorder {
-        let rule = prepared
-            .program
-            .rules_without_facts_mut()
-            .iter_mut()
-            .find(|rule| {
-                rule.body
-                    .iter()
-                    .any(|literal| matches!(literal, crate::formula_ir::LiteralIr::Compare(_)))
-            })
-            .unwrap_or_else(|| panic!("no comparison in {source}"));
-        comparisons_last(&mut rule.body);
-    }
+    let rule = prepared
+        .program
+        .rules_without_facts_mut()
+        .iter_mut()
+        .find(|rule| {
+            rule.body
+                .iter()
+                .any(|literal| matches!(literal, crate::formula_ir::LiteralIr::Compare(_)))
+        })
+        .unwrap_or_else(|| panic!("no comparison in {source}"));
+    reorder(&mut rule.body);
     let program = prepared.program;
     let limits = prepared.limits;
     let location = prepared.location;
@@ -398,6 +418,7 @@ fn accepted_rows<'source>(
         limits,
         location,
     } = owner;
+    let waiting = super::waiting_residuals(&rule.body);
     let execution = SourceExecution::new();
     let admitted = CursorRows::prepare(rule, cursor, computation, limits, counters)
         .unwrap_or_else(|error| panic!("{source}: {error}"))
@@ -466,6 +487,7 @@ fn accepted_rows<'source>(
                 .expect("installed")
                 .replay_residuals(
                     skip,
+                    &waiting,
                     std::iter::empty(),
                     Context::new(computation, limits, counters, location),
                 )
@@ -486,6 +508,20 @@ fn accepted_rows<'source>(
 
 /// Each staged row, whether residual replay keeps it, and the work that replay charged.
 fn residual_kept(source: &str, reorder: bool) -> Vec<(bool, Vec<Value>, u64)> {
+    residual_ordered(
+        source,
+        if reorder {
+            comparisons_last
+        } else {
+            keep_body_order
+        },
+    )
+}
+
+fn residual_ordered(
+    source: &str,
+    reorder: fn(&mut Vec<crate::formula_ir::LiteralIr>),
+) -> Vec<(bool, Vec<Value>, u64)> {
     let mut kept = Vec::new();
     open_source(
         source,
@@ -531,4 +567,27 @@ fn a_comparison_inside_the_residual_suffix_rejects_the_other_symbol() {
         // this comparison; charging it again is a different receipt.
         assert_eq!(*work, 19, "{row:?}");
     }
+}
+
+#[test]
+fn a_non_waiting_comparison_rejects_before_the_later_bind_is_charged() {
+    let kept = residual_ordered(
+        "aw(w1,n1). aw(w2,n2). rw(a,1). rw(b,2).\n\
+         p(N,R,W,Q) :- aw(V1,N), rw(V2,R), W = V1, V2 = a, Q = V1.",
+        comparison_before_the_last_bind,
+    );
+    let rejected = kept
+        .iter()
+        .filter(|(accept, _, _)| !*accept)
+        .map(|(_, _, work)| *work)
+        .max();
+    let accepted = kept
+        .iter()
+        .filter(|(accept, _, _)| *accept)
+        .map(|(_, _, work)| *work)
+        .min();
+    let (Some(rejected), Some(accepted)) = (rejected, accepted) else {
+        panic!("need a rejected row and a kept row: {kept:?}");
+    };
+    assert!(rejected < accepted, "{kept:?}");
 }

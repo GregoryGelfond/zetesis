@@ -500,15 +500,16 @@ fn replay_plan(
     limits: &FormulaLimits,
     counters: &mut Counters,
     location: ProgramSite,
-) -> Result<(super::prime::ResidualSkip, bool), FormulaFailure> {
+) -> Result<(super::prime::ResidualSkip, Vec<bool>, bool), FormulaFailure> {
     let skip = if prepared.prime() {
         residual_skip(prepared, computation, limits, counters, location)?
     } else {
         super::prime::ResidualSkip::none()
     };
+    let waiting = binding::waiting_residuals(&prepared.base.rule.body);
     let owner_replay =
         prepared.prime() && super::prime::owner_replays(&prepared.base.rule.body, skip);
-    Ok((skip, owner_replay))
+    Ok((skip, waiting, owner_replay))
 }
 
 fn residual_skip(
@@ -759,7 +760,7 @@ pub(super) fn owner_replays(
     counters: &mut Counters,
 ) -> Result<bool, FormulaFailure> {
     replay_plan(prepared, computation, limits, counters, prepared.location())
-        .map(|(_, owner_replay)| owner_replay)
+        .map(|(_, _, owner_replay)| owner_replay)
 }
 
 /// All tasks and receipts must settle before this call. Batches are supplied in
@@ -786,7 +787,8 @@ pub(super) fn publish<'plan, 'source: 'plan>(
         support,
         Context::new(&*computation, limits, counters, location),
     )?;
-    let (skip, owner_replay) = replay_plan(prepared, computation, limits, counters, location)?;
+    let (skip, waiting, owner_replay) =
+        replay_plan(prepared, computation, limits, counters, location)?;
     let decided = decided(support, owner_replay, rule_index);
     let mut row_head = None;
     let mut assignment_head = None;
@@ -820,6 +822,7 @@ pub(super) fn publish<'plan, 'source: 'plan>(
                 )?;
                 if !values.replay_residuals(
                     skip,
+                    &waiting,
                     decided.iter().copied(),
                     Context::new(computation, limits, counters, location),
                 )? {
