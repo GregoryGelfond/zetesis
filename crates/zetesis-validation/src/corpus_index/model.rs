@@ -92,24 +92,24 @@ pub enum ContractRef {
         manifest: String,
         /// The case's key: its path or id in that manifest.
         case: String,
-        /// SHA-256 of the case's contract, as compact JSON with sorted keys.
+        /// SHA-256 of the case's contract, as canonical JSON.
         sha256: String,
     },
     /// A contract written in code, by its item path.
     Code {
         /// The Rust item that states the contract.
         code: String,
+        /// SHA-256 of the contract it builds, as canonical JSON.
+        sha256: String,
     },
 }
 
 impl ContractRef {
-    /// What identifies the contract's content: its digest, or the item that
-    /// states it in code.
+    /// The digest of the contract's content, wherever it is stated.
     #[must_use]
     pub fn identity(&self) -> &str {
         match self {
-            Self::Manifest { sha256, .. } => sha256,
-            Self::Code { code } => code,
+            Self::Manifest { sha256, .. } | Self::Code { sha256, .. } => sha256,
         }
     }
 }
@@ -192,6 +192,26 @@ pub struct PanelEntry {
     /// Constant values, by name, as terms.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub constants: BTreeMap<String, String>,
+    /// What qualifies this workload's answers.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub qualification: Qualification,
+}
+
+/// What qualifies a panel workload's answers.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Qualification {
+    /// The entry's contract.
+    #[default]
+    Contract,
+    /// A fresh complete reference enumeration: the entry's contract holds
+    /// for the program as written, not with these constants.
+    Reference,
+}
+
+/// Whether `value` is its type's default, which the index omits.
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 
 /// An id no longer in use.
@@ -200,6 +220,8 @@ pub struct PanelEntry {
 pub struct Retired {
     /// The retired id.
     pub id: String,
+    /// The program the id named when it was retired.
+    pub program: String,
     /// The id that replaced it, if any.
     pub replaced_by: Option<String>,
     /// Why it was retired.

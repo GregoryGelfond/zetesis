@@ -50,11 +50,13 @@ enum Action {
         #[arg(default_value = ".")]
         root: PathBuf,
     },
-    /// Retire an id of validation/corpus/index.json whose bytes or contract
-    /// changed, or whose program is gone, and rewrite the index.
+    /// Retire ids of validation/corpus/index.json whose bytes or contract
+    /// changed, or whose programs are gone, together, and rewrite the index.
     Retire {
-        /// The id to retire.
-        id: String,
+        /// The ids to retire; one change that affects several retires them
+        /// together.
+        #[arg(required = true)]
+        ids: Vec<String>,
         /// Why it is retired; kept in the index.
         #[arg(long)]
         reason: String,
@@ -131,18 +133,18 @@ fn execute(options: Options) -> Result<ExitCode, Box<dyn std::error::Error>> {
             }))?;
             return Ok(ExitCode::SUCCESS);
         }
-        Action::Retire { id, reason, root } => {
-            let index = corpus_index::retire(&root, &id, &reason)?;
-            let replaced_by = index
+        Action::Retire { ids, reason, root } => {
+            let index = corpus_index::retire(&root, &ids, &reason)?;
+            let retired: Vec<_> = index
                 .retired
                 .iter()
-                .find(|record| record.id == id)
-                .and_then(|record| record.replaced_by.clone());
+                .filter(|record| ids.contains(&record.id))
+                .map(|record| serde_json::json!({"id": record.id, "replaced_by": record.replaced_by}))
+                .collect();
             write_json(&serde_json::json!({
                 "schema": 1,
                 "index": corpus_index::INDEX_PATH,
-                "retired": id,
-                "replaced_by": replaced_by,
+                "retired": retired,
             }))?;
             return Ok(ExitCode::SUCCESS);
         }

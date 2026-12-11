@@ -4,8 +4,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::{
-    ContractRef, Entry, Error, File, INDEX_PATH, Index, Origin, OriginKind, build, check,
-    first_difference, registry, render, resolve, retire, write,
+    ContractRef, Entry, Error, File, INDEX_PATH, Index, Origin, OriginKind, Qualification, Retired,
+    build, check, collect::canonical_json, first_difference, registry, render, resolve, retire,
+    write,
 };
 use crate::digest::sha256;
 
@@ -53,8 +54,16 @@ fn append(root: &Path, path: &str, text: &str) {
 /// Append a comment to the unsealed two-QBF program and record its new
 /// digest in its manifest, so every manifest check still passes.
 fn change_two_qbf(root: &Path) {
-    let program = "examples/scalability/two-qbf/two_qbf.lp";
-    let manifest = "examples/scalability/two-qbf/manifest.json";
+    change_bundle_program(
+        root,
+        "examples/scalability/two-qbf/two_qbf.lp",
+        "examples/scalability/two-qbf/manifest.json",
+    );
+}
+
+/// Append a comment to an unsealed bundle's program and record its new
+/// digest in the bundle's manifest.
+fn change_bundle_program(root: &Path, program: &str, manifest: &str) {
     let before = sha256(&std::fs::read(root.join(program)).expect("the program"));
     append(root, program, "% changed\n");
     let after = sha256(&std::fs::read(root.join(program)).expect("the program"));
@@ -282,20 +291,40 @@ fn changed_bytes_under_a_registered_id_are_refused() {
 fn retiring_a_changed_id_gives_the_program_a_new_one() {
     let root = copy();
     change_two_qbf(root.path());
-    let index = retire(root.path(), TWO_QBF, "comment added").expect("retired");
+    let index = retire(root.path(), &[TWO_QBF.to_owned()], "comment added").expect("retired");
     let replacement = format!("{TWO_QBF}~2");
     assert!(index.entries.iter().any(|entry| entry.id == replacement));
-    assert_eq!(
-        index.retired[0].replaced_by.as_deref(),
-        Some(replacement.as_str())
+    let record = index
+        .retired
+        .iter()
+        .find(|record| record.id == TWO_QBF)
+        .expect("the retirement");
+    assert_eq!(record.replaced_by.as_deref(), Some(replacement.as_str()));
+    check(root.path()).expect("the rewritten index is current");
+}
+
+#[test]
+fn ids_changed_by_one_edit_retire_together() {
+    let root = copy();
+    change_two_qbf(root.path());
+    change_bundle_program(
+        root.path(),
+        "examples/scalability/two-qbf-parity/two_qbf_parity.lp",
+        "examples/scalability/two-qbf-parity/manifest.json",
     );
+    let both = [
+        TWO_QBF.to_owned(),
+        "scalability/two-qbf-parity/two_qbf_parity".to_owned(),
+    ];
+    retire(root.path(), &both[..1], "one").expect_err("the other id also changed");
+    retire(root.path(), &both, "comment added").expect("retired together");
     check(root.path()).expect("the rewritten index is current");
 }
 
 #[test]
 fn retiring_an_unknown_id_is_refused() {
     let root = copy();
-    let error = retire(root.path(), "no/such", "none").expect_err("an unknown id");
+    let error = retire(root.path(), &["no/such".to_owned()], "none").expect_err("an unknown id");
     assert!(matches!(error, Error::UnknownId { .. }), "{error}");
 }
 
@@ -426,4 +455,159 @@ fn a_new_program_does_not_take_a_moved_programs_id() {
         .map(|entry| (entry.program.as_str(), entry.id.as_str()))
         .collect();
     assert_eq!(ids, BTreeMap::from([("a2.lp", "a~2"), ("b.lp", "a")]));
+}
+
+#[test]
+fn a_program_back_at_an_earlier_path_keeps_its_id() {
+    let mut registered = entry("a", "b.lp", "1", "c");
+    registered.aliases = vec!["a.lp".to_owned(), "b.lp".to_owned()];
+    let derived = index(vec![entry("a", "a.lp", "1", "c")]);
+    let assigned = registry::assign(Some(&index(vec![registered])), derived).expect("assigned");
+    assert_eq!(assigned.entries[0].id, "a");
+}
+
+#[test]
+fn a_second_revision_links_its_replacement() {
+    // `a` was retired for `a~2`, which is now retired in turn.
+    let mut prior = index(Vec::new());
+    prior.retired = vec![
+        retired("a", "a.lp", Some("a~2")),
+        retired("a~2", "a.lp", None),
+    ];
+    let derived = index(vec![entry("a", "a.lp", "3", "c")]);
+    let assigned = registry::assign(Some(&prior), derived).expect("assigned");
+    assert_eq!(assigned.entries[0].id, "a~3");
+    assert_eq!(assigned.retired[1].replaced_by.as_deref(), Some("a~3"));
+}
+
+#[test]
+fn a_replacement_naming_no_id_is_refused() {
+    let mut prior = index(Vec::new());
+    prior.retired = vec![retired("a", "a.lp", Some("nowhere"))];
+    let error = registry::assign(Some(&prior), index(Vec::new())).expect_err("a dangling link");
+    assert!(matches!(error, Error::Replacement { .. }), "{error}");
+}
+
+#[test]
+fn a_cycle_of_replacements_is_refused() {
+    let mut prior = index(Vec::new());
+    prior.retired = vec![
+        retired("a", "a.lp", Some("b")),
+        retired("b", "b.lp", Some("a")),
+    ];
+    let error = registry::assign(Some(&prior), index(Vec::new())).expect_err("a cycle");
+    assert!(matches!(error, Error::Replacement { .. }), "{error}");
+}
+
+fn retired(id: &str, program: &str, replaced_by: Option<&str>) -> Retired {
+    Retired {
+        id: id.to_owned(),
+        program: program.to_owned(),
+        replaced_by: replaced_by.map(str::to_owned),
+        reason: "test".to_owned(),
+    }
+}
+
+#[test]
+fn contract_digests_do_not_depend_on_key_order() {
+    let value: serde_json::Value =
+        serde_json::from_str(r#"{"b":1,"a":{"d":[2,{"f":1,"e":0}],"c":"x"}}"#).expect("JSON");
+    assert_eq!(
+        canonical_json(&value),
+        r#"{"a":{"c":"x","d":[2,{"e":0,"f":1}]},"b":1}"#
+    );
+}
+
+#[test]
+fn a_missing_provenance_record_is_refused() {
+    let root = copy();
+    std::fs::remove_file(root.path().join("examples/vaelii-exact/README.md")).expect("removed");
+    let error = build(root.path()).expect_err("a missing record");
+    assert!(
+        matches!(&error, Error::Io { path, .. } if path == "examples/vaelii-exact/README.md"),
+        "{error}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_linked_originals_directory_is_refused() {
+    let root = copy();
+    let outside = tempfile::tempdir().expect("a directory");
+    let originals = root.path().join("validation/corpus/kr-domains");
+    std::fs::rename(&originals, outside.path().join("kr-domains")).expect("moved");
+    std::os::unix::fs::symlink(outside.path().join("kr-domains"), &originals).expect("linked");
+    let error = build(root.path()).expect_err("unconfined originals");
+    assert!(
+        matches!(&error, Error::Unconfined { path } if path == "validation/corpus/kr-domains"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_bundle_root_outside_is_refused_before_loading() {
+    let root = copy();
+    std::fs::create_dir_all(root.path().join("examples/outside")).expect("a directory");
+    std::fs::write(
+        root.path().join("examples/outside/manifest.json"),
+        r#"{"schema_version":1,"root":"/","cases":[]}"#,
+    )
+    .expect("written");
+    let error = build(root.path()).expect_err("an escaping root");
+    assert!(error.to_string().contains("root leaves"), "{error}");
+}
+
+#[test]
+fn manifest_entry_names_and_curated_ids_are_aliases() {
+    let index = build(&repository()).expect("an index");
+    let named = |name: &str| {
+        index
+            .entries
+            .iter()
+            .any(|entry| entry.aliases.iter().any(|alias| alias == name))
+    };
+    assert!(named("draw_poker_tests.lp"), "the poker manifest's entry");
+    let curated = index
+        .entries
+        .iter()
+        .filter(|entry| entry.id.starts_with("clingo-curated/"));
+    for entry in curated {
+        let id = entry.id.trim_start_matches("clingo-curated/");
+        assert!(entry.aliases.iter().any(|alias| alias == id), "{id}");
+    }
+}
+
+#[test]
+fn rows_with_constants_require_a_reference() {
+    let index = build(&repository()).expect("an index");
+    for panel in &index.panels {
+        for row in &panel.entries {
+            let expected = if row.constants.is_empty() {
+                Qualification::Contract
+            } else {
+                Qualification::Reference
+            };
+            assert_eq!(row.qualification, expected, "{} in {}", row.id, panel.id);
+        }
+    }
+}
+
+#[test]
+fn code_contracts_record_the_contract_digest() {
+    let index = build(&repository()).expect("an index");
+    let digests: Vec<&str> = index
+        .entries
+        .iter()
+        .filter_map(|entry| match &entry.contract {
+            Some(ContractRef::Code { sha256, .. }) => Some(sha256.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(digests.len(), 2, "Sudoku and Einstein");
+    assert!(
+        digests
+            .iter()
+            .all(|digest| digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    );
+    assert_ne!(digests[0], digests[1]);
 }

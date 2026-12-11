@@ -11,13 +11,13 @@
 //! records the contract's digest.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
 use super::{
-    ContractRef, DerivedFrom, Entry, Error, File, Flag, Index, Origin, OriginKind, Panel,
-    PanelEntry, SourceManifest, closure, parent, read, resolve,
+    ContractRef, DerivedFrom, Entry, Error, File, Files, Flag, Index, Origin, OriginKind, Panel,
+    PanelEntry, Qualification, SourceManifest, closure, parent, read, resolve,
 };
 use crate::digest::sha256;
 use crate::performance::{self, scalability};
@@ -56,6 +56,12 @@ const SUPPLIED: [&str; 1] = [
 /// it.
 const VAELII_UPSTREAM: (&str, &str) = ("https://github.com/vaelii/vaelii", "03c728ce8a66");
 
+/// A campaign constructor of an authored workload.
+type Builder = fn(
+    &Path,
+    performance::matrix::WorkloadLimits,
+) -> Result<performance::matrix::Workload, performance::Error>;
+
 /// Entries as they are collected, with each manifest's cases by key.
 struct Collector<'a> {
     root: &'a Path,
@@ -90,11 +96,13 @@ pub(super) fn index(root: &Path) -> Result<Index, Error> {
         scalability::SUDOKU_ENTRY,
         scalability::SUDOKU_SHA256,
         "sudoku",
+        scalability::sudoku,
     )?;
     collector.loose(
         scalability::EINSTEIN_ENTRY,
         scalability::EINSTEIN_SHA256,
         "einstein",
+        scalability::einstein,
     )?;
     let panels = collector.panels()?;
     Ok(Index {
@@ -189,8 +197,58 @@ fn contract(manifest: &str, case: &str, value: &serde_json::Value) -> ContractRe
     ContractRef::Manifest {
         manifest: manifest.to_owned(),
         case: case.to_owned(),
-        sha256: sha256(value.to_string().as_bytes()),
+        sha256: sha256(canonical_json(value).as_bytes()),
     }
+}
+
+/// `value` as compact JSON with every object's keys in sorted order,
+/// whatever order the map keeps them in.
+pub(super) fn canonical_json(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let members: Vec<String> = keys
+                .into_iter()
+                .map(|key| {
+                    format!(
+                        "{}:{}",
+                        serde_json::Value::String(key.clone()),
+                        canonical_json(&map[key])
+                    )
+                })
+                .collect();
+            format!("{{{}}}", members.join(","))
+        }
+        serde_json::Value::Array(items) => {
+            let items: Vec<String> = items.iter().map(canonical_json).collect();
+            format!("[{}]", items.join(","))
+        }
+        scalar => scalar.to_string(),
+    }
+}
+
+/// The canonical directory `path` names, which must lie inside the
+/// canonical `root`, so that a loader given it reads only the repository.
+fn directory(root: &Path, path: &str) -> Result<PathBuf, Error> {
+    let full = Files::canonical(&root.join(path)).map_err(|error| error.at(path))?;
+    if !full.starts_with(root) {
+        return Err(Error::Unconfined {
+            path: path.to_owned(),
+        });
+    }
+    Ok(full)
+}
+
+/// `names` without repeats, in first-seen order.
+fn distinct(names: Vec<String>) -> Vec<String> {
+    let mut kept: Vec<String> = Vec::with_capacity(names.len());
+    for name in names {
+        if !kept.contains(&name) {
+            kept.push(name);
+        }
+    }
+    kept
 }
 
 /// One recorded file: its digest and its includes as (spelling,
@@ -332,6 +390,7 @@ fn plain(id: &str) -> PanelEntry {
     PanelEntry {
         id: id.to_owned(),
         constants: BTreeMap::new(),
+        qualification: Qualification::Contract,
     }
 }
 
@@ -376,6 +435,8 @@ impl Collector<'_> {
     /// Add an entry, claiming its id and aliases, and remember it under its
     /// manifest and case key for the panels.
     fn add(&mut self, manifest: &str, case: &str, entry: Entry) -> Result<(), Error> {
+        // The provenance record must be a regular file in the repository.
+        read(self.root, &entry.origin.record)?;
         self.claim(&entry.id)?;
         for alias in &entry.aliases {
             self.claim(alias)?;
@@ -406,8 +467,9 @@ impl Collector<'_> {
         let admission =
             |error: examples::Error| manifest_error(CORRECTNESS_MANIFEST, error.to_string());
         let limits = examples::Limits::default();
-        let corpus = examples::load(&self.root.join(CORRECTNESS), limits).map_err(admission)?;
-        examples::verify_originals(&corpus, &self.root.join(KR_DOMAINS), limits)
+        let corpus =
+            examples::load(&directory(self.root, CORRECTNESS)?, limits).map_err(admission)?;
+        examples::verify_originals(&corpus, &directory(self.root, KR_DOMAINS)?, limits)
             .map_err(admission)?;
         let sources: BTreeMap<&str, &examples::Source> = corpus
             .files()
@@ -476,7 +538,7 @@ impl Collector<'_> {
                     record: KR_DOMAINS_RECORD.to_owned(),
                 },
                 flags: optimization(value),
-                aliases: vec![program, original, case.path().to_owned()],
+                aliases: distinct(vec![program, original, case.path().to_owned()]),
             };
             self.add(CORRECTNESS_MANIFEST, case.path(), entry)?;
         }
@@ -518,14 +580,17 @@ impl Collector<'_> {
             .find(|(path, _)| format!("{EXAMPLES}/{path}") == manifest)
             .map(|(_, seal)| *seal);
         let bytes = self.source(manifest, seal)?;
-        performance::bundles::load(&self.root.join(manifest), workload_limits())
-            .map_err(|error| manifest_error(manifest, error.to_string()))?;
         let bundle: Bundle = json(manifest, &bytes)?;
         if bundle.schema_version != 1 {
             return Err(manifest_error(manifest, "only bundle schema 1 is indexed"));
         }
         let base = resolve(parent(manifest), &bundle.root)
             .ok_or_else(|| manifest_error(manifest, "its root leaves the repository"))?;
+        // The loader resolves the same root; confining it first keeps every
+        // read of the admission inside the repository.
+        directory(self.root, &base)?;
+        performance::bundles::load(&self.root.join(manifest), workload_limits())
+            .map_err(|error| manifest_error(manifest, error.to_string()))?;
         let under = |path: &str| -> Result<String, Error> {
             resolve(&base, path)
                 .ok_or_else(|| manifest_error(manifest, format!("{path} leaves the repository")))
@@ -563,7 +628,13 @@ impl Collector<'_> {
                 contract: Some(contract(manifest, &case.entry, &case.contract)),
                 origin: bundle_origin(self.root, manifest, &program)?,
                 flags,
-                aliases: vec![program.clone(), runner_name(&program).to_owned()],
+                // The manifest's own entry name is what a run of this
+                // manifest reports.
+                aliases: distinct(vec![
+                    program.clone(),
+                    runner_name(&program).to_owned(),
+                    case.entry.clone(),
+                ]),
             };
             self.add(manifest, &case.entry, entry)?;
         }
@@ -599,7 +670,7 @@ impl Collector<'_> {
                 contract: Some(contract(SCALABILITY_MANIFEST, &case.path, &case.contract)),
                 origin: authored("examples/scalability/README.md"),
                 flags: optimization(&case.contract),
-                aliases: vec![program.clone(), runner_name(&program).to_owned()],
+                aliases: distinct(vec![program.clone(), runner_name(&program).to_owned()]),
             };
             self.add(SCALABILITY_MANIFEST, &case.path, entry)?;
         }
@@ -634,7 +705,7 @@ impl Collector<'_> {
             source_file: String,
         }
         let bytes = self.source(CURATED_MANIFEST, Some(curated::MANIFEST_SHA256))?;
-        curated::open(&self.root.join(CURATED), curated::Limits::default())
+        curated::open(&directory(self.root, CURATED)?, curated::Limits::default())
             .map_err(|error| manifest_error(CURATED_MANIFEST, error.to_string()))?;
         let manifest: Manifest = json(CURATED_MANIFEST, &bytes)?;
         let urls: BTreeMap<&str, &str> = manifest
@@ -672,28 +743,48 @@ impl Collector<'_> {
                     record: CURATED_MANIFEST.to_owned(),
                 },
                 flags: Vec::new(),
-                aliases: vec![program],
+                // A selected-corpus run reports the case id.
+                aliases: distinct(vec![program, case.id.clone()]),
             };
             self.add(CURATED_MANIFEST, &case.id, entry)?;
         }
         Ok(())
     }
 
-    /// An authored program the scalability suite runs without a manifest;
-    /// its digest and contract are stated in code.
-    fn loose(&mut self, entry: &str, recorded: &str, function: &str) -> Result<(), Error> {
+    /// An authored program the scalability suite runs without a manifest.
+    /// Its digest is stated in code, and its contract is the one `build`
+    /// gives the campaign, whose digest the entry records.
+    fn loose(
+        &mut self,
+        entry: &str,
+        recorded: &str,
+        function: &str,
+        build: Builder,
+    ) -> Result<(), Error> {
         let program = format!("{EXAMPLES}/{entry}");
         let files = closure(self.root, &program)?;
         let code = format!("zetesis_validation::performance::scalability::{function}");
         agree(&code, &files, &single(&program, recorded))?;
+        let workload = build(&directory(self.root, EXAMPLES)?, workload_limits())
+            .map_err(|error| manifest_error(&code, error.to_string()))?;
+        let stated = workload
+            .contract()
+            .ok_or_else(|| manifest_error(&code, "states no contract"))?;
+        let value = serde_json::to_value(stated).map_err(|error| Error::Json {
+            path: code.clone(),
+            error,
+        })?;
         let entry = Entry {
             id: example_id(&program),
             program: program.clone(),
             files,
-            contract: Some(ContractRef::Code { code: code.clone() }),
+            contract: Some(ContractRef::Code {
+                code: code.clone(),
+                sha256: sha256(canonical_json(&value).as_bytes()),
+            }),
             origin: authored(&program),
             flags: Vec::new(),
-            aliases: vec![program.clone(), runner_name(&program).to_owned()],
+            aliases: distinct(vec![program.clone(), runner_name(&program).to_owned()]),
         };
         self.add(&code, runner_name(&program), entry)
     }
@@ -742,6 +833,10 @@ impl Collector<'_> {
                         scaled.push(PanelEntry {
                             id: id.clone(),
                             constants: BTreeMap::from([(constant.clone(), size.to_string())]),
+                            // The entry's contract is for the program as
+                            // written; the campaign qualifies each size
+                            // against a complete reference enumeration.
+                            qualification: Qualification::Reference,
                         });
                     }
                 }

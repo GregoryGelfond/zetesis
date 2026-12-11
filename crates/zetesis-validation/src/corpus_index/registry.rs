@@ -3,15 +3,19 @@
 //! A derived entry carries the id its path proposes. [`assign`] gives it the
 //! registered id instead when the registry knows the program:
 //!
-//! 1. at the same place (its program path is a registered program or alias),
-//!    which requires the same files and contract, or [`Error::Changed`];
+//! 1. at a place it has had (its program path is a registered program or
+//!    alias), which requires the same content, or [`Error::Changed`];
 //! 2. else moved: a registered entry not otherwise matched with the same
-//!    file digests and contract.
+//!    content.
+//!
+//! The same content is the same file digests, in order, and the same
+//! contract digest; paths do not enter it.
 //!
 //! A registered entry left unmatched is [`Error::Vanished`]. An unmatched
 //! derived entry gets its proposed id, or the first of `id~2`, `id~3`, ...
-//! that no live or retired entry holds; a retirement of the proposed id
-//! without a replacement names it. So no id ever names two programs.
+//! that no live or retired entry holds; a retirement without a replacement
+//! of the program at its place names it. So no id ever names two programs,
+//! and every replacement link names an id and ends at a live one or none.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -39,7 +43,7 @@ pub(super) fn assign(prior: Option<&Index>, derived: Index) -> Result<Index, Err
             reserved.insert(entry.id.clone());
             if let Some(record) = retired
                 .iter_mut()
-                .find(|record| record.id == proposed && record.replaced_by.is_none())
+                .find(|record| record.program == entry.program && record.replaced_by.is_none())
             {
                 record.replaced_by = Some(entry.id.clone());
             }
@@ -81,7 +85,7 @@ fn matches(live: &[Entry], derived: &[Entry]) -> Result<Vec<Option<usize>>, Erro
             continue;
         };
         let old = &live[position];
-        if old.files != entry.files || old.contract_identity() != entry.contract_identity() {
+        if !same_content(old, entry) {
             return Err(Error::Changed { id: old.id.clone() });
         }
         if std::mem::replace(&mut used[position], true) {
@@ -98,7 +102,7 @@ fn matches(live: &[Entry], derived: &[Entry]) -> Result<Vec<Option<usize>>, Erro
         if let Some(position) = live
             .iter()
             .enumerate()
-            .position(|(position, old)| !used[position] && moved(old, entry))
+            .position(|(position, old)| !used[position] && same_content(old, entry))
         {
             used[position] = true;
             *slot = Some(position);
@@ -112,9 +116,9 @@ fn matches(live: &[Entry], derived: &[Entry]) -> Result<Vec<Option<usize>>, Erro
     Ok(matched)
 }
 
-/// Whether `new` is `old` at another place: the same file digests, in order,
-/// and the same contract.
-fn moved(old: &Entry, new: &Entry) -> bool {
+/// Whether `new` has the content of `old`, wherever either is: the same file
+/// digests, in order, and the same contract digest.
+fn same_content(old: &Entry, new: &Entry) -> bool {
     let digests = |entry: &Entry| -> Vec<String> {
         entry.files.iter().map(|file| file.sha256.clone()).collect()
     };
@@ -163,6 +167,37 @@ fn unique(index: &Index) -> Result<(), Error> {
         claim(&entry.id)?;
         for alias in &entry.aliases {
             claim(alias)?;
+        }
+    }
+    replacements(index)
+}
+
+/// Refuse a replacement link that names no id, or a chain of links that
+/// returns to an id it has passed.
+fn replacements(index: &Index) -> Result<(), Error> {
+    let live: BTreeSet<&str> = index
+        .entries
+        .iter()
+        .map(|entry| entry.id.as_str())
+        .collect();
+    let links: BTreeMap<&str, Option<&str>> = index
+        .retired
+        .iter()
+        .map(|record| (record.id.as_str(), record.replaced_by.as_deref()))
+        .collect();
+    for start in links.keys() {
+        let mut passed = BTreeSet::from([*start]);
+        let mut next = links[start];
+        while let Some(id) = next {
+            if live.contains(id) {
+                break;
+            }
+            if !links.contains_key(id) || !passed.insert(id) {
+                return Err(Error::Replacement {
+                    id: (*start).to_owned(),
+                });
+            }
+            next = links[id];
         }
     }
     Ok(())

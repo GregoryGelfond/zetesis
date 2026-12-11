@@ -32,7 +32,7 @@ use crate::digest::sha256;
 
 pub use model::{
     ContractRef, DerivedFrom, Entry, File, Flag, Include, Index, Origin, OriginKind, Panel,
-    PanelEntry, Retired, SourceManifest,
+    PanelEntry, Qualification, Retired, SourceManifest,
 };
 
 /// The committed index, relative to the repository root.
@@ -129,6 +129,12 @@ pub enum Error {
     /// A registered id names no program any more.
     Vanished {
         /// The id.
+        id: String,
+    },
+    /// A retirement's replacement link names no id, or its chain of links
+    /// returns to an id it has passed.
+    Replacement {
+        /// The retired id whose link is broken.
         id: String,
     },
     /// [`retire`] was asked for an id that no entry has.
@@ -237,6 +243,10 @@ impl fmt::Display for Error {
                  `zetesis-corpus retire {id} --reason <why>`"
             ),
             Self::UnknownId { id } => write!(formatter, "`{id}` is no entry of {INDEX_PATH}"),
+            Self::Replacement { id } => write!(
+                formatter,
+                "the replacement of retired `{id}` names no id, or its links form a cycle"
+            ),
             Self::Stale { line } => write!(
                 formatter,
                 "{INDEX_PATH} differs from the manifests at line {line}; regenerate it with \
@@ -296,26 +306,34 @@ pub fn write(root: &Path) -> Result<Index, Error> {
     Ok(index)
 }
 
-/// Retire the id `id` of the committed index for `reason`, and write the
-/// index rebuilt without it. A program still at the retired entry's place
-/// gets a new id, which the retirement names as its replacement.
+/// Retire the ids `ids` of the committed index for `reason`, together, and
+/// write the index rebuilt without them. Ids retire together when one change
+/// affects several, such as a changed shared include. A program still at a
+/// retired entry's place gets a new id, which the retirement names as its
+/// replacement.
 ///
 /// # Errors
-/// [`Error::UnknownId`], or any [`write()`] refusal.
-pub fn retire(root: &Path, id: &str, reason: &str) -> Result<Index, Error> {
+/// [`Error::UnknownId`] for an id that no live entry has, or any [`write()`]
+/// refusal.
+pub fn retire(root: &Path, ids: &[String], reason: &str) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let mut prior = committed(&root)?.ok_or_else(|| Error::UnknownId { id: id.to_owned() })?;
-    let position = prior
-        .entries
-        .iter()
-        .position(|entry| entry.id == id)
-        .ok_or_else(|| Error::UnknownId { id: id.to_owned() })?;
-    prior.entries.remove(position);
-    prior.retired.push(Retired {
-        id: id.to_owned(),
-        replaced_by: None,
-        reason: reason.to_owned(),
-    });
+    let unknown = |id: &str| Error::UnknownId { id: id.to_owned() };
+    let mut prior =
+        committed(&root)?.ok_or_else(|| unknown(ids.first().map_or("", String::as_str)))?;
+    for id in ids {
+        let position = prior
+            .entries
+            .iter()
+            .position(|entry| entry.id == *id)
+            .ok_or_else(|| unknown(id))?;
+        let entry = prior.entries.remove(position);
+        prior.retired.push(Retired {
+            id: entry.id,
+            program: entry.program,
+            replaced_by: None,
+            reason: reason.to_owned(),
+        });
+    }
     let index = registry::assign(Some(&prior), collect::index(&root)?)?;
     persist(&root, &index)?;
     Ok(index)
@@ -386,8 +404,9 @@ fn committed(root: &Path) -> Result<Option<Index>, Error> {
         })
 }
 
-/// Replace the committed index through a staged file in its directory,
-/// keeping the existing file's permissions.
+/// Replace the committed index through a new, uniquely named file created
+/// exclusively in its directory, with the existing file's permissions (or
+/// read access for all, when there is none).
 fn persist(root: &Path, index: &Index) -> Result<(), Error> {
     let text = render(index);
     if text.len() > MAX_FILE_BYTES {
@@ -396,23 +415,42 @@ fn persist(root: &Path, index: &Index) -> Result<(), Error> {
             bytes: text.len() as u128,
         });
     }
-    let target = root.join(INDEX_PATH);
-    let staged = root.join(format!("{INDEX_PATH}.partial"));
-    let result = std::fs::write(&staged, text).and_then(|()| {
-        if let Ok(existing) = std::fs::metadata(&target) {
-            std::fs::set_permissions(&staged, existing.permissions())?;
-        }
-        std::fs::rename(&staged, &target)
-    });
-    if result.is_err() {
-        // The staged copy is incomplete or unplaced; the committed index is
-        // untouched either way, and the first failure is the one reported.
-        let _ = std::fs::remove_file(&staged);
-    }
-    result.map_err(|error| Error::Io {
+    let io = |error: std::io::Error| Error::Io {
         path: INDEX_PATH.to_owned(),
         error,
-    })
+    };
+    let target = root.join(INDEX_PATH);
+    let directory = Files::canonical(target.parent().unwrap_or(root))?;
+    if !directory.starts_with(root) {
+        return Err(Error::Unconfined {
+            path: INDEX_PATH.to_owned(),
+        });
+    }
+    let mut staged = tempfile::NamedTempFile::new_in(&directory).map_err(io)?;
+    std::io::Write::write_all(&mut staged, text.as_bytes()).map_err(io)?;
+    let permissions = match std::fs::metadata(&target) {
+        Ok(existing) => existing.permissions(),
+        Err(_) => readable(&staged.as_file().metadata().map_err(io)?.permissions()),
+    };
+    staged.as_file().set_permissions(permissions).map_err(io)?;
+    // A failed persist drops the staged file, which removes it.
+    staged
+        .persist(&target)
+        .map(drop)
+        .map_err(|error| io(error.error))
+}
+
+/// `permissions` with read access for everyone, as an ordinary checked-in
+/// file has.
+#[cfg(unix)]
+fn readable(permissions: &std::fs::Permissions) -> std::fs::Permissions {
+    use std::os::unix::fs::PermissionsExt as _;
+    std::fs::Permissions::from_mode(permissions.mode() | 0o444)
+}
+
+#[cfg(not(unix))]
+fn readable(permissions: &std::fs::Permissions) -> std::fs::Permissions {
+    permissions.clone()
 }
 
 /// The bytes of the regular file `path` names inside the canonical `root`,
