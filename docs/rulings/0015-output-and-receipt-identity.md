@@ -20,6 +20,19 @@ pick confirms the plan's D12 and D13 as recommended: four contracts (semantic id
 identity, enumeration order, accounting integrity) and three receipt families. The precise rule is this
 ruling; the plan's wording of D12 and D13 is quoted in Context.
 
+Card: none (typed)
+Asked: none (typed)
+Picked, 2026-12-11, before 10:06 AM America/Chicago: "I think we should record receipts at 1 and 14 workers. The idea is that we want to be "flagship quality and performance" at 1 worker all the way up through 14. Does this make sense?"
+Picked, 2026-12-11, 10:06 AM America/Chicago: "go ahead"
+Picked, 2026-12-11, after 10:06 AM America/Chicago: "the big issue is that I don't want to overindex on 14 workers, while that is the default for running on this platform, the worker count varies from one platform to another, but if we can outperform clingo at 1 worker as dramatically as my goals are, then at 14 workers and more we stand only to gain a wider delta"
+Meaning: operationalization by the 0.10.0 implementer, of three messages typed on 2026-12-11. The first
+answered the open question of Ruling 5 on S receipts at many workers; the implementer replied with a reading,
+and the second confirmed it: S receipts are required equal to the base at one worker, where they are
+deterministic, and recorded at many workers beside the base's own variation, where a strict comparison fails on
+scheduling alone. The third sets the weight: one worker is the primary target; the many-worker count is the
+host's default (14 on the reference Mac) and varies by platform, so no rule is tied to 14. Quality and
+performance are a measured target of the performance work under ruling 0009, not a receipt identity.
+
 ## Context
 
 The two cards' answer times are not recoverable, so the Card lines carry dates only. The OD-2 card
@@ -82,13 +95,11 @@ words them as follows; the owner confirmed them as recommended on 2026-12-09.
      at one and many workers (O2). This keeps 0008 Ruling 6 for grounding receipts.
    - **S (search, membership and model construction):** may change only for a recorded mechanism. The
      change is named in the pull request that makes it. S reports the work actually performed. It is
-     compared with the base at one worker. Agreement between one and many workers is recorded, not
-     required. D13 does not settle the comparison at many workers, where the base itself varies, so the
-     owner is asked to pick:
-     - **(a)** compared with the base at the same worker count; or
-     - **(b)** recorded only, since the base itself varies there.
-
-     The draft recommends (b).
+     compared with the base at one worker, where it is deterministic. At many workers it is recorded,
+     with the base's own variation between repeats, and not required: the base itself varies there, and
+     on the 2026-12-11 baseline one executable differed from itself on 16 to 18 of 94 programs. Agreement
+     between one and many workers is recorded, not required. "Many workers" is the host's count, not a
+     fixed number. Performance, first at one worker, is measured under ruling 0009, not here.
    - **M (storage and peak bytes):** reports actual ownership and capacity. It is compared with the base
      at one worker. It is never required to be equal across worker counts.
 6. **Accounting integrity.** A charge is made for work attempted, whether or not the work succeeds.
