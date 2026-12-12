@@ -2006,6 +2006,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "zetesis-corpus"
+version = "0.9.0"
+dependencies = [
+ "themelios-program",
+ "themelios-syntax",
+ "zetesis-core",
+ "zetesis-solve",
+ "zetesis-themelios",
+]
+
+[[package]]
 name = "zetesis-domain"
 version = "0.9.0"
 dependencies = [

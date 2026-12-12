@@ -1,0 +1,1067 @@
+//! A program's contract, read as elenctic 1.1.0 reads it: its reference's
+//! "Contract syntax" and "Preconditions", and its explanation's "Semantics".
+//!
+//! A claim is a comment line `% @tag …` anywhere in the program; a brace
+//! group may continue over the comment lines that follow, and a brace inside
+//! a string does not count. A group of literals is read as clingo reads a
+//! rule body, by themelios's parser, and each ground term is evaluated as
+//! admission evaluates it ([`zetesis_themelios::closed_value`]). A contract
+//! that elenctic would refuse as misread is refused here too: it is an error,
+//! never a verdict.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+use themelios_program::program::{
+    Arguments, BodyElement, DefaultNegation, LiteralInner, Statement,
+};
+use themelios_program::raise::raise_str;
+use themelios_program::term::UnaryOp;
+use themelios_program::{Sign as AtomSign, Term, Variable};
+use themelios_syntax::{Dialect, SyntaxKind, parse_str};
+use zetesis_core::{Atom, Predicate, Sign, Value, ValueLimits, ValueNode};
+use zetesis_solve::QueryAnswer;
+use zetesis_solve::query::{Literal, Part, Pattern, PatternNode, shown_value};
+use zetesis_themelios::closed_value;
+
+/// The answer sets a claim is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Range {
+    /// Every answer set, AS(P), whatever the program optimizes.
+    All,
+    /// The optimal answer sets, Opt(P) ⊆ AS(P).
+    Optimal,
+}
+
+/// Which consequences a claim states.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Shown in every answer set of the range.
+    Cautious,
+    /// Shown in some answer set of the range.
+    Brave,
+}
+
+/// The solver a contract is checked with.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Solver {
+    /// clingo, the default.
+    #[default]
+    Clingo,
+    /// clingcon, declared with `% @elenctic solver clingcon`.
+    Clingcon,
+}
+
+/// One assumption of a claim's scenario: the atom holds, or does not.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Assumption {
+    atom: Atom,
+    holds: bool,
+}
+impl Assumption {
+    /// The assumption that `atom` holds, or with `holds` false, that it does not.
+    #[must_use]
+    pub const fn new(atom: Atom, holds: bool) -> Self {
+        Self { atom, holds }
+    }
+    /// The atom assumed.
+    #[must_use]
+    pub const fn atom(&self) -> &Atom {
+        &self.atom
+    }
+    /// Whether the atom is assumed to hold.
+    #[must_use]
+    pub const fn holds(&self) -> bool {
+        self.holds
+    }
+}
+
+/// What one claim states.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// `@expect sat` or `@expect unsat`.
+    Expect {
+        /// Whether some answer set exists.
+        satisfiable: bool,
+    },
+    /// `@count [optimal] n`: exactly `n` distinct shown answer sets.
+    Count {
+        /// The number of distinct displays.
+        count: u64,
+        /// The answer sets counted.
+        range: Range,
+    },
+    /// `@cost { c1 c2 … }`: the optimum's cost, highest priority first.
+    Cost(Vec<i64>),
+    /// `@answer-set [optimal] { L }` or `@optimal { L }`: some answer set of
+    /// the range shows exactly `L`.
+    Witness {
+        /// The shown values.
+        display: BTreeSet<Value>,
+        /// The answer sets one of which shows them.
+        range: Range,
+    },
+    /// `@cautious [optimal] { L }` or `@brave [optimal] { L }`.
+    Consequences {
+        /// Every answer set, or some answer set.
+        mode: Mode,
+        /// The shown values.
+        display: BTreeSet<Value>,
+        /// The answer sets read.
+        range: Range,
+    },
+    /// `@query [optimal] A { L, … }`: the three-valued answer to a ground
+    /// conjunction over the full answer sets of the range.
+    Query {
+        /// The answer claimed.
+        answer: QueryAnswer,
+        /// The conjunction's literals; their order carries no meaning.
+        literals: Vec<Literal>,
+        /// The answer sets read.
+        range: Range,
+    },
+    /// `@query [optimal] A { … } = { … }`: the bindings with answer `A` are
+    /// exactly these.
+    Bindings {
+        /// The answer claimed of each binding.
+        answer: QueryAnswer,
+        /// The query's parts, variables numbered by first occurrence.
+        parts: Vec<Part>,
+        /// Each binding lists the variables' values in that order.
+        bindings: BTreeSet<Vec<Value>>,
+        /// The answer sets read.
+        range: Range,
+    },
+    /// `@assign`, or a witness with `where`: a claim about clingcon's
+    /// assignments, which zetesis does not compute.
+    Clingcon,
+}
+
+/// One claim: what it states, under which assumptions, and where.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Claim {
+    reading: Reading,
+    scenario: Vec<Assumption>,
+    line: usize,
+}
+impl Claim {
+    /// What the claim states.
+    #[must_use]
+    pub const fn reading(&self) -> &Reading {
+        &self.reading
+    }
+    /// Its assumptions, in ascending order; empty without `assuming`.
+    #[must_use]
+    pub fn scenario(&self) -> &[Assumption] {
+        &self.scenario
+    }
+    /// The line, counted from 1, where its tag stands.
+    #[must_use]
+    pub const fn line(&self) -> usize {
+        self.line
+    }
+}
+
+/// A program's contract: its claims in the order written, and its solver.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Contract {
+    claims: Vec<Claim>,
+    solver: Solver,
+}
+impl Contract {
+    /// The claims, in the order written; `@note` is none.
+    #[must_use]
+    pub fn claims(&self) -> &[Claim] {
+        &self.claims
+    }
+    /// The solver the contract is checked with.
+    #[must_use]
+    pub const fn solver(&self) -> Solver {
+        self.solver
+    }
+}
+
+/// A contract that would be misread, and where.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContractError {
+    line: usize,
+    message: String,
+}
+impl ContractError {
+    /// The line, counted from 1, of the claim at fault; 0 for the contract
+    /// as a whole.
+    #[must_use]
+    pub const fn line(&self) -> usize {
+        self.line
+    }
+    /// What is wrong.
+    #[must_use]
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+}
+impl fmt::Display for ContractError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.line == 0 {
+            f.write_str(&self.message)
+        } else {
+            write!(f, "line {}: {}", self.line, self.message)
+        }
+    }
+}
+impl std::error::Error for ContractError {}
+
+/// The contract of the program `text`; `None` when it has no contract tag,
+/// as elenctic reads a file without one as a library, not a case.
+///
+/// Work is linear in the text, plus one parse of each brace group.
+///
+/// # Errors
+/// [`ContractError`] for an unknown tag, a claim that does not read, or
+/// claims that contradict one another (elenctic's "Preconditions").
+pub fn read(text: &str) -> Result<Option<Contract>, ContractError> {
+    let blocks = blocks(text);
+    if !blocks
+        .iter()
+        .any(|block| KNOWN.contains(&block.tag.as_str()))
+    {
+        return Ok(None);
+    }
+    let mut claims = Vec::new();
+    let mut solver = None;
+    for block in &blocks {
+        match block.tag.as_str() {
+            "note" => {}
+            "elenctic" => {
+                let declared = directive(block)?;
+                if solver.replace(declared).is_some() {
+                    return Err(fault(block.line, "solver declared more than once"));
+                }
+            }
+            _ => claims.push(claim(block)?),
+        }
+    }
+    wellformed(&claims)?;
+    Ok(Some(Contract {
+        claims,
+        solver: solver.unwrap_or_default(),
+    }))
+}
+
+const KNOWN: [&str; 11] = [
+    "expect",
+    "count",
+    "answer-set",
+    "optimal",
+    "assign",
+    "cautious",
+    "brave",
+    "cost",
+    "query",
+    "elenctic",
+    "note",
+];
+
+fn fault(line: usize, message: impl Into<String>) -> ContractError {
+    ContractError {
+        line,
+        message: message.into(),
+    }
+}
+
+/// One tag and its payload, continued over comment lines while a brace is open.
+struct Block {
+    tag: String,
+    line: usize,
+    payload: String,
+}
+
+/// Where a scan of tag text stands: brace depth, and whether in a string.
+#[derive(Clone, Copy, Default)]
+struct Scan {
+    depth: i64,
+    quoted: bool,
+    escaped: bool,
+}
+impl Scan {
+    fn step(self, character: char) -> Self {
+        if self.quoted {
+            return Self {
+                depth: self.depth,
+                quoted: character != '"' || self.escaped,
+                escaped: character == '\\' && !self.escaped,
+            };
+        }
+        match character {
+            '"' => Self {
+                quoted: true,
+                ..self
+            },
+            '{' => Self {
+                depth: self.depth + 1,
+                ..self
+            },
+            '}' => Self {
+                depth: self.depth - 1,
+                ..self
+            },
+            _ => self,
+        }
+    }
+    fn over(self, text: &str) -> Self {
+        text.chars().fold(self, Self::step)
+    }
+}
+
+fn blocks(text: &str) -> Vec<Block> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut found = Vec::new();
+    let mut index = 0;
+    while index < lines.len() {
+        let Some((tag, rest)) = tag_line(lines[index]) else {
+            index += 1;
+            continue;
+        };
+        let line = index + 1;
+        let mut payload = rest.to_owned();
+        let mut scan = Scan::default().over(rest);
+        index += 1;
+        while scan.depth > 0 && index < lines.len() {
+            let Some(more) = continuation(lines[index]) else {
+                break;
+            };
+            payload.push('\n');
+            payload.push_str(more);
+            scan = scan.over(more);
+            index += 1;
+        }
+        found.push(Block { tag, line, payload });
+    }
+    found
+}
+
+/// A tag line, `% @tag rest`: optional space around `%`, a tag of word
+/// characters joined by single hyphens, then its payload.
+fn tag_line(line: &str) -> Option<(String, &str)> {
+    let line = line.strip_prefix('\u{feff}').unwrap_or(line).trim_start();
+    let after = line.strip_prefix('%')?.trim_start().strip_prefix('@')?;
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    let mut end = after.find(|c: char| !word(c)).unwrap_or(after.len());
+    if end == 0 {
+        return None;
+    }
+    while after[end..].starts_with('-') && after[end + 1..].starts_with(word) {
+        end += 1 + after[end + 1..]
+            .find(|c: char| !word(c))
+            .unwrap_or(after.len() - end - 1);
+    }
+    Some((after[..end].to_owned(), after[end..].trim()))
+}
+
+fn continuation(line: &str) -> Option<&str> {
+    line.trim_start().strip_prefix('%').map(str::trim)
+}
+
+/// A word of a payload, or a brace group without its braces.
+#[derive(Clone, Debug)]
+struct Element {
+    text: String,
+    braced: bool,
+}
+impl Element {
+    fn is(&self, word: &str) -> bool {
+        !self.braced && self.text == word
+    }
+}
+
+/// Split a payload into words and brace groups; `None` if a brace never closes.
+fn elements(payload: &str) -> Option<Vec<Element>> {
+    let mut found = Vec::new();
+    let mut rest = payload;
+    loop {
+        rest = rest.trim_start();
+        let Some(first) = rest.chars().next() else {
+            return Some(found);
+        };
+        if first == '{' {
+            let mut scan = Scan::default();
+            let close = rest
+                .char_indices()
+                .find(|&(_, character)| {
+                    scan = scan.step(character);
+                    scan.depth == 0
+                })
+                .map(|(at, _)| at)?;
+            found.push(Element {
+                text: rest[1..close].to_owned(),
+                braced: true,
+            });
+            rest = &rest[close + 1..];
+        } else if first == '=' {
+            found.push(Element {
+                text: "=".into(),
+                braced: false,
+            });
+            rest = &rest[1..];
+        } else {
+            let end = rest
+                .find(|c: char| c.is_whitespace() || c == '{' || c == '=')
+                .unwrap_or(rest.len());
+            found.push(Element {
+                text: rest[..end].to_owned(),
+                braced: false,
+            });
+            rest = &rest[end..];
+        }
+    }
+}
+
+fn shown(elements: &[Element]) -> String {
+    elements
+        .iter()
+        .map(|element| {
+            if element.braced {
+                format!("{{ {} }}", element.text.trim())
+            } else {
+                element.text.clone()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn directive(block: &Block) -> Result<Solver, ContractError> {
+    let words: Vec<String> = elements(&block.payload)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|element| !element.braced)
+        .map(|element| element.text)
+        .collect();
+    match words
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
+        ["solver", "clingo"] => Ok(Solver::Clingo),
+        ["solver", "clingcon"] => Ok(Solver::Clingcon),
+        ["solver", name] => Err(fault(block.line, format!("unknown solver `{name}`"))),
+        _ => Err(fault(
+            block.line,
+            "the only `@elenctic` directive is `solver NAME`",
+        )),
+    }
+}
+
+fn claim(block: &Block) -> Result<Claim, ContractError> {
+    let line = block.line;
+    if !KNOWN.contains(&block.tag.as_str()) {
+        let hint = if block.tag == "model" {
+            "; the tag is spelled `@answer-set`"
+        } else {
+            ""
+        };
+        return Err(fault(line, format!("unknown tag `@{}`{hint}", block.tag)));
+    }
+    let words = elements(&block.payload).ok_or_else(|| fault(line, "unclosed brace"))?;
+    let (head, assumed) = after(&words, "assuming", line)?;
+    let mut scenario = match assumed {
+        Some(group) => assumptions(&group.text, line)?,
+        None => Vec::new(),
+    };
+    scenario.sort();
+    scenario.dedup();
+    let reading = match block.tag.as_str() {
+        "expect" => expect(head, line)?,
+        "count" => count(head, line)?,
+        "cost" => cost(head, line)?,
+        "answer-set" => witness(head, None, line)?,
+        "optimal" => witness(head, Some(Range::Optimal), line)?,
+        "cautious" => consequences(Mode::Cautious, head, line)?,
+        "brave" => consequences(Mode::Brave, head, line)?,
+        "query" => query(head, line)?,
+        _ => Reading::Clingcon,
+    };
+    Ok(Claim {
+        reading,
+        scenario,
+        line,
+    })
+}
+
+/// Split a trailing `word { … }` off a claim's elements.
+fn after<'a>(
+    elements: &'a [Element],
+    word: &str,
+    line: usize,
+) -> Result<(&'a [Element], Option<&'a Element>), ContractError> {
+    let Some(cut) = elements.iter().position(|element| element.is(word)) else {
+        return Ok((elements, None));
+    };
+    match &elements[cut + 1..] {
+        [group] if group.braced => Ok((&elements[..cut], Some(group))),
+        _ => Err(fault(
+            line,
+            format!(
+                "expected `{word} {{ … }}`, found `{}`",
+                shown(&elements[cut..])
+            ),
+        )),
+    }
+}
+
+/// Split a leading `optimal` off a claim's elements.
+fn range(head: &[Element]) -> (Range, &[Element]) {
+    match head.split_first() {
+        Some((first, rest)) if first.is("optimal") => (Range::Optimal, rest),
+        _ => (Range::All, head),
+    }
+}
+
+fn expect(head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    match head {
+        [word] if word.is("sat") => Ok(Reading::Expect { satisfiable: true }),
+        [word] if word.is("unsat") => Ok(Reading::Expect { satisfiable: false }),
+        _ => Err(fault(
+            line,
+            format!("expected `sat` or `unsat`, found `{}`", shown(head)),
+        )),
+    }
+}
+
+fn count(head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    let (range, rest) = range(head);
+    match rest {
+        [word] if !word.braced && word.text.bytes().all(|b| b.is_ascii_digit()) => {
+            let count = word
+                .text
+                .parse()
+                .map_err(|_| fault(line, "count out of range"))?;
+            Ok(Reading::Count { count, range })
+        }
+        _ => Err(fault(
+            line,
+            format!("expected a non-negative integer, found `{}`", shown(rest)),
+        )),
+    }
+}
+
+fn cost(head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    let levels: Option<Vec<i64>> = match head {
+        [group] if group.braced => group
+            .text
+            .split_whitespace()
+            .map(|level| {
+                let digits = level.strip_prefix('-').unwrap_or(level);
+                (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+                    .then(|| level.parse().ok())
+                    .flatten()
+            })
+            .collect(),
+        _ => None,
+    };
+    match levels {
+        Some(levels) if !levels.is_empty() => Ok(Reading::Cost(levels)),
+        _ => Err(fault(
+            line,
+            format!("expected `{{ c1 c2 … }}`, found `{}`", shown(head)),
+        )),
+    }
+}
+
+fn witness(head: &[Element], fixed: Option<Range>, line: usize) -> Result<Reading, ContractError> {
+    let (head, condition) = after(head, "where", line)?;
+    if condition.is_some() {
+        return Ok(Reading::Clingcon);
+    }
+    let (range, rest) = fixed.map_or_else(|| range(head), |fixed| (fixed, head));
+    Ok(Reading::Witness {
+        display: ground_display(rest, line)?,
+        range,
+    })
+}
+
+fn consequences(mode: Mode, head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    let (range, rest) = range(head);
+    Ok(Reading::Consequences {
+        mode,
+        display: ground_display(rest, line)?,
+        range,
+    })
+}
+
+/// `{ L }` of ground literals without `not`, as the values they are shown as.
+fn ground_display(rest: &[Element], line: usize) -> Result<BTreeSet<Value>, ContractError> {
+    let [group] = rest else {
+        return Err(fault(
+            line,
+            format!("expected `{{ literals }}`, found `{}`", shown(rest)),
+        ));
+    };
+    if !group.braced {
+        return Err(fault(
+            line,
+            format!("expected `{{ literals }}`, found `{}`", shown(rest)),
+        ));
+    }
+    let items = items(&group.text, line)?;
+    if items.is_empty() {
+        return Err(fault(line, "expected at least one literal, found `{ }`"));
+    }
+    items
+        .iter()
+        .map(|item| {
+            if item.negated {
+                return Err(fault(line, "`not` is not allowed here"));
+            }
+            let atom = ground_atom(item, line)?;
+            shown_value(&atom, ValueLimits::default())
+                .map_err(|error| fault(line, error.to_string()))
+        })
+        .collect()
+}
+
+fn assumptions(text: &str, line: usize) -> Result<Vec<Assumption>, ContractError> {
+    items(text, line)?
+        .iter()
+        .map(|item| Ok(Assumption::new(ground_atom(item, line)?, !item.negated)))
+        .collect()
+}
+
+fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    let (range, rest) = range(head);
+    let rest = match rest {
+        [claim @ .., braced, stop] if braced.braced && stop.is(".") => &rest[..=claim.len()],
+        _ => rest,
+    };
+    let (word, group, bindings) = match rest {
+        [word, group] if !word.braced && group.braced => (word, group, None),
+        [word, group, equals, stated]
+            if !word.braced && group.braced && equals.is("=") && stated.braced =>
+        {
+            (word, group, Some(stated))
+        }
+        _ => {
+            return Err(fault(
+                line,
+                format!(
+                    "expected `ANSWER {{ query }}` or `ANSWER {{ query }} = {{ bindings }}`, found `{}`",
+                    shown(rest)
+                ),
+            ));
+        }
+    };
+    let answer = match word.text.as_str() {
+        "yes" => QueryAnswer::Yes,
+        "no" => QueryAnswer::No,
+        "unknown" => QueryAnswer::Unknown,
+        other => {
+            return Err(fault(
+                line,
+                format!("expected `yes`, `no`, or `unknown`, found `{other}`"),
+            ));
+        }
+    };
+    if separated_by_semicolon(&group.text) {
+        return Err(fault(
+            line,
+            "query uses a semicolon; separate literals with `,`",
+        ));
+    }
+    let items = items(&group.text, line)?;
+    if items.is_empty() {
+        return Err(fault(line, "expected at least one atom, found `{ }`"));
+    }
+    let ground = items
+        .iter()
+        .all(|item| item.arguments.iter().all(Term::is_ground));
+    match (ground, bindings) {
+        (true, None) => Ok(Reading::Query {
+            answer,
+            literals: items
+                .iter()
+                .map(|item| {
+                    let atom = ground_atom(item, line)?;
+                    Ok(if item.negated {
+                        Literal::not(atom)
+                    } else {
+                        Literal::holds(atom)
+                    })
+                })
+                .collect::<Result<_, ContractError>>()?,
+            range,
+        }),
+        (true, Some(_)) => Err(fault(
+            line,
+            "query with bindings has no variables; ask it without `= { … }`",
+        )),
+        (false, None) => Err(fault(line, "query with variables states no bindings")),
+        (false, Some(stated)) => {
+            let order = variable_order(&group.text, line)?;
+            let parts = parts(&items, &order, line)?;
+            let bindings = read_bindings(&stated.text, order.len(), line)?;
+            Ok(Reading::Bindings {
+                answer,
+                parts,
+                bindings,
+                range,
+            })
+        }
+    }
+}
+
+/// Whether `;` separates parts of `text`: outside strings and parentheses.
+fn separated_by_semicolon(text: &str) -> bool {
+    let mut scan = Scan::default();
+    let mut depth = 0i64;
+    for character in text.chars() {
+        let quoted = scan.quoted;
+        scan = scan.step(character);
+        if quoted || scan.quoted {
+            continue;
+        }
+        match character {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            ';' if depth == 0 => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// One literal of a group: `not` or none, the atom's sign, name and terms.
+struct Item {
+    negated: bool,
+    sign: AtomSign,
+    name: String,
+    arguments: Vec<Term>,
+}
+
+/// The literals of a comma-separated group, read as clingo reads a body.
+fn items(text: &str, line: usize) -> Result<Vec<Item>, ContractError> {
+    if text.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let unreadable = || fault(line, format!("expected literals, found `{}`", text.trim()));
+    let raised = raise_str(&format!(":- {text}."), Dialect::Clingo).map_err(|_| unreadable())?;
+    if raised.has_errors() {
+        return Err(unreadable());
+    }
+    let mut statements = raised.program().statements();
+    let (Some(statement), None) = (statements.next(), statements.next()) else {
+        return Err(unreadable());
+    };
+    let Statement::Rule(rule) = statement.get() else {
+        return Err(unreadable());
+    };
+    rule.body()
+        .get()
+        .elements()
+        .map(|element| {
+            let BodyElement::Literal(literal) = element.get() else {
+                return Err(fault(line, "expected a literal"));
+            };
+            let negated = match literal.negation {
+                DefaultNegation::None => false,
+                DefaultNegation::Not => true,
+                DefaultNegation::NotNot => return Err(fault(line, "`not not` is no literal")),
+            };
+            let LiteralInner::Atom(atom) = &literal.inner else {
+                return Err(fault(line, "expected a literal"));
+            };
+            let atom = atom.get();
+            let Arguments::Single(arguments) = &atom.arguments else {
+                return Err(fault(line, "a pool is not one literal"));
+            };
+            Ok(Item {
+                negated,
+                sign: atom.sign,
+                name: atom.name.as_str().to_owned(),
+                arguments: arguments.clone(),
+            })
+        })
+        .collect()
+}
+
+fn predicate(item: &Item, line: usize) -> Result<Predicate, ContractError> {
+    let sign = match item.sign {
+        AtomSign::Positive => Sign::Positive,
+        AtomSign::Negative => Sign::Negative,
+    };
+    Predicate::with_sign(item.name.clone(), item.arguments.len(), sign)
+        .map_err(|error| fault(line, format!("{error:?}")))
+}
+
+fn ground_atom(item: &Item, line: usize) -> Result<Atom, ContractError> {
+    let values = item
+        .arguments
+        .iter()
+        .map(|term| closed_value(term).map_err(|error| fault(line, error.to_string())))
+        .collect::<Result<Vec<_>, _>>()?;
+    Atom::new(predicate(item, line)?, values).map_err(|error| fault(line, format!("{error:?}")))
+}
+
+/// The named variables of a group in order of first occurrence; `_` is refused.
+fn variable_order(text: &str, line: usize) -> Result<BTreeMap<String, usize>, ContractError> {
+    let parse = parse_str(&format!(":- {text}."), Dialect::Clingo)
+        .map_err(|_| fault(line, "query too large"))?;
+    let mut order = BTreeMap::new();
+    for token in parse
+        .syntax()
+        .descendants_with_tokens()
+        .filter_map(themelios_syntax::tree::NodeOrToken::into_token)
+    {
+        match token.kind() {
+            SyntaxKind::ANONYMOUS => {
+                return Err(fault(
+                    line,
+                    "anonymous variable in a query: name the variable",
+                ));
+            }
+            SyntaxKind::VARIABLE => {
+                let next = order.len();
+                order.entry(token.text().to_owned()).or_insert(next);
+            }
+            _ => {}
+        }
+    }
+    Ok(order)
+}
+
+/// The parts of a query with variables, refusing a variable bound by no
+/// part without `not`.
+fn parts(
+    items: &[Item],
+    order: &BTreeMap<String, usize>,
+    line: usize,
+) -> Result<Vec<Part>, ContractError> {
+    let parts = items
+        .iter()
+        .map(|item| {
+            let arguments = item
+                .arguments
+                .iter()
+                .map(|term| {
+                    let mut nodes = Vec::new();
+                    pattern_nodes(term, order, &mut nodes, line)?;
+                    Ok(nodes)
+                })
+                .collect::<Result<Vec<_>, ContractError>>()?;
+            let pattern = Pattern::new(predicate(item, line)?, arguments)
+                .map_err(|error| fault(line, error.to_string()))?;
+            Ok(if item.negated {
+                Part::not(pattern)
+            } else {
+                Part::holds(pattern)
+            })
+        })
+        .collect::<Result<Vec<_>, ContractError>>()?;
+    let bound: BTreeSet<&String> = items
+        .iter()
+        .filter(|item| !item.negated)
+        .flat_map(|item| item.arguments.iter())
+        .flat_map(Term::subterms)
+        .filter_map(|term| match term {
+            Term::Variable(Variable::Named(name)) => {
+                order.keys().find(|known| known.as_str() == name.as_str())
+            }
+            _ => None,
+        })
+        .collect();
+    if let Some(unbound) = order.keys().find(|name| !bound.contains(name)) {
+        return Err(fault(
+            line,
+            format!("variable `{unbound}` occurs only under `not`"),
+        ));
+    }
+    Ok(parts)
+}
+
+/// A term's preorder pattern nodes: ground subterms evaluated, variables
+/// numbered, functions and tuples kept. Recursion is bounded by the parser's
+/// nesting limit.
+fn pattern_nodes(
+    term: &Term,
+    order: &BTreeMap<String, usize>,
+    nodes: &mut Vec<PatternNode>,
+    line: usize,
+) -> Result<(), ContractError> {
+    if term.is_ground() {
+        let value = closed_value(term).map_err(|error| fault(line, error.to_string()))?;
+        nodes.extend(value.preorder().iter().cloned().map(PatternNode::Value));
+        return Ok(());
+    }
+    let function = |name: String, sign: Sign, arguments: &[Term], nodes: &mut Vec<PatternNode>| {
+        nodes.push(PatternNode::Value(ValueNode::Function {
+            name,
+            sign,
+            arity: arguments.len(),
+        }));
+        arguments
+            .iter()
+            .try_for_each(|argument| pattern_nodes(argument, order, nodes, line))
+    };
+    match term {
+        Term::Variable(Variable::Named(name)) => {
+            let number = order
+                .get(name.as_str())
+                .ok_or_else(|| fault(line, format!("unread variable `{}`", name.as_str())))?;
+            nodes.push(PatternNode::Variable(*number));
+            Ok(())
+        }
+        Term::Function { name, arguments } => {
+            function(name.as_str().to_owned(), Sign::Positive, arguments, nodes)
+        }
+        Term::UnaryOperation {
+            operator: UnaryOp::Negate,
+            argument,
+        } if matches!(argument.as_ref(), Term::Function { .. }) => {
+            let Term::Function { name, arguments } = argument.as_ref() else {
+                return Err(fault(line, "expected a function"));
+            };
+            function(name.as_str().to_owned(), Sign::Negative, arguments, nodes)
+        }
+        Term::Tuple(items) => {
+            nodes.push(PatternNode::Value(ValueNode::Tuple { arity: items.len() }));
+            items
+                .iter()
+                .try_for_each(|item| pattern_nodes(item, order, nodes, line))
+        }
+        _ => Err(fault(
+            line,
+            "arithmetic with a variable, a pool, an interval or an external call has no one value",
+        )),
+    }
+}
+
+/// `{ t, … }` for one variable, `{ (t1, t2), … }` for several.
+fn read_bindings(
+    text: &str,
+    width: usize,
+    line: usize,
+) -> Result<BTreeSet<Vec<Value>>, ContractError> {
+    if text.trim().is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    let unreadable = || {
+        fault(
+            line,
+            format!("expected a set of terms, found `{}`", text.trim()),
+        )
+    };
+    // `(t,)` is a one-element tuple even when `t` is itself a tuple.
+    let items = items(&format!("bindings(({text},))"), line).map_err(|_| unreadable())?;
+    let [item] = items.as_slice() else {
+        return Err(unreadable());
+    };
+    let [term] = item.arguments.as_slice() else {
+        return Err(unreadable());
+    };
+    let tuple = closed_value(term).map_err(|_| unreadable())?;
+    children(&tuple)
+        .ok_or_else(unreadable)?
+        .into_iter()
+        .map(|binding| {
+            if width == 1 {
+                return Ok(vec![binding]);
+            }
+            match children(&binding) {
+                Some(values) if values.len() == width => Ok(values),
+                _ => Err(fault(
+                    line,
+                    format!(
+                        "expected bindings of {width} terms, found `{}`",
+                        text.trim()
+                    ),
+                )),
+            }
+        })
+        .collect()
+}
+
+/// The elements of a tuple value; `None` for any other value.
+fn children(value: &Value) -> Option<Vec<Value>> {
+    let nodes = value.preorder();
+    let (ValueNode::Tuple { arity }, mut rest) = nodes.split_first()? else {
+        return None;
+    };
+    let mut found = Vec::with_capacity(*arity);
+    for _ in 0..*arity {
+        let length = extent(rest)?;
+        found.push(Value::from_nodes(rest[..length].to_vec(), ValueLimits::default()).ok()?);
+        rest = &rest[length..];
+    }
+    Some(found)
+}
+
+/// The number of nodes of the first whole term in a preorder.
+fn extent(nodes: &[ValueNode]) -> Option<usize> {
+    let mut open = 1usize;
+    for (index, node) in nodes.iter().enumerate() {
+        let arity = match node {
+            ValueNode::Function { arity, .. } | ValueNode::Tuple { arity } => *arity,
+            _ => 0,
+        };
+        open = open - 1 + arity;
+        if open == 0 {
+            return Some(index + 1);
+        }
+    }
+    None
+}
+
+/// elenctic's preconditions on the claims together.
+fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
+    let expects: Vec<&Claim> = claims
+        .iter()
+        .filter(|claim| {
+            claim.scenario.is_empty() && matches!(claim.reading, Reading::Expect { .. })
+        })
+        .collect();
+    match expects.as_slice() {
+        [] => return Err(fault(0, "missing `@expect`")),
+        [_, again, ..] => return Err(fault(again.line, "`@expect` given more than once")),
+        [_] => {}
+    }
+    let expecting = |satisfiable: bool| -> BTreeSet<&[Assumption]> {
+        claims
+            .iter()
+            .filter(|claim| claim.reading == Reading::Expect { satisfiable })
+            .map(|claim| claim.scenario.as_slice())
+            .collect()
+    };
+    let (unsat, sat) = (expecting(false), expecting(true));
+    let mut counts: BTreeMap<(&[Assumption], Range), u64> = BTreeMap::new();
+    for claim in claims {
+        let scenario = claim.scenario.as_slice();
+        let denies = matches!(claim.reading, Reading::Count { count: 0, .. });
+        let admitted = denies || matches!(claim.reading, Reading::Expect { .. });
+        if unsat.contains(scenario) && !admitted {
+            return Err(fault(claim.line, "answer-set claim under `@expect unsat`"));
+        }
+        if sat.contains(scenario) && denies {
+            return Err(fault(claim.line, "`@count 0` contradicts `@expect sat`"));
+        }
+        if let Reading::Count { count, range } = claim.reading
+            && counts.insert((scenario, range), count).is_some()
+        {
+            return Err(fault(claim.line, "`@count` given more than once"));
+        }
+    }
+    for claim in claims {
+        if let Reading::Count {
+            count,
+            range: Range::Optimal,
+        } = claim.reading
+            && let Some(all) = counts.get(&(claim.scenario.as_slice(), Range::All))
+            && count > *all
+        {
+            return Err(fault(
+                claim.line,
+                format!("`@count optimal {count}` exceeds `@count {all}`"),
+            ));
+        }
+    }
+    Ok(())
+}

@@ -590,6 +590,14 @@ produced: the caller establishes that it is complete, and of the range a
 claim reads, every answer set or the optimal ones. An empty family has no
 answer.
 
+`zetesis_corpus::contract::read` reads the claims these questions answer: a
+corpus program's elenctic contract, from `% @tag` comment lines anywhere in
+the file. Each claim carries its range and its `assuming` scenario; literals
+are read as clingo reads a rule body, and ground terms take the value
+`zetesis_themelios::closed_value` gives them. A contract that elenctic would
+refuse as misread is refused, and a claim about clingcon assignments is
+marked as such, since zetesis does not compute them.
+
 ## Reuse and identity
 
 ### Projected enumeration

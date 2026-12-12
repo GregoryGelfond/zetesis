@@ -1,0 +1,18 @@
+[package]
+name = "zetesis-corpus"
+version.workspace = true
+description = "Check zetesis against the contracts of the corpus programs."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+zetesis-core.workspace = true
+zetesis-solve.workspace = true
+zetesis-themelios.workspace = true
+themelios-program.workspace = true
+themelios-syntax.workspace = true
+
+[lints]
+workspace = true
