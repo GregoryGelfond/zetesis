@@ -163,10 +163,6 @@ fn native_hardware_options_are_user_visible_and_reject_invalid_values() {
     assert_eq!(report["full_native_answer_parity_passed"], false);
 }
 
-fn corpus_command() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_zetesis-corpus"))
-}
-
 #[test]
 fn default_campaign_reports_its_batch_and_each_contract() {
     let output = failed_campaign(true, None);
@@ -195,41 +191,6 @@ fn default_campaign_reports_its_batch_and_each_contract() {
         );
         assert!(actual.get("reference_answer").is_none());
     }
-}
-
-#[test]
-fn corpus_check_reports_what_it_verified() {
-    let output = corpus_command()
-        .arg("check")
-        .arg(repository())
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["integrity"], "verified");
-    assert_eq!(report["entries"], 160);
-    assert_eq!(report["files"], 174);
-    assert_eq!(report["retired"], 98);
-}
-
-#[test]
-fn a_refused_corpus_emits_no_verified_report() {
-    let directory = tempfile::tempdir().unwrap();
-    let program = "corpus/standalone/parity/variant-01.lp";
-    let path = directory.path().join(program);
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, "% @expect sat\np.\n").unwrap();
-    // An empty registry, so that the unregistered program is what is refused.
-    let index = r#"{"schema_version": 5, "entries": [], "included": [], "retired": []}"#;
-    std::fs::write(directory.path().join("corpus/index.json"), index).unwrap();
-    let output = corpus_command()
-        .arg("check")
-        .arg(directory.path())
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
-    assert!(String::from_utf8(output.stderr).unwrap().contains(program));
 }
 
 #[test]

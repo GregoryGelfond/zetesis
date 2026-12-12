@@ -61,9 +61,9 @@ Each step is a library call; the runner only sequences them.
 
 | Step | Call | Crate |
 | --- | --- | --- |
-| Load the batch, read each file once within the batch's limits, record the digest of the bytes read | `examples::load` | `zetesis-validation` |
+| Load the batch, read each file once within the batch's limits, record the digest of the bytes read | `examples::load_sources` | `zetesis-validation` |
 | Build the source bundle from those bytes and their resolved include edges, reading no file | a sealed-bundle constructor (new) | `zetesis-themelios` |
-| Admit the bundle, choosing relational source joins | `prepare_bundle_formula_with_cancellation` | `zetesis-themelios` |
+| Admit the bundle, with the command line's default limits and joins | `prepare_bundle_formula_with_cancellation` | `zetesis-themelios` |
 | Choose the execution route and materialize | `prepare_bundle_execution` | `zetesis-solve` |
 | Enumerate each family the claims read, once per scenario | `Session` | `zetesis-solve` |
 | Convert the answers to the checker's family, without rendering | an answer adapter (new) | `zetesis-solve` |
@@ -195,7 +195,12 @@ The solve dominates on the corpus. Cases run one at a time.
   The human-output reader itself stays: `performance::run` and the CLI's
   tests use it.
 - Today's single-family `Contract`, its leading-block reader and its
-  checker, from `zetesis-validation`.
+  checker, from `zetesis-validation`, as the corpus runner's model. The
+  performance matrix and the scalability runs still build and check that
+  `Contract`, so it stays for them until the benchmark work replaces it;
+  the runner loads with `examples::load_sources`, which reads no contract,
+  and reads each header itself. Whether the old `Contract` goes with the
+  benchmark work is open.
 - Their tests and documentation, rewritten for the runner.
 
 ## 9. What keeps the gates whole

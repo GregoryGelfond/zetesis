@@ -1,0 +1,206 @@
+//! The `zetesis-corpus` commands as a user runs them: exit status and the
+//! report each writes.
+
+use std::process::Command;
+
+use serde_json::Value;
+use zetesis_test_support::repository::root as repository;
+
+fn corpus_command() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_zetesis-corpus"))
+}
+
+#[test]
+fn corpus_check_reports_what_it_verified() {
+    let output = corpus_command()
+        .arg("check")
+        .arg(repository())
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["integrity"], "verified");
+    assert_eq!(report["entries"], 160);
+    assert_eq!(report["files"], 174);
+    assert_eq!(report["retired"], 98);
+}
+
+#[test]
+fn a_refused_corpus_emits_no_verified_report() {
+    let directory = tempfile::tempdir().unwrap();
+    let program = "corpus/standalone/parity/variant-01.lp";
+    let path = directory.path().join(program);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, "% @expect sat\np.\n").unwrap();
+    // An empty registry, so that the unregistered program is what is refused.
+    let index = r#"{"schema_version": 5, "entries": [], "included": [], "retired": []}"#;
+    std::fs::write(directory.path().join("corpus/index.json"), index).unwrap();
+    let output = corpus_command()
+        .arg("check")
+        .arg(directory.path())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8(output.stderr).unwrap().contains(program));
+}
+
+/// A repository whose corpus registers each `(name, text)` as an authored
+/// standalone program and lists them all, in order, in the batch `b`.
+fn repository_of(programs: &[(&str, &str)]) -> tempfile::TempDir {
+    let directory = tempfile::tempdir().unwrap();
+    let corpus = directory.path().join("corpus");
+    std::fs::create_dir_all(corpus.join("standalone/t")).unwrap();
+    std::fs::create_dir_all(corpus.join("batches")).unwrap();
+    let mut entries = Vec::new();
+    for (name, text) in programs {
+        let program = format!("corpus/standalone/t/{name}.lp");
+        std::fs::write(directory.path().join(&program), text).unwrap();
+        entries.push(serde_json::json!({
+            "id": format!("t/{name}"), "program": program,
+            "origin": {"kind": "authored"}, "aliases": []
+        }));
+    }
+    let index = serde_json::json!({
+        "schema_version": 5, "entries": entries, "included": [], "retired": []
+    });
+    std::fs::write(corpus.join("index.json"), index.to_string()).unwrap();
+    let ids: Vec<String> = programs
+        .iter()
+        .map(|(name, _)| format!("t/{name}"))
+        .collect();
+    let batch = serde_json::json!({
+        "schema_version": 1, "description": "a test batch",
+        "profile": {"process_timeout_seconds": 60, "max_output_bytes": 1_048_576},
+        "ids": ids
+    });
+    std::fs::write(corpus.join("batches/b.json"), batch.to_string()).unwrap();
+    directory
+}
+
+/// Run `zetesis-corpus test b --json` in `directory`: exit status and report.
+fn test_batch(directory: &std::path::Path) -> (Option<i32>, Value) {
+    let output = corpus_command()
+        .args(["test", "b", "--json", "--root"])
+        .arg(directory)
+        .output()
+        .unwrap();
+    let report = serde_json::from_slice(&output.stdout).unwrap_or(Value::Null);
+    (output.status.code(), report)
+}
+
+#[test]
+fn a_batch_whose_claims_hold_passes() {
+    let directory = repository_of(&[("a", "% @expect sat\n% @count 2\n{p}.\n")]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(0));
+    assert_eq!(report["schema"], "zetesis-corpus-test");
+    assert_eq!(report["passed"], true);
+    assert_eq!(report["cases"][0]["outcome"], "passed");
+    assert_eq!(report["cases"][0]["families"][0]["answer_sets"], 2);
+}
+
+#[test]
+fn a_claim_that_does_not_hold_fails_the_run() {
+    let directory = repository_of(&[
+        ("a", "% @expect sat\n{p}.\n"),
+        ("b", "% @expect sat\n% @count 3\n{p}.\n"),
+    ]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(1));
+    assert_eq!(report["passed"], false);
+    assert_eq!(report["cases"][0]["outcome"], "passed");
+    let failed = &report["cases"][1];
+    assert_eq!(failed["outcome"], "failed");
+    assert_eq!(
+        failed["detail"],
+        serde_json::json!({"line": 2, "expected": "3", "found": "2"})
+    );
+}
+
+#[test]
+fn a_scenario_selects_the_answer_sets_that_agree_with_it() {
+    let text = "% @expect sat\n% @count 1 assuming { p }\n% @count 1 assuming { not p }\n{p}.\n";
+    let directory = repository_of(&[("a", text)]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(0), "{report}");
+    let scenarios: Vec<&Value> = report["cases"][0]["families"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|family| &family["scenario"])
+        .collect();
+    assert_eq!(
+        scenarios,
+        [
+            &serde_json::json!([]),
+            &serde_json::json!(["p"]),
+            &serde_json::json!(["not p"])
+        ]
+    );
+}
+
+#[test]
+fn a_clingcon_contract_is_refused() {
+    let text = "% @expect sat\n% @elenctic solver clingcon\np.\n";
+    let directory = repository_of(&[("a", text)]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(1));
+    assert_eq!(report["cases"][0]["outcome"], "refused");
+}
+
+#[test]
+fn an_existing_report_file_is_not_overwritten() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    let report = directory.path().join("report.json");
+    std::fs::write(&report, "kept").unwrap();
+    let output = corpus_command()
+        .args(["test", "b", "--root"])
+        .arg(directory.path())
+        .arg("--report")
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert_eq!(std::fs::read_to_string(&report).unwrap(), "kept");
+}
+
+#[test]
+fn the_report_file_holds_the_json_report() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    let report = directory.path().join("report.json");
+    let output = corpus_command()
+        .args(["test", "b", "--root"])
+        .arg(directory.path())
+        .arg("--report")
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    let written: Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(written["cases"][0]["id"], "t/a");
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("1 passed")
+    );
+}
+
+#[test]
+fn a_misread_contract_is_that_case_s_error() {
+    let directory = repository_of(&[("a", "% @expect maybe\np.\n"), ("b", "% @expect sat\np.\n")]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(1));
+    assert_eq!(report["cases"][0]["outcome"], "error");
+    assert_eq!(report["cases"][1]["outcome"], "passed");
+}
+
+#[test]
+fn a_program_zetesis_refuses_is_refused() {
+    // A theory atom has no meaning without a theory: admission refuses it.
+    let directory = repository_of(&[("a", "% @expect sat\n&diff { x - y } <= 3.\n")]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(1));
+    assert_eq!(report["cases"][0]["outcome"], "refused", "{report}");
+}

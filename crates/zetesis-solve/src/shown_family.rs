@@ -87,6 +87,7 @@ pub struct ShownFamily {
     answer_sets: Vec<Model>,
     displays: BTreeMap<Vec<Value>, u64>,
     cost: Option<Vec<i64>>,
+    display_bytes: u64,
 }
 
 impl ShownFamily {
@@ -138,6 +139,7 @@ impl ShownFamily {
             answer_sets: collected.answer_sets,
             displays: collected.displays,
             cost,
+            display_bytes: collected.display_bytes,
         })
     }
 
@@ -159,6 +161,12 @@ impl ShownFamily {
     #[must_use]
     pub const fn displays(&self) -> &BTreeMap<Vec<Value>, u64> {
         &self.displays
+    }
+
+    /// The display bytes charged to the answer sets the search yielded.
+    #[must_use]
+    pub const fn display_bytes(&self) -> u64 {
+        self.display_bytes
     }
 
     /// The optimum's cost at descending priorities, for an optimal family of a

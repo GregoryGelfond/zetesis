@@ -1,0 +1,339 @@
+//! One case: its contract read, each family its claims read collected once,
+//! and the claims judged in the order written.
+//!
+//! A scenario adds `:- not l.` for each assumption `l` and `:- l.` for each
+//! `not l` to the end of the program's sealed copy, which selects exactly the
+//! answer sets that agree with the assumptions. An optimal search of a
+//! program without an objective is the all-answer search, and serves both
+//! ranges.
+
+use std::fmt::Write as _;
+use std::num::NonZeroUsize;
+use std::path::PathBuf;
+
+use zetesis_algebra::{Cancellation, Stop as Signal};
+use zetesis_core::ValueLimits;
+use zetesis_solve::shown_family::{ShownError, ShownFamily, ShownLimits};
+use zetesis_solve::{AnswerSelection, Resources};
+use zetesis_themelios::{GroundingOptions, SealedSources, SourceBundle};
+use zetesis_validation::examples::{Case, Corpus};
+
+use super::{Fault, Mismatch, Outcome, Profile, Refusal, Stop, Summary};
+use crate::check::{CheckError, Judgement, judge};
+use crate::contract::{Assumption, Range, Solver, read};
+
+/// What a case's thread owns: the program and every file it reads, sealed.
+pub(super) struct Input {
+    id: String,
+    root: PathBuf,
+    path: String,
+    text: String,
+    files: Vec<(String, Vec<u8>)>,
+}
+
+impl Input {
+    pub(super) fn new(corpus: &Corpus<()>, case: &Case<()>) -> Self {
+        let files: Vec<(String, Vec<u8>)> = case
+            .transitive_source_paths()
+            .iter()
+            .filter_map(|path| corpus.files().iter().find(|file| file.path() == path))
+            .map(|file| (file.path().to_owned(), file.source().as_bytes().to_vec()))
+            .collect();
+        let text = files
+            .first()
+            .map(|(_, bytes)| String::from_utf8_lossy(bytes).into_owned())
+            .unwrap_or_default();
+        Self {
+            id: case.id().to_owned(),
+            root: corpus.root().to_path_buf(),
+            path: case.path().to_owned(),
+            text,
+            files,
+        }
+    }
+
+    pub(super) fn id(&self) -> &str {
+        &self.id
+    }
+}
+
+/// A case's outcome and the complete families it read.
+pub(super) struct Ran {
+    pub(super) outcome: Outcome,
+    pub(super) families: Vec<Summary>,
+}
+
+impl Ran {
+    pub(super) const fn outcome(outcome: Outcome) -> Self {
+        Self {
+            outcome,
+            families: Vec::new(),
+        }
+    }
+}
+
+/// One collected family: its scenario and the ranges it serves.
+struct Read {
+    scenario: Vec<Assumption>,
+    serves: Vec<Range>,
+    family: ShownFamily,
+}
+
+pub(super) fn run(
+    input: &Input,
+    threads: NonZeroUsize,
+    profile: Profile,
+    token: &Cancellation,
+) -> Ran {
+    let contract = match read(&input.text) {
+        Ok(Some(contract)) => contract,
+        Ok(None) => return Ran::outcome(Outcome::Error(Fault::Contract("no contract".into()))),
+        Err(error) => return Ran::outcome(Outcome::Error(Fault::Contract(error.to_string()))),
+    };
+    if contract.solver() == Solver::Clingcon {
+        return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
+    }
+    let mut reads: Vec<Read> = Vec::new();
+    let mut spent = 0;
+    for claim in contract.claims() {
+        let Some(range) = claim.reading().range() else {
+            return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
+        };
+        if family(&reads, claim.scenario(), range).is_some() {
+            continue;
+        }
+        let selection = match range {
+            Range::All => AnswerSelection::All,
+            Range::Optimal => AnswerSelection::Optimal,
+        };
+        let limits = ShownLimits {
+            display_bytes: profile.answer_bytes - spent,
+            ..ShownLimits::default()
+        };
+        let family = match collect(input, claim.scenario(), selection, threads, limits, token) {
+            Ok(family) => family,
+            Err(outcome) => {
+                return Ran {
+                    outcome,
+                    families: summaries(&reads),
+                };
+            }
+        };
+        spent += family.display_bytes();
+        // An optimal search of a program without an objective covered every
+        // answer set: it is the all-answer family too, and an optimal claim
+        // reading it is refused by `judge`.
+        let serves = if family.selection() == selection {
+            vec![range]
+        } else {
+            vec![Range::All, Range::Optimal]
+        };
+        reads.push(Read {
+            scenario: claim.scenario().to_vec(),
+            serves,
+            family,
+        });
+    }
+    let outcome = judgement(&contract, &reads);
+    Ran {
+        outcome,
+        families: summaries(&reads),
+    }
+}
+
+/// The family a claim of `scenario` over `range` reads, once collected.
+fn family<'r>(reads: &'r [Read], scenario: &[Assumption], range: Range) -> Option<&'r ShownFamily> {
+    reads
+        .iter()
+        .find(|read| read.scenario == scenario && read.serves.contains(&range))
+        .map(|read| &read.family)
+}
+
+fn judgement(contract: &crate::contract::Contract, reads: &[Read]) -> Outcome {
+    for claim in contract.claims() {
+        let Some(range) = claim.reading().range() else {
+            return Outcome::Refused(Refusal::Clingcon);
+        };
+        let Some(family) = family(reads, claim.scenario(), range) else {
+            return Outcome::Error(Fault::Check("no family was collected for a claim".into()));
+        };
+        match judge(claim.reading(), family) {
+            Ok(Judgement::Holds) => {}
+            Ok(Judgement::Fails { expected, found }) => {
+                return Outcome::Failed(Mismatch {
+                    line: claim.line(),
+                    expected,
+                    found,
+                });
+            }
+            Err(CheckError::Clingcon) => return Outcome::Refused(Refusal::Clingcon),
+            Err(error) => {
+                return Outcome::Error(Fault::Check(format!("line {}: {error}", claim.line())));
+            }
+        }
+    }
+    Outcome::Passed
+}
+
+/// Admit the program under `scenario` and collect the family of `selection`.
+fn collect(
+    input: &Input,
+    scenario: &[Assumption],
+    selection: AnswerSelection,
+    threads: NonZeroUsize,
+    limits: ShownLimits,
+    token: &Cancellation,
+) -> Result<ShownFamily, Outcome> {
+    let resources = Resources::new(Resources::REFERENCE_MEMORY, threads);
+    let mut sealed = SealedSources::new(&input.root);
+    for (path, bytes) in &input.files {
+        sealed.insert(path, bytes.clone());
+    }
+    sealed.insert(
+        &input.path,
+        scenario_text(&input.text, scenario)?.into_bytes(),
+    );
+    let bundle = SourceBundle::load_sealed(
+        [input.root.join(&input.path)],
+        &sealed,
+        resources.bundle_limits(),
+    )
+    .map_err(|error| Outcome::Error(Fault::Bundle(error.to_string())))?;
+    let config = zetesis_solve::SolveConfig {
+        models: 0,
+        ..resources.solve_config()
+    };
+    let admitted = zetesis_themelios::prepare_bundle_formula_with_cancellation(
+        bundle,
+        bundle_options(resources),
+        resources.expansion_limits(),
+        resources.formula_limits(),
+        token,
+    )
+    .and_then(|prepared| {
+        let prepared = prepared
+            .with_grounding_options(GroundingOptions {
+                joins: zetesis_themelios::JoinStrategy::default(),
+                workers: Some(threads),
+            })
+            .with_domain_analysis(Some(zetesis_themelios::DomainLimits::default()));
+        zetesis_solve::prepare_bundle_execution(prepared, &config, None)
+    });
+    let execution = match admitted {
+        Ok(execution) => execution,
+        Err(failure) if failure.error().interruption().is_some() => {
+            return Err(Outcome::Inconclusive(stopped(token, failure.to_string())));
+        }
+        Err(failure) => {
+            return Err(Outcome::Refused(Refusal::Admission(failure.to_string())));
+        }
+    };
+    ShownFamily::collect(
+        execution.input(),
+        execution.metadata(),
+        selection,
+        config,
+        limits,
+        token,
+    )
+    .map_err(|error| shown_error(&error, token))
+}
+
+fn bundle_options(resources: Resources) -> zetesis_themelios::BundleAdmissionOptions {
+    let admission = resources.admission_options();
+    zetesis_themelios::BundleAdmissionOptions {
+        max_syntax_nodes: admission.max_syntax_nodes,
+        max_syntax_depth: admission.max_syntax_depth,
+        max_body_elements: admission.max_body_elements,
+        core_limits: admission.core_limits,
+    }
+}
+
+/// The program's text with the scenario's constraints after it.
+fn scenario_text(text: &str, scenario: &[Assumption]) -> Result<String, Outcome> {
+    let mut program = text.to_owned();
+    for assumption in scenario {
+        let atom = assumption
+            .atom()
+            .shown_value(ValueLimits::default())
+            .map_err(|error| Outcome::Error(Fault::Contract(error.to_string())))?;
+        let negation = if assumption.holds() { "not " } else { "" };
+        let _ = write!(program, "\n:- {negation}{atom}.");
+    }
+    Ok(program)
+}
+
+/// Why a family was not returned, as the case's outcome.
+fn shown_error(error: &ShownError, token: &Cancellation) -> Outcome {
+    match error {
+        ShownError::Incomplete(_) => Outcome::Inconclusive(stopped(token, error.to_string())),
+        ShownError::DisplayBytes => Outcome::Inconclusive(Stop::AnswerBudget),
+        ShownError::Atoms => Outcome::Inconclusive(Stop::Allowance(error.to_string())),
+        ShownError::Solve(failure)
+            if failure
+                .semantic()
+                .and_then(zetesis_solve::SemanticOutcome::interruption)
+                .is_some() =>
+        {
+            Outcome::Inconclusive(stopped(token, error.to_string()))
+        }
+        ShownError::View(view)
+            if matches!(
+                view.kind(),
+                zetesis_themelios::observation::ErrorKind::Limit { .. }
+            ) =>
+        {
+            Outcome::Inconclusive(Stop::Allowance(error.to_string()))
+        }
+        ShownError::Solve(_) | ShownError::View(_) | ShownError::Value(_) => {
+            Outcome::Error(Fault::Solver(error.to_string()))
+        }
+    }
+}
+
+/// The stop a token reports, or else the reason given.
+fn stopped(token: &Cancellation, reason: String) -> Stop {
+    match token.poll() {
+        Err(Signal::Cancelled) => Stop::Cancelled,
+        Err(Signal::Deadline) => Stop::Deadline,
+        _ => Stop::Allowance(reason),
+    }
+}
+
+fn summaries(reads: &[Read]) -> Vec<Summary> {
+    reads
+        .iter()
+        .map(|read| {
+            let family = &read.family;
+            let shown: std::collections::BTreeSet<
+                std::collections::BTreeSet<&zetesis_core::Value>,
+            > = family
+                .displays()
+                .keys()
+                .map(|display| display.iter().collect())
+                .collect();
+            Summary {
+                scenario: read
+                    .scenario
+                    .iter()
+                    .map(|assumption| {
+                        let atom = assumption
+                            .atom()
+                            .shown_value(ValueLimits::default())
+                            .map_or_else(|_| "?".into(), |value| value.to_string());
+                        if assumption.holds() {
+                            atom
+                        } else {
+                            format!("not {atom}")
+                        }
+                    })
+                    .collect(),
+                optimal: family.selection() == AnswerSelection::Optimal,
+                satisfiable: !family.answer_sets().is_empty(),
+                answer_sets: family.answer_sets().len() as u64,
+                shown_sets: shown.len() as u64,
+                cost: family.cost().map(<[i64]>::to_vec),
+            }
+        })
+        .collect()
+}

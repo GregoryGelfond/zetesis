@@ -1,9 +1,17 @@
-//! The corpus registry's commands: thin views of `corpus_index`.
+//! The corpus's commands: the registry's, thin views of `corpus_index`, and
+//! `test`, a thin view of [`zetesis_corpus::test`].
 use clap::{Parser, Subcommand};
 use std::io::{self, Write};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+use zetesis_algebra::Cancellation;
+use zetesis_corpus::test::{self, view};
 use zetesis_validation::corpus_index;
+use zetesis_validation::process::interrupts::Interrupts;
 
 #[derive(Parser)]
 #[command(
@@ -27,6 +35,25 @@ enum Action {
     /// Register a runnable program of corpus/ under a new id, with its origin;
     /// for a domain or shared file, record its origin only.
     Add(Box<AddArgs>),
+    /// Run zetesis on every program of a batch and judge each contract.
+    /// Exits 0 when every case passed and the outputs were written, 1 when
+    /// the run did not pass, 2 when it could not be made or written.
+    Test {
+        /// The batch, `corpus/batches/BATCH.json`.
+        batch: String,
+        /// Repository root.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        /// Solver worker threads for each case.
+        #[arg(long, default_value_t = NonZeroUsize::MIN)]
+        threads: NonZeroUsize,
+        /// Write the JSON report to standard output in place of the table.
+        #[arg(long)]
+        json: bool,
+        /// Write the JSON report to this new file.
+        #[arg(long)]
+        report: Option<PathBuf>,
+    },
     /// Retire ids of corpus/index.json, together, and rewrite the index.
     Retire {
         /// The ids to retire; one change that affects several retires them
@@ -134,6 +161,95 @@ fn execute(options: Options) -> Result<ExitCode, Box<dyn std::error::Error>> {
         Action::Check { root } => check(&root),
         Action::Add(arguments) => add(*arguments),
         Action::Retire { ids, reason, root } => retire(&root, &ids, &reason),
+        Action::Test {
+            batch,
+            root,
+            threads,
+            json,
+            report,
+        } => run(
+            &test::Request {
+                root,
+                batch,
+                threads,
+                runner: runner(),
+            },
+            json,
+            report.as_deref(),
+        ),
+    }
+}
+
+/// `zetesis-corpus test`: run the batch and present its report.
+fn run(
+    request: &test::Request,
+    json: bool,
+    path: Option<&Path>,
+) -> Result<ExitCode, Box<dyn std::error::Error>> {
+    // Refuse an existing report file before any case runs.
+    let file = path
+        .map(|path| {
+            std::fs::File::create_new(path).map_err(|error| format!("{}: {error}", path.display()))
+        })
+        .transpose()?;
+    let cancellation = Cancellation::default();
+    let interrupted = Arc::new(AtomicBool::new(false));
+    let _interrupts = Interrupts::install(&interrupted)?;
+    let finished = Arc::new(AtomicBool::new(false));
+    let watcher = {
+        let (interrupted, finished, cancellation) = (
+            Arc::clone(&interrupted),
+            Arc::clone(&finished),
+            cancellation.clone(),
+        );
+        zetesis_algebra::threads::spawn("interrupt watcher", move || {
+            while !finished.load(Ordering::Acquire) {
+                if interrupted.load(Ordering::Acquire) {
+                    cancellation.cancel();
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        })?
+    };
+    let report = test::run(request, &cancellation, |case| {
+        let _ = writeln!(io::stderr().lock(), "{}", view::line(case));
+    });
+    finished.store(true, Ordering::Release);
+    let _ = watcher.join();
+    let report = report?;
+    let document = view::json(&report);
+    if let Some(mut file) = file {
+        serde_json::to_writer_pretty(&mut file, &document)?;
+        file.write_all(b"\n")?;
+        file.sync_all()?;
+    }
+    let stdout = io::stdout();
+    let mut output = stdout.lock();
+    if json {
+        serde_json::to_writer(&mut output, &document)?;
+        output.write_all(b"\n")?;
+    } else {
+        output.write_all(view::table(&report).as_bytes())?;
+    }
+    output.flush()?;
+    Ok(if report.passed() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}
+
+/// This program's version and the digest of its executable.
+fn runner() -> test::Runner {
+    use sha2::{Digest, Sha256};
+    let executable_sha256 = std::env::current_exe()
+        .and_then(std::fs::read)
+        .ok()
+        .map(|bytes| format!("{:x}", Sha256::digest(bytes)));
+    test::Runner {
+        version: env!("CARGO_PKG_VERSION").to_owned(),
+        executable_sha256,
     }
 }
 
