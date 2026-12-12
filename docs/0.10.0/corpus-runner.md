@@ -41,8 +41,14 @@ restate.
 - **clingcon.** `@assign`, `where` and `% @elenctic solver clingcon` need a
   solver that zetesis is not. A case using them is `refused` with that reason.
 
+- **Home.** The reader and the claim model are in `zetesis-corpus`. Every
+  claim is parsed once, by themelios's parser through `zetesis-themelios`,
+  into zetesis values: witnesses, consequences and query parts, with
+  variables at any depth. `zetesis-validation` keeps the loader and refuses
+  an annotation in an included file, which needs no parser.
+
 Claims are evaluated over a complete family of answer sets. The evaluation is a
-set of pure functions in `zetesis-solve` over a plain family (each answer set's
+set of pure functions in `zetesis-solve`, with their own pattern type, over a plain family (each answer set's
 full atoms and its shown display), with no session types in their signatures,
 so that it can move to a solver-neutral home in themelios later (owner's
 ruling); `zetesis-solve`'s existing brave, cautious and answer folds are
@@ -61,7 +67,8 @@ Each step is a library call; the runner only sequences them.
 | Choose the execution route and materialize | `prepare_bundle_execution` | `zetesis-solve` |
 | Enumerate each family the claims read, once per scenario | `Session` | `zetesis-solve` |
 | Convert the answers to the checker's family, without rendering | an answer adapter (new) | `zetesis-solve` |
-| Evaluate the claims | the claim functions (section 2) | `zetesis-solve` |
+| Read the contract | the reader (section 2) | `zetesis-corpus` |
+| Evaluate the claims | the query functions (section 2) | `zetesis-solve` |
 
 - **Families.** AS(P) is enumerated with every answer set selected. Opt(P) is
   enumerated with optimal selection and no model limit, and is complete only
@@ -187,7 +194,8 @@ The solve dominates on the corpus. Cases run one at a time.
   adapter to the human-output reader and the device-telemetry qualification.
   The human-output reader itself stays: `performance::run` and the CLI's
   tests use it.
-- Today's single-family `Contract` and its leading-block reader.
+- Today's single-family `Contract`, its leading-block reader and its
+  checker, from `zetesis-validation`.
 - Their tests and documentation, rewritten for the runner.
 
 ## 9. What keeps the gates whole
@@ -201,9 +209,11 @@ The solve dominates on the corpus. Cases run one at a time.
   `equal_display_sets_and_total_counts_do_not_hide_different_multiplicities`.
   The `full` stage runs it against the release build in place of
   `validate.sh`, beside `zetesis-corpus test correctness`.
-- The `oracle` stage's contract test runs clingo 5.8.3 on the contract of
-  every live program of the registry, with elenctic's semantics, and reports
-  each program it excludes and why.
+- The `oracle` stage's contract test runs elenctic 1.1.0, with clingo
+  5.8.3, on the contract of every live program of the registry, and reports
+  each program it excludes and why. elenctic defines what a contract means,
+  so it is the oracle for contracts as clingo is for answer sets; the test
+  does not restate its semantics.
 
 ## 10. Tests
 
