@@ -165,7 +165,10 @@ zetesis test corpus --repo . --report target/corpus-parity.json
 
 `test BATCH` runs zetesis on every program of a batch and judges each
 program's elenctic contract, one case at a time under the batch profile's
-deadline and answer budget. It prints a table of outcomes, or the JSON report
+deadline and answer budget. Each case is solved from the bytes the corpus
+read, whose digests the report records; a program that does not read every
+file the corpus resolved for it is an error, not a pass. It prints a table of
+outcomes, or the JSON report
 (schema `zetesis-corpus-test`, version 1) with `--json`; `--report PATH`
 writes the JSON report to a new file. It exits 0 when every case passed, 1
 when the run did not pass, and 2 when it could not run or write its report.

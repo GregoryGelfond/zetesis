@@ -7,6 +7,7 @@
 //! program without an objective is the all-answer search, and serves both
 //! ranges.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
@@ -185,20 +186,7 @@ fn collect(
     token: &Cancellation,
 ) -> Result<ShownFamily, Outcome> {
     let resources = Resources::new(Resources::REFERENCE_MEMORY, threads);
-    let mut sealed = SealedSources::new(&input.root);
-    for (path, bytes) in &input.files {
-        sealed.insert(path, bytes.clone());
-    }
-    sealed.insert(
-        &input.path,
-        scenario_text(&input.text, scenario)?.into_bytes(),
-    );
-    let bundle = SourceBundle::load_sealed(
-        [input.root.join(&input.path)],
-        &sealed,
-        resources.bundle_limits(),
-    )
-    .map_err(|error| Outcome::Error(Fault::Bundle(error.to_string())))?;
+    let bundle = bundle(input, scenario, resources.bundle_limits())?;
     let config = zetesis_solve::SolveConfig {
         models: 0,
         ..resources.solve_config()
@@ -237,6 +225,48 @@ fn collect(
         token,
     )
     .map_err(|error| shown_error(&error, token))
+}
+
+/// The case's source bundle, built from the bytes the corpus read, with the
+/// scenario's constraints appended to the program. The bundle must read
+/// exactly the files the corpus resolved for the program, whose digests the
+/// report records: a file resolved and not read, which the sealed sources
+/// allow, is refused as a bundle fault; a file read and not resolved cannot
+/// occur, since the sealed sources hold no other.
+fn bundle(
+    input: &Input,
+    scenario: &[Assumption],
+    limits: zetesis_themelios::BundleLimits,
+) -> Result<SourceBundle, Outcome> {
+    let mut sealed = SealedSources::new(&input.root);
+    for (path, bytes) in &input.files {
+        sealed.insert(path, bytes.clone());
+    }
+    sealed.insert(
+        &input.path,
+        scenario_text(&input.text, scenario)?.into_bytes(),
+    );
+    let bundle = SourceBundle::load_sealed([input.root.join(&input.path)], &sealed, limits)
+        .map_err(|error| Outcome::Error(Fault::Bundle(error.to_string())))?;
+    let read: BTreeSet<&std::path::Path> = bundle
+        .sources()
+        .iter()
+        .map(zetesis_themelios::BundleSource::path)
+        .collect();
+    let unread: Vec<&str> = input
+        .files
+        .iter()
+        .map(|(path, _)| path.as_str())
+        .filter(|path| !read.contains(input.root.join(path).as_path()))
+        .collect();
+    if unread.is_empty() {
+        Ok(bundle)
+    } else {
+        Err(Outcome::Error(Fault::Bundle(format!(
+            "the program does not read {}, which the corpus resolved for it",
+            unread.join(", ")
+        ))))
+    }
 }
 
 fn bundle_options(resources: Resources) -> zetesis_themelios::BundleAdmissionOptions {
@@ -336,4 +366,49 @@ fn summaries(reads: &[Read]) -> Vec<Summary> {
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An input of `files`, the first the program, under `root`.
+    fn input(root: &std::path::Path, files: &[(&str, &str)]) -> Input {
+        Input {
+            id: "case".to_owned(),
+            root: root.to_path_buf(),
+            path: files[0].0.to_owned(),
+            text: files[0].1.to_owned(),
+            files: files
+                .iter()
+                .map(|(path, text)| ((*path).to_owned(), text.as_bytes().to_vec()))
+                .collect(),
+        }
+    }
+
+    fn limits() -> zetesis_themelios::BundleLimits {
+        Resources::new(Resources::REFERENCE_MEMORY, NonZeroUsize::MIN).bundle_limits()
+    }
+
+    #[test]
+    fn a_bundle_reading_every_resolved_file_is_built() {
+        let root = tempfile::tempdir().unwrap();
+        let files = [("p.lp", "#include \"q.lp\".\na :- b."), ("q.lp", "b.")];
+        let bundle = bundle(&input(root.path(), &files), &[], limits()).unwrap();
+        assert_eq!(bundle.sources().len(), 2);
+    }
+
+    #[test]
+    fn a_resolved_file_the_bundle_does_not_read_is_a_bundle_fault() {
+        // The corpus resolved `q.lp` for this program, which does not include
+        // it: the bytes digested would not be the bytes judged.
+        let root = tempfile::tempdir().unwrap();
+        let files = [("p.lp", "a."), ("q.lp", "b.")];
+        let Err(Outcome::Error(Fault::Bundle(detail))) =
+            bundle(&input(root.path(), &files), &[], limits())
+        else {
+            panic!("the bundle and the corpus disagree");
+        };
+        assert!(detail.contains("q.lp"), "{detail}");
+    }
 }
