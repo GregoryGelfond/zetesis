@@ -101,3 +101,33 @@ fn borrowed_polls_prioritize_cancellation_over_expiry() {
     slot.cancel();
     assert_eq!(polling.poll(), Err(Stop::Cancelled));
 }
+
+#[test]
+fn cancelling_a_run_stops_its_case_token() {
+    let run = Cancellation::default();
+    let case = run.until(Instant::now() + Duration::from_hours(1));
+    run.cancel();
+    assert_eq!(case.poll(), Err(Stop::Cancelled));
+}
+
+#[test]
+fn a_case_token_stops_at_its_own_deadline() {
+    let run = Cancellation::default();
+    let case = run.until(Instant::now());
+    assert_eq!(case.poll(), Err(Stop::Deadline));
+}
+
+#[test]
+fn a_case_deadline_leaves_its_run_running() {
+    let run = Cancellation::default();
+    let case = run.until(Instant::now());
+    assert_eq!(case.poll(), Err(Stop::Deadline));
+    assert_eq!(run.poll(), Ok(()));
+}
+
+#[test]
+fn a_case_token_keeps_an_earlier_run_deadline() {
+    let run = Cancellation::with_deadline(Instant::now()).unwrap();
+    let case = run.until(Instant::now() + Duration::from_hours(1));
+    assert_eq!(case.poll(), Err(Stop::Deadline));
+}

@@ -869,6 +869,25 @@ impl Cancellation {
         })
     }
 
+    /// A handle for one bounded piece of a run, such as one case of a batch:
+    /// it shares this handle's cancellation and run membership, so cancelling
+    /// either handle or any clone stops both, and it has a deadline of its own,
+    /// `deadline` or this handle's deadline if that is earlier. Its deadline's
+    /// expiry is latched for it and its clones only: this handle keeps running.
+    /// Allocates one deadline; no thread starts.
+    #[must_use]
+    pub fn until(&self, deadline: Instant) -> Self {
+        let at = self
+            .deadline
+            .as_ref()
+            .map_or(deadline, |own| own.deadline.at.min(deadline));
+        Self {
+            cancelled: Arc::clone(&self.cancelled),
+            deadline: Some(Arc::new(DeadlineOwner::arm(at))),
+            slot: self.slot.clone(),
+        }
+    }
+
     /// Request cancellation through this handle and every clone of it.
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::Relaxed);
