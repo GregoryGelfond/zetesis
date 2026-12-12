@@ -454,3 +454,30 @@ Review counts for this branch: 18 caught, 0 slipped so far.
 | 9 | P2 | The human-output reader has other users | Fixed: only the corpus adapter to it goes |
 | 10 | P2 | The oracle test checks the `correctness` contracts only | Fixed: extended to every batch |
 | 11 | P2 | The stated cost of the contract check is too low | Fixed: the check's actual cost is stated |
+
+### Re-review of `cbc35b01b`
+
+- Verdict: the revised design still checked the wrong family for
+  optimization programs, reopened files to build the bundle, weakened the
+  hard time limit, and left the exact comparison unbound to the batch.
+- Disposition: all fixed in the specification, without a further review,
+  as the rule requires. The owner's rulings of the same hour (the full
+  elenctic reader; claim evaluation in `zetesis-solve`, built to move to
+  themelios) were written in with the fixes and are reviewed with the code
+  branch. Twelve findings, all counted as caught. The specification wrongly
+  said that grounding ignores cancellation (finding 3).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | `collect` selects every answer set, not the optimal ones | Fixed: AS(P) and Opt(P) are separate searches, per claim range |
+| 2 | P1 | `SourceBundle` has only path constructors, which reopen files | Fixed: a sealed-bundle constructor; tested by changing an include on disk |
+| 3 | P1 | A polling deadline is not a hard limit; grounding does observe cancellation | Fixed: deadline plus a fixed grace on a worker thread; profile version 2 |
+| 4 | P1 | `correctness_answers` is not tied to the batch or the source closure | Fixed: the fixture records membership and closure digests, checked by the test |
+| 5 | P2 | The exact comparison drops display multiplicities | Fixed: multisets and occurrence counts; the multiplicity test ported |
+| 6 | P2 | A validation-to-solve dependency makes clingo comparisons compile the solver | Fixed: a crate `zetesis-corpus` above both (open decision 8) |
+| 7 | P2 | The oracle test covers the batch union, not the registry | Fixed: every live program, exclusions reported |
+| 8 | P2 | A per-case deadline token does not observe the run's cancellation | Fixed: a linked case token, tested through the caller's handle |
+| 9 | P2 | No typed adapter from solver answers to the checker | Fixed: the answer adapter, no rendering |
+| 10 | P2 | The output limit has no defined meaning in a library run | Fixed: an answer budget charging every occurrence's canonical display |
+| 11 | P2 | A completed unsatisfiable case loses its summary | Fixed: unsatisfiable, zero, no cost |
+| 12 | P3 | The construction cost omits repeated occurrences | Fixed: stated over all occurrences |

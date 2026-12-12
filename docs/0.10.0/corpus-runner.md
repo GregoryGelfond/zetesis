@@ -18,50 +18,88 @@ runner's job: measurement belongs to `zetesis-bench`.
 
 A contract checks no more than it states. Contracts therefore list their
 complete answer sets, every optimal tie included, wherever the count makes that
-practical; a program whose answers cannot be listed keeps an exact comparison
-with clingo's complete answers in a separate gate (section 8).
+practical; the exact comparison with clingo's complete answers stays in the
+gates (section 9).
 
-## 2. A case
+## 2. Contracts
+
+The runner reads every contract the elenctic 1.1.0 reference defines, and checks
+every claim it reads; the meaning of each claim is elenctic's (reference,
+"Contract syntax"; explanation, "Semantics"), which this section does not
+restate.
+
+- **Reading.** A claim is a `% @tag` line anywhere in the file, as elenctic
+  reads it; a brace group may continue over following comment lines. A file
+  with a claim and no `@expect` is refused. Where a contract sits (header or
+  footer) is a convention, open decision 7, and the reader accepts either.
+- **Representation.** A contract is its `@expect` and a list of claims. Each
+  claim carries its range, every answer set AS(P) or the optimal ones Opt(P),
+  and its scenario, the literals of its `assuming` group (empty without one).
+  Today's `Contract`, with one family for all its claims, is replaced.
+- **Preconditions.** A contract that elenctic would refuse as misread (its
+  "Preconditions") is an `error` of its case, never a verdict.
+- **clingcon.** `@assign`, `where` and `% @elenctic solver clingcon` need a
+  solver that zetesis is not. A case using them is `refused` with that reason.
+
+Claims are evaluated over a complete family of answer sets. The evaluation is a
+set of pure functions in `zetesis-solve` over a plain family (each answer set's
+full atoms and its shown display), with no session types in their signatures,
+so that it can move to a solver-neutral home in themelios later (owner's
+ruling); `zetesis-solve`'s existing brave, cautious and answer folds are
+extended to Opt(P), to patterns and to bindings joined on shared variables.
+`@query` reads full answer sets; every other claim reads shown displays.
+
+## 3. A case
 
 Each step is a library call; the runner only sequences them.
 
 | Step | Call | Crate |
 | --- | --- | --- |
 | Load the batch, read each file once within the batch's limits, record the digest of the bytes read | `examples::load` | `zetesis-validation` |
-| Build the program's source bundle from those same bytes, so the program solved is the program sealed | `SourceBundle` | `zetesis-themelios` |
+| Build the source bundle from those bytes and their resolved include edges, reading no file | a sealed-bundle constructor (new) | `zetesis-themelios` |
 | Admit the bundle, choosing relational source joins | `prepare_bundle_formula_with_cancellation` | `zetesis-themelios` |
 | Choose the execution route and materialize | `prepare_bundle_execution` | `zetesis-solve` |
-| Enumerate the complete family of answer sets, optimal ones for an optimization program | `Session`, `collect` | `zetesis-solve` |
-| Project each answer set onto its shown atoms and terms | `shown_atoms`, `shown_terms` | `zetesis-themelios` |
-| Check the contract | `Contract::check` | `zetesis-validation` |
+| Enumerate each family the claims read, once per scenario | `Session` | `zetesis-solve` |
+| Convert the answers to the checker's family, without rendering | an answer adapter (new) | `zetesis-solve` |
+| Evaluate the claims | the claim functions (section 2) | `zetesis-solve` |
 
-The contract is checked only on a complete result: the enumeration was
-exhausted, and, for a satisfiable optimization program, the optimum was
-proved and every optimal answer set was found. An exhausted enumeration with no
-answer set is complete whether or not the program optimizes.
+- **Families.** AS(P) is enumerated with every answer set selected. Opt(P) is
+  enumerated with optimal selection and no model limit, and is complete only
+  when the optimum is proved and the ties are exhausted. A program without an
+  objective has Opt(P) = AS(P), one search. An exhausted search with no answer
+  set is complete whether or not the program optimizes.
+- **Scenarios.** A claim's scenario adds `:- not l.` for each `l` and `:- l.`
+  for each `not l`, which selects exactly the answer sets agreeing with the
+  assumptions. Claims sharing a scenario and a range share a search.
+- **The adapter** evaluates each answer set's view once: its full atoms for
+  `@query`, its shown atoms and terms as the canonical display, with symbol
+  multiplicity and the number of answer sets per display kept, and the
+  selected cost and completion attached.
 
 A case has exactly one outcome:
 
 | Outcome | Meaning |
 | --- | --- |
-| `passed` | complete result; every claim of the contract holds |
-| `failed` | complete result; the first claim that does not hold, with what was expected and what was found |
-| `refused` | zetesis refused the program at admission: a typed refusal, never a pass |
-| `inconclusive` | the result is not complete: the time limit, an exhausted allowance or cancellation stopped it; the reason is named |
-| `error` | the solve failed for any other reason, a panic included |
-| `not-started` | the run was cancelled before the case began |
+| `passed` | every family read is complete; every claim holds |
+| `failed` | every family read is complete; the first claim that does not hold, with what was expected and what was found |
+| `refused` | zetesis refused the program at admission, or the contract needs clingcon: a typed refusal, never a pass |
+| `inconclusive` | a family read is not complete: the time limit, an exhausted allowance or cancellation stopped it; the reason is named |
+| `error` | a misread contract, a solver failure, a panic, or a case that did not return within its bound (section 6) |
+| `not-started` | the run stopped before the case began |
 
 An incomplete result is `inconclusive` even when it already shows a
 violation: one rule, no special case. The run passes only if it was not
 cancelled, every case passed and every requested output was written.
 
-## 3. The report
+## 4. The report
 
 One model, `Report`: the batch's name and digest, the index digest, the
-runner's version and the digest of its executable, the settings, and one
-`CaseResult` per batch member in batch order: id, path, the digest of each file
-read, the outcome with its detail, and, when an answer exists, its summary
-(satisfiability, count of shown answer sets, cost). Absence is represented as
+runner's version and the digest of its executable, the profile, the settings,
+and one `CaseResult` per batch member in batch order: id, path, the digest of
+each file read, the outcome with its detail, and the summary of every complete
+family (satisfiability, count of answer sets, count of distinct displays,
+cost); a completed unsatisfiable case reports unsatisfiable, zero and no cost.
+A case with no complete family has no summary; absence is represented as
 absence. Views are functions of the model:
 
 - a terminal table on standard output, the default;
@@ -73,21 +111,23 @@ and its outputs were written; 1, it ran and did not pass; 2, it could not be
 made or its report could not be written (usage, corpus refused, write or flush
 failed).
 
-## 4. Library and binary
+## 5. Library and binary
 
-The capability is a library API in `zetesis-validation`, which then depends on
-`zetesis-solve`; neither depends on the other today, and no cycle arises. The
+The orchestration is a library crate, `zetesis-corpus`, above
+`zetesis-validation` (corpus, registry, loader) and `zetesis-solve`. The
+`zetesis-corpus` binary moves into it from `zetesis-validation`, which gains no
+solver dependency: clingo-only comparisons do not compile the solver. The
 binary maps arguments, presents the report and sets the exit status.
 
 ```rust
-pub mod corpus_test {
+pub mod test {
     pub struct Request { /* root, batch, settings */ }
     pub fn run(
         request: &Request,
         cancellation: &Cancellation,
         progress: impl FnMut(&CaseResult),
     ) -> Result<Report, Error>;
-    pub struct Report { /* batch and runner identity, settings, cases */ }
+    pub struct Report { /* batch and runner identity, profile, settings, cases */ }
     pub enum Outcome { Passed, Failed(Mismatch), Refused(Refusal),
                        Inconclusive(Stop), Error(Fault), NotStarted }
 }
@@ -100,39 +140,46 @@ per-case fault is a `CaseResult`.
 zetesis-corpus test BATCH [--root DIR] [--threads N] [--json] [--report PATH]
 ```
 
-## 5. Limits, failure and cancellation
+## 6. Limits, failure and cancellation
 
-- The batch profile is the only source of the per-case time limit. It becomes
-  the deadline of the case's `Cancellation`. Preparation and solving observe
-  it; grounding inside `prepare_bundle_execution` does not, so a case can
-  overrun its limit while it grounds. Every corpus program's grounding is
-  finite (its contract was confirmed by clingo), so an overrun delays the run
-  and never ends it or passes a case.
-- Memory is bounded by the solver's named allowances (`SolveConfig`), not by
-  the process's resident size; exhausting one is `inconclusive`.
-- The profile's output ceiling bounds the shown answer sets retained for a
-  case; exceeding it is `inconclusive`, never a truncated answer that is then
-  checked.
-- A panic in a solve is caught and is that case's `error`; the next case
-  runs. An abort or a stack overflow ends the process: the run reports nothing
-  and does not pass.
-- An interrupt cancels the run: the running case stops at its next check and
-  is `inconclusive`, later cases are `not-started`, and the report is still
-  written, marked cancelled.
+The batch profile is the only source of limits. Its two process limits have no
+meaning in a library run, so the runner reads profile version 2, and every
+batch moves to it:
 
-## 6. Cost
+- **Deadline.** Each case gets a token linked to the run's: it observes the
+  run's cancellation and its own deadline, both through every poll, grounding
+  included. Cancelling through the caller's handle stops the running case at
+  its next poll.
+- **Hard bound.** A case runs on a worker thread. If it has not returned at
+  its deadline plus a fixed grace, it is `error` (did not return), the run
+  schedules nothing more, the remaining cases are `not-started`, the report
+  is written and the process exits 1, which ends the thread. A solver that
+  stops polling therefore delays the run by at most one grace, never
+  indefinitely.
+- **Answer budget.** Every answer set occurrence a search yields is charged
+  the bytes of its canonical display (clingo's text form, one symbol per
+  space, one line). Exceeding the budget is `inconclusive`, never a
+  truncated family that is then checked.
+- **Memory** is bounded by the solver's named allowances (`SolveConfig`),
+  not by resident size; exhausting one is `inconclusive`.
+- **Panics** are caught and are that case's `error`; the next case runs. An
+  abort or a stack overflow ends the process: the run reports nothing and
+  does not pass.
+- **An interrupt** cancels the run: the running case is `inconclusive`, the
+  rest `not-started`, and the report is still written, marked cancelled.
 
-Loading reads each distinct file once: linear in the batch's source bytes,
-within the batch's limits. Building the set of `d` distinct shown answer sets
-of total size `s` costs `O(s log d)`. `Contract::check` as it stands scans the
-distinct answer sets for each of `w` witnesses and searches each answer set for
-each of `r` required symbols: `O(w·d)` set comparisons and `O(r·d·log a)`
-symbol searches for answer sets of size `a`. Corpus contracts are small, and
-the solve dominates; if a contract's size ever makes the check matter, the
-witnesses are looked up in a set instead, without changing what is checked.
-Cases run one at a time.
+## 7. Cost
 
-## 7. What goes
+Loading reads each distinct file once: linear in the batch's source bytes. A
+search yielding `n` answer set occurrences of total display size `S` costs
+`O(S log d)` to project and index into `d` distinct displays, whose retained
+size `s` is bounded by the answer budget. `@answer-set` and `@optimal` look
+their witness up in that index; `@cautious`, `@brave` and ground `@query` fold
+once over the family; a binding query costs its candidates (unification with
+the brave consequences, joined on shared variables) times the family's size.
+The solve dominates on the corpus. Cases run one at a time.
+
+## 8. What goes
 
 - `zetesis test corpus`, its view and options; the `zetesis-validate`
   binary; `scripts/validate.sh`.
@@ -140,35 +187,46 @@ Cases run one at a time.
   adapter to the human-output reader and the device-telemetry qualification.
   The human-output reader itself stays: `performance::run` and the CLI's
   tests use it.
+- Today's single-family `Contract` and its leading-block reader.
 - Their tests and documentation, rewritten for the runner.
 
-## 8. What keeps the gates whole
+## 9. What keeps the gates whole
 
-- `correctness_answers` (CLI tests) compares every `correctness` case with
-  clingo's recorded complete answers: every shown answer set, the count and
-  the cost. It stays, and the `full` stage runs it against the release build
-  in place of `validate.sh`, beside `zetesis-corpus test correctness`.
-- The `oracle` stage's `batch_contracts` test runs clingo 5.8.3 on every
-  contract. It loads only `correctness` today; it is extended to every batch,
-  so a change to any contract is checked against clingo.
+- `correctness_answers` (CLI tests) compares zetesis with clingo's recorded
+  complete answers: every answer set as a multiset of symbols, each display's
+  number of occurrences, the count and the cost. Its fixture records the
+  batch's membership and each case's source-closure digest, and the test
+  fails when either differs from the corpus, so an added case or a changed
+  include forces the fixture to be recorded again from clingo 5.8.3. It ports
+  `equal_display_sets_and_total_counts_do_not_hide_different_multiplicities`.
+  The `full` stage runs it against the release build in place of
+  `validate.sh`, beside `zetesis-corpus test correctness`.
+- The `oracle` stage's contract test runs clingo 5.8.3 on the contract of
+  every live program of the registry, with elenctic's semantics, and reports
+  each program it excludes and why.
 
-## 9. Tests
+## 10. Tests
 
 Each test names one proposition and is written, and seen to fail, before the
 code it covers. Each outcome is reached by a small batch built for it: a
-satisfied contract, each kind of violated claim, an unsatisfiable optimization
-program, a refused program, a time limit, an exhausted allowance, an
-interrupt between cases and during one, and a report that cannot be written.
-One test runs the `correctness` batch. Mutation testing covers the outcome
-classification and the pass rule.
+satisfied contract; each kind of violated claim, over AS(P) and over Opt(P)
+in one program with an objective; an unsatisfiable optimization program; a
+claim with assumptions; a clingcon contract; a refused program; a time limit;
+a solver that does not return; an exhausted allowance and answer budget; an
+interrupt between cases and during one; and a report that cannot be written.
+A sealed bundle is shown to solve the sealed bytes after an include is changed
+on disk. One test runs the `correctness` batch. Mutation testing covers the
+reader, the claim functions, the outcome classification and the pass rule.
 
-## 10. Open decisions
+## 11. Open decisions
 
 | # | Decision | Lean |
 | --- | --- | --- |
-| 1 | Device backends | CPU only in 0.10.0. A device solve goes through `zetesis-wgpu` and the separately built device executable, which the runner would have to link or start; device correctness stays with `scripts/check.sh hardware`. |
+| 1 | Device backends | CPU only in 0.10.0. A device solve goes through `zetesis-wgpu` and the separately built device executable; device correctness stays with `scripts/check.sh hardware`. |
 | 2 | `--threads` | Keep: correctness at 1 and at 14 workers are distinct claims, and it maps to `SolveConfig`'s workers. Default 1. |
 | 3 | A command-line override of the batch's limits | None. A different limit is a different profile. |
 | 4 | Cases one at a time, or several at once | One at a time: parallel cases contend with the solver's own workers and change what a time limit means. |
 | 5 | `--stats`, `--color`, `--backend` and the elapsed-time table of `zetesis test corpus` | Dropped. Timing is `zetesis-bench`'s; the table is plain text. |
-| 6 | Where a contract sits in its file | Open, decided with the work on complete answer sets. The reader is to accept annotations anywhere, as elenctic does; the placement convention (header, footer) is a separate choice. |
+| 6 | The grace after a deadline | 10 seconds, fixed: long enough for a poll interval on the slowest corpus case, short enough that a hung case does not hold the run. |
+| 7 | Where a contract sits in its file | Decided with the work on complete answer sets. The reader accepts either. |
+| 8 | The library's home | A crate `zetesis-corpus` above validation and solve, rather than an optional solver dependency of `zetesis-validation`: one crate per job, and no feature that changes what a crate is. |
