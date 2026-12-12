@@ -38,6 +38,7 @@ mod program_site;
 mod source_diagnostics;
 pub use program_site::{ProgramSite, StatementId};
 mod bundle;
+mod closed_term;
 mod bundle_admission;
 mod coherence;
 mod expansion;
@@ -117,6 +118,7 @@ pub use bundle::{
     IncludeEdge, IncludeResolution, SealedSources, SourceBundle,
 };
 pub use bundle_admission::{BundleAdmissionError, BundleAdmissionOptions};
+pub use closed_term::{ClosedTermError, closed_value};
 pub use diagnostic::{AdmissionFailure, InputLimit, ProfileFeature, SyntaxFailure};
 pub use expansion::{ExpansionFailure, ExpansionLimits, ExpansionResource, ExpansionUsage};
 pub use formula::{

@@ -17,6 +17,7 @@ Use the tables below to find a specific capability.
 | Solve and query a canonical knowledge base | `zetesis::{Solver, Config}`, `zetesis::solve::agent::Agent`, `zetesis::query::AgentReading` | [Programs, answers and queries](agent.md) |
 | Admit ASP source | `zetesis_themelios::{prepare_formula, admit_formula}` and bundle counterparts | [Source preparation](source.md) |
 | Build a bundle from bytes already read, reading no file | `zetesis_themelios::{SourceBundle::load_sealed, SealedSources}` | [Source preparation](source.md) |
+| Evaluate a closed term read outside a program, as admission does | `zetesis_themelios::{closed_value, ClosedTermError}` | [Source preparation](source.md) |
 | Prepare or admit a logical formula program | `zetesis_themelios::{prepare_program_formula, admit_program_formula, ProgramAdmissionOptions, PreparedFormula, ProgramSite}` | [Typed formula preparation](source.md#prepare-a-logical-formula-program) |
 | Configure ordinary resource policy | `zetesis_solve::Resources` | [Sessions](sessions.md) |
 | Solve admitted input | `zetesis_solve::{PreparedInput, Session, SessionBuilder, SolveConfig}` | [Sessions](sessions.md) |

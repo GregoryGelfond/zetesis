@@ -94,6 +94,12 @@ follows no symbolic link, and refuses a path with no sealed bytes as a
 `NotFound` failure to open it; its limits and refusals are otherwise the
 disk loader's.
 
+`closed_value` gives the value of a closed term read outside any program,
+such as a term in a contract claim, as admission evaluates one: arithmetic
+is folded as clingo folds it, and `-` before a function or constant gives it
+the opposite sign. Program constants are not substituted. A variable, an
+external call, a pool or an interval has no closed value and is refused.
+
 For migration from the source-only APIs in `v0.2.0`, see
 [the migration notes](#migrating-from-source-only-apis) below.
 

@@ -19,6 +19,7 @@ mod boolean_heads;
 mod bundle;
 mod sealed_bundle;
 mod bundle_admission;
+mod closed_terms;
 mod choice_consumers;
 mod choice_intervals;
 mod comparison_generators;
