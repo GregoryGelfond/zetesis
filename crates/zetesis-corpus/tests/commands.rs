@@ -204,3 +204,34 @@ fn a_program_zetesis_refuses_is_refused() {
     assert_eq!(status, Some(1));
     assert_eq!(report["cases"][0]["outcome"], "refused", "{report}");
 }
+
+/// Run `zetesis-corpus check` on `directory`: its exit status.
+fn check(directory: &std::path::Path) -> Option<i32> {
+    corpus_command()
+        .arg("check")
+        .arg(directory)
+        .output()
+        .unwrap()
+        .status
+        .code()
+}
+
+#[test]
+fn check_reads_every_elenctic_claim() {
+    let text =
+        "% @expect sat\n% @count 1 assuming { p }\n% @query yes { q } assuming { p }\n{p}. q.\n";
+    let directory = repository_of(&[("a", text)]);
+    assert_eq!(check(directory.path()), Some(0));
+}
+
+#[test]
+fn check_refuses_a_misread_contract() {
+    let directory = repository_of(&[("a", "% @expect maybe\np.\n")]);
+    assert_eq!(check(directory.path()), Some(2));
+}
+
+#[test]
+fn check_refuses_a_program_without_a_contract() {
+    let directory = repository_of(&[("a", "p.\n")]);
+    assert_eq!(check(directory.path()), Some(2));
+}

@@ -161,7 +161,7 @@ writes the JSON report to a new file. It exits 0 when every case passed, 1
 when the run did not pass, and 2 when it could not run or write its report.
 
 `check` requires the corpus registry and the tree to agree and every header
-contract to parse, without running a solver. The programs taken from clingo's
+contract to read as elenctic 1.1.0 reads it, without running a solver. The programs taken from clingo's
 own tests are ordinary corpus programs, the `curated` batch, with contracts in
 their headers; their origin records cite the tests they came from.
 

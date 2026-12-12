@@ -258,7 +258,7 @@ fn add(arguments: AddArgs) -> Result<ExitCode, Box<dyn std::error::Error>> {
     let root = arguments.root.clone();
     let registration = arguments.registration()?;
     let program = registration.program.clone();
-    let index = corpus_index::add(&root, vec![registration])?;
+    let index = corpus_index::add_with(&root, vec![registration], &header)?;
     let id = index
         .entries
         .iter()
@@ -294,7 +294,7 @@ fn retire(
 
 /// `zetesis-corpus check`: check the corpus against its registry.
 fn check(root: &Path) -> Result<ExitCode, Box<dyn std::error::Error>> {
-    let summary = corpus_index::check(root)?;
+    let summary = corpus_index::check_with(root, &header)?;
     done(&serde_json::json!({
         "schema": 1,
         "index": corpus_index::INDEX_PATH,
@@ -303,6 +303,15 @@ fn check(root: &Path) -> Result<ExitCode, Box<dyn std::error::Error>> {
         "files": summary.files,
         "retired": summary.retired,
     }))
+}
+
+/// A program's header contract, read as elenctic 1.1.0 reads it.
+fn header(text: &str) -> Result<(), String> {
+    match zetesis_corpus::contract::read(text) {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => Err("no contract".into()),
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 /// Print `report` and succeed.
