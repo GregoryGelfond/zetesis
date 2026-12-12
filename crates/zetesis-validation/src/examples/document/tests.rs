@@ -41,9 +41,9 @@ fn repository(ids: &[&str]) -> tempfile::TempDir {
 
 fn batch(root: &Path, ids: &[&str]) {
     let batch = serde_json::json!({
-        "schema_version": 1,
+        "schema_version": 2,
         "description": "test",
-        "profile": {"process_timeout_seconds": 60, "max_output_bytes": 1024},
+        "profile": {"deadline_seconds": 60, "answer_bytes": 1024},
         "ids": ids,
     });
     put(root, "corpus/batches/test.json", &format!("{batch:#}\n"));
@@ -80,7 +80,7 @@ fn a_case_lists_its_program_then_its_includes() {
 fn the_profile_comes_from_the_batch() {
     let directory = repository(&[INSTANCE_ID]);
     let corpus = load(directory.path(), "test", Limits::default()).unwrap();
-    assert_eq!(corpus.profile().process_timeout_seconds, 60);
+    assert_eq!(corpus.profile().deadline_seconds, 60);
     assert_eq!(corpus.batch_path(), "corpus/batches/test.json");
 }
 
@@ -143,7 +143,7 @@ fn a_batch_of_another_schema_is_refused() {
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
-        text.replace("\"schema_version\": 1", "\"schema_version\": 2"),
+        text.replace("\"schema_version\": 2", "\"schema_version\": 3"),
     )
     .unwrap();
     assert!(matches!(

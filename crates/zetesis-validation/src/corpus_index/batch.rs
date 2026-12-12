@@ -8,18 +8,21 @@ use serde::Deserialize;
 /// The folder of batch files, relative to the repository root.
 pub const BATCHES: &str = "corpus/batches";
 
-/// The batch file format this reader accepts.
-const SCHEMA: u32 = 1;
+/// The batch file format this reader accepts. Version 1's profile bounded a
+/// solver process; version 2's bounds a case of a library run.
+const SCHEMA: u32 = 2;
 
 /// The settings under which a batch's runs give one verdict (ruling 0018,
 /// rule 8). A run that exceeds them is a failure to decide, never a verdict.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Profile {
-    /// Wall-clock limit of one solver process, in seconds.
-    pub process_timeout_seconds: u64,
-    /// Bytes of output one solver process may write.
-    pub max_output_bytes: usize,
+    /// Wall-clock limit of one case, in seconds: every search it runs, from
+    /// admission to its last answer set.
+    pub deadline_seconds: u64,
+    /// Bytes of shown answers one case may collect across its searches,
+    /// each answer set charged its display's text.
+    pub answer_bytes: u64,
 }
 
 /// A batch file as read: its schema checked, each id listed once.
@@ -33,10 +36,10 @@ pub(crate) struct Batch {
     pub ids: Vec<String>,
 }
 
+/// A batch file's fields after its `schema_version`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
-    schema_version: u32,
     description: String,
     profile: Profile,
     ids: Vec<String>,
@@ -71,13 +74,18 @@ pub(crate) fn path(name: &str) -> String {
 /// [`Refusal::Json`] for other JSON; [`Refusal::Contract`] for another
 /// schema or an id listed twice.
 pub(crate) fn parse(bytes: &[u8]) -> Result<Batch, Refusal> {
-    let document: Document = serde_json::from_slice(bytes).map_err(Refusal::Json)?;
-    if document.schema_version != SCHEMA {
+    // The version is read first: another version's fields are not this one's.
+    let mut value: serde_json::Value = serde_json::from_slice(bytes).map_err(Refusal::Json)?;
+    let version = value
+        .as_object_mut()
+        .and_then(|fields| fields.remove("schema_version"))
+        .ok_or_else(|| Refusal::Contract("a batch names its schema_version".to_owned()))?;
+    if version != SCHEMA {
         return Err(Refusal::Contract(format!(
-            "batch schema {} is not {SCHEMA}",
-            document.schema_version
+            "batch schema {version} is not {SCHEMA}"
         )));
     }
+    let document: Document = serde_json::from_value(value).map_err(Refusal::Json)?;
     let mut seen = std::collections::BTreeSet::new();
     if let Some(id) = document.ids.iter().find(|id| !seen.insert(id.as_str())) {
         return Err(Refusal::Contract(format!("{id} is listed twice")));

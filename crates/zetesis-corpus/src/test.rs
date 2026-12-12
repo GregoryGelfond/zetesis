@@ -54,12 +54,11 @@ pub struct Profile {
 }
 
 impl From<examples::Profile> for Profile {
-    /// The profile's case deadline and answer budget, which version 1 names
-    /// by its process limits.
+    /// The profile's case deadline and answer budget.
     fn from(profile: examples::Profile) -> Self {
         Self {
-            deadline: Duration::from_secs(profile.process_timeout_seconds),
-            answer_bytes: profile.max_output_bytes as u64,
+            deadline: Duration::from_secs(profile.deadline_seconds),
+            answer_bytes: profile.answer_bytes,
         }
     }
 }

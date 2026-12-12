@@ -72,6 +72,11 @@ batches under `corpus/batches/` and each contract in its program's header.
 - Case paths are repository-relative (`corpus/standalone/n-queens/variant-01.lp`).
   The roots of `zetesis test corpus`, `zetesis test scalability`,
   `zetesis-bench run` and `--examples` default to the repository root `.`.
+- Batch files are schema 2. The profile bounds a case of a library run,
+  `deadline_seconds` and `answer_bytes`, in place of schema 1's
+  `process_timeout_seconds` and `max_output_bytes`, which bounded a solver
+  process; a schema 1 batch is refused. The batch digests change, and with
+  them the identity of every batch workload.
 - `scripts/byte-identity.sh` reads a batch (`--batch NAME`, default
   `correctness`) and seals each file a case reads as it reads it. `--manifest` remains
   for its own self-test fixtures.

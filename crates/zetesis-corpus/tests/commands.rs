@@ -70,8 +70,8 @@ fn repository_of(programs: &[(&str, &str)]) -> tempfile::TempDir {
         .map(|(name, _)| format!("t/{name}"))
         .collect();
     let batch = serde_json::json!({
-        "schema_version": 1, "description": "a test batch",
-        "profile": {"process_timeout_seconds": 60, "max_output_bytes": 1_048_576},
+        "schema_version": 2, "description": "a test batch",
+        "profile": {"deadline_seconds": 60, "answer_bytes": 1_048_576},
         "ids": ids
     });
     std::fs::write(corpus.join("batches/b.json"), batch.to_string()).unwrap();

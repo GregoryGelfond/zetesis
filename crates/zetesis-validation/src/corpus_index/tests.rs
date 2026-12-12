@@ -587,8 +587,8 @@ fn check_refuses_a_batch_that_lists_no_live_id() {
     put(
         directory.path(),
         "corpus/batches/example.json",
-        r#"{"schema_version": 1, "description": "d",
-            "profile": {"process_timeout_seconds": 1, "max_output_bytes": 1},
+        r#"{"schema_version": 2, "description": "d",
+            "profile": {"deadline_seconds": 1, "answer_bytes": 1},
             "ids": ["standalone/parity/variant-01", "nowhere"]}"#,
     );
     assert!(matches!(
@@ -603,11 +603,29 @@ fn check_accepts_a_batch_of_live_ids() {
     put(
         directory.path(),
         "corpus/batches/example.json",
+        r#"{"schema_version": 2, "description": "d",
+            "profile": {"deadline_seconds": 1, "answer_bytes": 1},
+            "ids": ["standalone/parity/variant-01"]}"#,
+    );
+    assert!(check(directory.path()).is_ok());
+}
+
+#[test]
+fn check_refuses_a_batch_of_the_process_profile() {
+    // Version 1 bounded a solver process; the runner's library run has no
+    // process, and reads a case deadline and an answer budget instead.
+    let directory = registered();
+    put(
+        directory.path(),
+        "corpus/batches/example.json",
         r#"{"schema_version": 1, "description": "d",
             "profile": {"process_timeout_seconds": 1, "max_output_bytes": 1},
             "ids": ["standalone/parity/variant-01"]}"#,
     );
-    assert!(check(directory.path()).is_ok());
+    assert!(matches!(
+        check(directory.path()),
+        Err(Error::Batch { detail, .. }) if detail.contains("schema 1")
+    ));
 }
 
 #[test]

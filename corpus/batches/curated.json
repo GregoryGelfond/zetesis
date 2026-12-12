@@ -1,9 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "description": "Every program taken from clingo's own tests, each checked against the contract in its file.",
   "profile": {
-    "process_timeout_seconds": 60,
-    "max_output_bytes": 8388608
+    "deadline_seconds": 60,
+    "answer_bytes": 8388608
   },
   "ids": [
     "clingo-curated/lparse/bug-disjunction-range/01",
