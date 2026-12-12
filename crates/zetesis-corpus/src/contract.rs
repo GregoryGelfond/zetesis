@@ -133,7 +133,8 @@ pub enum Reading {
         range: Range,
     },
     /// `@assign`, or a witness with `where`: a claim about clingcon's
-    /// assignments, which zetesis does not compute.
+    /// assignments, which zetesis does not compute. Read only under
+    /// `% @elenctic solver clingcon`; under clingo it is refused.
     Clingcon,
 }
 
@@ -241,11 +242,19 @@ pub fn read(text: &str) -> Result<Option<Contract>, ContractError> {
             _ => claims.push(claim(block)?),
         }
     }
+    let solver = solver.unwrap_or_default();
+    if solver == Solver::Clingo
+        && let Some(claim) = claims
+            .iter()
+            .find(|claim| claim.reading == Reading::Clingcon)
+    {
+        return Err(fault(
+            claim.line,
+            "`@assign` and `where` need `% @elenctic solver clingcon`",
+        ));
+    }
     wellformed(&claims)?;
-    Ok(Some(Contract {
-        claims,
-        solver: solver.unwrap_or_default(),
-    }))
+    Ok(Some(Contract { claims, solver }))
 }
 
 const KNOWN: [&str; 11] = [

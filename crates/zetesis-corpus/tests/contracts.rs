@@ -258,19 +258,37 @@ fn an_assuming_group_sets_the_claim_scenario() {
 }
 
 #[test]
-fn a_where_group_needs_clingcon() {
+fn a_where_group_is_a_clingcon_claim() {
     assert_eq!(
-        readings(&format!("{SAT}% @answer-set {{ p }} where {{ x = 1 }}\n"))[1],
+        readings(&format!(
+            "{SAT}% @elenctic solver clingcon\n% @answer-set {{ p }} where {{ x = 1 }}\n"
+        ))[1],
         Reading::Clingcon
     );
 }
 
 #[test]
-fn an_assign_claim_needs_clingcon() {
+fn an_assign_claim_is_a_clingcon_claim() {
+    // The declaration may follow the claim.
     assert_eq!(
-        readings(&format!("{SAT}% @assign {{ x = 1 }}\n"))[1],
+        readings(&format!(
+            "{SAT}% @assign {{ x = 1 }}\n% @elenctic solver clingcon\n"
+        ))[1],
         Reading::Clingcon
     );
+}
+
+#[test]
+fn an_assign_claim_under_clingo_is_refused() {
+    // clingo has no assignment to read (elenctic's preconditions).
+    assert!(refused(&format!("{SAT}% @assign {{ x = 1 }}\n")));
+}
+
+#[test]
+fn a_where_group_under_clingo_is_refused() {
+    assert!(refused(&format!(
+        "{SAT}% @answer-set {{ p }} where {{ x = 1 }}\n"
+    )));
 }
 
 #[test]
