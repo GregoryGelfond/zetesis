@@ -17,6 +17,7 @@ mod binding_head_composition;
 mod boolean_element_contracts;
 mod boolean_heads;
 mod bundle;
+mod sealed_bundle;
 mod bundle_admission;
 mod choice_consumers;
 mod choice_intervals;

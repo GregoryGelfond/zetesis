@@ -85,6 +85,15 @@ it returns `Some` for single-source input and `None` for this door, even if a
 canonical carrier has parsed coordinates. Bundle input uses `bundle()`.
 Provenance does not supply the original bytes.
 
+`SourceBundle::load` reads a program and its includes from disk.
+`SourceBundle::load_sealed` builds the same bundle from `SealedSources`,
+bytes the caller has already read, and reads no file: the program prepared
+is then exactly the one whose bytes were recorded, whatever the files hold
+later. It resolves paths lexically against the sealed working directory,
+follows no symbolic link, and refuses a path with no sealed bytes as a
+`NotFound` failure to open it; its limits and refusals are otherwise the
+disk loader's.
+
 For migration from the source-only APIs in `v0.2.0`, see
 [the migration notes](#migrating-from-source-only-apis) below.
 

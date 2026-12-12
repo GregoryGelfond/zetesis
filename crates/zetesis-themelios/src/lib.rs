@@ -114,7 +114,7 @@ use zetesis_core::AdmissionLimits;
 
 pub use bundle::{
     BundleError, BundleIoOperation, BundleLimits, BundleResource, BundleRoot, BundleSource,
-    IncludeEdge, IncludeResolution, SourceBundle,
+    IncludeEdge, IncludeResolution, SealedSources, SourceBundle,
 };
 pub use bundle_admission::{BundleAdmissionError, BundleAdmissionOptions};
 pub use diagnostic::{AdmissionFailure, InputLimit, ProfileFeature, SyntaxFailure};
