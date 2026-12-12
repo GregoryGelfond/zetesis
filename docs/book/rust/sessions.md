@@ -590,6 +590,17 @@ produced: the caller establishes that it is complete, and of the range a
 claim reads, every answer set or the optimal ones. An empty family has no
 answer.
 
+`zetesis_solve::shown_family::ShownFamily::collect` gathers such a family
+from one session together with what each answer set shows. A display is
+the sorted multiset of shown values, atoms as `Atom::shown_value` gives
+them and `#show` terms beside them, with the number of answer sets that
+show it. The family is complete exactly when the session's outcome counts
+as many answer sets as were collected, so an unretained tie, a model limit
+or a cancellation is an `Incomplete` error, never a smaller family. Every
+yielded display is charged its clingo text bytes against a budget.
+Optimal selection of a program without an objective covers every answer
+set, and the family says so.
+
 `zetesis_corpus::contract::read` reads the claims these questions answer: a
 corpus program's elenctic contract, from `% @tag` comment lines anywhere in
 the file. Each claim carries its range and its `assuming` scenario; literals
