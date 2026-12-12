@@ -20,7 +20,7 @@ use zetesis_themelios::{GroundingOptions, SealedSources, SourceBundle};
 use zetesis_validation::examples::{Case, Corpus};
 
 use super::{Fault, Mismatch, Outcome, Profile, Refusal, Stop, Summary};
-use crate::check::{CheckError, Judgement, judge};
+use crate::check::{CheckError, Judgement, Shown, judge};
 use crate::contract::{Assumption, Range, Solver, read};
 
 /// What a case's thread owns: the program and every file it reads, sealed.
@@ -78,6 +78,8 @@ struct Read {
     scenario: Vec<Assumption>,
     serves: Vec<Range>,
     family: ShownFamily,
+    /// The family's shown sets as contracts read them.
+    shown: Shown,
 }
 
 pub(super) fn run(
@@ -94,13 +96,25 @@ pub(super) fn run(
     if contract.solver() == Solver::Clingcon {
         return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
     }
+    if contract
+        .claims()
+        .iter()
+        .any(|claim| claim.reading().range().is_none())
+    {
+        return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
+    }
+    // Optimal searches first: one of a program without an objective covers
+    // every answer set and serves the all-answer claims too.
+    let mut searches: Vec<(&[Assumption], Range)> = contract
+        .claims()
+        .iter()
+        .filter_map(|claim| Some((claim.scenario(), claim.reading().range()?)))
+        .collect();
+    searches.sort_by_key(|(_, range)| *range != Range::Optimal);
     let mut reads: Vec<Read> = Vec::new();
     let mut spent = 0;
-    for claim in contract.claims() {
-        let Some(range) = claim.reading().range() else {
-            return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
-        };
-        if family(&reads, claim.scenario(), range).is_some() {
+    for (scenario, range) in searches {
+        if family(&reads, scenario, range).is_some() {
             continue;
         }
         let selection = match range {
@@ -111,7 +125,7 @@ pub(super) fn run(
             display_bytes: profile.answer_bytes - spent,
             ..ShownLimits::default()
         };
-        let family = match collect(input, claim.scenario(), selection, threads, limits, token) {
+        let family = match collect(input, scenario, selection, threads, limits, token) {
             Ok(family) => family,
             Err(outcome) => {
                 return Ran {
@@ -130,8 +144,9 @@ pub(super) fn run(
             vec![Range::All, Range::Optimal]
         };
         reads.push(Read {
-            scenario: claim.scenario().to_vec(),
+            scenario: scenario.to_vec(),
             serves,
+            shown: Shown::of(&family),
             family,
         });
     }
@@ -142,23 +157,36 @@ pub(super) fn run(
     }
 }
 
-/// The family a claim of `scenario` over `range` reads, once collected.
-fn family<'r>(reads: &'r [Read], scenario: &[Assumption], range: Range) -> Option<&'r ShownFamily> {
+/// The read a claim of `scenario` over `range` reads, once collected.
+fn family<'r>(reads: &'r [Read], scenario: &[Assumption], range: Range) -> Option<&'r Read> {
     reads
         .iter()
         .find(|read| read.scenario == scenario && read.serves.contains(&range))
-        .map(|read| &read.family)
 }
 
+/// The contract's outcome: a fault of any claim's preconditions first, as
+/// elenctic reports a contract error before any verdict, then each claim in
+/// written order.
 fn judgement(contract: &crate::contract::Contract, reads: &[Read]) -> Outcome {
+    let mut judged = Vec::new();
     for claim in contract.claims() {
         let Some(range) = claim.reading().range() else {
             return Outcome::Refused(Refusal::Clingcon);
         };
-        let Some(family) = family(reads, claim.scenario(), range) else {
+        let Some(read) = family(reads, claim.scenario(), range) else {
             return Outcome::Error(Fault::Check("no family was collected for a claim".into()));
         };
-        match judge(claim.reading(), family) {
+        if range == Range::Optimal && read.family.selection() == AnswerSelection::All {
+            return Outcome::Error(Fault::Check(format!(
+                "line {}: {}",
+                claim.line(),
+                CheckError::NoObjective
+            )));
+        }
+        judged.push((claim, read));
+    }
+    for (claim, read) in judged {
+        match judge(claim.reading(), &read.family, &read.shown) {
             Ok(Judgement::Holds) => {}
             Ok(Judgement::Fails { expected, found }) => {
                 return Outcome::Failed(Mismatch {
@@ -335,13 +363,6 @@ fn summaries(reads: &[Read]) -> Vec<Summary> {
         .iter()
         .map(|read| {
             let family = &read.family;
-            let shown: std::collections::BTreeSet<
-                std::collections::BTreeSet<&zetesis_core::Value>,
-            > = family
-                .displays()
-                .keys()
-                .map(|display| display.iter().collect())
-                .collect();
             Summary {
                 scenario: read
                     .scenario
@@ -361,7 +382,7 @@ fn summaries(reads: &[Read]) -> Vec<Summary> {
                 optimal: family.selection() == AnswerSelection::Optimal,
                 satisfiable: !family.answer_sets().is_empty(),
                 answer_sets: family.answer_sets().len() as u64,
-                shown_sets: shown.len() as u64,
+                shown_sets: read.shown.len() as u64,
                 cost: family.cost().map(<[i64]>::to_vec),
             }
         })
@@ -396,6 +417,32 @@ mod tests {
         let files = [("p.lp", "#include \"q.lp\".\na :- b."), ("q.lp", "b.")];
         let bundle = bundle(&input(root.path(), &files), &[], limits()).unwrap();
         assert_eq!(bundle.sources().len(), 2);
+    }
+
+    /// The outcome of the case `program`, at one thread with ample limits.
+    fn outcome(program: &str) -> Outcome {
+        let root = tempfile::tempdir().unwrap();
+        let profile = Profile {
+            deadline: std::time::Duration::from_mins(1),
+            answer_bytes: 1 << 20,
+        };
+        run(
+            &input(root.path(), &[("p.lp", program)]),
+            NonZeroUsize::MIN,
+            profile,
+            &Cancellation::default(),
+        )
+        .outcome
+    }
+
+    #[test]
+    fn a_cost_claim_without_an_objective_is_an_error_before_a_failed_count() {
+        // elenctic reports the contract fault, not the count's mismatch.
+        let outcome = outcome("% @expect sat\n% @count 3\n% @cost { 0 }\n{a}.\n");
+        assert!(
+            matches!(&outcome, Outcome::Error(Fault::Check(detail)) if detail.contains("objective")),
+            "{outcome:?}"
+        );
     }
 
     #[test]

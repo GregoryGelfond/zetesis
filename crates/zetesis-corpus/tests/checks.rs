@@ -6,7 +6,7 @@
 use std::num::NonZeroUsize;
 
 use zetesis_algebra::Cancellation;
-use zetesis_corpus::check::{CheckError, Judgement, judge};
+use zetesis_corpus::check::{CheckError, Judgement, Shown, judge};
 use zetesis_corpus::contract::{Range, Reading, read};
 use zetesis_reference_support::formula;
 use zetesis_solve::shown_family::{ShownFamily, ShownLimits};
@@ -42,7 +42,8 @@ fn judged(program: &str, tag: &str) -> Result<Judgement, CheckError> {
     let text = format!("% @expect {expect}\n% {tag}\n");
     let contract = read(&text).unwrap().unwrap();
     let reading = contract.claims()[1].reading();
-    judge(reading, &family(program, reading.range().unwrap()))
+    let family = family(program, reading.range().unwrap());
+    judge(reading, &family, &Shown::of(&family))
 }
 
 fn holds(program: &str, tag: &str) -> bool {
@@ -158,8 +159,23 @@ fn a_claim_about_an_inconsistent_family_fails() {
 #[test]
 fn a_clingcon_claim_is_refused() {
     let reading = Reading::Clingcon;
+    let family = family("a.", Range::All);
     assert!(matches!(
-        judge(&reading, &family("a.", Range::All)),
+        judge(&reading, &family, &Shown::of(&family)),
         Err(CheckError::Clingcon)
     ));
+}
+
+#[test]
+fn a_shown_number_is_no_part_of_a_witness() {
+    // elenctic keeps the classical literals of what an answer set shows:
+    // `#show 1.` adds a number, which no witness names.
+    assert!(holds("p. #show p/0. #show 1.", "@answer-set { p }"));
+}
+
+#[test]
+fn a_shown_number_does_not_distinguish_shown_sets() {
+    // Four displays, `{ a, 1 }`, `{ a }`, `{ 1 }` and `{ }`, but two sets of
+    // literals; elenctic 1.1.0 counts 2.
+    assert!(holds("{a;b}. #show a/0. #show 1 : b.", "@count 2"));
 }

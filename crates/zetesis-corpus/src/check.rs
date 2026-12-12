@@ -3,14 +3,15 @@
 //!
 //! The family must be complete: [`ShownFamily`] is built only from a search
 //! that covered its selection, so a judgement here is never drawn from a
-//! prefix. Shown claims read each display as a set: elenctic counts distinct
-//! shown sets and compares a witness with what an answer set shows, both as
-//! clingo's projection onto `#show` gives them.
+//! prefix. Shown claims read each display as elenctic does: the set of its
+//! classical literals, the named constants and functions `#show` selects,
+//! without the numbers, strings and tuples it may also select. elenctic
+//! counts distinct such sets and compares a witness with them.
 
 use std::collections::BTreeSet;
 use std::fmt;
 
-use zetesis_core::{Value, ValueLimits};
+use zetesis_core::{Value, ValueLimits, ValueNode};
 use zetesis_solve::query::{QueryError, answer, bindings};
 use zetesis_solve::shown_family::ShownFamily;
 use zetesis_solve::{AnswerSelection, QueryAnswer};
@@ -57,20 +58,73 @@ impl fmt::Display for CheckError {
 
 impl std::error::Error for CheckError {}
 
+/// The shown sets of a family as contracts read them: each display's
+/// classical literals, as a set. Built once per family and shared by every
+/// claim that reads it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Shown {
+    sets: BTreeSet<BTreeSet<Value>>,
+}
+
+impl Shown {
+    /// The shown sets of `family`, in time linear in its displays' values.
+    #[must_use]
+    pub fn of(family: &ShownFamily) -> Self {
+        Self {
+            sets: family
+                .displays()
+                .keys()
+                .map(|display| {
+                    display
+                        .iter()
+                        .filter(|value| literal(value))
+                        .cloned()
+                        .collect()
+                })
+                .collect(),
+        }
+    }
+
+    /// The number of distinct shown sets.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.sets.len()
+    }
+
+    /// Whether the family shows no set: it has no answer set.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.sets.is_empty()
+    }
+}
+
+/// Whether `value` is a classical literal: a named constant or function, of
+/// either sign (elenctic's `Literal.of`).
+fn literal(value: &Value) -> bool {
+    matches!(
+        value.preorder().first(),
+        Some(ValueNode::Symbol(_) | ValueNode::Function { .. })
+    )
+}
+
 /// Judge `reading` against `family`, the complete family of its range under
-/// its scenario.
+/// its scenario, whose shown sets are `shown`.
 ///
-/// Work is linear in the family's displays, plus [`answer`] or [`bindings`]
-/// for a query.
+/// Work is a lookup in `shown` for a witness, linear in it for a count or
+/// consequences, plus [`answer`] or [`bindings`] for a query.
 ///
 /// # Errors
 /// [`CheckError`] for a clingcon claim, an optimal claim about a family of a
 /// program without an objective, or a query that cannot be answered.
-pub fn judge(reading: &Reading, family: &ShownFamily) -> Result<Judgement, CheckError> {
+pub fn judge(
+    reading: &Reading,
+    family: &ShownFamily,
+    shown: &Shown,
+) -> Result<Judgement, CheckError> {
     if reading.range() == Some(Range::Optimal) && family.selection() == AnswerSelection::All {
         return Err(CheckError::NoObjective);
     }
-    let shown = || shown_sets(family);
+    let shown = &shown.sets;
     Ok(match reading {
         Reading::Clingcon => return Err(CheckError::Clingcon),
         Reading::Expect { satisfiable } => compare(
@@ -82,26 +136,25 @@ pub fn judge(reading: &Reading, family: &ShownFamily) -> Result<Judgement, Check
             })
             .to_owned(),
         ),
-        Reading::Count { count, .. } => compare(count.to_string(), shown().len().to_string()),
+        Reading::Count { count, .. } => compare(count.to_string(), shown.len().to_string()),
         Reading::Cost(levels) => match family.cost() {
             Some(cost) => compare(spell(levels), spell(cost)),
             None => fails(spell(levels), "no answer set"),
         },
         Reading::Witness { display, .. } => {
-            if shown().contains(display) {
+            if shown.contains(display) {
                 Judgement::Holds
             } else {
                 fails(values(display), "no answer set shows exactly this")
             }
         }
         Reading::Consequences { mode, display, .. } => {
-            let sets = shown();
             let consequences = match mode {
-                Mode::Cautious => sets
+                Mode::Cautious => shown
                     .iter()
                     .cloned()
                     .reduce(|every, set| every.intersection(&set).cloned().collect()),
-                Mode::Brave => Some(sets.into_iter().flatten().collect()),
+                Mode::Brave => Some(shown.iter().flatten().cloned().collect()),
             };
             match consequences {
                 Some(consequences) if display.is_subset(&consequences) => Judgement::Holds,
@@ -139,15 +192,6 @@ pub fn judge(reading: &Reading, family: &ShownFamily) -> Result<Judgement, Check
             None => fails(tuples(stated), "no answer set"),
         },
     })
-}
-
-/// The distinct shown sets of the family.
-fn shown_sets(family: &ShownFamily) -> BTreeSet<BTreeSet<Value>> {
-    family
-        .displays()
-        .keys()
-        .map(|display| display.iter().cloned().collect())
-        .collect()
 }
 
 fn compare(expected: String, found: String) -> Judgement {
