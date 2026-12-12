@@ -337,29 +337,20 @@ These statuses are distinct from clingo's exit codes.
 
 `test` checks a declared contract. Its elapsed times are diagnostic observations,
 not a benchmark. Human tables are the default; `--json` emits one structured
-report on stdout. Corpus and backend checks optionally retain that report with
+report on stdout. Backend checks optionally retain that report with
 `--report NEW.json`; scalability checks require this destination for their full
 sealed evidence and present a compact view on stdout. Existing report files are
 refused. Diagnostics go to stderr.
 
 ```sh
-zetesis test corpus --repo . --clingo clingo
-zetesis test corpus --repo . --json --report corpus-check.json
 zetesis test backend --backend cpu --json
 zetesis test backend --backend metal --stats --report metal-check.json
 zetesis test scalability --threads 1,2,4,8,14 --report scalability-check.json
 ```
 
-`test corpus` checks every program of the correctness batch,
-`corpus/batches/correctness.json`, against external clingo; the report names
-the batch and the corpus index by digest, and passes only when every listed
-program ran. `--repo` defaults to the current directory, the repository root.
-`--timeout-seconds` and `--capture-bytes` default to the batch profile's
-limits, and the report records the limits used. Inputs are verified
-locally and are never downloaded. The comparison preserves selected displays,
-model multiplicities, optimum ties and costs. It does not recover hidden clingo
-interpretations from a projected display. Clingo remains an external reference,
-never the grounder or solver for ordinary zetesis solving.
+The corpus's programs are judged against their contracts by the
+`zetesis-corpus` developer tool; see the
+[validation guide](validation.md).
 
 `test backend` needs no repository corpus or clingo installation. It checks
 three fixed complete answer families and their requested execution routes:
@@ -369,9 +360,8 @@ and work evidence is mandatory; a requested device name alone cannot pass a
 check. This small installed check is distinct from the repository's maintained
 58-test physical qualification suite.
 
-Corpus and backend checks accept every backend: `--backend cpu` (the default),
-`gpu`, `metal` or `vulkan`. GPU corpus checks request the eager general formula
-route. Decoding a Vulkan route awaits qualification on a Vulkan host. An
+Backend checks accept every backend: `--backend cpu` (the default),
+`gpu`, `metal` or `vulkan`. Decoding a Vulkan route awaits qualification on a Vulkan host. An
 unavailable GPU remains a nonpass; it does not trigger CPU fallback.
 
 `test scalability` uses the same twenty workloads as `zetesis-bench run --suite
@@ -404,12 +394,11 @@ incomplete case to finish the population.
 
 `test backend` currently requires Linux or macOS for bounded child-process
 capture. On other platforms it reports the unavailable capture capability as a
-nonpass. `test corpus` has a separate portable direct-child capture path; that
-path does not provide the Linux/macOS process-group cleanup contract.
+nonpass.
 
 The native executable defaults to the installed command's own `solve` entry
 point. `--zetesis PATH` selects another executable supporting that modern
-interface. Corpus checks resolve `--clingo clingo` through `PATH`. Each child
+interface. Each child
 has a default 30-second timeout and an 8 MiB combined stdout/stderr capture
 ceiling, adjustable with `--timeout-seconds` and `--capture-bytes`.
 
@@ -422,7 +411,7 @@ a crash or forced process termination cannot use this cooperative cleanup path.
 `--stats` follows the test kind, for example `test backend --stats`.
 It adds optional elapsed-time details and is off by default. Backend and
 scalability checks always capture the internal statistics required to verify
-actual execution; Metal corpus checks also require route telemetry. Turning off the optional
+actual execution. Turning off the optional
 view never removes evidence needed to pass a check.
 
 ## Consume machine output
@@ -430,7 +419,7 @@ view never removes evidence needed to pass a check.
 | Command with `--json` | Stdout format |
 | --- | --- |
 | `solve` | One versioned answer/outcome document |
-| `test corpus`, `test backend` | One structured conformance report |
+| `test backend` | One structured conformance report |
 | `test scalability` | Compact `zetesis_scalability_conformance`, schema 1; full sealed evidence is at required `--report` |
 
 The compact scalability view includes workload/profile identities, source and

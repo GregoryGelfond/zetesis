@@ -1,11 +1,10 @@
 # zetesis-validation
 
 Reusable corpus integrity checks, bounded process capture, reported-answer
-comparison and performance measurements. The main command provides:
+decoding and performance measurements. The main command provides:
 
 | Command | Purpose |
 |---|---|
-| `zetesis test corpus` | Compare the maintained corpus with clingo. |
 | `zetesis test backend` | Check a device against known complete answer families. |
 | `zetesis test scalability` | Qualify maintained authored/corpus workloads across CPU thread counts. |
 
@@ -17,136 +16,44 @@ as tables, JSON or Markdown. See the
 [benchmarking guide](../../docs/book/reference/benchmarking.md) for these
 interfaces.
 
-This crate also builds two developer tools. They are not installed; build them
-from the checkout with `cargo build --locked --release -p zetesis-validation`
-and run them from `target/release`. The detailed examples below also cover
-their source-integrity and selected-upstream capabilities:
-
-| Command | Purpose |
-|---|---|
-| `zetesis-corpus` | Keep the corpus registry (`add`, `retire`) and check the corpus against it (`check`). |
-| `zetesis-validate` | Run the self-contained correctness regression collection against external clingo and zetesis. |
-
-The production solver neither invokes nor depends on these validation executables.
-clingo is an external reference. Reports record observations and their limits;
-a process exit alone does not establish answer-set correctness.
+The corpus's own tool, `zetesis-corpus`, keeps the registry, checks the tree
+against it and judges each program's contract; it is in
+[zetesis-corpus](../zetesis-corpus) and uses this crate's batch loader and
+registry checks. clingo is an external reference. Reports record observations
+and their limits; a process exit alone does not establish answer-set
+correctness.
 
 See [INSTALL.md](../../INSTALL.md) for installation and the
 [contributing guide](../../CONTRIBUTING.md#verification-and-review) for gates.
 Library entry points are documented in [src/lib.rs](src/lib.rs); generate their
 reference with `cargo doc --locked -p zetesis-validation --no-deps --open`.
 
-## Verify and compare source collections
-
-From the repository root:
-
-```sh
-target/release/zetesis-corpus check .
-target/release/zetesis-validate --repo . --report target/validation-report.json
-target/release/zetesis-validate --repo . --reference-only --report target/reference-report.json
-```
+## Load the corpus
 
 The corpus under `corpus/` (ruling 0018) holds each program once, with its
 contract in elenctic annotations in its own header; `corpus/index.json` is
 the registry of ids and origins, and a batch under `corpus/batches/` names
-the programs a run takes. `check` requires the registry and the tree to
-agree and every header contract to parse; it executes no solver. A run seals
-the bytes it reads. The solver receives ordinary ASP and reads the
+the programs a run takes. `corpus_index::check` requires the registry and the
+tree to agree. `examples::load_sources` reads a batch's programs and the
+files they include within the batch's limits, once each, and records the
+SHA-256 of the bytes read; the solver receives ordinary ASP and reads the
 annotations as comments. Licences are under `corpus/licenses/`.
 
-`--clingo` and `--zetesis` select executable paths or names resolved through
-PATH. Relative executable paths resolve from the caller's working directory,
-not the corpus. `--help` lists capture limits and native resource controls.
-Omitting `--report` writes JSON to stdout; progress uses stderr.
-
-The validator records the SHA-256 of the bytes it reads, the program's and
-each included file's, in the report; it checks them against no earlier seal,
-since an edited program keeps its id. Its default corpus run executes those
-paths directly: keep them unchanged during execution. It does not reserve
-paths or reseal them afterward. The performance libraries separately use
-private source copies and before/after identity checks.
-
-Reports preserve exact arguments, source identities, actual reference version,
-process outcomes, diagnostics, normalized answers and per-case decisions.
-A clean reference-only run says nothing about native compatibility.
-The command exits 0 when every case passes the requested mode, 1 for case failure,
-and 2 for setup, integrity or report-publication errors.
-
-Library consumers call `corpus_comparison::run(&Request, on_case)` and inspect
-typed `CaseResult` decisions and completed `ReportedAnswers`. The observer runs
-after each case, outside the child deadline; it must return promptly without
-changing inputs or interfering with execution. `Report::passed`,
-`answer_parity_passed` and `physical_status` answer distinct questions without
-parsing JSON. `Report::to_json` supplies the fallible schema-1 presentation view;
-publication belongs to the caller. A rendering failure does not alter the
-retained comparison decision. See [the corpus API](src/corpus_comparison.rs) and
-its [direct-consumer tests](tests/integration/corpus_comparison.rs).
-
-`CaseResult::native_exit` and `reference_exit` retain both the exit code and, on
-Unix, the terminating signal. The JSON view preserves `exit_code` and adds
-`exit_signal`; a missing reaped exit is distinct from signal termination.
-`process::resolve_executable` accepts an explicit search path and is shared by
-the command adapters. The corpus compatibility workflow supplies the ambient
-PATH anew for each invocation; the benchmark adapter resolves it once per run.
-
-## Understand answer parity
-
-The correctness comparison checks complete displayed witness multisets, objective
-costs, optimum ties, reported model counts and typed corpus contracts. It retains
-duplicate symbols within a display and duplicate displays across distinct models.
-It cannot reconstruct hidden atoms suppressed by `#show`, so it does not
-establish arbitrary full hidden-model identity.
-
-The clingo `optN` decoder reconciles witness and summary counts, removing exactly
-the repeated final incumbent that accompanies the supported optimal enumeration
-format. Unsupported or contradictory output is a failure, not a smaller answer
-collection. The current reader also rejects clingo lower-bound progress entries
-(`Lower` without `Value`), which can occur during parallel optimization; this is
-a report-compatibility limitation, not evidence that clingo failed to solve.
-Refusal, timeout, incomplete coverage, output limits, malformed reports and
-semantic mismatch remain separate outcomes.
+## Decode reported answers
 
 `answers::native_json::parse` reads the native view, schema 2 or the schema-1
 form of earlier executables, with typed full atoms, shown positions/terms,
 costs and terminal accounting.
 `answers::clingo_json` and `native_text` provide bounded reported-display views.
+They retain duplicate symbols within a display and duplicate displays across
+distinct models, and cannot reconstruct hidden atoms suppressed by `#show`.
 These decoders validate a producer's claims; they do not independently prove
-stability. JSON integer consumers need lossless values, and the current JSON
-object decoder does not reject duplicate object keys.
+stability. Unsupported or contradictory output is a failure, not a smaller
+answer collection. JSON integer consumers need lossless values, and the
+current JSON object decoder does not reject duplicate object keys.
 
 See [reported answers](src/answers.rs) and
 [native decoding](tests/integration/native_json_answers.rs).
-
-## Require actual GPU execution
-
-```sh
-target/release/zetesis-validate --repo . --native-backend metal \
-  --native-oracle countermodel --threads 4 \
-  --report target/metal-validation.json
-```
-
-An explicit physical backend with the countermodel oracle enables statistics
-and requires matching hybrid-route evidence. Adapter/API identity, completed
-GPU decisions, CPU residual checks, candidate accounting and declared allocation
-limits must reconcile. A requested GPU or matching answers alone cannot qualify
-physical execution.
-
-Outer-search UNSAT can legitimately require no membership dispatch. Reports
-distinguish that case from exercised GPU queries, and a physical campaign must
-contain actual completed GPU membership work. No dummy device work is added.
-Telemetry comes from the trusted native executable; it is not hardware
-attestation, GPU kernel timing or process-memory measurement.
-
-`--threads`, optional `--memory BYTES` and optional `--time-limit SECONDS`
-request the native solver's ordinary resource policy. The validator does not
-prescribe an internal batch size or completion scratch allowance. It reconciles
-the observed execution plan and checks it against the requested thread and
-explicit memory bounds. Named memory allowances are separate from RSS;
-`--timeout-ms` and `--max-output-bytes` bound child capture independently.
-A native refusal or interruption remains a recorded failure, without silently
-raising an allowance or substituting another route.
-See [execution contracts](src/corpus_comparison/execution/tests.rs) and
-[CLI controls](tests/integration/cli_contracts.rs).
 
 ## Measure ordinary solves and execution matrices
 
@@ -402,7 +309,6 @@ generation](tests/integration/performance_families.rs) and [the view](tests/inte
 | `process::invoke` | Explicit executable/arguments/directory with bounded stdout/stderr capture and typed cleanup outcomes. |
 | `process::invoke_supervised` | Separately supervise trusted helpers, retaining their group reservation through cleanup after failed helper completion. |
 | `answers` | Bounded decoding and reconciliation of reported answers. |
-| `corpus_comparison::run` | Fixed corpus comparisons with typed outcomes and an explicit progress observer. |
 | `performance::scalability::run_with_cancellation` | One sealed authored/corpus selection for qualification-only and measured matrices. |
 | `performance::Report::publish` | Separate bounded publication that refuses an existing destination. |
 

@@ -113,7 +113,6 @@ answer set a session returns is decided by zetesis's own reduct check.
 
 | Task | Public library entry points |
 | --- | --- |
-| Compare the pinned corpus with clingo | `zetesis_validation::corpus_comparison::{Request, run_with_invocation}` |
 | Check fixed backend examples through a command | `zetesis_validation::backend_check::{Request, run}` |
 | Capture a bounded child process | `zetesis_validation::process::{Invocation, Limits, invoke_with_cancellation}` |
 | Measure a bounded corpus schedule | `zetesis_validation::performance::{command::run, matrix::Request}` |

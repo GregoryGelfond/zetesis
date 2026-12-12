@@ -57,13 +57,9 @@ struct Exception {
 }
 
 /// The module that counts and joins every solver thread, and the named
-/// exceptions.
+/// exceptions: none at present.
 const COUNTING: &str = "crates/zetesis-algebra/src/threads.rs";
-const EXCEPTIONS: &[Exception] = &[Exception {
-    file: "crates/zetesis-validation/src/corpus_comparison/capture/portable.rs",
-    call: "thread::spawn",
-    reason: "drains a measured child process's output pipe in the validation harness; it is not a solver thread",
-}];
+const EXCEPTIONS: &[Exception] = &[];
 
 /// Whether `file` is test code, which may start its own threads.
 fn is_test_file(file: &str) -> bool {

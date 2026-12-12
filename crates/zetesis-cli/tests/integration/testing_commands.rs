@@ -20,10 +20,6 @@ fn command(arguments: &[&str]) -> TestCommand {
 
 #[test]
 fn test_statistics_are_opt_in() {
-    let TestCommand::Corpus(options) = command(&["zetesis", "test", "corpus"]) else {
-        panic!("corpus");
-    };
-    assert!(!options.view.stats);
     let TestCommand::Backend(options) = command(&["zetesis", "test", "backend"]) else {
         panic!("backend");
     };
@@ -42,26 +38,6 @@ fn backend_checks_accept_every_backend() {
 fn backend_checks_refuse_a_device_flag() {
     let arguments = ["zetesis", "test", "backend", "--device", "cpu"];
     assert!(Invocation::try_parse_from(arguments).is_err());
-}
-
-#[test]
-fn absent_corpus_has_a_structured_preparation_failure() {
-    let directory = tempfile::tempdir().unwrap();
-    let command = command(&[
-        "zetesis",
-        "test",
-        "corpus",
-        "--repo",
-        directory.path().to_str().unwrap(),
-        "--json",
-    ]);
-    let mut output = Vec::new();
-    let result = testing::execute(&command, Layout::default(), &mut output, &mut Vec::new());
-    assert!(matches!(result, Err(Error::Corpus(_))));
-    let report: serde_json::Value = serde_json::from_slice(&output).unwrap();
-    assert_eq!(report["format"], "zetesis-test-failure");
-    assert_eq!(report["status"], "preparation_failed");
-    assert_eq!(report["kind"], "corpus_preparation");
 }
 
 struct BrokenWriter;

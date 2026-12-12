@@ -160,7 +160,6 @@ is a developer tool and is not installed; build it with
 ```sh
 zetesis-corpus check .
 zetesis-corpus test correctness --report target/corpus-correctness.json
-zetesis test corpus --repo . --report target/corpus-parity.json
 ```
 
 `test BATCH` runs zetesis on every program of a batch and judges each

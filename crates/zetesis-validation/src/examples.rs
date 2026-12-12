@@ -218,13 +218,3 @@ pub fn load(root: &Path, batch: &str, limits: Limits) -> Result<Corpus, Error> {
 pub fn load_sources(root: &Path, batch: &str, limits: Limits) -> Result<Corpus<()>, Error> {
     document::load::<()>(root, batch, limits)
 }
-
-/// The contract the header of `text` states, for tests that build a case
-/// without a corpus.
-///
-/// # Errors
-/// As a corpus program's header would be refused.
-#[cfg(test)]
-pub(crate) fn header_contract(text: &str) -> Result<Contract, Error> {
-    annotations::contract("synthetic.lp", text)
-}

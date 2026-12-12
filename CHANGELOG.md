@@ -18,6 +18,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   Build `Options` with `Options::try_parse_from` and set its public fields
   afterwards; match `RunError` with a wildcard arm. See
   `docs/0.10.0/api-changes.md`.
+- `zetesis test corpus` is removed; `zetesis-corpus test BATCH`, a
+  developer tool, judges each corpus program's contract. Its types leave
+  `zetesis_cli::testing`, a break accepted for 0.10.0; see
+  `docs/0.10.0/api-changes.md`.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.

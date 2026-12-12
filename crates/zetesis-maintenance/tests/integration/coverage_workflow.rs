@@ -313,7 +313,6 @@ fn record_gate_follows_actual_lean_commands() {
             let f = Fixture::new();
             f.tool("bin/maintenance", "maintenance");
             f.tool("scripts/coverage.sh", "coverage.sh");
-            f.tool("scripts/validate.sh", "validate.sh");
             let result = f
                 .command("scripts/check.sh")
                 .arg(mode)

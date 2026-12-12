@@ -44,6 +44,16 @@ batches under `corpus/batches/` and each contract in its program's header.
   without links. Their ids are retired without a link. Rewrites in the house
   style are to be added with `zetesis-corpus add --replaces`.
 
+- The clingo comparison of the corpus (corpus runner, section 8):
+  `zetesis test corpus`, the `zetesis-validate` binary, `scripts/validate.sh`
+  and `zetesis_validation::corpus_comparison`, with its clingo run, its
+  answer-parity decision and its device-telemetry qualification.
+  `zetesis-corpus test BATCH` judges each program's elenctic contract with
+  zetesis; the `correctness_answers` test, bound to the batch and to every
+  file's digest, compares the release build with clingo 5.8.3's recorded
+  complete answers; the oracle gate runs elenctic itself. The
+  answer decoders in `zetesis_validation::answers` stay.
+
 ### Changed
 
 - The `corpus` benchmark suite is the 94-program correctness batch and the two

@@ -401,7 +401,7 @@ fn execute(role: &str, arguments: &[String]) -> Result<(), String> {
             }
             Ok(())
         }
-        "maintenance" | "lake" | "coverage.sh" | "validate.sh" => Ok(()),
+        "maintenance" | "lake" | "coverage.sh" => Ok(()),
         _ => fail("unexpected mock tool invocation"),
     }
 }

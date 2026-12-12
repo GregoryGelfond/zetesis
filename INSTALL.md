@@ -87,8 +87,8 @@ that did the GPU work (`executed`).
 
 ## Contributing
 
-The installed `zetesis test` commands check corpus, scalability and backend
-contracts. Corpus and scalability checks read fixtures from the checkout.
+The installed `zetesis test` commands check scalability and backend
+contracts. Scalability checks read fixtures from the checkout.
 Repository maintenance and qualification scripts, and the separate
-`zetesis-corpus` and `zetesis-validate` developer tools, run from the checkout
+`zetesis-corpus` developer tool, run from the checkout
 and are not installed by the script; see [CONTRIBUTING.md](CONTRIBUTING.md).
