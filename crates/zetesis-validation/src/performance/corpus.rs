@@ -12,9 +12,9 @@ use super::{
 use crate::examples;
 
 const VAELII_MANIFEST_SHA256: &str =
-    "b6159c30f8875648a3c04f5657b502c18ceb0b6c95af6f3beaf944f05047c77d";
+    "f078badf6ec56731ef7950cfb119154a18993bf1801c0026f9dddadd81f74b97";
 const VAELII_EXACT_MANIFEST_SHA256: &str =
-    "3ec1d89484e52aab9643801cd8be4230335b937e43742fb3c2bd86c5db6c7684";
+    "e63f3551d0dec727c917c5da78293073947b0e531087b46a59fb12c24d5bfb8b";
 
 /// The reviewed bundles that follow the correctness batch, in order: each
 /// manifest, relative to the repository root, with its sealed digest.
@@ -29,7 +29,7 @@ pub(crate) const BUNDLES: [(&str, &str); 2] = [
     ),
 ];
 
-/// Assemble the 94 cases of the correctness batch, 13 of the 14
+/// Assemble the 94 cases of the correctness batch, 12 of the 13
 /// reconstructed Vaelii-shaped workloads (the same-generation graph is in the
 /// `vaelii-slow` supplement) and the 9 exact Vaelii test programs, in that
 /// order.

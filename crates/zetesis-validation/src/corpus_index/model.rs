@@ -1,17 +1,17 @@
-//! The schema 4 index document (ruling 0018). Every path is relative to the
+//! The schema 5 index document (ruling 0018). Every path is relative to the
 //! repository root and uses `/`. Field order is the serialization order, so a
 //! rendered index is byte-stable.
 //!
-//! The index holds the registry (ids, aliases, origins, retirements), which
-//! only `zetesis-corpus add` and `retire` write, and beside it fields derived
-//! from the files (digests, includes), which any checkout recomputes. It holds
-//! no batch, contract or panel: those live in `corpus/batches/` and in the
-//! programs themselves.
+//! The index is the registry only: ids, program paths, origins, aliases and
+//! retirements, which only `zetesis-corpus add` and `retire` write. It holds
+//! nothing derived from the files (no digest, no include list): a run seals
+//! the bytes it reads. It holds no batch or contract either: those live in
+//! `corpus/batches/` and in the programs themselves.
 
 use serde::{Deserialize, Serialize};
 
 /// Schema of the index document this module reads and writes.
-pub const SCHEMA_VERSION: u32 = 4;
+pub const SCHEMA_VERSION: u32 = 5;
 
 /// The corpus index: every runnable program with a stable id.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,16 +34,13 @@ pub struct Index {
 pub struct Entry {
     /// Stable identity, independent of where the files live. Registry.
     pub id: String,
-    /// The file a solver is given. Registry; follows a move of unchanged
-    /// bytes.
+    /// The file a solver is given. Its edits keep the id; a move is a
+    /// replacement.
     pub program: String,
     /// Where the program came from. Registry.
     pub origin: Origin,
     /// Every earlier path or name of the program. Registry.
     pub aliases: Vec<String>,
-    /// The program and every file it includes, transitively, in discovery
-    /// order from the program. Derived.
-    pub files: Vec<File>,
 }
 
 /// A domain model or shared file and where it came from. It has no id: it
@@ -57,21 +54,9 @@ pub struct Included {
     pub origin: Origin,
 }
 
-/// One file of a program. Derived.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct File {
-    /// Repository-relative path.
-    pub path: String,
-    /// Lowercase hexadecimal SHA-256 of the file's bytes.
-    pub sha256: String,
-    /// Its `#include` directives, in source order.
-    pub includes: Vec<Include>,
-}
-
-/// One `#include` directive and the file it names.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+/// One `#include` directive of a file and the file it names, as read from
+/// the file; the index does not store it.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Include {
     /// The path as written.
     pub spelling: String,
@@ -113,10 +98,9 @@ pub struct Source {
     /// The licence and notice file, a repository-relative path under
     /// `corpus/licenses/`.
     pub license: String,
-    /// SHA-256 of the program's bytes as taken.
+    /// SHA-256 of the program's bytes as taken; part of the citation.
     pub taken_sha256: String,
-    /// The edits made since, in plain words; empty when the bytes are as
-    /// taken.
+    /// The edits made since, in plain words; empty when none is recorded.
     pub edits: Vec<String>,
 }
 

@@ -19,7 +19,7 @@
           "Exercises region enumeration and grounding as n rises."
         ]
       },
-      "source_sha256": "3cf188305c40c443e5aa1c3e7795b30d45849f3d4a7e7cb2cfe88783e0a1947e"
+      "source_sha256": "2b737cc7b959c087d50cca7238e7c9b8caca0d1a7c359aa3afa04735818444ea"
     },
     {
       "path": "corpus/standalone/pigeonhole/variant-01.lp",
@@ -37,7 +37,7 @@
           "Measures the work of proving unsatisfiability, not enumeration."
         ]
       },
-      "source_sha256": "1953db34682cc2c7e53c809f99a4914d02bee9ca0dba65bf1c84af9cb21b7f66"
+      "source_sha256": "ae010b8e57f184c22218320bd220acbf4b8d7b0bb817142355b014633881833d"
     },
     {
       "path": "corpus/standalone/mastermind/variant-01.lp",
@@ -55,7 +55,7 @@
           "Many-answer enumeration through counting aggregates; exercises per-answer checking and delivery."
         ]
       },
-      "source_sha256": "960f9642bafb44faae41205295fb436d8b78ed2ac46ce54356bb835402c75020"
+      "source_sha256": "eef0f510646820eb1c9c892074e65a6237065710d9a69483dbb8dd23d14e9aa6"
     },
     {
       "path": "corpus/standalone/mastermind/variant-02.lp",
@@ -76,7 +76,7 @@
           "Counts feed a minimum, whose results feed a sum; repeated guess positions exercise aggregate-family sharing."
         ]
       },
-      "source_sha256": "808861994f9c2ffa16c61a0f37175ebe403dcf805c7c81fb6f07814713cfa627"
+      "source_sha256": "4558ae035f6cc838a509942541bad73548366005c3b1ead43caf98dc251706c1"
     },
     {
       "path": "corpus/standalone/prime-sieve/variant-01.lp",
@@ -107,7 +107,7 @@
           "The default witness is the complete prime display; larger sizes exercise positive variable-divisor arithmetic joins."
         ]
       },
-      "source_sha256": "d81a15be490292c4a67bb0b437f82c3222f40dce950de1d6da5422f8514ba23b"
+      "source_sha256": "90f5f92cf473181fdbdeaa1b6e84c3d59e027c3b060c7c0cd1055c9e71f28995"
     },
     {
       "path": "corpus/standalone/subset-sum/variant-01.lp",
@@ -196,7 +196,7 @@
           "All default selected subsets are recorded; maintained sizes bound output while retaining complete weighted-choice enumeration."
         ]
       },
-      "source_sha256": "4c8fcab13d969944470e85fdab221c2c9323bccd42b8b56dcb20a3afcb4f31dc"
+      "source_sha256": "e2b36c872d144791cf5f792e7991cebc69cb5d48b95f65f762afa216c45395af"
     }
   ]
 }

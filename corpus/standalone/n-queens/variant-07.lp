@@ -1,4 +1,9 @@
 % N-Queens, parametric. Place n mutually non-attacking queens on an n x n board.
+% @expect sat
+% @count 92
+% @note Answer-set count grows steeply with n: n=12 -> 14200, n=13 -> 73712.
+% @note Exercises region enumeration and grounding as n rises.
+%
 %
 % One scaling knob, #const n, spans a wide enumeration workload: the answer-set
 % count grows steeply with n (n=8 -> 92, n=12 -> 14200, n=13 -> 73712), so the

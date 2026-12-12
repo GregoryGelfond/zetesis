@@ -4,8 +4,8 @@ use super::{BTreeSet, Workload, WorkloadLimits, bundles, examples, root};
 use zetesis_validation::performance::matrix::{AuthoredProgram, ConstantAmendment};
 
 const ENTRY: &str = "corpus/standalone/two-qbf/variant-01.lp";
-const SOURCE_SHA256: &str = "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44";
-const MANIFEST_SHA256: &str = "98387d8ca2d06067e1128fe9bd8636ee3d3eefb9566861a62c748b9dbb780245";
+const SOURCE_SHA256: &str = "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0";
+const MANIFEST_SHA256: &str = "527764d8b90526565a3b36ee96be16de73b2a4334f2fcdf14de4911ad5bf69c2";
 
 /// One instance's constants, as the program names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

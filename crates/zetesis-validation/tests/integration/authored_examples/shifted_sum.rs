@@ -3,8 +3,8 @@ use super::{BTreeSet, Workload, WorkloadLimits, bundles, examples, root};
 use zetesis_validation::performance::matrix::{AuthoredProgram, ConstantAmendment};
 
 const ENTRY: &str = "corpus/standalone/subset-sum/variant-02.lp";
-const SOURCE_SHA256: &str = "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de";
-const MANIFEST_SHA256: &str = "3d2782e8c2ee3af4c040b9e5350e90c2668f73b1d7f4294f6b6316b4f6428f96";
+const SOURCE_SHA256: &str = "30781d75db48722c3cd2155b71dd68524c87899ae49757f46b71421bad0476f7";
+const MANIFEST_SHA256: &str = "2c43d2fe37f7d7f9403ae784f6c720e418fdab5f4118571efc845adbd7e9fbde";
 const CASES: [(i32, i32); 4] = [(8, 17), (8, 19), (30, 61), (30, 63)];
 
 fn workload() -> Workload {

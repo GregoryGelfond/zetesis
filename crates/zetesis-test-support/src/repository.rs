@@ -42,12 +42,6 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-/// The vendored clingo 5.8.2 upstream sources.
-#[must_use]
-pub fn upstream() -> PathBuf {
-    root().join("validation/upstream/clingo-5.8.2")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -85,10 +79,5 @@ mod tests {
         let copied = count(&directory.join("corpus"));
         std::fs::remove_dir_all(&directory).unwrap();
         assert_eq!(copied, count(&corpus()));
-    }
-
-    #[test]
-    fn the_upstream_sources_hold_the_curated_corpus() {
-        assert!(upstream().join("curated/manifest.json").is_file());
     }
 }

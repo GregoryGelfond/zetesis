@@ -102,17 +102,6 @@ fn every_case_is_a_program_of_the_corpus() {
 }
 
 #[test]
-fn a_changed_file_is_refused() {
-    let directory = isolated();
-    let path = verified().files()[0].path().to_owned();
-    fs::write(directory.path().join(&path), b"corrupted.\n").unwrap();
-    assert!(matches!(
-        examples::load(directory.path(), examples::CORRECTNESS, Limits::default()),
-        Err(Error::Digest { path: refused, .. }) if refused == path
-    ));
-}
-
-#[test]
 fn a_changed_batch_names_only_live_ids() {
     let directory = isolated();
     let path = directory.path().join("corpus/batches/correctness.json");

@@ -12,21 +12,21 @@
   "workloads": [
     {
       "entry": "corpus/standalone/subset-sum/variant-02.lp",
-      "identity": "98b04d659a18035788218f747499b4e1ad8316f0edbd5d49f52c74a330eb759d",
+      "identity": "cdea8e04d28092ec4b191b2181dec91b208f5f27db007acbf8f91b78464d09c5",
       "sources": [
         {
-          "path": "corpus/standalone/subset-sum/variant-02.lp",
-          "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
-          "derived_sha256": "de398e54c28d23ce9b44b40cff9a745b43b60bafd51f27c57eeb3215da3c114c",
-          "derived_bytes": 311,
+          "base_sha256": "30781d75db48722c3cd2155b71dd68524c87899ae49757f46b71421bad0476f7",
+          "derived_bytes": 541,
+          "derived_sha256": "c2a70580ed7bb4cf6cee05bc1b523fc7b21268faf5edc66884ce568676b4af49",
           "edits": [
             {
-              "start_byte": 168,
-              "end_byte": 170,
+              "after": "19",
               "before": "17",
-              "after": "19"
+              "end_byte": 400,
+              "start_byte": 398
             }
-          ]
+          ],
+          "path": "corpus/standalone/subset-sum/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -44,31 +44,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 622
+      "source_bytes": 1082
     },
     {
       "entry": "corpus/standalone/subset-sum/variant-02.lp",
-      "identity": "5d8dfe92eccb8127369b49a536a2da828a50513fe08e0acf48a3d4baf62fabdc",
+      "identity": "d1a856790091c2e8845c5fad538f9a6b5d3e41a529ba5f1a5555cc2f24269e1e",
       "sources": [
         {
-          "path": "corpus/standalone/subset-sum/variant-02.lp",
-          "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
-          "derived_sha256": "bd3eb830a0bd572761a95b10cd8336576644336a35326697a32f40e33b79bdf1",
-          "derived_bytes": 312,
+          "base_sha256": "30781d75db48722c3cd2155b71dd68524c87899ae49757f46b71421bad0476f7",
+          "derived_bytes": 542,
+          "derived_sha256": "10a3729e5b653ccec6d6bc051a8bfea01207335c508a25c0236d3889bdf972bf",
           "edits": [
             {
-              "start_byte": 149,
-              "end_byte": 150,
+              "after": "30",
               "before": "8",
-              "after": "30"
+              "end_byte": 380,
+              "start_byte": 379
             },
             {
-              "start_byte": 168,
-              "end_byte": 170,
+              "after": "61",
               "before": "17",
-              "after": "61"
+              "end_byte": 400,
+              "start_byte": 398
             }
-          ]
+          ],
+          "path": "corpus/standalone/subset-sum/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -86,31 +86,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 623
+      "source_bytes": 1083
     },
     {
       "entry": "corpus/standalone/subset-sum/variant-02.lp",
-      "identity": "398b5f80fc6714def567ae3dfaba5f39c2aebe024a2df7e275b132425b0f0133",
+      "identity": "c1e2df89a5fecd875ea6e71dae3fc15d840127fc0333a32c72fdd37d95c54ee1",
       "sources": [
         {
-          "path": "corpus/standalone/subset-sum/variant-02.lp",
-          "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
-          "derived_sha256": "8a34e8bcb33cec40898d5d03fea86e798eeff4a0a5b77be19dced3ad6b2e59be",
-          "derived_bytes": 312,
+          "base_sha256": "30781d75db48722c3cd2155b71dd68524c87899ae49757f46b71421bad0476f7",
+          "derived_bytes": 542,
+          "derived_sha256": "81d5064b29547d88ab9c9f70eb2eb421ec17ae6c7463dedf63b3bf034afee742",
           "edits": [
             {
-              "start_byte": 149,
-              "end_byte": 150,
+              "after": "30",
               "before": "8",
-              "after": "30"
+              "end_byte": 380,
+              "start_byte": 379
             },
             {
-              "start_byte": 168,
-              "end_byte": 170,
+              "after": "63",
               "before": "17",
-              "after": "63"
+              "end_byte": 400,
+              "start_byte": 398
             }
-          ]
+          ],
+          "path": "corpus/standalone/subset-sum/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -128,25 +128,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 623
+      "source_bytes": 1083
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-01.lp",
-      "identity": "8bae132892eade17d093a533fe088730b629e07033c00b3eef1271861abd30bb",
+      "identity": "52ba0ca18928014b79018c0ff5c07989f4421edf33ba2d56b14b1a2d69fd9c8b",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-01.lp",
-          "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
-          "derived_sha256": "b7dec4b454d6202a56735c5b752b5d4f6d7377a2b1cd7c0a5887ce34994bd87b",
-          "derived_bytes": 2454,
+          "base_sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
+          "derived_bytes": 2982,
+          "derived_sha256": "b0191093318e2b803d0d0da6a40307557ccea3db94b526f7be5e012c95e0c650",
           "edits": [
             {
-              "start_byte": 797,
-              "end_byte": 799,
+              "after": "52",
               "before": "68",
-              "after": "52"
+              "end_byte": 1327,
+              "start_byte": 1325
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -175,25 +175,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4908
+      "source_bytes": 5964
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-01.lp",
-      "identity": "a06fc9cf1c02fcf456a0a6cb86ff0b7b12a86f457caeef04af86add47c1afdff",
+      "identity": "a3c452fa5c876c5a6d1689f6e4c5b1feceb1f1f06c421c4ca6124c4bd95a8ba1",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-01.lp",
-          "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
-          "derived_sha256": "9e76545e93a5dea338ddebeae57e5aeb6111807699b800f8e4db41bfd3612b66",
-          "derived_bytes": 2454,
+          "base_sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
+          "derived_bytes": 2982,
+          "derived_sha256": "457f20a972f458d1eaaf46a324e1d346a5622f2e7a35ca1645295f059154cc51",
           "edits": [
             {
-              "start_byte": 815,
-              "end_byte": 816,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1344,
+              "start_byte": 1343
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -222,31 +222,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4908
+      "source_bytes": 5964
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-01.lp",
-      "identity": "44561845bc622ecf7f9b91a73fe7c25a36f807b8be6f8a6b14019b43718c5002",
+      "identity": "531f02ba3a6e02afb3c0e7e6c598d775f759af4b1ccd547698c7519aac65cdb9",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-01.lp",
-          "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
-          "derived_sha256": "794f590fd48d3d1ad01d66e919cc63aad8239b7cd0a7e64a1800608847ac969f",
-          "derived_bytes": 2454,
+          "base_sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
+          "derived_bytes": 2982,
+          "derived_sha256": "21c8def2e75ed92f45c55dc82ba07189be065289ba99e9a5da898037353f12d4",
           "edits": [
             {
-              "start_byte": 742,
-              "end_byte": 743,
+              "after": "2",
               "before": "3",
-              "after": "2"
+              "end_byte": 1271,
+              "start_byte": 1270
             },
             {
-              "start_byte": 797,
-              "end_byte": 799,
+              "after": "40",
               "before": "68",
-              "after": "40"
+              "end_byte": 1327,
+              "start_byte": 1325
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -275,31 +275,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4908
+      "source_bytes": 5964
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-01.lp",
-      "identity": "e0789594b8761ae04ff1ffe98b0e8c1fa213b839f93d0e71b6162a289dcf74ab",
+      "identity": "4e4dfdf180dc92a3a544f16f5ea2256b4902dcc242edaf13d3e4cacfdeff90f6",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-01.lp",
-          "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
-          "derived_sha256": "d04b629f12d7e10baf2ac367ac254dae8378111cd6f0c3c4b7590afc88a09551",
-          "derived_bytes": 2455,
+          "base_sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
+          "derived_bytes": 2983,
+          "derived_sha256": "5c9ec7b7e7a81f00574ba4297a10d0244e22559ff9c51b568b61e2e80eb345cc",
           "edits": [
             {
-              "start_byte": 761,
-              "end_byte": 762,
+              "after": "10",
               "before": "8",
-              "after": "10"
+              "end_byte": 1290,
+              "start_byte": 1289
             },
             {
-              "start_byte": 797,
-              "end_byte": 799,
+              "after": "85",
               "before": "68",
-              "after": "85"
+              "end_byte": 1327,
+              "start_byte": 1325
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -328,25 +328,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4909
+      "source_bytes": 5965
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "63ab9c2d26a1e6e72c69bce3cc41ecb1fca19fec5c4ece378b054038c2018eb0",
+      "identity": "eedfd9904fc490aa239cc01389d4475a8ad8b85f3fa2ac65304cb4fa8198fcc0",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "60cc22ef128bb0bd236c334baf70651a051677c9af71391ad64ca25aa5a3e13b",
-          "derived_bytes": 4331,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4941,
+          "derived_sha256": "0b5e26c978e8b0a36ce8f6a1406a55d321b83789a3cc55294892b0f47f55ebff",
           "edits": [
             {
-              "start_byte": 1101,
-              "end_byte": 1102,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1712,
+              "start_byte": 1711
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -369,25 +369,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8662
+      "source_bytes": 9882
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "f0fa905b8725bd3effb5f2bc108b10b9ce4901780f5bb8ee4ce5bd83a6894105",
+      "identity": "6add577d4e99ac78beedc9e54ec1927e106f78db879d6beaa3d7fd85a5248ce9",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "ba81e84d134c20b8f0693f05d6f49e23db4812c1dffb34f41c04938dab2e408a",
-          "derived_bytes": 4331,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4941,
+          "derived_sha256": "a58cdf38db865851c4fc9cee14532c74e5cc4cffa89f45a6ff30394ca276388b",
           "edits": [
             {
-              "start_byte": 1101,
-              "end_byte": 1102,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1712,
+              "start_byte": 1711
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -410,31 +410,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8662
+      "source_bytes": 9882
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "e33cbcfcf67bc09360cbd2c185b777349532f6dcd5fe0a1998fdc295058d60c4",
+      "identity": "fafebfaf8d757ec9fabe1717fca4fa9073bdabf5ffa5ab66098f60a259c03928",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "accd629b5667e092997d134fe6e60ed43faeade33ce85664361a32743ec7f04f",
-          "derived_bytes": 4331,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4941,
+          "derived_sha256": "06a93fc208066b12563dc2ff2bd1eb711aa41367bbc21d1454161f026289565c",
           "edits": [
             {
-              "start_byte": 1082,
-              "end_byte": 1083,
+              "after": "3",
               "before": "2",
-              "after": "3"
+              "end_byte": 1693,
+              "start_byte": 1692
             },
             {
-              "start_byte": 1101,
-              "end_byte": 1102,
+              "after": "3",
               "before": "1",
-              "after": "3"
+              "end_byte": 1712,
+              "start_byte": 1711
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -457,37 +457,37 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8662
+      "source_bytes": 9882
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "1d4109a56a4543d52e15c0c1803107659570c340c10821f7ea5551f6fd78dda5",
+      "identity": "3fb8048a29678bab9af19c2faca760c92c7aa31cd0c8392f146ae89e4be3ad10",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "1ffa876c913f8d4bc38167a3299d4dade29ca8d0d9b8364b77e0eddce2404efc",
-          "derived_bytes": 4331,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4941,
+          "derived_sha256": "0f2ef2cf26718dc263d9fb229b7b942909c1083a3aefaedca998c312430bec66",
           "edits": [
             {
-              "start_byte": 1101,
-              "end_byte": 1102,
+              "after": "4",
               "before": "1",
-              "after": "4"
+              "end_byte": 1712,
+              "start_byte": 1711
             },
             {
-              "start_byte": 1115,
-              "end_byte": 1116,
+              "after": "5",
               "before": "6",
-              "after": "5"
+              "end_byte": 1726,
+              "start_byte": 1725
             },
             {
-              "start_byte": 1132,
-              "end_byte": 1133,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1743,
+              "start_byte": 1742
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -510,25 +510,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8662
+      "source_bytes": 9882
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "b3e94f13cb1ccef64c3ff7ef6f5ece09bb5e8b573242f357b32223763add57f5",
+      "identity": "d996da2276bb2b1dd0c94ad8f3b9ef60d3472cb216aca8307ae700e0f8f4dda5",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "d424c2f2029457b42323d90a225bcf9714ba830af3f6b1d1754b3685eef3508a",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "8843634c7c977e713624d3d719c9932e7ddbd9a5163b40348c2acd964c7f71c0",
           "edits": [
             {
-              "start_byte": 1147,
-              "end_byte": 1148,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1719,
+              "start_byte": 1718
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -551,25 +551,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "c4cde7b4c1ee10b553cb446226ae465a1a133b1fb37c601b611c93ed5e91ffca",
+      "identity": "bbd7cb3d9a476c0a5045941400d32c3d90744367c02cb763a4aa0bd7fd81be1f",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "18ddd79caebf5f7b99e10dc0ea240fd47c8d344d142d4b0c37307744fe488fef",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "83213c1c320abb03e641aac7d8f0fcbafa428d1dbf059f2df3f41da32e7cf262",
           "edits": [
             {
-              "start_byte": 1147,
-              "end_byte": 1148,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1719,
+              "start_byte": 1718
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -592,31 +592,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "57595a0b14916cf9f2b312412057d567300930f494a02e251e1a647f58ec8a10",
+      "identity": "b1b9b9b6afbfb9f06c379b9dcf5e186186d3cfdce3de0ef00b2d8c53a22c0cbe",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "67f62f0e2ddf12f84eea9c280c98d478e88eeedb10aa2effc12a033a4c2bf330",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "fd48deccd7b3c9b749c7ae06d427f7ddf798fa83058be58e42ba18558c38c671",
           "edits": [
             {
-              "start_byte": 1128,
-              "end_byte": 1129,
+              "after": "3",
               "before": "2",
-              "after": "3"
+              "end_byte": 1700,
+              "start_byte": 1699
             },
             {
-              "start_byte": 1147,
-              "end_byte": 1148,
+              "after": "3",
               "before": "1",
-              "after": "3"
+              "end_byte": 1719,
+              "start_byte": 1718
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -639,25 +639,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "ea88fc4a83eb5239a396492c0ffcee3b7d3e182e58247ce4fb6018cdd5c9ff6c",
+      "identity": "9b595205904e1fb05071a04f7bef2f6f490396660ba0b6309827fb6290c3f2bc",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "fc70fbcf558bac514605b36d5ad865b76bcf39fb80a4cbb57f330a351546a0f1",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "a2a793ed9b6e7c4fd483776517bdc0be83508b3ec1a5198af2fafd4a0003850c",
           "edits": [
             {
-              "start_byte": 1147,
-              "end_byte": 1148,
+              "after": "4",
               "before": "1",
-              "after": "4"
+              "end_byte": 1719,
+              "start_byte": 1718
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -680,25 +680,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "3402f8da591b80eecdd150e6d38aa024c3e80e72aa61b90b650376f776c418ed",
+      "identity": "2d721e62f2a8a619572712e119e6be49fd7551c7b4604c480d864159c6a52b1e",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "0b63148f6ec0cc2f0e01f20cb2bbb6cf7810d87e63bae297d367a7925beba0af",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "5150d710bcd38c9623ded666fe74ea32a6ccea24a1cae5f8fac85768e1013840",
           "edits": [
             {
-              "start_byte": 986,
-              "end_byte": 987,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1447,
+              "start_byte": 1446
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -721,25 +721,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "630a856fc1ab14920c0c0dd58d31545f34bc3d4882365bdbc4257977c0c1fd49",
+      "identity": "fa4fb0266046edb096743c777197de846234cce81afaec861e8499c74656fd7a",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "9f78a5512fd5315bb0570b29aa219008a35a405582258560e79a9f8c4b87169f",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "9b9d42f3487009dac61275b8393d01da9e12fc68d8e007363eeeab29dcae3525",
           "edits": [
             {
-              "start_byte": 986,
-              "end_byte": 987,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1447,
+              "start_byte": 1446
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -762,31 +762,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "9974cb82ddb3585f45541f4fcf2b3527b738e4d9cea2f7653146437acb11b929",
+      "identity": "6716419e2c45be4347e33cece937362341355300531928b33b40c707c293cfd3",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "311d3e812423843d3bfaaf010976814540fafe0909b472dec59e73e763c220ae",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "18486d4f9667fdede550baf6792d3e1f1e12f2653f716086b43fca659647a745",
           "edits": [
             {
-              "start_byte": 967,
-              "end_byte": 968,
+              "after": "3",
               "before": "2",
-              "after": "3"
+              "end_byte": 1428,
+              "start_byte": 1427
             },
             {
-              "start_byte": 986,
-              "end_byte": 987,
+              "after": "3",
               "before": "1",
-              "after": "3"
+              "end_byte": 1447,
+              "start_byte": 1446
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -809,31 +809,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "2e18ef67ece1a8fc89a7b1461818b4cd0eda50a61566578a4adce7ce3682df84",
+      "identity": "14cbc3b43e8f0f52e80cda43bcc860c66cf28784abfa6a446e201e382a3228e6",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "e03f98319b6104c9d1a2a259e04f6c16005087b4a520213949fbd77b0e108ea4",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "b5d738f30ba37a18b24003acaf133f7dbfe8d7d28ad27fec0ff646bd5921e301",
           "edits": [
             {
-              "start_byte": 986,
-              "end_byte": 987,
+              "after": "4",
               "before": "1",
-              "after": "4"
+              "end_byte": 1447,
+              "start_byte": 1446
             },
             {
-              "start_byte": 1004,
-              "end_byte": 1005,
+              "after": "3",
               "before": "4",
-              "after": "3"
+              "end_byte": 1465,
+              "start_byte": 1464
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -856,25 +856,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "1bc68c7e0371811ed65b9ffdd1902a2006981442875863a895182f9b742dca2e",
+      "identity": "f190dd19d4fcb9c16b20c3116da30a8369de159f13546dc6363437ddebd6908d",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "b60e0039e062c30b3fbdbe13cfce0f72ec82c22fa24f4e8fae0b1a58bc882098",
-          "derived_bytes": 4332,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4942,
+          "derived_sha256": "c3cbe6e69c747e341d32bb442f87bfca505046d1032b37a35a712182f72653f1",
           "edits": [
             {
-              "start_byte": 1115,
-              "end_byte": 1116,
+              "after": "10",
               "before": "6",
-              "after": "10"
+              "end_byte": 1726,
+              "start_byte": 1725
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -897,25 +897,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8663
+      "source_bytes": 9883
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "4b510d8cf4efc8a325436fac93a37935a6e537302dbeb82ca20ea90bb3b5fa28",
+      "identity": "c618545b2dc4bdbe9dacb5d4c2cf5e702c24ae9f4d0bcfbbfb67c70e946f708c",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "c7ea1188ab90ce2470851105c960c3d1225202c18f73bb01e537313a999b8049",
-          "derived_bytes": 4332,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4942,
+          "derived_sha256": "a0a82f85fb80e92fd028319cc0944fb946a2b73274a2a6a5cb6efcbc047a16c8",
           "edits": [
             {
-              "start_byte": 1115,
-              "end_byte": 1116,
+              "after": "14",
               "before": "6",
-              "after": "14"
+              "end_byte": 1726,
+              "start_byte": 1725
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -938,25 +938,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8663
+      "source_bytes": 9883
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "identity": "980358349473834ffdf912475d88683f0eb84e89005192e5806820ef700d0188",
+      "identity": "bea895d0ae7b743d5df8a23f46a4c82d617b541e58e9ac814b88193af6d1e44a",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-02.lp",
-          "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-          "derived_sha256": "7782f7714a096b42ec58fc8def9262fa48d518d16eb400a691f12912dd72bd59",
-          "derived_bytes": 4332,
+          "base_sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+          "derived_bytes": 4942,
+          "derived_sha256": "cb0cd67f5858f3f1205a141a80eb443c42ca9725dd04886d1714f9f013fd89ef",
           "edits": [
             {
-              "start_byte": 1115,
-              "end_byte": 1116,
+              "after": "16",
               "before": "6",
-              "after": "16"
+              "end_byte": 1726,
+              "start_byte": 1725
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -979,25 +979,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 8663
+      "source_bytes": 9883
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "2e9be9e876add4e3a77b71023b8fd1be518d9d63c6985f231f971eadb5b52d63",
+      "identity": "8837b88e94eb8c00f026991e685cd3701698fa4178a9018bf49d07c798e5ec1f",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "62ae5f26e0118ec9a6c439179534157a4dd80e50127f9cf88a01a496a46499d1",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "e44e64fcfccccc40a42bcb2f9c17097797af50d880ac1bc9beeb4b8a34c45f4d",
           "edits": [
             {
-              "start_byte": 1168,
-              "end_byte": 1170,
+              "after": "18",
               "before": "12",
-              "after": "18"
+              "end_byte": 1741,
+              "start_byte": 1739
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -1020,25 +1020,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "60690b9c861c90836c62606723c1e01853eb5871b7210a145d20a49a144958cf",
+      "identity": "5454cccb47a7018811b216572a42d019f524ba35f7b56e1b1d76911948bca8aa",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "d7525041a7df0077ef8597b3bb8bde899335b7aa93b81ae03a20a0959bcccd78",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "6827730eb8e2d59be50bb003b910f97c09d140eed8eb24abd3eff80296a93216",
           "edits": [
             {
-              "start_byte": 1168,
-              "end_byte": 1170,
+              "after": "24",
               "before": "12",
-              "after": "24"
+              "end_byte": 1741,
+              "start_byte": 1739
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -1061,25 +1061,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "identity": "65112287a661b985e581256c4c1b65f0793b47859df1dfca02a84ed23240951b",
+      "identity": "4a07af58a030b9894ea1f98dca10ddede200f7329563f3c7b62652ed65a2b7bd",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-04.lp",
-          "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-          "derived_sha256": "c42a90c2930ca0bc7ebe4a9b682c7adbe9602a558f1b063a34b08fccb4748144",
-          "derived_bytes": 6173,
+          "base_sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+          "derived_bytes": 6744,
+          "derived_sha256": "6eeb3f691fc4000f3f4bc0fb0ac3246c2ba54d331db6f5fe4d3e9f6cf3861e1e",
           "edits": [
             {
-              "start_byte": 1168,
-              "end_byte": 1170,
+              "after": "30",
               "before": "12",
-              "after": "30"
+              "end_byte": 1741,
+              "start_byte": 1739
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-04.lp"
         }
       ],
       "default_contract": {
@@ -1102,25 +1102,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 12346
+      "source_bytes": 13488
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "c7d3706d9a4ca43f347d391046cb56156229ef12ffb952cfb17c9d7522db7cbe",
+      "identity": "5bb3ece2e4d1231988b7255441896196cf970417b8852d7f48bce09a5ede059d",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "e406b69b4c831065a2c0bf42e92c0eafdbec0e12e7c6f5d3957082a31573b296",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "5dc73814e7c5add5b644dba39b7d9cdaabb0ead9de8dcef44df8fc008c8bec54",
           "edits": [
             {
-              "start_byte": 1004,
-              "end_byte": 1005,
+              "after": "5",
               "before": "4",
-              "after": "5"
+              "end_byte": 1465,
+              "start_byte": 1464
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -1143,25 +1143,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "identity": "e0810d105f9cc42039e42adf7ec896cf770b74fbed043ad0e0a0318b9b2eecaa",
+      "identity": "c1f8829c2bf8e4d7e44cc74925b8ab27767157bbed2cf2b047f87339716e7199",
       "sources": [
         {
-          "path": "corpus/standalone/two-qbf/variant-03.lp",
-          "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-          "derived_sha256": "83582fcf93312993140a8be14c5a7e6fbdc0734199857e828490ed8c09226026",
-          "derived_bytes": 3135,
+          "base_sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+          "derived_bytes": 3595,
+          "derived_sha256": "dfb702e0eae9a4eb9efaf6df5bfba04ba4c64e9693aedbb9bb80ab54dcfc999b",
           "edits": [
             {
-              "start_byte": 1004,
-              "end_byte": 1005,
+              "after": "6",
               "before": "4",
-              "after": "6"
+              "end_byte": 1465,
+              "start_byte": 1464
             }
-          ]
+          ],
+          "path": "corpus/standalone/two-qbf/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -1184,25 +1184,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6270
+      "source_bytes": 7190
     },
     {
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "identity": "5937387872684b2dbab357c7e67b11c2c9aefc6faf60288a50cd45dfbce56c58",
+      "identity": "d374e963048bd3d6db0d7e58ab6992296799b622bd66c877a758794be9070c98",
       "sources": [
         {
-          "path": "corpus/standalone/strategic-companies/variant-01.lp",
-          "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
-          "derived_sha256": "736f46b0c25963ef797cd659cf41f27419a5e6e2800859344b93d32c77149b7a",
-          "derived_bytes": 2037,
+          "base_sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
+          "derived_bytes": 4676,
+          "derived_sha256": "54a422ebca19a98488b6d7d3f99d90866f84246793701ee57d84f50893fbc110",
           "edits": [
             {
-              "start_byte": 674,
-              "end_byte": 675,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 3314,
+              "start_byte": 3313
             }
-          ]
+          ],
+          "path": "corpus/standalone/strategic-companies/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -1453,37 +1453,37 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4074
+      "source_bytes": 9352
     },
     {
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "identity": "ac8ae7cfb433be939dc1aacf47a361393a9669b6fa7f634bdf06fa7f5fb505c1",
+      "identity": "c633cf47ea998bbb29c6f965eb7f5a11e07b709d0b9bbcac8b8f2246ce895473",
       "sources": [
         {
-          "path": "corpus/standalone/strategic-companies/variant-01.lp",
-          "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
-          "derived_sha256": "09287c1d001de1c7d1a2e055116dff302abc170138b8acdcdff005be77414603",
-          "derived_bytes": 2036,
+          "base_sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
+          "derived_bytes": 4675,
+          "derived_sha256": "f956ac37d4f4dd372047958dfd4a9b6f60d08d7bc5f2f7e9f4c2010cfa002029",
           "edits": [
             {
-              "start_byte": 634,
-              "end_byte": 636,
+              "after": "8",
               "before": "12",
-              "after": "8"
+              "end_byte": 3275,
+              "start_byte": 3273
             },
             {
-              "start_byte": 656,
-              "end_byte": 658,
+              "after": "16",
               "before": "24",
-              "after": "16"
+              "end_byte": 3297,
+              "start_byte": 3295
             },
             {
-              "start_byte": 674,
-              "end_byte": 675,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 3314,
+              "start_byte": 3313
             }
-          ]
+          ],
+          "path": "corpus/standalone/strategic-companies/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -1734,37 +1734,37 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4073
+      "source_bytes": 9351
     },
     {
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "identity": "b5093475cf8eb5d254f0c6aec853fb2294115c7c52d7b40045e1f623f13d7fe3",
+      "identity": "c991a333728066fd7c549db5b3e154b1bbbc21a19034031360b42e56255e0b11",
       "sources": [
         {
-          "path": "corpus/standalone/strategic-companies/variant-01.lp",
-          "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
-          "derived_sha256": "53b1a4fbc66b02926e68eaab3afb98bb313d6aecbcb61a86d0b81580359fdb35",
-          "derived_bytes": 2037,
+          "base_sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
+          "derived_bytes": 4676,
+          "derived_sha256": "44dd0fe53c0af3e621677ed8ef76e11f09b808dffd820bb720f5d57eac2914c7",
           "edits": [
             {
-              "start_byte": 634,
-              "end_byte": 636,
+              "after": "10",
               "before": "12",
-              "after": "10"
+              "end_byte": 3275,
+              "start_byte": 3273
             },
             {
-              "start_byte": 656,
-              "end_byte": 658,
+              "after": "20",
               "before": "24",
-              "after": "20"
+              "end_byte": 3297,
+              "start_byte": 3295
             },
             {
-              "start_byte": 674,
-              "end_byte": 675,
+              "after": "3",
               "before": "1",
-              "after": "3"
+              "end_byte": 3314,
+              "start_byte": 3313
             }
-          ]
+          ],
+          "path": "corpus/standalone/strategic-companies/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2015,31 +2015,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4074
+      "source_bytes": 9352
     },
     {
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "identity": "fbc7f30b8373f789787802243c36e475fff4cb967bcf7a9803ce4804a2a0f482",
+      "identity": "b6201da3f740cb45aa875471806a39266dcd48e7ffa5f305f57a9dd0ac5ebd5a",
       "sources": [
         {
-          "path": "corpus/standalone/strategic-companies/variant-01.lp",
-          "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
-          "derived_sha256": "18c1d607c30160303a14cd2f208cb69bbc295fbb48e9a2c42d31fd94615b801a",
-          "derived_bytes": 2037,
+          "base_sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
+          "derived_bytes": 4676,
+          "derived_sha256": "cbbef3f8454f7c4c81305804dbd3770c099d7ade6919552f3bd8565adb70a312",
           "edits": [
             {
-              "start_byte": 634,
-              "end_byte": 636,
+              "after": "16",
               "before": "12",
-              "after": "16"
+              "end_byte": 3275,
+              "start_byte": 3273
             },
             {
-              "start_byte": 656,
-              "end_byte": 658,
+              "after": "32",
               "before": "24",
-              "after": "32"
+              "end_byte": 3297,
+              "start_byte": 3295
             }
-          ]
+          ],
+          "path": "corpus/standalone/strategic-companies/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2290,31 +2290,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4074
+      "source_bytes": 9352
     },
     {
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "identity": "0f4cc3845b96c161e530bbe1566665e9248ad407cb84215d8a28bbb134f67f33",
+      "identity": "319716e64a0dfe599e439bda896c8c98855d52b00142586b0bf130f62d7cacc3",
       "sources": [
         {
-          "path": "corpus/standalone/strategic-companies/variant-01.lp",
-          "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
-          "derived_sha256": "21647fa64850ab5ffaf8384bf3baf732d18929f61ff6cbedeca5354732e4696b",
-          "derived_bytes": 2037,
+          "base_sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
+          "derived_bytes": 4676,
+          "derived_sha256": "3a1974c756a2a328060a9eeddd85ef0c71a59649898c4b5f6c6de1ca517da7fe",
           "edits": [
             {
-              "start_byte": 634,
-              "end_byte": 636,
+              "after": "20",
               "before": "12",
-              "after": "20"
+              "end_byte": 3275,
+              "start_byte": 3273
             },
             {
-              "start_byte": 656,
-              "end_byte": 658,
+              "after": "40",
               "before": "24",
-              "after": "40"
+              "end_byte": 3297,
+              "start_byte": 3295
             }
-          ]
+          ],
+          "path": "corpus/standalone/strategic-companies/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2565,25 +2565,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 4074
+      "source_bytes": 9352
     },
     {
       "entry": "corpus/standalone/parity/variant-03.lp",
-      "identity": "904067c5e3be1aae74b3dac5341c0179ff4688feb9c23b8dbff7dfc21795fb23",
+      "identity": "e4076ce5eb0fa5393298d704616f8a1bb4d5f1cbb669eae900348c94683ee531",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-03.lp",
-          "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
-          "derived_sha256": "a13849602794415777078c62e454f74a1aa7d28d118b998319c864ba7cd8d040",
-          "derived_bytes": 2502,
+          "base_sha256": "4331249e5052e1a091338f62c3b69f293e83ac66cef712a3b307c0bd8041d13f",
+          "derived_bytes": 2956,
+          "derived_sha256": "0a1099216d0b04e62044c48ce362507b88ec1b5a2243b2d668cc3701712b45df",
           "edits": [
             {
-              "start_byte": 1219,
-              "end_byte": 1220,
+              "after": "2",
               "before": "5",
-              "after": "2"
+              "end_byte": 1674,
+              "start_byte": 1673
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -2601,31 +2601,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5004
+      "source_bytes": 5912
     },
     {
       "entry": "corpus/standalone/parity/variant-03.lp",
-      "identity": "bbe18f3a314d5e58fa4c16749b691f610ea8a8d124e74b1d644d65a4e25f3fad",
+      "identity": "5a5b75676b88e55f3329d1bae552ad431ef42336961c48753df49faa3aabe65d",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-03.lp",
-          "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
-          "derived_sha256": "46b3b3491603464e7a68d8948d46648492f6f0cffad38dbe665a61b33ff7ae7a",
-          "derived_bytes": 2502,
+          "base_sha256": "4331249e5052e1a091338f62c3b69f293e83ac66cef712a3b307c0bd8041d13f",
+          "derived_bytes": 2956,
+          "derived_sha256": "716ba91f57475777a4f7d82bb3c6e7363888c92c0601551331f629c1ea0282f0",
           "edits": [
             {
-              "start_byte": 1219,
-              "end_byte": 1220,
+              "after": "3",
               "before": "5",
-              "after": "3"
+              "end_byte": 1674,
+              "start_byte": 1673
             },
             {
-              "start_byte": 1252,
-              "end_byte": 1253,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1707,
+              "start_byte": 1706
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -2643,25 +2643,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5004
+      "source_bytes": 5912
     },
     {
       "entry": "corpus/standalone/parity/variant-03.lp",
-      "identity": "05cf73a92a42a906c5c050b56673423b9b7084220c9461b070323486b43cfe84",
+      "identity": "aba600349053269a46ca786337b3b260d7c45e003509902f75aee027899a0e11",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-03.lp",
-          "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
-          "derived_sha256": "64c10a5eb67626fbacbe2663fb41c2e05daf56f1ddf07c62d3dd77257c6a1d03",
-          "derived_bytes": 2502,
+          "base_sha256": "4331249e5052e1a091338f62c3b69f293e83ac66cef712a3b307c0bd8041d13f",
+          "derived_bytes": 2956,
+          "derived_sha256": "6e73c53f7d945fea46fee18d8a2a4dcaa7c64bb752c268ab79ac09a17a24d3c6",
           "edits": [
             {
-              "start_byte": 1236,
-              "end_byte": 1237,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1691,
+              "start_byte": 1690
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-03.lp"
         }
       ],
       "default_contract": {
@@ -2679,25 +2679,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5004
+      "source_bytes": 5912
     },
     {
       "entry": "corpus/standalone/parity/variant-01.lp",
-      "identity": "d3be95be75ab50704598c6a63819b52734df6daacb5eb52bcb5b43a65f491011",
+      "identity": "f6a583499bb0a356b05ffeabca87c8a28c2749a4080fcc69345b5f2de75acd9a",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-01.lp",
-          "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
-          "derived_sha256": "3a166d4ae71bbb95509b54dbba959cdfecbb07fc85f6fcedb79da849b386f2e7",
-          "derived_bytes": 2564,
+          "base_sha256": "f8584bf365325a5d7226edddaecfea756deba752369bdc41dd48d044f42b3097",
+          "derived_bytes": 2977,
+          "derived_sha256": "15929cdc2b04ad849c6d2f2b0d3a0e74e6cd0429c0a91dfa92ad8f74b6749796",
           "edits": [
             {
-              "start_byte": 1105,
-              "end_byte": 1106,
+              "after": "2",
               "before": "5",
-              "after": "2"
+              "end_byte": 1519,
+              "start_byte": 1518
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2715,31 +2715,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5128
+      "source_bytes": 5954
     },
     {
       "entry": "corpus/standalone/parity/variant-01.lp",
-      "identity": "7b2aa5f8e5e32f099416a4da59908b0a26ca8251208cd093b62e21b41a4cb02c",
+      "identity": "ebb69002992f7eb82d91bdd88a442143973e37598263c8b4490a5255afb21eee",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-01.lp",
-          "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
-          "derived_sha256": "74120987d32e01504e00e1f8f3c0f9736643e5606ee5aeec8a2a4645d7663d18",
-          "derived_bytes": 2564,
+          "base_sha256": "f8584bf365325a5d7226edddaecfea756deba752369bdc41dd48d044f42b3097",
+          "derived_bytes": 2977,
+          "derived_sha256": "9d0f642cc4aee6b8190eaba88c23bbfc71c1605b759d85aa620a89e431f42550",
           "edits": [
             {
-              "start_byte": 1105,
-              "end_byte": 1106,
+              "after": "3",
               "before": "5",
-              "after": "3"
+              "end_byte": 1519,
+              "start_byte": 1518
             },
             {
-              "start_byte": 1141,
-              "end_byte": 1142,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1555,
+              "start_byte": 1554
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2757,25 +2757,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5128
+      "source_bytes": 5954
     },
     {
       "entry": "corpus/standalone/parity/variant-01.lp",
-      "identity": "9c8ea10a1728fcfb6e0974fdeb048405b5bfd8ff3958555e0d40b3058dc7b1b1",
+      "identity": "e4d46ede77693425e232a56b99f416c869717be478f1187a63e1f0592f3b26a5",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-01.lp",
-          "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
-          "derived_sha256": "c68132fc045a20da5930ab09011666f66833791a35b2ec753dc36362ce2df9c0",
-          "derived_bytes": 2564,
+          "base_sha256": "f8584bf365325a5d7226edddaecfea756deba752369bdc41dd48d044f42b3097",
+          "derived_bytes": 2977,
+          "derived_sha256": "45fc407db3c8ae8e20059682469f459e118e2562de612a0cda225456466e2944",
           "edits": [
             {
-              "start_byte": 1122,
-              "end_byte": 1123,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 1536,
+              "start_byte": 1535
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-01.lp"
         }
       ],
       "default_contract": {
@@ -2793,25 +2793,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 5128
+      "source_bytes": 5954
     },
     {
       "entry": "corpus/standalone/pigeonhole/variant-02.lp",
-      "identity": "b78fc19272a748e014532b05f4a1f02c3c220abbb8501051263fb1c32218b4bd",
+      "identity": "e7d2cdf5a605a4e1c255e901d43ef4dd1abe73f0a3fe36035df619a1c7f21372",
       "sources": [
         {
-          "path": "corpus/standalone/pigeonhole/variant-02.lp",
-          "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
-          "derived_sha256": "5a2bf10d7cc7db45d99815ab0bff3f29d3204b8b6fdd6e1f3b31c1d9980826c1",
-          "derived_bytes": 1176,
+          "base_sha256": "c6c5aaba71199a164aa298d46c2b007e36d4a13974823107af0c3915c2e022d8",
+          "derived_bytes": 1537,
+          "derived_sha256": "44847923f2d2e21c47a92cd83d4d24ffd3a99c11320425b76f6bf8b9f00c000b",
           "edits": [
             {
-              "start_byte": 877,
-              "end_byte": 878,
+              "after": "3",
               "before": "4",
-              "after": "3"
+              "end_byte": 1239,
+              "start_byte": 1238
             }
-          ]
+          ],
+          "path": "corpus/standalone/pigeonhole/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -2829,31 +2829,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 2352
+      "source_bytes": 3074
     },
     {
       "entry": "corpus/standalone/pigeonhole/variant-02.lp",
-      "identity": "ecb9bdfbfdd018a894011c6b8cf16cf81946b2f9e9d411945a7bdc010c0a1464",
+      "identity": "66555b81683b928fbeda8408bb67b8c3806c00d6ccfc208ce515764dbeca04ee",
       "sources": [
         {
-          "path": "corpus/standalone/pigeonhole/variant-02.lp",
-          "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
-          "derived_sha256": "4f2a93f9daa91128cc0777914b74be791c8062fb36c5b027e4887dc9882b283e",
-          "derived_bytes": 1176,
+          "base_sha256": "c6c5aaba71199a164aa298d46c2b007e36d4a13974823107af0c3915c2e022d8",
+          "derived_bytes": 1537,
+          "derived_sha256": "97655739dfe626c2a3c6b71fb18c18e52ef912489f3262985e8b8e038d34d35b",
           "edits": [
             {
-              "start_byte": 877,
-              "end_byte": 878,
+              "after": "3",
               "before": "4",
-              "after": "3"
+              "end_byte": 1239,
+              "start_byte": 1238
             },
             {
-              "start_byte": 895,
-              "end_byte": 896,
+              "after": "0",
               "before": "1",
-              "after": "0"
+              "end_byte": 1257,
+              "start_byte": 1256
             }
-          ]
+          ],
+          "path": "corpus/standalone/pigeonhole/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -2871,25 +2871,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 2352
+      "source_bytes": 3074
     },
     {
       "entry": "corpus/standalone/pigeonhole/variant-02.lp",
-      "identity": "4f51920acd2b68ce3440ef20b62b846e446b5249afaa2807362db5f20d729d75",
+      "identity": "193e21fd31cc2bb5d52c26f24dab55cb30ef65f30afe02d23a135f32d4f5d151",
       "sources": [
         {
-          "path": "corpus/standalone/pigeonhole/variant-02.lp",
-          "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
-          "derived_sha256": "76bda3aaa7d33aaf5885df39c7b56ff0e27ec985fe851226317378c783b98595",
-          "derived_bytes": 1176,
+          "base_sha256": "c6c5aaba71199a164aa298d46c2b007e36d4a13974823107af0c3915c2e022d8",
+          "derived_bytes": 1537,
+          "derived_sha256": "0ad445dac8005a15c9d913f3e24c4d7d5a8f46c83c8b555dc407a5e7c840457a",
           "edits": [
             {
-              "start_byte": 877,
-              "end_byte": 878,
+              "after": "2",
               "before": "4",
-              "after": "2"
+              "end_byte": 1239,
+              "start_byte": 1238
             }
-          ]
+          ],
+          "path": "corpus/standalone/pigeonhole/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -2907,25 +2907,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 2352
+      "source_bytes": 3074
     },
     {
       "entry": "corpus/standalone/parity/variant-02.lp",
-      "identity": "a31f129de6b478acaed128c9fb89ded1674d1d3dc3ddbf3a9978869768062bda",
+      "identity": "ce5c238bbc6c0a9658d1179a6bc7efe7d773e56577ecda0836e0f1335dba6e76",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-02.lp",
-          "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-          "derived_sha256": "e5608f2ce9f5cdca095c0de64e802ed2c9b426ff642a708e1cf60e3409d92a1c",
-          "derived_bytes": 3147,
+          "base_sha256": "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
+          "derived_bytes": 5192,
+          "derived_sha256": "eb3c8ec85be051c3d921975ddebd34250d9f726d5777a585e7b42776fe1c4ccb",
           "edits": [
             {
-              "start_byte": 947,
-              "end_byte": 948,
+              "after": "0",
               "before": "8",
-              "after": "0"
+              "end_byte": 2993,
+              "start_byte": 2992
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -3160,25 +3160,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6294
+      "source_bytes": 10384
     },
     {
       "entry": "corpus/standalone/parity/variant-02.lp",
-      "identity": "bb83efe8d39324cee855f17b51d7df803e305b16a8ee84a867fdc799faa3f7b3",
+      "identity": "6ad1c76c94e70f73571583e89cfc74f407495d4f17eb4b287e9bbe8802db82fc",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-02.lp",
-          "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-          "derived_sha256": "346e9ecd36132c8f396aa126cca3310151e4d045c673d79b6117a15fbedbc3a7",
-          "derived_bytes": 3147,
+          "base_sha256": "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
+          "derived_bytes": 5192,
+          "derived_sha256": "2bb57b550699e0afa6ddd97e854c6e36e8919f225ff54a36a0d6ad0f685c790f",
           "edits": [
             {
-              "start_byte": 964,
-              "end_byte": 965,
+              "after": "2",
               "before": "1",
-              "after": "2"
+              "end_byte": 3010,
+              "start_byte": 3009
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -3413,31 +3413,31 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6294
+      "source_bytes": 10384
     },
     {
       "entry": "corpus/standalone/parity/variant-02.lp",
-      "identity": "f3aaa4c9f48ab351141d6a2bdd42788dc24026422854e02ab5c88ccaf20da2e5",
+      "identity": "e93b9f4d84314fbc3ae10ebf2c29e1570cf4a5e04f3aa6945021ff368fec6604",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-02.lp",
-          "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-          "derived_sha256": "23e09789a84cbc3f6351231f79e3480e654f99583a6564d30071fbdbc882577d",
-          "derived_bytes": 3147,
+          "base_sha256": "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
+          "derived_bytes": 5192,
+          "derived_sha256": "80b1f09d2400b388dcea628474d8d39f9ab6f9cbe24b74e57b4a73aea3908c16",
           "edits": [
             {
-              "start_byte": 927,
-              "end_byte": 928,
+              "after": "3",
               "before": "5",
-              "after": "3"
+              "end_byte": 2973,
+              "start_byte": 2972
             },
             {
-              "start_byte": 947,
-              "end_byte": 948,
+              "after": "4",
               "before": "8",
-              "after": "4"
+              "end_byte": 2993,
+              "start_byte": 2992
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -3672,25 +3672,25 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6294
+      "source_bytes": 10384
     },
     {
       "entry": "corpus/standalone/parity/variant-02.lp",
-      "identity": "567c523c9333b4155cf33bd62dce7ccbcc627fc6ab2abf06d1d08d1162e42163",
+      "identity": "64a3dff7325a9feebe65f04aba31f75c697bd49d1c559308c0dea73e56e200dc",
       "sources": [
         {
-          "path": "corpus/standalone/parity/variant-02.lp",
-          "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-          "derived_sha256": "84e3c7bb1a7dc96f489e2e00525b203e61e45f27e233d3a61782ab7793b2ba35",
-          "derived_bytes": 3148,
+          "base_sha256": "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
+          "derived_bytes": 5193,
+          "derived_sha256": "f3a6fe564f5c5a5d5d5253476c5ac09a16472042937499b27274837323f5a122",
           "edits": [
             {
-              "start_byte": 947,
-              "end_byte": 948,
+              "after": "20",
               "before": "8",
-              "after": "20"
+              "end_byte": 2993,
+              "start_byte": 2992
             }
-          ]
+          ],
+          "path": "corpus/standalone/parity/variant-02.lp"
         }
       ],
       "default_contract": {
@@ -3925,7 +3925,7 @@
       "amended": true,
       "generated": null,
       "batch_sha256": null,
-      "source_bytes": 6295
+      "source_bytes": 10385
     },
     {
       "entry": "corpus/standalone/n-queens/variant-01.lp",

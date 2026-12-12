@@ -1,4 +1,38 @@
 % Strategic companies: a set of companies is strategic when its members produce
+% @expect sat
+% @count 29
+% @answer-set { strat(1), strat(10), strat(11), strat(12), strat(2), strat(4), strat(8) }
+% @answer-set { strat(1), strat(10), strat(11), strat(12), strat(2), strat(6), strat(9) }
+% @answer-set { strat(1), strat(10), strat(11), strat(12), strat(2), strat(8), strat(9) }
+% @answer-set { strat(1), strat(10), strat(11), strat(12), strat(4), strat(6), strat(8) }
+% @answer-set { strat(1), strat(10), strat(11), strat(12), strat(6), strat(8), strat(9) }
+% @answer-set { strat(1), strat(10), strat(12), strat(4), strat(6), strat(7), strat(8) }
+% @answer-set { strat(1), strat(10), strat(5), strat(7), strat(8), strat(9) }
+% @answer-set { strat(1), strat(10), strat(6), strat(7), strat(8), strat(9) }
+% @answer-set { strat(1), strat(11), strat(12), strat(2), strat(3), strat(4), strat(8) }
+% @answer-set { strat(1), strat(11), strat(12), strat(2), strat(3), strat(8), strat(9) }
+% @answer-set { strat(1), strat(11), strat(12), strat(3), strat(4), strat(6) }
+% @answer-set { strat(1), strat(11), strat(12), strat(3), strat(6), strat(9) }
+% @answer-set { strat(1), strat(12), strat(3), strat(4), strat(6), strat(7), strat(8) }
+% @answer-set { strat(10), strat(11), strat(12), strat(2), strat(4), strat(7) }
+% @answer-set { strat(10), strat(11), strat(12), strat(2), strat(5), strat(9) }
+% @answer-set { strat(10), strat(11), strat(2), strat(7), strat(9) }
+% @answer-set { strat(10), strat(12), strat(2), strat(4), strat(7), strat(8) }
+% @answer-set { strat(10), strat(12), strat(6), strat(7), strat(8), strat(9) }
+% @answer-set { strat(10), strat(2), strat(7), strat(8), strat(9) }
+% @answer-set { strat(11), strat(12), strat(2), strat(3), strat(4), strat(7) }
+% @answer-set { strat(11), strat(12), strat(2), strat(3), strat(7), strat(9) }
+% @answer-set { strat(11), strat(12), strat(3), strat(5), strat(9) }
+% @answer-set { strat(11), strat(12), strat(3), strat(6), strat(7), strat(9) }
+% @answer-set { strat(12), strat(2), strat(3), strat(4), strat(7), strat(8) }
+% @answer-set { strat(12), strat(3), strat(6), strat(7), strat(8), strat(9) }
+% @answer-set { strat(12), strat(4), strat(5), strat(8) }
+% @answer-set { strat(12), strat(5), strat(8), strat(9) }
+% @answer-set { strat(2), strat(3), strat(7), strat(8), strat(9) }
+% @answer-set { strat(2), strat(5), strat(7), strat(8), strat(9) }
+% @note Twelve companies and 24 products, each produced by four companies; one company in three jointly controlled by four others; seed 1. The 29 answer sets are the strategic sets.
+% @note Disjunctive heads with control rules through strategic companies: every candidate runs the proper-subset query over its frozen reduct.
+%
 % every product, it is closed under control, and no proper subset has both
 % properties. Each answer set is one strategic set.
 %

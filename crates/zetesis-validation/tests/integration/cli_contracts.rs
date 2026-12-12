@@ -198,38 +198,35 @@ fn default_campaign_reports_its_batch_and_each_contract() {
 }
 
 #[test]
-fn batch_verification_does_not_claim_solver_execution() {
+fn corpus_check_reports_what_it_verified() {
     let output = corpus_command()
-        .arg("verify-batch")
-        .arg("--root")
+        .arg("check")
         .arg(repository())
         .output()
         .unwrap();
     assert!(output.status.success());
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["integrity"], "verified");
-    assert_eq!(report["semantic_solver_run"], false);
-    assert_eq!(report["batch"], "correctness");
-    assert_eq!(report["files"], 108);
-    assert_eq!(report["cases"], 94);
+    assert_eq!(report["entries"], 160);
+    assert_eq!(report["files"], 174);
+    assert_eq!(report["retired"], 98);
 }
 
 #[test]
-fn an_unknown_batch_emits_no_verified_report() {
+fn a_refused_corpus_emits_no_verified_report() {
+    let directory = tempfile::tempdir().unwrap();
+    let program = "corpus/standalone/parity/variant-01.lp";
+    let path = directory.path().join(program);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, "% @expect sat\np.\n").unwrap();
     let output = corpus_command()
-        .arg("verify-batch")
-        .arg("no-such-batch")
-        .arg("--root")
-        .arg(repository())
+        .arg("check")
+        .arg(directory.path())
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
-    assert!(
-        String::from_utf8(output.stderr)
-            .unwrap()
-            .contains("no-such-batch")
-    );
+    assert!(String::from_utf8(output.stderr).unwrap().contains(program));
 }
 
 #[test]

@@ -57,7 +57,7 @@ inputs.
 
 | `--suite` | Workloads |
 | --- | --- |
-| `corpus` (the default) | All 116 maintained cases: the 94-program correctness batch, 13 of the 14 [reconstructed Vaelii-shaped workloads](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-reconstructed/README.md) and 9 [exact Vaelii test programs](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-exact/README.md) |
+| `corpus` (the default) | All 115 maintained cases: the 94-program correctness batch, 12 of the 13 [reconstructed Vaelii-shaped workloads](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-reconstructed/README.md) and 9 [exact Vaelii test programs](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-exact/README.md) |
 | `baseline` | SEND, queens variant 02 and task allocation |
 | `queens` | The six unchanged eight-queens encodings |
 | `series` | The maintained 22 generated, constant-amended and original workloads |
@@ -93,10 +93,9 @@ their matrix request; execution itself never raises supplied limits.
 
 The ordinary `corpus` suite composes the 94-program
 [correctness batch](https://github.com/GregoryGelfond/zetesis/blob/main/corpus/batches/correctness.json)
-with the two Vaelii bundles below, 116 cases under one recorded plan. Each
-batch program carries its contract in its own header, and the
-[corpus index](https://github.com/GregoryGelfond/zetesis/blob/main/corpus/index.json)
-seals every file the batch reads. Fresh clingo qualification must corroborate
+with the two Vaelii bundles below, 115 cases under one recorded plan. Each
+batch program carries its contract in its own header, and a run seals every
+file the batch reads. Fresh clingo qualification must corroborate
 each contract in each campaign, followed by the ordinary full native-model and
 selected-output comparisons. A best incumbent, cost alone or an interrupted
 enumeration cannot qualify a case.

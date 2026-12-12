@@ -8,7 +8,7 @@
 //! annotations of its leading comments. Contracts describe selected reported
 //! displays; they do not implement consequence computation.
 
-mod annotations;
+pub(crate) mod annotations;
 mod contract;
 mod document;
 mod edits;
@@ -140,13 +140,6 @@ impl crate::corpus_files::Failure for Error {
             limit,
         }
     }
-    fn digest(path: String, expected: String, actual: String) -> Self {
-        Self::Digest {
-            path,
-            expected,
-            actual,
-        }
-    }
 }
 
 impl fmt::Display for Error {
@@ -176,6 +169,16 @@ impl fmt::Display for Error {
                 write!(f, "examples file is not a regular file: {}", path.display())
             }
             Self::Contract(detail) => write!(f, "examples contract: {detail}"),
+        }
+    }
+}
+
+impl crate::corpus_files::Sealed for Error {
+    fn digest(path: String, expected: String, actual: String) -> Self {
+        Self::Digest {
+            path,
+            expected,
+            actual,
         }
     }
 }

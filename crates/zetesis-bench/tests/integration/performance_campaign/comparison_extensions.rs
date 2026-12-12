@@ -233,31 +233,6 @@ fn full_help_obeys_the_process_output_ceiling() {
 }
 
 #[test]
-fn selected_include_mutation_prevents_campaign_setup() {
-    let fixture = Fixture::new("", |_| {});
-    let corpus = zetesis_validation::examples::load(
-        &fixture.corpus,
-        zetesis_validation::examples::CORRECTNESS,
-        zetesis_validation::examples::Limits::default(),
-    )
-    .unwrap();
-    let source = corpus
-        .cases()
-        .iter()
-        .find(|case| case.path() == SHORTEST)
-        .unwrap()
-        .transitive_source_paths()
-        .iter()
-        .find(|path| path.as_str() != SHORTEST)
-        .unwrap();
-    fs::write(fixture.corpus.join(source), "changed.\n").unwrap();
-    assert!(matches!(
-        performance::run(&selected(&fixture)),
-        Err(performance::Error::Corpus(_))
-    ));
-}
-
-#[test]
 fn explicit_selection_has_no_named_preset() {
     let schedule = Schedule::for_cases(vec![SHORTEST.into()], 0, 1).unwrap();
     assert_eq!(schedule.suite(), None);

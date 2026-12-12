@@ -274,7 +274,7 @@ fn maintained_corpus_appends_the_vaelii_bundles_to_the_batch() {
     )
     .unwrap();
     assert_eq!(catalog.cases().len(), 94);
-    assert_eq!(workloads.len(), 116);
+    assert_eq!(workloads.len(), 115);
     for (workload, case) in workloads[..94].iter().zip(catalog.cases()) {
         assert_eq!(workload.entry(), case.path());
         assert_eq!(workload.contract(), Some(case.contract()));
@@ -288,15 +288,15 @@ fn maintained_corpus_appends_the_vaelii_bundles_to_the_batch() {
         "corpus/standalone/labelled-edge-join/graph-1k.lp"
     );
     assert_eq!(
-        workloads[106].entry(),
-        "corpus/standalone/n-queens/variant-08.lp"
+        workloads[105].entry(),
+        "corpus/standalone/stratified-reachability/graph-10k.lp"
     );
     assert_eq!(
-        workloads[107].entry(),
+        workloads[106].entry(),
         "corpus/standalone/facts/single-fact.lp"
     );
     assert_eq!(
-        workloads[115].entry(),
+        workloads[114].entry(),
         "corpus/standalone/vertex-cover/ground-60.lp"
     );
     assert!(workloads[94..].iter().all(Workload::is_bundle));
@@ -306,6 +306,6 @@ fn maintained_corpus_appends_the_vaelii_bundles_to_the_batch() {
             .map(Workload::identity)
             .collect::<BTreeSet<_>>()
             .len(),
-        116
+        115
     );
 }

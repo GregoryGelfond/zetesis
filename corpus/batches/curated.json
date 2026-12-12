@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Every program taken from clingo's own tests, each checked against the contract in its file.",
+  "profile": {
+    "process_timeout_seconds": 60,
+    "max_output_bytes": 8388608
+  },
+  "ids": [
+    "clingo-curated/lparse/bug-disjunction-range/01",
+    "clingo-curated/lparse/bug-disjunction-range/05",
+    "clingo-curated/lparse/bug-disjunction-range/13",
+    "clingo-curated/lparse/bug-disjunction-pools/01",
+    "clingo-curated/lparse/unpool/01",
+    "clingo-curated/lparse/projectionBug/01",
+    "clingo-curated/lparse/aggregateMinBug/01",
+    "clingo-curated/lparse/aggregateRecBug/02",
+    "clingo-curated/lparse/recAntiAggr/05",
+    "clingo-curated/lparse/head/03",
+    "clingo-curated/lparse/assign/01",
+    "clingo-curated/lparse/assign/03",
+    "clingo-curated/lparse/assign/04",
+    "clingo-curated/lparse/assign/05",
+    "clingo-curated/lparse/assign/06",
+    "clingo-curated/lparse/conjunction/02",
+    "clingo-curated/lparse/conjunction/04",
+    "clingo-curated/lparse/conjunction/05",
+    "clingo-curated/lparse/conjunction/07",
+    "clingo-curated/lparse/minMax/01",
+    "clingo-curated/lparse/IESolver/01",
+    "clingo-curated/aspcomp13/aspcomp2013_01/01",
+    "clingo-curated/aspcomp13/aspcomp2013_05/01",
+    "clingo-curated/aspcomp13/aspcomp2013_27/01"
+  ]
+}

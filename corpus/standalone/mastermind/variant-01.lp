@@ -1,4 +1,9 @@
 % Mastermind code breaking: every secret code consistent with the scored guesses.
+% @expect sat
+% @count 6080
+% @note Every secret code of 6 pegs consistent with one scored guess: colors=5 -> 976, colors=7 -> 19600, colors=8 -> 45832.
+% @note Many-answer enumeration through counting aggregates; exercises per-answer checking and delivery.
+%
 %
 % A secret assigns one of `colors` colours to each of `pegs` positions; colours
 % may repeat. Each guess is scored by its black pegs (right colour, right

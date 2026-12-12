@@ -1,94 +1,12 @@
-//! Reconciling the registry with the tree.
+//! Changing the registry: registering a program under a new id, retiring an
+//! id, and the invariants every registry keeps.
 //!
-//! The committed index is the registry: only `add` and `retire` change which
-//! ids exist. [`reconcile`] takes the registry, the ids being retired now
-//! (set aside unmatched, so a changed or vanished program can retire), and the
-//! runnable programs found in the tree, each with its derived files, and:
-//!
-//! 1. keeps an entry whose program is still at its path with the same file
-//!    digests, in order, refreshing its derived fields; the same path with
-//!    other digests is [`Error::Changed`];
-//! 2. follows an entry whose program is gone to an unregistered program with
-//!    the same digests, which it then names, its old path becoming an alias;
-//!    with none, the entry is [`Error::Vanished`];
-//! 3. returns the programs no entry names, which only `add` may register.
-//!
-//! Paths do not enter "the same content". Ids, aliases and retired ids name
-//! one thing each, and every replacement link names an id and ends at a live
-//! one or none.
+//! Ids, aliases and retired ids name one thing each, and every replacement
+//! link names an id and ends at a live one or none.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Entry, Error, File, Index, Origin, Retired};
-
-/// A runnable program found in the tree, with its derived files.
-pub(super) struct Found {
-    /// Repository-relative path of the program.
-    pub program: String,
-    /// The program and its include closure.
-    pub files: Vec<File>,
-}
-
-/// The registry brought up to date with the tree, without the entries whose
-/// ids are in `aside`; the programs it does not name, in tree order; and the
-/// entries set aside, unchanged.
-pub(super) fn reconcile(
-    prior: Index,
-    found: Vec<Found>,
-    aside: &BTreeSet<String>,
-) -> Result<(Index, Vec<String>, Vec<Entry>), Error> {
-    let (set_aside, kept): (Vec<Entry>, Vec<Entry>) = prior
-        .entries
-        .iter()
-        .cloned()
-        .partition(|entry| aside.contains(&entry.id));
-    let at: BTreeMap<String, usize> = found
-        .iter()
-        .enumerate()
-        .map(|(position, item)| (item.program.clone(), position))
-        .collect();
-    let registered: BTreeSet<&str> = kept.iter().map(|entry| entry.program.as_str()).collect();
-    let mut used = vec![false; found.len()];
-    let mut entries = Vec::with_capacity(kept.len());
-    for mut entry in kept.iter().cloned() {
-        let position = match at.get(&entry.program) {
-            Some(&position) if same_content(&entry.files, &found[position].files) => position,
-            Some(_) => return Err(Error::Changed { id: entry.id }),
-            None => found
-                .iter()
-                .enumerate()
-                .position(|(position, item)| {
-                    !used[position]
-                        && !registered.contains(item.program.as_str())
-                        && same_content(&entry.files, &item.files)
-                })
-                .ok_or_else(|| Error::Vanished {
-                    id: entry.id.clone(),
-                })?,
-        };
-        used[position] = true;
-        let item = &found[position];
-        if item.program != entry.program {
-            let old = std::mem::replace(&mut entry.program, item.program.clone());
-            if !entry.aliases.contains(&old) {
-                entry.aliases.push(old);
-            }
-        }
-        entry.files.clone_from(&item.files);
-        entries.push(entry);
-    }
-    let unregistered = found
-        .into_iter()
-        .zip(used)
-        .filter(|(_, used)| !used)
-        .map(|(item, _)| item.program)
-        .collect();
-    let index = Index { entries, ..prior };
-    // Links are checked on the completed registry, by the caller: an entry
-    // set aside may be a link's target until it is retired.
-    names(&index)?;
-    Ok((index, unregistered, set_aside))
-}
+use super::{Entry, Error, Index, Origin, Retired};
 
 /// Retire `entry` for `reason`, its aliases kept, linked to `replaced_by`.
 pub(super) fn retire(index: &mut Index, entry: Entry, replaced_by: Option<String>, reason: &str) {
@@ -102,15 +20,17 @@ pub(super) fn retire(index: &mut Index, entry: Entry, replaced_by: Option<String
 }
 
 /// Register `program` with `origin` and `aliases` under the id its path
-/// proposes (or the first free `id~n`). `replaces`, when given, names an
-/// entry of `aside` (a live id set aside by [`reconcile`]), retired now with
-/// a link to the new one, or a retired id without a replacement, which gains
-/// the link. The caller derives its files.
+/// proposes (or the first free `id~n`). `replaces`, when given, names a live
+/// id, retired now with a link to the new one, or a retired id without a
+/// replacement, which gains the link.
+///
+/// # Errors
+/// [`Error::Registered`] for a program an entry already names;
+/// [`Error::UnknownId`] for a replaced id that is neither; and
+/// [`Error::Duplicate`] for an alias that names something else.
 pub(super) fn register(
     index: &mut Index,
-    aside: &mut Vec<Entry>,
     program: &str,
-    files: Vec<File>,
     origin: Origin,
     aliases: Vec<String>,
     replaces: Option<(&str, &str)>,
@@ -125,12 +45,12 @@ pub(super) fn register(
         .iter()
         .map(|entry| entry.id.clone())
         .chain(index.retired.iter().map(|record| record.id.clone()))
-        .chain(aside.iter().map(|entry| entry.id.clone()))
         .collect();
     let id = fresh(&proposed_id(program), &reserved);
     if let Some((old, reason)) = replaces {
-        if let Some(position) = aside.iter().position(|entry| entry.id == old) {
-            retire(index, aside.remove(position), Some(id.clone()), reason);
+        if let Some(position) = index.entries.iter().position(|entry| entry.id == old) {
+            let entry = index.entries.remove(position);
+            retire(index, entry, Some(id.clone()), reason);
         } else {
             // A retirement made before its replacement existed gains the link
             // now; its reason is kept.
@@ -147,9 +67,8 @@ pub(super) fn register(
         program: program.to_owned(),
         origin,
         aliases,
-        files,
     });
-    names(index)?;
+    unique(index)?;
     Ok(id)
 }
 
@@ -158,13 +77,6 @@ pub(super) fn register(
 fn proposed_id(program: &str) -> String {
     let path = program.strip_prefix("corpus/").unwrap_or(program);
     path.strip_suffix(".lp").unwrap_or(path).to_owned()
-}
-
-/// The same content: the same file digests, in order.
-fn same_content(old: &[File], new: &[File]) -> bool {
-    old.iter()
-        .map(|file| &file.sha256)
-        .eq(new.iter().map(|file| &file.sha256))
 }
 
 /// `proposed`, or the first `proposed~n` from 2 that is not reserved.
@@ -180,8 +92,7 @@ fn fresh(proposed: &str, reserved: &BTreeSet<String>) -> String {
 }
 
 /// Refuse an id, alias or retired id that names two things, or a
-/// replacement link that names no id or returns to an id it has passed. For
-/// a completed registry only.
+/// replacement link that names no id or returns to an id it has passed.
 pub(super) fn unique(index: &Index) -> Result<(), Error> {
     names(index)?;
     replacements(index)

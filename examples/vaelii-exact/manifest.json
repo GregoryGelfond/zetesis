@@ -18,7 +18,7 @@
       "files": [
         {
           "path": "corpus/standalone/facts/single-fact.lp",
-          "sha256": "8d181a7c4460b429efe23e49a92a688ba0e2548a64b98f75d15b307987e4edd0",
+          "sha256": "5e68479e287adad10b73249d7843b5e62635a912b3db46077cf873462cdd8c15",
           "includes": []
         }
       ]
@@ -39,7 +39,7 @@
       "files": [
         {
           "path": "corpus/standalone/integrity-constraints/unsatisfiable.lp",
-          "sha256": "58f15ba7b349b61b5b19f5b4037348b4d59601ae151618433911655e5b469cad",
+          "sha256": "c3ebd4f4359ab7801e2abcf4ac9fc1fcb2141353af09fce667db2823204f8f5a",
           "includes": []
         }
       ]
@@ -60,7 +60,7 @@
       "files": [
         {
           "path": "corpus/standalone/choice-rules/two-free-choices.lp",
-          "sha256": "ba9c413a8b1a73739836e8611a26631d54cdff964cbcfcfa47ecd84db14f5368",
+          "sha256": "b44ed9714c2efc4bfcc47c093322e1ae9d5181f15f34ed060516a4ee5015f26e",
           "includes": []
         }
       ]
@@ -83,7 +83,7 @@
       "files": [
         {
           "path": "corpus/standalone/integrity-constraints/forced-branch.lp",
-          "sha256": "8acf4ad52bad907b39a34800617b91633794ccf4eac05f6a3741679f8dacb59c",
+          "sha256": "78b4c98906a8b3f7e34e00751cea9e2eeee8c8b21030ddf2503667ae2a483391",
           "includes": []
         }
       ]
@@ -107,7 +107,7 @@
       "files": [
         {
           "path": "corpus/standalone/optimization/two-priority-levels.lp",
-          "sha256": "1c3639db112b119dfbb288a36fcafe26ac0a545cf6f5a194ac411ad2b990d6f6",
+          "sha256": "bf9b198c3c75e0244481c56a9ff24ca86662f27c3be1080fa6fc7773b4d62acb",
           "includes": []
         }
       ]
@@ -130,7 +130,7 @@
       "files": [
         {
           "path": "corpus/standalone/weight-constraints/bounded-cardinality.lp",
-          "sha256": "b675eaac751844408afd307b78ca49a70c5e683cd921b02099df05a382582c9b",
+          "sha256": "95df248fe4d010869e8d68776d13e69e3ffc0c0b9a593b690c5b824ea1453f3d",
           "includes": []
         }
       ]
@@ -151,7 +151,7 @@
       "files": [
         {
           "path": "corpus/standalone/pigeonhole/ground-6.lp",
-          "sha256": "754a2c87a6ec79c4a8a65f53296c83d306fa5e80bab4060beae2f00bee0678dd",
+          "sha256": "9d862ed6bab004fcf3f0be72c5f69c470d9c8193c868e9896bb813521bb38aab",
           "includes": []
         }
       ]
@@ -172,7 +172,7 @@
       "files": [
         {
           "path": "corpus/standalone/pigeonhole/ground-9.lp",
-          "sha256": "3d27bfe4c43db9315ffe69dc8d4ba3eec4d7e9cfe9b06f58ed55cfa0b0ba47f3",
+          "sha256": "150df6facea7e2ecc6ff1b7f22677b01521cc2e0befdff671f8fcaa264bc6519",
           "includes": []
         }
       ]
@@ -195,7 +195,7 @@
       "files": [
         {
           "path": "corpus/standalone/vertex-cover/ground-60.lp",
-          "sha256": "93fbda1a9a2ffc389d982505a7a13c530e136ac3a405418cf63cff0ef6ef8989",
+          "sha256": "dd6c4329d4c368dd8166c51beb58ee14a891c84b44cda82b1b42f84e58686a75",
           "includes": []
         }
       ]

@@ -24,8 +24,7 @@
 # worker count) and `Time: ` (wall times). No other normalization applies.
 # The cases are the programs of a corpus batch (ruling 0018). Before any
 # run, every file a case reads, found by following its `#include`
-# directives, must carry the SHA-256 digest the corpus index records for it
-# and match it.
+# directives, is sealed: its SHA-256 is recorded in digests.tsv.
 # Under `#project`, answers are compared as classes over the domain read
 # from `#project NAME/ARITY.` directives; another form is `unsupported`.
 #
@@ -37,8 +36,9 @@
 #
 # --batch names a batch of the corpus at --corpus-root (default
 # correctness). --manifest instead supplies the case list in the form the
-# batch is read into: {"cases": [{path, sha256, includes: [{path,
-# sha256}]}]}, paths relative to the corpus root. The self-test uses it.
+# batch is read into, with the digests each file must have: {"cases":
+# [{path, sha256, includes: [{path, sha256}]}]}, paths relative to the
+# corpus root. The self-test uses it.
 #
 # --summarize recomputes the summary of an existing output directory from
 # its verdicts.tsv and cases.txt, and exits as the full run would.
@@ -191,18 +191,18 @@ fi
 mkdir -p -- "$out/raw" "$out/details" || fail_setup "cannot create $out"
 out=$(CDPATH='' cd -- "$out" && pwd) || exit 2
 
-# The batch's programs with the digests the index records, as paths
-# relative to the corpus root: the program first, then each file it
-# includes. An id the index does not hold stops the run.
+# The batch's programs, as paths relative to the corpus root; their files
+# are sealed as they are read. An id the index does not hold stops the run.
+seal_on_read=
 if [ -z "$manifest" ]; then
+    seal_on_read=1
     manifest=$out/manifest.json
     jq --slurpfile index "$index_file" '
         def local: sub("^corpus/"; "");
         {cases: [.ids[] as $id
             | ([$index[0].entries[] | select(.id == $id)]
                | if length == 1 then .[0] else error("no entry for \($id)") end)
-            | {path: (.program | local), sha256: .files[0].sha256,
-               includes: [.files[1:][] | {path: (.path | local), sha256}]}]}
+            | {path: (.program | local)}]}
     ' "$batch_file" > "$manifest" || fail_setup "cannot read the batch $batch"
 fi
 
@@ -302,10 +302,17 @@ case_index=0
 while IFS= read -r case_path; do
     id=$(printf '%s' "$case_path" | tr '/' '_')
     source_closure "$case_path" | sort > "$out/sources/$id.closure"
-    jq -r --argjson i "$case_index" '.cases[$i]
-        | ([{path, sha256}] + [(.includes // [])[] | {path, sha256}])[]
-        | "\(.path)\t\(.sha256)"' "$manifest" | sort -u > "$out/sources/$id.digests" \
-        || fail_setup "cannot read the manifest digests of $case_path"
+    if [ -n "$seal_on_read" ]; then
+        while IFS= read -r source_path; do
+            [ -r "$corpus_root/$source_path" ] || fail_setup "source not readable: $source_path"
+            printf '%s\t%s\n' "$source_path" "$(sha256 "$corpus_root/$source_path")"
+        done < "$out/sources/$id.closure" > "$out/sources/$id.digests"
+    else
+        jq -r --argjson i "$case_index" '.cases[$i]
+            | ([{path, sha256}] + [(.includes // [])[] | {path, sha256}])[]
+            | "\(.path)\t\(.sha256)"' "$manifest" | sort -u > "$out/sources/$id.digests" \
+            || fail_setup "cannot read the manifest digests of $case_path"
+    fi
     cut -f1 "$out/sources/$id.digests" | sort -u > "$out/sources/$id.listed"
     missing=$(comm -23 "$out/sources/$id.closure" "$out/sources/$id.listed" | sed -n '1p')
     [ -z "$missing" ] || fail_setup "no manifest digest for $missing, read by $case_path"

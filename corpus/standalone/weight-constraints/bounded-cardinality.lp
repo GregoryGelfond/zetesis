@@ -1,4 +1,8 @@
 % Exact Vaelii test program: a-weight-constraint-bounds-a-cardinality
+% @expect sat
+% @count optimal 1
+% @cost { 0 }
+%
 % vaelii/vaelii test/vaelii/asp_aspif_test.clj @ 03c728ce8a66
 { a }.
 { b }.

@@ -1,4 +1,7 @@
 % Exact Vaelii test program: pigeonhole 6
+% @expect unsat
+% @count 0
+%
 % vaelii/vaelii test/vaelii/asp_aspif_test.clj @ 03c728ce8a66
 { x1 }.
 { x2 }.

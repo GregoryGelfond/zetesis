@@ -1,4 +1,8 @@
 % Exact Vaelii test program: weighted-cover 90
+% @expect sat
+% @count optimal 1
+% @cost { 260 }
+%
 % vaelii/vaelii test/vaelii/asp_aspif_test.clj @ 03c728ce8a66
 { c1 }.
 { c2 }.

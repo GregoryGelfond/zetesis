@@ -1,16 +1,12 @@
 //! The corpus index of ruling 0018: a stable id for every runnable program
 //! of the `corpus/` tree.
 //!
-//! The committed [`INDEX_PATH`] is the registry. Only [`add`] and [`retire`]
-//! change which ids exist; [`write()`] (`zetesis-corpus index`) refreshes the
-//! fields derived from the files; [`check`] writes nothing. All of them read
-//! the tree the same way, through [`build`]: every `.lp` file under
-//! `corpus/instances/` and `corpus/standalone/` is a runnable program, read
-//! inside the repository, at most [`MAX_FILE_BYTES`] of it, with its SHA-256
-//! and the files it includes. A program whose bytes are unchanged keeps its
-//! id, also when it moves; one whose bytes changed, or that is gone, is
-//! refused until its id is retired, so a saved report always names exactly one
-//! program. Nothing here runs a solver.
+//! The committed [`INDEX_PATH`] is the registry: ids, program paths, origins,
+//! aliases and retirements. Only [`add`] and [`retire`] write it. It records
+//! nothing derived from the files: an edited program keeps its id, and a run
+//! seals the bytes it reads. [`check`] writes nothing and runs no solver; it
+//! requires the registry and the tree to agree and every program to be well
+//! formed.
 
 mod batch;
 mod collect;
@@ -26,11 +22,11 @@ use std::path::Path;
 use themelios_syntax::{dialect::Dialect, parse::parse_str};
 
 use crate::corpus_files::{self, Failure};
-use crate::digest::sha256;
+use crate::examples::annotations;
 
 pub use batch::{BATCHES, Profile};
 pub(crate) use batch::{Refusal, parse as parse_batch, path as batch_path, valid_name};
-pub use model::{Entry, File, Include, Included, Index, Origin, Retired, SCHEMA_VERSION, Source};
+pub use model::{Entry, Include, Included, Index, Origin, Retired, SCHEMA_VERSION, Source};
 
 /// The corpus tree, relative to the repository root.
 pub const CORPUS: &str = "corpus";
@@ -53,7 +49,7 @@ pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
 /// The confined, bounded reads of the corpus index.
 type Files = corpus_files::Files<Error>;
 
-/// Why the index could not be built, written or verified.
+/// Why the index could not be written or verified.
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {
@@ -106,26 +102,20 @@ pub enum Error {
         /// What is wrong.
         detail: String,
     },
+    /// A program's header contract is refused, or an included file carries
+    /// an annotation.
+    Contract {
+        /// Repository-relative path.
+        path: String,
+        /// What is wrong.
+        detail: String,
+    },
     /// Two entries share an id or an alias, or a live id is also retired.
     Duplicate {
         /// The shared value.
         value: String,
     },
-    /// Bytes differ from the digest recorded for them.
-    Digest {
-        /// Repository-relative path.
-        path: String,
-        /// The recorded digest.
-        recorded: String,
-        /// The digest of the bytes on disk.
-        actual: String,
-    },
-    /// The bytes of a registered id changed.
-    Changed {
-        /// The id.
-        id: String,
-    },
-    /// A registered id names no program any more.
+    /// A registered id names no program of the tree.
     Vanished {
         /// The id.
         id: String,
@@ -135,13 +125,13 @@ pub enum Error {
         /// Their repository-relative paths.
         paths: Vec<String>,
     },
-    /// ASP files of the tree that no runnable program includes.
+    /// Domain or shared files that no program includes.
     Orphan {
         /// Their repository-relative paths.
         paths: Vec<String>,
     },
     /// [`add`] was asked for a program that already has an id, or that is no
-    /// runnable program of the tree.
+    /// runnable program, domain model or shared file of the tree.
     Registered {
         /// The path.
         path: String,
@@ -187,11 +177,6 @@ pub enum Error {
         /// What is wrong.
         detail: String,
     },
-    /// The committed index differs from the one the tree gives.
-    Stale {
-        /// The line of the first differing byte, counted from 1.
-        line: usize,
-    },
 }
 
 impl Error {
@@ -234,14 +219,6 @@ impl Failure for Error {
             bytes: observed,
         }
     }
-
-    fn digest(path: String, recorded: String, actual: String) -> Self {
-        Self::Digest {
-            path,
-            recorded,
-            actual,
-        }
-    }
 }
 
 impl fmt::Display for Error {
@@ -263,32 +240,22 @@ impl fmt::Display for Error {
                 formatter,
                 "{INDEX_PATH} declares schema {found}; this zetesis reads schema {SCHEMA_VERSION}"
             ),
-            Self::Include { path, detail } | Self::Batch { path, detail } => {
+            Self::Include { path, detail }
+            | Self::Batch { path, detail }
+            | Self::Contract { path, detail } => {
                 write!(formatter, "{path}: {detail}")
             }
             Self::Syntax { path } => {
                 write!(formatter, "{path}: the parser reports syntax errors")
             }
-            Self::Digest {
-                path,
-                recorded,
-                actual,
-            } => write!(
-                formatter,
-                "{path}: SHA-256 is {actual}, but {recorded} is recorded"
-            ),
             Self::Duplicate { value } => {
                 write!(formatter, "`{value}` names more than one entry")
             }
-            Self::Changed { id } => write!(
-                formatter,
-                "the bytes of `{id}` changed; register the new program with \
-                 `zetesis-corpus add <path> --replaces {id} --reason <why> ...`"
-            ),
             Self::Vanished { id } => write!(
                 formatter,
                 "`{id}` names no program any more; retire it with \
-                 `zetesis-corpus retire {id} --reason <why>`"
+                 `zetesis-corpus retire {id} --reason <why>`, or register its new \
+                 place with `zetesis-corpus add <path> --replaces {id} --reason <why> ...`"
             ),
             Self::Unregistered { paths } => write!(
                 formatter,
@@ -302,7 +269,8 @@ impl fmt::Display for Error {
             ),
             Self::Registered { path } => write!(
                 formatter,
-                "{path} already has an id, or is no runnable program of {CORPUS}/"
+                "{path} already has an id, or is no program, domain model or shared file \
+                 of {CORPUS}/"
             ),
             Self::UnknownId { id } => write!(formatter, "`{id}` is no entry of {INDEX_PATH}"),
             Self::Replacement { id } => write!(
@@ -326,11 +294,6 @@ impl fmt::Display for Error {
                 formatter,
                 "`{id}` records the licence {path}, which is no file under {LICENSES}/"
             ),
-            Self::Stale { line } => write!(
-                formatter,
-                "{INDEX_PATH} differs from the tree at line {line}; refresh it with \
-                 `zetesis-corpus index`"
-            ),
         }
     }
 }
@@ -350,100 +313,122 @@ impl std::error::Error for Error {
 pub struct Summary {
     /// Entries in the index.
     pub entries: usize,
-    /// Distinct files read.
+    /// Distinct files the programs read: themselves and what they include.
     pub files: usize,
     /// Retired ids.
     pub retired: usize,
 }
 
-/// A program to register with [`add`].
+/// A program, domain model or shared file to register with [`add`].
 #[derive(Clone, Debug)]
 pub struct Registration {
-    /// Repository-relative path of a runnable program of the tree.
+    /// Repository-relative path of a file of the tree.
     pub program: String,
     /// Where it came from.
     pub origin: Origin,
-    /// Earlier paths or names of it.
+    /// Earlier paths or names of it; a runnable program only.
     pub aliases: Vec<String>,
-    /// The id it replaces, retired with a link to it, and why.
+    /// The id it replaces, retired with a link to it, and why; a runnable
+    /// program only.
     pub replaces: Option<(String, String)>,
 }
 
-/// The registry brought up to date with the tree under the repository
-/// `root`, without the entries whose ids are in `aside`; the runnable
-/// programs it does not name; the orphan files; and the entries set aside,
-/// unmatched against the tree, so that a changed or vanished program can be
-/// retired or replaced. A missing committed index is an empty registry.
+/// One file a program reads: its bytes and its includes.
+pub(crate) struct Read {
+    /// Repository-relative path.
+    pub path: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+    /// Its `#include` directives, in source order.
+    pub includes: Vec<Include>,
+}
+
+/// Require the registry and the tree under the repository `root` to agree,
+/// and every program to be well formed (`zetesis-corpus check`). Writes
+/// nothing and runs no solver.
 ///
-/// Cost: one bounded read, digest and parse of each file per program that
-/// reaches it.
+/// It requires that every runnable program has exactly one id and every id
+/// names a program of the tree; that every include names a domain or shared
+/// file, and every such file is included by some program and has one origin
+/// record; that every program's header contract parses and no included file
+/// carries an annotation; that every taken item's licence is a file under
+/// [`LICENSES`]; and that every batch names live ids.
+///
+/// Cost: one bounded read and parse of each file per program that reaches it.
 ///
 /// # Errors
-/// Refuses unreadable, unconfined, irregular or oversized files; includes
-/// that leave the repository; an index of another schema; [`Error::Changed`]
-/// and [`Error::Vanished`] ids; and duplicate ids or aliases.
-fn reconcile(root: &Path, aside: &BTreeSet<String>) -> Result<Reconciled, Error> {
-    let prior = committed(root)?.unwrap_or(Index {
-        schema_version: SCHEMA_VERSION,
-        entries: Vec::new(),
-        included: Vec::new(),
-        retired: Vec::new(),
-    });
-    let collect::Tree {
-        found,
-        orphans,
-        includable,
-    } = collect::tree(root)?;
-    let (index, unregistered, set_aside) = registry::reconcile(prior, found, aside)?;
-    Ok(Reconciled {
-        index,
-        unregistered,
-        orphans,
-        includable,
-        set_aside,
+/// The first refusal found, as an [`Error`] that names what to fix.
+pub fn check(root: &Path) -> Result<Summary, Error> {
+    let root = Files::canonical(root)?;
+    let index = committed(&root)?;
+    let tree = collect::tree(&root)?;
+    if let Some(entry) = index
+        .entries
+        .iter()
+        .find(|entry| !tree.runnable.contains(&entry.program))
+    {
+        return Err(Error::Vanished {
+            id: entry.id.clone(),
+        });
+    }
+    let registered: BTreeSet<&str> = index
+        .entries
+        .iter()
+        .map(|entry| entry.program.as_str())
+        .collect();
+    let unregistered: Vec<String> = tree
+        .runnable
+        .iter()
+        .filter(|path| !registered.contains(path.as_str()))
+        .cloned()
+        .collect();
+    if !unregistered.is_empty() {
+        return Err(Error::Unregistered {
+            paths: unregistered,
+        });
+    }
+    let mut reached = BTreeSet::new();
+    for entry in &index.entries {
+        for file in closure(&entry.program, |path| read(&root, path), |error| error)? {
+            well_formed(&entry.program, &file)?;
+            reached.insert(file.path);
+        }
+    }
+    let orphans: Vec<String> = tree
+        .includable
+        .iter()
+        .filter(|path| !reached.contains(*path))
+        .cloned()
+        .collect();
+    if !orphans.is_empty() {
+        return Err(Error::Orphan { paths: orphans });
+    }
+    recorded(&index, &tree.includable)?;
+    origins(&root, &index)?;
+    batches(&root, &index)?;
+    Ok(Summary {
+        entries: index.entries.len(),
+        files: reached.len(),
+        retired: index.retired.len(),
     })
 }
 
-/// What [`reconcile`] gives.
-struct Reconciled {
-    /// The registry, without the entries set aside.
-    index: Index,
-    /// Runnable programs no id names.
-    unregistered: Vec<String>,
-    /// ASP files no program includes.
-    orphans: Vec<String>,
-    /// Every domain or shared file of the tree.
-    includable: Vec<String>,
-    /// The entries set aside, unmatched.
-    set_aside: Vec<Entry>,
-}
-
-/// The index the tree under the repository `root` gives: the committed
-/// registry, with its derived fields recomputed.
-///
-/// # Errors
-/// Any refusal of the registry's reconciliation, [`Error::Unregistered`]
-/// programs, [`Error::Orphan`] files, [`Error::License`], and
-/// [`Error::Digest`] for an unedited taken program whose bytes are not those
-/// taken.
-pub fn build(root: &Path) -> Result<Index, Error> {
-    let root = Files::canonical(root)?;
-    let reconciled = reconcile(&root, &BTreeSet::new())?;
-    if !reconciled.unregistered.is_empty() {
-        return Err(Error::Unregistered {
-            paths: reconciled.unregistered,
-        });
+/// Refuse a program whose header contract is refused, or an included file
+/// that carries an annotation.
+fn well_formed(program: &str, file: &Read) -> Result<(), Error> {
+    let refused = |detail: String| Error::Contract {
+        path: file.path.clone(),
+        detail,
+    };
+    let text = std::str::from_utf8(&file.bytes).map_err(|_| Error::Syntax {
+        path: file.path.clone(),
+    })?;
+    if file.path == program {
+        annotations::contract(&file.path, text).map_err(|error| refused(error.to_string()))?;
+    } else {
+        annotations::none(&file.path, text).map_err(|error| refused(error.to_string()))?;
     }
-    if !reconciled.orphans.is_empty() {
-        return Err(Error::Orphan {
-            paths: reconciled.orphans,
-        });
-    }
-    let index = reconciled.index;
-    recorded(&index, &reconciled.includable)?;
-    registry::unique(&index)?;
-    origins(&root, &index)?;
-    Ok(index)
+    Ok(())
 }
 
 /// Refuse a domain or shared file with no origin record or more than one
@@ -475,33 +460,21 @@ fn recorded(index: &Index, includable: &[String]) -> Result<(), Error> {
     }
 }
 
-/// Refuse a taken file, program or included file, whose licence is not a
-/// regular file under [`LICENSES`] ([`Error::License`]), whose taken digest
-/// is malformed ([`Error::TakenDigest`]), or whose bytes, recorded as taken
-/// without edits, differ from those taken ([`Error::Digest`]).
+/// Refuse a taken program or included file whose licence is not a regular
+/// file under [`LICENSES`] ([`Error::License`]), or whose taken digest is
+/// malformed ([`Error::TakenDigest`]).
 fn origins(root: &Path, index: &Index) -> Result<(), Error> {
-    let digests: std::collections::BTreeMap<&str, &str> = index
-        .entries
-        .iter()
-        .flat_map(|entry| &entry.files)
-        .map(|file| (file.path.as_str(), file.sha256.as_str()))
-        .collect();
     let programs = index
         .entries
         .iter()
-        .map(|entry| (entry.id.as_str(), entry.program.as_str(), &entry.origin));
+        .map(|entry| (entry.id.as_str(), &entry.origin));
     let included = index
         .included
         .iter()
-        .map(|record| (record.path.as_str(), record.path.as_str(), &record.origin));
-    for (name, path, origin) in programs.chain(included) {
+        .map(|record| (record.path.as_str(), &record.origin));
+    for (name, origin) in programs.chain(included) {
         let Origin::Taken { source } = origin else {
             continue;
-        };
-        let entry = Named {
-            id: name,
-            program: path,
-            actual: digests.get(path).copied(),
         };
         let licensed = source
             .license
@@ -510,7 +483,7 @@ fn origins(root: &Path, index: &Index) -> Result<(), Error> {
             && Files::confined(root, &source.license).is_ok_and(|full| full.is_file());
         if !licensed {
             return Err(Error::License {
-                id: entry.id.to_owned(),
+                id: name.to_owned(),
                 path: source.license.clone(),
             });
         }
@@ -521,28 +494,11 @@ fn origins(root: &Path, index: &Index) -> Result<(), Error> {
                 .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
         {
             return Err(Error::TakenDigest {
-                id: entry.id.to_owned(),
-            });
-        }
-        if source.edits.is_empty() && entry.actual != Some(source.taken_sha256.as_str()) {
-            return Err(Error::Digest {
-                path: entry.program.to_owned(),
-                recorded: source.taken_sha256.clone(),
-                actual: entry.actual.unwrap_or_default().to_owned(),
+                id: name.to_owned(),
             });
         }
     }
     Ok(())
-}
-
-/// A taken file as [`origins`] checks it.
-struct Named<'a> {
-    /// The id, or the path of a domain or shared file.
-    id: &'a str,
-    /// Repository-relative path.
-    program: &'a str,
-    /// The digest of its bytes, as the closures record it.
-    actual: Option<&'a str>,
 }
 
 /// Refuse a batch file of [`BATCHES`] that cannot be read, or that lists an
@@ -590,51 +546,34 @@ fn batches(root: &Path, index: &Index) -> Result<(), Error> {
     Ok(())
 }
 
-/// Build the index and replace the committed [`INDEX_PATH`] with it
-/// (`zetesis-corpus index`). It writes only derived fields and the moves of
-/// unchanged programs. A failure leaves the committed file as it was.
-///
-/// # Errors
-/// Any [`build`] refusal, a rendered index beyond [`MAX_FILE_BYTES`], or a
-/// failed write.
-pub fn write(root: &Path) -> Result<Index, Error> {
-    let index = build(root)?;
-    persist(&Files::canonical(root)?, &index)?;
-    Ok(index)
-}
-
 /// Register each of `registrations` (`zetesis-corpus add`), and write the
-/// index. Other programs may stay unregistered; [`check`] refuses them.
+/// index. A runnable program gets a new id; a domain model or shared file
+/// gets its origin record. Other files of the tree may stay unregistered;
+/// [`check`] refuses them.
 ///
 /// # Errors
-/// Any refusal of the registry's reconciliation; [`Error::Registered`] for a
-/// program that has an id or is no runnable program of the tree;
-/// [`Error::UnknownId`] for a replaced id that no entry has;
-/// [`Error::License`] or [`Error::Digest`] for a taken program's origin; or
-/// a failed write.
+/// [`Error::Registered`] for a file that is registered already or is not of
+/// the tree; an include of the program that [`check`] would refuse;
+/// [`Error::UnknownId`] for a replaced id that no entry has; a licence or
+/// taken digest that [`check`] would refuse; or a failed write.
 pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let retiring = registrations
-        .iter()
-        .filter_map(|registration| registration.replaces.as_ref())
-        .map(|(id, _)| id.clone())
-        .collect();
-    let Reconciled {
-        mut index,
-        unregistered,
-        includable,
-        set_aside: mut aside,
-        ..
-    } = reconcile(&root, &retiring)?;
+    let mut index = committed(&root)?;
+    let tree = collect::tree(&root)?;
     for registration in registrations {
-        if includable.contains(&registration.program)
-            && registration.aliases.is_empty()
-            && registration.replaces.is_none()
-            && !index
-                .included
-                .iter()
-                .any(|record| record.path == registration.program)
-        {
+        let refused = || Error::Registered {
+            path: registration.program.clone(),
+        };
+        if tree.includable.contains(&registration.program) {
+            if !registration.aliases.is_empty()
+                || registration.replaces.is_some()
+                || index
+                    .included
+                    .iter()
+                    .any(|record| record.path == registration.program)
+            {
+                return Err(refused());
+            }
             index.included.push(Included {
                 path: registration.program,
                 origin: registration.origin,
@@ -644,27 +583,26 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
                 .sort_by(|left, right| left.path.cmp(&right.path));
             continue;
         }
-        if !unregistered.contains(&registration.program) {
-            return Err(Error::Registered {
-                path: registration.program,
-            });
+        if !tree.runnable.contains(&registration.program) {
+            return Err(refused());
         }
-        let files = closure(&root, &registration.program)?;
+        closure(
+            &registration.program,
+            |path| read(&root, path),
+            |error| error,
+        )?;
         let replaces = registration
             .replaces
             .as_ref()
             .map(|(id, reason)| (id.as_str(), reason.as_str()));
         registry::register(
             &mut index,
-            &mut aside,
             &registration.program,
-            files,
             registration.origin,
             registration.aliases,
             replaces,
         )?;
     }
-    registry::unique(&index)?;
     origins(&root, &index)?;
     persist(&root, &index)?;
     Ok(index)
@@ -675,21 +613,19 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
 /// removed in the same change, or registered again with [`add`].
 ///
 /// # Errors
-/// [`Error::UnknownId`] for an id that no live entry has, any refusal of the
-/// registry's reconciliation, or a failed write.
+/// [`Error::UnknownId`] for an id that no live entry has, a committed index
+/// that does not parse, or a failed write.
 pub fn retire(root: &Path, ids: &[String], reason: &str) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let Reconciled {
-        mut index,
-        set_aside: mut aside,
-        ..
-    } = reconcile(&root, &ids.iter().cloned().collect())?;
+    let mut index = committed(&root)?;
     for id in ids {
-        let position = aside
+        let position = index
+            .entries
             .iter()
             .position(|entry| entry.id == *id)
             .ok_or_else(|| Error::UnknownId { id: id.clone() })?;
-        registry::retire(&mut index, aside.remove(position), None, reason);
+        let entry = index.entries.remove(position);
+        registry::retire(&mut index, entry, None, reason);
     }
     registry::unique(&index)?;
     persist(&root, &index)?;
@@ -709,53 +645,17 @@ pub fn render(index: &Index) -> String {
     text
 }
 
-/// Build the index and require the committed [`INDEX_PATH`] to equal it
-/// byte for byte, and every batch of [`BATCHES`] to list live ids only
-/// (`zetesis-corpus check`). Writes nothing.
-///
-/// # Errors
-/// Any [`build`] refusal, an unreadable index file, [`Error::Stale`], or
-/// [`Error::Batch`].
-pub fn check(root: &Path) -> Result<Summary, Error> {
-    let index = build(root)?;
-    let expected = render(&index);
-    let committed = read(&Files::canonical(root)?, INDEX_PATH)?;
-    if committed != expected.as_bytes() {
-        return Err(Error::Stale {
-            line: first_difference(expected.as_bytes(), &committed),
+/// The committed index; an empty registry when the file does not exist.
+fn committed(root: &Path) -> Result<Index, Error> {
+    if !root.join(INDEX_PATH).exists() {
+        return Ok(Index {
+            schema_version: SCHEMA_VERSION,
+            entries: Vec::new(),
+            included: Vec::new(),
+            retired: Vec::new(),
         });
     }
-    batches(&Files::canonical(root)?, &index)?;
-    let files: BTreeSet<&str> = index
-        .entries
-        .iter()
-        .flat_map(|entry| entry.files.iter().map(|file| file.path.as_str()))
-        .collect();
-    Ok(Summary {
-        entries: index.entries.len(),
-        files: files.len(),
-        retired: index.retired.len(),
-    })
-}
-
-/// The line, counted from 1, of the first byte where `left` and `right`
-/// differ, or where the shorter one ends.
-fn first_difference(left: &[u8], right: &[u8]) -> usize {
-    let at = left
-        .iter()
-        .zip(right)
-        .position(|(left, right)| left != right)
-        .unwrap_or(left.len().min(right.len()));
-    // Splitting at each newline gives one more piece than there are newlines.
-    left[..at].split(|byte| *byte == b'\n').count()
-}
-
-/// The committed index, if the file exists.
-fn committed(root: &Path) -> Result<Option<Index>, Error> {
-    if !root.join(INDEX_PATH).exists() {
-        return Ok(None);
-    }
-    parse(&read(root, INDEX_PATH)?).map(Some)
+    parse(&read(root, INDEX_PATH)?)
 }
 
 /// The index in `bytes`: of [`SCHEMA_VERSION`], every id, alias and retired
@@ -874,13 +774,12 @@ fn parent(path: &str) -> &str {
 }
 
 /// The file's includes, parsed and resolved lexically from its directory,
-/// each a domain or shared file ([`INCLUDABLE`]). [`closure`] then reads each
-/// target through [`read`], which confines it.
+/// each a domain or shared file ([`INCLUDABLE`]).
 ///
 /// # Errors
 /// [`Error::Syntax`] for a file the parser refuses; [`Error::Include`] for
 /// an include that is no path, or that names no includable file.
-pub(crate) fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
+fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
     let syntax = || Error::Syntax {
         path: path.to_owned(),
     };
@@ -916,22 +815,32 @@ pub(crate) fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> 
 }
 
 /// The program and every file it includes, transitively, each once, in
-/// breadth-first discovery order.
-fn closure(root: &Path, program: &str) -> Result<Vec<File>, Error> {
+/// breadth-first discovery order, each read through `read` (which bounds and
+/// confines it) and its includes resolved. The one definition of a
+/// program's files, for [`check`] and for the batch loader.
+///
+/// # Errors
+/// The first failure of `read`, or an include refusal mapped through
+/// `refused`.
+pub(crate) fn closure<E>(
+    program: &str,
+    mut read: impl FnMut(&str) -> Result<Vec<u8>, E>,
+    refused: impl Fn(Error) -> E,
+) -> Result<Vec<Read>, E> {
     let mut seen = BTreeSet::from([program.to_owned()]);
     let mut queue = VecDeque::from([program.to_owned()]);
     let mut files = Vec::new();
     while let Some(path) = queue.pop_front() {
-        let bytes = read(root, &path)?;
-        let includes = includes(&path, &bytes)?;
+        let bytes = read(&path)?;
+        let includes = includes(&path, &bytes).map_err(&refused)?;
         for include in &includes {
             if seen.insert(include.target.clone()) {
                 queue.push_back(include.target.clone());
             }
         }
-        files.push(File {
-            sha256: sha256(&bytes),
+        files.push(Read {
             path,
+            bytes,
             includes,
         });
     }

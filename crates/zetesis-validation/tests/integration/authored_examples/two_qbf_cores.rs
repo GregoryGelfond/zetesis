@@ -19,20 +19,20 @@ struct Fixture {
 const PARITY: Fixture = Fixture {
     directory: "examples/scalability/two-qbf-parity",
     entry: "corpus/standalone/two-qbf/variant-02.lp",
-    source_sha256: "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-    manifest_sha256: "d8909c258eb291102f0e38dcf893db76c098716bf16bfbc95fde3fc14bd5472d",
+    source_sha256: "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
+    manifest_sha256: "2ea8a242d9496f2c10cefb9a34ce4b01cd2d01ac2637dcf8bdde23bf8abc3f87",
 };
 const TSEITIN: Fixture = Fixture {
     directory: "examples/scalability/two-qbf-tseitin",
     entry: "corpus/standalone/two-qbf/variant-04.lp",
-    source_sha256: "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-    manifest_sha256: "1670ea1b321c689249fb90b2104059ed036920f6d14cbfee4f18ea523379f5dc",
+    source_sha256: "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
+    manifest_sha256: "e12c6e179bf580a3a5e8a67db30a95fca342c5d21bb1715d243d2809cd32dcba",
 };
 const PIGEONHOLE: Fixture = Fixture {
     directory: "examples/scalability/two-qbf-pigeonhole",
     entry: "corpus/standalone/two-qbf/variant-03.lp",
-    source_sha256: "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-    manifest_sha256: "331ba227abe366fe747c39cde5a5ac1aaa938559f5577feea25cb4543a2685a4",
+    source_sha256: "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
+    manifest_sha256: "3aef7f2a7bb3c916aba00a7bb50dc58a7328c397515d7a34918d1eb7b2137b19",
 };
 
 /// The core a workload builds, with its constants as the program names them.

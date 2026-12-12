@@ -1,4 +1,9 @@
 % Two chains compute the exclusive-or of the same inputs x(1..p), in two
+% @expect unsat
+% @count 0
+% @note Two parity chains over the inputs x(1..5), the second in the order of the permutation (I + 1)^3 + 7 mod 5: 13 atoms and 34 constraints. Both chains compute the exclusive-or of every input, so their results cannot differ.
+% @note The constraints form a linear system over GF(2) that elimination refutes in polynomial time; resolution needs exponentially many steps as p grows.
+%
 % orders, through three-variable gates with auxiliary atoms, and the program
 % requires the two results' exclusive-or to be `parity`. With `parity = 1` the
 % results must differ, which they cannot: the program is unsatisfiable. With

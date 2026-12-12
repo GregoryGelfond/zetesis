@@ -7,7 +7,6 @@ mod batch_contracts;
 mod cli_contracts;
 mod comparison_reports;
 mod corpus_comparison;
-mod curated_corpus;
 mod example_corpus;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod matrix_schedule;
@@ -20,7 +19,6 @@ mod process_executable;
 mod reported_answers;
 mod scalability_limits;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-mod selected_campaign;
 mod series_cells;
 mod series_view;
 mod typed_workloads;

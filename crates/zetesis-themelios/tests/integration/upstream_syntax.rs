@@ -7,9 +7,9 @@ use zetesis_themelios::FormulaLimits;
 
 #[test]
 fn every_selected_upstream_program_admits() {
-    let cases = upstream::corpus().cases();
+    let cases = upstream::programs();
     assert_eq!(cases.len(), 24);
-    for case in cases {
+    for case in &cases {
         zetesis_reference_support::admit(case.source(), &FormulaLimits::default())
             .unwrap_or_else(|error| panic!("{}: {error}", case.id()));
     }
@@ -17,9 +17,9 @@ fn every_selected_upstream_program_admits() {
 
 #[test]
 fn every_selected_upstream_program_parses_cleanly() {
-    let cases = upstream::corpus().cases();
+    let cases = upstream::programs();
     assert_eq!(cases.len(), 24);
-    for case in cases {
+    for case in &cases {
         let source = Source::new(SourceId::new(0), case.source().to_owned()).unwrap();
         let parsed = parse(&source, Dialect::Clingo);
         assert!(
@@ -33,9 +33,9 @@ fn every_selected_upstream_program_parses_cleanly() {
 
 #[test]
 fn every_selected_upstream_program_raises_cleanly() {
-    let cases = upstream::corpus().cases();
+    let cases = upstream::programs();
     assert_eq!(cases.len(), 24);
-    for case in cases {
+    for case in &cases {
         let source = Source::new(SourceId::new(0), case.source().to_owned()).unwrap();
         let parsed = parse(&source, Dialect::Clingo);
         let raised = themelios_program::raise::raise(&parsed);

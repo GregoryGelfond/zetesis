@@ -1,4 +1,9 @@
 % Pigeonhole, parametric and unsatisfiable by construction: h + 1 pigeons placed
+% @expect unsat
+% @count 0
+% @note h holes, h+1 pigeons: unsatisfiable by construction.
+% @note Measures the work of proving unsatisfiability, not enumeration.
+%
 % into h holes cannot avoid sharing one. It is a clean scaling test for *proving
 % unsatisfiability* rather than enumerating models -- refuting it takes work that
 % grows steeply with h. One scaling knob, #const h (holes); pigeons are h + 1.

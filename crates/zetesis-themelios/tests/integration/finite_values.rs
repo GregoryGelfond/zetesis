@@ -14,12 +14,8 @@ use zetesis_themelios::{
     admit_formula,
 };
 
-fn competition_case() -> &'static zetesis_validation::curated::Case {
-    upstream::corpus()
-        .cases()
-        .iter()
-        .find(|case| case.id() == "aspcomp13/aspcomp2013_05/01")
-        .unwrap()
+fn competition_case() -> upstream::Program {
+    upstream::program("clingo-curated/aspcomp13/aspcomp2013_05/01")
 }
 fn competition() -> String {
     competition_case().source().to_owned()
@@ -287,8 +283,7 @@ fn competition_models_match_retained_reference() {
     assert_eq!(models.len(), 12);
     assert!(models.iter().all(|model| model.len() == 17));
     let expected: Models = competition_case()
-        .contract()
-        .full_models()
+        .answer_sets()
         .iter()
         .map(|model| model.iter().cloned().collect())
         .collect();

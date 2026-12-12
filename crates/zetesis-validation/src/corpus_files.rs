@@ -1,6 +1,6 @@
-//! Confined, bounded reads of a sealed corpus's files and their SHA-256
-//! identities, shared by the curated, the self-contained example and the
-//! historical comparison corpora. Each corpus reports its failures, among them
+//! Confined, bounded reads of a corpus's files and, for a sealed one, their
+//! SHA-256 identities, shared by the corpus index, the batches and the
+//! authored and scalability workloads. Each corpus reports its failures, among them
 //! its inclusive ceilings, in its own error type through [`Failure`], and
 //! reaches its files through its own alias of [`Files`].
 
@@ -10,9 +10,8 @@ use std::marker::PhantomData;
 use std::path::{Component, Path, PathBuf};
 
 /// The failures a corpus reports in its own error type: a failed file
-/// operation, a name outside the corpus, a file that is not regular, an
-/// exceeded ceiling on any quantity it bounds, and a digest that differs from
-/// its seal.
+/// operation, a name outside the corpus, a file that is not regular, and an
+/// exceeded ceiling on any quantity it bounds.
 pub(crate) trait Failure: Sized {
     /// The quantities the corpus bounds; one names each read's byte ceiling.
     type Resource: Copy;
@@ -24,8 +23,6 @@ pub(crate) trait Failure: Sized {
     fn irregular(path: &Path) -> Self;
     /// `observed` exceeds the inclusive allowance `limit` of `resource`.
     fn limit(resource: Self::Resource, observed: u128, limit: usize) -> Self;
-    /// The bytes named `path` have the SHA-256 `actual`, not their seal.
-    fn digest(path: String, expected: String, actual: String) -> Self;
 
     /// Refuse `observed` past the inclusive `limit` of `resource`.
     fn ceiling(resource: Self::Resource, observed: u128, limit: usize) -> Result<(), Self> {
@@ -35,6 +32,12 @@ pub(crate) trait Failure: Sized {
             Ok(())
         }
     }
+}
+
+/// The failures of a sealed corpus, whose files have recorded digests.
+pub(crate) trait Sealed: Failure {
+    /// The bytes named `path` have the SHA-256 `actual`, not their seal.
+    fn digest(path: String, expected: String, actual: String) -> Self;
 }
 
 /// The file operations of a corpus whose failures are `E`.
@@ -91,7 +94,9 @@ impl<E: Failure> Files<E> {
         E::ceiling(resource, bytes.len() as u128, maximum)?;
         Ok(bytes)
     }
+}
 
+impl<E: Sealed> Files<E> {
     /// Whether `bytes`, named `path`, have the SHA-256 `expected`.
     pub(crate) fn digest(path: &str, bytes: &[u8], expected: &str) -> Result<(), E> {
         let actual = sha256(bytes);

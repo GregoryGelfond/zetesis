@@ -149,24 +149,17 @@ is a developer tool and is not installed; build it with
 
 ```sh
 zetesis-corpus check .
-zetesis-corpus verify-batch
-zetesis-corpus verify .
 zetesis test corpus --repo . --report target/corpus-parity.json
-zetesis-corpus compare . \
-  --clingo /path/to/clingo --zetesis /path/to/zetesis \
-  --report target/selected-parity.json
 ```
 
-`check`, `verify-batch` and `verify` check retained sources and contracts
-without running a solver. Curated upstream fixtures retain assertion excerpts, immutable source
-references and licenses. Their loader checks decoded ASP and expected output
-against those excerpts; it does not fetch or reauthenticate the complete upstream
-C++ files.
+`check` requires the corpus registry and the tree to agree and every header
+contract to parse, without running a solver. The programs taken from clingo's
+own tests are ordinary corpus programs, the `curated` batch, with contracts in
+their headers; their origin records cite the tests they came from.
 
 | Evidence | What it establishes |
 | --- | --- |
 | correctness comparison | Agreement of completed displayed-model multisets, costs, optimum ties and declared corpus contracts. Hidden atoms cannot be reconstructed from `#show`. |
-| Selected upstream comparison | Full-model agreement for curated fixtures whose contracts exclude projection and objectives. |
 | Lean build and axiom audit | Kernel acceptance of the stated laws under the recorded axiom boundary. |
 | Proof-record check | Consistency of retained sources, theorem locations, audit output, command records and hashes. It does not establish that commands executed. |
 | Physical backend tests | Results and accounting for the named cases on the observed adapter. |

@@ -1,31 +1,64 @@
-//! Complete full-model regression references from exact clingo 5.8.2 assertions.
+//! Complete answer-set regression references: the programs taken from
+//! clingo's own tests (the corpus's `curated` batch) and fixtures.
 
 use clap::Parser;
 use serde_json::Value;
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{Completion, Options, run_detailed_with_diagnostics};
 use zetesis_test_support::repository;
-use zetesis_validation::curated::{self, Limits};
+use zetesis_validation::examples::{self, Limits};
 
 #[test]
 fn upstream_admissions_preserve_complete_models_on_both_reduct_routes() {
     let root = repository::root();
-    let corpus = curated::open(&root, Limits::default()).unwrap();
+    let corpus = examples::load(&root, "curated", Limits::default()).unwrap();
     replay(
-        corpus.cases().iter().map(|case| Reference {
-            id: case.id(),
-            source: case.source(),
-            models: case
-                .contract()
-                .full_models()
+        corpus.cases().iter().map(|case| {
+            let source = corpus
+                .files()
                 .iter()
-                .map(|model| model.iter().map(String::as_str).collect())
-                .collect(),
+                .find(|file| file.path() == case.path())
+                .unwrap()
+                .source();
+            Reference {
+                id: case.id(),
+                source,
+                models: answer_sets(case, source),
+            }
         }),
         24,
         73,
     );
 }
+
+/// Every answer set of `case`: those its header lists, and the empty one
+/// when the header says that the answer set `@count` counts beyond them is
+/// empty, which an `@answer-set` claim cannot write.
+fn answer_sets<'a>(case: &'a examples::Case, source: &str) -> Vec<Vec<&'a str>> {
+    let contract = case.contract();
+    let mut sets: Vec<Vec<&str>> = contract
+        .witnesses()
+        .iter()
+        .map(|set| set.iter().map(String::as_str).collect())
+        .collect();
+    // An unsatisfiable program's header states no count: it has none.
+    let count = contract.shown_set_count().unwrap_or_else(|| {
+        assert_eq!(contract.satisfiability(), examples::Satisfiability::Unsat);
+        0
+    });
+    if count != sets.len() as u64 {
+        assert!(
+            count == sets.len() as u64 + 1 && source.contains(EMPTY),
+            "{}: the header lists every answer set",
+            case.id()
+        );
+        sets.push(Vec::new());
+    }
+    sets
+}
+
+/// The header sentence that states the unlisted answer set is empty.
+const EMPTY: &str = "The remaining answer set is empty";
 
 #[test]
 fn combined_binding_and_head_features_preserve_complete_models() {

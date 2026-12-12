@@ -1,4 +1,11 @@
 % 2QBF by saturation: is there an assignment of the existential variables
+% @expect sat
+% @count 2
+% @answer-set { nx(1), nx(2), nx(3) }
+% @answer-set { nx(3), x(1), x(2) }
+% @note Three existential and eight universal variables; 68 terms, each one existential and three universal literals; seed 1. Two existential assignments make the formula hold for every universal assignment.
+% @note Every answer set is saturated, so membership needs the complete check that no universal assignment falsifies the formula: the frozen reduct's proper-subset query, which the frozen-positive certificate declines.
+%
 % x(1..exists) under which a formula in disjunctive normal form holds for every
 % assignment of the universal variables y(1..forall)? Each answer set is one such
 % existential assignment; the program is unsatisfiable when there is none.

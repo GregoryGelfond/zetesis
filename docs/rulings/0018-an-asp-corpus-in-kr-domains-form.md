@@ -29,7 +29,16 @@ Picked, 5:14 PM America/Chicago: "I have no objection to this renaming and this 
 Picked, 5:17 PM America/Chicago: "I approve of extending the ruling to the Vaelii and clingo corpus (and any others we choose to introduce later. We should have a clear means of adding new items to the corpus."
 Picked, 5:17 PM America/Chicago: "I approve of (3)"
 Picked, 5:42 PM America/Chicago: "in keeping with our aim of having single sources of truth, we need to ensure we adhere to this as well when it comes to zetesis-corpus add (and the various other commands/subcommands we have)"
-Meaning: operationalization by the 0.10.0 implementer, of messages typed on 2026-12-11 in answer to the implementer's survey of the corpus and its questions: an ASP corpus with no run-time generators; programs filed by problem in one flat level under a top-level `corpus/`, with domain models, instances, shared plain data and standalone programs; contracts in standalone programs and in instances; named batches read by the runner; the language common to clingo and zetesis; elenctic contracts in current syntax; items taken from kr-domains, clingo, Vaelii or any later source kept as the corpus's own edited copies; a stated procedure for adding items; one source for each fact, which the commands respect; the version 2 manifest forms removed in 0.10.0 without a deprecation release (the third question, "(3)"); and completeness before the solver work. The answer of 3:38 PM superseded one of 3:37 PM that allowed a second copy of kr-domains. The names `domains/` and `standalone/`, the sibling placement of `shared/`, and the rules below on what a contract contains and what `zetesis-corpus check` refuses are the implementer's drafting.
+Picked, 2026-12-12, before 9:52 AM America/Chicago: "I misread - the simplified names of `check`, `index`, `add`, `retire`, and `test BATCH` are fine and a clear win over what the present surface is"
+Picked, 2026-12-12, before 9:54 AM America/Chicago: "I would amend the rule especially if we are adhering to our single source of truth and eliminating unneeded special cases"
+Picked, 2026-12-12, before 10:00 AM America/Chicago: "I don't think we should spend time decoding clingo's tests. We imported them once into our corpus right? Once that's done faithfully we don't need to decode anymore and all additions we make should be in plain ASP. What am I missing?"
+Picked, 2026-12-12, before 10:00 AM America/Chicago: "Provenance that we keep can simply be a comment that serves as a citation of the clingo test, we don't need to embed C++ decoding etc. in our toolset. Right?"
+Picked, 2026-12-12, 10:00 AM America/Chicago: "so if we already have the citation we don' tneed to add the comment"
+Picked, 2026-12-12, 10:03 AM America/Chicago: "i approve the cleanup"
+Picked, 2026-12-12, before 10:14 AM America/Chicago: "for prime-sieve if the two variants are different we should have both since the differences could make for competing performance"
+Picked, 2026-12-12, before 10:14 AM America/Chicago: "for n-queens we already decided not to use the Vaelli encoding since we added a means of overriding a constant value to zetesis"
+Picked, 2026-12-12, before 10:19 AM America/Chicago: "I agree we shuold add the rest of the annotations so that we eliminate special cases. When it comes to the implementation we should check the zetesis API since I believe it provides a lot of what we'd use."
+Meaning: operationalization by the 0.10.0 implementer, of messages typed on 2026-12-11 in answer to the implementer's survey of the corpus and its questions: an ASP corpus with no run-time generators; programs filed by problem in one flat level under a top-level `corpus/`, with domain models, instances, shared plain data and standalone programs; contracts in standalone programs and in instances; named batches read by the runner; the language common to clingo and zetesis; elenctic contracts in current syntax; items taken from kr-domains, clingo, Vaelii or any later source kept as the corpus's own edited copies; a stated procedure for adding items; one source for each fact, which the commands respect; the version 2 manifest forms removed in 0.10.0 without a deprecation release (the third question, "(3)"); and completeness before the solver work. The answer of 3:38 PM superseded one of 3:37 PM that allowed a second copy of kr-domains. The names `domains/` and `standalone/`, the sibling placement of `shared/`, and the rules below on what a contract contains and what `zetesis-corpus check` refuses are the implementer's drafting. The two answers of 2026-12-12 accept the implementer's proposed command surface for `zetesis-corpus` (`check`, `index`, `add`, `retire` and `test BATCH`, in place of `verify`, `verify-batch`, `compare`, `zetesis test corpus` and `zetesis-validate`), and amend rule 6: a source's own expectation, such as a clingo test assertion, is used once, when the item is taken, to write the copy's contract, and the index's origin record is the citation; nothing else of the source is kept. The answer of 9:54 AM first had `check` tie each copy to a retained excerpt; the later answers replaced that. The answer of 10:03 AM approves the implementer's cleanup: the index is the registry only (ids, program paths, origins, aliases and retirements), with no digests or include closures; the `index` command goes, leaving `check`, `add`, `retire` and `test BATCH`; an edited program keeps its id; runs seal the bytes they read; `check` requires the registry and the tree to agree, includes to reach only `domains/` and `shared/` and each such file to be used, licences to exist, batches to name live ids and every header contract to parse; and rule 10's panel, occurrence, `external`, `unresolved` and qualified-status items are to be revisited separately. The answers before 10:14 AM keep two competing prime sieves and retire the Vaelii n-queens program, whose board size is a `#const` override of a kr-domains encoding. The answer before 10:19 AM has zetesis's header reader read every claim elenctic defines, including `@query`, built on what zetesis and themelios already provide.
 
 ## Context
 
@@ -114,10 +123,8 @@ corpus is not yet what these messages ask:
    Each records its origin in the index: the source, its revision, its path there, its licence, the
    digest of the bytes taken, and the edits made. One copy of each item is kept; the corpus does not
    keep a pristine copy beside an edited one. Where the source states its own expectation, as clingo's
-   test assertions do, the retained excerpt of that source (the curated manifest's assertion) is kept:
-   the check decodes the original program from it, verifies the digest recorded as taken, and runs the
-   upstream expectation and model-multiset comparison against that original, as today; the edited copy
-   is qualified separately by its own contract. This replaces 0002 Ruling 4's byte-exact requirement for
+   test assertions do, that expectation is used once, when the item is taken, to write the copy's
+   contract. The origin record is the item's citation; nothing else of the source is kept. This replaces 0002 Ruling 4's byte-exact requirement for
    corpus programs and amends the contributor guide's line on byte-exact corpus sources to match. The
    sources themselves are changed only by their owners.
 7. **Adding an item.** An item is added in one reviewed change, by one procedure, written in the
@@ -132,8 +139,7 @@ corpus is not yet what these messages ask:
    4. write its contract under rule 5, and check it with elenctic (`--root corpus`), clingo 5.8.3 and
       zetesis;
    5. register it with `zetesis-corpus add`, which takes the origin fields of rule 6 as arguments and
-      writes the new ids and origins to the index's registry; `zetesis-corpus index` recomputes the
-      derived fields from the files under rule 9, so a clean checkout regenerates and verifies them;
+      writes the new ids and origins to the index's registry;
    6. add its ids to the batches that should run it;
    7. run `zetesis-corpus check`, which must pass.
 8. **Batches.** A batch is a named list of ids in its own file under `corpus/batches/`. It lists
@@ -156,13 +162,16 @@ corpus is not yet what these messages ask:
    | the graph form | the README's statement of rule 4, which `check` enforces |
    | recorded 0.9.0 occurrences | the release records, read in place |
 
-   The index holds the registry and, beside it, derived fields (file digests, include closures) that
-   any checkout recomputes; it holds no batch, panel or contract digest. ASP files carry no origin
-   comments. A contract stated in code moves into its file and leaves the code. Each command writes
-   only the facts it owns: `add` and `retire` write the registry; `index` writes only derived fields
-   and refuses a change it cannot account for; `check` writes nothing. `add`, `index` and `check`
-   derive through one builder, so no fact is computed two ways.
-10. **Complete, and kept complete.** Every workload a campaign, batch or release record names has an
+   The index is the registry and holds nothing derived from the files: no file digest, include
+   closure, batch, panel or contract digest. An edited program keeps its id; a run seals the bytes it
+   reads. ASP files carry no origin comments. A contract stated in code moves into its file and leaves
+   the code. Each command writes only the facts it owns: `add` and `retire` write the registry;
+   `check` writes nothing. `add`, `check` and the batch loader find a program's files through one
+   definition of its include closure, so no fact is computed two ways.
+10. **Complete, and kept complete.** *Open: the owner's answer of 2026-12-12, 10:03 AM, leaves this
+   rule's panels, occurrences, `external`, `unresolved` and qualified status to be revisited
+   separately; what `check` refuses today is stated at the end of this rule.* Every workload a
+   campaign, batch or release record names has an
    id. A recorded panel position is an occurrence, keyed by its release record, panel and position, not by
    case name, so that two records of one panel (0.8.0 and 0.9.0 `reported-default-120s`) stay apart:
    one case name can name several workloads (the 0.9.0 `series22` rows 17 and 18 both name
@@ -179,14 +188,13 @@ corpus is not yet what these messages ask:
    checkout, or fetched and verified) are reported separately. A workload of a 0.9.0 panel that
    [0009](0009-performance-mandate.md) needs for the fresh baseline and that is `unresolved` blocks that
    baseline unless the owner records an exception for it.
-   `zetesis-corpus check` refuses: a tracked `.lp` file outside `corpus/` that the index does not
-   list, unless it lies in a declared exclusion (the crates' test fixtures, the byte-identity fixtures
-   and the teaching examples 0002 keeps in `examples/`); an ASP file in `corpus/` (with every domain
-   model and shared file it includes) the index does not list; a qualified instance or standalone
-   program without a contract, and an `unqualified` one with a contract; a batch naming an unknown id,
-   or a qualified batch naming an `unqualified` or `unresolved` id; a recorded occurrence or unscheduled
-   entry with no id; and a graph in `shared/graphs/` outside rule 4. The README, index, batches and
-   licences are validated as metadata, not as programs.
+   `zetesis-corpus check` writes nothing, runs no solver and refuses: a runnable program in `corpus/`
+   that no id names, and an id that names no program; an include of anything but a file under
+   `domains/` or `shared/`, a domain or shared file no program includes, and one with no origin
+   record; a header contract that does not parse, and an annotation in an included file; a taken item
+   whose licence is not a file under `licenses/` or whose recorded taken digest is not a SHA-256; a
+   batch that names an id that is not live; and a registry that does not parse. The README, index,
+   batches and licences are validated as metadata, not as programs.
 11. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
    for corpus programs, replaces its Ruling 5's panels in the index with rule 8's batches, gives each corpus fact one source under rule 9, moves
    0017's index to `corpus/index.json`, and makes 0017's imports follow rules 2 to 7.
@@ -232,3 +240,9 @@ the CLI's solving behaviour are not affected.
    in the checkout and reports every other id (unqualified, unresolved, external not fetched)
    separately, never as passed; a timeout is undecided. Fetched external inputs are checked on a
    prepared host, as 0002 requires. The portable gate runs `zetesis-corpus check`.
+3. Until zetesis's header reader reads every elenctic claim: a taken item's `@query` claim is written
+   as the equal `@answer-set` claim and recorded as an edit (einstein-riddle), and an item whose claim
+   has no such equal (the kr-domains prime sieve) waits for the reader. elenctic cannot write an empty
+   answer set; a program that has one states it through `@count` and a comment. The campaign manifests
+   under `examples/` still repeat the contracts now in the headers, and seal the bytes, until batches
+   replace them (rule 8).

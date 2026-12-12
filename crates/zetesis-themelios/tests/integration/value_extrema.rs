@@ -1,7 +1,6 @@
 //! Complete-value extrema against full source models and an independent reduct.
 use crate::support::clingo_reports;
 use crate::support::finite_bindings as reference;
-use crate::support::upstream;
 use zetesis_clingo_support as oracle;
 use zetesis_reference_support::{admit, resource_limits};
 
@@ -14,68 +13,6 @@ fn cases() -> Vec<Json> {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect()
-}
-
-#[test]
-fn retained_upstream_sources_are_unchanged() {
-    for (fixture, case) in upstream_cases() {
-        assert_eq!(fixture["source"].as_str().unwrap(), case.source());
-    }
-}
-
-#[test]
-fn retained_upstream_models_preserve_the_full_contract() {
-    for (fixture, case) in upstream_cases() {
-        assert_eq!(
-            model_records(&fixture["models"]),
-            sorted_records(case.contract().full_models().to_vec())
-        );
-    }
-}
-
-#[test]
-fn retained_upstream_models_preserve_the_helper_contract() {
-    for (fixture, case) in upstream_cases() {
-        assert_eq!(
-            model_records(&fixture["models"]),
-            sorted_records(case.contract().helper_models().to_vec())
-        );
-    }
-}
-
-fn upstream_cases() -> Vec<(Json, &'static zetesis_validation::curated::Case)> {
-    let fixtures = cases();
-    [
-        ("lparse/assign/04", "upstream-assign-min"),
-        ("lparse/assign/05", "upstream-assign-max"),
-    ]
-    .into_iter()
-    .map(|(id, name)| {
-        let fixture = fixtures
-            .iter()
-            .find(|fixture| fixture["name"] == name)
-            .unwrap()
-            .clone();
-        let case = upstream::corpus()
-            .cases()
-            .iter()
-            .find(|case| case.id() == id)
-            .unwrap();
-        (fixture, case)
-    })
-    .collect()
-}
-
-fn model_records(value: &Json) -> Vec<Vec<String>> {
-    sorted_records(serde_json::from_value(value.clone()).unwrap())
-}
-
-fn sorted_records(mut records: Vec<Vec<String>>) -> Vec<Vec<String>> {
-    for record in &mut records {
-        record.sort_unstable();
-    }
-    records.sort_unstable();
-    records
 }
 
 #[test]

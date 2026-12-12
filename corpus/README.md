@@ -10,7 +10,7 @@ those of [ruling 0018](../docs/rulings/0018-an-asp-corpus-in-kr-domains-form.md)
 ```text
 corpus/
   README.md       this file
-  index.json      ids, origins, aliases and retirements; file digests
+  index.json      the registry: ids, origins, aliases and retirements
   batches/        named lists of ids, each with its execution profile
   licenses/       the licences of taken items, one file for each source
   domains/<problem>/variant-NN.lp
@@ -69,24 +69,23 @@ Check one program with elenctic from the repository root:
 elenctic test --root corpus corpus/standalone/n-queens/variant-01.lp
 ```
 
-The curated clingo programs under `standalone/` are qualified by the
-upstream assertions retained in
-`validation/upstream/clingo-5.8.2/curated/manifest.json`; their header
-contracts are still to be written.
+The 24 programs taken from clingo's tests are the `curated` batch. Their
+contracts were written once, when they were taken, from clingo's own test
+assertions, and confirmed with clingo 5.8.3, elenctic and zetesis; the origin
+record of each cites the test it came from. Three of them have an empty
+answer set, which no `@answer-set` claim can write; their `@count` includes
+it and a comment says so.
 
 ## Ids and the index
 
 Each program has an id: its path without `corpus/` and `.lp`, such as
 `standalone/n-queens/variant-01`. A path once used is not used again for a
-new program; a collision takes `~2`, `~3` and so on. `index.json` holds two
-kinds of field:
-
-- the **registry**: ids, origins, aliases (the old paths and names of a
-  program) and retirements, and the origin of each domain model and shared
-  file, which has no id. Only `zetesis-corpus add` and
-  `zetesis-corpus retire` write it.
-- **derived fields**: each program's files, with digests and include
-  closures. `zetesis-corpus index` recomputes them from the tree.
+new program; a collision takes `~2`, `~3` and so on. `index.json` is the
+registry: ids, origins, aliases (the old paths and names of a program) and
+retirements, and the origin of each domain model and shared file, which has
+no id. Only `zetesis-corpus add` and `zetesis-corpus retire` write it. It
+records nothing derived from the files: an edited program keeps its id, and
+a run seals the bytes it reads.
 
 A taken item's origin names its source, the revision, its path there, its
 licence file in `licenses/`, the digest of the bytes taken and the edits
@@ -99,14 +98,8 @@ runs are judged under (the process time limit and the output ceiling). It
 lists instances and standalone programs. `correctness` holds every program
 taken from kr-domains.
 
-```sh
-zetesis-corpus verify-batch          # the correctness batch
-zetesis-corpus verify-batch NAME     # another batch
-```
-
-`verify-batch` reads only the batch's programs and their includes: each
-file's digest and includes must be those the index records, and each contract
-must be consistent. It runs no solver; `check` covers the whole tree.
+A run of a batch reads only the batch's programs and their includes, and
+seals the bytes it reads.
 
 ## Adding a program
 
@@ -130,29 +123,34 @@ One reviewed change, in this order:
    A taken program uses `--kind taken` with `--upstream`, `--revision`,
    `--source-path`, `--license`, `--taken-sha256` and one `--edit` for each
    edit; a generated one uses `--kind generated` with `--generator`
-   (`zetesis-corpus add --help` lists them). A program that replaces another
-   takes `--replaces <old id>` and `--reason`, which retires the old id with a
-   link to the new one. A new domain or shared file is given to `add` the
+   (`zetesis-corpus add --help` lists them). A program that replaces another,
+   or one moved to a new place, takes `--replaces <old id>` and `--reason`,
+   which retires the old id with a link to the new one. A new domain or shared file is given to `add` the
    same way, with its own origin; it gets no id.
 6. Add its id to the batches that should run it.
 7. Run `zetesis-corpus check .`, which must pass.
 
-To remove a program, delete its files and run
-`zetesis-corpus retire --reason <text> <id>`. A retired id keeps its
-aliases, so old reports still resolve.
+An edited program needs no change to the registry. To remove a program,
+delete its files and run `zetesis-corpus retire --reason <text> <id>`. A
+retired id keeps its aliases, so old reports still resolve.
 
 ## Checking the corpus
 
 ```sh
-zetesis-corpus check .    # the index matches the tree; writes nothing
-zetesis-corpus index .    # refresh derived fields after an edit
+zetesis-corpus check .    # the registry and the tree agree; writes nothing
 ```
 
-`check` refuses a domain or shared file without an origin record, a program
-the index does not list, a listed file that is
-gone or changed, an ASP file no program includes, an include of anything but
-a file under `domains/` or `shared/`, a taken program whose licence file is
-missing or whose unedited bytes are not those taken, a batch that lists an id
-that is not live, and a registry that does not parse. A program edited in
-place is registered again with `add --replaces`; a program that is gone is
-retired with `retire`.
+`check` runs no solver. It refuses:
+
+- a runnable program that no id names, and an id that names no program;
+- an include of anything but a file under `domains/` or `shared/`, a domain
+  or shared file that no program includes, and one without an origin record;
+- a header contract that does not parse, and an annotation in an included
+  file;
+- a taken item whose licence file is missing under `licenses/`, or whose
+  recorded taken digest is not a SHA-256;
+- a batch that lists an id that is not live, and a registry that does not
+  parse.
+
+A program that is gone is retired with `retire`, or registered at its new
+place with `add --replaces`.

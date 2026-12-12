@@ -17,26 +17,26 @@ struct Fixture {
 const TSEITIN: Fixture = Fixture {
     directory: "examples/scalability/parity-tseitin",
     entry: "corpus/standalone/parity/variant-03.lp",
-    source_sha256: "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
-    manifest_sha256: "861231fdc4cb17f6efa59d662be915352890f8e19d73239d315d648afc19cb9a",
+    source_sha256: "4331249e5052e1a091338f62c3b69f293e83ac66cef712a3b307c0bd8041d13f",
+    manifest_sha256: "6b73e5ff9375866476c99922a8d921493a23e80e321c8d969c0cab6d3f023597",
 };
 const CHAIN: Fixture = Fixture {
     directory: "examples/scalability/parity-chain",
     entry: "corpus/standalone/parity/variant-01.lp",
-    source_sha256: "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
-    manifest_sha256: "c096163d0cea946ce3396e19fb06162e1679fd11fde2307b28a52cdc80b5643a",
+    source_sha256: "f8584bf365325a5d7226edddaecfea756deba752369bdc41dd48d044f42b3097",
+    manifest_sha256: "a7ce7714402983fb8fda2526d1b1da89da00db04efbd539a91d4b68d4723d478",
 };
 const PIGEONHOLE: Fixture = Fixture {
     directory: "examples/scalability/pigeonhole-clauses",
     entry: "corpus/standalone/pigeonhole/variant-02.lp",
-    source_sha256: "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
-    manifest_sha256: "31005da86ab9f53d01e73fb922e158dd85685eb65991a2c15b103fa04e086fb0",
+    source_sha256: "c6c5aaba71199a164aa298d46c2b007e36d4a13974823107af0c3915c2e022d8",
+    manifest_sha256: "98e713806426c6278688d738b2b35d15c4e0691bbb80d2d764a449df5ecd4c50",
 };
 const MIXED: Fixture = Fixture {
     directory: "examples/scalability/parity-mixed",
     entry: "corpus/standalone/parity/variant-02.lp",
-    source_sha256: "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-    manifest_sha256: "0871d681daf4964bd300d41e0415927f6ab8b5dd8d7657d79173fe07ca15037d",
+    source_sha256: "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
+    manifest_sha256: "b807096bb5ddf08db03b073316477baac1afb7217afe5f3d96ac36b7f9726ddb",
 };
 
 /// One instance, with its constants as the program names them.

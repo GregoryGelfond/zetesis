@@ -6,7 +6,7 @@
       "id": "shifted-subset-sum",
       "root": "../../../..",
       "entry": "corpus/standalone/subset-sum/variant-02.lp",
-      "sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
+      "sha256": "30781d75db48722c3cd2155b71dd68524c87899ae49757f46b71421bad0476f7",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -24,7 +24,7 @@
       "id": "two-qbf",
       "root": "../../../..",
       "entry": "corpus/standalone/two-qbf/variant-01.lp",
-      "sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
+      "sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -53,7 +53,7 @@
       "id": "two-qbf-parity",
       "root": "../../../..",
       "entry": "corpus/standalone/two-qbf/variant-02.lp",
-      "sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
+      "sha256": "2055ef98abe2edd0a6382e4ea524fb2857590e04ce25a8bbd305c977c1338c3d",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -76,7 +76,7 @@
       "id": "two-qbf-tseitin",
       "root": "../../../..",
       "entry": "corpus/standalone/two-qbf/variant-04.lp",
-      "sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
+      "sha256": "5c91e0d1c38da2abc1f54e40ebdaa3569de72a8bb3fb29810ef372cfaee6b15d",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -99,7 +99,7 @@
       "id": "two-qbf-pigeonhole",
       "root": "../../../..",
       "entry": "corpus/standalone/two-qbf/variant-03.lp",
-      "sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
+      "sha256": "41557ee187b31e1889771ba1901e3740505971d51feb61fa2ac31ce33e28d2aa",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -122,7 +122,7 @@
       "id": "strategic-companies",
       "root": "../../../..",
       "entry": "corpus/standalone/strategic-companies/variant-01.lp",
-      "sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
+      "sha256": "d031a2d4f5f46bf1dab704bfb09e03a69b38a0daff655923a47de8439959a15d",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -373,7 +373,7 @@
       "id": "parity-tseitin",
       "root": "../../../..",
       "entry": "corpus/standalone/parity/variant-03.lp",
-      "sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
+      "sha256": "4331249e5052e1a091338f62c3b69f293e83ac66cef712a3b307c0bd8041d13f",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -391,7 +391,7 @@
       "id": "parity-chain",
       "root": "../../../..",
       "entry": "corpus/standalone/parity/variant-01.lp",
-      "sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
+      "sha256": "f8584bf365325a5d7226edddaecfea756deba752369bdc41dd48d044f42b3097",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -409,7 +409,7 @@
       "id": "pigeonhole-clauses",
       "root": "../../../..",
       "entry": "corpus/standalone/pigeonhole/variant-02.lp",
-      "sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
+      "sha256": "c6c5aaba71199a164aa298d46c2b007e36d4a13974823107af0c3915c2e022d8",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -427,7 +427,7 @@
       "id": "parity-mixed",
       "root": "../../../..",
       "entry": "corpus/standalone/parity/variant-02.lp",
-      "sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
+      "sha256": "65d737aba8960daf006be3b24b4115465d411c0abcbde14b9c24ee7891dcb3ce",
       "contract": {
         "satisfiability": "sat",
         "family": "all",

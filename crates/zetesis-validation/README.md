@@ -24,7 +24,7 @@ their source-integrity and selected-upstream capabilities:
 
 | Command | Purpose |
 |---|---|
-| `zetesis-corpus` | Verify curated source collections or compare selected upstream cases. |
+| `zetesis-corpus` | Keep the corpus registry (`add`, `retire`) and check the corpus against it (`check`). |
 | `zetesis-validate` | Run the self-contained correctness regression collection against external clingo and zetesis. |
 
 The production solver neither invokes nor depends on these validation executables.
@@ -42,21 +42,17 @@ From the repository root:
 
 ```sh
 target/release/zetesis-corpus check .
-target/release/zetesis-corpus verify-batch
-target/release/zetesis-corpus verify .
 target/release/zetesis-validate --repo . --report target/validation-report.json
 target/release/zetesis-validate --repo . --reference-only --report target/reference-report.json
 ```
 
 The corpus under `corpus/` (ruling 0018) holds each program once, with its
-contract in elenctic annotations in its own header; `corpus/index.json`
-records every program's origin and every file's digest, and a batch under
-`corpus/batches/` names the programs a run takes. `check` requires the index
-to match the tree; `verify-batch` loads the `correctness` batch and checks
-each contract's consistency. Neither executes a solver. The solver receives
-ordinary ASP and reads the annotations as comments. Licenses are under
-`corpus/licenses/`; the curated clingo assertions stay under
-`validation/upstream/clingo-5.8.2/curated`, whose programs are corpus files.
+contract in elenctic annotations in its own header; `corpus/index.json` is
+the registry of ids and origins, and a batch under `corpus/batches/` names
+the programs a run takes. `check` requires the registry and the tree to
+agree and every header contract to parse; it executes no solver. A run seals
+the bytes it reads. The solver receives ordinary ASP and reads the
+annotations as comments. Licences are under `corpus/licenses/`.
 
 `--clingo` and `--zetesis` select executable paths or names resolved through
 PATH. Relative executable paths resolve from the caller's working directory,
@@ -116,19 +112,8 @@ These decoders validate a producer's claims; they do not independently prove
 stability. JSON integer consumers need lossless values, and the current JSON
 object decoder does not reject duplicate object keys.
 
-The selected-corpus API can check full-model identity for fixtures whose source
-contract excludes projection and objectives:
-
-```sh
-target/release/zetesis-corpus compare . \
-  --clingo /path/to/clingo --zetesis /path/to/zetesis \
-  --report target/upstream-parity.json
-```
-
-That stronger claim belongs to those selected sources, not every corpus program.
-See [reported answers](src/answers.rs),
-[native decoding](tests/integration/native_json_answers.rs) and
-[selected comparisons](src/selected.rs).
+See [reported answers](src/answers.rs) and
+[native decoding](tests/integration/native_json_answers.rs).
 
 ## Require actual GPU execution
 
@@ -411,28 +396,13 @@ generation](tests/integration/performance_families.rs) and [the view](tests/inte
 
 | Library capability | Boundary |
 |---|---|
-| `examples::load`, `verify_originals`, `Contract::check` | Source integrity and declared expected outcomes; callers establish capture and producer completion. |
-| `curated::open` | Bounded verified sources, provenance and immutable selected contracts. |
+| `examples::load`, `Contract::check` | Source integrity and declared expected outcomes; callers establish capture and producer completion. |
 | `process::invoke` | Explicit executable/arguments/directory with bounded stdout/stderr capture and typed cleanup outcomes. |
 | `process::invoke_supervised` | Separately supervise trusted helpers, retaining their group reservation through cleanup after failed helper completion. |
 | `answers` | Bounded decoding and reconciliation of reported answers. |
-| `selected::run` | Private source copies, selected comparisons and before/after seals. |
 | `corpus_comparison::run` | Fixed corpus comparisons with typed outcomes and an explicit progress observer. |
 | `performance::scalability::run_with_cancellation` | One sealed authored/corpus selection for qualification-only and measured matrices. |
-| `selected::Report::publish`, `performance::Report::publish` | Separate bounded publication that refuses an existing destination. |
-
-Curated verification reads its pinned manifest, license and ASP sources. A
-bounded decoder reconciles preserved assertion excerpts with exact source bytes,
-helper arguments and selected-model expectations, without reading C++ files or
-invoking a solver. Public upstream revision links, whole-file hashes and original
-spans remain inspectable provenance; complete model contracts stay separate from
-the helper's display projection. Updating a pinned manifest requires a deliberate
-source/provenance review.
-
-Selected comparison reports use schema 2. In `requested_limits.corpus`,
-`license_bytes` replaces schema 1's `original_bytes`; it limits the retained
-license read. The selected campaign does not read original upstream C++ files.
-Previously captured schema 1 reports retain their original field names.
+| `performance::Report::publish` | Separate bounded publication that refuses an existing destination. |
 
 On Linux/macOS, process capture uses the safe process-group backend.
 `Stop::Completed` means the direct child was reaped and both captured streams
@@ -459,10 +429,8 @@ guarantees. Publication requires the documented parent-directory ownership
 assumptions and is not a durable-storage guarantee.
 
 Maintained tests include [capture](tests/integration/process_capture.rs),
-[curated integrity](tests/integration/curated_corpus.rs),
 [clean examples](tests/integration/example_corpus.rs),
-[reported answers](tests/integration/reported_answers.rs),
-[selected runs](tests/integration/selected_campaign.rs) and
+[reported answers](tests/integration/reported_answers.rs) and
 [ordinary timing](../zetesis-bench/tests/integration/performance_campaign.rs).
 The [outcome guide](../../docs/book/rust/outcomes.md) explains the corresponding
 semantic distinctions on the solver side.

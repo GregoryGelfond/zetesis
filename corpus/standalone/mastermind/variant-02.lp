@@ -1,4 +1,10 @@
 % Mastermind, 6 pegs and 8 colours, seven scored guesses: the colour-match
+% @expect sat
+% @count 1
+% @answer-set { secret(1,8), secret(2,5), secret(3,8), secret(4,5), secret(5,3), secret(6,4) }
+% @note Seven scored guesses determine one six-peg secret.
+% @note Counts feed a minimum, whose results feed a sum; repeated guess positions exercise aggregate-family sharing.
+%
 % count is a nested aggregate (the smaller of two counts, summed per guess).
 #const pegs = 6.
 #const colors = 8.

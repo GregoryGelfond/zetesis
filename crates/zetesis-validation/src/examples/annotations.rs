@@ -14,7 +14,7 @@ use crate::answers;
 /// # Errors
 /// [`Error::Contract`] for a misplaced, unknown, malformed or conflicting
 /// annotation, or a header without `@expect`.
-pub(super) fn contract(path: &str, text: &str) -> Result<Contract, Error> {
+pub(crate) fn contract(path: &str, text: &str) -> Result<Contract, Error> {
     let mut header = Vec::new();
     let mut in_header = true;
     for line in text.lines() {
@@ -44,7 +44,7 @@ pub(super) fn contract(path: &str, text: &str) -> Result<Contract, Error> {
 ///
 /// # Errors
 /// [`Error::Contract`] naming `path`.
-pub(super) fn none(path: &str, text: &str) -> Result<(), Error> {
+pub(crate) fn none(path: &str, text: &str) -> Result<(), Error> {
     if text.lines().any(is_annotation) {
         return Err(Error::Contract(format!(
             "annotation in included file {path}"

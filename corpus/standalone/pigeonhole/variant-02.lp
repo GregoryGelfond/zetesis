@@ -1,4 +1,9 @@
 % The pigeonhole principle as clauses. There are `holes` holes and
+% @expect unsat
+% @count 0
+% @note Five pigeons and four holes as clauses over 20 choice atoms: one constraint per pigeon that it occupies no hole and one per pair of pigeons sharing a hole, 45 in all.
+% @note Counting the incidences once by pigeon and once by hole refutes the conditions at once; resolution needs exponentially many steps as the holes grow.
+%
 % holes + `extra` pigeons; every pigeon occupies some hole, and no hole holds
 % two pigeons. With `extra = 1` that is impossible: the program is
 % unsatisfiable. With `extra = 0` every pigeon occupies exactly one hole, and

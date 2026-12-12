@@ -65,7 +65,7 @@ pub fn native_answers(mut base: native_json::Limits) -> native_json::Limits {
 pub const MANIFEST_PATH: &str = "examples/scalability/manifest.json";
 /// SHA-256 of [`MANIFEST_PATH`].
 pub const MANIFEST_SHA256: &str =
-    "837e4b4fa063da9dc99413954ed08528c500f1d0827081649da0c04eaaecdf7a";
+    "0888b5b7505544b6a512659d0b8eecf167619b8a2a15c0c7026f50a06226f1db";
 
 /// The clingo release the sealed scalability manifest records.
 ///
@@ -74,9 +74,9 @@ pub const MANIFEST_SHA256: &str =
 const REFERENCE_TOOLCHAIN: &str = "clingo version 5.8.2";
 
 pub(crate) const SUDOKU_SHA256: &str =
-    "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
+    "c31a43e348fddc0cace91edfa41c7a91c9a063db3fe05cfa168dffcb6684e925";
 pub(crate) const EINSTEIN_SHA256: &str =
-    "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
+    "f0fa8009f141ac7da48b8712fe77aea28e4785a7b043fdf289d311f961733861";
 /// The Sudoku workload's entry, relative to the repository root.
 pub(crate) const SUDOKU_ENTRY: &str = "corpus/standalone/sudoku/variant-01.lp";
 /// The optional Einstein workload's entry, relative to the repository root.

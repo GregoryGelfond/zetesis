@@ -18,7 +18,7 @@
       "files": [
         {
           "path": "corpus/standalone/same-generation/graph-1k.lp",
-          "sha256": "131c865ac8d84f2679eb53fc88e54e1d4413c924ad83c4f557299e21dbaa4d25",
+          "sha256": "7e2f7c61baa4aac5fee7223fed31893c9c494095819ba1200f76039dfc78a258",
           "includes": []
         }
       ]
@@ -41,7 +41,7 @@
       "files": [
         {
           "path": "corpus/standalone/vertex-cover/ground-90.lp",
-          "sha256": "2f96d1432eff2fbc1976be17984a0901d53dcbed72d7b95f1bea525332890273",
+          "sha256": "2acbf87f7b0a18ca94b43d5cb52e0e8a8410438929532e67c37a3985cb8d3e88",
           "includes": []
         }
       ]
@@ -62,7 +62,7 @@
       "files": [
         {
           "path": "corpus/standalone/pigeonhole/ground-13.lp",
-          "sha256": "9de63352bdd7cafaacc787959f78de19c5b8fd4c7568609a8c53c80f86211382",
+          "sha256": "86f6885eaad6136ba0dafd45370db13b5a126752ed66f34d7cab9d9eb63898fa",
           "includes": []
         }
       ]

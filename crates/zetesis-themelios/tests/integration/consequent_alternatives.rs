@@ -14,17 +14,12 @@ use zetesis_themelios::{
     FormulaLimits, FormulaResource, admit_formula,
 };
 
-fn corpus_case() -> &'static zetesis_validation::curated::Case {
-    upstream::corpus()
-        .cases()
-        .iter()
-        .find(|case| case.id() == "lparse/conjunction/07")
-        .unwrap()
+fn corpus_case() -> upstream::Program {
+    upstream::program("clingo-curated/lparse/conjunction/07")
 }
 fn corpus_models() -> Models {
     corpus_case()
-        .contract()
-        .full_models()
+        .answer_sets()
         .iter()
         .map(|model| model.iter().cloned().collect())
         .collect()

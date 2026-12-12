@@ -1168,7 +1168,7 @@ fn corpus_command_counts_the_bundles_in_the_regular_scorecard() {
         &std::sync::atomic::AtomicBool::new(true),
     )
     .unwrap();
-    assert_eq!(report.cases().len(), 116);
+    assert_eq!(report.cases().len(), 115);
     assert_eq!(
         report.cases()[94],
         "corpus/standalone/labelled-edge-join/graph-1k.lp"
@@ -1179,13 +1179,13 @@ fn corpus_command_counts_the_bundles_in_the_regular_scorecard() {
             .all(zetesis_validation::performance::matrix::Workload::is_bundle)
     );
     assert!(report.accounted());
-    assert_eq!(report.samples().len(), 464);
+    assert_eq!(report.samples().len(), 460);
     assert!(report.samples().iter().all(|sample| {
         sample.decision() == Decision::NotAttempted && sample.capture().is_none()
     }));
     let summary = report.summary();
-    assert_eq!(summary.cases.len(), 116);
-    assert_eq!(summary.cells.len(), 232);
+    assert_eq!(summary.cases.len(), 115);
+    assert_eq!(summary.cells.len(), 230);
     assert_eq!(
         summary.cells.iter().filter(|cell| cell.case == 94).count(),
         2

@@ -2,61 +2,39 @@
 //!
 //! The runnable programs are the `.lp` files under `corpus/instances/` and
 //! `corpus/standalone/`. Domain models and shared data under `corpus/domains/`
-//! and `corpus/shared/` are reached only through includes. Every ASP file of
-//! the tree belongs to some program's closure, or it is an orphan.
+//! and `corpus/shared/` are reached only through includes.
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::registry::Found;
-use super::{CORPUS, Error, Files, closure};
+use super::{CORPUS, Error, Files};
 
 /// Directories whose ASP files run.
 const RUNNABLE: [&str; 2] = ["instances", "standalone"];
 
-/// Every runnable program, in path order, with its derived files; every ASP
-/// file of the tree that no program's closure reaches; and every domain or
-/// shared file, in path order.
+/// The ASP files of the corpus tree, each list in path order.
+pub(super) struct Tree {
+    /// The runnable programs.
+    pub runnable: Vec<String>,
+    /// Every other ASP file: the domain models and shared files.
+    pub includable: Vec<String>,
+}
+
+/// The ASP files of the corpus tree under the canonical `root`. A link or
+/// other irregular entry is refused, so every file is inside the tree.
 ///
-/// Cost: one bounded read, digest and parse of each file per program that
-/// reaches it.
+/// Cost: one directory listing per folder; no file is read.
 pub(super) fn tree(root: &Path) -> Result<Tree, Error> {
-    let all = asp_files(root, CORPUS)?;
-    let mut found = Vec::new();
-    let mut reached = BTreeSet::new();
-    for program in all.iter().filter(|path| runnable(path)) {
-        let files = closure(root, program)?;
-        reached.extend(files.iter().map(|file| file.path.clone()));
-        found.push(Found {
-            program: program.clone(),
-            files,
-        });
-    }
-    let orphans = all
-        .iter()
-        .filter(|path| !reached.contains(*path))
-        .cloned()
-        .collect();
-    let includable = all.into_iter().filter(|path| !runnable(path)).collect();
+    let (runnable, includable) = asp_files(root, CORPUS)?
+        .into_iter()
+        .partition(|path| is_runnable(path));
     Ok(Tree {
-        found,
-        orphans,
+        runnable,
         includable,
     })
 }
 
-/// The corpus tree as [`tree`] reads it.
-pub(super) struct Tree {
-    /// The runnable programs, in path order, with their derived files.
-    pub found: Vec<Found>,
-    /// ASP files no program's closure reaches.
-    pub orphans: Vec<String>,
-    /// Every domain or shared file, in path order.
-    pub includable: Vec<String>,
-}
-
 /// Whether a corpus file is a runnable program.
-fn runnable(path: &str) -> bool {
+fn is_runnable(path: &str) -> bool {
     path.strip_prefix(CORPUS)
         .and_then(|rest| rest.strip_prefix('/'))
         .and_then(|rest| rest.split_once('/'))
@@ -64,8 +42,6 @@ fn runnable(path: &str) -> bool {
 }
 
 /// The repository-relative paths of the `.lp` files under `directory`, sorted.
-/// A link or other irregular entry is refused, so every file is inside the
-/// tree.
 fn asp_files(root: &Path, directory: &str) -> Result<Vec<String>, Error> {
     let mut files = Vec::new();
     let mut pending = vec![directory.to_owned()];

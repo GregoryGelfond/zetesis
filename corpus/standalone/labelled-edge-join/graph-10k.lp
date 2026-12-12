@@ -1,3 +1,6 @@
+% @expect sat
+% @count 1
+
 node(n0).
 node(n1).
 node(n2).

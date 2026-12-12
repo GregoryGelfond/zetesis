@@ -1,4 +1,30 @@
 % A satisfiable mixture of parity and ordinary clauses: Tseitin's parity
+% @expect sat
+% @count 21
+% @answer-set { on(1), on(10), on(12), on(6), on(7), on(8), on(9) }
+% @answer-set { on(1), on(10), on(2), on(3), on(4), on(5), on(6), on(7), on(8), on(9) }
+% @answer-set { on(1), on(11), on(12), on(13), on(14), on(15), on(3), on(5), on(7), on(9) }
+% @answer-set { on(1), on(11), on(12), on(13), on(14), on(3), on(6), on(9) }
+% @answer-set { on(1), on(11), on(12), on(13), on(15), on(3), on(4), on(6), on(7), on(9) }
+% @answer-set { on(1), on(11), on(12), on(13), on(3), on(4), on(5), on(9) }
+% @answer-set { on(1), on(11), on(12), on(6), on(7), on(8) }
+% @answer-set { on(1), on(11), on(13), on(14), on(2), on(4), on(5), on(6), on(9) }
+% @answer-set { on(1), on(11), on(15), on(2), on(3), on(4), on(8) }
+% @answer-set { on(1), on(11), on(2), on(3), on(4), on(5), on(6), on(7), on(8) }
+% @answer-set { on(10), on(11), on(12), on(13), on(2), on(6), on(7), on(8) }
+% @answer-set { on(10), on(11), on(12), on(14), on(15), on(2), on(3), on(5), on(7), on(9) }
+% @answer-set { on(10), on(11), on(12), on(15), on(2), on(3), on(4), on(6), on(7), on(9) }
+% @answer-set { on(10), on(11), on(13), on(15), on(3), on(4), on(8) }
+% @answer-set { on(10), on(11), on(13), on(3), on(4), on(5), on(6), on(7), on(8) }
+% @answer-set { on(10), on(11), on(14), on(15), on(4), on(7), on(9) }
+% @answer-set { on(12), on(13), on(14), on(15), on(2), on(4), on(6), on(8), on(9) }
+% @answer-set { on(12), on(13), on(14), on(2), on(4), on(5), on(7), on(8), on(9) }
+% @answer-set { on(12), on(13), on(2), on(6), on(7), on(8), on(9) }
+% @answer-set { on(13), on(15), on(3), on(4), on(8), on(9) }
+% @answer-set { on(13), on(3), on(4), on(5), on(6), on(7), on(8), on(9) }
+% @note Tseitin's parity formula with every vertex charged 0 on the 3-regular graph with p = 5, whose 64 solutions are the graph's even subgraphs, cut down to 21 by eight random three-literal clauses over the 15 edge atoms.
+% @note The parity constraints form a linear system over GF(2); the random clauses do not, so the even subgraphs the clauses allow must still be searched.
+%
 % formula with every vertex charged 0 on a connected 3-regular graph, whose
 % solutions are the graph's even subgraphs, cut down by `clauses` random
 % three-literal clauses over its edges. The parity constraints are structured;

@@ -1,4 +1,10 @@
 % 2QBF by saturation over the pigeonhole principle: is there an assignment of the
+% @expect sat
+% @count 1
+% @answer-set { nx(1), nx(2) }
+% @note Two existential variables; the core is the pigeonhole formula with 5 pigeons and 4 holes (20 universal variables, 45 clauses). The first existential assignment gets the whole contradiction, the other three lose one clause each.
+% @note Every candidate's minimality check carries work, since the satisfiable cores are hard to search too. At 6 holes the subset queries walk about 33,000 regions.
+%
 % existential variables x(1..exists) under which every assignment of the
 % universal variables falsifies the core the existential assignment selects?
 % Each answer set is one such existential assignment.

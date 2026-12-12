@@ -1,15 +1,14 @@
-//! Thin views of curated verification and selected comparisons.
+//! The corpus registry's commands: thin views of `corpus_index`.
 use clap::{Parser, Subcommand};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use zetesis_validation::curated::{self, Limits};
-use zetesis_validation::{corpus_index, examples, selected};
+use zetesis_validation::corpus_index;
 
 #[derive(Parser)]
 #[command(
     version,
-    about = "Verify retained ASP fixtures and compare complete solver results"
+    about = "Keep the ASP corpus's registry and check the corpus against it"
 )]
 struct Options {
     #[command(subcommand)]
@@ -17,38 +16,10 @@ struct Options {
 }
 #[derive(Subcommand)]
 enum Action {
-    /// Load a batch: check the corpus index, every file's digest and every
-    /// program's contract. Runs no solver.
-    VerifyBatch {
-        /// The batch's name, a file of corpus/batches/.
-        #[arg(default_value = examples::CORRECTNESS)]
-        batch: String,
-        /// Repository root.
-        #[arg(long, default_value = ".")]
-        root: PathBuf,
-    },
-    /// Compare all 24 selected sources against clingo and pinned full-model contracts.
-    Compare {
-        /// Repository root: the curated manifest and the corpus programs it names.
-        root: PathBuf,
-        /// Independent clingo executable path.
-        #[arg(long)]
-        clingo: PathBuf,
-        /// Native zetesis executable path.
-        #[arg(long)]
-        zetesis: PathBuf,
-        /// New evidence file; existing paths are never replaced.
-        #[arg(long)]
-        report: PathBuf,
-    },
-    /// Verify retained source bytes, license, assertion excerpts and model contracts.
-    Verify {
-        /// Repository root: the curated manifest and the corpus programs it names.
-        root: PathBuf,
-    },
-    /// Refresh corpus/index.json from the tree: derived fields, and the new
-    /// place of a program moved with unchanged bytes. Registers nothing.
-    Index {
+    /// Check the corpus without running a solver: the index and the tree
+    /// agree, every include and origin is in order, every header contract
+    /// parses and every batch names live ids. Writes nothing.
+    Check {
         /// Repository root.
         #[arg(default_value = ".")]
         root: PathBuf,
@@ -56,8 +27,7 @@ enum Action {
     /// Register a runnable program of corpus/ under a new id, with its origin;
     /// for a domain or shared file, record its origin only.
     Add(Box<AddArgs>),
-    /// Retire ids of corpus/index.json, together, and rewrite the index; the
-    /// programs may be gone or changed.
+    /// Retire ids of corpus/index.json, together, and rewrite the index.
     Retire {
         /// The ids to retire; one change that affects several retires them
         /// together.
@@ -68,12 +38,6 @@ enum Action {
         reason: String,
         /// Repository root.
         #[arg(long, default_value = ".")]
-        root: PathBuf,
-    },
-    /// Require corpus/index.json to match the tree; writes nothing.
-    Check {
-        /// Repository root.
-        #[arg(default_value = ".")]
         root: PathBuf,
     },
 }
@@ -166,72 +130,11 @@ fn required(value: Option<String>, option: &str) -> Result<String, String> {
 }
 
 fn execute(options: Options) -> Result<ExitCode, Box<dyn std::error::Error>> {
-    let corpus = match options.command {
-        Action::VerifyBatch { batch, root } => {
-            let corpus = examples::load(&root, &batch, examples::Limits::default())?;
-            let report = serde_json::json!({
-                "schema": 1,
-                "integrity": "verified",
-                "semantic_solver_run": false,
-                "batch": corpus.batch(),
-                "batch_sha256": corpus.batch_sha256(),
-                "index_sha256": corpus.index_sha256(),
-                "files": corpus.files().len(),
-                "cases": corpus.cases().len(),
-            });
-            write_json(&report)?;
-            return Ok(ExitCode::SUCCESS);
-        }
-        Action::Compare {
-            root,
-            clingo,
-            zetesis,
-            report,
-        } => {
-            let reference = std::path::absolute(clingo)?;
-            let native = std::path::absolute(zetesis)?;
-            let result = selected::run(&selected::Request {
-                corpus: &root,
-                reference: &reference,
-                native: &native,
-                report: &report,
-                execution: selected::NativeExecution::default(),
-                limits: selected::Limits::default(),
-            })?;
-            result.publish()?;
-            writeln!(
-                io::stdout().lock(),
-                "{}: {} selected cases; evidence {}",
-                if result.passed() { "pass" } else { "fail" },
-                result.cases().len(),
-                report.display()
-            )?;
-            return Ok(if result.passed() {
-                ExitCode::SUCCESS
-            } else {
-                ExitCode::FAILURE
-            });
-        }
-        Action::Verify { root } => curated::open(&root, Limits::default())?,
-        Action::Index { root } => return index(&root),
-        Action::Add(arguments) => return add(*arguments),
-        Action::Retire { ids, reason, root } => return retire(&root, &ids, &reason),
-        Action::Check { root } => return check(&root),
-    };
-    let report = serde_json::json!({"schema":1,"integrity":"verified","semantic_solver_run":false,"manifest_sha256":curated::MANIFEST_SHA256,"cases":corpus.cases().len(),"full_model_occurrences":corpus.cases().iter().map(|case|case.contract().full_models().len()).sum::<usize>()});
-    write_json(&report)?;
-    Ok(ExitCode::SUCCESS)
-}
-
-/// `zetesis-corpus index`: refresh the derived fields of the committed index.
-fn index(root: &Path) -> Result<ExitCode, Box<dyn std::error::Error>> {
-    let index = corpus_index::write(root)?;
-    done(&serde_json::json!({
-        "schema": 1,
-        "index": corpus_index::INDEX_PATH,
-        "entries": index.entries.len(),
-        "retired": index.retired.len(),
-    }))
+    match options.command {
+        Action::Check { root } => check(&root),
+        Action::Add(arguments) => add(*arguments),
+        Action::Retire { ids, reason, root } => retire(&root, &ids, &reason),
+    }
 }
 
 /// `zetesis-corpus add`: register one program and report its id.
@@ -273,7 +176,7 @@ fn retire(
     }))
 }
 
-/// `zetesis-corpus check`: require the committed index to be current.
+/// `zetesis-corpus check`: check the corpus against its registry.
 fn check(root: &Path) -> Result<ExitCode, Box<dyn std::error::Error>> {
     let summary = corpus_index::check(root)?;
     done(&serde_json::json!({

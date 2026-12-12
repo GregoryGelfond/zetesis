@@ -103,13 +103,16 @@ fn a_repeated_id_is_refused() {
 }
 
 #[test]
-fn a_changed_file_is_refused_by_its_recorded_digest() {
+fn a_file_is_sealed_with_the_digest_of_the_bytes_read() {
     let directory = repository(&[INSTANCE_ID]);
-    put(directory.path(), DOMAIN, "colour(X,blue) :- vertex(X).\n");
-    assert!(matches!(
-        load(directory.path(), "test", Limits::default()),
-        Err(Error::Digest { path, .. }) if path == DOMAIN
-    ));
+    let edited = "colour(X,blue) :- vertex(X).\n";
+    put(directory.path(), DOMAIN, edited);
+    let corpus = load(directory.path(), "test", Limits::default()).expect("loads");
+    let domain = corpus.files().iter().find(|file| file.path() == DOMAIN);
+    assert_eq!(
+        domain.expect("the domain is read").source_sha256(),
+        crate::digest::sha256(edited.as_bytes())
+    );
 }
 
 #[test]
@@ -192,7 +195,7 @@ fn the_source_ceiling_counts_every_distinct_file() {
 }
 
 /// The repository of [`repository`], with a program that includes the
-/// annotated standalone program, recorded in the index by hand: `add`
+/// annotated standalone program, registered in the index by hand: `add`
 /// refuses such an include, so only an edited index can hold one.
 fn including_a_program(ids: &[&str]) -> tempfile::TempDir {
     let directory = repository(&[]);
@@ -203,23 +206,11 @@ fn including_a_program(ids: &[&str]) -> tempfile::TempDir {
     let index_path = root.join(corpus_index::INDEX_PATH);
     let mut index: corpus_index::Index =
         serde_json::from_slice(&std::fs::read(&index_path).expect("an index")).expect("JSON");
-    let included = index.entries[1].files[0].clone();
     index.entries.push(corpus_index::Entry {
         id: "instances/parity/variant-01/01-twice".to_owned(),
         program: program.to_owned(),
         origin: Origin::Authored,
         aliases: Vec::new(),
-        files: vec![
-            corpus_index::File {
-                path: program.to_owned(),
-                sha256: crate::digest::sha256(text.as_bytes()),
-                includes: vec![corpus_index::Include {
-                    spelling: "../../../standalone/parity/variant-01.lp".to_owned(),
-                    target: STANDALONE.to_owned(),
-                }],
-            },
-            included,
-        ],
     });
     std::fs::write(&index_path, corpus_index::render(&index)).expect("written");
     batch(root, ids);
@@ -270,32 +261,14 @@ fn sharing_a_domain(ids: &[&str]) -> tempfile::TempDir {
 }
 
 #[test]
-fn a_stale_record_of_a_shared_file_is_refused_in_either_batch_order() {
+fn a_shared_file_is_read_once_in_either_batch_order() {
     let second = "instances/colouring/variant-01/02-edge";
     for ids in [[INSTANCE_ID, second], [second, INSTANCE_ID]] {
         let directory = sharing_a_domain(&ids);
-        edit_index(directory.path(), |index| {
-            let entry = index.entries.iter_mut().find(|entry| entry.id == second);
-            entry.expect("the second instance").files[1].sha256 = "00".repeat(32);
-        });
-        assert!(
-            load(directory.path(), "test", Limits::default()).is_err(),
-            "{ids:?}"
-        );
+        let corpus = load(directory.path(), "test", Limits::default()).expect("loads");
+        // The two instances and the domain model they share.
+        assert_eq!(corpus.files().len(), 3, "{ids:?}");
     }
-}
-
-#[test]
-fn a_listed_file_the_program_does_not_reach_is_refused() {
-    let directory = repository(&[STANDALONE_ID]);
-    edit_index(directory.path(), |index| {
-        let domain = index.entries[0].files[1].clone();
-        index.entries[1].files.push(domain);
-    });
-    assert!(matches!(
-        load(directory.path(), "test", Limits::default()),
-        Err(Error::Contract(detail)) if detail.contains("reaches")
-    ));
 }
 
 #[test]

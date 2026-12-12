@@ -1,4 +1,9 @@
 % Tseitin's parity formula on a connected 3-regular graph. Each edge is a free
+% @expect unsat
+% @count 0
+% @note Tseitin's parity formula on the 3-regular graph with p = 5: 10 vertices, 15 edge atoms and 40 constraints, four per vertex, with an odd total charge. Summing the vertex equations counts every edge twice, so no choice of edges satisfies them.
+% @note The constraints form a linear system over GF(2) that elimination refutes in polynomial time; resolution needs exponentially many steps on expanding graphs as p grows.
+%
 % choice, and at each vertex the exclusive-or of its three edges must equal the
 % vertex's charge. Vertex 0 has charge `odd` and every other vertex charge 0.
 % With `odd = 1` the charges' sum is odd, so no choice of edges satisfies every

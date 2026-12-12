@@ -1,14 +1,11 @@
-//! Tests of the schema 4 corpus index.
+//! Tests of the schema 5 corpus index, the registry.
 //!
 //! Each test but the first builds a small `corpus/` tree in a fresh
 //! directory and drives the index the way `zetesis-corpus` does.
 
 use std::path::{Path, PathBuf};
 
-use super::{
-    Error, INDEX_PATH, Origin, Registration, Source, add, build, check, first_difference, retire,
-    write,
-};
+use super::{Error, INDEX_PATH, Index, Origin, Registration, Source, add, check, parse, retire};
 
 const DOMAIN: &str = "corpus/domains/colouring/variant-01.lp";
 const INSTANCE: &str = "corpus/instances/colouring/variant-01/01-triangle.lp";
@@ -68,9 +65,13 @@ fn registered() -> tempfile::TempDir {
     directory
 }
 
+/// The committed index of the tree at `root`.
+fn committed(root: &Path) -> Index {
+    parse(&std::fs::read(root.join(INDEX_PATH)).expect("the index")).expect("an index")
+}
+
 fn ids(root: &Path) -> Vec<String> {
-    build(root)
-        .expect("the index builds")
+    committed(root)
         .entries
         .into_iter()
         .map(|entry| entry.id)
@@ -78,10 +79,10 @@ fn ids(root: &Path) -> Vec<String> {
 }
 
 #[test]
-fn the_committed_corpus_index_is_current() {
-    let summary = check(&repository()).expect("the committed index is current");
-    assert_eq!(summary.entries, 161);
-    assert_eq!(summary.retired, 97);
+fn the_committed_corpus_passes_check() {
+    let summary = check(&repository()).expect("the committed corpus passes");
+    assert_eq!(summary.entries, 160);
+    assert_eq!(summary.retired, 98);
 }
 
 #[test]
@@ -97,19 +98,6 @@ fn add_names_a_program_by_its_path_inside_the_corpus() {
 }
 
 #[test]
-fn an_entry_records_the_files_its_program_includes() {
-    let directory = registered();
-    let index = build(directory.path()).expect("the index builds");
-    let paths: Vec<&str> = index.entries[0]
-        .files
-        .iter()
-        .map(|file| file.path.as_str())
-        .collect();
-    assert_eq!(paths, [INSTANCE, DOMAIN]);
-    assert_eq!(index.entries[0].files[0].includes[0].target, DOMAIN);
-}
-
-#[test]
 fn check_accepts_the_index_that_add_wrote() {
     let directory = registered();
     let summary = check(directory.path()).expect("the written index is current");
@@ -117,38 +105,34 @@ fn check_accepts_the_index_that_add_wrote() {
 }
 
 #[test]
-fn a_moved_program_keeps_its_id_and_gains_its_old_path_as_alias() {
+fn an_edited_program_keeps_its_id() {
     let directory = registered();
-    let moved = "corpus/standalone/parity/variant-02.lp";
-    std::fs::rename(
-        directory.path().join(STANDALONE),
-        directory.path().join(moved),
-    )
-    .expect("moved");
-    let index = write(directory.path()).expect("the move is recorded");
-    let entry = &index.entries[1];
-    assert_eq!(entry.id, "standalone/parity/variant-01");
-    assert_eq!(entry.program, moved);
-    assert_eq!(entry.aliases, [STANDALONE]);
+    append(directory.path(), STANDALONE, "q :- not p.\n");
+    check(directory.path()).expect("the edited program passes");
+    assert_eq!(ids(directory.path())[1], "standalone/parity/variant-01");
 }
 
 #[test]
-fn a_program_whose_bytes_changed_is_refused() {
+fn a_program_whose_header_contract_is_refused_is_refused() {
     let directory = registered();
-    append(directory.path(), STANDALONE, "q :- not p.\n");
+    put(
+        directory.path(),
+        STANDALONE,
+        "% @expect maybe\np :- not q.\n",
+    );
     assert!(matches!(
-        build(directory.path()),
-        Err(Error::Changed { id }) if id == "standalone/parity/variant-01"
+        check(directory.path()),
+        Err(Error::Contract { path, .. }) if path == STANDALONE
     ));
 }
 
 #[test]
-fn a_change_to_an_included_file_is_refused_for_the_including_program() {
+fn an_included_file_with_an_annotation_is_refused() {
     let directory = registered();
-    append(directory.path(), DOMAIN, "% edited\n");
+    append(directory.path(), DOMAIN, "% @expect sat\n");
     assert!(matches!(
-        build(directory.path()),
-        Err(Error::Changed { id }) if id == "instances/colouring/variant-01/01-triangle"
+        check(directory.path()),
+        Err(Error::Contract { path, .. }) if path == DOMAIN
     ));
 }
 
@@ -157,7 +141,7 @@ fn a_registered_program_that_is_gone_is_refused() {
     let directory = registered();
     std::fs::remove_file(directory.path().join(STANDALONE)).expect("removed");
     assert!(matches!(
-        build(directory.path()),
+        check(directory.path()),
         Err(Error::Vanished { id }) if id == "standalone/parity/variant-01"
     ));
 }
@@ -167,7 +151,7 @@ fn an_unregistered_program_is_refused() {
     let directory = tree();
     add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]).expect("one registers");
     assert!(matches!(
-        build(directory.path()),
+        check(directory.path()),
         Err(Error::Unregistered { paths }) if paths == [STANDALONE]
     ));
 }
@@ -178,7 +162,7 @@ fn a_domain_file_no_program_includes_is_an_orphan() {
     let unused = "corpus/domains/colouring/variant-02.lp";
     put(directory.path(), unused, "colour(X,blue) :- vertex(X).\n");
     assert!(matches!(
-        build(directory.path()),
+        check(directory.path()),
         Err(Error::Orphan { paths }) if paths == [unused]
     ));
 }
@@ -204,7 +188,7 @@ fn add_refuses_a_domain_file_whose_origin_is_recorded() {
 #[test]
 fn add_records_the_origin_of_a_domain_file() {
     let directory = registered();
-    let index = build(directory.path()).expect("builds");
+    let index = committed(directory.path());
     assert_eq!(index.included[0].path, DOMAIN);
 }
 
@@ -217,37 +201,15 @@ fn a_domain_file_without_an_origin_is_refused() {
     )
     .expect("registers");
     assert!(matches!(
-        build(directory.path()),
+        check(directory.path()),
         Err(Error::Unrecorded { paths }) if paths == [DOMAIN]
     ));
 }
 
 #[test]
-fn an_unedited_taken_domain_file_must_have_the_taken_digest() {
-    let directory = tree();
-    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
-    let domain = Registration {
-        program: DOMAIN.to_owned(),
-        ..taken("corpus/licenses/example.LICENSE", "00".repeat(32))
-    };
-    let result = add(
-        directory.path(),
-        vec![domain, authored(INSTANCE), authored(STANDALONE)],
-    );
-    assert!(matches!(result, Err(Error::Digest { path, .. }) if path == DOMAIN));
-}
-
-#[test]
 fn a_replacement_retires_the_old_id_with_a_link_to_the_new() {
     let directory = registered();
-    append(directory.path(), STANDALONE, "% edited\n");
-    let renamed = "corpus/standalone/parity/variant-02.lp";
-    std::fs::rename(
-        directory.path().join(STANDALONE),
-        directory.path().join(renamed),
-    )
-    .expect("moved");
-    // The edited program is a new program: the old id cannot follow it.
+    let renamed = move_parity(directory.path(), MOVED);
     let index = replace_parity(directory.path(), renamed);
     let retired = &index.retired[0];
     assert_eq!(retired.id, "standalone/parity/variant-01");
@@ -258,22 +220,41 @@ fn a_replacement_retires_the_old_id_with_a_link_to_the_new() {
 }
 
 #[test]
-fn a_program_edited_in_place_is_replaced_under_a_new_id() {
+fn a_replacement_at_the_programs_own_path_is_refused() {
+    // An edited program keeps its id, so it is never replaced in place.
     let directory = registered();
-    append(directory.path(), STANDALONE, "% edited\n");
-    let index = replace_parity(directory.path(), STANDALONE);
-    assert_eq!(
-        index.retired[0].replaced_by.as_deref(),
-        Some("standalone/parity/variant-01~2")
+    let result = add(
+        directory.path(),
+        vec![Registration {
+            replaces: Some((
+                "standalone/parity/variant-01".to_owned(),
+                "edited".to_owned(),
+            )),
+            ..authored(STANDALONE)
+        }],
     );
+    assert!(matches!(result, Err(Error::Registered { path }) if path == STANDALONE));
 }
 
 #[test]
 fn check_accepts_the_index_a_replacement_wrote() {
     let directory = registered();
-    append(directory.path(), STANDALONE, "% edited\n");
-    replace_parity(directory.path(), STANDALONE);
+    let renamed = move_parity(directory.path(), MOVED);
+    replace_parity(directory.path(), renamed);
     assert!(check(directory.path()).is_ok());
+}
+
+/// The second place the parity program moves to.
+const MOVED: &str = "corpus/standalone/parity/variant-02.lp";
+
+/// Move the parity program from wherever `current` finds it to `to`.
+fn move_parity<'a>(root: &Path, to: &'a str) -> &'a str {
+    let from = [STANDALONE, MOVED, "corpus/standalone/parity/variant-03.lp"]
+        .into_iter()
+        .find(|path| root.join(path).exists())
+        .expect("the parity program exists");
+    std::fs::rename(root.join(from), root.join(to)).expect("moved");
+    to
 }
 
 /// Register `program` through `add` as replacing the parity program's id.
@@ -294,35 +275,35 @@ fn replace_parity(root: &Path, program: &str) -> super::Index {
 #[test]
 fn a_replacement_can_itself_be_replaced() {
     let directory = registered();
-    append(directory.path(), STANDALONE, "% edited\n");
-    replace_parity(directory.path(), STANDALONE);
-    append(directory.path(), STANDALONE, "% edited again\n");
+    let renamed = move_parity(directory.path(), MOVED);
+    replace_parity(directory.path(), renamed);
+    let again = move_parity(directory.path(), "corpus/standalone/parity/variant-03.lp");
     let index = add(
         directory.path(),
         vec![Registration {
             replaces: Some((
-                "standalone/parity/variant-01~2".to_owned(),
-                "edited again".to_owned(),
+                "standalone/parity/variant-02".to_owned(),
+                "moved again".to_owned(),
             )),
-            ..authored(STANDALONE)
+            ..authored(again)
         }],
     )
     .expect("the second replacement registers");
     assert_eq!(
         index.retired[1].replaced_by.as_deref(),
-        Some("standalone/parity/variant-01~3")
+        Some("standalone/parity/variant-03")
     );
 }
 
 #[test]
 fn a_replacement_can_itself_be_retired() {
     let directory = registered();
-    append(directory.path(), STANDALONE, "% edited\n");
-    replace_parity(directory.path(), STANDALONE);
-    std::fs::remove_file(directory.path().join(STANDALONE)).expect("removed");
+    let renamed = move_parity(directory.path(), MOVED);
+    replace_parity(directory.path(), renamed);
+    std::fs::remove_file(directory.path().join(renamed)).expect("removed");
     retire(
         directory.path(),
-        &["standalone/parity/variant-01~2".to_owned()],
+        &["standalone/parity/variant-02".to_owned()],
         "withdrawn",
     )
     .expect("retired");
@@ -342,51 +323,59 @@ fn retire_accepts_an_id_whose_program_is_gone() {
     assert!(check(directory.path()).is_ok());
 }
 
+/// A tree with both programs registered, the standalone one with the
+/// alias [`OLD`].
+fn aliased() -> tempfile::TempDir {
+    let directory = tree();
+    add(
+        directory.path(),
+        vec![
+            authored(DOMAIN),
+            authored(INSTANCE),
+            Registration {
+                aliases: vec![OLD.to_owned()],
+                ..authored(STANDALONE)
+            },
+        ],
+    )
+    .expect("the programs register");
+    directory
+}
+
+/// An earlier name of the standalone program.
+const OLD: &str = "examples/parity.lp";
+
 #[test]
 fn a_retired_id_keeps_the_aliases_of_its_entry() {
-    let directory = registered();
-    let moved = "corpus/standalone/parity/variant-02.lp";
-    std::fs::rename(
-        directory.path().join(STANDALONE),
-        directory.path().join(moved),
-    )
-    .expect("moved");
-    write(directory.path()).expect("the move is recorded");
+    let directory = aliased();
     let index = retire(
         directory.path(),
         &["standalone/parity/variant-01".to_owned()],
         "withdrawn",
     )
     .expect("retired");
-    assert_eq!(index.retired[0].aliases, [STANDALONE]);
+    assert_eq!(index.retired[0].aliases, [OLD]);
 }
 
 #[test]
 fn an_alias_of_a_retired_id_is_not_claimed_again() {
-    let directory = registered();
-    let moved = "corpus/standalone/parity/variant-02.lp";
-    std::fs::rename(
-        directory.path().join(STANDALONE),
-        directory.path().join(moved),
-    )
-    .expect("moved");
-    write(directory.path()).expect("the move is recorded");
-    std::fs::remove_file(directory.path().join(moved)).expect("removed");
+    let directory = aliased();
+    std::fs::remove_file(directory.path().join(STANDALONE)).expect("removed");
     retire(
         directory.path(),
         &["standalone/parity/variant-01".to_owned()],
         "withdrawn",
     )
     .expect("retired");
-    put(directory.path(), moved, "% @expect sat\nr.\n");
+    put(directory.path(), MOVED, "% @expect sat\nr.\n");
     let result = add(
         directory.path(),
         vec![Registration {
-            aliases: vec![STANDALONE.to_owned()],
-            ..authored(moved)
+            aliases: vec![OLD.to_owned()],
+            ..authored(MOVED)
         }],
     );
-    assert!(matches!(result, Err(Error::Duplicate { value }) if value == STANDALONE));
+    assert!(matches!(result, Err(Error::Duplicate { value }) if value == OLD));
 }
 
 #[test]
@@ -461,16 +450,16 @@ fn a_retired_id_is_not_given_again() {
 fn an_index_of_another_schema_is_refused() {
     let directory = registered();
     let text = std::fs::read_to_string(directory.path().join(INDEX_PATH)).expect("the index");
-    let older = text.replacen("\"schema_version\": 4", "\"schema_version\": 3", 1);
+    let older = text.replacen("\"schema_version\": 5", "\"schema_version\": 4", 1);
     std::fs::write(directory.path().join(INDEX_PATH), older).expect("written");
     assert!(matches!(
-        build(directory.path()),
-        Err(Error::Schema { found: 3 })
+        check(directory.path()),
+        Err(Error::Schema { found: 4 })
     ));
 }
 
 #[test]
-fn check_refuses_an_index_that_differs_from_the_tree() {
+fn check_refuses_a_moved_program_as_vanished() {
     let directory = registered();
     let moved = "corpus/standalone/parity/variant-02.lp";
     std::fs::rename(
@@ -478,7 +467,10 @@ fn check_refuses_an_index_that_differs_from_the_tree() {
         directory.path().join(moved),
     )
     .expect("moved");
-    assert!(matches!(check(directory.path()), Err(Error::Stale { .. })));
+    assert!(matches!(
+        check(directory.path()),
+        Err(Error::Vanished { id }) if id == "standalone/parity/variant-01"
+    ));
 }
 
 #[test]
@@ -501,13 +493,13 @@ fn check_writes_nothing() {
 fn an_alias_equal_to_another_id_is_refused() {
     let directory = registered();
     let text = std::fs::read_to_string(directory.path().join(INDEX_PATH)).expect("the index");
-    let mut index: super::Index = serde_json::from_str(&text).expect("an index");
+    let mut index: Index = serde_json::from_str(&text).expect("an index");
     index.entries[1]
         .aliases
         .push("instances/colouring/variant-01/01-triangle".to_owned());
     std::fs::write(directory.path().join(INDEX_PATH), super::render(&index)).expect("written");
     assert!(matches!(
-        build(directory.path()),
+        check(directory.path()),
         Err(Error::Duplicate { .. })
     ));
 }
@@ -538,7 +530,7 @@ fn a_taken_origin_is_written_with_its_source() {
         ],
     )
     .expect("registers");
-    let index = build(directory.path()).expect("builds");
+    let index = committed(directory.path());
     assert_eq!(index.entries[1].origin, Origin::Taken { source });
 }
 
@@ -576,30 +568,15 @@ fn a_taken_origin_without_its_licence_file_is_refused() {
 }
 
 #[test]
-fn an_unedited_taken_program_must_have_the_taken_digest() {
-    let directory = tree();
-    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
-    let result = add(
-        directory.path(),
-        vec![
-            authored(DOMAIN),
-            authored(INSTANCE),
-            taken("corpus/licenses/example.LICENSE", "00".repeat(32)),
-        ],
-    );
-    assert!(matches!(result, Err(Error::Digest { path, .. }) if path == STANDALONE));
-}
-
-#[test]
 fn an_include_of_a_runnable_program_is_refused() {
     let directory = tree();
     put(
         directory.path(),
-        "corpus/standalone/parity/variant-02.lp",
+        MOVED,
         "% @expect sat\n#include \"variant-01.lp\".\n",
     );
     assert!(matches!(
-        add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]),
+        add(directory.path(), vec![authored(MOVED)]),
         Err(Error::Include { .. })
     ));
 }
@@ -662,11 +639,4 @@ fn an_include_that_cancels_a_folder_it_names_is_refused() {
         add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]),
         Err(Error::Include { .. })
     ));
-}
-
-#[test]
-fn the_first_difference_is_counted_in_lines_from_one() {
-    assert_eq!(first_difference(b"a\nb\nc\n", b"a\nb\nc\n"), 4);
-    assert_eq!(first_difference(b"a\nb\n", b"a\nx\n"), 2);
-    assert_eq!(first_difference(b"a", b"b"), 1);
 }

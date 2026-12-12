@@ -18,8 +18,23 @@ batches under `corpus/batches/` and each contract in its program's header.
 - The "original view" of the corpus comparison (`zetesis-validate --corpus`
   and `--manifest`), which compared cleaned copies with originals. With one
   copy of each program there is nothing to compare.
-- `zetesis-corpus verify-examples`. `zetesis-corpus verify-batch [BATCH]`
-  replaces it and reports the batch and index digests.
+- `zetesis-corpus verify-examples`, `verify-batch`, `verify`, `compare` and
+  `index`. `zetesis-corpus` keeps `check`, `add` and `retire`.
+- The index's derived fields: each entry's file list, digests and include
+  closures. The index is schema 5, the registry only; an edited program keeps
+  its id, and a run seals the bytes it reads.
+- The curated campaign: `zetesis_validation::curated`, the `selected` comparison
+  (`selected::run`, its `Request`, `Report` and `Limits`) and
+  `validation/upstream/clingo-5.8.2/` with its manifest, assertion excerpts
+  and C++ decoder. The 24 programs are the `curated` batch, each with the
+  contract its clingo test asserted written once into its header; their
+  origin records cite the tests. The shared execution types stay in
+  `selected`.
+- The contracts of the campaign programs that lived only in manifests under
+  `examples/`: each is now in its program's header. The manifests still
+  repeat them until batches replace the manifests.
+- The reconstructed Vaelii n-queens program (`queens12`), retired: a board of
+  another size is a `#const` override of a kr-domains encoding.
 - The opt-in test `example_parity::`, which compared the originals with the
   cleaned copies under clingo. `batch_contracts::` replaces its contract half:
   every program of the correctness batch against its header contract, under
@@ -32,7 +47,7 @@ batches under `corpus/batches/` and each contract in its program's header.
 ### Changed
 
 - The `corpus` benchmark suite is the 94-program correctness batch and the two
-  Vaelii bundles: 116 cases. It was 117 with Family Crossing.
+  Vaelii bundles: 115 cases. It was 117 with Family Crossing and `queens12`.
 - Performance and matrix reports record `batch_sha256` where they recorded
   `manifest_sha256`. Their input seals name the batch file and
   `corpus/index.json` in place of the manifest and its licence.
@@ -47,11 +62,8 @@ batches under `corpus/batches/` and each contract in its program's header.
 - Case paths are repository-relative (`corpus/standalone/n-queens/variant-01.lp`).
   The roots of `zetesis test corpus`, `zetesis test scalability`,
   `zetesis-bench run` and `--examples` default to the repository root `.`.
-- `curated::open` takes the repository root. The curated manifest's case paths
-  name corpus files, and its licence path is repository-relative; the 24
-  programs are byte for byte the ones the assertions decode to.
 - `scripts/byte-identity.sh` reads a batch (`--batch NAME`, default
-  `correctness`) and takes each digest from the index. `--manifest` remains
+  `correctness`) and seals each file a case reads as it reads it. `--manifest` remains
   for its own self-test fixtures.
 - The n-queens variant 01 program sets its size with `#const n = 8.`, the edit
   its cleaned copy recorded, so that a workload can amend the size.
