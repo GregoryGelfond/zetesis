@@ -15,6 +15,7 @@ pub struct Source {
     path: String,
     sha256: String,
     includes: Vec<String>,
+    parsed: Vec<corpus_index::Include>,
     text: String,
 }
 impl Source {
@@ -160,10 +161,10 @@ pub(super) fn load(root: &Path, name: &str, limits: Limits) -> Result<Corpus, Er
     let index_bytes = read(
         &root,
         corpus_index::INDEX_PATH,
-        corpus_index::MAX_FILE_BYTES,
+        limits.manifest_bytes.min(corpus_index::MAX_FILE_BYTES),
         Resource::ManifestBytes,
     )?;
-    let index: corpus_index::Index = serde_json::from_slice(&index_bytes).map_err(Error::Json)?;
+    let index = corpus_index::parse(&index_bytes).map_err(Error::Index)?;
     let entries: BTreeMap<&str, &corpus_index::Entry> = index
         .entries
         .iter()
@@ -198,10 +199,11 @@ struct Totals {
     symbols: u128,
 }
 
-/// Read the files of `entry` not read yet into `files`, and its case. Each
-/// file read has the digest the index records and the includes its text
-/// gives; each include names a file the entry lists; and no file but the
-/// program carries annotations, checked on every use, so acceptance does not
+/// Read the files of `entry` not read yet into `files`, and its case. Every
+/// record of a file, cached or not, must have the file's verified digest and
+/// includes; the files the program reaches through them must be exactly the
+/// entry's list, in discovery order; and no file but the program carries
+/// annotations. All of it is checked on every use, so acceptance does not
 /// depend on batch order.
 fn case(
     root: &Path,
@@ -215,24 +217,32 @@ fn case(
         .first()
         .filter(|file| file.path == entry.program)
         .ok_or_else(|| Error::Contract(format!("{} does not list its program first", entry.id)))?;
-    let listed: BTreeSet<&str> = entry.files.iter().map(|file| file.path.as_str()).collect();
     for file in &entry.files {
         if !files.contains_key(&file.path) {
             files.insert(file.path.clone(), source(root, file, totals, limits)?);
         }
-        if file.path != entry.program {
-            annotations::none(&file.path, files[&file.path].source())?;
-        }
-        if let Some(include) = file
-            .includes
-            .iter()
-            .find(|include| !listed.contains(include.target.as_str()))
-        {
+        let verified = &files[&file.path];
+        if file.sha256 != verified.sha256 || file.includes != verified.parsed {
             return Err(Error::Contract(format!(
-                "{} includes {}, which {} does not list",
-                file.path, include.target, entry.id
+                "{} records {} other than its bytes give",
+                entry.id, file.path
             )));
         }
+        if file.path != entry.program {
+            annotations::none(&file.path, verified.source())?;
+        }
+    }
+    let reached = reached(&entry.program, files);
+    if !entry
+        .files
+        .iter()
+        .map(|file| file.path.as_str())
+        .eq(reached.iter().map(String::as_str))
+    {
+        return Err(Error::Contract(format!(
+            "{} lists other files than its program reaches",
+            entry.id
+        )));
     }
     let contract = annotations::contract(&entry.program, files[&entry.program].source())?;
     totals.symbols += contract
@@ -255,6 +265,25 @@ fn case(
     })
 }
 
+/// The files `program` reaches through the verified includes of `files`,
+/// each once, in breadth-first discovery order, as the index records them.
+fn reached(program: &str, files: &BTreeMap<String, Source>) -> Vec<String> {
+    let mut seen = BTreeSet::from([program.to_owned()]);
+    let mut queue = std::collections::VecDeque::from([program.to_owned()]);
+    let mut order = Vec::new();
+    while let Some(path) = queue.pop_front() {
+        if let Some(source) = files.get(&path) {
+            for include in &source.parsed {
+                if seen.insert(include.target.clone()) {
+                    queue.push_back(include.target.clone());
+                }
+            }
+        }
+        order.push(path);
+    }
+    order
+}
+
 /// Read `file` within the limits: its bytes must have the recorded digest,
 /// and its text the recorded includes.
 fn source(
@@ -273,20 +302,15 @@ fn source(
         totals.bytes,
         limits.total_source_bytes,
     )?;
-    if corpus_index::includes(&file.path, &bytes).map_err(Error::Index)? != file.includes {
-        return Err(Error::Contract(format!(
-            "{}: the index records other includes than its text gives",
-            file.path
-        )));
-    }
+    let parsed = corpus_index::includes(&file.path, &bytes).map_err(Error::Index)?;
     Ok(Source {
         path: file.path.clone(),
         sha256: file.sha256.clone(),
-        includes: file
-            .includes
+        includes: parsed
             .iter()
             .map(|include| include.spelling.clone())
             .collect(),
+        parsed,
         text: String::from_utf8(bytes).map_err(Error::Utf8)?,
     })
 }

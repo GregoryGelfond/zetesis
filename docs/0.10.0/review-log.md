@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 138 |
+| Defects the review caught | 149 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -367,3 +367,20 @@ states it. That rule is not reviewed.
 | 10 | P2 | Loading a batch scans the whole tree without a bound | Fixed: the loader verifies only the selected closures, within the batch's limits |
 | 11 | P2 | An included file's annotations are not checked on a cache hit | Fixed: checked on every use; an include of a runnable program is refused |
 | 12 | P3 | The scalability options' root is documented as `corpus` | Fixed: both options name the repository root |
+
+Re-review of `d1d1d0245`. Fixed in the next commit, after the one re-review
+and not reviewed again. All eleven are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 13 | P1 | Replacement links are checked before the set-aside ids return | Fixed: links are checked after every id is back; a replacement may itself be replaced or retired (tests) |
+| 14 | P1 | Performance comparisons read the batch seal as the corpus identity, but the batch holds only ids | Fixed: every input seal after the executables (batch, index, sources) must be equal across reports (test) |
+| 15 | P2 | A cached file's record is not compared with another entry's record of it | Fixed: each record is compared with the verified file on every use, in either batch order (test) |
+| 16 | P2 | An entry may list files its program does not reach | Fixed: the list must equal the files reached through the verified includes, in discovery order (test) |
+| 17 | P2 | The batch loader skips the index's schema and uniqueness checks | Fixed: one index parser checks both for every reader (test) |
+| 18 | P2 | The index is read beyond the caller's metadata limit | Fixed: the smaller of the caller's limit and the index's own (test) |
+| 19 | P2 | An include may name a folder and cancel it (`missing/..`) | Fixed: refused, as clingo would refuse a missing folder (test) |
+| 20 | P2 | The old names of the 94 replaced ids sit on their replacements | Fixed: moved to the retired records, whose links name the replacements; every old name still resolves |
+| 21 | P2 | The 14 taken domain models have no origin record | Fixed: the index records the origin of every domain and shared file; `check` refuses a file without one; `add` records a new one (tests) |
+| 22 | P2 | A taken digest with edits is not checked for form | Fixed: always 64 lowercase hexadecimal digits (test) |
+| 23 | P2 | Comparison guides use the old root and case paths | Fixed: `.` as root and `corpus/...` case paths |

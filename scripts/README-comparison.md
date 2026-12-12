@@ -4,23 +4,24 @@ Use the installed `zetesis-bench run` command in a quiet measurement window afte
 qualification. Sources, solver executables and report destinations are explicit:
 
 ```sh
-zetesis-bench run corpus --suite baseline \
+zetesis-bench run . --suite baseline \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report /new/path/baseline.json
 
-zetesis-bench run corpus \
-  --case scenarios/shortest-path/variant-01/01-basic.lp \
-  --case standalone/send-money/send-money.lp \
+zetesis-bench run . \
+  --case corpus/instances/shortest-path/variant-01/01-basic.lp \
+  --case corpus/standalone/send-money/variant-01.lp \
   --memory-runs 5 --warmups 3 --repetitions 21 \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report /new/path/selected.json
 ```
 
 The named baseline contains SEND, queens02 and task allocation. `--suite queens`
-contains all six unchanged eight-queens encodings. Repeated `--case` selects any
-one through 95 distinct cases of the suite, here the whole sealed clean corpus,
-including optimized and inconsistent inputs. Original contracts survive as typed
-manifest data; removed test annotations never become solver directives.
+contains all six unchanged eight-queens encodings. Repeated `--case` selects
+distinct cases of the suite by their paths from the repository root, here
+programs of the correctness batch, including optimized and inconsistent inputs.
+Each program's contract is the one its header states; annotations are comments
+to a solver and never become solver directives.
 
 Native runs use `solve --all --json --stats` with the requested profile, by
 default the CPU, automatic grounding, the automatic reduct oracle, one

@@ -84,7 +84,9 @@ pub(super) fn reconcile(
         .map(|(item, _)| item.program)
         .collect();
     let index = Index { entries, ..prior };
-    unique(&index)?;
+    // Links are checked on the completed registry, by the caller: an entry
+    // set aside may be a link's target until it is retired.
+    names(&index)?;
     Ok((index, unregistered, set_aside))
 }
 
@@ -147,7 +149,7 @@ pub(super) fn register(
         aliases,
         files,
     });
-    unique(index)?;
+    names(index)?;
     Ok(id)
 }
 
@@ -177,8 +179,16 @@ fn fresh(proposed: &str, reserved: &BTreeSet<String>) -> String {
         .expect("more candidates than reserved ids")
 }
 
-/// Refuse an id, alias or retired id that names two things.
+/// Refuse an id, alias or retired id that names two things, or a
+/// replacement link that names no id or returns to an id it has passed. For
+/// a completed registry only.
 pub(super) fn unique(index: &Index) -> Result<(), Error> {
+    names(index)?;
+    replacements(index)
+}
+
+/// Refuse an id, alias or retired id that names two things.
+fn names(index: &Index) -> Result<(), Error> {
     let mut names = BTreeSet::new();
     let mut claim = |name: &str| {
         if names.insert(name.to_owned()) {
@@ -201,7 +211,7 @@ pub(super) fn unique(index: &Index) -> Result<(), Error> {
             claim(alias)?;
         }
     }
-    replacements(index)
+    Ok(())
 }
 
 /// Refuse a replacement link that names no id, or a chain of links that

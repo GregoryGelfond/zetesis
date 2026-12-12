@@ -164,10 +164,10 @@ See [execution contracts](src/corpus_comparison/execution/tests.rs) and
 ## Measure ordinary solves and execution matrices
 
 ```sh
-zetesis-bench run corpus --suite baseline \
+zetesis-bench run . --suite baseline \
   --zetesis /path/to/zetesis --clingo /path/to/clingo --report target/baseline.json
 
-zetesis-bench run corpus \
+zetesis-bench run . \
   --compare-backends cpu,metal --compare-grounders \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report target/execution-matrix.json

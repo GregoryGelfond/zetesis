@@ -30,7 +30,7 @@ use crate::digest::sha256;
 
 pub use batch::{BATCHES, Profile};
 pub(crate) use batch::{Refusal, parse as parse_batch, path as batch_path, valid_name};
-pub use model::{Entry, File, Include, Index, Origin, Retired, SCHEMA_VERSION, Source};
+pub use model::{Entry, File, Include, Included, Index, Origin, Retired, SCHEMA_VERSION, Source};
 
 /// The corpus tree, relative to the repository root.
 pub const CORPUS: &str = "corpus";
@@ -157,11 +157,27 @@ pub enum Error {
         /// The id.
         id: String,
     },
-    /// A taken program's licence is not a regular file under [`LICENSES`].
+    /// A taken file's licence is not a regular file under [`LICENSES`].
     License {
-        /// The id.
+        /// The id, or the path of a domain or shared file.
         id: String,
         /// The licence path recorded.
+        path: String,
+    },
+    /// A taken file's recorded digest is not 64 lowercase hexadecimal
+    /// digits.
+    TakenDigest {
+        /// The id, or the path of a domain or shared file.
+        id: String,
+    },
+    /// Domain or shared files with no origin record.
+    Unrecorded {
+        /// Their repository-relative paths.
+        paths: Vec<String>,
+    },
+    /// An origin record names no domain or shared file of the tree.
+    Unknown {
+        /// The path it names.
         path: String,
     },
     /// A batch file is refused, or lists an id that is no live entry.
@@ -293,6 +309,19 @@ impl fmt::Display for Error {
                 formatter,
                 "the replacement of retired `{id}` names no id, or its links form a cycle"
             ),
+            Self::Unrecorded { paths } => write!(
+                formatter,
+                "no origin is recorded for {}; record each with `zetesis-corpus add`",
+                paths.join(", ")
+            ),
+            Self::Unknown { path } => write!(
+                formatter,
+                "an origin is recorded for {path}, which is no domain or shared file"
+            ),
+            Self::TakenDigest { id } => write!(
+                formatter,
+                "`{id}` records a taken digest that is not a SHA-256 in lowercase hexadecimal"
+            ),
             Self::License { id, path } => write!(
                 formatter,
                 "`{id}` records the licence {path}, which is no file under {LICENSES}/"
@@ -357,16 +386,37 @@ fn reconcile(root: &Path, aside: &BTreeSet<String>) -> Result<Reconciled, Error>
     let prior = committed(root)?.unwrap_or(Index {
         schema_version: SCHEMA_VERSION,
         entries: Vec::new(),
+        included: Vec::new(),
         retired: Vec::new(),
     });
-    let (found, orphans) = collect::tree(root)?;
+    let collect::Tree {
+        found,
+        orphans,
+        includable,
+    } = collect::tree(root)?;
     let (index, unregistered, set_aside) = registry::reconcile(prior, found, aside)?;
-    Ok((index, unregistered, orphans, set_aside))
+    Ok(Reconciled {
+        index,
+        unregistered,
+        orphans,
+        includable,
+        set_aside,
+    })
 }
 
-/// What [`reconcile`] gives: the registry, the unregistered programs, the
-/// orphan files and the entries set aside.
-type Reconciled = (Index, Vec<String>, Vec<String>, Vec<Entry>);
+/// What [`reconcile`] gives.
+struct Reconciled {
+    /// The registry, without the entries set aside.
+    index: Index,
+    /// Runnable programs no id names.
+    unregistered: Vec<String>,
+    /// ASP files no program includes.
+    orphans: Vec<String>,
+    /// Every domain or shared file of the tree.
+    includable: Vec<String>,
+    /// The entries set aside, unmatched.
+    set_aside: Vec<Entry>,
+}
 
 /// The index the tree under the repository `root` gives: the committed
 /// registry, with its derived fields recomputed.
@@ -378,26 +428,80 @@ type Reconciled = (Index, Vec<String>, Vec<String>, Vec<Entry>);
 /// taken.
 pub fn build(root: &Path) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let (index, unregistered, orphans, _) = reconcile(&root, &BTreeSet::new())?;
-    if !unregistered.is_empty() {
+    let reconciled = reconcile(&root, &BTreeSet::new())?;
+    if !reconciled.unregistered.is_empty() {
         return Err(Error::Unregistered {
-            paths: unregistered,
+            paths: reconciled.unregistered,
         });
     }
-    if !orphans.is_empty() {
-        return Err(Error::Orphan { paths: orphans });
+    if !reconciled.orphans.is_empty() {
+        return Err(Error::Orphan {
+            paths: reconciled.orphans,
+        });
     }
+    let index = reconciled.index;
+    recorded(&index, &reconciled.includable)?;
+    registry::unique(&index)?;
     origins(&root, &index)?;
     Ok(index)
 }
 
-/// Refuse a taken program whose licence is not a regular file under
-/// [`LICENSES`] ([`Error::License`]), or whose bytes, recorded as taken
+/// Refuse a domain or shared file with no origin record or more than one
+/// ([`Error::Unrecorded`]), and a record that names no such file
+/// ([`Error::Unknown`]).
+fn recorded(index: &Index, includable: &[String]) -> Result<(), Error> {
+    let mut records = BTreeSet::new();
+    for record in &index.included {
+        if !includable.contains(&record.path) {
+            return Err(Error::Unknown {
+                path: record.path.clone(),
+            });
+        }
+        if !records.insert(record.path.as_str()) {
+            return Err(Error::Duplicate {
+                value: record.path.clone(),
+            });
+        }
+    }
+    let unrecorded: Vec<String> = includable
+        .iter()
+        .filter(|path| !records.contains(path.as_str()))
+        .cloned()
+        .collect();
+    if unrecorded.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::Unrecorded { paths: unrecorded })
+    }
+}
+
+/// Refuse a taken file, program or included file, whose licence is not a
+/// regular file under [`LICENSES`] ([`Error::License`]), whose taken digest
+/// is malformed ([`Error::TakenDigest`]), or whose bytes, recorded as taken
 /// without edits, differ from those taken ([`Error::Digest`]).
 fn origins(root: &Path, index: &Index) -> Result<(), Error> {
-    for entry in &index.entries {
-        let Origin::Taken { source } = &entry.origin else {
+    let digests: std::collections::BTreeMap<&str, &str> = index
+        .entries
+        .iter()
+        .flat_map(|entry| &entry.files)
+        .map(|file| (file.path.as_str(), file.sha256.as_str()))
+        .collect();
+    let programs = index
+        .entries
+        .iter()
+        .map(|entry| (entry.id.as_str(), entry.program.as_str(), &entry.origin));
+    let included = index
+        .included
+        .iter()
+        .map(|record| (record.path.as_str(), record.path.as_str(), &record.origin));
+    for (name, path, origin) in programs.chain(included) {
+        let Origin::Taken { source } = origin else {
             continue;
+        };
+        let entry = Named {
+            id: name,
+            program: path,
+            actual: digests.get(path).copied(),
         };
         let licensed = source
             .license
@@ -406,20 +510,39 @@ fn origins(root: &Path, index: &Index) -> Result<(), Error> {
             && Files::confined(root, &source.license).is_ok_and(|full| full.is_file());
         if !licensed {
             return Err(Error::License {
-                id: entry.id.clone(),
+                id: entry.id.to_owned(),
                 path: source.license.clone(),
             });
         }
-        let actual = entry.files.first().map(|file| file.sha256.as_str());
-        if source.edits.is_empty() && actual != Some(source.taken_sha256.as_str()) {
+        let digest = &source.taken_sha256;
+        if digest.len() != 64
+            || !digest
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return Err(Error::TakenDigest {
+                id: entry.id.to_owned(),
+            });
+        }
+        if source.edits.is_empty() && entry.actual != Some(source.taken_sha256.as_str()) {
             return Err(Error::Digest {
-                path: entry.program.clone(),
+                path: entry.program.to_owned(),
                 recorded: source.taken_sha256.clone(),
-                actual: actual.unwrap_or_default().to_owned(),
+                actual: entry.actual.unwrap_or_default().to_owned(),
             });
         }
     }
     Ok(())
+}
+
+/// A taken file as [`origins`] checks it.
+struct Named<'a> {
+    /// The id, or the path of a domain or shared file.
+    id: &'a str,
+    /// Repository-relative path.
+    program: &'a str,
+    /// The digest of its bytes, as the closures record it.
+    actual: Option<&'a str>,
 }
 
 /// Refuse a batch file of [`BATCHES`] that cannot be read, or that lists an
@@ -496,8 +619,31 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
         .filter_map(|registration| registration.replaces.as_ref())
         .map(|(id, _)| id.clone())
         .collect();
-    let (mut index, unregistered, _, mut aside) = reconcile(&root, &retiring)?;
+    let Reconciled {
+        mut index,
+        unregistered,
+        includable,
+        set_aside: mut aside,
+        ..
+    } = reconcile(&root, &retiring)?;
     for registration in registrations {
+        if includable.contains(&registration.program)
+            && registration.aliases.is_empty()
+            && registration.replaces.is_none()
+            && !index
+                .included
+                .iter()
+                .any(|record| record.path == registration.program)
+        {
+            index.included.push(Included {
+                path: registration.program,
+                origin: registration.origin,
+            });
+            index
+                .included
+                .sort_by(|left, right| left.path.cmp(&right.path));
+            continue;
+        }
         if !unregistered.contains(&registration.program) {
             return Err(Error::Registered {
                 path: registration.program,
@@ -518,6 +664,7 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
             replaces,
         )?;
     }
+    registry::unique(&index)?;
     origins(&root, &index)?;
     persist(&root, &index)?;
     Ok(index)
@@ -532,7 +679,11 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
 /// registry's reconciliation, or a failed write.
 pub fn retire(root: &Path, ids: &[String], reason: &str) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let (mut index, _, _, mut aside) = reconcile(&root, &ids.iter().cloned().collect())?;
+    let Reconciled {
+        mut index,
+        set_aside: mut aside,
+        ..
+    } = reconcile(&root, &ids.iter().cloned().collect())?;
     for id in ids {
         let position = aside
             .iter()
@@ -604,12 +755,22 @@ fn committed(root: &Path) -> Result<Option<Index>, Error> {
     if !root.join(INDEX_PATH).exists() {
         return Ok(None);
     }
-    let bytes = read(root, INDEX_PATH)?;
+    parse(&read(root, INDEX_PATH)?).map(Some)
+}
+
+/// The index in `bytes`: of [`SCHEMA_VERSION`], every id, alias and retired
+/// id naming one thing, and every replacement link ending at a live id or
+/// none. Every reader of the committed index reads it through this.
+///
+/// # Errors
+/// [`Error::Json`], [`Error::Schema`], [`Error::Duplicate`] or
+/// [`Error::Replacement`].
+pub fn parse(bytes: &[u8]) -> Result<Index, Error> {
     let json = |error| Error::Json {
         path: INDEX_PATH.to_owned(),
         error,
     };
-    let version: serde_json::Value = serde_json::from_slice(&bytes).map_err(json)?;
+    let version: serde_json::Value = serde_json::from_slice(bytes).map_err(json)?;
     let found = version
         .get("schema_version")
         .and_then(serde_json::Value::as_u64)
@@ -619,7 +780,9 @@ fn committed(root: &Path) -> Result<Option<Index>, Error> {
             found: u32::try_from(found).unwrap_or(u32::MAX),
         });
     }
-    serde_json::from_slice(&bytes).map(Some).map_err(json)
+    let index: Index = serde_json::from_slice(bytes).map_err(json)?;
+    registry::unique(&index)?;
+    Ok(index)
 }
 
 /// Replace the committed index through a new, uniquely named file created
@@ -680,19 +843,26 @@ fn read(root: &Path, path: &str) -> Result<Vec<u8>, Error> {
 }
 
 /// `relative` resolved lexically against the directory `base`, both with
-/// `/`; `None` when it is absolute or leaves the repository root.
+/// `/`; `None` when it is absolute, leaves the repository root, or has a
+/// `..` that cancels a folder it names itself (`missing/../x`), which
+/// lexical resolution cannot tell exists and clingo refuses when it does not.
 fn resolve(base: &str, relative: &str) -> Option<String> {
     if relative.starts_with('/') {
         return None;
     }
     let mut parts: Vec<&str> = base.split('/').filter(|part| !part.is_empty()).collect();
+    let mut named = 0;
     for part in relative.split('/') {
         match part {
             "" | "." => {}
+            ".." if named > 0 => return None,
             ".." => {
                 parts.pop()?;
             }
-            name => parts.push(name),
+            name => {
+                parts.push(name);
+                named += 1;
+            }
         }
     }
     Some(parts.join("/"))

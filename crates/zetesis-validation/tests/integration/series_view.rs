@@ -720,6 +720,28 @@ fn workload_positions_must_match_the_case_population() {
 }
 
 #[test]
+fn corpus_reports_must_share_every_sealed_source() {
+    let mut one = report(&["generated/chain-1000.lp"], &[&[1]], &[1], None);
+    let source = json!({"requested": "/corpus/a.lp", "sha256": "11".repeat(32), "bytes": 1});
+    one["report"]["before"].as_array_mut().unwrap().push(source);
+    let mut other = one.clone();
+    other["report"]["before"][3]["sha256"] = json!("22".repeat(32));
+    assert!(matches!(
+        compare(&[
+            Labelled {
+                label: "a",
+                report: &one
+            },
+            Labelled {
+                label: "b",
+                report: &other
+            }
+        ]),
+        Err(ViewError::Cells { .. })
+    ));
+}
+
+#[test]
 fn corpus_reports_must_share_the_sealed_manifest() {
     let one = report(&["generated/chain-1000.lp"], &[&[1]], &[1], None);
     let mut other = one.clone();
@@ -814,8 +836,8 @@ fn provenance_names_each_report_native_seal() {
         "cd".repeat(32)
     );
     assert_eq!(
-        encoded["provenance"]["a"]["manifest_sha256"],
-        "ef".repeat(32)
+        encoded["provenance"]["a"]["input_sha256"],
+        json!(["ef".repeat(32)])
     );
     assert_eq!(
         encoded["provenance"]["a"]["started_unix_ns"],
@@ -1207,10 +1229,10 @@ fn a_clingo_free_report_is_sealed_without_clingo() {
     let (with_clingo, without) = mixed();
     let comparison = compare_mixed(&with_clingo, &without);
     assert_eq!(comparison.provenance["free"].reference_sha256, None);
-    // The manifest follows the native seal directly, and matches the other report's.
+    // The inputs follow the native seal directly, and match the other report's.
     assert_eq!(
-        comparison.provenance["free"].manifest_sha256,
-        "ef".repeat(32)
+        comparison.provenance["free"].input_sha256,
+        ["ef".repeat(32)]
     );
 }
 

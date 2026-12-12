@@ -237,3 +237,90 @@ fn an_included_program_is_refused_in_either_batch_order() {
         );
     }
 }
+
+/// Apply `change` to the committed index of the repository at `root`.
+fn edit_index(root: &Path, change: impl FnOnce(&mut corpus_index::Index)) {
+    let path = root.join(corpus_index::INDEX_PATH);
+    let mut index: corpus_index::Index =
+        serde_json::from_slice(&std::fs::read(&path).expect("an index")).expect("JSON");
+    change(&mut index);
+    std::fs::write(&path, corpus_index::render(&index)).expect("written");
+}
+
+/// A repository of [`repository`] with a second instance that includes the
+/// domain model, both instances in the batch in the order `ids` gives.
+fn sharing_a_domain(ids: &[&str]) -> tempfile::TempDir {
+    let directory = repository(&[]);
+    let root = directory.path();
+    let second = "corpus/instances/colouring/variant-01/02-edge.lp";
+    put(
+        root,
+        second,
+        "% @expect sat\n#include \"../../../domains/colouring/variant-01.lp\".\nvertex(1).\n",
+    );
+    let authored = Registration {
+        program: second.to_owned(),
+        origin: Origin::Authored,
+        aliases: Vec::new(),
+        replaces: None,
+    };
+    corpus_index::add(root, vec![authored]).expect("registered");
+    batch(root, ids);
+    directory
+}
+
+#[test]
+fn a_stale_record_of_a_shared_file_is_refused_in_either_batch_order() {
+    let second = "instances/colouring/variant-01/02-edge";
+    for ids in [[INSTANCE_ID, second], [second, INSTANCE_ID]] {
+        let directory = sharing_a_domain(&ids);
+        edit_index(directory.path(), |index| {
+            let entry = index.entries.iter_mut().find(|entry| entry.id == second);
+            entry.expect("the second instance").files[1].sha256 = "00".repeat(32);
+        });
+        assert!(
+            load(directory.path(), "test", Limits::default()).is_err(),
+            "{ids:?}"
+        );
+    }
+}
+
+#[test]
+fn a_listed_file_the_program_does_not_reach_is_refused() {
+    let directory = repository(&[STANDALONE_ID]);
+    edit_index(directory.path(), |index| {
+        let domain = index.entries[0].files[1].clone();
+        index.entries[1].files.push(domain);
+    });
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains("reaches")
+    ));
+}
+
+#[test]
+fn an_index_with_a_duplicate_id_is_refused() {
+    let directory = repository(&[STANDALONE_ID]);
+    edit_index(directory.path(), |index| {
+        let copy = index.entries[1].clone();
+        index.entries.push(copy);
+    });
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Index(corpus_index::Error::Duplicate { .. }))
+    ));
+}
+
+#[test]
+fn the_index_is_read_within_the_metadata_budget() {
+    let directory = repository(&[STANDALONE_ID]);
+    let index = std::fs::read(directory.path().join(corpus_index::INDEX_PATH)).expect("an index");
+    let limits = Limits {
+        manifest_bytes: index.len() - 1,
+        ..Limits::default()
+    };
+    assert!(matches!(
+        load(directory.path(), "test", limits),
+        Err(Error::Limit { .. })
+    ));
+}

@@ -12,8 +12,8 @@ use crate::selected::NativeExecution;
 #[serde(rename_all = "snake_case")]
 pub enum Suite {
     /// The maintained corpus, expanded by [`super::super::command::run`] to
-    /// 94 catalog cases and Family Crossing. A direct low-level matrix run
-    /// visits only the catalog, as it does for other unexpanded suites.
+    /// the correctness batch and the Vaelii bundles. A direct low-level matrix
+    /// run visits only the batch, as it does for other unexpanded suites.
     Corpus,
     /// Established SEND, queens02 and task-allocation cases.
     Baseline,

@@ -313,8 +313,10 @@ pub struct Provenance {
     /// clingo. A campaign that ran clingo only to qualify its cells, or ran
     /// without it, did not.
     pub reference_timed: bool,
-    /// SHA-256 of the corpus manifest the report sealed.
-    pub manifest_sha256: String,
+    /// SHA-256 of every input the report sealed after the executables, in
+    /// order: the batch, the corpus index and each selected source. Equal
+    /// lists mean the reports read the same bytes.
+    pub input_sha256: Vec<String>,
     /// When the campaign started, Unix nanoseconds.
     pub started_unix_ns: u64,
     /// When the campaign finished, Unix nanoseconds; absent if it did not.
@@ -366,7 +368,7 @@ pub fn compare(reports: &[Labelled<'_>]) -> Result<Comparison, ViewError> {
     let first = reports.first().ok_or(ViewError::Empty)?;
     let entries = cases(first)?;
     let workloads = workload_identities(first, &entries)?;
-    let manifest = provenance(first)?.manifest_sha256;
+    let inputs = provenance(first)?.input_sha256;
     let requested = profiles(first)?;
     let mut labels = Vec::with_capacity(reports.len());
     let mut provenance = BTreeMap::new();
@@ -387,7 +389,7 @@ pub fn compare(reports: &[Labelled<'_>]) -> Result<Comparison, ViewError> {
         let recorded = self::provenance(labelled)?;
         if cases(labelled)? != entries
             || workload_identities(labelled, &entries)? != workloads
-            || recorded.manifest_sha256 != manifest
+            || recorded.input_sha256 != inputs
         {
             return Err(ViewError::Cells {
                 label: labelled.label.into(),
@@ -1198,17 +1200,23 @@ fn provenance(labelled: &Labelled<'_>) -> Result<Provenance, ViewError> {
         field,
     };
     // The campaign seals the native executable, the reference executable when
-    // clingo takes part, and the manifest first, in that order, before the
-    // sources. The recorded policy says whether clingo took part.
+    // clingo takes part, then its inputs: the batch, the corpus index and the
+    // selected sources. The recorded policy says whether clingo took part.
+    let seals = labelled.report["report"]["before"]
+        .as_array()
+        .ok_or(malformed("report.before"))?;
     let seal = |index: usize, field| {
-        labelled.report["report"]["before"]
-            .as_array()
-            .and_then(|seals| seals.get(index))
+        seals
+            .get(index)
             .and_then(|seal| seal["sha256"].as_str())
             .map(str::to_owned)
             .ok_or(malformed(field))
     };
     let clingo_free = clingo_free(labelled);
+    let first_input = if clingo_free { 1 } else { 2 };
+    let input_sha256 = (first_input..seals.len().max(first_input + 1))
+        .map(|index| seal(index, "report.before[].sha256"))
+        .collect::<Result<_, _>>()?;
     let reference_timed = samples(labelled)?.iter().any(|sample| {
         sample["slot"]["phase"] == "timed" && sample["slot"]["producer"]["solver"] == "reference"
     });
@@ -1220,11 +1228,7 @@ fn provenance(labelled: &Labelled<'_>) -> Result<Provenance, ViewError> {
             Some(seal(1, "report.before[1].sha256")?)
         },
         reference_timed,
-        manifest_sha256: if clingo_free {
-            seal(1, "report.before[1].sha256")?
-        } else {
-            seal(2, "report.before[2].sha256")?
-        },
+        input_sha256,
         started_unix_ns: labelled.report["report"]["started_unix_ns"]
             .as_u64()
             .ok_or(malformed("report.started_unix_ns"))?,

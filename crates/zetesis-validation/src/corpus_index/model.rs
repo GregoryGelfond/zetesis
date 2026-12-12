@@ -21,6 +21,9 @@ pub struct Index {
     pub schema_version: u32,
     /// The runnable programs (instances and standalone programs), each once.
     pub entries: Vec<Entry>,
+    /// Every file of `corpus/domains/` and `corpus/shared/`, each once, with
+    /// where it came from (ruling 0018, rule 6). Registry.
+    pub included: Vec<Included>,
     /// Ids no longer in use, with what replaced them.
     pub retired: Vec<Retired>,
 }
@@ -41,6 +44,17 @@ pub struct Entry {
     /// The program and every file it includes, transitively, in discovery
     /// order from the program. Derived.
     pub files: Vec<File>,
+}
+
+/// A domain model or shared file and where it came from. It has no id: it
+/// runs only through the programs that include it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Included {
+    /// Repository-relative path.
+    pub path: String,
+    /// Where the file came from.
+    pub origin: Origin,
 }
 
 /// One file of a program. Derived.

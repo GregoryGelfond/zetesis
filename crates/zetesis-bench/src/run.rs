@@ -22,7 +22,7 @@ mod tests;
 /// Maintained source selections; every cell retains complete selected families.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
 pub enum Suite {
-    /// All 117 maintained corpus entries, including Family Crossing, the reconstructed Vaelii-shaped workloads and the exact Vaelii test programs.
+    /// The correctness batch, the reconstructed Vaelii-shaped workloads and the exact Vaelii test programs.
     #[default]
     Corpus,
     /// SEND, queens variant 02 and task allocation.
@@ -194,11 +194,11 @@ pub struct RunOptions {
     )]
     pub native_interface: Option<NativeInterface>,
     /// The clingo to compare with, which must run. Omitted, the first `clingo`
-    /// on PATH is used. Bundled workloads, including Family Crossing, require it.
+    /// on PATH is used. Bundled workloads require it.
     #[arg(long, conflicts_with = "without_clingo")]
     pub clingo: Option<PathBuf>,
     /// Measure catalog workloads against their recorded contracts without clingo.
-    /// Bundled workloads, including Family Crossing, require fresh clingo qualification.
+    /// Bundled workloads require fresh clingo qualification.
     #[arg(long)]
     pub without_clingo: bool,
     /// New complete JSON evidence file, including failures and unlaunched

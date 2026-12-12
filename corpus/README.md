@@ -82,7 +82,8 @@ new program; a collision takes `~2`, `~3` and so on. `index.json` holds two
 kinds of field:
 
 - the **registry**: ids, origins, aliases (the old paths and names of a
-  program) and retirements. Only `zetesis-corpus add` and
+  program) and retirements, and the origin of each domain model and shared
+  file, which has no id. Only `zetesis-corpus add` and
   `zetesis-corpus retire` write it.
 - **derived fields**: each program's files, with digests and include
   closures. `zetesis-corpus index` recomputes them from the tree.
@@ -131,7 +132,8 @@ One reviewed change, in this order:
    edit; a generated one uses `--kind generated` with `--generator`
    (`zetesis-corpus add --help` lists them). A program that replaces another
    takes `--replaces <old id>` and `--reason`, which retires the old id with a
-   link to the new one.
+   link to the new one. A new domain or shared file is given to `add` the
+   same way, with its own origin; it gets no id.
 6. Add its id to the batches that should run it.
 7. Run `zetesis-corpus check .`, which must pass.
 
@@ -146,7 +148,8 @@ zetesis-corpus check .    # the index matches the tree; writes nothing
 zetesis-corpus index .    # refresh derived fields after an edit
 ```
 
-`check` refuses a program the index does not list, a listed file that is
+`check` refuses a domain or shared file without an origin record, a program
+the index does not list, a listed file that is
 gone or changed, an ASP file no program includes, an include of anything but
 a file under `domains/` or `shared/`, a taken program whose licence file is
 missing or whose unedited bytes are not those taken, a batch that lists an id

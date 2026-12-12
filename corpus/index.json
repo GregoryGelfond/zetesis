@@ -1450,11 +1450,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/equality-generalized-tsp/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/01-basic.lp",
-        "scenarios/equality-generalized-tsp/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/equality-generalized-tsp/01-basic.lp",
@@ -1489,11 +1485,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/equality-generalized-tsp/02-larger.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/02-larger.lp",
-        "scenarios/equality-generalized-tsp/02-larger.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/equality-generalized-tsp/02-larger.lp",
@@ -1528,11 +1520,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
-        "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
@@ -1567,11 +1555,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/01-basic.lp",
-        "scenarios/shortest-path/variant-01/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/01-basic.lp",
@@ -1606,11 +1590,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
-        "scenarios/shortest-path/variant-01/02-start-equals-end.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/02-start-equals-end.lp",
@@ -1645,11 +1625,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
-        "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/03-zero-cost-detour.lp",
@@ -1684,11 +1660,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/04-no-path.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/04-no-path.lp",
-        "scenarios/shortest-path/variant-01/04-no-path.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/04-no-path.lp",
@@ -1723,11 +1695,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/05-multi-path.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/05-multi-path.lp",
-        "scenarios/shortest-path/variant-01/05-multi-path.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/05-multi-path.lp",
@@ -1762,11 +1730,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/06-layered-dag.lp",
-        "scenarios/shortest-path/variant-01/06-layered-dag.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/06-layered-dag.lp",
@@ -1801,11 +1765,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/07-cycles.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/07-cycles.lp",
-        "scenarios/shortest-path/variant-01/07-cycles.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/07-cycles.lp",
@@ -1840,11 +1800,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-01/08-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/08-negative-weights.lp",
-        "scenarios/shortest-path/variant-01/08-negative-weights.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-01/08-negative-weights.lp",
@@ -1879,11 +1835,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/01-basic.lp",
-        "scenarios/shortest-path/variant-02/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/01-basic.lp",
@@ -1918,11 +1870,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
-        "scenarios/shortest-path/variant-02/02-start-equals-end.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/02-start-equals-end.lp",
@@ -1957,11 +1905,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
-        "scenarios/shortest-path/variant-02/03-before-forces-detour.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/03-before-forces-detour.lp",
@@ -1996,11 +1940,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
-        "scenarios/shortest-path/variant-02/04-after-forces-extension.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/04-after-forces-extension.lp",
@@ -2035,11 +1975,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
-        "scenarios/shortest-path/variant-02/05-ordering-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/05-ordering-unsat.lp",
@@ -2074,11 +2010,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
-        "scenarios/shortest-path/variant-02/06-layered-dag-before.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/06-layered-dag-before.lp",
@@ -2113,11 +2045,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
-        "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/07-layered-dag-before-after.lp",
@@ -2152,11 +2080,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
-        "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/08-tie-break-under-ordering.lp",
@@ -2191,11 +2115,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-02/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/09-negative-weights.lp",
-        "scenarios/shortest-path/variant-02/09-negative-weights.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-02/09-negative-weights.lp",
@@ -2230,11 +2150,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/01-basic.lp",
-        "scenarios/shortest-path/variant-03/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/01-basic.lp",
@@ -2269,11 +2185,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
-        "scenarios/shortest-path/variant-03/02-start-equals-end.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/02-start-equals-end.lp",
@@ -2308,11 +2220,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
-        "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/03-budget-forces-detour.lp",
@@ -2347,11 +2255,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
-        "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
@@ -2386,11 +2290,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
-        "scenarios/shortest-path/variant-03/05-budget-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/05-budget-unsat.lp",
@@ -2425,11 +2325,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
-        "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/06-layered-dag-cap.lp",
@@ -2464,11 +2360,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
-        "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
@@ -2503,11 +2395,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
-        "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/08-tie-break-under-cap.lp",
@@ -2542,11 +2430,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-03/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/09-negative-weights.lp",
-        "scenarios/shortest-path/variant-03/09-negative-weights.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-03/09-negative-weights.lp",
@@ -2581,11 +2465,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/01-basic.lp",
-        "scenarios/shortest-path/variant-04/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/01-basic.lp",
@@ -2620,11 +2500,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
-        "scenarios/shortest-path/variant-04/02-start-equals-end.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/02-start-equals-end.lp",
@@ -2659,11 +2535,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
-        "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
@@ -2698,11 +2570,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
-        "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/04-ordering-violates-budget.lp",
@@ -2737,11 +2605,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
-        "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/05-after-and-budget-interact.lp",
@@ -2776,11 +2640,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-        "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
@@ -2815,11 +2675,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
-        "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/07-layered-dag-combined.lp",
@@ -2854,11 +2710,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
-        "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
@@ -2893,11 +2745,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/shortest-path/variant-04/09-negative-weights.lp",
-        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/09-negative-weights.lp",
-        "scenarios/shortest-path/variant-04/09-negative-weights.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/shortest-path/variant-04/09-negative-weights.lp",
@@ -2932,11 +2780,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/01-basic.lp",
-        "scenarios/task-allocation/variant-01/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-01/01-basic.lp",
@@ -2971,11 +2815,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
-        "scenarios/task-allocation/variant-01/02-agent-reuse.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-01/02-agent-reuse.lp",
@@ -3010,11 +2850,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
-        "scenarios/task-allocation/variant-01/03-selective-compatibility.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-01/03-selective-compatibility.lp",
@@ -3049,11 +2885,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
-        "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
@@ -3088,11 +2920,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-01/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/05-larger-mix.lp",
-        "scenarios/task-allocation/variant-01/05-larger-mix.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-01/05-larger-mix.lp",
@@ -3127,11 +2955,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/01-basic.lp",
-        "scenarios/task-allocation/variant-02/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-02/01-basic.lp",
@@ -3166,11 +2990,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
-        "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-02/02-makespan-tiebreak.lp",
@@ -3205,11 +3025,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
-        "scenarios/task-allocation/variant-02/03-cost-dominates.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-02/03-cost-dominates.lp",
@@ -3244,11 +3060,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
-        "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
@@ -3283,11 +3095,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-02/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/05-larger-mix.lp",
-        "scenarios/task-allocation/variant-02/05-larger-mix.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-02/05-larger-mix.lp",
@@ -3322,11 +3130,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/01-basic.lp",
-        "scenarios/task-allocation/variant-03/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-03/01-basic.lp",
@@ -3361,11 +3165,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
-        "scenarios/task-allocation/variant-03/02-multiple-groups.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-03/02-multiple-groups.lp",
@@ -3400,11 +3200,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-        "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
@@ -3439,11 +3235,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
-        "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-03/04-incompatible-group-unsat.lp",
@@ -3478,11 +3270,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-03/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/05-larger-mix.lp",
-        "scenarios/task-allocation/variant-03/05-larger-mix.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-03/05-larger-mix.lp",
@@ -3517,11 +3305,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/01-basic.lp",
-        "scenarios/task-allocation/variant-04/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-04/01-basic.lp",
@@ -3556,11 +3340,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-04/02-precedence.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/02-precedence.lp",
-        "scenarios/task-allocation/variant-04/02-precedence.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-04/02-precedence.lp",
@@ -3595,11 +3375,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
-        "scenarios/task-allocation/variant-04/03-agent-serialization.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-04/03-agent-serialization.lp",
@@ -3634,11 +3410,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
-        "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-04/04-window-too-tight-unsat.lp",
@@ -3673,11 +3445,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp",
-        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/05-larger-mix.lp",
-        "scenarios/task-allocation/variant-04/05-larger-mix.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/task-allocation/variant-04/05-larger-mix.lp",
@@ -3712,11 +3480,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-01/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/01-basic.lp",
-        "scenarios/traveling-salesman/variant-01/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/01-basic.lp",
@@ -3751,11 +3515,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
-        "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/02-multiple-tours.lp",
@@ -3790,11 +3550,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
-        "scenarios/traveling-salesman/variant-01/03-asymmetric.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/03-asymmetric.lp",
@@ -3829,11 +3585,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
-        "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/04-subtour-unsat.lp",
@@ -3868,11 +3620,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-01/05-ring.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/05-ring.lp",
-        "scenarios/traveling-salesman/variant-01/05-ring.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/05-ring.lp",
@@ -3907,11 +3655,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/01-basic.lp",
-        "scenarios/traveling-salesman/variant-02/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/01-basic.lp",
@@ -3946,11 +3690,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
-        "scenarios/traveling-salesman/variant-02/02-single-salesman.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/02-single-salesman.lp",
@@ -3985,11 +3725,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
-        "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
@@ -4024,11 +3760,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
-        "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/04-equal-cost-split.lp",
@@ -4063,11 +3795,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-        "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/05-larger-asymmetric.lp",
@@ -4102,11 +3830,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
-        "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/06-unreachable-edge.lp",
@@ -4141,11 +3865,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/01-basic.lp",
-        "scenarios/traveling-salesman/variant-03/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/01-basic.lp",
@@ -4180,11 +3900,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
-        "scenarios/traveling-salesman/variant-03/02-single-salesman.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/02-single-salesman.lp",
@@ -4219,11 +3935,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
-        "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
@@ -4258,11 +3970,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
-        "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/04-equal-cost-split.lp",
@@ -4297,11 +4005,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
-        "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/05-larger-three-depots.lp",
@@ -4336,11 +4040,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
-        "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/06-unreachable-edge.lp",
@@ -4375,11 +4075,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/01-basic.lp",
-        "scenarios/traveling-salesman/variant-04/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/01-basic.lp",
@@ -4414,11 +4110,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
-        "scenarios/traveling-salesman/variant-04/02-single-salesman.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/02-single-salesman.lp",
@@ -4453,11 +4145,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
-        "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
@@ -4492,11 +4180,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
-        "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
@@ -4531,11 +4215,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-        "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
@@ -4570,11 +4250,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
-        "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/06-unreachable-edge.lp",
@@ -4609,11 +4285,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/01-basic.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/01-basic.lp",
-        "scenarios/traveling-salesman/variant-05/01-basic.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/01-basic.lp",
@@ -4648,11 +4320,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-        "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/02-tight-bound-exact.lp",
@@ -4687,11 +4355,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
-        "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
@@ -4726,11 +4390,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-        "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
@@ -4765,11 +4425,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-        "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/05-three-depots-mixed.lp",
@@ -4804,11 +4460,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
-        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
-        "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/06-unreachable-edge.lp",
@@ -4843,11 +4495,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-01.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-01.lp",
-        "standalone/n-queens/variant-01.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-01.lp",
@@ -4870,11 +4518,7 @@
           "edits": []
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-02.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-02.lp",
-        "standalone/n-queens/variant-02.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-02.lp",
@@ -4897,11 +4541,7 @@
           "edits": []
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-03.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-03.lp",
-        "standalone/n-queens/variant-03.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-03.lp",
@@ -4924,11 +4564,7 @@
           "edits": []
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-04.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-04.lp",
-        "standalone/n-queens/variant-04.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-04.lp",
@@ -4951,11 +4587,7 @@
           "edits": []
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-05.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-05.lp",
-        "standalone/n-queens/variant-05.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-05.lp",
@@ -4978,11 +4610,7 @@
           "edits": []
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/n-queens/variant-06.lp",
-        "validation/corpus/kr-domains/standalone/n-queens/variant-06.lp",
-        "standalone/n-queens/variant-06.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/n-queens/variant-06.lp",
@@ -5007,11 +4635,7 @@
           ]
         }
       },
-      "aliases": [
-        "examples/correctness/standalone/send-money/send-money.lp",
-        "validation/corpus/kr-domains/standalone/send-money/send-money.lp",
-        "standalone/send-money/send-money.lp"
-      ],
+      "aliases": [],
       "files": [
         {
           "path": "corpus/standalone/send-money/variant-01.lp",
@@ -5019,6 +4643,204 @@
           "includes": []
         }
       ]
+    }
+  ],
+  "included": [
+    {
+      "path": "corpus/domains/equality-generalized-tsp/egtsp.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/equality-generalized-tsp/egtsp.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "74e697de87e40c0ece5bcb8c496a199f428aa763000a9e6ed176314fceb18a32",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/shortest-path/variant-01.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/shortest-path/variant-01.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "ee593089ab5ecfa2cf1a1cef152686f9b5d99c2ab08d126f212050568f1179e7",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/shortest-path/variant-02.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/shortest-path/variant-02.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "ea742a5d0e111cec895d6021baca8680c4115c230bd3928c0e60f0b86bed94fd",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/shortest-path/variant-03.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/shortest-path/variant-03.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "8aed2918a5f15a4f42d70ea28c0bcfd8439aa5e6edf817d66f5fdbc65b882455",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/shortest-path/variant-04.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/shortest-path/variant-04.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "12483188524d30c82df0df1ad376c658babeeb90567d8b2538d7edbeb42e67e1",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/task-allocation/variant-01.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/task-allocation/variant-01.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "1a13880502a4a87f5863caa601d37f3bf3a77bdfc3ba816189a4656e637dfce8",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/task-allocation/variant-02.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/task-allocation/variant-02.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "cabf96337859381ae25e8493ef770d1bda554241e0b3a465f7f744d0fa502af1",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/task-allocation/variant-03.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/task-allocation/variant-03.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "4c93bef138e563e871ba05fb69635b6e9afba81bf31fc4b492d390cc9a5fc3b5",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/task-allocation/variant-04.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/task-allocation/variant-04.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "7a16f9cb73d644ea061ee71a8aed3a5686f5dce3dc6e1015cdf83c603305e421",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/traveling-salesman/variant-01.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/traveling-salesman/variant-01.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "104420b93621aae25970b2f5262e2c87083629dbccb094d1726bc655a78d596f",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/traveling-salesman/variant-02.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/traveling-salesman/variant-02.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "e6111d95688af672202a318b08c20cafa2a78066f74ff32c1d8eee7cd928473b",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/traveling-salesman/variant-03.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/traveling-salesman/variant-03.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "fd474ab7c535b7f5bb89e609e0dd43990aba94df628e6b2b42fcb5d6ef100f39",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/traveling-salesman/variant-04.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/traveling-salesman/variant-04.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "cd7c3d9d67d163efa82ce3cb9ac5ac524d2eaf6992e3a3708a3f60d324a2a1ab",
+          "edits": []
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/traveling-salesman/variant-05.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/GregoryGelfond/kr-domains",
+          "revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
+          "path": "encodings/traveling-salesman/variant-05.lp",
+          "license": "corpus/licenses/kr-domains.LICENSE",
+          "taken_sha256": "5b30f9fab32f941e451eee4861a53e4a03509db62c920ce628cdfe5fea3abbce",
+          "edits": []
+        }
+      }
     }
   ],
   "retired": [
@@ -5056,658 +4878,1034 @@
     {
       "id": "kr-domains/scenarios/equality-generalized-tsp/01-basic",
       "program": "examples/correctness/scenarios/equality-generalized-tsp/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/equality-generalized-tsp/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/01-basic.lp",
+        "scenarios/equality-generalized-tsp/01-basic.lp"
+      ],
       "replaced_by": "instances/equality-generalized-tsp/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/equality-generalized-tsp/02-larger",
       "program": "examples/correctness/scenarios/equality-generalized-tsp/02-larger.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/equality-generalized-tsp/02-larger.lp",
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/02-larger.lp",
+        "scenarios/equality-generalized-tsp/02-larger.lp"
+      ],
       "replaced_by": "instances/equality-generalized-tsp/02-larger",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat",
       "program": "examples/correctness/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+        "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp"
+      ],
       "replaced_by": "instances/equality-generalized-tsp/03-unreachable-subset-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/01-basic",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/01-basic.lp",
+        "scenarios/shortest-path/variant-01/01-basic.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/02-start-equals-end",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-01/02-start-equals-end.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/02-start-equals-end",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/03-zero-cost-detour",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
+        "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/03-zero-cost-detour",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/04-no-path",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/04-no-path.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/04-no-path.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/04-no-path.lp",
+        "scenarios/shortest-path/variant-01/04-no-path.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/04-no-path",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/05-multi-path",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/05-multi-path.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/05-multi-path.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/05-multi-path.lp",
+        "scenarios/shortest-path/variant-01/05-multi-path.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/05-multi-path",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/06-layered-dag",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/06-layered-dag.lp",
+        "scenarios/shortest-path/variant-01/06-layered-dag.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/06-layered-dag",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/07-cycles",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/07-cycles.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/07-cycles.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/07-cycles.lp",
+        "scenarios/shortest-path/variant-01/07-cycles.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/07-cycles",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-01/08-negative-weights",
       "program": "examples/correctness/scenarios/shortest-path/variant-01/08-negative-weights.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-01/08-negative-weights.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-01/08-negative-weights.lp",
+        "scenarios/shortest-path/variant-01/08-negative-weights.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-01/08-negative-weights",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/01-basic",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/01-basic.lp",
+        "scenarios/shortest-path/variant-02/01-basic.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/02-start-equals-end",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-02/02-start-equals-end.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/02-start-equals-end",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/03-before-forces-detour",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
+        "scenarios/shortest-path/variant-02/03-before-forces-detour.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/03-before-forces-detour",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/04-after-forces-extension",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
+        "scenarios/shortest-path/variant-02/04-after-forces-extension.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/04-after-forces-extension",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/05-ordering-unsat",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
+        "scenarios/shortest-path/variant-02/05-ordering-unsat.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/05-ordering-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/06-layered-dag-before",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
+        "scenarios/shortest-path/variant-02/06-layered-dag-before.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/06-layered-dag-before",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/07-layered-dag-before-after",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
+        "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/07-layered-dag-before-after",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/08-tie-break-under-ordering",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+        "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/08-tie-break-under-ordering",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-02/09-negative-weights",
       "program": "examples/correctness/scenarios/shortest-path/variant-02/09-negative-weights.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-02/09-negative-weights.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-02/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-02/09-negative-weights.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-02/09-negative-weights",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/01-basic",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/01-basic.lp",
+        "scenarios/shortest-path/variant-03/01-basic.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/02-start-equals-end",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-03/02-start-equals-end.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/02-start-equals-end",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/03-budget-forces-detour",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
+        "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/03-budget-forces-detour",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+        "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/04-cost-at-cap-allowed",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/05-budget-unsat",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/05-budget-unsat.lp",
+        "scenarios/shortest-path/variant-03/05-budget-unsat.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/05-budget-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/06-layered-dag-cap",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
+        "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/06-layered-dag-cap",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+        "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/07-layered-dag-tight-cap",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/08-tie-break-under-cap",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
+        "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/08-tie-break-under-cap",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-03/09-negative-weights",
       "program": "examples/correctness/scenarios/shortest-path/variant-03/09-negative-weights.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-03/09-negative-weights.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-03/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-03/09-negative-weights.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-03/09-negative-weights",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/01-basic",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/01-basic.lp",
+        "scenarios/shortest-path/variant-04/01-basic.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/02-start-equals-end",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/02-start-equals-end.lp",
+        "scenarios/shortest-path/variant-04/02-start-equals-end.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/02-start-equals-end",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+        "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/03-before-forces-detour-within-budget",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/04-ordering-violates-budget",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
+        "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/04-ordering-violates-budget",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/05-after-and-budget-interact",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
+        "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/05-after-and-budget-interact",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+        "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/06-layered-dag-ordering-cap",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/07-layered-dag-combined",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
+        "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/07-layered-dag-combined",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+        "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/08-tie-break-under-ordering-and-cap",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/shortest-path/variant-04/09-negative-weights",
       "program": "examples/correctness/scenarios/shortest-path/variant-04/09-negative-weights.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/shortest-path/variant-04/09-negative-weights.lp",
+        "validation/corpus/kr-domains/scenarios/shortest-path/variant-04/09-negative-weights.lp",
+        "scenarios/shortest-path/variant-04/09-negative-weights.lp"
+      ],
       "replaced_by": "instances/shortest-path/variant-04/09-negative-weights",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-01/01-basic",
       "program": "examples/correctness/scenarios/task-allocation/variant-01/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-01/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/01-basic.lp",
+        "scenarios/task-allocation/variant-01/01-basic.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-01/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-01/02-agent-reuse",
       "program": "examples/correctness/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/02-agent-reuse.lp",
+        "scenarios/task-allocation/variant-01/02-agent-reuse.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-01/02-agent-reuse",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-01/03-selective-compatibility",
       "program": "examples/correctness/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
+        "scenarios/task-allocation/variant-01/03-selective-compatibility.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-01/03-selective-compatibility",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat",
       "program": "examples/correctness/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+        "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-01/04-no-compatible-agent-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-01/05-larger-mix",
       "program": "examples/correctness/scenarios/task-allocation/variant-01/05-larger-mix.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-01/05-larger-mix.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-01/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-01/05-larger-mix.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-01/05-larger-mix",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-02/01-basic",
       "program": "examples/correctness/scenarios/task-allocation/variant-02/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-02/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/01-basic.lp",
+        "scenarios/task-allocation/variant-02/01-basic.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-02/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-02/02-makespan-tiebreak",
       "program": "examples/correctness/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
+        "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-02/02-makespan-tiebreak",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-02/03-cost-dominates",
       "program": "examples/correctness/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/03-cost-dominates.lp",
+        "scenarios/task-allocation/variant-02/03-cost-dominates.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-02/03-cost-dominates",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat",
       "program": "examples/correctness/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+        "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-02/04-no-compatible-agent-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-02/05-larger-mix",
       "program": "examples/correctness/scenarios/task-allocation/variant-02/05-larger-mix.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-02/05-larger-mix.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-02/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-02/05-larger-mix.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-02/05-larger-mix",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-03/01-basic",
       "program": "examples/correctness/scenarios/task-allocation/variant-03/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-03/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/01-basic.lp",
+        "scenarios/task-allocation/variant-03/01-basic.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-03/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-03/02-multiple-groups",
       "program": "examples/correctness/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/02-multiple-groups.lp",
+        "scenarios/task-allocation/variant-03/02-multiple-groups.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-03/02-multiple-groups",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped",
       "program": "examples/correctness/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+        "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-03/03-mixed-grouped-ungrouped",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-03/04-incompatible-group-unsat",
       "program": "examples/correctness/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+        "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-03/04-incompatible-group-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-03/05-larger-mix",
       "program": "examples/correctness/scenarios/task-allocation/variant-03/05-larger-mix.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-03/05-larger-mix.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-03/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-03/05-larger-mix.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-03/05-larger-mix",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-04/01-basic",
       "program": "examples/correctness/scenarios/task-allocation/variant-04/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-04/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/01-basic.lp",
+        "scenarios/task-allocation/variant-04/01-basic.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-04/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-04/02-precedence",
       "program": "examples/correctness/scenarios/task-allocation/variant-04/02-precedence.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-04/02-precedence.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/02-precedence.lp",
+        "scenarios/task-allocation/variant-04/02-precedence.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-04/02-precedence",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-04/03-agent-serialization",
       "program": "examples/correctness/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/03-agent-serialization.lp",
+        "scenarios/task-allocation/variant-04/03-agent-serialization.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-04/03-agent-serialization",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-04/04-window-too-tight-unsat",
       "program": "examples/correctness/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+        "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-04/04-window-too-tight-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/task-allocation/variant-04/05-larger-mix",
       "program": "examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp",
+        "validation/corpus/kr-domains/scenarios/task-allocation/variant-04/05-larger-mix.lp",
+        "scenarios/task-allocation/variant-04/05-larger-mix.lp"
+      ],
       "replaced_by": "instances/task-allocation/variant-04/05-larger-mix",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-01/01-basic",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-01/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-01/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/01-basic.lp",
+        "scenarios/traveling-salesman/variant-01/01-basic.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-01/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-01/02-multiple-tours",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
+        "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-01/02-multiple-tours",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-01/03-asymmetric",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
+        "scenarios/traveling-salesman/variant-01/03-asymmetric.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-01/03-asymmetric",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-01/04-subtour-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
+        "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-01/04-subtour-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-01/05-ring",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-01/05-ring.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-01/05-ring.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-01/05-ring.lp",
+        "scenarios/traveling-salesman/variant-01/05-ring.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-01/05-ring",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/01-basic",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/01-basic.lp",
+        "scenarios/traveling-salesman/variant-02/01-basic.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/02-single-salesman",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-02/02-single-salesman.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/02-single-salesman",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+        "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/03-too-many-salesmen-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/04-equal-cost-split",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
+        "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/04-equal-cost-split",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/05-larger-asymmetric",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+        "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/05-larger-asymmetric",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-02/06-unreachable-edge",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-02/06-unreachable-edge",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/01-basic",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/01-basic.lp",
+        "scenarios/traveling-salesman/variant-03/01-basic.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/02-single-salesman",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-03/02-single-salesman.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/02-single-salesman",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+        "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/03-depot-crossing-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/04-equal-cost-split",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
+        "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/04-equal-cost-split",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/05-larger-three-depots",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
+        "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/05-larger-three-depots",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-03/06-unreachable-edge",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-03/06-unreachable-edge",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/01-basic",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/01-basic.lp",
+        "scenarios/traveling-salesman/variant-04/01-basic.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/02-single-salesman",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
+        "scenarios/traveling-salesman/variant-04/02-single-salesman.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/02-single-salesman",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/03-window-too-tight-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/04-depot-window-too-tight-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+        "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/05-three-depots-asymmetric-times",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-04/06-unreachable-edge",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-04/06-unreachable-edge",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/01-basic",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/01-basic.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/01-basic.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/01-basic.lp",
+        "scenarios/traveling-salesman/variant-05/01-basic.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/01-basic",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/02-tight-bound-exact",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+        "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/02-tight-bound-exact",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+        "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/03-revisit-too-tight-unsat",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+        "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/04-depot-and-vertex-revisits",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/05-three-depots-mixed",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+        "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/05-three-depots-mixed",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/scenarios/traveling-salesman/variant-05/06-unreachable-edge",
       "program": "examples/correctness/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
+        "validation/corpus/kr-domains/scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
+        "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp"
+      ],
       "replaced_by": "instances/traveling-salesman/variant-05/06-unreachable-edge",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-01",
       "program": "examples/correctness/standalone/n-queens/variant-01.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-01.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-01.lp",
+        "standalone/n-queens/variant-01.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-01",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-02",
       "program": "examples/correctness/standalone/n-queens/variant-02.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-02.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-02.lp",
+        "standalone/n-queens/variant-02.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-02",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-03",
       "program": "examples/correctness/standalone/n-queens/variant-03.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-03.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-03.lp",
+        "standalone/n-queens/variant-03.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-03",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-04",
       "program": "examples/correctness/standalone/n-queens/variant-04.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-04.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-04.lp",
+        "standalone/n-queens/variant-04.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-04",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-05",
       "program": "examples/correctness/standalone/n-queens/variant-05.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-05.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-05.lp",
+        "standalone/n-queens/variant-05.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-05",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/n-queens/variant-06",
       "program": "examples/correctness/standalone/n-queens/variant-06.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/n-queens/variant-06.lp",
+        "validation/corpus/kr-domains/standalone/n-queens/variant-06.lp",
+        "standalone/n-queens/variant-06.lp"
+      ],
       "replaced_by": "standalone/n-queens/variant-06",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     },
     {
       "id": "kr-domains/standalone/send-money/send-money",
       "program": "examples/correctness/standalone/send-money/send-money.lp",
-      "aliases": [],
+      "aliases": [
+        "examples/correctness/standalone/send-money/send-money.lp",
+        "validation/corpus/kr-domains/standalone/send-money/send-money.lp",
+        "standalone/send-money/send-money.lp"
+      ],
       "replaced_by": "standalone/send-money/variant-01",
       "reason": "moved into corpus/ (ruling 0018); bytes edited: annotations restored from kr-domains"
     }

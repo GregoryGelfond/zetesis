@@ -62,7 +62,7 @@ fn registered() -> tempfile::TempDir {
     let directory = tree();
     add(
         directory.path(),
-        vec![authored(INSTANCE), authored(STANDALONE)],
+        vec![authored(DOMAIN), authored(INSTANCE), authored(STANDALONE)],
     )
     .expect("both programs register");
     directory
@@ -165,7 +165,7 @@ fn a_registered_program_that_is_gone_is_refused() {
 #[test]
 fn an_unregistered_program_is_refused() {
     let directory = tree();
-    add(directory.path(), vec![authored(INSTANCE)]).expect("one registers");
+    add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]).expect("one registers");
     assert!(matches!(
         build(directory.path()),
         Err(Error::Unregistered { paths }) if paths == [STANDALONE]
@@ -193,12 +193,48 @@ fn add_refuses_a_program_that_has_an_id() {
 }
 
 #[test]
-fn add_refuses_a_file_that_is_not_a_runnable_program() {
+fn add_refuses_a_domain_file_whose_origin_is_recorded() {
     let directory = registered();
     assert!(matches!(
         add(directory.path(), vec![authored(DOMAIN)]),
         Err(Error::Registered { path }) if path == DOMAIN
     ));
+}
+
+#[test]
+fn add_records_the_origin_of_a_domain_file() {
+    let directory = registered();
+    let index = build(directory.path()).expect("builds");
+    assert_eq!(index.included[0].path, DOMAIN);
+}
+
+#[test]
+fn a_domain_file_without_an_origin_is_refused() {
+    let directory = tree();
+    add(
+        directory.path(),
+        vec![authored(INSTANCE), authored(STANDALONE)],
+    )
+    .expect("registers");
+    assert!(matches!(
+        build(directory.path()),
+        Err(Error::Unrecorded { paths }) if paths == [DOMAIN]
+    ));
+}
+
+#[test]
+fn an_unedited_taken_domain_file_must_have_the_taken_digest() {
+    let directory = tree();
+    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
+    let domain = Registration {
+        program: DOMAIN.to_owned(),
+        ..taken("corpus/licenses/example.LICENSE", "00".repeat(32))
+    };
+    let result = add(
+        directory.path(),
+        vec![domain, authored(INSTANCE), authored(STANDALONE)],
+    );
+    assert!(matches!(result, Err(Error::Digest { path, .. }) if path == DOMAIN));
 }
 
 #[test]
@@ -253,6 +289,44 @@ fn replace_parity(root: &Path, program: &str) -> super::Index {
         }],
     )
     .expect("the replacement registers")
+}
+
+#[test]
+fn a_replacement_can_itself_be_replaced() {
+    let directory = registered();
+    append(directory.path(), STANDALONE, "% edited\n");
+    replace_parity(directory.path(), STANDALONE);
+    append(directory.path(), STANDALONE, "% edited again\n");
+    let index = add(
+        directory.path(),
+        vec![Registration {
+            replaces: Some((
+                "standalone/parity/variant-01~2".to_owned(),
+                "edited again".to_owned(),
+            )),
+            ..authored(STANDALONE)
+        }],
+    )
+    .expect("the second replacement registers");
+    assert_eq!(
+        index.retired[1].replaced_by.as_deref(),
+        Some("standalone/parity/variant-01~3")
+    );
+}
+
+#[test]
+fn a_replacement_can_itself_be_retired() {
+    let directory = registered();
+    append(directory.path(), STANDALONE, "% edited\n");
+    replace_parity(directory.path(), STANDALONE);
+    std::fs::remove_file(directory.path().join(STANDALONE)).expect("removed");
+    retire(
+        directory.path(),
+        &["standalone/parity/variant-01~2".to_owned()],
+        "withdrawn",
+    )
+    .expect("retired");
+    assert!(check(directory.path()).is_ok());
 }
 
 #[test]
@@ -453,6 +527,7 @@ fn a_taken_origin_is_written_with_its_source() {
     add(
         directory.path(),
         vec![
+            authored(DOMAIN),
             authored(INSTANCE),
             Registration {
                 origin: Origin::Taken {
@@ -492,6 +567,7 @@ fn a_taken_origin_without_its_licence_file_is_refused() {
     let result = add(
         directory.path(),
         vec![
+            authored(DOMAIN),
             authored(INSTANCE),
             taken("corpus/licenses/missing.LICENSE", digest),
         ],
@@ -506,6 +582,7 @@ fn an_unedited_taken_program_must_have_the_taken_digest() {
     let result = add(
         directory.path(),
         vec![
+            authored(DOMAIN),
             authored(INSTANCE),
             taken("corpus/licenses/example.LICENSE", "00".repeat(32)),
         ],
@@ -522,7 +599,7 @@ fn an_include_of_a_runnable_program_is_refused() {
         "% @expect sat\n#include \"variant-01.lp\".\n",
     );
     assert!(matches!(
-        add(directory.path(), vec![authored(INSTANCE)]),
+        add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]),
         Err(Error::Include { .. })
     ));
 }
@@ -554,6 +631,37 @@ fn check_accepts_a_batch_of_live_ids() {
             "ids": ["standalone/parity/variant-01"]}"#,
     );
     assert!(check(directory.path()).is_ok());
+}
+
+#[test]
+fn a_malformed_taken_digest_is_refused_also_with_edits() {
+    let directory = tree();
+    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
+    let mut registration = taken("corpus/licenses/example.LICENSE", "abc".to_owned());
+    if let Origin::Taken { source } = &mut registration.origin {
+        source.edits.push("renamed".to_owned());
+    }
+    assert!(matches!(
+        add(
+            directory.path(),
+            vec![authored(DOMAIN), authored(INSTANCE), registration]
+        ),
+        Err(Error::TakenDigest { .. })
+    ));
+}
+
+#[test]
+fn an_include_that_cancels_a_folder_it_names_is_refused() {
+    let directory = tree();
+    put(
+        directory.path(),
+        INSTANCE,
+        "% @expect sat\n#include \"../../../domains/missing/../colouring/variant-01.lp\".\n",
+    );
+    assert!(matches!(
+        add(directory.path(), vec![authored(DOMAIN), authored(INSTANCE)]),
+        Err(Error::Include { .. })
+    ));
 }
 
 #[test]

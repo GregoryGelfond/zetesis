@@ -53,10 +53,11 @@ enum Action {
         #[arg(default_value = ".")]
         root: PathBuf,
     },
-    /// Register a runnable program of corpus/ under a new id, with its origin.
+    /// Register a runnable program of corpus/ under a new id, with its origin;
+    /// for a domain or shared file, record its origin only.
     Add(Box<AddArgs>),
-    /// Retire ids of corpus/index.json whose programs are gone, together, and
-    /// rewrite the index.
+    /// Retire ids of corpus/index.json, together, and rewrite the index; the
+    /// programs may be gone or changed.
     Retire {
         /// The ids to retire; one change that affects several retires them
         /// together.
@@ -80,7 +81,8 @@ enum Action {
 #[derive(clap::Args)]
 struct AddArgs {
     /// Repository-relative path of the program, under corpus/instances/ or
-    /// corpus/standalone/.
+    /// corpus/standalone/, or of a file under corpus/domains/ or
+    /// corpus/shared/.
     program: String,
     /// How the program came to be.
     #[arg(long, value_enum)]

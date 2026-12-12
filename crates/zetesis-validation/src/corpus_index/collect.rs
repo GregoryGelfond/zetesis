@@ -14,12 +14,13 @@ use super::{CORPUS, Error, Files, closure};
 /// Directories whose ASP files run.
 const RUNNABLE: [&str; 2] = ["instances", "standalone"];
 
-/// Every runnable program, in path order, with its derived files; and every
-/// ASP file of the tree that no program's closure reaches.
+/// Every runnable program, in path order, with its derived files; every ASP
+/// file of the tree that no program's closure reaches; and every domain or
+/// shared file, in path order.
 ///
 /// Cost: one bounded read, digest and parse of each file per program that
 /// reaches it.
-pub(super) fn tree(root: &Path) -> Result<(Vec<Found>, Vec<String>), Error> {
+pub(super) fn tree(root: &Path) -> Result<Tree, Error> {
     let all = asp_files(root, CORPUS)?;
     let mut found = Vec::new();
     let mut reached = BTreeSet::new();
@@ -32,10 +33,26 @@ pub(super) fn tree(root: &Path) -> Result<(Vec<Found>, Vec<String>), Error> {
         });
     }
     let orphans = all
-        .into_iter()
-        .filter(|path| !reached.contains(path))
+        .iter()
+        .filter(|path| !reached.contains(*path))
+        .cloned()
         .collect();
-    Ok((found, orphans))
+    let includable = all.into_iter().filter(|path| !runnable(path)).collect();
+    Ok(Tree {
+        found,
+        orphans,
+        includable,
+    })
+}
+
+/// The corpus tree as [`tree`] reads it.
+pub(super) struct Tree {
+    /// The runnable programs, in path order, with their derived files.
+    pub found: Vec<Found>,
+    /// ASP files no program's closure reaches.
+    pub orphans: Vec<String>,
+    /// Every domain or shared file, in path order.
+    pub includable: Vec<String>,
 }
 
 /// Whether a corpus file is a runnable program.
