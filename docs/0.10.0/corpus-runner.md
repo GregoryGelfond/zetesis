@@ -1,6 +1,6 @@
 # The corpus runner
 
-Status: proposed for 0.10.0. Readers are assumed to know answer set programming,
+Status: accepted for 0.10.0; every open decision ruled. Readers are assumed to know answer set programming,
 zetesis's library map and the corpus of ruling 0018.
 
 ## 1. What it is
@@ -218,11 +218,11 @@ A sealed bundle is shown to solve the sealed bytes after an include is changed
 on disk. One test runs the `correctness` batch. Mutation testing covers the
 reader, the claim functions, the outcome classification and the pass rule.
 
-## 11. Open decisions
+## 11. Decisions
 
-| # | Decision | Lean |
+| # | Decision | Ruling |
 | --- | --- | --- |
-| 1 | Device backends | CPU only in 0.10.0. A device solve goes through `zetesis-wgpu` and the separately built device executable; device correctness stays with `scripts/check.sh hardware`. |
+| 1 | Device backends | Ruled: CPU only. The device backends are revisited in Phase 2 of 0.10.0, and the runner's device support with them; until then device correctness stays with `scripts/check.sh hardware`. |
 | 2 | `--threads` | Keep: correctness at 1 and at 14 workers are distinct claims, and it maps to `SolveConfig`'s workers. Default 1. |
 | 3 | A command-line override of the batch's limits | None. A different limit is a different profile. |
 | 4 | Cases one at a time, or several at once | One at a time: parallel cases contend with the solver's own workers and change what a time limit means. |
