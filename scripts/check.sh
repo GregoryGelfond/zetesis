@@ -216,5 +216,10 @@ if [ "$mode" = hardware ]; then
 fi
 if [ "$mode" = full ]; then
     mkdir -p -- "$repo_dir/target"
-    ./scripts/validate.sh --report "$repo_dir/target/full-compatibility.json"
+    # The release build against clingo's recorded complete answers, bound to
+    # the corpus, then every correctness contract judged.
+    cargo test --locked --release -p zetesis-cli --test integration correctness_answers
+    rm -f -- "$repo_dir/target/corpus-correctness.json"
+    cargo run --locked --release -q -p zetesis-corpus --bin zetesis-corpus -- \
+        test correctness --report "$repo_dir/target/corpus-correctness.json"
 fi
