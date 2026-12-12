@@ -21,7 +21,7 @@ use themelios_program::{Sign as AtomSign, Term, Variable};
 use themelios_syntax::{Dialect, SyntaxKind, parse_str};
 use zetesis_core::{Atom, Predicate, Sign, Value, ValueLimits, ValueNode};
 use zetesis_solve::QueryAnswer;
-use zetesis_solve::query::{Literal, Part, Pattern, PatternNode, shown_value};
+use zetesis_solve::query::{Literal, Part, Pattern, PatternNode};
 use zetesis_themelios::closed_value;
 
 /// The answer sets a claim is about.
@@ -615,7 +615,7 @@ fn ground_display(rest: &[Element], line: usize) -> Result<BTreeSet<Value>, Cont
                 return Err(fault(line, "`not` is not allowed here"));
             }
             let atom = ground_atom(item, line)?;
-            shown_value(&atom, ValueLimits::default())
+            atom.shown_value(ValueLimits::default())
                 .map_err(|error| fault(line, error.to_string()))
         })
         .collect()

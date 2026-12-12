@@ -202,22 +202,21 @@ impl std::error::Error for QueryError {}
 /// The three-valued answer to the conjunction `query` over `family`; `None`
 /// for an empty family, of which no answer is given.
 ///
-/// Work is two logarithmic membership tests per literal per answer set.
-///
-/// # Errors
-/// [`QueryError::Construction`] when a literal's contrary cannot be built.
-pub fn answer(family: &[Model], query: &[Literal]) -> Result<Option<QueryAnswer>, QueryError> {
+/// Work is two logarithmic membership tests per literal per answer set,
+/// after one contrary is built per literal.
+#[must_use]
+pub fn answer(family: &[Model], query: &[Literal]) -> Option<QueryAnswer> {
     let judged = query
         .iter()
-        .map(|literal| Ok((literal, contrary(&literal.atom)?)))
-        .collect::<Result<Vec<_>, QueryError>>()?;
-    Ok(over(family, |model| {
+        .map(|literal| (literal, literal.atom.contrary()))
+        .collect::<Vec<_>>();
+    over(family, |model| {
         judged
             .iter()
             .map(|(literal, contrary)| truth(model, literal, contrary))
             .min()
             .unwrap_or(Truth::True)
-    }))
+    })
 }
 
 /// The bindings of the query whose parts are `parts`, by their answer over
@@ -277,7 +276,7 @@ pub fn bindings(
                 })
             })
             .collect::<Result<Vec<_>, QueryError>>()?;
-        match answer(family, &query)? {
+        match answer(family, &query) {
             Some(QueryAnswer::Yes) => found.yes.push(binding),
             Some(QueryAnswer::No) => found.no.push(binding),
             Some(QueryAnswer::Unknown) => found.unknown.push(binding),
@@ -285,25 +284,6 @@ pub fn bindings(
         }
     }
     Ok(Some(found))
-}
-
-/// The value an atom is shown as in an answer set's display: its predicate
-/// applied to its arguments, negative when the predicate is classically
-/// negated, so `-q` and `-p(1)` are shown as negative constructors.
-///
-/// # Errors
-/// [`QueryError::Value`] when the value exceeds `limits`.
-pub fn shown_value(atom: &Atom, limits: ValueLimits) -> Result<Value, QueryError> {
-    let predicate = atom.predicate();
-    let mut nodes = vec![ValueNode::Function {
-        name: predicate.name().to_owned(),
-        sign: predicate.sign(),
-        arity: predicate.arity(),
-    }];
-    for value in atom.values() {
-        nodes.extend(value.preorder().iter().cloned());
-    }
-    Value::from_nodes(nodes, limits).map_err(QueryError::Value)
 }
 
 /// A truth value in one answer set, ordered so that a conjunction is the
@@ -341,17 +321,6 @@ fn truth(model: &Model, literal: &Literal, contrary: &Atom) -> Truth {
     } else {
         Truth::Unknown
     }
-}
-
-fn contrary(atom: &Atom) -> Result<Atom, QueryError> {
-    let predicate = atom.predicate();
-    let sign = match predicate.sign() {
-        Sign::Positive => Sign::Negative,
-        Sign::Negative => Sign::Positive,
-    };
-    let opposite = Predicate::with_sign(predicate.name(), predicate.arity(), sign)
-        .map_err(QueryError::Construction)?;
-    Atom::new(opposite, atom.values().to_vec()).map_err(QueryError::Construction)
 }
 
 /// The bindings of `pattern`'s variables under which some answer set holds

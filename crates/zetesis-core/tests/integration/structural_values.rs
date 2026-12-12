@@ -313,3 +313,35 @@ fn a_value_is_rebuilt_from_its_preorder() {
     let rebuilt = Value::from_nodes(built.preorder().into_owned(), ValueLimits::default()).unwrap();
     assert_eq!(rebuilt, built);
 }
+
+#[test]
+fn a_positive_constant_atom_is_shown_as_a_constant() {
+    let atom =
+        zetesis_core::Atom::new(zetesis_core::Predicate::new("q", 0).unwrap(), vec![]).unwrap();
+    assert_eq!(
+        atom.shown_value(ValueLimits::default()).unwrap(),
+        Value::Symbol("q".into())
+    );
+}
+
+#[test]
+fn a_classically_negated_atom_is_shown_as_a_negative_constructor() {
+    let atom = zetesis_core::Atom::new(
+        zetesis_core::Predicate::with_sign("p", 1, Sign::Negative).unwrap(),
+        vec![Value::Number(1)],
+    )
+    .unwrap();
+    let expected = Value::from_nodes(
+        vec![
+            N::Function {
+                name: "p".into(),
+                sign: Sign::Negative,
+                arity: 1,
+            },
+            N::Number(1),
+        ],
+        ValueLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(atom.shown_value(ValueLimits::default()).unwrap(), expected);
+}
