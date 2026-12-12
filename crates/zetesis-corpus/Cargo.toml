@@ -14,5 +14,9 @@ zetesis-themelios.workspace = true
 themelios-program.workspace = true
 themelios-syntax.workspace = true
 
+[dev-dependencies]
+zetesis-algebra.workspace = true
+zetesis-reference-support.workspace = true
+
 [lints]
 workspace = true

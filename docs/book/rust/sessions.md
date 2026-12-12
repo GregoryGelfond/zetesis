@@ -609,6 +609,14 @@ are read as clingo reads a rule body, and ground terms take the value
 refuse as misread is refused, and a claim about clingcon assignments is
 marked as such, since zetesis does not compute them.
 
+`zetesis_corpus::check::judge` judges one claim against the complete family
+of its range, `Reading::range`, under its scenario. Shown claims read each
+display as a set: a count is of distinct shown sets, a witness must be
+shown exactly, and cautious and brave claims are entailed by the
+intersection or the union. A cost is clingo's, a maximized level negated.
+An `optimal` or `@cost` claim about a program without an objective cannot
+be judged, as in elenctic.
+
 ## Reuse and identity
 
 ### Projected enumeration

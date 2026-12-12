@@ -138,6 +138,25 @@ pub enum Reading {
     Clingcon,
 }
 
+impl Reading {
+    /// The answer sets the claim reads: AS(P) unless it says `optimal`, and
+    /// Opt(P) for `@cost`; `None` for a clingcon claim, which zetesis does not
+    /// judge.
+    #[must_use]
+    pub const fn range(&self) -> Option<Range> {
+        match self {
+            Self::Expect { .. } => Some(Range::All),
+            Self::Cost(_) => Some(Range::Optimal),
+            Self::Count { range, .. }
+            | Self::Witness { range, .. }
+            | Self::Consequences { range, .. }
+            | Self::Query { range, .. }
+            | Self::Bindings { range, .. } => Some(*range),
+            Self::Clingcon => None,
+        }
+    }
+}
+
 /// One claim: what it states, under which assumptions, and where.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Claim {

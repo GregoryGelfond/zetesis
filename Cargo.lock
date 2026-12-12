@@ -2011,7 +2011,9 @@ version = "0.9.0"
 dependencies = [
  "themelios-program",
  "themelios-syntax",
+ "zetesis-algebra",
  "zetesis-core",
+ "zetesis-reference-support",
  "zetesis-solve",
  "zetesis-themelios",
 ]

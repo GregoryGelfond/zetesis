@@ -2,4 +2,5 @@
 //! reads it, and zetesis checked against it (ruling 0018;
 //! `docs/0.10.0/corpus-runner.md`).
 
+pub mod check;
 pub mod contract;
