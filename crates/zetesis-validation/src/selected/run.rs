@@ -215,7 +215,11 @@ pub(super) fn campaign(request: &Request<'_>) -> Result<Report, Error> {
     let before = seals(&corpus, request)?;
     let mut executables =
         identity::Executables::new(&before[NATIVE_SEAL], request.limits.max_executable_bytes);
-    let destination = publication::prepare(request.report, corpus.root(), &before)?;
+    let destination = publication::prepare(
+        request.report,
+        &curated::input_directories(corpus.root()),
+        &before,
+    )?;
     let directory = tempfile::tempdir()
         .map_err(|source| identity::io(Path::new("temporary campaign directory"), source))?;
     let mut report = Report {

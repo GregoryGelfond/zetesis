@@ -59,8 +59,9 @@ the claims that pin it, such as `@count`, `@cost`, `@count optimal`,
 large to write. A domain model or shared file carries no annotations.
 Annotations are comments to a solver and are never stripped.
 
-elenctic counts distinct shown answer sets. Where a program's optimal ties
-share one display, the multiplicity is a native check beside the annotation.
+elenctic counts distinct shown answer sets, and zetesis's checker reads
+`@count` the same way. Where a program's optimal ties share one display, the
+multiplicity is a native check beside the annotation.
 
 Check one program with elenctic from the repository root:
 
@@ -102,8 +103,9 @@ zetesis-corpus verify-batch          # the correctness batch
 zetesis-corpus verify-batch NAME     # another batch
 ```
 
-`verify-batch` checks the index, every file's digest and every contract's
-consistency. It runs no solver.
+`verify-batch` reads only the batch's programs and their includes: each
+file's digest and includes must be those the index records, and each contract
+must be consistent. It runs no solver; `check` covers the whole tree.
 
 ## Adding a program
 
@@ -145,4 +147,9 @@ zetesis-corpus index .    # refresh derived fields after an edit
 ```
 
 `check` refuses a program the index does not list, a listed file that is
-gone or changed, and a registry that does not parse.
+gone or changed, an ASP file no program includes, an include of anything but
+a file under `domains/` or `shared/`, a taken program whose licence file is
+missing or whose unedited bytes are not those taken, a batch that lists an id
+that is not live, and a registry that does not parse. A program edited in
+place is registered again with `add --replaces`; a program that is gone is
+retired with `retire`.

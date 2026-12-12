@@ -31,7 +31,7 @@ mod view;
 mod capture;
 
 pub use crate::selected::Oracle as NativeOracle;
-pub use config::{NativeInvocation, Request};
+pub use config::{Limits, NativeInvocation, Request};
 pub use decision::{CaptureFailure, Decision, Producer};
 pub use record::{CaseResult, PhysicalStatus, Report};
 
@@ -115,10 +115,10 @@ pub fn run_with_cancellation(
     cancelled: &std::sync::atomic::AtomicBool,
     on_case: impl FnMut(&CaseResult),
 ) -> Result<Report, Error> {
-    if request.timeout_ms == 0 || request.max_output_bytes == 0 {
+    let corpus = corpus::load(request).map_err(Error::Corpus)?;
+    if corpus.limits.timeout_ms == 0 || corpus.limits.max_output_bytes == 0 {
         return Err(Error::InvalidLimits);
     }
-    let corpus = corpus::load(request).map_err(Error::Corpus)?;
     Ok(runner::run_with_cancellation(
         request, corpus, invocation, cancelled, on_case,
     ))

@@ -61,7 +61,7 @@ fn a_batch_loads_its_programs_in_batch_order() {
 fn a_case_reads_its_contract_from_its_header() {
     let directory = repository(&[INSTANCE_ID]);
     let corpus = load(directory.path(), "test", Limits::default()).unwrap();
-    assert_eq!(corpus.cases()[0].contract().model_count(), Some(1));
+    assert_eq!(corpus.cases()[0].contract().shown_set_count(), Some(1));
 }
 
 #[test]
@@ -103,12 +103,12 @@ fn a_repeated_id_is_refused() {
 }
 
 #[test]
-fn a_changed_file_is_refused_through_the_index() {
+fn a_changed_file_is_refused_by_its_recorded_digest() {
     let directory = repository(&[INSTANCE_ID]);
     put(directory.path(), DOMAIN, "colour(X,blue) :- vertex(X).\n");
     assert!(matches!(
         load(directory.path(), "test", Limits::default()),
-        Err(Error::Index(_))
+        Err(Error::Digest { path, .. }) if path == DOMAIN
     ));
 }
 
@@ -189,4 +189,51 @@ fn the_source_ceiling_counts_every_distinct_file() {
             ..
         })
     ));
+}
+
+/// The repository of [`repository`], with a program that includes the
+/// annotated standalone program, recorded in the index by hand: `add`
+/// refuses such an include, so only an edited index can hold one.
+fn including_a_program(ids: &[&str]) -> tempfile::TempDir {
+    let directory = repository(&[]);
+    let root = directory.path();
+    let program = "corpus/instances/parity/variant-01/01-twice.lp";
+    let text = "% @expect unsat\n#include \"../../../standalone/parity/variant-01.lp\".\n";
+    put(root, program, text);
+    let index_path = root.join(corpus_index::INDEX_PATH);
+    let mut index: corpus_index::Index =
+        serde_json::from_slice(&std::fs::read(&index_path).expect("an index")).expect("JSON");
+    let included = index.entries[1].files[0].clone();
+    index.entries.push(corpus_index::Entry {
+        id: "instances/parity/variant-01/01-twice".to_owned(),
+        program: program.to_owned(),
+        origin: Origin::Authored,
+        aliases: Vec::new(),
+        files: vec![
+            corpus_index::File {
+                path: program.to_owned(),
+                sha256: crate::digest::sha256(text.as_bytes()),
+                includes: vec![corpus_index::Include {
+                    spelling: "../../../standalone/parity/variant-01.lp".to_owned(),
+                    target: STANDALONE.to_owned(),
+                }],
+            },
+            included,
+        ],
+    });
+    std::fs::write(&index_path, corpus_index::render(&index)).expect("written");
+    batch(root, ids);
+    directory
+}
+
+#[test]
+fn an_included_program_is_refused_in_either_batch_order() {
+    let including = "instances/parity/variant-01/01-twice";
+    for ids in [[STANDALONE_ID, including], [including, STANDALONE_ID]] {
+        let directory = including_a_program(&ids);
+        assert!(
+            load(directory.path(), "test", Limits::default()).is_err(),
+            "{ids:?}"
+        );
+    }
 }

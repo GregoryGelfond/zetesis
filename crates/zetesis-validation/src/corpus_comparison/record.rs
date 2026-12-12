@@ -168,7 +168,8 @@ impl Report {
     pub const fn cancelled(&self) -> bool {
         self.cancelled
     }
-    /// Number of independently required sources in the pinned target.
+    /// Number of programs the batch lists; the report names the batch by
+    /// its digest.
     #[must_use]
     pub const fn required_cases(&self) -> usize {
         self.required_cases
@@ -178,11 +179,10 @@ impl Report {
     pub fn cases(&self) -> &[CaseResult] {
         &self.cases
     }
-    /// Whether all 94 cases satisfy the requested mode and its route requirements.
+    /// Whether every case of the batch satisfies the requested mode and its route requirements.
     #[must_use]
     pub fn passed(&self) -> bool {
-        !self.cancelled
-            && self.cases.len() == self.required_cases()
+        self.complete()
             && self.cases.iter().all(|case| {
                 if self.request.reference_only {
                     case.decision == Decision::ReferencePassed
@@ -195,10 +195,14 @@ impl Report {
     /// Full native answer parity; reference-only execution cannot establish it.
     #[must_use]
     pub fn answer_parity_passed(&self) -> bool {
-        !self.cancelled
+        self.complete()
             && !self.request.reference_only
-            && self.cases.len() == self.required_cases()
             && self.cases.iter().all(|case| case.evidence.answer_parity)
+    }
+    /// Whether every case of the batch ran, uncancelled, and there was at
+    /// least one: no verdict rests on an empty population.
+    fn complete(&self) -> bool {
+        !self.cancelled && !self.cases.is_empty() && self.cases.len() == self.required_cases()
     }
     pub(super) fn gpu_exercised(&self) -> usize {
         self.cases
@@ -227,8 +231,7 @@ impl Report {
     pub fn physical_status(&self) -> PhysicalStatus {
         if !self.request.physical_formula() {
             PhysicalStatus::NotRequested
-        } else if !self.cancelled
-            && self.cases.len() == self.required_cases()
+        } else if self.complete()
             && self
                 .cases
                 .iter()

@@ -41,10 +41,43 @@ pub struct Request {
     pub native_stats: bool,
     /// Run/check the reference only; success does not establish native support.
     pub reference_only: bool,
+    /// Maximum elapsed milliseconds per child invocation; none means the
+    /// batch profile's.
+    pub timeout_ms: Option<u64>,
+    /// Maximum combined stdout/stderr bytes retained per child invocation;
+    /// none means the batch profile's.
+    pub max_output_bytes: Option<usize>,
+}
+
+/// The process limits a campaign runs under: the request's, or the batch
+/// profile's where the request gives none. The report records them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
     /// Maximum elapsed milliseconds per child invocation.
     pub timeout_ms: u64,
     /// Maximum combined stdout/stderr bytes retained per child invocation.
     pub max_output_bytes: usize,
+}
+
+impl Limits {
+    /// The limits of `request`, completed from the batch `profile`.
+    #[must_use]
+    pub fn resolve(request: &Request, profile: crate::examples::Profile) -> Self {
+        Self {
+            timeout_ms: profile.process_timeout_seconds.saturating_mul(1000),
+            max_output_bytes: profile.max_output_bytes,
+        }
+        .overridden_by(request)
+    }
+
+    /// These limits, with each one `request` gives in its place.
+    #[must_use]
+    pub(crate) fn overridden_by(self, request: &Request) -> Self {
+        Self {
+            timeout_ms: request.timeout_ms.unwrap_or(self.timeout_ms),
+            max_output_bytes: request.max_output_bytes.unwrap_or(self.max_output_bytes),
+        }
+    }
 }
 
 impl Request {
@@ -72,8 +105,8 @@ impl Default for Request {
             native_time_limit_seconds: None,
             native_stats: false,
             reference_only: false,
-            timeout_ms: 30_000,
-            max_output_bytes: 8_388_608,
+            timeout_ms: None,
+            max_output_bytes: None,
         }
     }
 }

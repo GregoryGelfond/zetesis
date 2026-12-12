@@ -56,7 +56,11 @@ pub(super) fn campaign(request: &Request<'_>, helper: Option<&Path>) -> Result<R
         }
         before.push(identity::seal(helper, request.limits.max_executable_bytes)?);
     }
-    let destination = publication::prepare(request.report, corpus.root(), &before)?;
+    let destination = publication::prepare(
+        request.report,
+        &[corpus.root().join(crate::corpus_index::CORPUS)],
+        &before,
+    )?;
     let directory = tempfile::tempdir()
         .map_err(|source| super::io(Path::new("private performance sources"), source))?;
     let mut report = Report {

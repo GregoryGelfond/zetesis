@@ -24,6 +24,16 @@ pub const MANIFEST_SHA256: &str =
     "1e4c912325c21c14315d2a84447a4f9a0685f355f4718626b3ed16d367de004e";
 /// The MIT notice of the selected assertions, relative to the repository root.
 pub const LICENSE_PATH: &str = "validation/upstream/clingo-5.8.2/curated/LICENSE.md";
+/// The folders whose files a curated campaign reads, under the repository
+/// `root`: the corpus and the folder of the manifest and notice. A report
+/// must be written outside both.
+#[must_use]
+pub fn input_directories(root: &Path) -> Vec<PathBuf> {
+    let curated = Path::new(MANIFEST_PATH)
+        .parent()
+        .unwrap_or_else(|| Path::new(MANIFEST_PATH));
+    vec![root.join(crate::corpus_index::CORPUS), root.join(curated)]
+}
 /// Original clingo revision of these selected assertions.
 pub const UPSTREAM_REVISION: &str = "a99ffb2a58293c68b28fcc283a1d1c9ccad900fe";
 pub(super) const CASE_COUNT: usize = 24;

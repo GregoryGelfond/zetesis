@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 126 |
+| Defects the review caught | 138 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -340,3 +340,30 @@ states it. That rule is not reviewed.
 
 - Checks: documentation only; `git diff --check` passes; portable passed
   on `a350d3df5` (exit 0, 128 suites ok, none failed).
+
+## 9. `perf/clingo6-lessons/wp-01-corpus-tree`
+
+- Moves the ASP corpus into `corpus/` (ruling 0018): the kr-domains copies,
+  the authored and Vaelii programs, the curated clingo programs, one index and
+  the correctness batch; removes the old trees and their loaders.
+- Head reviewed: `7e152d203`.
+- Verdict: the registry cannot retire or replace a changed or vanished
+  program, the documented curated comparison stops before any solver runs,
+  and the comparison verdict is tied to a fixed count of 94.
+- Disposition: answered in the next commit; re-reviewed once, as findings
+  1 to 3 are must-fix. All twelve findings are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | `retire` and `add --replaces` reconcile first and refuse a changed or vanished program | Fixed: the ids being retired are set aside before reconciling; the tests drive both commands, not an edited index |
+| 2 | P1 | The publication guard protects the whole checkout, so a report under `target/` is refused | Fixed: the guard protects the input folders (`corpus/` and the curated folder), not the repository |
+| 3 | P1 | The comparison requires a fixed 94 cases, not the batch's population | Fixed: the batch's length, named by its digest; a verdict also needs at least one case |
+| 4 | P2 | Retired ids drop their aliases | Fixed: a retired record keeps its entry's aliases, which stay unique; the three retired records regain theirs |
+| 5 | P2 | The comparison ignores the batch profile's limits | Fixed: the request's limits are optional and default to the profile's; the report records the limits used |
+| 6 | P2 | `@count` is compared with model occurrences, not distinct displays | Fixed: an annotation's count is a shown-set count, checked against distinct displays |
+| 7 | P2 | `check` does not verify batch membership | Fixed: every batch must list live ids; one batch reader serves `check` and the loader |
+| 8 | P2 | A taken program's licence file and taken digest are not verified | Fixed: the licence must be a file under `corpus/licenses/`; unedited bytes must have the taken digest |
+| 9 | P2 | Includes may leave the corpus | Fixed: an include must name a file under `corpus/domains/` or `corpus/shared/` |
+| 10 | P2 | Loading a batch scans the whole tree without a bound | Fixed: the loader verifies only the selected closures, within the batch's limits |
+| 11 | P2 | An included file's annotations are not checked on a cache hit | Fixed: checked on every use; an include of a runnable program is refused |
+| 12 | P3 | The scalability options' root is documented as `corpus` | Fixed: both options name the repository root |

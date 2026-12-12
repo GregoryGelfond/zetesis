@@ -116,6 +116,10 @@ fn loaded(directory: &Path, count: usize) -> Loaded {
             index_sha256: "synthetic runner fixture".into(),
             cases: (0..count).map(|_| case()).collect(),
         },
+        limits: crate::corpus_comparison::Limits {
+            timeout_ms: 60_000,
+            max_output_bytes: 8_388_608,
+        },
     }
 }
 
@@ -155,8 +159,8 @@ fn options(directory: &Path) -> FixtureOptions {
     let options = Options {
         clingo: emitting(directory, "reference", &reference(), "", 30),
         zetesis: emitting(directory, "native", NATIVE, "", 0),
-        timeout_ms: 2_000,
-        max_output_bytes: 4_096,
+        timeout_ms: Some(2_000),
+        max_output_bytes: Some(4_096),
         ..Options::default()
     };
     FixtureOptions {
@@ -166,6 +170,10 @@ fn options(directory: &Path) -> FixtureOptions {
 }
 
 fn check(options: &Options, loaded: &Loaded, expected: &str) -> Value {
+    let loaded = &Loaded {
+        limits: loaded.limits.overridden_by(options),
+        ..loaded.clone()
+    };
     let mut pending = Vec::new();
     let result = super::check_case(
         options,
@@ -258,10 +266,10 @@ fn reference_failures_stop_before_native_execution() {
         assert!(result.get("native_arguments").is_none());
     }
     options.clingo = script(directory.path(), "reference", "exec sleep 1");
-    options.timeout_ms = 100;
+    options.timeout_ms = Some(100);
     check(&options, &loaded, "reference_timeout");
-    options.timeout_ms = 2_000;
-    options.max_output_bytes = 64;
+    options.timeout_ms = Some(2_000);
+    options.max_output_bytes = Some(64);
     options.clingo = script(directory.path(), "reference", "printf '%010000d' 0");
     let result = check(&options, &loaded, "reference_output_limit");
     assert!(
@@ -317,10 +325,10 @@ fn native_failures_preserve_the_completed_reference_and_exact_request() {
         assert_eq!(result["native_process"]["stdout"], stdout);
     }
     options.zetesis = script(directory.path(), "native", "exec sleep 1");
-    options.timeout_ms = 100;
+    options.timeout_ms = Some(100);
     check(&options, &loaded, "native_timeout");
-    options.timeout_ms = 2_000;
-    options.max_output_bytes = 512;
+    options.timeout_ms = Some(2_000);
+    options.max_output_bytes = Some(512);
     options.zetesis = script(directory.path(), "native", "printf '%010000d' 0");
     check(&options, &loaded, "native_output_limit");
 }
@@ -329,14 +337,14 @@ fn native_failures_preserve_the_completed_reference_and_exact_request() {
 fn aggregate_reports_distinguish_reference_only_from_the_full_native_gate() {
     let directory = tempfile::tempdir().unwrap();
     let mut options = options(directory.path());
-    let incomplete_target = loaded(directory.path(), 1);
-    let (report, passed) = run(&options, &incomplete_target);
-    assert!(!passed);
-    assert_eq!(report["status_counts"]["pass"], 1);
-    assert_eq!(report["full_native_target_passed"], false);
+    // The batch fixes the population: a one-case batch is a complete target.
+    let (report, passed) = run(&options, &loaded(directory.path(), 1));
+    assert!(passed);
+    assert_eq!(report["required_case_count"], 1);
+    assert_eq!(report["full_native_target_passed"], true);
 
     // The runner's population gate is exercised with synthetic protocols.
-    // The independent corpus loader still enforces the actual manifest hashes.
+    // The independent corpus loader still enforces the actual batch digests.
     let complete_target = loaded(directory.path(), 94);
     options.native_oracle = NativeOracle::Countermodel;
     // An invalid optional measurement does not invalidate otherwise exact answers.
@@ -435,7 +443,7 @@ fn phase_measurements_preserve_failed_attempts_without_changing_semantic_decisio
     ] {
         options.zetesis = emitting(directory.path(), "native", stdout, &timing, exit);
         let (report, passed) = run(&options, &loaded);
-        assert!(!passed, "one synthetic case is never the full corpus");
+        assert_eq!(passed, expected == "pass", "the one case is the batch");
         let result = &report["cases"][0];
         assert_eq!(result["status"], expected);
         assert_eq!(
@@ -850,7 +858,7 @@ fn typed_reference_contract_requires_complete_capture() {
     let mut options = options(directory.path());
     let prefix = complete_prefix(&reference());
     super::normalize::reference(&prefix).unwrap();
-    options.max_output_bytes = prefix.len();
+    options.max_output_bytes = Some(prefix.len());
     options.clingo = emitting(directory.path(), "reference", &format!("{prefix}x"), "", 30);
     options.zetesis = directory.path().join("must-not-run");
     let result = check(&options, &loaded, "reference_output_limit");
@@ -866,7 +874,7 @@ fn typed_native_contract_requires_complete_capture() {
     let mut options = options(directory.path());
     let prefix = complete_prefix(NATIVE);
     super::normalize::native(&prefix, false).unwrap();
-    options.max_output_bytes = prefix.len();
+    options.max_output_bytes = Some(prefix.len());
     options.zetesis = emitting(directory.path(), "native", &format!("{prefix}x"), "", 0);
     let result = check(&options, &loaded, "native_output_limit");
     assert_eq!(result["native_process"]["stdout"], prefix);

@@ -344,9 +344,27 @@ fn report_ceiling_is_checked_before_publication() {
 }
 
 #[test]
+fn report_inside_the_curated_folder_is_refused() {
+    let fixture = Fixture::new(|_, _| {});
+    let curated = std::path::Path::new(zetesis_validation::curated::MANIFEST_PATH)
+        .parent()
+        .unwrap();
+    let path = fixture.corpus.join(curated).join("report.json");
+    let request = selected::Request {
+        report: &path,
+        ..fixture.request()
+    };
+    assert!(matches!(
+        selected::run(&request),
+        Err(selected::Error::Path { .. })
+    ));
+}
+
+#[test]
 fn report_inside_the_corpus_is_refused() {
     let fixture = Fixture::new(|_, _| {});
-    let path = fixture.corpus.join("report.json");
+    // `fixture.corpus` is the repository root; its `corpus/` holds the inputs.
+    let path = fixture.corpus.join("corpus/report.json");
     let request = selected::Request {
         report: &path,
         ..fixture.request()

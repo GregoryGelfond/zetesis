@@ -1,14 +1,17 @@
 //! Adapt the correctness batch to the campaign/report boundary.
 
-use std::path::Path;
-
+use crate::corpus_comparison::{Limits, Request};
 use crate::examples;
 
 use super::{Case, Loaded, Manifest};
 
-pub(super) fn load(repo: &Path) -> Result<Loaded, String> {
-    let corpus = examples::load(repo, examples::CORRECTNESS, examples::Limits::default())
-        .map_err(|error| error.to_string())?;
+pub(super) fn load(request: &Request) -> Result<Loaded, String> {
+    let corpus = examples::load(
+        &request.repo,
+        examples::CORRECTNESS,
+        examples::Limits::default(),
+    )
+    .map_err(|error| error.to_string())?;
     let cases = corpus
         .cases()
         .iter()
@@ -26,6 +29,7 @@ pub(super) fn load(repo: &Path) -> Result<Loaded, String> {
             index_sha256: corpus.index_sha256().into(),
             cases,
         },
+        limits: Limits::resolve(request, corpus.profile()),
     })
 }
 

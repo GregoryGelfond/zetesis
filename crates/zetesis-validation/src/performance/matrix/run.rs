@@ -94,7 +94,11 @@ pub(super) fn campaign(
         &before[super::super::run::NATIVE_SEAL],
         request.limits.max_executable_bytes,
     );
-    let destination = publication::prepare(request.report, corpus.root(), &before)?;
+    let destination = publication::prepare(
+        request.report,
+        &[corpus.root().join(crate::corpus_index::CORPUS)],
+        &before,
+    )?;
     let directory = tempfile::tempdir()
         .map_err(|e| super::super::io(Path::new("private matrix sources"), e))?;
     let mut report = Report {

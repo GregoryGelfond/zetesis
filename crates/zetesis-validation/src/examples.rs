@@ -16,8 +16,9 @@ mod edits;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+pub use crate::corpus_index::{BATCHES, Profile};
 pub use contract::{Contract, ContractMismatch, Family, Satisfiability};
-pub use document::{BATCHES, Case, Corpus, Profile, Source};
+pub use document::{Case, Corpus, Source};
 pub use edits::{Edit, derive_source};
 
 /// The batch of every program taken from kr-domains, each checked against

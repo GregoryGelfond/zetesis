@@ -52,8 +52,8 @@ fn stage_evidence_is_retained_independently_of_solver_completion() {
         let stderr = format!("{timing}{PHASE_TIMINGS}");
         options.zetesis = emitting(directory.path(), "native", stdout, &stderr, exit);
         let (report, passed) = super::run(&options, &loaded);
-        assert!(!passed, "one synthetic case is never the full corpus");
-        assert_eq!(report["full_native_target_passed"], false);
+        assert_eq!(passed, expected == "pass", "the one case is the batch");
+        assert_eq!(report["full_native_target_passed"], passed);
         assert_eq!(report["full_physical_formula_route_passed"], false);
         let result = &report["cases"][0];
         assert_eq!(result["status"], expected, "{result:#}");
@@ -134,7 +134,7 @@ fn capture_truncation_remains_a_resource_failure_with_malformed_timing() {
     let directory = tempfile::tempdir().unwrap();
     let loaded = loaded(directory.path(), 1);
     let mut options = options(directory.path());
-    options.max_output_bytes = 300;
+    options.max_output_bytes = Some(300);
     options.zetesis = emitting(directory.path(), "native", "", STAGES, 0);
     let result = check(&options, &loaded, "native_output_limit");
     assert_eq!(result["native_process"]["status"], "output_limit");

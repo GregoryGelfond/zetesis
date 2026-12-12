@@ -350,9 +350,12 @@ zetesis test backend --backend metal --stats --report metal-check.json
 zetesis test scalability --threads 1,2,4,8,14 --report scalability-check.json
 ```
 
-`test corpus` checks all 94 entries in the repository's pinned clean corpus
-against external clingo. `--repo` defaults to the current directory; it must
-contain `corpus` and the maintained manifest. Inputs are verified
+`test corpus` checks every program of the correctness batch,
+`corpus/batches/correctness.json`, against external clingo; the report names
+the batch and the corpus index by digest, and passes only when every listed
+program ran. `--repo` defaults to the current directory, the repository root.
+`--timeout-seconds` and `--capture-bytes` default to the batch profile's
+limits, and the report records the limits used. Inputs are verified
 locally and are never downloaded. The comparison preserves selected displays,
 model multiplicities, optimum ties and costs. It does not recover hidden clingo
 interpretations from a projected display. Clingo remains an external reference,
@@ -382,9 +385,10 @@ one native family per requested thread count, with
 no warmup, timed or RSS rounds. Native profiles request CPU eager grounding,
 indexed formula joins, region search and one exact completion worker. Thread
 counts default to `1,2,4,8,14`; one through eight profiles, each at most 256
-threads, are admitted. The positional corpus root defaults to
-`corpus`, and `--examples` defaults to `examples`. Both must come
-from the maintained checkout. `--include-einstein` adds the unchanged Einstein
+threads, are admitted. The positional root and `--examples` both
+name the repository root and default to `.`: the batch is read from its
+`corpus/` and the authored programs' metadata from its
+`examples/scalability/`. Both must come from the maintained checkout. `--include-einstein` adds the unchanged Einstein
 riddle as a twenty-first workload. `--memory` applies one native memory allowance
 to each requested thread profile.
 All workload contracts, original/derived source digests, executable identities,

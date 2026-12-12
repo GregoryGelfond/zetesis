@@ -4,7 +4,7 @@ mod examples;
 
 use std::path::PathBuf;
 
-use crate::corpus_comparison::Request;
+use crate::corpus_comparison::{Limits, Request};
 
 /// The batch's identity and programs, as the campaign reports them.
 #[derive(Clone, Debug)]
@@ -27,14 +27,17 @@ pub(crate) struct Case {
     pub(crate) contract: crate::examples::Contract,
 }
 
-/// A loaded batch and the repository root its paths are relative to.
+/// A loaded batch, the repository root its paths are relative to, and the
+/// process limits its runs are judged under.
 #[derive(Clone, Debug)]
 pub(crate) struct Loaded {
     pub(crate) root: PathBuf,
     pub(crate) manifest: Manifest,
+    pub(crate) limits: Limits,
 }
 
-/// The correctness batch of the repository `options.repo`.
+/// The correctness batch of the repository `options.repo`, under the
+/// request's limits completed from the batch profile.
 pub(crate) fn load(options: &Request) -> Result<Loaded, String> {
-    examples::load(&options.repo)
+    examples::load(options)
 }

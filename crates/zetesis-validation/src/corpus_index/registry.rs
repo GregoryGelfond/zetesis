@@ -1,8 +1,9 @@
 //! Reconciling the registry with the tree.
 //!
 //! The committed index is the registry: only `add` and `retire` change which
-//! ids exist. [`reconcile`] takes the registry and the runnable programs found
-//! in the tree, each with its derived files, and:
+//! ids exist. [`reconcile`] takes the registry, the ids being retired now
+//! (set aside unmatched, so a changed or vanished program can retire), and the
+//! runnable programs found in the tree, each with its derived files, and:
 //!
 //! 1. keeps an entry whose program is still at its path with the same file
 //!    digests, in order, refreshing its derived fields; the same path with
@@ -28,22 +29,28 @@ pub(super) struct Found {
     pub files: Vec<File>,
 }
 
-/// The registry brought up to date with the tree, and the programs it does
-/// not name, in tree order.
-pub(super) fn reconcile(prior: Index, found: Vec<Found>) -> Result<(Index, Vec<String>), Error> {
+/// The registry brought up to date with the tree, without the entries whose
+/// ids are in `aside`; the programs it does not name, in tree order; and the
+/// entries set aside, unchanged.
+pub(super) fn reconcile(
+    prior: Index,
+    found: Vec<Found>,
+    aside: &BTreeSet<String>,
+) -> Result<(Index, Vec<String>, Vec<Entry>), Error> {
+    let (set_aside, kept): (Vec<Entry>, Vec<Entry>) = prior
+        .entries
+        .iter()
+        .cloned()
+        .partition(|entry| aside.contains(&entry.id));
     let at: BTreeMap<String, usize> = found
         .iter()
         .enumerate()
         .map(|(position, item)| (item.program.clone(), position))
         .collect();
-    let registered: BTreeSet<&str> = prior
-        .entries
-        .iter()
-        .map(|entry| entry.program.as_str())
-        .collect();
+    let registered: BTreeSet<&str> = kept.iter().map(|entry| entry.program.as_str()).collect();
     let mut used = vec![false; found.len()];
-    let mut entries = Vec::with_capacity(prior.entries.len());
-    for mut entry in prior.entries.iter().cloned() {
+    let mut entries = Vec::with_capacity(kept.len());
+    for mut entry in kept.iter().cloned() {
         let position = match at.get(&entry.program) {
             Some(&position) if same_content(&entry.files, &found[position].files) => position,
             Some(_) => return Err(Error::Changed { id: entry.id }),
@@ -78,15 +85,28 @@ pub(super) fn reconcile(prior: Index, found: Vec<Found>) -> Result<(Index, Vec<S
         .collect();
     let index = Index { entries, ..prior };
     unique(&index)?;
-    Ok((index, unregistered))
+    Ok((index, unregistered, set_aside))
+}
+
+/// Retire `entry` for `reason`, its aliases kept, linked to `replaced_by`.
+pub(super) fn retire(index: &mut Index, entry: Entry, replaced_by: Option<String>, reason: &str) {
+    index.retired.push(Retired {
+        id: entry.id,
+        program: entry.program,
+        aliases: entry.aliases,
+        replaced_by,
+        reason: reason.to_owned(),
+    });
 }
 
 /// Register `program` with `origin` and `aliases` under the id its path
-/// proposes (or the first free `id~n`). `replaces`, when given, names a live
-/// id, retired now with a link to the new one, or a retired id without a
-/// replacement, which gains the link. The caller derives its files.
+/// proposes (or the first free `id~n`). `replaces`, when given, names an
+/// entry of `aside` (a live id set aside by [`reconcile`]), retired now with
+/// a link to the new one, or a retired id without a replacement, which gains
+/// the link. The caller derives its files.
 pub(super) fn register(
     index: &mut Index,
+    aside: &mut Vec<Entry>,
     program: &str,
     files: Vec<File>,
     origin: Origin,
@@ -103,17 +123,12 @@ pub(super) fn register(
         .iter()
         .map(|entry| entry.id.clone())
         .chain(index.retired.iter().map(|record| record.id.clone()))
+        .chain(aside.iter().map(|entry| entry.id.clone()))
         .collect();
     let id = fresh(&proposed_id(program), &reserved);
     if let Some((old, reason)) = replaces {
-        if let Some(position) = index.entries.iter().position(|entry| entry.id == old) {
-            let retired = index.entries.remove(position);
-            index.retired.push(Retired {
-                id: retired.id,
-                program: retired.program,
-                replaced_by: Some(id.clone()),
-                reason: reason.to_owned(),
-            });
+        if let Some(position) = aside.iter().position(|entry| entry.id == old) {
+            retire(index, aside.remove(position), Some(id.clone()), reason);
         } else {
             // A retirement made before its replacement existed gains the link
             // now; its reason is kept.
@@ -176,6 +191,9 @@ pub(super) fn unique(index: &Index) -> Result<(), Error> {
     };
     for record in &index.retired {
         claim(&record.id)?;
+        for alias in &record.aliases {
+            claim(alias)?;
+        }
     }
     for entry in &index.entries {
         claim(&entry.id)?;

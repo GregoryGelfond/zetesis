@@ -108,7 +108,7 @@ fn a_changed_file_is_refused() {
     fs::write(directory.path().join(&path), b"corrupted.\n").unwrap();
     assert!(matches!(
         examples::load(directory.path(), examples::CORRECTNESS, Limits::default()),
-        Err(Error::Index(_))
+        Err(Error::Digest { path: refused, .. }) if refused == path
     ));
 }
 
@@ -142,6 +142,30 @@ fn count_contracts_retain_equal_display_multiplicity() {
     assert!(expected.check(&answer(&[&["a"], &["a"]], None)).is_ok());
     assert_eq!(
         expected.check(&answer(&[&["a"]], None)),
+        Err(ContractMismatch::Count {
+            expected: 2,
+            actual: 1
+        })
+    );
+}
+
+#[test]
+fn a_shown_set_count_counts_equal_displays_once() {
+    // `{ hidden }. shown. #show shown/0.` has two answer sets and one shown
+    // set: elenctic's `@count 1` holds.
+    let expected = contract(json!({"shown_set_count":1}));
+    assert!(
+        expected
+            .check(&answer(&[&["shown"], &["shown"]], None))
+            .is_ok()
+    );
+}
+
+#[test]
+fn a_shown_set_count_refuses_another_number_of_displays() {
+    let expected = contract(json!({"shown_set_count":2}));
+    assert_eq!(
+        expected.check(&answer(&[&["a"], &["a"]], None)),
         Err(ContractMismatch::Count {
             expected: 2,
             actual: 1

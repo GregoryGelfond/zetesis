@@ -169,15 +169,30 @@ fn producer_reports(contract: &examples::Contract) -> (String, Value) {
         .witnesses()
         .first()
         .map_or(contract.required_symbols(), Vec::as_slice);
-    let count = contract.model_count().unwrap_or(1);
+    // An annotation counts distinct displays and a generated contract counts
+    // models: distinct displays satisfy both. Each model after the first adds
+    // one fixture symbol, keeping the witness and the required symbols.
+    let count = contract
+        .shown_set_count()
+        .or(contract.model_count())
+        .unwrap_or(1);
+    let displays: Vec<Vec<String>> = (1..=count)
+        .map(|model| {
+            let mut display = symbols.to_vec();
+            if model > 1 {
+                display.push(format!("fixture_model({model})"));
+            }
+            display
+        })
+        .collect();
     let status = if contract.cost().is_some() {
         "OPTIMUM FOUND"
     } else {
         "SATISFIABLE"
     };
     let mut native = String::new();
-    for model in 1..=count {
-        writeln!(native, "Answer: {model}\n{}", symbols.join(" ")).unwrap();
+    for (model, display) in (1..).zip(&displays) {
+        writeln!(native, "Answer: {model}\n{}", display.join(" ")).unwrap();
         if let Some(cost) = contract.cost() {
             writeln!(
                 native,
@@ -191,13 +206,18 @@ fn producer_reports(contract: &examples::Contract) -> (String, Value) {
         }
     }
     writeln!(native, "{status}\nModels: {count}\nCoverage: exhausted").unwrap();
-    let witness = if let Some(cost) = contract.cost() {
-        json!({"Value":symbols,"Costs":cost})
-    } else {
-        json!({"Value":symbols})
+    let witness = |display: &Vec<String>| match contract.cost() {
+        Some(cost) => json!({"Value":display,"Costs":cost}),
+        None => json!({"Value":display}),
     };
-    let witness_count = count + u64::from(contract.cost().is_some());
-    let mut summary = json!({"More":"no","Number":witness_count});
+    // An optimum's first witness is the incumbent, removed by optN discovery.
+    let witnesses: Vec<Value> = contract
+        .cost()
+        .map(|_| witness(&displays[0]))
+        .into_iter()
+        .chain(displays.iter().map(witness))
+        .collect();
+    let mut summary = json!({"More":"no","Number":witnesses.len()});
     if let Some(cost) = contract.cost() {
         summary["Optimum"] = json!("yes");
         summary["Optimal"] = json!(count);
@@ -205,7 +225,7 @@ fn producer_reports(contract: &examples::Contract) -> (String, Value) {
     }
     (
         native,
-        json!({"Result":status,"Models":summary,"Call":[{"Witnesses":vec![witness; usize::try_from(witness_count).unwrap()]}]}),
+        json!({"Result":status,"Models":summary,"Call":[{"Witnesses":witnesses}]}),
     )
 }
 

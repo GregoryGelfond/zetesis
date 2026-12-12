@@ -12,6 +12,7 @@
 //! refused until its id is retired, so a saved report always names exactly one
 //! program. Nothing here runs a solver.
 
+mod batch;
 mod collect;
 mod model;
 mod registry;
@@ -27,6 +28,8 @@ use themelios_syntax::{dialect::Dialect, parse::parse_str};
 use crate::corpus_files::{self, Failure};
 use crate::digest::sha256;
 
+pub use batch::{BATCHES, Profile};
+pub(crate) use batch::{Refusal, parse as parse_batch, path as batch_path, valid_name};
 pub use model::{Entry, File, Include, Index, Origin, Retired, SCHEMA_VERSION, Source};
 
 /// The corpus tree, relative to the repository root.
@@ -34,6 +37,15 @@ pub const CORPUS: &str = "corpus";
 
 /// The committed index, relative to the repository root.
 pub const INDEX_PATH: &str = "corpus/index.json";
+
+/// The licence and notice files of taken programs, relative to the
+/// repository root.
+pub const LICENSES: &str = "corpus/licenses";
+
+/// The folders an include may name a file in (ruling 0018, rule 3): domain
+/// models and shared data, never a runnable program or a file outside the
+/// corpus.
+const INCLUDABLE: [&str; 2] = ["corpus/domains/", "corpus/shared/"];
 
 /// Largest file the index reads or writes, in bytes.
 pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
@@ -86,7 +98,8 @@ pub enum Error {
         /// Repository-relative path.
         path: String,
     },
-    /// An include cannot be resolved inside the repository.
+    /// An include is absolute, or names no file under `corpus/domains/` or
+    /// `corpus/shared/`.
     Include {
         /// Repository-relative path of the including file.
         path: String,
@@ -143,6 +156,20 @@ pub enum Error {
     UnknownId {
         /// The id.
         id: String,
+    },
+    /// A taken program's licence is not a regular file under [`LICENSES`].
+    License {
+        /// The id.
+        id: String,
+        /// The licence path recorded.
+        path: String,
+    },
+    /// A batch file is refused, or lists an id that is no live entry.
+    Batch {
+        /// Repository-relative path of the batch file.
+        path: String,
+        /// What is wrong.
+        detail: String,
     },
     /// The committed index differs from the one the tree gives.
     Stale {
@@ -220,7 +247,9 @@ impl fmt::Display for Error {
                 formatter,
                 "{INDEX_PATH} declares schema {found}; this zetesis reads schema {SCHEMA_VERSION}"
             ),
-            Self::Include { path, detail } => write!(formatter, "{path}: {detail}"),
+            Self::Include { path, detail } | Self::Batch { path, detail } => {
+                write!(formatter, "{path}: {detail}")
+            }
             Self::Syntax { path } => {
                 write!(formatter, "{path}: the parser reports syntax errors")
             }
@@ -263,6 +292,10 @@ impl fmt::Display for Error {
             Self::Replacement { id } => write!(
                 formatter,
                 "the replacement of retired `{id}` names no id, or its links form a cycle"
+            ),
+            Self::License { id, path } => write!(
+                formatter,
+                "`{id}` records the licence {path}, which is no file under {LICENSES}/"
             ),
             Self::Stale { line } => write!(
                 formatter,
@@ -308,8 +341,10 @@ pub struct Registration {
 }
 
 /// The registry brought up to date with the tree under the repository
-/// `root`, and the runnable programs it does not name. A missing committed
-/// index is an empty registry.
+/// `root`, without the entries whose ids are in `aside`; the runnable
+/// programs it does not name; the orphan files; and the entries set aside,
+/// unmatched against the tree, so that a changed or vanished program can be
+/// retired or replaced. A missing committed index is an empty registry.
 ///
 /// Cost: one bounded read, digest and parse of each file per program that
 /// reaches it.
@@ -318,26 +353,32 @@ pub struct Registration {
 /// Refuses unreadable, unconfined, irregular or oversized files; includes
 /// that leave the repository; an index of another schema; [`Error::Changed`]
 /// and [`Error::Vanished`] ids; and duplicate ids or aliases.
-fn reconcile(root: &Path) -> Result<(Index, Vec<String>, Vec<String>), Error> {
+fn reconcile(root: &Path, aside: &BTreeSet<String>) -> Result<Reconciled, Error> {
     let prior = committed(root)?.unwrap_or(Index {
         schema_version: SCHEMA_VERSION,
         entries: Vec::new(),
         retired: Vec::new(),
     });
     let (found, orphans) = collect::tree(root)?;
-    let (index, unregistered) = registry::reconcile(prior, found)?;
-    Ok((index, unregistered, orphans))
+    let (index, unregistered, set_aside) = registry::reconcile(prior, found, aside)?;
+    Ok((index, unregistered, orphans, set_aside))
 }
+
+/// What [`reconcile`] gives: the registry, the unregistered programs, the
+/// orphan files and the entries set aside.
+type Reconciled = (Index, Vec<String>, Vec<String>, Vec<Entry>);
 
 /// The index the tree under the repository `root` gives: the committed
 /// registry, with its derived fields recomputed.
 ///
 /// # Errors
 /// Any refusal of the registry's reconciliation, [`Error::Unregistered`]
-/// programs and [`Error::Orphan`] files.
+/// programs, [`Error::Orphan`] files, [`Error::License`], and
+/// [`Error::Digest`] for an unedited taken program whose bytes are not those
+/// taken.
 pub fn build(root: &Path) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let (index, unregistered, orphans) = reconcile(&root)?;
+    let (index, unregistered, orphans, _) = reconcile(&root, &BTreeSet::new())?;
     if !unregistered.is_empty() {
         return Err(Error::Unregistered {
             paths: unregistered,
@@ -346,7 +387,84 @@ pub fn build(root: &Path) -> Result<Index, Error> {
     if !orphans.is_empty() {
         return Err(Error::Orphan { paths: orphans });
     }
+    origins(&root, &index)?;
     Ok(index)
+}
+
+/// Refuse a taken program whose licence is not a regular file under
+/// [`LICENSES`] ([`Error::License`]), or whose bytes, recorded as taken
+/// without edits, differ from those taken ([`Error::Digest`]).
+fn origins(root: &Path, index: &Index) -> Result<(), Error> {
+    for entry in &index.entries {
+        let Origin::Taken { source } = &entry.origin else {
+            continue;
+        };
+        let licensed = source
+            .license
+            .strip_prefix(LICENSES)
+            .is_some_and(|rest| rest.starts_with('/'))
+            && Files::confined(root, &source.license).is_ok_and(|full| full.is_file());
+        if !licensed {
+            return Err(Error::License {
+                id: entry.id.clone(),
+                path: source.license.clone(),
+            });
+        }
+        let actual = entry.files.first().map(|file| file.sha256.as_str());
+        if source.edits.is_empty() && actual != Some(source.taken_sha256.as_str()) {
+            return Err(Error::Digest {
+                path: entry.program.clone(),
+                recorded: source.taken_sha256.clone(),
+                actual: actual.unwrap_or_default().to_owned(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Refuse a batch file of [`BATCHES`] that cannot be read, or that lists an
+/// id no live entry of `index` has. A tree without the folder has no batch.
+fn batches(root: &Path, index: &Index) -> Result<(), Error> {
+    if !root.join(BATCHES).exists() {
+        return Ok(());
+    }
+    let live: BTreeSet<&str> = index
+        .entries
+        .iter()
+        .map(|entry| entry.id.as_str())
+        .collect();
+    let full = Files::confined(root, BATCHES).map_err(|error| error.at(BATCHES))?;
+    let io = |error| Error::Io {
+        path: BATCHES.to_owned(),
+        error,
+    };
+    let mut paths = Vec::new();
+    for item in std::fs::read_dir(&full).map_err(io)? {
+        let name = item.map_err(io)?.file_name().to_string_lossy().into_owned();
+        let path = format!("{BATCHES}/{name}");
+        if !name.strip_suffix(".json").is_some_and(valid_name) {
+            return Err(Error::Batch {
+                path,
+                detail: "not a batch file `<name>.json`".to_owned(),
+            });
+        }
+        paths.push(path);
+    }
+    paths.sort();
+    for path in paths {
+        let refused = |detail: String| Error::Batch {
+            path: path.clone(),
+            detail,
+        };
+        let batch = parse_batch(&read(root, &path)?).map_err(|refusal| match refusal {
+            Refusal::Json(error) => refused(error.to_string()),
+            Refusal::Contract(detail) => refused(detail),
+        })?;
+        if let Some(id) = batch.ids.iter().find(|id| !live.contains(id.as_str())) {
+            return Err(refused(format!("{id} is not a live corpus id")));
+        }
+    }
+    Ok(())
 }
 
 /// Build the index and replace the committed [`INDEX_PATH`] with it
@@ -368,11 +486,17 @@ pub fn write(root: &Path) -> Result<Index, Error> {
 /// # Errors
 /// Any refusal of the registry's reconciliation; [`Error::Registered`] for a
 /// program that has an id or is no runnable program of the tree;
-/// [`Error::UnknownId`] for a replaced id that no entry has; or a failed
-/// write.
+/// [`Error::UnknownId`] for a replaced id that no entry has;
+/// [`Error::License`] or [`Error::Digest`] for a taken program's origin; or
+/// a failed write.
 pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let (mut index, unregistered, _) = reconcile(&root)?;
+    let retiring = registrations
+        .iter()
+        .filter_map(|registration| registration.replaces.as_ref())
+        .map(|(id, _)| id.clone())
+        .collect();
+    let (mut index, unregistered, _, mut aside) = reconcile(&root, &retiring)?;
     for registration in registrations {
         if !unregistered.contains(&registration.program) {
             return Err(Error::Registered {
@@ -386,6 +510,7 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
             .map(|(id, reason)| (id.as_str(), reason.as_str()));
         registry::register(
             &mut index,
+            &mut aside,
             &registration.program,
             files,
             registration.origin,
@@ -393,6 +518,7 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
             replaces,
         )?;
     }
+    origins(&root, &index)?;
     persist(&root, &index)?;
     Ok(index)
 }
@@ -406,20 +532,13 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
 /// registry's reconciliation, or a failed write.
 pub fn retire(root: &Path, ids: &[String], reason: &str) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let (mut index, _, _) = reconcile(&root)?;
+    let (mut index, _, _, mut aside) = reconcile(&root, &ids.iter().cloned().collect())?;
     for id in ids {
-        let position = index
-            .entries
+        let position = aside
             .iter()
             .position(|entry| entry.id == *id)
             .ok_or_else(|| Error::UnknownId { id: id.clone() })?;
-        let entry = index.entries.remove(position);
-        index.retired.push(Retired {
-            id: entry.id,
-            program: entry.program,
-            replaced_by: None,
-            reason: reason.to_owned(),
-        });
+        registry::retire(&mut index, aside.remove(position), None, reason);
     }
     registry::unique(&index)?;
     persist(&root, &index)?;
@@ -440,10 +559,12 @@ pub fn render(index: &Index) -> String {
 }
 
 /// Build the index and require the committed [`INDEX_PATH`] to equal it
-/// byte for byte (`zetesis-corpus check`). Writes nothing.
+/// byte for byte, and every batch of [`BATCHES`] to list live ids only
+/// (`zetesis-corpus check`). Writes nothing.
 ///
 /// # Errors
-/// Any [`build`] refusal, an unreadable index file, or [`Error::Stale`].
+/// Any [`build`] refusal, an unreadable index file, [`Error::Stale`], or
+/// [`Error::Batch`].
 pub fn check(root: &Path) -> Result<Summary, Error> {
     let index = build(root)?;
     let expected = render(&index);
@@ -453,6 +574,7 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
             line: first_difference(expected.as_bytes(), &committed),
         });
     }
+    batches(&Files::canonical(root)?, &index)?;
     let files: BTreeSet<&str> = index
         .entries
         .iter()
@@ -581,9 +703,14 @@ fn parent(path: &str) -> &str {
     path.rsplit_once('/').map_or("", |(directory, _)| directory)
 }
 
-/// The file's includes, parsed and resolved lexically from its directory.
-/// [`closure`] then reads each target through [`read`], which confines it.
-fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
+/// The file's includes, parsed and resolved lexically from its directory,
+/// each a domain or shared file ([`INCLUDABLE`]). [`closure`] then reads each
+/// target through [`read`], which confines it.
+///
+/// # Errors
+/// [`Error::Syntax`] for a file the parser refuses; [`Error::Include`] for
+/// an include that is no path, or that names no includable file.
+pub(crate) fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
     let syntax = || Error::Syntax {
         path: path.to_owned(),
     };
@@ -606,11 +733,13 @@ fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
             .ok_or_else(|| include("a library include names no repository file"))?
             .value(Dialect::Clingo)
             .map_err(|_| include("an include spelling cannot be read"))?;
-        let target = resolve(parent(path), &spelling).ok_or_else(|| {
-            include(&format!(
-                "`{spelling}` is absolute or leaves the repository"
-            ))
-        })?;
+        let target = resolve(parent(path), &spelling)
+            .filter(|target| INCLUDABLE.iter().any(|folder| target.starts_with(folder)))
+            .ok_or_else(|| {
+                include(&format!(
+                    "`{spelling}` names no file under corpus/domains/ or corpus/shared/"
+                ))
+            })?;
         found.push(Include { spelling, target });
     }
     Ok(found)

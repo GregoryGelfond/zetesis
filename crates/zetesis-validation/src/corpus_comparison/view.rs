@@ -51,7 +51,7 @@ impl Report {
             "case_count": self.cases.len(),
             "required_case_count": self.required_cases(),
             "status_counts": counts,
-            "limits": { "timeout_ms": self.request.timeout_ms, "combined_output_bytes": self.request.max_output_bytes },
+            "limits": { "timeout_ms": self.corpus.limits.timeout_ms, "combined_output_bytes": self.corpus.limits.max_output_bytes },
             "comparison_scope": "Complete final-optimal displays with both symbol and model multiplicities preserved, raw final model counts, cost vectors, and the contract in each program's header. Exactly the first final-cost optN incumbent is removed and its exact displayed-symbol multiset must recur. Native reports require consistent per-model costs plus exhausted coverage and publication. Hidden atom identities are not reconstructed from displays. Reference-only success never establishes native solver support.",
             "cases": self.cases.iter().map(CaseResult::to_json).collect::<Result<Vec<_>, _>>()?,
         }))

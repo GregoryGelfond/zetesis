@@ -78,7 +78,7 @@ fn invocation_failure_preserves_the_schema_two_case_fields() {
 fn invalid_limits_fail_before_progress() {
     let directory = tempfile::tempdir().unwrap();
     let mut request = request(directory.path());
-    request.timeout_ms = 0;
+    request.timeout_ms = Some(0);
     let mut observed = 0;
     let error = corpus_comparison::run(&request, |_| observed += 1).unwrap_err();
     assert!(matches!(error, Error::InvalidLimits));

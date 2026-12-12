@@ -82,7 +82,7 @@ fn set<T: PartialEq>(slot: &mut Option<T>, value: T) -> Result<(), Error> {
 fn translate(annotations: &[&str]) -> Result<Contract, Error> {
     let mut satisfiability = None;
     let mut family = None;
-    let mut model_count = None;
+    let mut shown_set_count = None;
     let mut cost = None;
     let mut witnesses = Vec::new();
     let mut required_symbols = Vec::new();
@@ -113,7 +113,7 @@ fn translate(annotations: &[&str]) -> Result<Contract, Error> {
                     });
                 set(&mut family, scope)?;
                 set(
-                    &mut model_count,
+                    &mut shown_set_count,
                     count
                         .parse::<u64>()
                         .map_err(|error| Error::Contract(error.to_string()))?,
@@ -156,7 +156,8 @@ fn translate(annotations: &[&str]) -> Result<Contract, Error> {
     let contract = Contract {
         satisfiability: satisfiability.ok_or_else(|| invalid("missing @expect contract"))?,
         family: family.unwrap_or(Family::All),
-        model_count,
+        model_count: None,
+        shown_set_count,
         cost,
         witnesses,
         required_symbols,

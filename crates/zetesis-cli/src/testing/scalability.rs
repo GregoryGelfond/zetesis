@@ -101,8 +101,8 @@ pub(super) fn execute(
         ),
     ))?;
     let mut limits = performance::Limits::default();
-    limits.process.timeout = Duration::from_secs(options.process.timeout_seconds);
-    limits.process.max_output_bytes = options.process.capture_bytes;
+    limits.process.timeout = options.process.timeout();
+    limits.process.max_output_bytes = options.process.capture();
     limits.campaign_timeout = Duration::from_secs(options.campaign_seconds);
     limits.max_total_capture_bytes = options.total_capture_bytes;
     limits.max_report_bytes = options.report_bytes;

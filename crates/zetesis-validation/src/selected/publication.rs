@@ -7,11 +7,19 @@ use super::{Error, FileSeal, identity};
 #[derive(Debug)]
 pub(crate) struct Destination {
     path: PathBuf,
-    root: PathBuf,
+    directories: Vec<PathBuf>,
     protected: Vec<PathBuf>,
 }
 
-pub(crate) fn prepare(path: &Path, root: &Path, inputs: &[FileSeal]) -> Result<Destination, Error> {
+/// The destination of a new report at `path`: outside each of the input
+/// `directories` (lexically and once resolved), and none of the sealed
+/// `inputs`. The repository holding the inputs is not itself protected, so a
+/// report may go under its `target/`.
+pub(crate) fn prepare(
+    path: &Path,
+    directories: &[PathBuf],
+    inputs: &[FileSeal],
+) -> Result<Destination, Error> {
     let requested = identity::absolute(path)?;
     let mut lexical = PathBuf::new();
     for component in requested.components() {
@@ -23,10 +31,13 @@ pub(crate) fn prepare(path: &Path, root: &Path, inputs: &[FileSeal]) -> Result<D
             component => lexical.push(component.as_os_str()),
         }
     }
-    if lexical.starts_with(root) {
+    if directories
+        .iter()
+        .any(|directory| lexical.starts_with(directory))
+    {
         return Err(Error::Path {
             path: requested,
-            detail: "report must be outside the curated input directory",
+            detail: "report must be outside the input directories",
         });
     }
     let parent = requested.parent().ok_or_else(|| Error::Path {
@@ -45,7 +56,7 @@ pub(crate) fn prepare(path: &Path, root: &Path, inputs: &[FileSeal]) -> Result<D
         .collect();
     let result = Destination {
         path,
-        root: root.to_owned(),
+        directories: directories.to_owned(),
         protected,
     };
     validate(&result)?;
@@ -54,7 +65,10 @@ pub(crate) fn prepare(path: &Path, root: &Path, inputs: &[FileSeal]) -> Result<D
 
 fn validate(destination: &Destination) -> Result<(), Error> {
     let path = &destination.path;
-    if path.starts_with(&destination.root)
+    if destination
+        .directories
+        .iter()
+        .any(|directory| path.starts_with(directory))
         || destination.protected.iter().any(|input| input == path)
     {
         return Err(Error::Path {

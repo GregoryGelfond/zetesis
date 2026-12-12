@@ -129,7 +129,7 @@ command zetesis | An answer-set solver
       index=None action=Version num_args=Some(0) value_names=None delimiter=None terminator=None parser=String flags=[] conflicts=[]
       help "Print version"
       long ""
-    command corpus | Compare all 94 local corpus cases with external clingo
+    command corpus | Compare every case of the correctness batch with external clingo
       settings=["disable_help_subcommand", "propagate_version"] aliases=[]
       group CorpusOptions args=[] multiple=true required=false
       group ProcessOptions args=["timeout_seconds", "capture_bytes"] multiple=true required=false
@@ -150,13 +150,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["BACKEND"]) delimiter=None terminator=None parser=Backend flags=[] conflicts=[]
         help "Execution backend: cpu (the default), gpu, metal or vulkan. GPU checks use the general eager formula route"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -195,13 +195,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["ZETESIS"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
         help "Modern zetesis executable; omitted uses this installed executable"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -277,13 +277,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["REPORT_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
         help "Serialized complete evidence ceiling"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -478,7 +478,7 @@ command zetesis | An answer-set solver
       index=None action=Version num_args=Some(0) value_names=None delimiter=None terminator=None parser=String flags=[] conflicts=[]
       help "Print version"
       long ""
-    command corpus | Compare all 94 local corpus cases with external clingo
+    command corpus | Compare every case of the correctness batch with external clingo
       settings=["disable_help_subcommand", "propagate_version"] aliases=[]
       group CorpusOptions args=[] multiple=true required=false
       group ProcessOptions args=["timeout_seconds", "capture_bytes"] multiple=true required=false
@@ -499,13 +499,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["BACKEND"]) delimiter=None terminator=None parser=Backend flags=[] conflicts=[]
         help "Execution backend: cpu (the default), gpu, metal or vulkan. GPU checks use the general eager formula route"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -544,13 +544,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["ZETESIS"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
         help "Modern zetesis executable; omitted uses this installed executable"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -626,13 +626,13 @@ command zetesis | An answer-set solver
         index=None action=Set num_args=Some(1) value_names=Some(["REPORT_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
         help "Serialized complete evidence ceiling"
         long ""
-      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=["30"] hidden=false short_help_hidden=false heading=None
+      arg timeout_seconds long=Some("timeout-seconds") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["TIMEOUT_SECONDS"]) delimiter=None terminator=None parser=u64 flags=[] conflicts=[]
-        help "Maximum elapsed seconds for each native or reference child"
+        help "Maximum elapsed seconds for each native or reference child [default: the batch profile's for `corpus`, 30 otherwise]"
         long ""
-      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=["8388608"] hidden=false short_help_hidden=false heading=None
+      arg capture_bytes long=Some("capture-bytes") short=None aliases=None values=[] defaults=[] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CAPTURE_BYTES"]) delimiter=None terminator=None parser=usize flags=[] conflicts=[]
-        help "Maximum combined stdout/stderr bytes captured from each child"
+        help "Maximum combined stdout/stderr bytes captured from each child [default: the batch profile's for `corpus`, 8 MiB otherwise]"
         long ""
       arg json long=Some("json") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["JSON"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]

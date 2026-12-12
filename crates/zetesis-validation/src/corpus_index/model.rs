@@ -114,6 +114,9 @@ pub struct Retired {
     pub id: String,
     /// The program the id named when it was retired.
     pub program: String,
+    /// Every earlier path or name of the program, kept so that a name a
+    /// saved report used still resolves, and no later entry claims it.
+    pub aliases: Vec<String>,
     /// The id that replaced it, if any.
     pub replaced_by: Option<String>,
     /// Why it was retired.

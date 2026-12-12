@@ -57,12 +57,14 @@ struct Options {
     /// Write the JSON report here; omit to write JSON to stdout.
     #[arg(long)]
     report: Option<PathBuf>,
-    /// Maximum elapsed milliseconds per child invocation.
-    #[arg(long, default_value_t = 30_000)]
-    timeout_ms: u64,
-    /// Maximum combined stdout/stderr bytes retained per child invocation.
-    #[arg(long, default_value_t = 8_388_608)]
-    max_output_bytes: usize,
+    /// Maximum elapsed milliseconds per child invocation [default: the
+    /// batch profile's].
+    #[arg(long)]
+    timeout_ms: Option<u64>,
+    /// Maximum combined stdout/stderr bytes retained per child invocation
+    /// [default: the batch profile's].
+    #[arg(long)]
+    max_output_bytes: Option<usize>,
 }
 
 fn main() -> ExitCode {

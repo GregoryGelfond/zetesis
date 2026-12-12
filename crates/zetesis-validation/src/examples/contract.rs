@@ -35,6 +35,9 @@ pub struct Contract {
     pub(super) satisfiability: Satisfiability,
     pub(super) family: Family,
     pub(super) model_count: Option<u64>,
+    /// elenctic's `@count`: distinct displays, not model occurrences.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) shown_set_count: Option<u64>,
     pub(super) cost: Option<Vec<i64>>,
     pub(super) witnesses: Vec<Vec<String>>,
     pub(super) required_symbols: Vec<String>,
@@ -52,8 +55,11 @@ impl Contract {
                 && (self.cost.is_some()
                     || !self.witnesses.is_empty()
                     || !self.required_symbols.is_empty()
-                    || self.model_count.is_some_and(|count| count != 0))
-            || self.satisfiability == Satisfiability::Sat && self.model_count == Some(0)
+                    || [self.model_count, self.shown_set_count]
+                        .iter()
+                        .any(|count| count.is_some_and(|count| count != 0)))
+            || self.satisfiability == Satisfiability::Sat
+                && (self.model_count == Some(0) || self.shown_set_count == Some(0))
         {
             return Err(super::Error::Contract(
                 "inconsistent display contract".into(),
@@ -71,6 +77,7 @@ impl Contract {
             satisfiability: Satisfiability::Sat,
             family: Family::All,
             model_count: Some(count.get()),
+            shown_set_count: None,
             cost: None,
             witnesses: Vec::new(),
             required_symbols: Vec::new(),
@@ -100,6 +107,7 @@ impl Contract {
             satisfiability: Satisfiability::Sat,
             family: Family::Optimal,
             model_count: Some(count.get()),
+            shown_set_count: None,
             cost: Some(cost),
             witnesses: Vec::new(),
             required_symbols: Vec::new(),
@@ -120,6 +128,11 @@ impl Contract {
     #[must_use]
     pub const fn model_count(&self) -> Option<u64> {
         self.model_count
+    }
+    /// Required number of distinct selected displays (elenctic's `@count`).
+    #[must_use]
+    pub const fn shown_set_count(&self) -> Option<u64> {
+        self.shown_set_count
     }
     /// Required final cost vector, when one was recorded.
     #[must_use]
@@ -164,6 +177,15 @@ impl Contract {
             return Err(ContractMismatch::Count {
                 expected,
                 actual: answers.model_count(),
+            });
+        }
+        let shown = answers.displays().len() as u64;
+        if let Some(expected) = self.shown_set_count
+            && shown != expected
+        {
+            return Err(ContractMismatch::Count {
+                expected,
+                actual: shown,
             });
         }
         if let Some(expected) = self.cost()

@@ -34,11 +34,14 @@ pub(super) fn run_with_invocation(
 
 pub(super) fn run_with_cancellation(
     request: &Request,
-    corpus: Loaded,
+    mut corpus: Loaded,
     invocation: NativeInvocation,
     cancelled: &AtomicBool,
     mut on_case: impl FnMut(&CaseResult),
 ) -> Report {
+    // A load resolved the limits from this request already; a loaded batch
+    // given directly takes the request's overrides here.
+    corpus.limits = corpus.limits.overridden_by(request);
     let mut cases = Vec::new();
     let mut pending = Vec::new();
     let mut cancellation_observed = false;
@@ -86,7 +89,8 @@ pub(super) fn run_with_cancellation(
     Report {
         request: request.clone(),
         invocation,
-        required_cases: 94,
+        // The batch fixes the population; the report names it by digest.
+        required_cases: corpus.manifest.cases.len(),
         corpus,
         cases,
         cleanup,
@@ -110,7 +114,7 @@ fn check_case(
         input.as_os_str().to_owned(),
     ];
     let reference = match invoke(
-        request,
+        corpus.limits,
         &request.clingo,
         &arguments,
         &corpus.root,
@@ -180,7 +184,7 @@ fn check_native(
     let input = corpus.root.join(&result.source.path);
     let arguments = native_arguments(request, invocation, &input);
     let native = invoke(
-        request,
+        corpus.limits,
         &request.zetesis,
         &arguments,
         &corpus.root,
@@ -198,7 +202,7 @@ fn check_native(
     if let Some(decision) = decision {
         return decide(result, decision);
     }
-    check_answers(request, invocation, result)
+    check_answers(request, corpus.limits, invocation, result)
 }
 
 fn native_arguments(
@@ -244,6 +248,7 @@ fn native_arguments(
 
 fn check_answers(
     request: &Request,
+    limits: super::Limits,
     invocation: NativeInvocation,
     mut result: CaseEvidence,
 ) -> CaseResult {
@@ -251,7 +256,7 @@ fn check_answers(
     let output = &result.native_process.as_ref().unwrap().stdout;
     let parsed = match invocation {
         NativeInvocation::Legacy => normalize::native(output, answer.cost.is_some()),
-        NativeInvocation::Solve => normalize::native_json(output, request.max_output_bytes),
+        NativeInvocation::Solve => normalize::native_json(output, limits.max_output_bytes),
     };
     let native_answer = match parsed {
         Ok(answer) => answer,
@@ -319,7 +324,7 @@ fn observe<T>(parsed: Result<Option<T>, String>) -> Observation<T> {
     }
 }
 fn invoke(
-    request: &Request,
+    limits: super::Limits,
     executable: &Path,
     arguments: &[OsString],
     directory: &Path,
@@ -329,8 +334,8 @@ fn invoke(
         executable,
         arguments,
         directory,
-        Duration::from_millis(request.timeout_ms),
-        request.max_output_bytes,
+        Duration::from_millis(limits.timeout_ms),
+        limits.max_output_bytes,
         cancelled,
     )
 }

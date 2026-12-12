@@ -46,7 +46,7 @@ fn active_cancellation_retains_the_stopped_producer() {
     for producer in [Producer::Reference, Producer::Native] {
         let directory = tempfile::tempdir().unwrap();
         let mut options = super::options(directory.path());
-        options.timeout_ms = 20_000;
+        options.timeout_ms = Some(20_000);
         let waiting = super::script(
             directory.path(),
             "waiting",

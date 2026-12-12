@@ -6,7 +6,11 @@ use crate::examples;
 
 fn loaded() -> (super::Loaded, examples::Corpus) {
     let root = repository::root();
-    let loaded = super::load(&root).unwrap();
+    let request = crate::corpus_comparison::Request {
+        repo: root.clone(),
+        ..crate::corpus_comparison::Request::default()
+    };
+    let loaded = super::load(&request).unwrap();
     let expected =
         examples::load(&root, examples::CORRECTNESS, examples::Limits::default()).unwrap();
     (loaded, expected)

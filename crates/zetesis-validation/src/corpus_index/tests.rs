@@ -212,7 +212,7 @@ fn a_replacement_retires_the_old_id_with_a_link_to_the_new() {
     )
     .expect("moved");
     // The edited program is a new program: the old id cannot follow it.
-    let index = retire_and_replace(directory.path(), renamed);
+    let index = replace_parity(directory.path(), renamed);
     let retired = &index.retired[0];
     assert_eq!(retired.id, "standalone/parity/variant-01");
     assert_eq!(
@@ -221,10 +221,27 @@ fn a_replacement_retires_the_old_id_with_a_link_to_the_new() {
     );
 }
 
-/// Register `program` as replacing the parity program's id. The parity
-/// program's old bytes are gone, so its id is first retired unlinked.
-fn retire_and_replace(root: &Path, program: &str) -> super::Index {
-    retire_without_reconcile(root);
+#[test]
+fn a_program_edited_in_place_is_replaced_under_a_new_id() {
+    let directory = registered();
+    append(directory.path(), STANDALONE, "% edited\n");
+    let index = replace_parity(directory.path(), STANDALONE);
+    assert_eq!(
+        index.retired[0].replaced_by.as_deref(),
+        Some("standalone/parity/variant-01~2")
+    );
+}
+
+#[test]
+fn check_accepts_the_index_a_replacement_wrote() {
+    let directory = registered();
+    append(directory.path(), STANDALONE, "% edited\n");
+    replace_parity(directory.path(), STANDALONE);
+    assert!(check(directory.path()).is_ok());
+}
+
+/// Register `program` through `add` as replacing the parity program's id.
+fn replace_parity(root: &Path, program: &str) -> super::Index {
     add(
         root,
         vec![Registration {
@@ -238,20 +255,64 @@ fn retire_and_replace(root: &Path, program: &str) -> super::Index {
     .expect("the replacement registers")
 }
 
-/// Retire the parity id by editing the committed index, as the move of a
-/// changed program requires (the id's bytes no longer exist, so reconciling
-/// the tree first would refuse it).
-fn retire_without_reconcile(root: &Path) {
-    let text = std::fs::read_to_string(root.join(INDEX_PATH)).expect("the index");
-    let mut index: super::Index = serde_json::from_str(&text).expect("an index");
-    let entry = index.entries.remove(1);
-    index.retired.push(super::Retired {
-        id: entry.id,
-        program: entry.program,
-        replaced_by: None,
-        reason: "edited".to_owned(),
-    });
-    std::fs::write(root.join(INDEX_PATH), super::render(&index)).expect("written");
+#[test]
+fn retire_accepts_an_id_whose_program_is_gone() {
+    let directory = registered();
+    std::fs::remove_file(directory.path().join(STANDALONE)).expect("removed");
+    retire(
+        directory.path(),
+        &["standalone/parity/variant-01".to_owned()],
+        "withdrawn",
+    )
+    .expect("retired");
+    assert!(check(directory.path()).is_ok());
+}
+
+#[test]
+fn a_retired_id_keeps_the_aliases_of_its_entry() {
+    let directory = registered();
+    let moved = "corpus/standalone/parity/variant-02.lp";
+    std::fs::rename(
+        directory.path().join(STANDALONE),
+        directory.path().join(moved),
+    )
+    .expect("moved");
+    write(directory.path()).expect("the move is recorded");
+    let index = retire(
+        directory.path(),
+        &["standalone/parity/variant-01".to_owned()],
+        "withdrawn",
+    )
+    .expect("retired");
+    assert_eq!(index.retired[0].aliases, [STANDALONE]);
+}
+
+#[test]
+fn an_alias_of_a_retired_id_is_not_claimed_again() {
+    let directory = registered();
+    let moved = "corpus/standalone/parity/variant-02.lp";
+    std::fs::rename(
+        directory.path().join(STANDALONE),
+        directory.path().join(moved),
+    )
+    .expect("moved");
+    write(directory.path()).expect("the move is recorded");
+    std::fs::remove_file(directory.path().join(moved)).expect("removed");
+    retire(
+        directory.path(),
+        &["standalone/parity/variant-01".to_owned()],
+        "withdrawn",
+    )
+    .expect("retired");
+    put(directory.path(), moved, "% @expect sat\nr.\n");
+    let result = add(
+        directory.path(),
+        vec![Registration {
+            aliases: vec![STANDALONE.to_owned()],
+            ..authored(moved)
+        }],
+    );
+    assert!(matches!(result, Err(Error::Duplicate { value }) if value == STANDALONE));
 }
 
 #[test]
@@ -380,6 +441,7 @@ fn an_alias_equal_to_another_id_is_refused() {
 #[test]
 fn a_taken_origin_is_written_with_its_source() {
     let directory = tree();
+    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
     let source = Source {
         upstream: "https://example.org/repository".to_owned(),
         revision: "0123abcd".to_owned(),
@@ -403,6 +465,95 @@ fn a_taken_origin_is_written_with_its_source() {
     .expect("registers");
     let index = build(directory.path()).expect("builds");
     assert_eq!(index.entries[1].origin, Origin::Taken { source });
+}
+
+/// A registration of the standalone program as taken, with `license` and
+/// `taken_sha256`, and no edits.
+fn taken(license: &str, taken_sha256: String) -> Registration {
+    Registration {
+        origin: Origin::Taken {
+            source: Source {
+                upstream: "https://example.org/repository".to_owned(),
+                revision: "0123abcd".to_owned(),
+                path: "parity.lp".to_owned(),
+                license: license.to_owned(),
+                taken_sha256,
+                edits: Vec::new(),
+            },
+        },
+        ..authored(STANDALONE)
+    }
+}
+
+#[test]
+fn a_taken_origin_without_its_licence_file_is_refused() {
+    let directory = tree();
+    let digest = crate::digest::sha256(b"% @expect sat\np :- not q.\n");
+    let result = add(
+        directory.path(),
+        vec![
+            authored(INSTANCE),
+            taken("corpus/licenses/missing.LICENSE", digest),
+        ],
+    );
+    assert!(matches!(result, Err(Error::License { .. })));
+}
+
+#[test]
+fn an_unedited_taken_program_must_have_the_taken_digest() {
+    let directory = tree();
+    put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
+    let result = add(
+        directory.path(),
+        vec![
+            authored(INSTANCE),
+            taken("corpus/licenses/example.LICENSE", "00".repeat(32)),
+        ],
+    );
+    assert!(matches!(result, Err(Error::Digest { path, .. }) if path == STANDALONE));
+}
+
+#[test]
+fn an_include_of_a_runnable_program_is_refused() {
+    let directory = tree();
+    put(
+        directory.path(),
+        "corpus/standalone/parity/variant-02.lp",
+        "% @expect sat\n#include \"variant-01.lp\".\n",
+    );
+    assert!(matches!(
+        add(directory.path(), vec![authored(INSTANCE)]),
+        Err(Error::Include { .. })
+    ));
+}
+
+#[test]
+fn check_refuses_a_batch_that_lists_no_live_id() {
+    let directory = registered();
+    put(
+        directory.path(),
+        "corpus/batches/example.json",
+        r#"{"schema_version": 1, "description": "d",
+            "profile": {"process_timeout_seconds": 1, "max_output_bytes": 1},
+            "ids": ["standalone/parity/variant-01", "nowhere"]}"#,
+    );
+    assert!(matches!(
+        check(directory.path()),
+        Err(Error::Batch { detail, .. }) if detail.contains("nowhere")
+    ));
+}
+
+#[test]
+fn check_accepts_a_batch_of_live_ids() {
+    let directory = registered();
+    put(
+        directory.path(),
+        "corpus/batches/example.json",
+        r#"{"schema_version": 1, "description": "d",
+            "profile": {"process_timeout_seconds": 1, "max_output_bytes": 1},
+            "ids": ["standalone/parity/variant-01"]}"#,
+    );
+    assert!(check(directory.path()).is_ok());
 }
 
 #[test]

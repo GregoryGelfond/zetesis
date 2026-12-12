@@ -12,7 +12,7 @@ use zetesis_validation::{backend_check, corpus_comparison};
 /// Conformance tasks, separate from benchmarking and developer qualification.
 #[derive(Debug, Subcommand)]
 pub enum TestCommand {
-    /// Compare all 94 local corpus cases with external clingo.
+    /// Compare every case of the correctness batch with external clingo.
     Corpus(CorpusOptions),
     /// Check three fixed full answer families and actual CPU or Metal execution.
     Backend(BackendOptions),
@@ -41,12 +41,28 @@ pub struct ViewOptions {
 /// Bounded child execution; a process deadline is not a solver work ceiling.
 #[derive(Debug, Args)]
 pub struct ProcessOptions {
-    /// Maximum elapsed seconds for each native or reference child.
-    #[arg(long, default_value_t = 30)]
-    pub timeout_seconds: u64,
-    /// Maximum combined stdout/stderr bytes captured from each child.
-    #[arg(long, default_value_t = 8 * 1024 * 1024)]
-    pub capture_bytes: usize,
+    /// Maximum elapsed seconds for each native or reference child [default:
+    /// the batch profile's for `corpus`, 30 otherwise].
+    #[arg(long)]
+    pub timeout_seconds: Option<u64>,
+    /// Maximum combined stdout/stderr bytes captured from each child
+    /// [default: the batch profile's for `corpus`, 8 MiB otherwise].
+    #[arg(long)]
+    pub capture_bytes: Option<usize>,
+}
+
+impl ProcessOptions {
+    /// The elapsed-seconds limit, or 30 when none is given.
+    #[must_use]
+    pub fn timeout(&self) -> Duration {
+        Duration::from_secs(self.timeout_seconds.unwrap_or(30))
+    }
+
+    /// The captured-bytes limit, or 8 MiB when none is given.
+    #[must_use]
+    pub fn capture(&self) -> usize {
+        self.capture_bytes.unwrap_or(8 * 1024 * 1024)
+    }
 }
 
 /// Local corpus comparison request; sources are verified and never downloaded.
@@ -327,8 +343,8 @@ fn corpus(
         timeout_ms: options
             .process
             .timeout_seconds
-            .checked_mul(1000)
-            .ok_or(Error::DurationOverflow)?,
+            .map(|seconds| seconds.checked_mul(1000).ok_or(Error::DurationOverflow))
+            .transpose()?,
         max_output_bytes: options.process.capture_bytes,
         ..corpus_comparison::Request::default()
     };
@@ -350,8 +366,8 @@ fn backend(
             executable: executable(options.zetesis.as_ref())?,
             backend: options.backend,
             limits: zetesis_validation::process::Limits {
-                timeout: Duration::from_secs(options.process.timeout_seconds),
-                max_output_bytes: options.process.capture_bytes,
+                timeout: options.process.timeout(),
+                max_output_bytes: options.process.capture(),
                 ..zetesis_validation::process::Limits::default()
             },
         },

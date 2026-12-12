@@ -16,7 +16,14 @@ fn the_header_states_the_contract() {
         read("% Title.\n% @expect sat\n% @count 2\n%\n% Prose.\n\np :- not q.\n").unwrap();
     assert_eq!(contract.satisfiability(), Satisfiability::Sat);
     assert_eq!(contract.family(), Family::All);
-    assert_eq!(contract.model_count(), Some(2));
+    assert_eq!(contract.shown_set_count(), Some(2));
+}
+
+#[test]
+fn a_count_annotation_sets_no_model_count() {
+    // elenctic's `@count` counts distinct shown sets, not answer sets.
+    let contract = read("% @expect sat\n% @count 1\n{ hidden }.\nshown.\n").unwrap();
+    assert_eq!(contract.model_count(), None);
 }
 
 #[test]

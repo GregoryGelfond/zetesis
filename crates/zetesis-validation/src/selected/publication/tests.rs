@@ -7,7 +7,7 @@ use std::cell::Cell;
 fn destination(directory: &Path) -> Destination {
     prepare(
         &directory.join("report.json"),
-        &directory.join("corpus"),
+        &[directory.join("corpus")],
         &[],
     )
     .unwrap()
@@ -77,20 +77,32 @@ fn lexical_parent_components_cannot_enter_the_corpus() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().join("corpus");
     let path = directory.path().join("unrelated/../corpus/report.json");
-    let error = prepare(&path, &root, &[]).unwrap_err();
+    let error = prepare(&path, &[root], &[]).unwrap_err();
     assert!(matches!(
         error,
         Error::Path {
-            detail: "report must be outside the curated input directory",
+            detail: "report must be outside the input directories",
             ..
         }
     ));
 }
 
 #[test]
+fn a_report_under_the_repository_target_is_accepted() {
+    let repository = tempfile::tempdir().unwrap();
+    let target = repository.path().join("target");
+    std::fs::create_dir(&target).unwrap();
+    let directories = [
+        repository.path().join("corpus"),
+        repository.path().join("validation"),
+    ];
+    assert!(prepare(&target.join("report.json"), &directories, &[]).is_ok());
+}
+
+#[test]
 fn root_paths_cannot_be_report_files() {
     let directory = tempfile::tempdir().unwrap();
-    let error = prepare(Path::new("/"), directory.path(), &[]).unwrap_err();
+    let error = prepare(Path::new("/"), &[directory.path().to_owned()], &[]).unwrap_err();
     assert!(matches!(
         error,
         Error::Path {
@@ -104,7 +116,7 @@ fn root_paths_cannot_be_report_files() {
 fn missing_report_parents_preserve_filesystem_causes() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("missing/report.json");
-    let error = prepare(&path, &directory.path().join("corpus"), &[]).unwrap_err();
+    let error = prepare(&path, &[directory.path().join("corpus")], &[]).unwrap_err();
     let cause = std::error::Error::source(&error)
         .unwrap()
         .downcast_ref::<std::io::Error>()
