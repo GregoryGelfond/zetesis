@@ -800,3 +800,20 @@ fn depth_refusal_retains_encoding_work() {
     assert!(failure.statistics().work > 0);
     assert!(failure.statistics().buffered_bytes > 0);
 }
+
+#[test]
+fn shown_values_list_the_atoms_then_the_terms_as_occurrences() {
+    // `#show a.` shows the term `a` beside the shown atom `a`: two occurrences.
+    let fixture = ObservationFixture::with_directives(
+        Model::new([atom("a", vec![]), atom("p", vec![Value::Number(1)])]).unwrap(),
+        "a. p(1). #show a/0. #show a. #show (1,\"s\").",
+    );
+    let shown: Vec<String> = fixture
+        .view()
+        .shown_values(ValueLimits::default())
+        .unwrap()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(shown, ["a", "a", "(1,\"s\")"]);
+}

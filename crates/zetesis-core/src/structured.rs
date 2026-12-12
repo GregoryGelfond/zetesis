@@ -398,6 +398,19 @@ impl fmt::Display for StructuralValue {
     }
 }
 
+/// Canonical ASP spelling, as clingo prints the value: the one writer the
+/// catalog's [`crate::catalog::TermRef::write_with`] also uses.
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Self::Structured(structured) = self {
+            return structured.fmt(f);
+        }
+        let mut text = String::new();
+        render_nodes(&self.preorder(), &mut Vec::new(), &mut text)?;
+        f.write_str(&text)
+    }
+}
+
 fn render_nodes(
     nodes: &[ValueNode],
     frames: &mut Vec<spelling::Frame>,

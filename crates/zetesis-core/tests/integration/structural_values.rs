@@ -345,3 +345,45 @@ fn a_classically_negated_atom_is_shown_as_a_negative_constructor() {
     .unwrap();
     assert_eq!(atom.shown_value(ValueLimits::default()).unwrap(), expected);
 }
+
+fn spelled(nodes: Vec<N>) -> String {
+    Value::from_nodes(nodes, ValueLimits::default())
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn scalars_are_spelled_as_clingo_spells_them() {
+    assert_eq!(Value::Number(-5).to_string(), "-5");
+    assert_eq!(Value::Symbol("a".into()).to_string(), "a");
+    assert_eq!(Value::Infimum.to_string(), "#inf");
+    assert_eq!(Value::Supremum.to_string(), "#sup");
+}
+
+#[test]
+fn a_string_is_spelled_quoted_with_its_escapes() {
+    assert_eq!(
+        Value::String("a\"b\\c\nd".into()).to_string(),
+        r#""a\"b\\c\nd""#
+    );
+}
+
+#[test]
+fn a_negative_constructor_is_spelled_with_a_minus() {
+    let text = spelled(vec![
+        N::Function {
+            name: "p".into(),
+            sign: Sign::Negative,
+            arity: 2,
+        },
+        N::Number(1),
+        N::String("x".into()),
+    ]);
+    assert_eq!(text, r#"-p(1,"x")"#);
+}
+
+#[test]
+fn a_one_element_tuple_keeps_its_comma() {
+    let text = spelled(vec![N::Tuple { arity: 1 }, N::Symbol("a".into())]);
+    assert_eq!(text, "(a,)");
+}
