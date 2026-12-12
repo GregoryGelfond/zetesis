@@ -219,6 +219,9 @@ fn a_refused_corpus_emits_no_verified_report() {
     let path = directory.path().join(program);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, "% @expect sat\np.\n").unwrap();
+    // An empty registry, so that the unregistered program is what is refused.
+    let index = r#"{"schema_version": 5, "entries": [], "included": [], "retired": []}"#;
+    std::fs::write(directory.path().join("corpus/index.json"), index).unwrap();
     let output = corpus_command()
         .arg("check")
         .arg(directory.path())

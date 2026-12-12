@@ -24,6 +24,9 @@ pub(crate) struct Manifest {
 pub(crate) struct Case {
     pub(crate) path: String,
     pub(crate) sha256: String,
+    /// Each file the program includes, transitively, with the SHA-256 of
+    /// the bytes read, in the loader's order; the program is not repeated.
+    pub(crate) includes: Vec<(String, String)>,
     pub(crate) contract: crate::examples::Contract,
 }
 

@@ -18,7 +18,6 @@ mod process_capture;
 mod process_executable;
 mod reported_answers;
 mod scalability_limits;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod series_cells;
 mod series_view;
 mod typed_workloads;

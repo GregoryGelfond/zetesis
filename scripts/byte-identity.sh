@@ -206,14 +206,30 @@ if [ -z "$manifest" ]; then
     ' "$batch_file" > "$manifest" || fail_setup "cannot read the batch $batch"
 fi
 
+# The SHA-256 of a file, as 64 lowercase hex digits; a status other than 0
+# when the file cannot be hashed, so that no empty digest is ever recorded.
 sha256() {
     if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum -- "$1" | cut -d' ' -f1
+        digest=$(sha256sum -- "$1") || return 1
     else
-        shasum -a 256 -- "$1" | cut -d' ' -f1
+        digest=$(shasum -a 256 -- "$1") || return 1
     fi
+    digest=${digest%% *}
+    case $digest in
+        *[!0-9a-f]*) return 1 ;;
+    esac
+    [ "${#digest}" -eq 64 ] || return 1
+    printf '%s\n' "$digest"
 }
 
+# Hashed here, in this shell, so that a failure stops the run.
+if [ -n "${batch_file-}" ]; then
+    batch_digest=$(sha256 "$batch_file") || fail_setup "cannot hash $batch_file"
+    index_digest=$(sha256 "$index_file") || fail_setup "cannot hash $index_file"
+fi
+manifest_digest=$(sha256 "$manifest") || fail_setup "cannot hash $manifest"
+base_digest=$(sha256 "$base_bin") || fail_setup "cannot hash $base_bin"
+head_digest=$(sha256 "$head_bin") || fail_setup "cannot hash $head_bin"
 {
     printf 'date\t%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
     printf 'host\t%s\n' "$(uname -srm)"
@@ -222,17 +238,21 @@ sha256() {
     printf 'time_limit_seconds\t%s\n' "$time_limit"
     if [ -n "${batch_file-}" ]; then
         printf 'batch\t%s\n' "$batch"
-        printf 'batch_sha256\t%s\n' "$(sha256 "$batch_file")"
-        printf 'index_sha256\t%s\n' "$(sha256 "$index_file")"
+        printf 'batch_sha256\t%s\n' "$batch_digest"
+        printf 'index_sha256\t%s\n' "$index_digest"
     fi
-    printf 'manifest_sha256\t%s\n' "$(sha256 "$manifest")"
+    printf 'manifest_sha256\t%s\n' "$manifest_digest"
     printf 'tooling_sha256\t%s\n' "$(cat "$0" "$tooling/semantic.jq" "$tooling/receipts.jq" \
         "$tooling/receipt-families.tsv" | { if command -v sha256sum >/dev/null 2>&1; \
         then sha256sum; else shasum -a 256; fi; } | cut -d' ' -f1)"
     for side in base head; do
-        if [ "$side" = base ]; then bin=$base_bin; else bin=$head_bin; fi
+        if [ "$side" = base ]; then
+            bin=$base_bin digest=$base_digest
+        else
+            bin=$head_bin digest=$head_digest
+        fi
         printf '%s_executable\t%s\n' "$side" "$bin"
-        printf '%s_sha256\t%s\n' "$side" "$(sha256 "$bin")"
+        printf '%s_sha256\t%s\n' "$side" "$digest"
         printf '%s_version\t%s\n' "$side" "$("$bin" --version 2>&1 | sed -n '1p')"
     done
 } > "$out/identities.tsv"
@@ -255,11 +275,16 @@ includes_of() {
     awk '
         { sub(/%.*/, "") }
         /#include[ \t]*</ { print "SYSTEM"; next }
-        /#include[ \t]*"/ {
+        {
+            # Every directive of the line, not only the last.
             line = $0
-            sub(/.*#include[ \t]*"/, "", line)
-            sub(/".*/, "", line)
-            print "FILE\t" line
+            while (match(line, /#include[ \t]*"[^"]*"/)) {
+                found = substr(line, RSTART, RLENGTH)
+                sub(/^#include[ \t]*"/, "", found)
+                sub(/"$/, "", found)
+                print "FILE\t" found
+                line = substr(line, RSTART + RLENGTH)
+            }
         }' "$corpus_root/$1" > "$out/includes.tmp" || fail_setup "cannot read $1"
     while IFS="$(printf '\t')" read -r include_kind include_path; do
         [ "$include_kind" = FILE ] || fail_setup "system include in $1"
@@ -305,7 +330,9 @@ while IFS= read -r case_path; do
     if [ -n "$seal_on_read" ]; then
         while IFS= read -r source_path; do
             [ -r "$corpus_root/$source_path" ] || fail_setup "source not readable: $source_path"
-            printf '%s\t%s\n' "$source_path" "$(sha256 "$corpus_root/$source_path")"
+            digest=$(sha256 "$corpus_root/$source_path") \
+                || fail_setup "cannot hash $source_path"
+            printf '%s\t%s\n' "$source_path" "$digest"
         done < "$out/sources/$id.closure" > "$out/sources/$id.digests"
     else
         jq -r --argjson i "$case_index" '.cases[$i]
@@ -320,7 +347,9 @@ while IFS= read -r case_path; do
         grep -qxF -- "$source_path" "$out/sources/$id.closure" \
             || fail_setup "manifest lists $source_path, which $case_path does not read"
         [ -r "$corpus_root/$source_path" ] || fail_setup "source not readable: $source_path"
-        [ "$(sha256 "$corpus_root/$source_path")" = "$digest" ] \
+        actual=$(sha256 "$corpus_root/$source_path") \
+            || fail_setup "cannot hash $source_path"
+        [ "$actual" = "$digest" ] \
             || fail_setup "source differs from its manifest digest: $source_path"
         printf '%s\t%s\t%s\n' "$case_path" "$source_path" "$digest" >> "$out/digests.tsv"
     done < "$out/sources/$id.digests"

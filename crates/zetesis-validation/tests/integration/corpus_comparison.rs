@@ -71,7 +71,11 @@ fn invocation_failure_preserves_the_schema_two_case_fields() {
     let case = view["cases"][0].as_object().unwrap();
     let mut fields: Vec<_> = case.keys().map(String::as_str).collect();
     fields.sort_unstable();
-    assert_eq!(fields, ["contract", "detail", "path", "sha256", "status"]);
+    // The first case includes a domain model, so its result seals it.
+    assert_eq!(
+        fields,
+        ["contract", "detail", "includes", "path", "sha256", "status"]
+    );
 }
 
 #[test]

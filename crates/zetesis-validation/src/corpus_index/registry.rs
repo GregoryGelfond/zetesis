@@ -95,7 +95,27 @@ fn fresh(proposed: &str, reserved: &BTreeSet<String>) -> String {
 /// replacement link that names no id or returns to an id it has passed.
 pub(super) fn unique(index: &Index) -> Result<(), Error> {
     names(index)?;
+    paths(index)?;
     replacements(index)
+}
+
+/// Refuse a file that two live records claim: two entries running one
+/// program would be counted twice under different ids.
+fn paths(index: &Index) -> Result<(), Error> {
+    let mut paths = BTreeSet::new();
+    let claimed = index
+        .entries
+        .iter()
+        .map(|entry| &entry.program)
+        .chain(index.included.iter().map(|included| &included.path));
+    for path in claimed {
+        if !paths.insert(path) {
+            return Err(Error::Duplicate {
+                value: path.clone(),
+            });
+        }
+    }
+    Ok(())
 }
 
 /// Refuse an id, alias or retired id that names two things.

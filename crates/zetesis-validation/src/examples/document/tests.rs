@@ -261,14 +261,37 @@ fn sharing_a_domain(ids: &[&str]) -> tempfile::TempDir {
 }
 
 #[test]
-fn a_shared_file_is_read_once_in_either_batch_order() {
+fn a_shared_file_is_charged_once_in_either_batch_order() {
     let second = "instances/colouring/variant-01/02-edge";
+    // The two instances and the domain model they share: a second read of
+    // the domain would be charged as a fourth file.
+    let limits = Limits {
+        files: 3,
+        ..Limits::default()
+    };
     for ids in [[INSTANCE_ID, second], [second, INSTANCE_ID]] {
         let directory = sharing_a_domain(&ids);
-        let corpus = load(directory.path(), "test", Limits::default()).expect("loads");
-        // The two instances and the domain model they share.
-        assert_eq!(corpus.files().len(), 3, "{ids:?}");
+        assert!(load(directory.path(), "test", limits).is_ok(), "{ids:?}");
     }
+}
+
+#[test]
+fn the_file_ceiling_stops_the_loader_before_it_reads_an_include() {
+    let directory = repository(&[INSTANCE_ID]);
+    // Were the include read before the ceiling was checked, its absence
+    // would be reported instead of the ceiling.
+    std::fs::remove_file(directory.path().join(DOMAIN)).expect("removed");
+    let limits = Limits {
+        files: 1,
+        ..Limits::default()
+    };
+    assert!(matches!(
+        load(directory.path(), "test", limits),
+        Err(Error::Limit {
+            resource: Resource::Files,
+            ..
+        })
+    ));
 }
 
 #[test]

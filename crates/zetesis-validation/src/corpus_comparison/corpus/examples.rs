@@ -12,12 +12,22 @@ pub(super) fn load(request: &Request) -> Result<Loaded, String> {
         examples::Limits::default(),
     )
     .map_err(|error| error.to_string())?;
+    // Every file a case reaches is one of the corpus's files, read once.
+    let digests: std::collections::HashMap<&str, &str> = corpus
+        .files()
+        .iter()
+        .map(|file| (file.path(), file.source_sha256()))
+        .collect();
     let cases = corpus
         .cases()
         .iter()
         .map(|case| Case {
             path: case.path().into(),
             sha256: case.source_sha256().into(),
+            includes: case.transitive_source_paths()[1..]
+                .iter()
+                .map(|path| (path.clone(), digests[path.as_str()].to_owned()))
+                .collect(),
             contract: case.contract().clone(),
         })
         .collect();

@@ -96,7 +96,10 @@ made. ASP files carry no origin comments.
 A batch is a named list of ids in `batches/<name>.json`, with the profile its
 runs are judged under (the process time limit and the output ceiling). It
 lists instances and standalone programs. `correctness` holds every program
-taken from kr-domains.
+taken from kr-domains except `einstein-riddle`: its `@query` claim is
+written as an equal `@answer-set` claim until zetesis reads `@query`, and it
+joins the batch in its kr-domains form then (ruling 0018, implementation
+note 3).
 
 A run of a batch reads only the batch's programs and their includes, and
 seals the bytes it reads.

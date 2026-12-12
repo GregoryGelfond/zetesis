@@ -384,3 +384,29 @@ and not reviewed again. All eleven are counted as caught.
 | 21 | P2 | The 14 taken domain models have no origin record | Fixed: the index records the origin of every domain and shared file; `check` refuses a file without one; `add` records a new one (tests) |
 | 22 | P2 | A taken digest with edits is not checked for form | Fixed: always 64 lowercase hexadecimal digits (test) |
 | 23 | P2 | Comparison guides use the old root and case paths | Fixed: `.` as root and `corpus/...` case paths |
+
+## 10. `perf/clingo6-lessons/wp-01-curated-contracts`
+
+- Makes the corpus index the registry only (owner's cleanup, ruling 0018):
+  no digests or closures in the index, an edited program keeps its id, runs
+  seal the bytes they read; the curated campaign goes and the 24 curated
+  programs become a batch with header contracts; manifest contracts move
+  into program headers.
+- Head reviewed: `fdf9c13b8`.
+- Verdict: comparison reports lose the identity of included files, and the
+  loader reads a whole include closure before charging the batch limits.
+- Disposition: answered in the next commit; re-reviewed once, as findings
+  1 and 2 are must-fix. All ten findings are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Comparison reports record only the program's digest, not its includes' | Fixed: each case result lists every included file with the digest of the bytes read (tests) |
+| 2 | P1 | The loader follows every include before it charges the file and byte limits | Fixed: a new file is charged before it is read and its bytes as soon as they are (test) |
+| 3 | P2 | `einstein-riddle` is taken from kr-domains but not in `correctness` | Fixed in the documents: it joins the batch in its kr-domains form when zetesis reads `@query`; the two answer regressions cannot yet read its quoted answers |
+| 4 | P2 | No command runs the `curated` batch against both solvers | Deferred to the next branch, `zetesis-corpus test BATCH` |
+| 5 | P2 | Batch mode of `byte-identity.sh` keeps only the last `#include` of a line | Fixed: every directive of a line is read |
+| 6 | P2 | A failed hash is recorded as an empty digest | Fixed: a digest must be 64 hexadecimal digits, and a failure stops the run |
+| 7 | P2 | `check` passes a corpus with no registry | Fixed: `check` reads the registry itself; only `add` starts from an empty one (test) |
+| 8 | P2 | Two live ids may name one program | Fixed: the index parser refuses a file two live records claim (test) |
+| 9 | P3 | The removed module's `cfg` now limits `series_cells` to two platforms | Fixed: removed |
+| 10 | P3 | The shared-file test counts retained files, not reads | Fixed: it checks that the shared file is charged once against the file limit |

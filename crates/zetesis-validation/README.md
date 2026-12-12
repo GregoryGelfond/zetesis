@@ -169,9 +169,9 @@ invocations outside that timed population; it has no command, and its engine,
 are different protocols, not interchangeable timing populations.
 
 `--suite queens` selects the maintained queens encodings;
-`--suite corpus` selects the 94-program correctness batch, 13 of the 14
+`--suite corpus` selects the 94-program correctness batch, 12 of the 13
 reconstructed Vaelii-shaped workloads and the 9 exact Vaelii test programs.
-The bundles are included in the same 116-case totals and require
+The bundles are included in the same 115-case totals and require
 fresh clingo qualification. Library consumers use
 `performance::corpus::workloads` to prepare that selection. The profile axes
 (`--compare-backends`, `--compare-grounders`, `--compare-threads`) select

@@ -103,6 +103,7 @@ fn case() -> Case {
     Case {
         path: "synthetic.lp".into(),
         sha256: "synthetic fixture, not a pinned corpus identity".into(),
+        includes: Vec::new(),
         contract: contract("% @expect sat\n% @count 1\n% @answer-set { a }\n"),
     }
 }
@@ -1143,5 +1144,19 @@ fn incomplete_modern_output_is_a_retained_nonpass() {
     assert_eq!(
         report.cases()[0].decision(),
         &super::Decision::NativeIncomplete
+    );
+}
+
+#[test]
+fn a_case_result_reports_each_included_file_and_its_digest() {
+    let directory = tempfile::tempdir().unwrap();
+    let mut loaded = typed_loaded(directory.path());
+    loaded.manifest.cases[0].includes = vec![("domain.lp".into(), "digest".into())];
+    let mut options = options(directory.path());
+    options.clingo = directory.path().join("missing-reference");
+    let result = check(&options, &loaded, "reference_invocation_error");
+    assert_eq!(
+        result["includes"],
+        json!([{"path": "domain.lp", "sha256": "digest"}])
     );
 }

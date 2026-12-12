@@ -241,8 +241,9 @@ the CLI's solving behaviour are not affected.
    separately, never as passed; a timeout is undecided. Fetched external inputs are checked on a
    prepared host, as 0002 requires. The portable gate runs `zetesis-corpus check`.
 3. Until zetesis's header reader reads every elenctic claim: a taken item's `@query` claim is written
-   as the equal `@answer-set` claim and recorded as an edit (einstein-riddle), and an item whose claim
-   has no such equal (the kr-domains prime sieve) waits for the reader. elenctic cannot write an empty
+   as the equal `@answer-set` claim and recorded as an edit (einstein-riddle, which stays out of the
+   `correctness` batch until it takes its kr-domains form), and an item whose claim has no such equal
+   (the kr-domains prime sieve) waits for the reader. elenctic cannot write an empty
    answer set; a program that has one states it through `@count` and a comment. The campaign manifests
    under `examples/` still repeat the contracts now in the headers, and seal the bytes, until batches
    replace them (rule 8).

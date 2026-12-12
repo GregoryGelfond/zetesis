@@ -110,7 +110,8 @@ pub enum Error {
         /// What is wrong.
         detail: String,
     },
-    /// Two entries share an id or an alias, or a live id is also retired.
+    /// Two entries share an id or an alias, a live id is also retired, or
+    /// two live records claim one file.
     Duplicate {
         /// The shared value.
         value: String,
@@ -360,7 +361,8 @@ pub(crate) struct Read {
 /// The first refusal found, as an [`Error`] that names what to fix.
 pub fn check(root: &Path) -> Result<Summary, Error> {
     let root = Files::canonical(root)?;
-    let index = committed(&root)?;
+    // Unlike `add`, `check` does not start from an empty registry.
+    let index = parse(&read(&root, INDEX_PATH)?)?;
     let tree = collect::tree(&root)?;
     if let Some(entry) = index
         .entries
@@ -659,7 +661,7 @@ fn committed(root: &Path) -> Result<Index, Error> {
 }
 
 /// The index in `bytes`: of [`SCHEMA_VERSION`], every id, alias and retired
-/// id naming one thing, and every replacement link ending at a live id or
+/// id naming one thing, every file claimed by one live record, and every replacement link ending at a live id or
 /// none. Every reader of the committed index reads it through this.
 ///
 /// # Errors

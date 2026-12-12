@@ -198,10 +198,12 @@ struct Totals {
 }
 
 /// The case of `entry`: its program's files, read through the one closure
-/// definition, those not read yet added to `files` within the limits; and
+/// definition, those not read yet added to `files`; and
 /// the contract of its header. No file but the program may carry
 /// annotations; that is checked on every use, so acceptance does not depend
-/// on batch order.
+/// on batch order. A file not read yet is charged against the limits when
+/// it is read, before its includes are followed, so a large closure stops
+/// at the ceiling instead of being read whole.
 fn case(
     root: &Path,
     entry: &corpus_index::Entry,
@@ -213,7 +215,7 @@ fn case(
         &entry.program,
         |path| match files.get(path) {
             Some(cached) => Ok(cached.text.clone().into_bytes()),
-            None => read(root, path, limits.source_bytes, Resource::SourceBytes),
+            None => charged(root, path, totals, limits),
         },
         Error::Index,
     )?;
@@ -224,7 +226,7 @@ fn case(
         }
         paths.push(file.path.clone());
         if !files.contains_key(&file.path) {
-            files.insert(file.path.clone(), source(file, totals, limits)?);
+            files.insert(file.path.clone(), source(file)?);
         }
     }
     let program = &files[&entry.program];
@@ -249,16 +251,23 @@ fn case(
     })
 }
 
-/// A file read for the first time, counted against the limits.
-fn source(file: corpus_index::Read, totals: &mut Totals, limits: Limits) -> Result<Source, Error> {
+/// The bytes of `path`, read for the first time: the file is charged
+/// before it is read and its bytes as soon as they are.
+fn charged(root: &Path, path: &str, totals: &mut Totals, limits: Limits) -> Result<Vec<u8>, Error> {
     totals.files += 1;
     Error::ceiling(Resource::Files, totals.files, limits.files)?;
-    totals.bytes += file.bytes.len() as u128;
+    let bytes = read(root, path, limits.source_bytes, Resource::SourceBytes)?;
+    totals.bytes += bytes.len() as u128;
     Error::ceiling(
         Resource::TotalSourceBytes,
         totals.bytes,
         limits.total_source_bytes,
     )?;
+    Ok(bytes)
+}
+
+/// The source of a file read for the first time, already charged.
+fn source(file: corpus_index::Read) -> Result<Source, Error> {
     Ok(Source {
         sha256: sha256(&file.bytes),
         includes: file

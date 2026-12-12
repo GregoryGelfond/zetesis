@@ -640,3 +640,25 @@ fn an_include_that_cancels_a_folder_it_names_is_refused() {
         Err(Error::Include { .. })
     ));
 }
+
+#[test]
+fn check_refuses_a_corpus_without_a_registry() {
+    // A corpus with nothing in it would otherwise check as an empty
+    // registry; only `add` starts from one.
+    let directory = tempfile::tempdir().expect("a temporary directory");
+    std::fs::create_dir_all(directory.path().join("corpus")).expect("a corpus folder");
+    assert!(matches!(check(directory.path()), Err(Error::Io { .. })));
+}
+
+#[test]
+fn an_index_with_two_live_ids_for_one_program_is_refused() {
+    let directory = registered();
+    let mut index = committed(directory.path());
+    let mut twin = index.entries[0].clone();
+    twin.id = "standalone/twin".to_owned();
+    index.entries.push(twin);
+    assert!(matches!(
+        parse(super::render(&index).as_bytes()),
+        Err(Error::Duplicate { .. })
+    ));
+}

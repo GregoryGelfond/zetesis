@@ -69,6 +69,15 @@ impl CaseResult {
         if let Some(detail) = self.decision.detail() {
             value["detail"] = detail.into();
         }
+        if !self.evidence.source.includes.is_empty() {
+            value["includes"] = self
+                .evidence
+                .source
+                .includes
+                .iter()
+                .map(|(path, sha256)| json!({"path": path, "sha256": sha256}))
+                .collect();
+        }
         value["contract"] = json!(self.evidence.source.contract);
         optional(
             &mut value,
