@@ -426,3 +426,31 @@ and not reviewed again. All eight are counted as caught.
 | 18 | P3 | The typed case result does not expose the included files | Fixed: `CaseResult::includes`, which the JSON view uses (test) |
 
 Review counts for this branch: 18 caught, 0 slipped so far.
+
+## 11. `perf/clingo6-lessons/wp-01-corpus-runner-spec`
+
+- Specifies the corpus runner, `zetesis-corpus test BATCH`
+  (`docs/0.10.0/corpus-runner.md`), before any code.
+- Head reviewed: `e81a56653`.
+- Verdict: the runner could attribute a verdict to bytes or an executable
+  that did not produce it, and a header-only check is weaker than the
+  comparison it replaces where a header lists no answers.
+- Disposition: the design was revised to a client of `zetesis-solve`
+  (owner's ruling), which removes findings 1, 2, 5 and 8 by construction;
+  contracts list complete answer sets where practical (owner's ruling).
+  Re-reviewed once, as findings 1 to 3 are must-fix. All eleven are counted
+  as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A child process reopens files, so a verdict may not concern the bytes sealed | Fixed: the runner solves the bundle built from the bytes the loader read |
+| 2 | P1 | An answer is accepted without a completed capture and a successful exit | Fixed: no child process; completeness comes from the typed outcome |
+| 3 | P1 | A header-only check misses wrong answers where a header names none | Fixed: contracts list complete answer sets where practical; `correctness_answers` keeps the exact comparison and the `full` stage runs it on the release build |
+| 4 | P2 | An exhausted unsatisfiable optimization program would be inconclusive | Fixed: an exhausted enumeration with no answer set is complete |
+| 5 | P2 | A GPU solve runs a binary whose identity is not recorded | Fixed: the runner is CPU only in 0.10.0 (open decision 1) |
+| 6 | P2 | A case that never started has no outcome | Fixed: `not-started` |
+| 7 | P2 | A failed report write is not distinguished from success | Fixed: exit 2; exit 0 requires every requested output written |
+| 8 | P2 | A child whose cleanup does not finish is not handled | Fixed: no child process |
+| 9 | P2 | The human-output reader has other users | Fixed: only the corpus adapter to it goes |
+| 10 | P2 | The oracle test checks the `correctness` contracts only | Fixed: extended to every batch |
+| 11 | P2 | The stated cost of the contract check is too low | Fixed: the check's actual cost is stated |
