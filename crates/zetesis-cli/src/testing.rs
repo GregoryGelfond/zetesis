@@ -52,7 +52,7 @@ pub struct ProcessOptions {
 /// Local corpus comparison request; sources are verified and never downloaded.
 #[derive(Debug, Args)]
 pub struct CorpusOptions {
-    /// Checkout containing examples/correctness and its pinned manifest.
+    /// Checkout whose corpus/ holds the correctness batch and its index.
     #[arg(long, default_value = ".")]
     pub repo: PathBuf,
     /// External clingo executable, resolved through PATH for a bare name.

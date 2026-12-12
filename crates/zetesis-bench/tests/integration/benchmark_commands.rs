@@ -202,7 +202,7 @@ fn cancelled_run_publishes_unattempted_positions() {
     std::fs::write(&reference, b"#!/bin/sh\nexit 99\n").unwrap();
     std::fs::set_permissions(&reference, std::fs::Permissions::from_mode(0o700)).unwrap();
     let report = directory.path().join("cancelled.json");
-    let corpus = repository::correctness();
+    let corpus = repository::root();
     let command = command(&[
         "run",
         corpus.to_str().unwrap(),
@@ -358,13 +358,13 @@ fn a_case_selection_joins_the_plan() {
         "--suite",
         "baseline",
         "--case",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
     ]) else {
         panic!("expected run")
     };
     assert_eq!(
         options.plan().unwrap().selection(),
-        Some(["standalone/send-money/send-money.lp".to_owned()].as_slice())
+        Some(["corpus/standalone/send-money/variant-01.lp".to_owned()].as_slice())
     );
 }
 

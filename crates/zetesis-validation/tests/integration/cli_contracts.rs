@@ -3,7 +3,7 @@
 use std::process::Command;
 
 use serde_json::Value;
-use zetesis_test_support::repository::{correctness, kr_domains, root as repository};
+use zetesis_test_support::repository::root as repository;
 
 fn command() -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_zetesis-validate"));
@@ -24,9 +24,9 @@ fn invalid_process_limits_and_missing_corpus_are_setup_errors() {
         );
     }
     let directory = tempfile::tempdir().unwrap();
-    let output = command()
-        .arg("--corpus")
-        .arg(directory.path().join("missing"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zetesis-validate"))
+        .arg("--repo")
+        .arg(directory.path())
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
@@ -34,7 +34,7 @@ fn invalid_process_limits_and_missing_corpus_are_setup_errors() {
     assert!(
         String::from_utf8(output.stderr)
             .unwrap()
-            .contains("corpus ")
+            .contains("corpus/batches/correctness.json")
     );
 }
 
@@ -168,30 +168,29 @@ fn corpus_command() -> Command {
 }
 
 #[test]
-fn default_campaign_reports_clean_source_provenance() {
+fn default_campaign_reports_its_batch_and_each_contract() {
     let output = failed_campaign(true, None);
     assert_eq!(output.status.code(), Some(1));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["corpus_view"], "annotation_cleaned");
-    assert_eq!(
-        report["manifest_sha256"],
-        zetesis_validation::examples::MANIFEST_SHA256
-    );
     let expected = zetesis_validation::examples::load(
-        &correctness(),
+        &repository(),
+        zetesis_validation::examples::CORRECTNESS,
         zetesis_validation::examples::Limits::default(),
     )
     .unwrap();
+    assert_eq!(report["batch"], "correctness");
+    assert_eq!(report["batch_sha256"], expected.batch_sha256());
+    assert_eq!(report["index_sha256"], expected.index_sha256());
     for (actual, case) in report["cases"]
         .as_array()
         .unwrap()
         .iter()
         .zip(expected.cases())
     {
+        assert_eq!(actual["path"], case.path());
         assert_eq!(actual["sha256"], case.source_sha256());
-        assert_eq!(actual["original_sha256"], case.original_sha256());
         assert_eq!(
-            actual["example_contract"],
+            actual["contract"],
             serde_json::to_value(case.contract()).unwrap()
         );
         assert!(actual.get("reference_answer").is_none());
@@ -199,72 +198,29 @@ fn default_campaign_reports_clean_source_provenance() {
 }
 
 #[test]
-fn corpus_override_retains_original_provenance() {
-    let directory = tempfile::tempdir().unwrap();
-    let output = command()
-        .arg("--corpus")
-        .arg(kr_domains())
-        .arg("--clingo")
-        .arg(directory.path().join("absent-reference"))
-        .arg("--reference-only")
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(1));
-    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["corpus_view"], "original");
-    assert_eq!(
-        report["manifest_sha256"],
-        "372f44c59f3b6c530d50e6683e087dbceda028d54195b9f1de1ef610803c71fb"
-    );
-    for case in report["cases"].as_array().unwrap() {
-        assert!(case.get("original_sha256").is_none());
-        assert!(case.get("example_contract").is_none());
-    }
-}
-
-#[test]
-fn example_verification_does_not_claim_solver_execution() {
+fn batch_verification_does_not_claim_solver_execution() {
     let output = corpus_command()
-        .arg("verify-examples")
-        .arg(correctness())
+        .arg("verify-batch")
+        .arg("--root")
+        .arg(repository())
         .output()
         .unwrap();
     assert!(output.status.success());
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["integrity"], "verified");
     assert_eq!(report["semantic_solver_run"], false);
-    assert_eq!(report["originals_verified"], false);
+    assert_eq!(report["batch"], "correctness");
     assert_eq!(report["files"], 108);
     assert_eq!(report["cases"], 94);
-    assert_eq!(
-        report["manifest_sha256"],
-        zetesis_validation::examples::MANIFEST_SHA256
-    );
 }
 
 #[test]
-fn original_audit_is_explicit_in_the_integrity_report() {
+fn an_unknown_batch_emits_no_verified_report() {
     let output = corpus_command()
-        .arg("verify-examples")
-        .arg(correctness())
-        .arg("--originals")
-        .arg(kr_domains())
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["originals_verified"], true);
-    assert_eq!(report["semantic_solver_run"], false);
-}
-
-#[test]
-fn failed_original_audit_emits_no_verified_report() {
-    let directory = tempfile::tempdir().unwrap();
-    let output = corpus_command()
-        .arg("verify-examples")
-        .arg(correctness())
-        .arg("--originals")
-        .arg(directory.path())
+        .arg("verify-batch")
+        .arg("no-such-batch")
+        .arg("--root")
+        .arg(repository())
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
@@ -272,25 +228,7 @@ fn failed_original_audit_emits_no_verified_report() {
     assert!(
         String::from_utf8(output.stderr)
             .unwrap()
-            .contains("LICENSE")
-    );
-}
-
-#[test]
-fn changed_example_manifest_emits_no_verified_report() {
-    let directory = tempfile::tempdir().unwrap();
-    std::fs::write(directory.path().join("manifest.json"), b"{}").unwrap();
-    let output = corpus_command()
-        .arg("verify-examples")
-        .arg(directory.path())
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
-    assert!(
-        String::from_utf8(output.stderr)
-            .unwrap()
-            .contains("SHA-256")
+            .contains("no-such-batch")
     );
 }
 

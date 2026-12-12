@@ -23,7 +23,7 @@ solve. The tables below keep those measurements separate.
 
 Retained provenance records preserve the paths used at measurement time. Their
 `examples/kr-domains` paths refer to the corpus now stored in
-[`examples/correctness`](https://github.com/GregoryGelfond/zetesis/blob/main/examples/correctness/README.md); moving the
+[`examples/correctness`](https://github.com/GregoryGelfond/zetesis/blob/48be6e630becbda9c4fe4107ae35838018d71c2a/examples/correctness/README.md); moving the
 fixtures does not rewrite the original evidence or its hashes.
 
 ## Prepared-grounding CPU comparison
@@ -468,10 +468,10 @@ oracle selection, with one requested closure worker and one completion worker.
 | Corpus manifest | `b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958` |
 
 All six queens encodings use N=8 unless stated otherwise. SEND uses the
-[standalone encoding](https://github.com/GregoryGelfond/zetesis/blob/main/examples/correctness/standalone/send-money/send-money.lp),
-task allocation uses [variant04/scenario05](https://github.com/GregoryGelfond/zetesis/blob/main/examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp),
-and shortest path uses [variant01/scenario06](https://github.com/GregoryGelfond/zetesis/blob/main/examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp).
-Their [manifest](https://github.com/GregoryGelfond/zetesis/blob/main/examples/correctness/manifest.json) records companion
+[standalone encoding](https://github.com/GregoryGelfond/zetesis/blob/48be6e630becbda9c4fe4107ae35838018d71c2a/examples/correctness/standalone/send-money/send-money.lp),
+task allocation uses [variant04/scenario05](https://github.com/GregoryGelfond/zetesis/blob/48be6e630becbda9c4fe4107ae35838018d71c2a/examples/correctness/scenarios/task-allocation/variant-04/05-larger-mix.lp),
+and shortest path uses [variant01/scenario06](https://github.com/GregoryGelfond/zetesis/blob/48be6e630becbda9c4fe4107ae35838018d71c2a/examples/correctness/scenarios/shortest-path/variant-01/06-layered-dag.lp).
+Their [manifest](https://github.com/GregoryGelfond/zetesis/blob/48be6e630becbda9c4fe4107ae35838018d71c2a/examples/correctness/manifest.json) records companion
 sources and their hashes. Unoptimized programs enumerate all answers; optimized
 programs publish every optimum tie. This is neither time to the first answer
 nor a comparison of unpublished nonoptimal interpretations.

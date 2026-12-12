@@ -15,28 +15,28 @@ struct Fixture {
 }
 
 const TSEITIN: Fixture = Fixture {
-    directory: "scalability/parity-tseitin",
-    entry: "parity_tseitin.lp",
+    directory: "examples/scalability/parity-tseitin",
+    entry: "corpus/standalone/parity/variant-03.lp",
     source_sha256: "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
-    manifest_sha256: "f5c0da37f6ba41e76bd3de2ebf812db73b84bafab94b63f6017e6f4e624292e3",
+    manifest_sha256: "861231fdc4cb17f6efa59d662be915352890f8e19d73239d315d648afc19cb9a",
 };
 const CHAIN: Fixture = Fixture {
-    directory: "scalability/parity-chain",
-    entry: "parity_chain.lp",
+    directory: "examples/scalability/parity-chain",
+    entry: "corpus/standalone/parity/variant-01.lp",
     source_sha256: "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
-    manifest_sha256: "2d39bb62a544ad3a7a22ff9a7b5b342c8b719af35e343298c8a41e8dd5a97e7b",
+    manifest_sha256: "c096163d0cea946ce3396e19fb06162e1679fd11fde2307b28a52cdc80b5643a",
 };
 const PIGEONHOLE: Fixture = Fixture {
-    directory: "scalability/pigeonhole-clauses",
-    entry: "pigeonhole_clauses.lp",
+    directory: "examples/scalability/pigeonhole-clauses",
+    entry: "corpus/standalone/pigeonhole/variant-02.lp",
     source_sha256: "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
-    manifest_sha256: "006ee58bab15210590c410f54b40ca6847d38e45fc1ff21052c57b09050712f0",
+    manifest_sha256: "31005da86ab9f53d01e73fb922e158dd85685eb65991a2c15b103fa04e086fb0",
 };
 const MIXED: Fixture = Fixture {
-    directory: "scalability/parity-mixed",
-    entry: "parity_mixed.lp",
+    directory: "examples/scalability/parity-mixed",
+    entry: "corpus/standalone/parity/variant-02.lp",
     source_sha256: "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
-    manifest_sha256: "9f0dbfdd9166b93648441d00e8cd50832a64d108578948bfb70e308d3ee86722",
+    manifest_sha256: "0871d681daf4964bd300d41e0415927f6ab8b5dd8d7657d79173fe07ca15037d",
 };
 
 /// One instance, with its constants as the program names them.
@@ -504,9 +504,9 @@ fn algebraic_class_cases_include_both_outcomes() {
 fn algebraic_class_constant_edits_retain_checked_provenance() {
     for (fixture, default) in FIXTURES {
         let original = workload(fixture);
-        let directory = root().join(fixture.directory);
+        let repository = root();
         let program = AuthoredProgram {
-            root: &directory,
+            root: &repository,
             entry: fixture.entry,
             sha256: fixture.source_sha256,
             contract: original.contract().unwrap(),
@@ -557,7 +557,7 @@ fn algebraic_class_complete_families_satisfy_their_constraints() {
                 .chain([fixture.entry.to_owned()])
                 .collect::<Vec<_>>();
             let run = oracle::run_in(
-                &root().join(fixture.directory),
+                &root(),
                 arguments.iter().map(String::as_str),
                 &oracle::DECIDED,
                 oracle::Limits {

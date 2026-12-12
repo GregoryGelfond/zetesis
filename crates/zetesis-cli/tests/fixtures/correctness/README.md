@@ -1,7 +1,7 @@
 # Correctness fixtures
 
 Test data that zetesis-cli derives from the
-[correctness examples](../../../../../examples/correctness/README.md).
+[corpus](../../../../../corpus/README.md).
 
 The `excerpts/` fragment fixtures copy selected rules from the examples'
 encodings and add explicitly marked synthetic scalar facts. They are fragment

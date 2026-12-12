@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "two_qbf.lp",
+      "entry": "corpus/standalone/two-qbf/variant-01.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -21,7 +21,7 @@
       },
       "files": [
         {
-          "path": "two_qbf.lp",
+          "path": "corpus/standalone/two-qbf/variant-01.lp",
           "sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
           "includes": []
         }

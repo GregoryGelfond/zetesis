@@ -148,16 +148,17 @@ is a developer tool and is not installed; build it with
 `target/release`:
 
 ```sh
-zetesis-corpus verify-examples examples/correctness
-zetesis-corpus verify validation/upstream/clingo-5.8.2/curated
+zetesis-corpus check .
+zetesis-corpus verify-batch
+zetesis-corpus verify .
 zetesis test corpus --repo . --report target/corpus-parity.json
-zetesis-corpus compare validation/upstream/clingo-5.8.2/curated \
+zetesis-corpus compare . \
   --clingo /path/to/clingo --zetesis /path/to/zetesis \
   --report target/selected-parity.json
 ```
 
-The two `verify` commands check retained sources and contracts without running
-a solver. Curated upstream fixtures retain assertion excerpts, immutable source
+`check`, `verify-batch` and `verify` check retained sources and contracts
+without running a solver. Curated upstream fixtures retain assertion excerpts, immutable source
 references and licenses. Their loader checks decoded ASP and expected output
 against those excerpts; it does not fetch or reauthenticate the complete upstream
 C++ files.

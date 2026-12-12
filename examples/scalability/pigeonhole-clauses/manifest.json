@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "pigeonhole_clauses.lp",
+      "entry": "corpus/standalone/pigeonhole/variant-02.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -18,7 +18,7 @@
       },
       "files": [
         {
-          "path": "pigeonhole_clauses.lp",
+          "path": "corpus/standalone/pigeonhole/variant-02.lp",
           "sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
           "includes": []
         }

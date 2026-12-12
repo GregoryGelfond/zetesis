@@ -291,7 +291,7 @@ fn suite_presets_keep_larger_native_occurrence_allowances() {
 #[test]
 fn native_occurrence_controls_are_retained_in_campaign_evidence() {
     let (directory, native) = search_path();
-    let root = zetesis_test_support::repository::correctness();
+    let root = zetesis_test_support::repository::root();
     let report = directory.path().join("limits.json");
     let options = options(&[
         root.to_str().unwrap(),
@@ -301,7 +301,7 @@ fn native_occurrence_controls_are_retained_in_campaign_evidence() {
         "--report",
         report.to_str().unwrap(),
         "--case",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
         "--memory-runs",
         "0",
         "--answer-bytes",

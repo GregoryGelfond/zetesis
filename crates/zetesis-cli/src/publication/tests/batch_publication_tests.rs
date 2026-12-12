@@ -463,7 +463,7 @@ fn parallel_regions_with_a_tie_pass_preserve_recorded_correctness_displays() {
 #[test]
 fn one_answer_under_a_strict_bound_proves_each_recorded_optimum() {
     for workers in [1, 4] {
-        let root = repository::correctness();
+        let root = repository::root();
         let mut optimizing = 0;
         for case in correctness_cases() {
             if case["answer"]["cost"].is_array() {
@@ -486,7 +486,7 @@ fn correctness_cases() -> Vec<serde_json::Value> {
 }
 
 fn every_correctness_case(workers: usize, optimum_search: crate::OptimumSearch) {
-    let root = repository::correctness();
+    let root = repository::root();
     for case in correctness_cases() {
         correctness_case(&root, &case, workers, optimum_search);
     }

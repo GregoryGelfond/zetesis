@@ -9,7 +9,7 @@ use zetesis_validation::{
     selected::{Backend, Grounder, NativeExecution},
 };
 
-const ENTRY: &str = "standalone/n-queens/variant-01.lp";
+const ENTRY: &str = "corpus/standalone/n-queens/variant-01.lp";
 
 fn workload(corpus: &examples::Corpus) -> Result<matrix::Workload, performance::Error> {
     matrix::Workload::amended(
@@ -29,11 +29,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let paths: Vec<_> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     let [corpus_path, native, reference, destination] = paths.as_slice() else {
         return Err(
-            "usage: book-workload CORPUS ABSOLUTE_ZETESIS ABSOLUTE_CLINGO NEW_REPORT".into(),
+            "usage: book-workload REPOSITORY ABSOLUTE_ZETESIS ABSOLUTE_CLINGO NEW_REPORT".into(),
         );
     };
     let limits = performance::Limits::default();
-    let corpus = examples::load(corpus_path, limits.corpus)?;
+    let corpus = examples::load(corpus_path, examples::CORRECTNESS, limits.corpus)?;
     let selected = workload(&corpus)?;
     let profile = NativeExecution {
         backend: Backend::Cpu,
@@ -88,7 +88,8 @@ mod tests {
     #[test]
     fn prepared_workload_identifies_the_n4_source() {
         let corpus = examples::load(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/correctness"),
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
+            examples::CORRECTNESS,
             examples::Limits::default(),
         )
         .unwrap();

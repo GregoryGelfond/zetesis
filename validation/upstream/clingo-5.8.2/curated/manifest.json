@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "upstream_revision": "a99ffb2a58293c68b28fcc283a1d1c9ccad900fe",
-  "license_path": "LICENSE.md",
+  "license_path": "validation/upstream/clingo-5.8.2/curated/LICENSE.md",
   "license_sha256": "8de01c48f0adf249cd631e7320fbf4f15b6f5c25ddb18cdf1410c95c9f0c445d",
   "origins": [
     {
@@ -26,7 +26,7 @@
   "cases": [
     {
       "id": "lparse/bug-disjunction-range/01",
-      "path": "programs/lparse/bug-disjunction-range/01.lp",
+      "path": "corpus/standalone/disjunction/bug-disjunction-range-01.lp",
       "source_sha256": "84afc936dd391d465fff62a770ca2036ba1fa5819973a0512e0e0561af735086",
       "license": "MIT",
       "provenance": {
@@ -67,7 +67,7 @@
     },
     {
       "id": "lparse/bug-disjunction-range/05",
-      "path": "programs/lparse/bug-disjunction-range/05.lp",
+      "path": "corpus/standalone/disjunction/bug-disjunction-range-05.lp",
       "source_sha256": "3184a99ac9522b8d81c75926a8e5b54bc795a5bc9a8b493f0f61d18da956f0d9",
       "license": "MIT",
       "provenance": {
@@ -122,7 +122,7 @@
     },
     {
       "id": "lparse/bug-disjunction-range/13",
-      "path": "programs/lparse/bug-disjunction-range/13.lp",
+      "path": "corpus/standalone/disjunction/bug-disjunction-range-13.lp",
       "source_sha256": "9a8d0e486bb2bbe39bd66b59e1e148c8d4fafc13bc3fea1a43109e3822ca4fd5",
       "license": "MIT",
       "provenance": {
@@ -163,7 +163,7 @@
     },
     {
       "id": "lparse/bug-disjunction-pools/01",
-      "path": "programs/lparse/bug-disjunction-pools/01.lp",
+      "path": "corpus/standalone/disjunction/bug-disjunction-pools-01.lp",
       "source_sha256": "9529c738c4ac3090e724a9b84238288aa9f8703bd87899ef80d0e292ce70ffab",
       "license": "MIT",
       "provenance": {
@@ -204,7 +204,7 @@
     },
     {
       "id": "lparse/unpool/01",
-      "path": "programs/lparse/unpool/01.lp",
+      "path": "corpus/standalone/pooling/unpool-01.lp",
       "source_sha256": "24ec25ef4f8445a5db2b674795642e3a2eec61996149b7b1507f05f5456f5b78",
       "license": "MIT",
       "provenance": {
@@ -241,7 +241,7 @@
     },
     {
       "id": "lparse/projectionBug/01",
-      "path": "programs/lparse/projectionBug/01.lp",
+      "path": "corpus/standalone/projection/projection-bug-01.lp",
       "source_sha256": "b4752bf8e173a7cf0c90b5b4986acb5edabd07fb9f77f7efe173f8b07eb5d6a7",
       "license": "MIT",
       "provenance": {
@@ -279,7 +279,7 @@
     },
     {
       "id": "lparse/aggregateMinBug/01",
-      "path": "programs/lparse/aggregateMinBug/01.lp",
+      "path": "corpus/standalone/aggregates/aggregate-min-bug-01.lp",
       "source_sha256": "6951e9928eaa299669aa3e442ff13198c837f6f00972752267348d91a6566acd",
       "license": "MIT",
       "provenance": {
@@ -346,7 +346,7 @@
     },
     {
       "id": "lparse/aggregateRecBug/02",
-      "path": "programs/lparse/aggregateRecBug/02.lp",
+      "path": "corpus/standalone/aggregates/aggregate-rec-bug-02.lp",
       "source_sha256": "9061b5383f9203bbd087d94d883628c08b7a7e1c21572b72fc0eadab09766480",
       "license": "MIT",
       "provenance": {
@@ -371,7 +371,7 @@
     },
     {
       "id": "lparse/recAntiAggr/05",
-      "path": "programs/lparse/recAntiAggr/05.lp",
+      "path": "corpus/standalone/aggregates/rec-anti-aggr-05.lp",
       "source_sha256": "0f0aa946af78efa004614074cbc3af9184e442de0e23822bd89d1fd3cc4256cd",
       "license": "MIT",
       "provenance": {
@@ -406,7 +406,7 @@
     },
     {
       "id": "lparse/head/03",
-      "path": "programs/lparse/head/03.lp",
+      "path": "corpus/standalone/head-aggregates/head-03.lp",
       "source_sha256": "2ee90dc040b023e10d08bdadc2b1de80a0c1c1ee5d57c6fe48b4581a789170d4",
       "license": "MIT",
       "provenance": {
@@ -505,7 +505,7 @@
     },
     {
       "id": "lparse/assign/01",
-      "path": "programs/lparse/assign/01.lp",
+      "path": "corpus/standalone/assignment-aggregates/assign-01.lp",
       "source_sha256": "4413741f8fd245a3986113cbbb27239d20abec47528f7a284d560068c5265cf6",
       "license": "MIT",
       "provenance": {
@@ -546,7 +546,7 @@
     },
     {
       "id": "lparse/assign/03",
-      "path": "programs/lparse/assign/03.lp",
+      "path": "corpus/standalone/assignment-aggregates/assign-03.lp",
       "source_sha256": "d730de86b15d886f3e06cd993eec367a74076674548cf4a38caa30e33984bc61",
       "license": "MIT",
       "provenance": {
@@ -587,7 +587,7 @@
     },
     {
       "id": "lparse/assign/04",
-      "path": "programs/lparse/assign/04.lp",
+      "path": "corpus/standalone/assignment-aggregates/assign-04.lp",
       "source_sha256": "77a8f1f9287e900d77944781b4210d7e3a95a2d811693e9280e4b96490b3d5df",
       "license": "MIT",
       "provenance": {
@@ -628,7 +628,7 @@
     },
     {
       "id": "lparse/assign/05",
-      "path": "programs/lparse/assign/05.lp",
+      "path": "corpus/standalone/assignment-aggregates/assign-05.lp",
       "source_sha256": "6776e56744f5f8f9b916567838074efc41c290358e331feae08f097504714a46",
       "license": "MIT",
       "provenance": {
@@ -669,7 +669,7 @@
     },
     {
       "id": "lparse/assign/06",
-      "path": "programs/lparse/assign/06.lp",
+      "path": "corpus/standalone/assignment-aggregates/assign-06.lp",
       "source_sha256": "d58fe7c366e4aaeb856f76608aac68693119d25742bd8e9775817a3b9d5a7f63",
       "license": "MIT",
       "provenance": {
@@ -756,7 +756,7 @@
     },
     {
       "id": "lparse/conjunction/02",
-      "path": "programs/lparse/conjunction/02.lp",
+      "path": "corpus/standalone/conditional-literals/conjunction-02.lp",
       "source_sha256": "35f7d0814033702c97db321d0bf8966d345d89f5debf7148107e94f380afba1e",
       "license": "MIT",
       "provenance": {
@@ -797,7 +797,7 @@
     },
     {
       "id": "lparse/conjunction/04",
-      "path": "programs/lparse/conjunction/04.lp",
+      "path": "corpus/standalone/conditional-literals/conjunction-04.lp",
       "source_sha256": "e5879056c619f06bbcc677bcb40dda91eea24a6a28e3e883a48bfe9f92653677",
       "license": "MIT",
       "provenance": {
@@ -844,7 +844,7 @@
     },
     {
       "id": "lparse/conjunction/05",
-      "path": "programs/lparse/conjunction/05.lp",
+      "path": "corpus/standalone/conditional-literals/conjunction-05.lp",
       "source_sha256": "cafd943148b8403aa8dae56c68b863bf3bd698d43c6c7069801bddc248907ace",
       "license": "MIT",
       "provenance": {
@@ -883,7 +883,7 @@
     },
     {
       "id": "lparse/conjunction/07",
-      "path": "programs/lparse/conjunction/07.lp",
+      "path": "corpus/standalone/conditional-literals/conjunction-07.lp",
       "source_sha256": "b2adf24b34bd8d590e08805064c54af18c89cd48af1b33cb73475b9233f2633b",
       "license": "MIT",
       "provenance": {
@@ -942,7 +942,7 @@
     },
     {
       "id": "lparse/minMax/01",
-      "path": "programs/lparse/minMax/01.lp",
+      "path": "corpus/standalone/aggregates/min-max-01.lp",
       "source_sha256": "5ad1d5c64f27d8364626fb3284b95f5a247380701c4042968e8894329f7051c2",
       "license": "MIT",
       "provenance": {
@@ -981,7 +981,7 @@
     },
     {
       "id": "lparse/IESolver/01",
-      "path": "programs/lparse/IESolver/01.lp",
+      "path": "corpus/standalone/interval-solving/iesolver-01.lp",
       "source_sha256": "4dbe48fc2b0bae9bdfa9e65a501e4f97dbe4db10f9d09ca96ca2bb6279b00f0e",
       "license": "MIT",
       "provenance": {
@@ -1021,7 +1021,7 @@
     },
     {
       "id": "aspcomp13/aspcomp2013_01/01",
-      "path": "programs/aspcomp13/aspcomp2013_01/01.lp",
+      "path": "corpus/standalone/permutation-pattern-matching/variant-01.lp",
       "source_sha256": "5b5d1cc8b308aae22af0cb360d91d3defbc2bfdfb0fe93088c5720820f242c97",
       "license": "MIT",
       "provenance": {
@@ -1075,7 +1075,7 @@
     },
     {
       "id": "aspcomp13/aspcomp2013_05/01",
-      "path": "programs/aspcomp13/aspcomp2013_05/01.lp",
+      "path": "corpus/standalone/graceful-graphs/variant-01.lp",
       "source_sha256": "9e2f0339f81cbe24b1857240b0e547ed7a05c5cd1a3dbaea6ea67ed33b03f799",
       "license": "MIT",
       "provenance": {
@@ -1392,7 +1392,7 @@
     },
     {
       "id": "aspcomp13/aspcomp2013_27/01",
-      "path": "programs/aspcomp13/aspcomp2013_27/01.lp",
+      "path": "corpus/standalone/graph-colouring/variant-01.lp",
       "source_sha256": "af3fe34f497c8987b69fa1f8fb674f1943c91964058394d64684adf93d6fb0fc",
       "license": "MIT",
       "provenance": {

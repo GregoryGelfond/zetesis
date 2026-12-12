@@ -61,8 +61,8 @@ installing with Cargo and checking a build.
 ## First program
 
 Find a cheapest path through a graph. This is a self-contained form of the
-[basic shortest-path example](examples/correctness/scenarios/shortest-path/variant-01/01-basic.lp)
-from the correctness corpus, using its [shared encoding](examples/correctness/encodings/shortest-path/variant-01.lp).
+[basic shortest-path example](corpus/instances/shortest-path/variant-01/01-basic.lp)
+from the correctness corpus, using its [shared encoding](corpus/domains/shortest-path/variant-01.lp).
 Save it as `shortest-path.lp`:
 
 ```clingo
@@ -193,19 +193,19 @@ win. The ordinary 95-case panel alone had 93 wins, one close and one loss.
 
 | Selected complete workload | Zetesis | clingo |
 | --- | ---: | ---: |
-| [Wide Mastermind](examples/wide-mastermind/68/mm-68-examples.lp), 45,832 answers | 0.958 s | 22.715 s |
-| [Queens](examples/scalability/n-queens.lp), n=12, 14,200 answers | 0.125 s | 1.689 s |
+| Wide Mastermind, 45,832 answers | 0.958 s | 22.715 s |
+| [Queens](corpus/standalone/n-queens/variant-07.lp), n=12, 14,200 answers | 0.125 s | 1.689 s |
 | Family Crossing, vanilla B, eight optimal ties | 0.383 s | 11.388 s |
-| [Integrated Family Crossing](examples/family-crossing/integrated.lp), eight optimal ties | 1.958 s | 0.889 s |
-| [Draw Poker](examples/scalability/poker/draw_poker_tests.lp), 36 answers | 0.355 s | 0.107 s |
+| Integrated Family Crossing, eight optimal ties | 1.958 s | 0.889 s |
+| Draw Poker, 36 answers | 0.355 s | 0.107 s |
 | USA SP1, 32 optimal ties | 1.280 s | 0.499 s |
 | Reported five-crosser planner, complete optimal enumeration | 22.881 s | 2.680 s |
-| [Quantified parity](examples/scalability/two-qbf-parity/two_qbf_parity.lp), size 28 | 125.45 ms | 215.49 ms |
-| [Quantified pigeonhole](examples/scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp), eight holes | 201.72 ms | 79.95 ms |
+| [Quantified parity](corpus/standalone/two-qbf/variant-02.lp), size 28 | 125.45 ms | 215.49 ms |
+| [Quantified pigeonhole](corpus/standalone/two-qbf/variant-03.lp), eight holes | 201.72 ms | 79.95 ms |
 | Parity chain, p47, UNSAT | 10.77 ms | 55,249.51 ms |
 | Mixed parity and clauses, p41/c190, 12 answers | 29.39 ms | 40.98 ms |
-| [Prime sieve](examples/scalability/prime-sieve.lp), n=300 | 7.89 ms | 9.31 ms |
-| [Subset sum](examples/scalability/subset-sum.lp), n=30, 296 answers | 6.24 ms | 7.74 ms |
+| [Prime sieve](corpus/standalone/prime-sieve/variant-01.lp), n=300 | 7.89 ms | 9.31 ms |
+| [Subset sum](corpus/standalone/subset-sum/variant-01.lp), n=30, 296 answers | 6.24 ms | 7.74 ms |
 
 Wide Mastermind enumerates 45,832 answers **23.7× faster**, and the structured
 parity-chain contradiction finishes **over 5,000× faster**, in this comparison.

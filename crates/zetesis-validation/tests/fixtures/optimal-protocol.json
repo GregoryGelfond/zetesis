@@ -3,7 +3,7 @@
   "purpose": "Frozen completed-output decoder fixtures; captured timing fields are not benchmark evidence. The capture does not establish a native executable hash.",
   "cases": [
     {
-      "source": "scenarios/task-allocation/variant-01/01-basic.lp",
+      "source": "corpus/instances/task-allocation/variant-01/01-basic.lp",
       "corpus_revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
       "original_sha256": "f6d7bdaa1b1652d60e27f4b6d03fa35f5ea5480b1123092dcc32a2542bd97993",
       "source_sha256": "3ceca57a8620f3d7eb8beb205e2a7e3ac5664120b9ba62b40929079ebdb24f3f",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "source": "scenarios/shortest-path/variant-01/01-basic.lp",
+      "source": "corpus/instances/shortest-path/variant-01/01-basic.lp",
       "corpus_revision": "38f0660ded448ed268c5a68759ceb0e2840dd497",
       "original_sha256": "c01b190e20ac0b589825857a21de6d93ff8433cf0fe51f4625ced23f20db1364",
       "source_sha256": "e249cd28f18a406a41533ae04cd5e862c8a224acb53e91e97eb13f9bddbefdfb",

@@ -1,7 +1,8 @@
 //! Validated owned corpus and borrowed views of exact contracts.
 
 use super::{
-    CASE_COUNT, Error, Files, LICENSE_SHA256, Limits, Resource, UPSTREAM_REVISION, contracts,
+    CASE_COUNT, Error, Files, LICENSE_PATH, LICENSE_SHA256, Limits, Resource, UPSTREAM_REVISION,
+    contracts,
 };
 use crate::corpus_files::Failure as _;
 use serde::{Deserialize, Serialize};
@@ -229,7 +230,7 @@ pub(super) fn validate(document: &Document, limits: Limits) -> Result<(), Error>
     if document.schema != 1
         || document.upstream_revision != UPSTREAM_REVISION
         || document.cases.len() != CASE_COUNT
-        || document.license_path != "LICENSE.md"
+        || document.license_path != LICENSE_PATH
         || document.license_sha256 != LICENSE_SHA256
     {
         return Err(Error::Contract(

@@ -3,13 +3,13 @@
 mod support;
 mod authored_examples;
 mod authored_workloads;
+mod batch_contracts;
 mod cli_contracts;
 mod comparison_reports;
 mod corpus_comparison;
 mod curated_corpus;
 mod example_corpus;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-mod example_parity;
 mod matrix_schedule;
 mod native_invocation;
 mod native_json_answers;

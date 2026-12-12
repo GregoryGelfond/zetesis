@@ -24,9 +24,10 @@ impl Fixture {
         let directory = tempfile::tempdir().unwrap();
         let corpus = directory.path().join("corpus");
         fs::create_dir(&corpus).unwrap();
-        let original = repository::upstream().join("curated");
+        let original = repository::root();
         let checked = curated::open(&original, curated::Limits::default()).unwrap();
-        for name in ["manifest.json", "LICENSE.md"] {
+        for name in [curated::MANIFEST_PATH, curated::LICENSE_PATH] {
+            fs::create_dir_all(corpus.join(name).parent().unwrap()).unwrap();
             fs::copy(original.join(name), corpus.join(name)).unwrap();
         }
         let mut records: Vec<Value> =
@@ -281,9 +282,12 @@ fn zero_deadline_retains_an_incomplete_campaign() {
 #[test]
 fn source_mutation_invalidates_input_seals() {
     let fixture = Fixture::new(|_, _| {});
-    let source = fixture
-        .corpus
-        .join("programs/lparse/bug-disjunction-range/01.lp");
+    let source = fixture.corpus.join(
+        curated::open(&fixture.corpus, curated::Limits::default())
+            .unwrap()
+            .cases()[0]
+            .path(),
+    );
     executable(
         &fixture.native,
         &format!("printf changed > {}; exit 7", quote(&source)),
@@ -479,7 +483,7 @@ fn changed_input_report(fixture: &Fixture, path: &Path) -> selected::Report {
 #[test]
 fn post_run_license_mutation_invalidates_a_pass() {
     let fixture = Fixture::new(|_, _| {});
-    let report = changed_input_report(&fixture, &fixture.corpus.join("LICENSE.md"));
+    let report = changed_input_report(&fixture, &fixture.corpus.join(curated::LICENSE_PATH));
     assert!(
         report
             .cases()

@@ -111,7 +111,7 @@ fn start_failures_keep_their_typed_origin() {
 
 #[test]
 fn absent_native_capture_cannot_pass_a_case() {
-    let root = repository::upstream().join("curated");
+    let root = repository::root();
     let corpus = curated::open(&root, curated::Limits::default()).unwrap();
     let (decision, detail) =
         compare::case(&corpus.cases()[0], &complete(0), None, Limits::default());

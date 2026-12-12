@@ -1,19 +1,16 @@
-//! The schema 3 corpus index of rulings 0002 and 0017: a stable id for every
-//! program zetesis is validated or measured against, over the files' current
-//! locations.
+//! The corpus index of ruling 0018: a stable id for every runnable program
+//! of the `corpus/` tree.
 //!
-//! [`build`] derives the index from the source manifests and the files on
-//! disk. It admits every manifest as the campaign that runs it does, with the
-//! same seals; reads every program file inside the repository, at most
-//! [`MAX_FILE_BYTES`] of it; recomputes its SHA-256 and parses its `#include`
-//! directives; and refuses any difference from what a manifest records.
-//!
-//! The committed [`INDEX_PATH`] is the registry of ids. An entry whose bytes
-//! and contract are unchanged keeps its id, also when its files move. An entry
-//! whose bytes or contract changed, or that is gone, is refused until its id
-//! is retired with [`retire`], so a saved report always names exactly one
-//! program. [`check`] also requires the committed file to equal what
-//! [`build`] renders. Nothing here runs a solver.
+//! The committed [`INDEX_PATH`] is the registry. Only [`add`] and [`retire`]
+//! change which ids exist; [`write()`] (`zetesis-corpus index`) refreshes the
+//! fields derived from the files; [`check`] writes nothing. All of them read
+//! the tree the same way, through [`build`]: every `.lp` file under
+//! `corpus/instances/` and `corpus/standalone/` is a runnable program, read
+//! inside the repository, at most [`MAX_FILE_BYTES`] of it, with its SHA-256
+//! and the files it includes. A program whose bytes are unchanged keeps its
+//! id, also when it moves; one whose bytes changed, or that is gone, is
+//! refused until its id is retired, so a saved report always names exactly one
+//! program. Nothing here runs a solver.
 
 mod collect;
 mod model;
@@ -30,13 +27,13 @@ use themelios_syntax::{dialect::Dialect, parse::parse_str};
 use crate::corpus_files::{self, Failure};
 use crate::digest::sha256;
 
-pub use model::{
-    ContractRef, DerivedFrom, Entry, File, Flag, Include, Index, Origin, OriginKind, Panel,
-    PanelEntry, Qualification, Retired, SourceManifest,
-};
+pub use model::{Entry, File, Include, Index, Origin, Retired, SCHEMA_VERSION, Source};
+
+/// The corpus tree, relative to the repository root.
+pub const CORPUS: &str = "corpus";
 
 /// The committed index, relative to the repository root.
-pub const INDEX_PATH: &str = "validation/corpus/index.json";
+pub const INDEX_PATH: &str = "corpus/index.json";
 
 /// Largest file the index reads or writes, in bytes.
 pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
@@ -60,7 +57,7 @@ pub enum Error {
         /// The path as written.
         path: String,
     },
-    /// A path names something other than a regular file.
+    /// A path names something other than a regular file or directory.
     Irregular {
         /// The path.
         path: String,
@@ -72,37 +69,24 @@ pub enum Error {
         /// Its size in bytes, as far as it was read.
         bytes: u128,
     },
-    /// A manifest or the committed index is not the JSON expected.
+    /// The committed index is not the JSON expected.
     Json {
         /// Repository-relative path.
         path: String,
         /// The underlying failure.
         error: serde_json::Error,
     },
-    /// A manifest is refused by its campaign's admission, or is outside what
-    /// the index supports.
-    Manifest {
-        /// Repository-relative path.
-        path: String,
-        /// What is wrong.
-        detail: String,
-    },
-    /// Bytes differ from the digest recorded for them.
-    Digest {
-        /// Repository-relative path, or what the bytes are.
-        path: String,
-        /// The recorded digest.
-        recorded: String,
-        /// The digest of the bytes on disk.
-        actual: String,
+    /// The committed index has another schema.
+    Schema {
+        /// The schema it declares.
+        found: u32,
     },
     /// A program file cannot be parsed for its includes.
     Syntax {
         /// Repository-relative path.
         path: String,
     },
-    /// An include cannot be resolved inside the repository, or differs from
-    /// the manifest's record of it.
+    /// An include cannot be resolved inside the repository.
     Include {
         /// Repository-relative path of the including file.
         path: String,
@@ -114,14 +98,16 @@ pub enum Error {
         /// The shared value.
         value: String,
     },
-    /// A panel names an id that no entry has.
-    UnknownPanelEntry {
-        /// The panel.
-        panel: String,
-        /// The missing id.
-        id: String,
+    /// Bytes differ from the digest recorded for them.
+    Digest {
+        /// Repository-relative path.
+        path: String,
+        /// The recorded digest.
+        recorded: String,
+        /// The digest of the bytes on disk.
+        actual: String,
     },
-    /// The bytes or contract of a registered id changed.
+    /// The bytes of a registered id changed.
     Changed {
         /// The id.
         id: String,
@@ -131,18 +117,34 @@ pub enum Error {
         /// The id.
         id: String,
     },
+    /// Runnable programs that no id names.
+    Unregistered {
+        /// Their repository-relative paths.
+        paths: Vec<String>,
+    },
+    /// ASP files of the tree that no runnable program includes.
+    Orphan {
+        /// Their repository-relative paths.
+        paths: Vec<String>,
+    },
+    /// [`add`] was asked for a program that already has an id, or that is no
+    /// runnable program of the tree.
+    Registered {
+        /// The path.
+        path: String,
+    },
     /// A retirement's replacement link names no id, or its chain of links
     /// returns to an id it has passed.
     Replacement {
         /// The retired id whose link is broken.
         id: String,
     },
-    /// [`retire`] was asked for an id that no entry has.
+    /// [`retire`] or [`add`] was asked for an id that no entry has.
     UnknownId {
         /// The id.
         id: String,
     },
-    /// The committed index differs from the one the manifests give.
+    /// The committed index differs from the one the tree gives.
     Stale {
         /// The line of the first differing byte, counted from 1.
         line: usize,
@@ -206,14 +208,21 @@ impl fmt::Display for Error {
             Self::Unconfined { path } => {
                 write!(formatter, "{path}: names something outside the repository")
             }
-            Self::Irregular { path } => write!(formatter, "{path}: not a regular file"),
+            Self::Irregular { path } => {
+                write!(formatter, "{path}: not a regular file or directory")
+            }
             Self::TooLarge { path, bytes } => write!(
                 formatter,
                 "{path}: {bytes} bytes exceed the {MAX_FILE_BYTES}-byte limit"
             ),
             Self::Json { path, error } => write!(formatter, "{path}: {error}"),
-            Self::Manifest { path, detail } | Self::Include { path, detail } => {
-                write!(formatter, "{path}: {detail}")
+            Self::Schema { found } => write!(
+                formatter,
+                "{INDEX_PATH} declares schema {found}; this zetesis reads schema {SCHEMA_VERSION}"
+            ),
+            Self::Include { path, detail } => write!(formatter, "{path}: {detail}"),
+            Self::Syntax { path } => {
+                write!(formatter, "{path}: the parser reports syntax errors")
             }
             Self::Digest {
                 path,
@@ -223,24 +232,32 @@ impl fmt::Display for Error {
                 formatter,
                 "{path}: SHA-256 is {actual}, but {recorded} is recorded"
             ),
-            Self::Syntax { path } => {
-                write!(formatter, "{path}: the parser reports syntax errors")
-            }
             Self::Duplicate { value } => {
                 write!(formatter, "`{value}` names more than one entry")
             }
-            Self::UnknownPanelEntry { panel, id } => {
-                write!(formatter, "panel `{panel}` names `{id}`, which is no entry")
-            }
             Self::Changed { id } => write!(
                 formatter,
-                "the bytes or contract of `{id}` changed; retire it with \
-                 `zetesis-corpus retire {id} --reason <why>`"
+                "the bytes of `{id}` changed; register the new program with \
+                 `zetesis-corpus add <path> --replaces {id} --reason <why> ...`"
             ),
             Self::Vanished { id } => write!(
                 formatter,
                 "`{id}` names no program any more; retire it with \
                  `zetesis-corpus retire {id} --reason <why>`"
+            ),
+            Self::Unregistered { paths } => write!(
+                formatter,
+                "no id names {}; register each with `zetesis-corpus add`",
+                paths.join(", ")
+            ),
+            Self::Orphan { paths } => write!(
+                formatter,
+                "no runnable program includes {}",
+                paths.join(", ")
+            ),
+            Self::Registered { path } => write!(
+                formatter,
+                "{path} already has an id, or is no runnable program of {CORPUS}/"
             ),
             Self::UnknownId { id } => write!(formatter, "`{id}` is no entry of {INDEX_PATH}"),
             Self::Replacement { id } => write!(
@@ -249,7 +266,7 @@ impl fmt::Display for Error {
             ),
             Self::Stale { line } => write!(
                 formatter,
-                "{INDEX_PATH} differs from the manifests at line {line}; regenerate it with \
+                "{INDEX_PATH} differs from the tree at line {line}; refresh it with \
                  `zetesis-corpus index`"
             ),
         }
@@ -273,29 +290,68 @@ pub struct Summary {
     pub entries: usize,
     /// Distinct files read.
     pub files: usize,
-    /// Panels in the index.
-    pub panels: usize,
+    /// Retired ids.
+    pub retired: usize,
 }
 
-/// Derive the index from the manifests and files under the repository
-/// `root`, with the ids the committed [`INDEX_PATH`] registers, if it exists.
+/// A program to register with [`add`].
+#[derive(Clone, Debug)]
+pub struct Registration {
+    /// Repository-relative path of a runnable program of the tree.
+    pub program: String,
+    /// Where it came from.
+    pub origin: Origin,
+    /// Earlier paths or names of it.
+    pub aliases: Vec<String>,
+    /// The id it replaces, retired with a link to it, and why.
+    pub replaces: Option<(String, String)>,
+}
+
+/// The registry brought up to date with the tree under the repository
+/// `root`, and the runnable programs it does not name. A missing committed
+/// index is an empty registry.
 ///
-/// Cost: each manifest's campaign admission, and one bounded read, digest
-/// and parse of each program file per entry that reaches it.
+/// Cost: one bounded read, digest and parse of each file per program that
+/// reaches it.
 ///
 /// # Errors
-/// Refuses unreadable, unconfined or oversized files; manifests their
-/// campaign refuses or whose seal differs; digests or includes that differ
-/// from a manifest; [`Error::Changed`] and [`Error::Vanished`] ids; duplicate
-/// ids or aliases; and panels that name a missing entry.
-pub fn build(root: &Path) -> Result<Index, Error> {
-    let root = Files::canonical(root)?;
-    let prior = committed(&root)?;
-    registry::assign(prior.as_ref(), collect::index(&root)?)
+/// Refuses unreadable, unconfined, irregular or oversized files; includes
+/// that leave the repository; an index of another schema; [`Error::Changed`]
+/// and [`Error::Vanished`] ids; and duplicate ids or aliases.
+fn reconcile(root: &Path) -> Result<(Index, Vec<String>, Vec<String>), Error> {
+    let prior = committed(root)?.unwrap_or(Index {
+        schema_version: SCHEMA_VERSION,
+        entries: Vec::new(),
+        retired: Vec::new(),
+    });
+    let (found, orphans) = collect::tree(root)?;
+    let (index, unregistered) = registry::reconcile(prior, found)?;
+    Ok((index, unregistered, orphans))
 }
 
-/// Build the index and replace the committed [`INDEX_PATH`] with it. A
-/// failure leaves the committed file as it was.
+/// The index the tree under the repository `root` gives: the committed
+/// registry, with its derived fields recomputed.
+///
+/// # Errors
+/// Any refusal of the registry's reconciliation, [`Error::Unregistered`]
+/// programs and [`Error::Orphan`] files.
+pub fn build(root: &Path) -> Result<Index, Error> {
+    let root = Files::canonical(root)?;
+    let (index, unregistered, orphans) = reconcile(&root)?;
+    if !unregistered.is_empty() {
+        return Err(Error::Unregistered {
+            paths: unregistered,
+        });
+    }
+    if !orphans.is_empty() {
+        return Err(Error::Orphan { paths: orphans });
+    }
+    Ok(index)
+}
+
+/// Build the index and replace the committed [`INDEX_PATH`] with it
+/// (`zetesis-corpus index`). It writes only derived fields and the moves of
+/// unchanged programs. A failure leaves the committed file as it was.
 ///
 /// # Errors
 /// Any [`build`] refusal, a rendered index beyond [`MAX_FILE_BYTES`], or a
@@ -306,35 +362,66 @@ pub fn write(root: &Path) -> Result<Index, Error> {
     Ok(index)
 }
 
-/// Retire the ids `ids` of the committed index for `reason`, together, and
-/// write the index rebuilt without them. Ids retire together when one change
-/// affects several, such as a changed shared include. A program still at a
-/// retired entry's place gets a new id, which the retirement names as its
-/// replacement.
+/// Register each of `registrations` (`zetesis-corpus add`), and write the
+/// index. Other programs may stay unregistered; [`check`] refuses them.
 ///
 /// # Errors
-/// [`Error::UnknownId`] for an id that no live entry has, or any [`write()`]
-/// refusal.
+/// Any refusal of the registry's reconciliation; [`Error::Registered`] for a
+/// program that has an id or is no runnable program of the tree;
+/// [`Error::UnknownId`] for a replaced id that no entry has; or a failed
+/// write.
+pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error> {
+    let root = Files::canonical(root)?;
+    let (mut index, unregistered, _) = reconcile(&root)?;
+    for registration in registrations {
+        if !unregistered.contains(&registration.program) {
+            return Err(Error::Registered {
+                path: registration.program,
+            });
+        }
+        let files = closure(&root, &registration.program)?;
+        let replaces = registration
+            .replaces
+            .as_ref()
+            .map(|(id, reason)| (id.as_str(), reason.as_str()));
+        registry::register(
+            &mut index,
+            &registration.program,
+            files,
+            registration.origin,
+            registration.aliases,
+            replaces,
+        )?;
+    }
+    persist(&root, &index)?;
+    Ok(index)
+}
+
+/// Retire the ids `ids` of the committed index for `reason`, together, and
+/// write the index (`zetesis-corpus retire`). A retired program's files are
+/// removed in the same change, or registered again with [`add`].
+///
+/// # Errors
+/// [`Error::UnknownId`] for an id that no live entry has, any refusal of the
+/// registry's reconciliation, or a failed write.
 pub fn retire(root: &Path, ids: &[String], reason: &str) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
-    let unknown = |id: &str| Error::UnknownId { id: id.to_owned() };
-    let mut prior =
-        committed(&root)?.ok_or_else(|| unknown(ids.first().map_or("", String::as_str)))?;
+    let (mut index, _, _) = reconcile(&root)?;
     for id in ids {
-        let position = prior
+        let position = index
             .entries
             .iter()
             .position(|entry| entry.id == *id)
-            .ok_or_else(|| unknown(id))?;
-        let entry = prior.entries.remove(position);
-        prior.retired.push(Retired {
+            .ok_or_else(|| Error::UnknownId { id: id.clone() })?;
+        let entry = index.entries.remove(position);
+        index.retired.push(Retired {
             id: entry.id,
             program: entry.program,
             replaced_by: None,
             reason: reason.to_owned(),
         });
     }
-    let index = registry::assign(Some(&prior), collect::index(&root)?)?;
+    registry::unique(&index)?;
     persist(&root, &index)?;
     Ok(index)
 }
@@ -353,7 +440,7 @@ pub fn render(index: &Index) -> String {
 }
 
 /// Build the index and require the committed [`INDEX_PATH`] to equal it
-/// byte for byte.
+/// byte for byte (`zetesis-corpus check`). Writes nothing.
 ///
 /// # Errors
 /// Any [`build`] refusal, an unreadable index file, or [`Error::Stale`].
@@ -374,7 +461,7 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
     Ok(Summary {
         entries: index.entries.len(),
         files: files.len(),
-        panels: index.panels.len(),
+        retired: index.retired.len(),
     })
 }
 
@@ -396,12 +483,21 @@ fn committed(root: &Path) -> Result<Option<Index>, Error> {
         return Ok(None);
     }
     let bytes = read(root, INDEX_PATH)?;
-    serde_json::from_slice(&bytes)
-        .map(Some)
-        .map_err(|error| Error::Json {
-            path: INDEX_PATH.to_owned(),
-            error,
-        })
+    let json = |error| Error::Json {
+        path: INDEX_PATH.to_owned(),
+        error,
+    };
+    let version: serde_json::Value = serde_json::from_slice(&bytes).map_err(json)?;
+    let found = version
+        .get("schema_version")
+        .and_then(serde_json::Value::as_u64)
+        .unwrap_or(0);
+    if found != u64::from(SCHEMA_VERSION) {
+        return Err(Error::Schema {
+            found: u32::try_from(found).unwrap_or(u32::MAX),
+        });
+    }
+    serde_json::from_slice(&bytes).map(Some).map_err(json)
 }
 
 /// Replace the committed index through a new, uniquely named file created

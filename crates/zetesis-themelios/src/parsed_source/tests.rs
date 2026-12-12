@@ -307,14 +307,23 @@ fn program_preparation_keeps_original_identity_and_one_limit_set() {
 
 #[test]
 fn all_corpus_preparations_retain_the_original_bundle() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../validation/corpus");
-    let manifest: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join("manifest.json")).unwrap())
+    // The correctness batch's programs, found through the corpus index.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read = |path: &str| -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(root.join(path)).unwrap()).unwrap()
+    };
+    let batch = read("corpus/batches/correctness.json");
+    let index = read("corpus/index.json");
+    let ids = batch["ids"].as_array().unwrap();
+    assert_eq!(ids.len(), 94);
+    for id in ids {
+        let entry = index["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["id"] == *id)
             .unwrap();
-    let cases = manifest["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 94);
-    for case in cases {
-        let path = root.join("kr-domains").join(case["path"].as_str().unwrap());
+        let path = root.join(entry["program"].as_str().unwrap());
         let bundle = crate::SourceBundle::load(&path, crate::BundleLimits::default()).unwrap();
         let original = bundle_snapshot(&bundle);
         let result = crate::prepare_bundle_formula(

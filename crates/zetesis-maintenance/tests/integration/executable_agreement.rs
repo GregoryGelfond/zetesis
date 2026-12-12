@@ -234,8 +234,7 @@ fn live_documents_name_only_built_executables() {
 
 #[test]
 fn a_command_running_a_removed_executable_is_refused() {
-    let refusal =
-        invocation_refusal("```sh\nzetesis-perf examples/correctness \\\n  --suite series\n```\n");
+    let refusal = invocation_refusal("```sh\nzetesis-perf corpus \\\n  --suite series\n```\n");
     assert!(
         refusal.contains("fixture.md:2: `zetesis-perf` is not a binary or package"),
         "{refusal}"

@@ -2,14 +2,14 @@
 use super::{BTreeSet, Workload, WorkloadLimits, bundles, examples, root};
 use zetesis_validation::performance::matrix::{AuthoredProgram, ConstantAmendment};
 
-const ENTRY: &str = "subset_sum.lp";
+const ENTRY: &str = "corpus/standalone/subset-sum/variant-02.lp";
 const SOURCE_SHA256: &str = "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de";
-const MANIFEST_SHA256: &str = "4e7cee8d859cd7f54c8ee215056401bf106ae155c7b234476c8f09adf583fef5";
+const MANIFEST_SHA256: &str = "3d2782e8c2ee3af4c040b9e5350e90c2668f73b1d7f4294f6b6316b4f6428f96";
 const CASES: [(i32, i32); 4] = [(8, 17), (8, 19), (30, 61), (30, 63)];
 
 fn workload() -> Workload {
     let mut workloads = bundles::load(
-        &root().join("scalability/shifted-subset-sum/manifest.json"),
+        &root().join("examples/scalability/shifted-subset-sum/manifest.json"),
         WorkloadLimits::default(),
     )
     .unwrap();
@@ -97,9 +97,9 @@ fn larger_shifted_sum_targets_have_only_the_recorded_pair() {
 #[test]
 fn shifted_sum_parameter_edits_retain_checked_provenance() {
     let original = workload();
-    let directory = root().join("scalability/shifted-subset-sum");
+    let repository = root();
     let program = AuthoredProgram {
-        root: &directory,
+        root: &repository,
         entry: ENTRY,
         sha256: SOURCE_SHA256,
         contract: original.contract().unwrap(),
@@ -147,7 +147,7 @@ fn shifted_sum_complete_families_satisfy_their_contracts() {
         let n_arg = format!("n={n}");
         let target_arg = format!("target={target}");
         let run = oracle::run_in(
-            &root().join("scalability/shifted-subset-sum"),
+            &root(),
             [
                 "--models=0",
                 "--outf=2",

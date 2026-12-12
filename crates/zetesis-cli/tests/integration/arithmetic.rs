@@ -247,12 +247,12 @@ fn a_guarded_count_preserves_inactive_guard_answers() {
 
 #[test]
 fn lowered_pigeonhole_sources_refute_before_search() {
-    let examples = zetesis_test_support::repository::examples();
+    let root = zetesis_test_support::repository::root();
     for (path, lower, upper) in [
-        ("scalability/pigeonhole-clauses/pigeonhole_clauses.lp", 5, 4),
-        ("scalability/pigeonhole.lp", 8, 15),
+        ("corpus/standalone/pigeonhole/variant-02.lp", 5, 4),
+        ("corpus/standalone/pigeonhole/variant-01.lp", 8, 15),
     ] {
-        let source = std::fs::read_to_string(examples.join(path)).unwrap();
+        let source = std::fs::read_to_string(root.join(path)).unwrap();
         for arguments in GROUNDERS {
             let (report, document) = solve(&source, arguments);
             complete(&report, &document, 0);

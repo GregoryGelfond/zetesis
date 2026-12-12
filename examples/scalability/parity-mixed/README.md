@@ -32,7 +32,7 @@ sets, 64 at the default.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/parity-mixed/parity_mixed.lp --all
+zetesis solve corpus/standalone/parity/variant-02.lp --all
 zetesis-bench run --workloads examples/scalability/parity-mixed/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

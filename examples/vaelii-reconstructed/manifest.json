@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": "..",
+  "root": "../..",
   "cases": [
     {
-      "entry": "vaelii-reconstructed/arith1k.lp",
+      "entry": "corpus/standalone/labelled-edge-join/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -17,14 +17,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/arith1k.lp",
+          "path": "corpus/standalone/labelled-edge-join/graph-1k.lp",
           "sha256": "0ec31e6994a23562f80c5351adaecc83eb7fd5fe5b71f823935de9861cb29df8",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/arith10k.lp",
+      "entry": "corpus/standalone/labelled-edge-join/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -38,14 +38,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/arith10k.lp",
+          "path": "corpus/standalone/labelled-edge-join/graph-10k.lp",
           "sha256": "da2cf4a96cf9a8dcee9a647c06695ade4414f2fcf475a4875d6461ae89f3f564",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/closure1k.lp",
+      "entry": "corpus/standalone/transitive-closure/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -59,14 +59,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/closure1k.lp",
+          "path": "corpus/standalone/transitive-closure/graph-1k.lp",
           "sha256": "8fb4295d112085881f8cbac5bc28aa5cb0ffb1cb72673bdceabd3d00897366a3",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/closure10k.lp",
+      "entry": "corpus/standalone/transitive-closure/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -80,14 +80,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/closure10k.lp",
+          "path": "corpus/standalone/transitive-closure/graph-10k.lp",
           "sha256": "5bb1e4d860a8bd7ea9cedba21cbfcc675c260af4d6681ed3741504a2d655f57f",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/firstask1k.lp",
+      "entry": "corpus/standalone/reachability/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -101,14 +101,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/firstask1k.lp",
+          "path": "corpus/standalone/reachability/graph-1k.lp",
           "sha256": "6a667370fe0f85e57ba905f6a6180f779db5c3076e3294e765f37bf07178b819",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/firstask10k.lp",
+      "entry": "corpus/standalone/reachability/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -122,14 +122,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/firstask10k.lp",
+          "path": "corpus/standalone/reachability/graph-10k.lp",
           "sha256": "a85526b3fb5b0d2755aa534329d51f5bb2d289f022e60a3964fce251e5634fc6",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/naf1k.lp",
+      "entry": "corpus/standalone/unreachability/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -143,14 +143,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/naf1k.lp",
+          "path": "corpus/standalone/unreachability/graph-1k.lp",
           "sha256": "97b2d293afdd4fee37da6effa9dfd635855a33d44210c66e5c70067ff5d439fb",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/naf10k.lp",
+      "entry": "corpus/standalone/unreachability/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -164,14 +164,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/naf10k.lp",
+          "path": "corpus/standalone/unreachability/graph-10k.lp",
           "sha256": "c41c6d4c928ae2b55bf7c1e8442b024ddc76d86417cf1f3742c5d77bc467aaed",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/agg1k.lp",
+      "entry": "corpus/standalone/ancestor-count/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -185,14 +185,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/agg1k.lp",
+          "path": "corpus/standalone/ancestor-count/graph-1k.lp",
           "sha256": "7ceb0fc75f7077b4f14b16da5d5f4bea958a4145561df6f195ea7615b53cefc4",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/agg10k.lp",
+      "entry": "corpus/standalone/ancestor-count/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -206,14 +206,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/agg10k.lp",
+          "path": "corpus/standalone/ancestor-count/graph-10k.lp",
           "sha256": "8129d4df3e9dc3afeddc1f6ef32925c82abd064fc638d056bafe817f3e9c8ba6",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/stratrec1k.lp",
+      "entry": "corpus/standalone/stratified-reachability/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -227,14 +227,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/stratrec1k.lp",
+          "path": "corpus/standalone/stratified-reachability/graph-1k.lp",
           "sha256": "02abc323f7b95673c367d14cb380d5e3e9297a02afe2841619dba94353e45248",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/stratrec10k.lp",
+      "entry": "corpus/standalone/stratified-reachability/graph-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -248,14 +248,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/stratrec10k.lp",
+          "path": "corpus/standalone/stratified-reachability/graph-10k.lp",
           "sha256": "1886e783ac13c1a2c1ab84c7db948bc8f99a48acf99b928f93de97eb782460e0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-reconstructed/queens12.lp",
+      "entry": "corpus/standalone/n-queens/variant-08.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -269,7 +269,7 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/queens12.lp",
+          "path": "corpus/standalone/n-queens/variant-08.lp",
           "sha256": "8982af37388dfd4fcd26886ca472e424862123aa629825ce88af3ef54ebe8b0e",
           "includes": []
         }

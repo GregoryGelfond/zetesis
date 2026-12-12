@@ -326,7 +326,9 @@ fn already_closed_compound_symbols_are_borrowed_without_source_evaluation() {
 
 #[test]
 fn unchanged_einstein_selects_only_its_terminal_definition() {
-    let program = source(include_str!("../../../../examples/einstein-riddle.lp"));
+    let program = source(include_str!(
+        "../../../../corpus/standalone/einstein-riddle/variant-01.lp"
+    ));
     let result = terminal::analyze(&program, Limits::default());
     assert_eq!(result.status(), Status::Complete);
     assert_eq!(result.definitions().len(), 1);

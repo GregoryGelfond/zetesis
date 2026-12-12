@@ -651,12 +651,12 @@ fn source_tuple_payload_is_not_retained_by_count_planning() {
 }
 
 const QUEENS: [&str; 6] = [
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-01.lp"),
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-02.lp"),
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-03.lp"),
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-04.lp"),
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-05.lp"),
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-06.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-01.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-02.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-03.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-04.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-05.lp"),
+    include_str!("../../../../corpus/standalone/n-queens/variant-06.lp"),
 ];
 
 // Requesting a count plan never changes what is admitted or answered. On each

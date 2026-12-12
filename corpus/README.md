@@ -1,0 +1,148 @@
+# The ASP corpus
+
+Every program zetesis is checked and measured against, as plain ASP files.
+Each program carries its expected result in its own header, so the corpus
+can be read, run and checked with clingo and elenctic alone. The rules are
+those of [ruling 0018](../docs/rulings/0018-an-asp-corpus-in-kr-domains-form.md).
+
+## Layout
+
+```text
+corpus/
+  README.md       this file
+  index.json      ids, origins, aliases and retirements; file digests
+  batches/        named lists of ids, each with its execution profile
+  licenses/       the licences of taken items, one file for each source
+  domains/<problem>/variant-NN.lp
+  instances/<problem>/variant-NN/NN-<name>.lp
+  shared/<kind>/<name>.lp
+  standalone/<problem>/variant-NN.lp
+```
+
+- A **domain model** (`domains/`) holds a problem's rules and no data or
+  contract. Competing encodings of one problem are its variants.
+- An **instance** (`instances/`) is one situation of a problem. It includes
+  its domain model and any shared data, states its own facts and carries the
+  contract. Every file in `instances/` runs.
+- **Shared data** (`shared/`) is plain facts that several instances include,
+  such as a graph. It includes nothing, carries no contract and never runs
+  alone.
+- A **standalone** program (`standalone/`) is self-contained: the encoding is
+  the problem, and the contract is in the file.
+
+Problems are one flat level, named for the problem stated. Programs that
+test a language feature rather than a problem are filed under the feature:
+
+| Group | Problems |
+| --- | --- |
+| Routing and scheduling | `equality-generalized-tsp`, `shortest-path`, `task-allocation`, `traveling-salesman` |
+| Graphs | `ancestor-count`, `graceful-graphs`, `graph-colouring`, `labelled-edge-join`, `reachability`, `same-generation`, `stratified-reachability`, `transitive-closure`, `unreachability`, `vertex-cover` |
+| Puzzles | `einstein-riddle`, `mastermind`, `n-queens`, `send-money`, `sudoku` |
+| Combinatorics and arithmetic | `parity`, `permutation-pattern-matching`, `pigeonhole`, `prime-sieve`, `subset-sum` |
+| Quantified and hard classes | `strategic-companies`, `two-qbf` |
+| Language features | `aggregates`, `assignment-aggregates`, `choice-rules`, `conditional-literals`, `disjunction`, `facts`, `head-aggregates`, `integrity-constraints`, `interval-solving`, `optimization`, `pooling`, `projection`, `weight-constraints` |
+
+A graph is `vertex/1` and `edge(X,Y,W)`, directed, with weight `W` (1 when
+the source is unweighted); a distinguished vertex is `start/1`. Node labels
+are `label(X,V)`, and an edge named by an identifier is `incidence(E,U,V)`.
+Encodings that ignore weights read `edge(X,Y,_)`.
+
+Programs use only what clingo 5.8.3 and zetesis both admit. A size is set by
+one `#const` in the instance or standalone program.
+
+## Contracts
+
+The leading comment block of an instance or standalone program states its
+expected result in elenctic's syntax: `@expect sat` or `@expect unsat`, then
+the claims that pin it, such as `@count`, `@cost`, `@count optimal`,
+`@answer-set` witnesses, or `@cautious` claims where a full answer set is too
+large to write. A domain model or shared file carries no annotations.
+Annotations are comments to a solver and are never stripped.
+
+elenctic counts distinct shown answer sets. Where a program's optimal ties
+share one display, the multiplicity is a native check beside the annotation.
+
+Check one program with elenctic from the repository root:
+
+```sh
+elenctic test --root corpus corpus/standalone/n-queens/variant-01.lp
+```
+
+The curated clingo programs under `standalone/` are qualified by the
+upstream assertions retained in
+`validation/upstream/clingo-5.8.2/curated/manifest.json`; their header
+contracts are still to be written.
+
+## Ids and the index
+
+Each program has an id: its path without `corpus/` and `.lp`, such as
+`standalone/n-queens/variant-01`. A path once used is not used again for a
+new program; a collision takes `~2`, `~3` and so on. `index.json` holds two
+kinds of field:
+
+- the **registry**: ids, origins, aliases (the old paths and names of a
+  program) and retirements. Only `zetesis-corpus add` and
+  `zetesis-corpus retire` write it.
+- **derived fields**: each program's files, with digests and include
+  closures. `zetesis-corpus index` recomputes them from the tree.
+
+A taken item's origin names its source, the revision, its path there, its
+licence file in `licenses/`, the digest of the bytes taken and the edits
+made. ASP files carry no origin comments.
+
+## Batches
+
+A batch is a named list of ids in `batches/<name>.json`, with the profile its
+runs are judged under (the process time limit and the output ceiling). It
+lists instances and standalone programs. `correctness` holds every program
+taken from kr-domains.
+
+```sh
+zetesis-corpus verify-batch          # the correctness batch
+zetesis-corpus verify-batch NAME     # another batch
+```
+
+`verify-batch` checks the index, every file's digest and every contract's
+consistency. It runs no solver.
+
+## Adding a program
+
+One reviewed change, in this order:
+
+1. Confirm that the source's licence permits redistribution and editing and
+   is compatible with zetesis's MIT licence. If not, the program is not
+   copied.
+2. Place its files under the layout above, in the problem's folder; a new
+   problem gets a new folder. Write a graph in the graph form.
+3. For a taken program, keep the source's licence and copyright notice in
+   `licenses/`, one file for each source.
+4. Write its contract, and check it with elenctic (`--root corpus`), clingo
+   5.8.3 and zetesis.
+5. Register it:
+
+   ```sh
+   zetesis-corpus add --kind authored corpus/standalone/<problem>/variant-NN.lp
+   ```
+
+   A taken program uses `--kind taken` with `--upstream`, `--revision`,
+   `--source-path`, `--license`, `--taken-sha256` and one `--edit` for each
+   edit; a generated one uses `--kind generated` with `--generator`
+   (`zetesis-corpus add --help` lists them). A program that replaces another
+   takes `--replaces <old id>` and `--reason`, which retires the old id with a
+   link to the new one.
+6. Add its id to the batches that should run it.
+7. Run `zetesis-corpus check .`, which must pass.
+
+To remove a program, delete its files and run
+`zetesis-corpus retire --reason <text> <id>`. A retired id keeps its
+aliases, so old reports still resolve.
+
+## Checking the corpus
+
+```sh
+zetesis-corpus check .    # the index matches the tree; writes nothing
+zetesis-corpus index .    # refresh derived fields after an edit
+```
+
+`check` refuses a program the index does not list, a listed file that is
+gone or changed, and a registry that does not parse.

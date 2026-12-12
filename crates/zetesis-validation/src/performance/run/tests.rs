@@ -3,7 +3,12 @@ use super::*;
 use zetesis_test_support::repository;
 
 fn corpus() -> examples::Corpus {
-    examples::load(&repository::correctness(), examples::Limits::default()).unwrap()
+    examples::load(
+        &repository::root(),
+        examples::CORRECTNESS,
+        examples::Limits::default(),
+    )
+    .unwrap()
 }
 
 #[test]
@@ -33,7 +38,8 @@ fn source_changes_between_loading_and_sealing_are_refused() {
 fn blocked_include_directories_refuse_private_copying() {
     let corpus = corpus();
     let directory = tempfile::tempdir().unwrap();
-    let blocker = directory.path().join("standalone");
+    // A file where the copy needs the source's first directory.
+    let blocker = directory.path().join("corpus");
     std::fs::write(&blocker, b"existing content").unwrap();
     let error = copy_sources(
         &corpus,
@@ -70,7 +76,7 @@ fn unwritable_source_entries_refuse_private_copying() {
 #[test]
 fn reference_solver_exit_codes_cannot_qualify_helpers() {
     let corpus = corpus();
-    let path = "scenarios/shortest-path/variant-01/04-no-path.lp";
+    let path = "corpus/instances/shortest-path/variant-01/04-no-path.lp";
     let case = corpus
         .cases()
         .iter()

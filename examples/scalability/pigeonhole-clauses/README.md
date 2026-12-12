@@ -11,7 +11,7 @@ one-to-one placements.
 Each pigeon may occupy any of the holes, a free choice of the atom `in(P, H)`.
 Both conditions are integrity constraints over those atoms, the formula's
 clauses: one per pigeon that it occupies no hole, and one per pair of pigeons
-sharing a hole. The scalability corpus's [`pigeonhole.lp`](../pigeonhole.lp)
+sharing a hole. The scalability corpus's [`pigeonhole.lp`](../../../corpus/standalone/pigeonhole/variant-01.lp)
 states the same principle with a choice bound per pigeon. Resolution, and so a
 solver that learns clauses, needs exponentially many steps to refute either.
 Counting the incidences twice, once by pigeon and once by hole, refutes them at
@@ -27,7 +27,7 @@ default contract. With `extra=0` it has 24 answer sets.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/pigeonhole-clauses/pigeonhole_clauses.lp --all
+zetesis solve corpus/standalone/pigeonhole/variant-02.lp --all
 zetesis-bench run --workloads examples/scalability/pigeonhole-clauses/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

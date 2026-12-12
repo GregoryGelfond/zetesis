@@ -41,23 +41,27 @@ reference with `cargo doc --locked -p zetesis-validation --no-deps --open`.
 From the repository root:
 
 ```sh
-target/release/zetesis-corpus verify-examples examples/correctness
-target/release/zetesis-corpus verify validation/upstream/clingo-5.8.2/curated
+target/release/zetesis-corpus check .
+target/release/zetesis-corpus verify-batch
+target/release/zetesis-corpus verify .
 target/release/zetesis-validate --repo . --report target/validation-report.json
 target/release/zetesis-validate --repo . --reference-only --report target/reference-report.json
 ```
 
-The default correctness collection is self-contained and excludes clingcon.
-Its manifest records original/cleaned hashes, typed contracts and annotation
-removal provenance. Verification checks integrity; it does not execute a solver.
-The solver receives ordinary ASP and does not interpret elenctic annotations.
-Licenses and source provenance remain with the curated collections.
+The corpus under `corpus/` (ruling 0018) holds each program once, with its
+contract in elenctic annotations in its own header; `corpus/index.json`
+records every program's origin and every file's digest, and a batch under
+`corpus/batches/` names the programs a run takes. `check` requires the index
+to match the tree; `verify-batch` loads the `correctness` batch and checks
+each contract's consistency. Neither executes a solver. The solver receives
+ordinary ASP and reads the annotations as comments. Licenses are under
+`corpus/licenses/`; the curated clingo assertions stay under
+`validation/upstream/clingo-5.8.2/curated`, whose programs are corpus files.
 
 `--clingo` and `--zetesis` select executable paths or names resolved through
 PATH. Relative executable paths resolve from the caller's working directory,
 not the corpus. `--help` lists capture limits and native resource controls.
 Omitting `--report` writes JSON to stdout; progress uses stderr.
-Explicit `--corpus` or `--manifest` selects the original-source manifest mode.
 
 The validator checks pinned source hashes before spawning children. Its default
 corpus run executes those paths directly: keep them unchanged during execution.
@@ -116,7 +120,7 @@ The selected-corpus API can check full-model identity for fixtures whose source
 contract excludes projection and objectives:
 
 ```sh
-target/release/zetesis-corpus compare validation/upstream/clingo-5.8.2/curated \
+target/release/zetesis-corpus compare . \
   --clingo /path/to/clingo --zetesis /path/to/zetesis \
   --report target/upstream-parity.json
 ```
@@ -160,10 +164,10 @@ See [execution contracts](src/corpus_comparison/execution/tests.rs) and
 ## Measure ordinary solves and execution matrices
 
 ```sh
-zetesis-bench run examples/correctness --suite baseline \
+zetesis-bench run corpus --suite baseline \
   --zetesis /path/to/zetesis --clingo /path/to/clingo --report target/baseline.json
 
-zetesis-bench run examples/correctness \
+zetesis-bench run corpus \
   --compare-backends cpu,metal --compare-grounders \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report target/execution-matrix.json
@@ -180,10 +184,9 @@ invocations outside that timed population; it has no command, and its engine,
 are different protocols, not interchangeable timing populations.
 
 `--suite queens` selects the maintained queens encodings;
-`--suite corpus` selects the 94-case correctness catalog, the unchanged
-integrated Family Crossing bundle, 13 of the 14 reconstructed Vaelii-shaped
-workloads and the 9 exact Vaelii test programs. The bundles are included in
-the same 117-case totals and require
+`--suite corpus` selects the 94-program correctness batch, 13 of the 14
+reconstructed Vaelii-shaped workloads and the 9 exact Vaelii test programs.
+The bundles are included in the same 116-case totals and require
 fresh clingo qualification. Library consumers use
 `performance::corpus::workloads` to prepare that selection. The profile axes
 (`--compare-backends`, `--compare-grounders`, `--compare-threads`) select
@@ -320,13 +323,11 @@ Prime sieve at n=30/100/300 and subset sum at n=12/20/30 extend this unchanged
 fourteen-workload prefix to twenty workloads. They exercise positive divisibility
 joins and complete weighted-choice families (15/64/296 subsets), respectively.
 `--include-einstein` adds the unchanged riddle as a twenty-first workload. The
-separate correctness catalog remains unchanged at 94 cases; the ordinary
-benchmark corpus adds Family Crossing as its 95th case. Sudoku's reviewed source digest and
+correctness batch remains 94 programs. Sudoku's reviewed source digest and
 exact 81-digit display contract live in `scalability::sudoku`, also used by the
 ordinary CLI correctness test. Its eight givens per row make it a grounding and
-language workload, not a difficult search instance. The examples root is
-separate from the clean corpus root: both default to the repository's respective
-`examples` and `examples/correctness` directories. Authored source/manifest
+language workload, not a difficult search instance. Both the
+authored root and the batch root default to the repository root. Authored source/manifest
 digests are checked; default contracts travel with the source, while amended
 sizes require a complete clingo family. No upstream cleaning provenance is
 invented for authored programs.

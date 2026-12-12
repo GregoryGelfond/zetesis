@@ -78,7 +78,7 @@ pub struct Report {
     schema: u32,
     protocol: &'static str,
     tool: Tool,
-    manifest_sha256: &'static str,
+    batch_sha256: String,
     manifest_scope: &'static str,
     plan: RecordedPlan,
     limits: super::Limits,

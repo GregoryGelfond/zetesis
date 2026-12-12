@@ -22,7 +22,7 @@ impl Report {
             *counts.entry(case.decision.label()).or_default() += 1;
         }
         Ok(json!({
-            "schema_version": 1,
+            "schema_version": 2,
             "child_cleanup": self.cleanup,
             "cancelled": self.cancelled,
             "mode": if self.request.reference_only { "reference_only" } else { "native_full_target" },
@@ -44,16 +44,15 @@ impl Report {
             "phase_timing_cases": timing_summary(self.cases.iter().map(|case| &case.evidence.phase), |value| value.complete),
             "stage_timing_cases": timing_summary(self.cases.iter().map(|case| &case.evidence.stage), |value| value.complete),
             "requested_mode_passed": passed,
-            "revision": self.corpus.manifest.revision,
-            "manifest_sha256": self.corpus.manifest_sha256,
-            "manifest_reference_toolchain": self.corpus.manifest.reference_toolchain,
+            "batch": self.corpus.manifest.batch,
+            "batch_sha256": self.corpus.manifest.batch_sha256,
+            "index_sha256": self.corpus.manifest.index_sha256,
             "corpus_root": serde_json::to_value(&self.corpus.root)?,
-            "corpus_view": self.corpus.view,
             "case_count": self.cases.len(),
             "required_case_count": self.required_cases(),
             "status_counts": counts,
             "limits": { "timeout_ms": self.request.timeout_ms, "combined_output_bytes": self.request.max_output_bytes },
-            "comparison_scope": "Complete final-optimal displays with both symbol and model multiplicities preserved, raw final model counts, cost vectors, and supported original contracts. Exactly the first final-cost optN incumbent is removed and its exact displayed-symbol multiset must recur. Native reports require consistent per-model costs plus exhausted coverage and publication. Hidden atom identities are not reconstructed from displays. Reference-only success never establishes native solver support.",
+            "comparison_scope": "Complete final-optimal displays with both symbol and model multiplicities preserved, raw final model counts, cost vectors, and the contract in each program's header. Exactly the first final-cost optN incumbent is removed and its exact displayed-symbol multiset must recur. Native reports require consistent per-model costs plus exhausted coverage and publication. Hidden atom identities are not reconstructed from displays. Reference-only success never establishes native solver support.",
             "cases": self.cases.iter().map(CaseResult::to_json).collect::<Result<Vec<_>, _>>()?,
         }))
     }
@@ -70,10 +69,7 @@ impl CaseResult {
         if let Some(detail) = self.decision.detail() {
             value["detail"] = detail.into();
         }
-        if let Some(original) = &self.evidence.source.original_sha256 {
-            value["original_sha256"] = original.clone().into();
-            value["example_contract"] = json!(self.evidence.source.example_contract);
-        }
+        value["contract"] = json!(self.evidence.source.contract);
         optional(
             &mut value,
             "reference_process",

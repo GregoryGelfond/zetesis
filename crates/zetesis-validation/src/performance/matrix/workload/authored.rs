@@ -120,7 +120,7 @@ impl Workload {
         Ok(Self {
             entry,
             identity: budget.text(&digest::spelled(&hash.finalize()))?,
-            manifest_sha256: None,
+            batch_sha256: None,
             sources: vec![source],
             default_contract: program.contract.clone(),
             amended,

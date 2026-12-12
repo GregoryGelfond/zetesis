@@ -17,7 +17,7 @@ const KEYS: [&str; 8] = [
     "default_contract",
     "amended",
     "generated",
-    "manifest_sha256",
+    "batch_sha256",
     "source_bytes",
 ];
 

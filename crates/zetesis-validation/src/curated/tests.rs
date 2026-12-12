@@ -44,7 +44,7 @@ fn duplicate_case_paths_cannot_alias_independent_assertions() {
     ));
 }
 #[test]
-fn a_case_path_must_derive_from_its_original_identity() {
+fn a_case_path_must_name_a_corpus_program() {
     let mut document = document();
     document.cases[0].path = "programs/other.lp".into();
     assert!(matches!(

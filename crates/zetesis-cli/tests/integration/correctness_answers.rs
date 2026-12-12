@@ -11,7 +11,7 @@ use zetesis_test_support::repository;
 fn every_case_matches_the_recorded_complete_answers() {
     let recorded: Value =
         serde_json::from_str(include_str!("../fixtures/correctness/complete-models.json")).unwrap();
-    let root = repository::correctness();
+    let root = repository::root();
     let cases = recorded["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 94);
     for case in cases {

@@ -47,7 +47,7 @@ shape on which dividing one candidate's subset query among workers pays.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/two-qbf-parity/two_qbf_parity.lp --all
+zetesis solve corpus/standalone/two-qbf/variant-02.lp --all
 zetesis-bench run --workloads examples/scalability/two-qbf-parity/manifest.json \
   --compare-threads 1,14 --repetitions 3 --memory-runs 0 \
   --timeout-seconds 120 --campaign-seconds 1800 --report two-qbf-parity.json

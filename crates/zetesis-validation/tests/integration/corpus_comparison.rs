@@ -63,25 +63,15 @@ fn changing_a_report_view_cannot_change_acceptance() {
 }
 
 #[test]
-fn invocation_failure_preserves_the_schema_one_case_fields() {
+fn invocation_failure_preserves_the_schema_two_case_fields() {
     let directory = tempfile::tempdir().unwrap();
     let report = corpus_comparison::run(&request(directory.path()), |_| {}).unwrap();
     let view = report.to_json().unwrap();
-    assert_eq!(view["schema_version"], 1);
+    assert_eq!(view["schema_version"], 2);
     let case = view["cases"][0].as_object().unwrap();
     let mut fields: Vec<_> = case.keys().map(String::as_str).collect();
     fields.sort_unstable();
-    assert_eq!(
-        fields,
-        [
-            "detail",
-            "example_contract",
-            "original_sha256",
-            "path",
-            "sha256",
-            "status"
-        ]
-    );
+    assert_eq!(fields, ["contract", "detail", "path", "sha256", "status"]);
 }
 
 #[test]

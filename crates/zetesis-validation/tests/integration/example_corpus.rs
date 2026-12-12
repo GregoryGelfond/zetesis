@@ -1,33 +1,25 @@
-//! Integrity and reported-display contracts for the self-contained correctness examples.
+//! The correctness batch (ruling 0018) and contracts on reported displays.
 
 use std::fs;
 
-use crate::support::files::copy;
 use serde_json::{Value, json};
-use zetesis_test_support::repository::{
-    correctness as clean_root, kr_domains as originals, root as repo,
-};
+use zetesis_test_support::repository::root as repo;
 use zetesis_validation::answers::{self, ReportedAnswers};
 use zetesis_validation::examples::{
-    self, Contract, ContractMismatch, Corpus, Error, Family, Limits, Resource, Satisfiability,
+    self, Contract, ContractMismatch, Corpus, Error, Family, Limits, Satisfiability,
 };
 
 fn verified() -> Corpus {
-    examples::load(&clean_root(), Limits::default()).unwrap()
+    examples::load(&repo(), examples::CORRECTNESS, Limits::default()).unwrap()
 }
+
+/// A copy of the repository's `corpus/` alone, which a test may change.
 fn isolated() -> tempfile::TempDir {
     let directory = tempfile::tempdir().unwrap();
-    for name in ["manifest.json", "LICENSE"] {
-        copy(&clean_root().join(name), &directory.path().join(name));
-    }
-    for source in verified().files() {
-        copy(
-            &clean_root().join(source.path()),
-            &directory.path().join(source.path()),
-        );
-    }
+    zetesis_test_support::repository::copy_corpus(directory.path());
     directory
 }
+
 fn answer(displays: &[&[&str]], cost: Option<&[i64]>) -> ReportedAnswers {
     let mut witnesses = Vec::new();
     if cost.is_some() {
@@ -63,103 +55,30 @@ fn contract(mut changes: Value) -> Contract {
 }
 
 #[test]
-fn clean_loading_needs_no_original_tree() {
+fn the_corpus_alone_suffices_to_load_the_batch() {
     let directory = isolated();
-    let corpus = examples::load(directory.path(), Limits::default()).unwrap();
+    let corpus =
+        examples::load(directory.path(), examples::CORRECTNESS, Limits::default()).unwrap();
     assert_eq!(corpus.cases().len(), 94);
-    assert!(!directory.path().join("validation").exists());
-}
-
-#[test]
-fn all_sources_follow_the_recorded_derivation() {
-    examples::verify_originals(&verified(), &originals(), Limits::default()).unwrap();
-}
-
-#[test]
-fn cleaned_sources_have_no_annotation_lines() {
-    for source in verified().files() {
-        assert!(
-            !source
-                .source()
-                .lines()
-                .any(|line| line.trim_start().starts_with("% @")),
-            "{}",
-            source.path()
-        );
-    }
-}
-
-#[test]
-fn original_inventory_retains_every_case() {
-    let old: Value =
-        serde_json::from_slice(&fs::read(repo().join("validation/corpus/manifest.json")).unwrap())
-            .unwrap();
-    let corpus = verified();
     assert_eq!(corpus.files().len(), 108);
-    for (case, legacy) in corpus.cases().iter().zip(old["cases"].as_array().unwrap()) {
-        assert_eq!(case.path(), legacy["path"]);
-        assert_eq!(case.original_sha256(), legacy["sha256"]);
-        assert_eq!(
-            case.transitive_source_paths(),
-            serde_json::from_value::<Vec<String>>(legacy["transitive_source_paths"].clone())
-                .unwrap()
-        );
-    }
 }
 
 #[test]
-fn every_original_annotation_has_deletion_coordinates() {
-    let old: Value =
-        serde_json::from_slice(&fs::read(repo().join("validation/corpus/manifest.json")).unwrap())
-            .unwrap();
+fn the_batch_keeps_the_satisfiability_partition() {
     let corpus = verified();
-    for legacy in old["cases"].as_array().unwrap() {
-        let source = corpus
-            .files()
-            .iter()
-            .find(|source| source.path() == legacy["path"])
-            .unwrap();
-        let annotations = legacy["contracts"].as_array().unwrap();
-        assert_eq!(source.removed_annotations().len(), annotations.len());
-        for (actual, original) in source.removed_annotations().iter().zip(annotations) {
-            assert_eq!(actual.line() as u64, original["line"].as_u64().unwrap());
-            assert_eq!(actual.source(), original["source"]);
-            let (tag, arguments) = actual
-                .source()
-                .trim_start()
-                .strip_prefix("% @")
-                .unwrap()
-                .split_once(char::is_whitespace)
-                .unwrap();
-            assert_eq!(tag, original["tag"]);
-            assert_eq!(arguments.trim(), original["arguments"]);
-        }
-    }
-}
-
-#[test]
-fn original_satisfiability_partition_is_preserved() {
-    let corpus = verified();
-    assert_eq!(
+    let count = |wanted| {
         corpus
             .cases()
             .iter()
-            .filter(|case| case.contract().satisfiability() == Satisfiability::Sat)
-            .count(),
-        79
-    );
-    assert_eq!(
-        corpus
-            .cases()
-            .iter()
-            .filter(|case| case.contract().satisfiability() == Satisfiability::Unsat)
-            .count(),
-        15
-    );
+            .filter(|case| case.contract().satisfiability() == wanted)
+            .count()
+    };
+    assert_eq!(count(Satisfiability::Sat), 79);
+    assert_eq!(count(Satisfiability::Unsat), 15);
 }
 
 #[test]
-fn original_optimal_family_scope_is_preserved() {
+fn the_batch_keeps_the_optimal_family_scope() {
     let corpus = verified();
     assert_eq!(
         corpus
@@ -172,136 +91,49 @@ fn original_optimal_family_scope_is_preserved() {
 }
 
 #[test]
-fn manifest_tampering_is_refused() {
-    let directory = isolated();
-    fs::write(directory.path().join("manifest.json"), b"{}").unwrap();
-    assert!(
-        matches!(examples::load(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == "manifest.json")
-    );
+fn every_case_is_a_program_of_the_corpus() {
+    for case in verified().cases() {
+        assert!(
+            case.path().starts_with("corpus/instances/")
+                || case.path().starts_with("corpus/standalone/")
+        );
+        assert_eq!(case.transitive_source_paths()[0], case.path());
+    }
 }
 
 #[test]
-fn cleaned_source_tampering_is_refused() {
+fn a_changed_file_is_refused() {
     let directory = isolated();
     let path = verified().files()[0].path().to_owned();
     fs::write(directory.path().join(&path), b"corrupted.\n").unwrap();
-    assert!(
-        matches!(examples::load(directory.path(), Limits::default()), Err(Error::Digest { path: actual, .. }) if actual == path)
-    );
+    assert!(matches!(
+        examples::load(directory.path(), examples::CORRECTNESS, Limits::default()),
+        Err(Error::Index(_))
+    ));
 }
 
 #[test]
-fn license_tampering_is_refused() {
+fn a_changed_batch_names_only_live_ids() {
     let directory = isolated();
-    fs::write(directory.path().join("LICENSE"), b"changed").unwrap();
-    assert!(
-        matches!(examples::load(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == "LICENSE")
-    );
+    let path = directory.path().join("corpus/batches/correctness.json");
+    let mut batch: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    batch["ids"][0] = json!("instances/no-such-program");
+    fs::write(&path, serde_json::to_vec(&batch).unwrap()).unwrap();
+    assert!(matches!(
+        examples::load(directory.path(), examples::CORRECTNESS, Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains("no-such-program")
+    ));
 }
 
 #[cfg(unix)]
 #[test]
-fn source_symlinks_cannot_escape_the_corpus() {
+fn a_symlinked_program_is_refused() {
     let directory = isolated();
     let outside = tempfile::NamedTempFile::new().unwrap();
     let path = directory.path().join(verified().files()[0].path());
     fs::remove_file(&path).unwrap();
     std::os::unix::fs::symlink(outside.path(), &path).unwrap();
-    assert!(matches!(
-        examples::load(directory.path(), Limits::default()),
-        Err(Error::Path(_))
-    ));
-}
-
-#[test]
-fn a_directory_in_place_of_a_source_is_refused_as_not_a_regular_file() {
-    let directory = isolated();
-    let source = directory.path().join(verified().files()[0].path());
-    fs::remove_file(&source).unwrap();
-    fs::create_dir(&source).unwrap();
-    let error = examples::load(directory.path(), Limits::default()).unwrap_err();
-    assert!(matches!(&error, Error::Irregular(path) if *path == source.canonicalize().unwrap()));
-    assert!(
-        error
-            .to_string()
-            .starts_with("examples file is not a regular file: ")
-    );
-}
-
-#[test]
-fn original_source_tampering_is_refused() {
-    let directory = tempfile::tempdir().unwrap();
-    copy(
-        &originals().join("LICENSE"),
-        &directory.path().join("LICENSE"),
-    );
-    let corpus = verified();
-    let first = corpus.files()[0].path();
-    let path = directory.path().join(first);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(path, b"corrupted.\n").unwrap();
-    assert!(
-        matches!(examples::verify_originals(&corpus, directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == first)
-    );
-}
-
-#[test]
-fn admission_ceilings_are_inclusive() {
-    let corpus = verified();
-    let source_bytes = corpus
-        .files()
-        .iter()
-        .map(|source| source.source().len())
-        .chain([fs::read(clean_root().join("LICENSE")).unwrap().len()])
-        .max()
-        .unwrap();
-    let limits = Limits {
-        manifest_bytes: fs::read(clean_root().join("manifest.json")).unwrap().len(),
-        source_bytes,
-        total_source_bytes: corpus
-            .files()
-            .iter()
-            .map(|source| source.source().len())
-            .sum(),
-        files: 108,
-        cases: 94,
-        contract_symbols: corpus
-            .cases()
-            .iter()
-            .map(|case| {
-                case.contract()
-                    .witnesses()
-                    .iter()
-                    .map(Vec::len)
-                    .sum::<usize>()
-                    + case.contract().required_symbols().len()
-            })
-            .sum(),
-    };
-    assert!(examples::load(&clean_root(), limits).is_ok());
-    for resource in [
-        Resource::ManifestBytes,
-        Resource::SourceBytes,
-        Resource::TotalSourceBytes,
-        Resource::Files,
-        Resource::Cases,
-        Resource::ContractSymbols,
-    ] {
-        let mut below = limits;
-        let ceiling = match resource {
-            Resource::ManifestBytes => &mut below.manifest_bytes,
-            Resource::SourceBytes => &mut below.source_bytes,
-            Resource::TotalSourceBytes => &mut below.total_source_bytes,
-            Resource::Files => &mut below.files,
-            Resource::Cases => &mut below.cases,
-            Resource::ContractSymbols => &mut below.contract_symbols,
-        };
-        *ceiling -= 1;
-        assert!(
-            matches!(examples::load(&clean_root(), below), Err(Error::Limit {resource: actual,..}) if actual == resource),
-            "{resource:?}"
-        );
-    }
+    assert!(examples::load(directory.path(), examples::CORRECTNESS, Limits::default()).is_err());
 }
 
 #[test]
@@ -409,102 +241,5 @@ fn notes_do_not_impose_hidden_assertions() {
         contract(json!({"notes":["an explanatory note"]}))
             .check(&answer(&[&[]], None))
             .is_ok()
-    );
-}
-
-#[test]
-fn exposed_coordinates_reconstruct_clean_sources() {
-    for source in verified().files() {
-        let original = fs::read_to_string(originals().join(source.path())).unwrap();
-        let mut cleaned = String::new();
-        let mut retained_start = 0;
-        for annotation in source.removed_annotations() {
-            cleaned.push_str(&original[retained_start..annotation.start_byte()]);
-            retained_start = annotation.end_byte();
-        }
-        cleaned.push_str(&original[retained_start..]);
-        let mut edited = String::new();
-        retained_start = 0;
-        for edit in source.edits() {
-            assert_eq!(&cleaned[edit.start_byte()..edit.end_byte()], edit.before());
-            edited.push_str(&cleaned[retained_start..edit.start_byte()]);
-            edited.push_str(edit.after());
-            retained_start = edit.end_byte();
-        }
-        edited.push_str(&cleaned[retained_start..]);
-        assert_eq!(edited, source.source(), "{}", source.path());
-    }
-}
-
-#[test]
-fn exposed_case_includes_match_source_dependencies() {
-    let corpus = verified();
-    for case in corpus.cases() {
-        let source = corpus
-            .files()
-            .iter()
-            .find(|source| source.path() == case.path())
-            .unwrap();
-        assert_eq!(
-            case.includes(),
-            source
-                .includes()
-                .iter()
-                .map(examples::Include::path)
-                .collect::<Vec<_>>()
-        );
-    }
-}
-
-#[test]
-fn exposed_provenance_preserves_upstream_identity() {
-    assert_eq!(
-        verified().upstream(),
-        "https://github.com/GregoryGelfond/kr-domains"
-    );
-}
-
-#[test]
-fn contract_notes_preserve_explanatory_spelling() {
-    let text = "A note may describe a witness without requiring it.";
-    assert_eq!(contract(json!({"notes":[text]})).notes(), [text]);
-}
-
-#[test]
-fn missing_original_roots_retain_the_input_path() {
-    let directory = tempfile::tempdir().unwrap();
-    let absent = directory.path().join("absent");
-    let error = examples::verify_originals(&verified(), &absent, Limits::default()).unwrap_err();
-    assert!(
-        matches!(error, Error::Io {path, source} if path == absent && source.kind() == std::io::ErrorKind::NotFound)
-    );
-}
-
-#[test]
-fn original_license_identity_is_independently_checked() {
-    let directory = tempfile::tempdir().unwrap();
-    fs::write(directory.path().join("LICENSE"), b"different license").unwrap();
-    assert!(
-        matches!(examples::verify_originals(&verified(), directory.path(), Limits::default()),
-        Err(Error::Digest {path, ..}) if path == "LICENSE")
-    );
-}
-
-#[test]
-fn missing_original_sources_retain_the_input_path() {
-    let directory = tempfile::tempdir().unwrap();
-    copy(
-        &originals().join("LICENSE"),
-        &directory.path().join("LICENSE"),
-    );
-    let corpus = verified();
-    let first = directory
-        .path()
-        .canonicalize()
-        .unwrap()
-        .join(corpus.files()[0].path());
-    assert!(
-        matches!(examples::verify_originals(&corpus, directory.path(), Limits::default()),
-        Err(Error::Io {path, source}) if path == first && source.kind() == std::io::ErrorKind::NotFound)
     );
 }

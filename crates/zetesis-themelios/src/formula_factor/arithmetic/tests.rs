@@ -87,14 +87,19 @@ fn same_truth(source: &str) -> Counts {
     counts
 }
 
+/// Five cards in a hand, and the runs of five consecutive values among them.
+const RUNS: &str = "\
+value(2..14). suit(clubs;hearts). player(p).
+5 = { hand(P,V,S) : value(V), suit(S) } :- player(P).
+straight(P,V,V+4) :- hand(P,V,_), hand(P,V+1,_), hand(P,V+2,_), hand(P,V+3,_), hand(P,V+4,_).
+straight(P,1,5) :- hand(P,14,_), hand(P,2,_), hand(P,3,_), hand(P,4,_), hand(P,5,_).
+";
+
 #[test]
-fn poker_straights_have_flat_checked_components() {
-    // Inspect the maintained source's actual preparation, before support or
-    // formula construction. This is a shape test, not a model or timing claim.
-    let preparation = testing::prepare(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../examples/scalability/poker/draw_poker.lp"
-    )));
+fn a_run_of_five_values_has_flat_checked_components() {
+    // Inspect the source's actual preparation, before support or formula
+    // construction. This is a shape test, not a model or timing claim.
+    let preparation = testing::prepare(RUNS);
     let mut counters = Counters::default();
     let components = preparation
         .catalog

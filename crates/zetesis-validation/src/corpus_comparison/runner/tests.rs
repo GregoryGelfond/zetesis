@@ -8,8 +8,9 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::corpus_comparison::corpus::{Case, Contract, Loaded, Manifest};
+use crate::corpus_comparison::corpus::{Case, Loaded, Manifest};
 use crate::corpus_comparison::{NativeOracle, Request as Options};
+use crate::examples::Contract;
 use zetesis_backend::{Backend, GpuApi};
 use zetesis_test_support::io::Closed;
 
@@ -93,24 +94,16 @@ fn emitting(directory: &Path, name: &str, stdout: &str, stderr: &str, exit: u8) 
     )
 }
 
+/// The contract a program header `text` states.
+fn contract(text: &str) -> Contract {
+    crate::examples::header_contract(text).unwrap()
+}
+
 fn case() -> Case {
     Case {
         path: "synthetic.lp".into(),
         sha256: "synthetic fixture, not a pinned corpus identity".into(),
-        includes: Vec::new(),
-        contracts: vec![
-            Contract {
-                tag: "count".into(),
-                arguments: "1".into(),
-            },
-            Contract {
-                tag: "model".into(),
-                arguments: "{a}".into(),
-            },
-        ],
-        expected_satisfiability: "sat".into(),
-        original_sha256: None,
-        example_contract: None,
+        contract: contract("% @expect sat\n% @count 1\n% @answer-set { a }\n"),
     }
 }
 
@@ -118,13 +111,11 @@ fn loaded(directory: &Path, count: usize) -> Loaded {
     Loaded {
         root: directory.to_owned(),
         manifest: Manifest {
-            revision: "synthetic runner input".into(),
-            reference_toolchain: json!({"synthetic": true}),
-            open_encodings: Vec::new(),
+            batch: "synthetic".into(),
+            batch_sha256: "synthetic runner fixture".into(),
+            index_sha256: "synthetic runner fixture".into(),
             cases: (0..count).map(|_| case()).collect(),
         },
-        manifest_sha256: "synthetic runner fixture".into(),
-        view: crate::corpus_comparison::corpus::SourceView::Original,
     }
 }
 
@@ -576,11 +567,7 @@ fn full_campaign_separates_answer_parity_device_route_and_exercised_membership()
 
     let mut target = loaded(directory.path(), 94);
     for case in &mut target.manifest.cases {
-        case.expected_satisfiability = "unsat".into();
-        case.contracts = vec![Contract {
-            tag: "count".into(),
-            arguments: "0".into(),
-        }];
+        case.contract = contract("% @expect unsat\n% @count 0\n");
     }
     let reference = json!({"Solver":"synthetic protocol fixture", "Call":[{}], "Result":"UNSATISFIABLE", "Models":{"More":"no", "Number":0}}).to_string();
     options.clingo = emitting(directory.path(), "reference", &reference, "", 20);
@@ -656,66 +643,35 @@ fn malformed_objective_reference_cannot_become_a_native_pass() {
 }
 
 #[test]
-fn original_contracts_are_checked_independently_of_solver_agreement() {
+fn header_contracts_are_checked_independently_of_solver_agreement() {
     let answer = super::normalize::native(
         "Answer: 1\na p(\"x,y\")\nOptimization: 1 -2\nAnswer: 2\na q\nOptimization: 1 -2\nOPTIMUM FOUND\nCoverage: exhausted\nModels: 2\n",
         true,
     ).unwrap();
+    let header =
+        "% @expect sat\n% @note attributed fixture\n% @cost { 1 -2 }\n% @count optimal 2\n";
     let mut case = case();
-    case.contracts = [
-        ("expect", "sat"),
-        ("note", "attributed fixture"),
-        ("cost", "{1 -2}"),
-        ("count", "optimal 2"),
-        ("model", "{a, p(\"x,y\")}"),
-        ("optimal", "{a,q}"),
-        ("cautious", "optimal {a}"),
-    ]
-    .into_iter()
-    .map(|(tag, arguments)| Contract {
-        tag: tag.into(),
-        arguments: arguments.into(),
-    })
-    .collect();
+    case.contract = contract(&format!(
+        "{header}% @optimal {{ a, p(\"x,y\") }}\n% @optimal {{ a, q }}\n% @cautious optimal {{ a }}\n"
+    ));
     super::normalize::contracts(&case, &answer).unwrap();
-    for (tag, arguments, expected) in [
-        ("cost", "{1 2}", "@cost mismatch"),
-        ("cost", "1 -2", "braced"),
-        ("cost", "{not-a-number}", "cost integer"),
-        ("count", "optimal 1", "@count mismatch"),
-        ("count", "two", "invalid digit"),
-        ("model", "{a}", "@model witness mismatch"),
-        ("optimal", "{q}", "@optimal witness mismatch"),
-        (
-            "cautious",
-            "optimal {p(\"x,y\")}",
-            "@cautious optimal mismatch",
-        ),
-        ("cautious", "all {a}", "unsupported cautious scope"),
-        ("unrecognized", "anything", "unimplemented contract tag"),
+    for differing in [
+        "% @expect sat\n% @cost { 1 2 }\n",
+        "% @expect sat\n% @count optimal 1\n",
+        "% @expect sat\n% @cost { 1 -2 }\n% @optimal { q }\n",
+        "% @expect sat\n% @cautious optimal { p(\"x,y\") }\n",
+        "% @expect unsat\n",
     ] {
-        case.contracts = vec![Contract {
-            tag: tag.into(),
-            arguments: arguments.into(),
-        }];
-        let error = super::normalize::contracts(&case, &answer).unwrap_err();
-        assert!(error.contains(expected), "{tag} {arguments}: {error}");
+        case.contract = contract(differing);
+        assert!(
+            super::normalize::contracts(&case, &answer).is_err(),
+            "{differing}"
+        );
     }
-    case.expected_satisfiability = "unsat".into();
-    assert_eq!(
-        super::normalize::contracts(&case, &answer).unwrap_err(),
-        "@expect mismatch"
-    );
     let empty =
         super::normalize::native("UNSATISFIABLE\nCoverage: exhausted\nModels: 0\n", false).unwrap();
-    case.contracts = vec![Contract {
-        tag: "cautious".into(),
-        arguments: "optimal {}".into(),
-    }];
-    assert_eq!(
-        super::normalize::contracts(&case, &empty).unwrap_err(),
-        "@cautious optimal mismatch"
-    );
+    case.contract = contract("% @expect sat\n% @cautious optimal { a }\n");
+    assert!(super::normalize::contracts(&case, &empty).is_err());
 }
 
 #[test]
@@ -852,16 +808,8 @@ fn ordinary_memory_refusal_does_not_establish_completion() {
 
 fn typed_loaded(directory: &Path) -> Loaded {
     let mut loaded = loaded(directory, 1);
-    loaded.view = crate::corpus_comparison::corpus::SourceView::AnnotationCleaned;
-    let case = &mut loaded.manifest.cases[0];
-    case.original_sha256 = Some("synthetic original identity; not a pinned corpus hash".into());
-    case.contracts.clear();
-    case.example_contract = Some(
-        serde_json::from_value(json!({
-            "satisfiability":"sat", "family":"all", "model_count":1, "cost":null,
-            "witnesses":[["a"]], "required_symbols":[], "notes":["synthetic protocol fixture"],
-        }))
-        .unwrap(),
+    loaded.manifest.cases[0].contract = contract(
+        "% @expect sat\n% @count 1\n% @answer-set { a }\n% @note synthetic protocol fixture\n",
     );
     loaded
 }
@@ -931,9 +879,9 @@ fn typed_contract_failure_prevents_native_invocation() {
     let directory = tempfile::tempdir().unwrap();
     let mut loaded = typed_loaded(directory.path());
     let case = &mut loaded.manifest.cases[0];
-    let mut contract = serde_json::to_value(case.example_contract.as_ref().unwrap()).unwrap();
+    let mut contract = serde_json::to_value(&case.contract).unwrap();
     contract["witnesses"] = json!([["b"]]);
-    case.example_contract = Some(serde_json::from_value(contract).unwrap());
+    case.contract = serde_json::from_value(contract).unwrap();
     let mut options = options(directory.path());
     options.zetesis = directory.path().join("must-not-run");
     let result = check(&options, &loaded, "reference_contract_mismatch");
@@ -946,9 +894,9 @@ fn typed_adaptation_preserves_equal_display_counts() {
     let directory = tempfile::tempdir().unwrap();
     let mut loaded = typed_loaded(directory.path());
     let case = &mut loaded.manifest.cases[0];
-    let mut contract = serde_json::to_value(case.example_contract.as_ref().unwrap()).unwrap();
+    let mut contract = serde_json::to_value(&case.contract).unwrap();
     contract["model_count"] = json!(2);
-    case.example_contract = Some(serde_json::from_value(contract).unwrap());
+    case.contract = serde_json::from_value(contract).unwrap();
     let answer = super::normalize::native(
         "Answer: 1\na\nAnswer: 2\na\nSATISFIABLE\nCoverage: exhausted\nModels: 2\n",
         false,
@@ -969,9 +917,9 @@ fn typed_adaptation_preserves_repeated_printed_symbols() {
     let directory = tempfile::tempdir().unwrap();
     let mut loaded = typed_loaded(directory.path());
     let case = &mut loaded.manifest.cases[0];
-    let mut contract = serde_json::to_value(case.example_contract.as_ref().unwrap()).unwrap();
+    let mut contract = serde_json::to_value(&case.contract).unwrap();
     contract["witnesses"] = json!([["a", "a"]]);
-    case.example_contract = Some(serde_json::from_value(contract).unwrap());
+    case.contract = serde_json::from_value(contract).unwrap();
     let answer = super::normalize::native(
         "Answer: 1\na a\nSATISFIABLE\nCoverage: exhausted\nModels: 1\n",
         false,
@@ -995,8 +943,7 @@ fn clean_source_metadata_survives_failed_capture() {
     let result = check(&options, &loaded, "reference_invocation_error");
     let case = &loaded.manifest.cases[0];
     assert_eq!(result["sha256"], case.sha256);
-    assert_eq!(result["original_sha256"], json!(case.original_sha256));
-    assert_eq!(result["example_contract"], json!(case.example_contract));
+    assert_eq!(result["contract"], json!(case.contract));
 }
 
 fn run(request: &Options, loaded: &Loaded) -> (Value, bool) {
@@ -1075,7 +1022,12 @@ fn displayed_status_text_is_not_finish_evidence() {
         "p(\"INCOMPLETE: embedded\")",
         "p(\"first\nINCOMPLETE: embedded\nlast\")",
     ] {
-        loaded.manifest.cases[0].contracts[1].arguments = format!("{{{symbol}}}");
+        // Built as JSON: the symbol's newline cannot be written in a header.
+        loaded.manifest.cases[0].contract = serde_json::from_value(json!({
+            "satisfiability": "sat", "family": "all", "model_count": 1, "cost": null,
+            "witnesses": [[symbol]], "required_symbols": [], "notes": [],
+        }))
+        .unwrap();
         let mut reference: Value = serde_json::from_str(&reference()).unwrap();
         reference["Call"][0]["Witnesses"][0]["Value"] = json!([symbol]);
         options.clingo = emitting(

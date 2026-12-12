@@ -230,8 +230,7 @@ fn input_source(source: &str) -> Models {
 
 #[test]
 fn layered_dag_shares_sum_thresholds_within_original_default_budgets() {
-    let path =
-        repository::correctness().join("scenarios/shortest-path/variant-01/06-layered-dag.lp");
+    let path = repository::corpus().join("instances/shortest-path/variant-01/06-layered-dag.lp");
     let bundle =
         zetesis_themelios::SourceBundle::load(&path, zetesis_themelios::BundleLimits::default())
             .expect("correctness include graph");
@@ -286,8 +285,8 @@ fn one_threshold_family_per_binding_meets_the_original_cli_work_ceiling() {
         ("variant-04/06-layered-dag-ordering-cap.lp", [8, 4], 2),
         ("variant-04/07-layered-dag-combined.lp", [10, 4], 1),
     ] {
-        let path = repository::correctness()
-            .join("scenarios/shortest-path")
+        let path = repository::corpus()
+            .join("instances/shortest-path")
             .join(path);
         let bundle = zetesis_themelios::SourceBundle::load(
             &path,

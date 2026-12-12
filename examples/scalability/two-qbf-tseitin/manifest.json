@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "two_qbf_tseitin.lp",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -20,7 +20,7 @@
       },
       "files": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "includes": []
         }

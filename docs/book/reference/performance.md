@@ -48,12 +48,12 @@ Each build produced one JSON observation per input and route. The fat-LTO
 build retired fewer instructions in every pair, with median reductions of
 6.53% for automatic checking and 6.48% for forced reduct checking.
 
-To reproduce the inputs, run `examples/family-crossing/integrated.lp` in place.
+To reproduce the inputs, run `corpus/instances/family-crossing/variant-01/01-integrated.lp` in place.
 Under `examples/scalability/`, make temporary copies of `n-queens.lp` with
 `n = 12` and `mastermind.lp` with `colors = 8`. This timing uses the scalability
-encoding. The wide Mastermind benchmark uses `examples/wide-mastermind/68/mm-68-examples.lp`.
+encoding. The wide Mastermind benchmark uses `corpus/instances/mastermind/variant-03/01-pegs-6-colours-8.lp`.
 The first three cases used automatic grounding and checking. For quantified parity,
-copy the ASP generator `examples/scalability/two-qbf-parity/two_qbf_parity.lp`,
+copy the ASP generator `corpus/standalone/two-qbf/variant-02.lp`,
 set `n = 16`, retain `exists = 2`, `stable = 1`, and `seed = 1`, then select
 `--grounder eager --oracle countermodel`.
 

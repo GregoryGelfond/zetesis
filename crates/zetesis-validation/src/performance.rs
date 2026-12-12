@@ -84,7 +84,7 @@ pub struct Report {
     schema: u32,
     // Requested public controls; the sealed executable determines effective defaults.
     native_resource_policy: &'static str,
-    manifest_sha256: &'static str,
+    batch_sha256: String,
     schedule: Schedule,
     #[serde(skip_serializing_if = "Option::is_none")]
     formula_joins: Option<crate::selected::FormulaJoins>,

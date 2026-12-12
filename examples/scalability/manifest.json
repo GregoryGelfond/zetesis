@@ -4,7 +4,7 @@
   "reference_toolchain": "clingo version 5.8.2",
   "cases": [
     {
-      "path": "n-queens.lp",
+      "path": "corpus/standalone/n-queens/variant-07.lp",
       "scaling_constant": "n",
       "default_value": 8,
       "contract": {
@@ -22,7 +22,7 @@
       "source_sha256": "3cf188305c40c443e5aa1c3e7795b30d45849f3d4a7e7cb2cfe88783e0a1947e"
     },
     {
-      "path": "pigeonhole.lp",
+      "path": "corpus/standalone/pigeonhole/variant-01.lp",
       "scaling_constant": "h",
       "default_value": 7,
       "contract": {
@@ -40,7 +40,7 @@
       "source_sha256": "1953db34682cc2c7e53c809f99a4914d02bee9ca0dba65bf1c84af9cb21b7f66"
     },
     {
-      "path": "mastermind.lp",
+      "path": "corpus/standalone/mastermind/variant-01.lp",
       "scaling_constant": "colors",
       "default_value": 6,
       "contract": {
@@ -58,7 +58,7 @@
       "source_sha256": "960f9642bafb44faae41205295fb436d8b78ed2ac46ce54356bb835402c75020"
     },
     {
-      "path": "mastermind-nested.lp",
+      "path": "corpus/standalone/mastermind/variant-02.lp",
       "scaling_constant": "colors",
       "default_value": 8,
       "contract": {
@@ -79,7 +79,7 @@
       "source_sha256": "808861994f9c2ffa16c61a0f37175ebe403dcf805c7c81fb6f07814713cfa627"
     },
     {
-      "path": "prime-sieve.lp",
+      "path": "corpus/standalone/prime-sieve/variant-01.lp",
       "scaling_constant": "n",
       "default_value": 30,
       "contract": {
@@ -110,7 +110,7 @@
       "source_sha256": "d81a15be490292c4a67bb0b437f82c3222f40dce950de1d6da5422f8514ba23b"
     },
     {
-      "path": "subset-sum.lp",
+      "path": "corpus/standalone/subset-sum/variant-01.lp",
       "scaling_constant": "n",
       "default_value": 12,
       "contract": {

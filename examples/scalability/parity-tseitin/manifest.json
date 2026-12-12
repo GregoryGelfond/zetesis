@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "parity_tseitin.lp",
+      "entry": "corpus/standalone/parity/variant-03.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -18,7 +18,7 @@
       },
       "files": [
         {
-          "path": "parity_tseitin.lp",
+          "path": "corpus/standalone/parity/variant-03.lp",
           "sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
           "includes": []
         }

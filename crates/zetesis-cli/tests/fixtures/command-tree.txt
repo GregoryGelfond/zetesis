@@ -136,7 +136,7 @@ command zetesis | An answer-set solver
       group ViewOptions args=["json", "stats", "color", "report"] multiple=true required=false
       arg repo long=Some("repo") short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["REPO"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Checkout containing examples/correctness and its pinned manifest"
+        help "Checkout whose corpus/ holds the correctness batch and its index"
         long ""
       arg clingo long=Some("clingo") short=None aliases=None values=[] defaults=["clingo"] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CLINGO"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
@@ -233,13 +233,13 @@ command zetesis | An answer-set solver
       group ProcessOptions args=["timeout_seconds", "capture_bytes"] multiple=true required=false
       group ViewOptions args=["json", "stats", "color", "report"] multiple=true required=false
       group scalability_report args=["report"] multiple=false required=true
-      arg root long=None short=None aliases=None values=[] defaults=["examples/correctness"] hidden=false short_help_hidden=false heading=None
+      arg root long=None short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=Some(1) action=Set num_args=Some(1) value_names=Some(["ROOT"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Verified correctness catalog used by the three unchanged corpus cases"
+        help "Repository root whose correctness batch supplies the three unchanged corpus cases"
         long ""
-      arg examples long=Some("examples") short=None aliases=None values=[] defaults=["examples"] hidden=false short_help_hidden=false heading=None
+      arg examples long=Some("examples") short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["EXAMPLES"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Authored examples root; metadata and source digests are checked"
+        help "Repository root for the authored programs; metadata and source digests are checked"
         long ""
       arg include_einstein long=Some("include-einstein") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["INCLUDE_EINSTEIN"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]
@@ -485,7 +485,7 @@ command zetesis | An answer-set solver
       group ViewOptions args=["json", "stats", "color", "report"] multiple=true required=false
       arg repo long=Some("repo") short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["REPO"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Checkout containing examples/correctness and its pinned manifest"
+        help "Checkout whose corpus/ holds the correctness batch and its index"
         long ""
       arg clingo long=Some("clingo") short=None aliases=None values=[] defaults=["clingo"] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["CLINGO"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
@@ -582,13 +582,13 @@ command zetesis | An answer-set solver
       group ProcessOptions args=["timeout_seconds", "capture_bytes"] multiple=true required=false
       group ViewOptions args=["json", "stats", "color", "report"] multiple=true required=false
       group scalability_report args=["report"] multiple=false required=true
-      arg root long=None short=None aliases=None values=[] defaults=["examples/correctness"] hidden=false short_help_hidden=false heading=None
+      arg root long=None short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=Some(1) action=Set num_args=Some(1) value_names=Some(["ROOT"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Verified correctness catalog used by the three unchanged corpus cases"
+        help "Repository root whose correctness batch supplies the three unchanged corpus cases"
         long ""
-      arg examples long=Some("examples") short=None aliases=None values=[] defaults=["examples"] hidden=false short_help_hidden=false heading=None
+      arg examples long=Some("examples") short=None aliases=None values=[] defaults=["."] hidden=false short_help_hidden=false heading=None
         index=None action=Set num_args=Some(1) value_names=Some(["EXAMPLES"]) delimiter=None terminator=None parser=PathBuf flags=[] conflicts=[]
-        help "Authored examples root; metadata and source digests are checked"
+        help "Repository root for the authored programs; metadata and source digests are checked"
         long ""
       arg include_einstein long=Some("include-einstein") short=None aliases=None values=[] defaults=["false"] hidden=false short_help_hidden=false heading=None
         index=None action=SetTrue num_args=Some(0) value_names=Some(["INCLUDE_EINSTEIN"]) delimiter=None terminator=None parser=bool flags=[] conflicts=[]

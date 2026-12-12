@@ -356,7 +356,7 @@ pub struct Tool {
 pub struct Request<'a> {
     /// The tool that runs the campaign; its report names it.
     pub tool: Tool,
-    /// Verified clean examples/correctness root.
+    /// Verified clean corpus root.
     pub corpus: &'a Path,
     /// Absolute native executable.
     pub native: &'a Path,

@@ -24,15 +24,9 @@ enum NativeOracle {
     about = "Validate the complete pinned non-clingcon correctness target"
 )]
 struct Options {
-    /// Repository containing the self-contained examples/correctness collection.
+    /// Repository whose corpus/ holds the correctness batch.
     #[arg(long, default_value = ".")]
     repo: PathBuf,
-    /// Select an original-source corpus directory using historical manifest mode.
-    #[arg(long)]
-    corpus: Option<PathBuf>,
-    /// Select a historical original-source manifest instead of clean examples.
-    #[arg(long)]
-    manifest: Option<PathBuf>,
     /// Independent clingo executable, resolved through PATH if not absolute.
     #[arg(long, default_value = "clingo")]
     clingo: PathBuf,
@@ -86,8 +80,6 @@ fn main() -> ExitCode {
 fn execute(options: &Options) -> Result<bool, String> {
     let request = corpus_comparison::Request {
         repo: options.repo.clone(),
-        corpus: options.corpus.clone(),
-        manifest: options.manifest.clone(),
         clingo: options.clingo.clone(),
         zetesis: options.zetesis.clone(),
         native_oracle: options.native_oracle.into(),

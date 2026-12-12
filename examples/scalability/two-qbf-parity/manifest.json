@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "two_qbf_parity.lp",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -20,7 +20,7 @@
       },
       "files": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "includes": []
         }

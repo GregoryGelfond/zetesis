@@ -16,7 +16,7 @@ pub(super) fn edits(
     source_edits(
         source.source(),
         source.path(),
-        source.includes().iter().map(examples::Include::spelling),
+        source.include_spellings().iter().map(String::as_str),
         amendments,
         budget,
     )

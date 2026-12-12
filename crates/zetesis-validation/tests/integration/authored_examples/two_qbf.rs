@@ -3,9 +3,9 @@
 use super::{BTreeSet, Workload, WorkloadLimits, bundles, examples, root};
 use zetesis_validation::performance::matrix::{AuthoredProgram, ConstantAmendment};
 
-const ENTRY: &str = "two_qbf.lp";
+const ENTRY: &str = "corpus/standalone/two-qbf/variant-01.lp";
 const SOURCE_SHA256: &str = "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44";
-const MANIFEST_SHA256: &str = "7e1cb2db1cdd5cdb321ffdcb2d08fea67f48f601be088afeb9211e17855ee4a5";
+const MANIFEST_SHA256: &str = "98387d8ca2d06067e1128fe9bd8636ee3d3eefb9566861a62c748b9dbb780245";
 
 /// One instance's constants, as the program names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -147,7 +147,7 @@ impl Instance {
 
 fn workload() -> Workload {
     let mut workloads = bundles::load(
-        &root().join("scalability/two-qbf/manifest.json"),
+        &root().join("examples/scalability/two-qbf/manifest.json"),
         WorkloadLimits::default(),
     )
     .unwrap();
@@ -190,9 +190,9 @@ fn two_qbf_cases_include_true_and_false_formulas() {
 #[test]
 fn two_qbf_constant_edits_retain_checked_provenance() {
     let original = workload();
-    let directory = root().join("scalability/two-qbf");
+    let repository = root();
     let program = AuthoredProgram {
-        root: &directory,
+        root: &repository,
         entry: ENTRY,
         sha256: SOURCE_SHA256,
         contract: original.contract().unwrap(),
@@ -244,7 +244,7 @@ fn two_qbf_complete_families_satisfy_the_formula() {
             .chain([ENTRY.to_owned()])
             .collect::<Vec<_>>();
         let run = oracle::run_in(
-            &root().join("scalability/two-qbf"),
+            &root(),
             arguments.iter().map(String::as_str),
             &oracle::DECIDED,
             oracle::Limits {

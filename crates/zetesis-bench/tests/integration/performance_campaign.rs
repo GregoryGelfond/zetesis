@@ -17,7 +17,7 @@ use zetesis_validation::{
 
 /// The shortest-path workload that has no path, which the comparison
 /// submodules both measure.
-const NO_PATH: &str = "scenarios/shortest-path/variant-01/04-no-path.lp";
+const NO_PATH: &str = "corpus/instances/shortest-path/variant-01/04-no-path.lp";
 
 mod comparison_extensions;
 mod comparison_memory_exits;
@@ -32,18 +32,16 @@ struct Fixture {
 impl Fixture {
     fn new(native_prefix: &str, mutate: impl Fn(&mut String)) -> Self {
         let directory = tempfile::tempdir().unwrap();
-        let original = repository::correctness();
-        let corpus = directory.path().join("corpus");
-        fs::create_dir(&corpus).unwrap();
-        for file in ["manifest.json", "LICENSE"] {
-            fs::copy(original.join(file), corpus.join(file)).unwrap();
-        }
-        let verified = examples::load(&original, examples::Limits::default()).unwrap();
-        for source in verified.files() {
-            let path = corpus.join(source.path());
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(path, source.source()).unwrap();
-        }
+        let original = repository::root();
+        // The campaign's repository root: a copy of the corpus alone.
+        let corpus = directory.path().join("repository");
+        repository::copy_corpus(&corpus);
+        let verified = examples::load(
+            &original,
+            examples::CORRECTNESS,
+            examples::Limits::default(),
+        )
+        .unwrap();
         let diagnostics = directory.path().join("statistics.txt");
         fs::write(
             &diagnostics,
@@ -65,7 +63,7 @@ impl Fixture {
         for (index, selected) in Case::ALL
             .into_iter()
             .chain([
-                Case::Selected("scenarios/shortest-path/variant-01/01-basic.lp".into()),
+                Case::Selected("corpus/instances/shortest-path/variant-01/01-basic.lp".into()),
                 Case::Selected(NO_PATH.into()),
             ])
             .enumerate()
@@ -490,10 +488,14 @@ fn the_largest_schedule_preserves_every_authored_round() {
 #[test]
 fn missing_corpus_retains_the_typed_setup_cause() {
     let fixture = Fixture::new("", |_| {});
-    fs::remove_file(fixture.corpus.join("manifest.json")).unwrap();
+    fs::remove_file(fixture.corpus.join("corpus/batches/correctness.json")).unwrap();
     let error = performance::run(&fixture.request()).unwrap_err();
     assert!(matches!(error, performance::Error::Corpus(_)));
-    assert!(error.to_string().contains("manifest.json"));
+    assert!(
+        error
+            .to_string()
+            .contains("corpus/batches/correctness.json")
+    );
     assert!(
         error
             .source()

@@ -119,7 +119,7 @@ fn typed_cases_refuse_unknown_or_duplicate_constructors() {
         {
             let mut value = manifest.clone();
             value["cases"] = json!([{
-                "kind":"corpus","entry":"standalone/n-queens/variant-01.lp","amendments":[]
+                "kind":"corpus","entry":"corpus/standalone/n-queens/variant-01.lp","amendments":[]
             }]);
             value
         },

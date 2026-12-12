@@ -125,7 +125,7 @@ fn files_under(directory: &std::path::Path, paths: &mut Vec<std::path::PathBuf>)
 fn occurrence_raising_preserves_corpus_and_refusal_fixture_verdicts() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut paths = Vec::new();
-    files_under(&root.join("../../validation/corpus/kr-domains"), &mut paths);
+    files_under(&root.join("../../corpus"), &mut paths);
     files_under(&root.join("tests/fixtures"), &mut paths);
     paths.sort();
     let mut sources = 0;

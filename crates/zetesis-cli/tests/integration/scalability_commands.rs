@@ -94,8 +94,9 @@ mod campaigns {
                 std::fs::set_permissions(&reference, std::fs::Permissions::from_mode(0o700))
                     .unwrap();
             }
-            let examples = repository::examples();
-            let corpus = examples.join("correctness");
+            // The repository root holds both the batch and the authored programs.
+            let examples = repository::root();
+            let corpus = repository::root();
             Self {
                 directory,
                 native,
@@ -295,6 +296,8 @@ mod campaigns {
         use std::os::unix::fs::PermissionsExt;
 
         const MEMORY: u64 = 320 * 1024;
+        // The authored Mastermind program, run here at colors=8.
+        const MASTERMIND: &str = "corpus/standalone/mastermind/variant-01.lp";
 
         let fixture = Fixture::new();
         // This controlled reference is a protocol fixture, not an answer oracle.
@@ -368,7 +371,7 @@ mod campaigns {
         // may complete within this allowance; their controlled reference is not an
         // answer oracle. This proposition concerns a real, retained refusal.
         let workload = &evidence["report"]["workloads"][8];
-        assert_eq!(workload["entry"], "scalability/mastermind.lp");
+        assert_eq!(workload["entry"], MASTERMIND);
         assert_eq!(workload["sources"][0]["edits"][0]["after"], "8");
         let wide = native
             .iter()
@@ -435,7 +438,7 @@ mod campaigns {
             front.to_str().unwrap(),
             "--without-clingo",
             "--case",
-            "scenarios/shortest-path/variant-01/01-basic.lp",
+            "corpus/instances/shortest-path/variant-01/01-basic.lp",
             "--warmups",
             "0",
             "--repetitions",

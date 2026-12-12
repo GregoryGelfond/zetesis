@@ -33,7 +33,7 @@ grows with the holding: `companies=16, products=32` has 269 strategic sets and
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/strategic-companies/strategic_companies.lp --all
+zetesis solve corpus/standalone/strategic-companies/variant-01.lp --all
 zetesis-bench run --workloads examples/scalability/strategic-companies/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

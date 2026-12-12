@@ -143,7 +143,7 @@ fn correlated_overflow_declines_batching() {
 /// altogether (`corpus_queens_streams_no_template`).
 #[test]
 fn queens_arithmetic_uses_incremental_scanning() {
-    let corpus = zetesis_test_support::repository::correctness().join("standalone/n-queens");
+    let corpus = zetesis_test_support::repository::corpus().join("standalone/n-queens");
     for name in ["variant-01.lp", "variant-02.lp", "variant-03.lp"] {
         let source = std::fs::read_to_string(corpus.join(name)).unwrap();
         let owner = hybrid(&source);
@@ -174,7 +174,7 @@ fn queens_arithmetic_uses_incremental_scanning() {
 #[test]
 fn keyed_send_certifies_generated_binding_scans() {
     let path =
-        zetesis_test_support::repository::correctness().join("standalone/send-money/send-money.lp");
+        zetesis_test_support::repository::corpus().join("standalone/send-money/variant-01.lp");
     let source = std::fs::read_to_string(path).unwrap();
     let owner = hybrid(&source);
     assert!(owner.keyed_constraints() > 0);
@@ -217,7 +217,7 @@ fn keyed_send_certifies_generated_binding_scans() {
 #[test]
 fn unrewritten_send_arithmetic_enables_batching() {
     let path =
-        zetesis_test_support::repository::correctness().join("standalone/send-money/send-money.lp");
+        zetesis_test_support::repository::corpus().join("standalone/send-money/variant-01.lp");
     let source = std::fs::read_to_string(path).unwrap();
     let owner = crate::prepare_formula(
         source,
@@ -296,7 +296,7 @@ fn zero_containing_hulls_keep_the_original_scan() {
 /// of each diagonal family is complete, so the family moves into the core.
 #[test]
 fn corpus_queens_streams_no_template() {
-    let corpus = zetesis_test_support::repository::correctness().join("standalone/n-queens");
+    let corpus = zetesis_test_support::repository::corpus().join("standalone/n-queens");
     for name in ["variant-01.lp", "variant-02.lp", "variant-03.lp"] {
         let source = std::fs::read_to_string(corpus.join(name)).unwrap();
         let owner = crate::test_support::hybrid(&source);

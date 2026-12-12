@@ -206,8 +206,7 @@ fn rule_excerpts_complete_with_known_results() {
 fn shortest_path_encoding_without_an_instance_completes() {
     // The encoding alone: #defined, a conditional choice, aggregates,
     // optimization and #show, admitted through the Ferraris route.
-    let source =
-        include_str!("../../../../examples/correctness/encodings/shortest-path/variant-01.lp");
+    let source = include_str!("../../../../corpus/domains/shortest-path/variant-01.lp");
     let (report, _) = solve(source, &["--models", "0"]);
     assert_eq!(report.completion, Completion::Exhausted);
     assert_eq!(report.models, 1);

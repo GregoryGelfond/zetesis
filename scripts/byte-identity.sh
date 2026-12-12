@@ -22,16 +22,23 @@
 #
 # The volatile lines are exactly those starting `Backend: ` (backend and
 # worker count) and `Time: ` (wall times). No other normalization applies.
-# Before any run, every file a case reads, found by following its
-# `#include` directives, must carry a manifest SHA-256 digest and match it.
+# The cases are the programs of a corpus batch (ruling 0018). Before any
+# run, every file a case reads, found by following its `#include`
+# directives, must carry the SHA-256 digest the corpus index records for it
+# and match it.
 # Under `#project`, answers are compared as classes over the domain read
 # from `#project NAME/ARITY.` directives; another form is `unsupported`.
 #
 # Usage:
 #   scripts/byte-identity.sh --base BIN --head BIN --out DIR
 #     [--threads N] [--repeats R] [--time-limit SECONDS]
-#     [--manifest FILE] [--corpus-root DIR]
+#     [--batch NAME | --manifest FILE] [--corpus-root DIR]
 #   scripts/byte-identity.sh --summarize DIR
+#
+# --batch names a batch of the corpus at --corpus-root (default
+# correctness). --manifest instead supplies the case list in the form the
+# batch is read into: {"cases": [{path, sha256, includes: [{path,
+# sha256}]}]}, paths relative to the corpus root. The self-test uses it.
 #
 # --summarize recomputes the summary of an existing output directory from
 # its verdicts.tsv and cases.txt, and exits as the full run would.
@@ -65,8 +72,9 @@ out=
 threads=$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '%s' 2)
 repeats=3
 time_limit=300
-manifest=$repo_dir/validation/corpus/manifest.json
-corpus_root=$repo_dir/validation/corpus/kr-domains
+batch=correctness
+manifest=
+corpus_root=$repo_dir/corpus
 
 summarize() {
 # Each required column names the verdicts that pass; any other value,
@@ -142,6 +150,7 @@ while [ $# -gt 0 ]; do
         --threads) threads=${2-}; shift 2 || usage ;;
         --repeats) repeats=${2-}; shift 2 || usage ;;
         --time-limit) time_limit=${2-}; shift 2 || usage ;;
+        --batch) batch=${2-}; shift 2 || usage ;;
         --manifest) manifest=${2-}; shift 2 || usage ;;
         --corpus-root) corpus_root=${2-}; shift 2 || usage ;;
         *) usage ;;
@@ -169,11 +178,33 @@ done
 [ "$threads" -gt 1 ] || fail_setup '--threads must exceed 1'
 # The repeat-dependent checks need at least one repeat to mean anything.
 [ "$repeats" -ge 1 ] || fail_setup '--repeats must be at least 1'
-[ -r "$manifest" ] || fail_setup "manifest not readable: $manifest"
 [ -d "$corpus_root" ] || fail_setup "corpus root not found: $corpus_root"
+if [ -n "$manifest" ]; then
+    [ -r "$manifest" ] || fail_setup "manifest not readable: $manifest"
+else
+    batch_file=$corpus_root/batches/$batch.json
+    index_file=$corpus_root/index.json
+    [ -r "$batch_file" ] || fail_setup "batch not readable: $batch_file"
+    [ -r "$index_file" ] || fail_setup "corpus index not readable: $index_file"
+fi
 [ -e "$out" ] && fail_setup "output directory exists: $out"
 mkdir -p -- "$out/raw" "$out/details" || fail_setup "cannot create $out"
 out=$(CDPATH='' cd -- "$out" && pwd) || exit 2
+
+# The batch's programs with the digests the index records, as paths
+# relative to the corpus root: the program first, then each file it
+# includes. An id the index does not hold stops the run.
+if [ -z "$manifest" ]; then
+    manifest=$out/manifest.json
+    jq --slurpfile index "$index_file" '
+        def local: sub("^corpus/"; "");
+        {cases: [.ids[] as $id
+            | ([$index[0].entries[] | select(.id == $id)]
+               | if length == 1 then .[0] else error("no entry for \($id)") end)
+            | {path: (.program | local), sha256: .files[0].sha256,
+               includes: [.files[1:][] | {path: (.path | local), sha256}]}]}
+    ' "$batch_file" > "$manifest" || fail_setup "cannot read the batch $batch"
+fi
 
 sha256() {
     if command -v sha256sum >/dev/null 2>&1; then
@@ -189,6 +220,11 @@ sha256() {
     printf 'threads\t1 and %s\n' "$threads"
     printf 'repeats\t%s\n' "$repeats"
     printf 'time_limit_seconds\t%s\n' "$time_limit"
+    if [ -n "${batch_file-}" ]; then
+        printf 'batch\t%s\n' "$batch"
+        printf 'batch_sha256\t%s\n' "$(sha256 "$batch_file")"
+        printf 'index_sha256\t%s\n' "$(sha256 "$index_file")"
+    fi
     printf 'manifest_sha256\t%s\n' "$(sha256 "$manifest")"
     printf 'tooling_sha256\t%s\n' "$(cat "$0" "$tooling/semantic.jq" "$tooling/receipts.jq" \
         "$tooling/receipt-families.tsv" | { if command -v sha256sum >/dev/null 2>&1; \
@@ -203,7 +239,7 @@ sha256() {
 
 jq -r '.cases[].path' "$manifest" > "$out/cases.txt" || fail_setup 'cannot read the case list'
 case_count=$(wc -l < "$out/cases.txt" | tr -d ' ')
-[ "$case_count" -gt 0 ] || fail_setup 'the manifest selects no cases'
+[ "$case_count" -gt 0 ] || fail_setup 'the batch selects no cases'
 # A case's artifacts live under its path with `/` written as `_`; two cases
 # that map to one name would overwrite each other.
 duplicate=$(tr '/' '_' < "$out/cases.txt" | sort | uniq -d | sed -n '1p')

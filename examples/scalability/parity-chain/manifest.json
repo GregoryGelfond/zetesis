@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "parity_chain.lp",
+      "entry": "corpus/standalone/parity/variant-01.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -18,7 +18,7 @@
       },
       "files": [
         {
-          "path": "parity_chain.lp",
+          "path": "corpus/standalone/parity/variant-01.lp",
           "sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
           "includes": []
         }

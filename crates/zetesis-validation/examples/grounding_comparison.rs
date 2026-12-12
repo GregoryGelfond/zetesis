@@ -84,8 +84,9 @@ struct Options {
     /// Finite workload population; storage preserves the original nine-case order.
     #[arg(long, value_enum, default_value = "storage")]
     study: Study,
-    /// Verified repository corpus; no files are downloaded or edited.
-    #[arg(long, default_value = "examples/correctness")]
+    /// Repository root whose correctness batch is run; no files are
+    /// downloaded or edited.
+    #[arg(long, default_value = ".")]
     corpus: PathBuf,
     /// Absolute current zetesis executable supporting the solve command.
     #[arg(long)]
@@ -137,7 +138,7 @@ fn queen(
     variant: u8,
     size: i32,
 ) -> Result<matrix::Workload, performance::Error> {
-    let entry = format!("standalone/n-queens/variant-{variant:02}.lp");
+    let entry = format!("corpus/standalone/n-queens/variant-{variant:02}.lp");
     matrix::Workload::amended(
         corpus,
         &entry,
@@ -171,7 +172,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut limits = performance::Limits::default();
     limits.process.timeout = Duration::from_secs(10);
     limits.campaign_timeout = options.study.campaign_timeout();
-    let corpus = examples::load(&options.corpus, limits.corpus)?;
+    let corpus = examples::load(&options.corpus, examples::CORRECTNESS, limits.corpus)?;
     let workloads = workloads(&corpus, options.study)?;
     let request = matrix::Request {
         tool: matrix::Tool {
@@ -219,7 +220,8 @@ mod tests {
 
     fn corpus() -> examples::Corpus {
         examples::load(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/correctness"),
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
+            examples::CORRECTNESS,
             examples::Limits::default(),
         )
         .unwrap()

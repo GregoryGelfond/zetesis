@@ -109,7 +109,7 @@ fn rule_excerpts_match_clingo() {
 #[test]
 #[ignore = "requires clingo: the authored Sudoku has the same complete answer family"]
 fn authored_sudoku_matches_clingo() {
-    let source = include_str!("../../../../examples/sudoku.lp");
+    let source = include_str!("../../../../corpus/standalone/sudoku/variant-01.lp");
     compare_native(source, "countermodel", &external(source));
 }
 

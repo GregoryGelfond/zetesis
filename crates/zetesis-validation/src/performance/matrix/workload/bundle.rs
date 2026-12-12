@@ -111,7 +111,7 @@ impl Workload {
         Ok(Self {
             entry: budget.text(program.entry)?,
             identity: budget.text(&identity)?,
-            manifest_sha256: None,
+            batch_sha256: None,
             sources,
             default_contract: program.contract.clone(),
             amended: false,

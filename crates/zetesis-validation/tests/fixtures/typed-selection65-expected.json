@@ -6,16 +6,16 @@
     "default_contract",
     "amended",
     "generated",
-    "manifest_sha256",
+    "batch_sha256",
     "source_bytes"
   ],
   "workloads": [
     {
-      "entry": "subset_sum.lp",
-      "identity": "4528512ea6e63aac6df40e5587f98c8a79db05e382b3a02ccfeb0a7961953f14",
+      "entry": "corpus/standalone/subset-sum/variant-02.lp",
+      "identity": "98b04d659a18035788218f747499b4e1ad8316f0edbd5d49f52c74a330eb759d",
       "sources": [
         {
-          "path": "subset_sum.lp",
+          "path": "corpus/standalone/subset-sum/variant-02.lp",
           "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
           "derived_sha256": "de398e54c28d23ce9b44b40cff9a745b43b60bafd51f27c57eeb3215da3c114c",
           "derived_bytes": 311,
@@ -43,15 +43,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 622
     },
     {
-      "entry": "subset_sum.lp",
-      "identity": "1c1ddaaafcc02966d794d7b1c58c43dc976c98cb4ca3589b30d79d1abedafaef",
+      "entry": "corpus/standalone/subset-sum/variant-02.lp",
+      "identity": "5d8dfe92eccb8127369b49a536a2da828a50513fe08e0acf48a3d4baf62fabdc",
       "sources": [
         {
-          "path": "subset_sum.lp",
+          "path": "corpus/standalone/subset-sum/variant-02.lp",
           "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
           "derived_sha256": "bd3eb830a0bd572761a95b10cd8336576644336a35326697a32f40e33b79bdf1",
           "derived_bytes": 312,
@@ -85,15 +85,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 623
     },
     {
-      "entry": "subset_sum.lp",
-      "identity": "e84962371581008ced0b75f9620b2d1a9298d9b8de77873d07d2173f69d3b2fc",
+      "entry": "corpus/standalone/subset-sum/variant-02.lp",
+      "identity": "398b5f80fc6714def567ae3dfaba5f39c2aebe024a2df7e275b132425b0f0133",
       "sources": [
         {
-          "path": "subset_sum.lp",
+          "path": "corpus/standalone/subset-sum/variant-02.lp",
           "base_sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
           "derived_sha256": "8a34e8bcb33cec40898d5d03fea86e798eeff4a0a5b77be19dced3ad6b2e59be",
           "derived_bytes": 312,
@@ -127,15 +127,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 623
     },
     {
-      "entry": "two_qbf.lp",
-      "identity": "8a6cd61066fff38319ca467bd0ea738f2492973a237c063c08882f8d15b1769a",
+      "entry": "corpus/standalone/two-qbf/variant-01.lp",
+      "identity": "8bae132892eade17d093a533fe088730b629e07033c00b3eef1271861abd30bb",
       "sources": [
         {
-          "path": "two_qbf.lp",
+          "path": "corpus/standalone/two-qbf/variant-01.lp",
           "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
           "derived_sha256": "b7dec4b454d6202a56735c5b752b5d4f6d7377a2b1cd7c0a5887ce34994bd87b",
           "derived_bytes": 2454,
@@ -174,15 +174,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4908
     },
     {
-      "entry": "two_qbf.lp",
-      "identity": "3f86daf0f048ee8eb55fd7f4cb03f93d7657d28d00dc3560a54687f5a3b91771",
+      "entry": "corpus/standalone/two-qbf/variant-01.lp",
+      "identity": "a06fc9cf1c02fcf456a0a6cb86ff0b7b12a86f457caeef04af86add47c1afdff",
       "sources": [
         {
-          "path": "two_qbf.lp",
+          "path": "corpus/standalone/two-qbf/variant-01.lp",
           "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
           "derived_sha256": "9e76545e93a5dea338ddebeae57e5aeb6111807699b800f8e4db41bfd3612b66",
           "derived_bytes": 2454,
@@ -221,15 +221,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4908
     },
     {
-      "entry": "two_qbf.lp",
-      "identity": "7c9aeedfec3482af64da9b250550a17f4a3381a652ca029df723c810e6a397f4",
+      "entry": "corpus/standalone/two-qbf/variant-01.lp",
+      "identity": "44561845bc622ecf7f9b91a73fe7c25a36f807b8be6f8a6b14019b43718c5002",
       "sources": [
         {
-          "path": "two_qbf.lp",
+          "path": "corpus/standalone/two-qbf/variant-01.lp",
           "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
           "derived_sha256": "794f590fd48d3d1ad01d66e919cc63aad8239b7cd0a7e64a1800608847ac969f",
           "derived_bytes": 2454,
@@ -274,15 +274,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4908
     },
     {
-      "entry": "two_qbf.lp",
-      "identity": "1c36291d4929894bc9d369be58dd68ffc17df8e09aa53f4237d2d37a4fddd97b",
+      "entry": "corpus/standalone/two-qbf/variant-01.lp",
+      "identity": "e0789594b8761ae04ff1ffe98b0e8c1fa213b839f93d0e71b6162a289dcf74ab",
       "sources": [
         {
-          "path": "two_qbf.lp",
+          "path": "corpus/standalone/two-qbf/variant-01.lp",
           "base_sha256": "c9dc3cf1c650fae86a0d7fa5827c531a8b415eb3dfdcd200cfef47a8dbed7e44",
           "derived_sha256": "d04b629f12d7e10baf2ac367ac254dae8378111cd6f0c3c4b7590afc88a09551",
           "derived_bytes": 2455,
@@ -327,15 +327,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4909
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "ffa0ceb57240763e5480533ed49000c6bac40ab25f9efc5e7cb98fa00de37189",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "63ab9c2d26a1e6e72c69bce3cc41ecb1fca19fec5c4ece378b054038c2018eb0",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "60cc22ef128bb0bd236c334baf70651a051677c9af71391ad64ca25aa5a3e13b",
           "derived_bytes": 4331,
@@ -368,15 +368,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8662
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "444c019bfaeadbc5755a623adf964cf76af9c74b05d86d72769ddce755dec53f",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "f0fa905b8725bd3effb5f2bc108b10b9ce4901780f5bb8ee4ce5bd83a6894105",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "ba81e84d134c20b8f0693f05d6f49e23db4812c1dffb34f41c04938dab2e408a",
           "derived_bytes": 4331,
@@ -409,15 +409,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8662
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "92838da19289bd5cb5ed3f3054c102725848104043158328bc073abfbb0aaa1f",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "e33cbcfcf67bc09360cbd2c185b777349532f6dcd5fe0a1998fdc295058d60c4",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "accd629b5667e092997d134fe6e60ed43faeade33ce85664361a32743ec7f04f",
           "derived_bytes": 4331,
@@ -456,15 +456,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8662
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "df1ee060ca189691e0e679ec564376ace79bfdb22362428b633e93970d0a97ce",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "1d4109a56a4543d52e15c0c1803107659570c340c10821f7ea5551f6fd78dda5",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "1ffa876c913f8d4bc38167a3299d4dade29ca8d0d9b8364b77e0eddce2404efc",
           "derived_bytes": 4331,
@@ -509,15 +509,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8662
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "19dbc75f5194bef58ef7bb19c8020860ef7c70779ebbac19ad3d4c4ee9f81964",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "b3e94f13cb1ccef64c3ff7ef6f5ece09bb5e8b573242f357b32223763add57f5",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "d424c2f2029457b42323d90a225bcf9714ba830af3f6b1d1754b3685eef3508a",
           "derived_bytes": 6173,
@@ -550,15 +550,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "2a13dd54a9d68493fcb1ff0eccadcba98c8c41e3cbb4fdbc06ecd70d771b3fda",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "c4cde7b4c1ee10b553cb446226ae465a1a133b1fb37c601b611c93ed5e91ffca",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "18ddd79caebf5f7b99e10dc0ea240fd47c8d344d142d4b0c37307744fe488fef",
           "derived_bytes": 6173,
@@ -591,15 +591,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "75c7d8911086a40bdc976831115ce28cfbfaa24f329579127f6a69b6f9493497",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "57595a0b14916cf9f2b312412057d567300930f494a02e251e1a647f58ec8a10",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "67f62f0e2ddf12f84eea9c280c98d478e88eeedb10aa2effc12a033a4c2bf330",
           "derived_bytes": 6173,
@@ -638,15 +638,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "d69294edac02a984cb635b78e3c0c662671cbc5d617d47b09e1f9300e42b0a9c",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "ea88fc4a83eb5239a396492c0ffcee3b7d3e182e58247ce4fb6018cdd5c9ff6c",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "fc70fbcf558bac514605b36d5ad865b76bcf39fb80a4cbb57f330a351546a0f1",
           "derived_bytes": 6173,
@@ -679,15 +679,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "515afcbbc246f35837ad0c0dc0535296bf66fadde59c1424233b6bc0e2a5606b",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "3402f8da591b80eecdd150e6d38aa024c3e80e72aa61b90b650376f776c418ed",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "0b63148f6ec0cc2f0e01f20cb2bbb6cf7810d87e63bae297d367a7925beba0af",
           "derived_bytes": 3135,
@@ -720,15 +720,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "37ec36b1c1fc22b3de66ab67c2e61fcc7034faacb9fe41737d162a959e8fdf4f",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "630a856fc1ab14920c0c0dd58d31545f34bc3d4882365bdbc4257977c0c1fd49",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "9f78a5512fd5315bb0570b29aa219008a35a405582258560e79a9f8c4b87169f",
           "derived_bytes": 3135,
@@ -761,15 +761,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "ebdd75b7b632c421738319c30f4ad169fba56dd67bd0ca08bd3628f6e3a70f46",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "9974cb82ddb3585f45541f4fcf2b3527b738e4d9cea2f7653146437acb11b929",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "311d3e812423843d3bfaaf010976814540fafe0909b472dec59e73e763c220ae",
           "derived_bytes": 3135,
@@ -808,15 +808,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "73e9512d22db139a9f19df2aa18265d770e9ca2be7bd31ea30ac2566cfd19e1c",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "2e18ef67ece1a8fc89a7b1461818b4cd0eda50a61566578a4adce7ce3682df84",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "e03f98319b6104c9d1a2a259e04f6c16005087b4a520213949fbd77b0e108ea4",
           "derived_bytes": 3135,
@@ -855,15 +855,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "0582ef4e6ac76ee8cbad5211621915b5d82f1872f8a403600f4cf491aad25f85",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "1bc68c7e0371811ed65b9ffdd1902a2006981442875863a895182f9b742dca2e",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "b60e0039e062c30b3fbdbe13cfce0f72ec82c22fa24f4e8fae0b1a58bc882098",
           "derived_bytes": 4332,
@@ -896,15 +896,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8663
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "76c7419fcdab3075fc009c3f01ec4d5a75222dd1e35f2fda471913b1a9bede45",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "4b510d8cf4efc8a325436fac93a37935a6e537302dbeb82ca20ea90bb3b5fa28",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "c7ea1188ab90ce2470851105c960c3d1225202c18f73bb01e537313a999b8049",
           "derived_bytes": 4332,
@@ -937,15 +937,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8663
     },
     {
-      "entry": "two_qbf_parity.lp",
-      "identity": "de3274629ea639e8097f552df74677ea2363e950fa3fe3f9f4bbf34f50529502",
+      "entry": "corpus/standalone/two-qbf/variant-02.lp",
+      "identity": "980358349473834ffdf912475d88683f0eb84e89005192e5806820ef700d0188",
       "sources": [
         {
-          "path": "two_qbf_parity.lp",
+          "path": "corpus/standalone/two-qbf/variant-02.lp",
           "base_sha256": "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
           "derived_sha256": "7782f7714a096b42ec58fc8def9262fa48d518d16eb400a691f12912dd72bd59",
           "derived_bytes": 4332,
@@ -978,15 +978,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 8663
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "6181bda8c13bb1fdc205172335093f00a259bf87f4c9b7b37c79b2d6147948c1",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "2e9be9e876add4e3a77b71023b8fd1be518d9d63c6985f231f971eadb5b52d63",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "62ae5f26e0118ec9a6c439179534157a4dd80e50127f9cf88a01a496a46499d1",
           "derived_bytes": 6173,
@@ -1019,15 +1019,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "d7633f671b83f3278027f92f2a3d6379604db98777a7d7f6343b1e260ba34dea",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "60690b9c861c90836c62606723c1e01853eb5871b7210a145d20a49a144958cf",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "d7525041a7df0077ef8597b3bb8bde899335b7aa93b81ae03a20a0959bcccd78",
           "derived_bytes": 6173,
@@ -1060,15 +1060,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_tseitin.lp",
-      "identity": "db12612e485be34cd8cc9d62cea40850b0b9f1741d5265318f7b48c328f7789d",
+      "entry": "corpus/standalone/two-qbf/variant-04.lp",
+      "identity": "65112287a661b985e581256c4c1b65f0793b47859df1dfca02a84ed23240951b",
       "sources": [
         {
-          "path": "two_qbf_tseitin.lp",
+          "path": "corpus/standalone/two-qbf/variant-04.lp",
           "base_sha256": "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
           "derived_sha256": "c42a90c2930ca0bc7ebe4a9b682c7adbe9602a558f1b063a34b08fccb4748144",
           "derived_bytes": 6173,
@@ -1101,15 +1101,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 12346
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "376eae3986994d8abf0c7a9621ed5085de275aca3068f5c036337ab1cbbb8843",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "c7d3706d9a4ca43f347d391046cb56156229ef12ffb952cfb17c9d7522db7cbe",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "e406b69b4c831065a2c0bf42e92c0eafdbec0e12e7c6f5d3957082a31573b296",
           "derived_bytes": 3135,
@@ -1142,15 +1142,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "two_qbf_pigeonhole.lp",
-      "identity": "bc9b1a2400d06234c24caf391a37f1eaba9df536b9add18f1abd28de587f909b",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
+      "identity": "e0810d105f9cc42039e42adf7ec896cf770b74fbed043ad0e0a0318b9b2eecaa",
       "sources": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "base_sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "derived_sha256": "83582fcf93312993140a8be14c5a7e6fbdc0734199857e828490ed8c09226026",
           "derived_bytes": 3135,
@@ -1183,15 +1183,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6270
     },
     {
-      "entry": "strategic_companies.lp",
-      "identity": "bfe3bdd3a1d75b2ae4dd87b46b94f1ce8e1dbfe1fbf90bf73b5e35d76d9f038b",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
+      "identity": "5937387872684b2dbab357c7e67b11c2c9aefc6faf60288a50cd45dfbce56c58",
       "sources": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "derived_sha256": "736f46b0c25963ef797cd659cf41f27419a5e6e2800859344b93d32c77149b7a",
           "derived_bytes": 2037,
@@ -1452,15 +1452,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4074
     },
     {
-      "entry": "strategic_companies.lp",
-      "identity": "091f101e63a07ea743dbc7c982d4d7920a9468e2f6026cd474256fea9546962e",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
+      "identity": "ac8ae7cfb433be939dc1aacf47a361393a9669b6fa7f634bdf06fa7f5fb505c1",
       "sources": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "derived_sha256": "09287c1d001de1c7d1a2e055116dff302abc170138b8acdcdff005be77414603",
           "derived_bytes": 2036,
@@ -1733,15 +1733,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4073
     },
     {
-      "entry": "strategic_companies.lp",
-      "identity": "1764cedf31110d3549c7413b6a7366a1435c248a21d246ae1768e947dcda1ab9",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
+      "identity": "b5093475cf8eb5d254f0c6aec853fb2294115c7c52d7b40045e1f623f13d7fe3",
       "sources": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "derived_sha256": "53b1a4fbc66b02926e68eaab3afb98bb313d6aecbcb61a86d0b81580359fdb35",
           "derived_bytes": 2037,
@@ -2014,15 +2014,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4074
     },
     {
-      "entry": "strategic_companies.lp",
-      "identity": "72fb8cbe3df2a631c39dec086554f616a1f7e87a4b0997863ccdf127ee681c27",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
+      "identity": "fbc7f30b8373f789787802243c36e475fff4cb967bcf7a9803ce4804a2a0f482",
       "sources": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "derived_sha256": "18c1d607c30160303a14cd2f208cb69bbc295fbb48e9a2c42d31fd94615b801a",
           "derived_bytes": 2037,
@@ -2289,15 +2289,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4074
     },
     {
-      "entry": "strategic_companies.lp",
-      "identity": "9484b690da841b2e79dd5aa6425cd61b48c749dfbd60fa9dc679be1f8a42878e",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
+      "identity": "0f4cc3845b96c161e530bbe1566665e9248ad407cb84215d8a28bbb134f67f33",
       "sources": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "base_sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "derived_sha256": "21647fa64850ab5ffaf8384bf3baf732d18929f61ff6cbedeca5354732e4696b",
           "derived_bytes": 2037,
@@ -2564,15 +2564,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 4074
     },
     {
-      "entry": "parity_tseitin.lp",
-      "identity": "8f99ce9306e3f9b0159d64d2dac0dfc2a1e2ea69c4737c2923bbd579b2f59b3f",
+      "entry": "corpus/standalone/parity/variant-03.lp",
+      "identity": "904067c5e3be1aae74b3dac5341c0179ff4688feb9c23b8dbff7dfc21795fb23",
       "sources": [
         {
-          "path": "parity_tseitin.lp",
+          "path": "corpus/standalone/parity/variant-03.lp",
           "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
           "derived_sha256": "a13849602794415777078c62e454f74a1aa7d28d118b998319c864ba7cd8d040",
           "derived_bytes": 2502,
@@ -2600,15 +2600,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5004
     },
     {
-      "entry": "parity_tseitin.lp",
-      "identity": "5d95ce9e2cdc30a1b9c71fb30c151b8dc7b3b01fd6a95bc100f5686c3d3b5576",
+      "entry": "corpus/standalone/parity/variant-03.lp",
+      "identity": "bbe18f3a314d5e58fa4c16749b691f610ea8a8d124e74b1d644d65a4e25f3fad",
       "sources": [
         {
-          "path": "parity_tseitin.lp",
+          "path": "corpus/standalone/parity/variant-03.lp",
           "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
           "derived_sha256": "46b3b3491603464e7a68d8948d46648492f6f0cffad38dbe665a61b33ff7ae7a",
           "derived_bytes": 2502,
@@ -2642,15 +2642,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5004
     },
     {
-      "entry": "parity_tseitin.lp",
-      "identity": "c822f75db54ef07f3620fa0a82dd11b54e2094345cb66ee2d8a71236baeee825",
+      "entry": "corpus/standalone/parity/variant-03.lp",
+      "identity": "05cf73a92a42a906c5c050b56673423b9b7084220c9461b070323486b43cfe84",
       "sources": [
         {
-          "path": "parity_tseitin.lp",
+          "path": "corpus/standalone/parity/variant-03.lp",
           "base_sha256": "4c22676741999506ad9074b7ee85c43d2e39d30cdd34ba44e5348a44abb7b142",
           "derived_sha256": "64c10a5eb67626fbacbe2663fb41c2e05daf56f1ddf07c62d3dd77257c6a1d03",
           "derived_bytes": 2502,
@@ -2678,15 +2678,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5004
     },
     {
-      "entry": "parity_chain.lp",
-      "identity": "e186d1338328e0e5700b195c0ff0876c37f272fbc2509cb14278213411ed76af",
+      "entry": "corpus/standalone/parity/variant-01.lp",
+      "identity": "d3be95be75ab50704598c6a63819b52734df6daacb5eb52bcb5b43a65f491011",
       "sources": [
         {
-          "path": "parity_chain.lp",
+          "path": "corpus/standalone/parity/variant-01.lp",
           "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
           "derived_sha256": "3a166d4ae71bbb95509b54dbba959cdfecbb07fc85f6fcedb79da849b386f2e7",
           "derived_bytes": 2564,
@@ -2714,15 +2714,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5128
     },
     {
-      "entry": "parity_chain.lp",
-      "identity": "42bbf82301a54e93ae035d557e935e5619cf0289286902cc07fee571886cfd01",
+      "entry": "corpus/standalone/parity/variant-01.lp",
+      "identity": "7b2aa5f8e5e32f099416a4da59908b0a26ca8251208cd093b62e21b41a4cb02c",
       "sources": [
         {
-          "path": "parity_chain.lp",
+          "path": "corpus/standalone/parity/variant-01.lp",
           "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
           "derived_sha256": "74120987d32e01504e00e1f8f3c0f9736643e5606ee5aeec8a2a4645d7663d18",
           "derived_bytes": 2564,
@@ -2756,15 +2756,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5128
     },
     {
-      "entry": "parity_chain.lp",
-      "identity": "c86f63a66e54865dcf8946e317de1b5cfd9c4c590d498f3cfd0d21ee7d8db431",
+      "entry": "corpus/standalone/parity/variant-01.lp",
+      "identity": "9c8ea10a1728fcfb6e0974fdeb048405b5bfd8ff3958555e0d40b3058dc7b1b1",
       "sources": [
         {
-          "path": "parity_chain.lp",
+          "path": "corpus/standalone/parity/variant-01.lp",
           "base_sha256": "3be3da465bf6270d2d01dd87b1bdb2b6c3196024daee692152cefbda54ffbfda",
           "derived_sha256": "c68132fc045a20da5930ab09011666f66833791a35b2ec753dc36362ce2df9c0",
           "derived_bytes": 2564,
@@ -2792,15 +2792,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 5128
     },
     {
-      "entry": "pigeonhole_clauses.lp",
-      "identity": "7b3d6cc0f9092353a9b9ad231e6e226765a578ab26b8a7c3a1e410c4fd1c83ab",
+      "entry": "corpus/standalone/pigeonhole/variant-02.lp",
+      "identity": "b78fc19272a748e014532b05f4a1f02c3c220abbb8501051263fb1c32218b4bd",
       "sources": [
         {
-          "path": "pigeonhole_clauses.lp",
+          "path": "corpus/standalone/pigeonhole/variant-02.lp",
           "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
           "derived_sha256": "5a2bf10d7cc7db45d99815ab0bff3f29d3204b8b6fdd6e1f3b31c1d9980826c1",
           "derived_bytes": 1176,
@@ -2828,15 +2828,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 2352
     },
     {
-      "entry": "pigeonhole_clauses.lp",
-      "identity": "1dcce6c7598c1873caf6ce3d8f00c5651a4ecf358aec3d8d28469a01e606600b",
+      "entry": "corpus/standalone/pigeonhole/variant-02.lp",
+      "identity": "ecb9bdfbfdd018a894011c6b8cf16cf81946b2f9e9d411945a7bdc010c0a1464",
       "sources": [
         {
-          "path": "pigeonhole_clauses.lp",
+          "path": "corpus/standalone/pigeonhole/variant-02.lp",
           "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
           "derived_sha256": "4f2a93f9daa91128cc0777914b74be791c8062fb36c5b027e4887dc9882b283e",
           "derived_bytes": 1176,
@@ -2870,15 +2870,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 2352
     },
     {
-      "entry": "pigeonhole_clauses.lp",
-      "identity": "d6439f25215d518597aadc2b5d1eebd7f65140836f612090f4ca3ded8dcb4a07",
+      "entry": "corpus/standalone/pigeonhole/variant-02.lp",
+      "identity": "4f51920acd2b68ce3440ef20b62b846e446b5249afaa2807362db5f20d729d75",
       "sources": [
         {
-          "path": "pigeonhole_clauses.lp",
+          "path": "corpus/standalone/pigeonhole/variant-02.lp",
           "base_sha256": "f5d8004a9928415ecbc604c7f3c3ac8e697d54aeee15eb58bc1a85a668ebc6aa",
           "derived_sha256": "76bda3aaa7d33aaf5885df39c7b56ff0e27ec985fe851226317378c783b98595",
           "derived_bytes": 1176,
@@ -2906,15 +2906,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 2352
     },
     {
-      "entry": "parity_mixed.lp",
-      "identity": "258736c54a778a54f17e3868d830b1c7a168291ec326b30988e4b185da0f499f",
+      "entry": "corpus/standalone/parity/variant-02.lp",
+      "identity": "a31f129de6b478acaed128c9fb89ded1674d1d3dc3ddbf3a9978869768062bda",
       "sources": [
         {
-          "path": "parity_mixed.lp",
+          "path": "corpus/standalone/parity/variant-02.lp",
           "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
           "derived_sha256": "e5608f2ce9f5cdca095c0de64e802ed2c9b426ff642a708e1cf60e3409d92a1c",
           "derived_bytes": 3147,
@@ -3159,15 +3159,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6294
     },
     {
-      "entry": "parity_mixed.lp",
-      "identity": "ba8cc83b2de845e6e6cd3810e4eeb9d9afc093aa60c396f9399e8351ff177b07",
+      "entry": "corpus/standalone/parity/variant-02.lp",
+      "identity": "bb83efe8d39324cee855f17b51d7df803e305b16a8ee84a867fdc799faa3f7b3",
       "sources": [
         {
-          "path": "parity_mixed.lp",
+          "path": "corpus/standalone/parity/variant-02.lp",
           "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
           "derived_sha256": "346e9ecd36132c8f396aa126cca3310151e4d045c673d79b6117a15fbedbc3a7",
           "derived_bytes": 3147,
@@ -3412,15 +3412,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6294
     },
     {
-      "entry": "parity_mixed.lp",
-      "identity": "c4db205e2793d540bbb6c6372ae225145519ab285af90160d12ce769c394f2d1",
+      "entry": "corpus/standalone/parity/variant-02.lp",
+      "identity": "f3aaa4c9f48ab351141d6a2bdd42788dc24026422854e02ab5c88ccaf20da2e5",
       "sources": [
         {
-          "path": "parity_mixed.lp",
+          "path": "corpus/standalone/parity/variant-02.lp",
           "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
           "derived_sha256": "23e09789a84cbc3f6351231f79e3480e654f99583a6564d30071fbdbc882577d",
           "derived_bytes": 3147,
@@ -3671,15 +3671,15 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6294
     },
     {
-      "entry": "parity_mixed.lp",
-      "identity": "f1fd428ef1c17f55af7b75d3fc8328717582c6cbcc49feb4a2d28f0f73606c8e",
+      "entry": "corpus/standalone/parity/variant-02.lp",
+      "identity": "567c523c9333b4155cf33bd62dce7ccbcc627fc6ab2abf06d1d08d1162e42163",
       "sources": [
         {
-          "path": "parity_mixed.lp",
+          "path": "corpus/standalone/parity/variant-02.lp",
           "base_sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
           "derived_sha256": "84e3c7bb1a7dc96f489e2e00525b203e61e45f27e233d3a61782ab7793b2ba35",
           "derived_bytes": 3148,
@@ -3924,22 +3924,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 6295
     },
     {
-      "entry": "standalone/n-queens/variant-01.lp",
-      "identity": "e276aa369c2c3e38e91ba773e9765433f8ef5f35a0fb337c34b2770f25735b97",
+      "entry": "corpus/standalone/n-queens/variant-01.lp",
+      "identity": "117027b6e5cbd6906b3e46e4e8501a6a9c653287ffa17c7443dba2910b5f1bbc",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-01.lp",
-          "base_sha256": "c43d5ddf900ce2fd1d3328f2df337f1c1e8b85b63255473713b16a2dfd0dc1fd",
-          "derived_sha256": "8f2e74498e90654a3104a5e19da2b194463e203074ddae7968eaaa2b58505be0",
-          "derived_bytes": 858,
+          "path": "corpus/standalone/n-queens/variant-01.lp",
+          "base_sha256": "bf8bb67f0fd2fe7723f5f6556e6d37a3876c28c68d292565658e8fa65a95518e",
+          "derived_sha256": "ad0c98b31fffdf65efba5e8d3e6d3810da49bd1b5c209b57886e8d1045872a64",
+          "derived_bytes": 885,
           "edits": [
             {
-              "start_byte": 368,
-              "end_byte": 369,
+              "start_byte": 395,
+              "end_byte": 396,
               "before": "8",
               "after": "4"
             }
@@ -3957,22 +3957,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1716
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1770
     },
     {
-      "entry": "standalone/n-queens/variant-01.lp",
-      "identity": "aa760ff38bb0c5f71a0bc02e284b56082160172462591ae49d096d2d2199fbb9",
+      "entry": "corpus/standalone/n-queens/variant-01.lp",
+      "identity": "a5bda5e09e40f1bda2ed6787e9cd6308425f437aa9983482ac57a0bb9db0dac6",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-01.lp",
-          "base_sha256": "c43d5ddf900ce2fd1d3328f2df337f1c1e8b85b63255473713b16a2dfd0dc1fd",
-          "derived_sha256": "e8631546a74c2a3cfe347975cfcda287d703b6882f7b6d5570a33712d6a8425e",
-          "derived_bytes": 858,
+          "path": "corpus/standalone/n-queens/variant-01.lp",
+          "base_sha256": "bf8bb67f0fd2fe7723f5f6556e6d37a3876c28c68d292565658e8fa65a95518e",
+          "derived_sha256": "91b2d74b95ab7ac06307c9af589a0fabca520691c0da1197d945d6a557b66920",
+          "derived_bytes": 885,
           "edits": [
             {
-              "start_byte": 368,
-              "end_byte": 369,
+              "start_byte": 395,
+              "end_byte": 396,
               "before": "8",
               "after": "5"
             }
@@ -3990,22 +3990,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1716
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1770
     },
     {
-      "entry": "standalone/n-queens/variant-01.lp",
-      "identity": "155037c717c75311eb22e619be5be73a8d414c1956c4afc440dd01e9e3850bd8",
+      "entry": "corpus/standalone/n-queens/variant-01.lp",
+      "identity": "f73d1d67711fd0762922fe0baaeea515a7d3713bbf7a370c2b1d64cbcd114bb6",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-01.lp",
-          "base_sha256": "c43d5ddf900ce2fd1d3328f2df337f1c1e8b85b63255473713b16a2dfd0dc1fd",
-          "derived_sha256": "c6780ebfce8b135845fac7ec0994474cd3ac19f9832dfbd0e38b0ab25f7bf52a",
-          "derived_bytes": 858,
+          "path": "corpus/standalone/n-queens/variant-01.lp",
+          "base_sha256": "bf8bb67f0fd2fe7723f5f6556e6d37a3876c28c68d292565658e8fa65a95518e",
+          "derived_sha256": "bedd279968b9755535950573fa760997858d85d69a6e55cb4b33a3c5b8a75b33",
+          "derived_bytes": 885,
           "edits": [
             {
-              "start_byte": 368,
-              "end_byte": 369,
+              "start_byte": 395,
+              "end_byte": 396,
               "before": "8",
               "after": "6"
             }
@@ -4023,22 +4023,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1716
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1770
     },
     {
-      "entry": "standalone/n-queens/variant-03.lp",
-      "identity": "d14da1dae17b0817496d63af7e190cb47d81cf8a2c3ac63362e7e1f8c33b0a78",
+      "entry": "corpus/standalone/n-queens/variant-03.lp",
+      "identity": "fe3fea3e4ad4facce03476955cebbdcf206952e937d50f9b1a3fe57a07400469",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-03.lp",
-          "base_sha256": "6e04e47594fd44b6ed2e17370f81ad3ae9db684af9e5aa4a85c7e1d98a5f5dd6",
-          "derived_sha256": "256809734d135d6ee298de7f32e0fc30bfdc5c0a31146c860eec779a0bfdbb66",
-          "derived_bytes": 878,
+          "path": "corpus/standalone/n-queens/variant-03.lp",
+          "base_sha256": "ccabf773a11495d07c7865cf7da2ce03cb33976a232fe5038cf5c073a4345c3b",
+          "derived_sha256": "941ab076d90eb02629b6cdc76da9f04a0338f35abd28b68d3fb76144ca97acad",
+          "derived_bytes": 905,
           "edits": [
             {
-              "start_byte": 389,
-              "end_byte": 390,
+              "start_byte": 416,
+              "end_byte": 417,
               "before": "8",
               "after": "4"
             }
@@ -4056,22 +4056,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1756
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1810
     },
     {
-      "entry": "standalone/n-queens/variant-03.lp",
-      "identity": "97a972e67982e028e58b80e6a88351a9e1c197c2b5f71f0741acc04b2daf02ee",
+      "entry": "corpus/standalone/n-queens/variant-03.lp",
+      "identity": "a16ad1f540d4fcc258712bf899f0f5886e9168fded588ff475166fcaa8cf32be",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-03.lp",
-          "base_sha256": "6e04e47594fd44b6ed2e17370f81ad3ae9db684af9e5aa4a85c7e1d98a5f5dd6",
-          "derived_sha256": "845557649b9d92a362ba492dcb675e780dc77224007f52c7314a0684b27fd5a6",
-          "derived_bytes": 878,
+          "path": "corpus/standalone/n-queens/variant-03.lp",
+          "base_sha256": "ccabf773a11495d07c7865cf7da2ce03cb33976a232fe5038cf5c073a4345c3b",
+          "derived_sha256": "0616ee89574b16697f86ef6fc4996b8ca3d937a21fe944318e615f1ca14bbe56",
+          "derived_bytes": 905,
           "edits": [
             {
-              "start_byte": 389,
-              "end_byte": 390,
+              "start_byte": 416,
+              "end_byte": 417,
               "before": "8",
               "after": "5"
             }
@@ -4089,22 +4089,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1756
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1810
     },
     {
-      "entry": "standalone/n-queens/variant-03.lp",
-      "identity": "bca0a92c5d5e84e15cd3126afd32567f64866b4b708a698625f169e5a04939c3",
+      "entry": "corpus/standalone/n-queens/variant-03.lp",
+      "identity": "1ed329970381ddbc5b4768782e9eac4f39724f2b68d17b395286cd12febe5d4f",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-03.lp",
-          "base_sha256": "6e04e47594fd44b6ed2e17370f81ad3ae9db684af9e5aa4a85c7e1d98a5f5dd6",
-          "derived_sha256": "a8007cbb5c2b5876790727fdab1da82f4aef97bf71f1f0061011ef34e0b69805",
-          "derived_bytes": 878,
+          "path": "corpus/standalone/n-queens/variant-03.lp",
+          "base_sha256": "ccabf773a11495d07c7865cf7da2ce03cb33976a232fe5038cf5c073a4345c3b",
+          "derived_sha256": "843256d701a3033578bf29d1274ee83aa8eaa9fc6276cf44452781855d02795d",
+          "derived_bytes": 905,
           "edits": [
             {
-              "start_byte": 389,
-              "end_byte": 390,
+              "start_byte": 416,
+              "end_byte": 417,
               "before": "8",
               "after": "6"
             }
@@ -4122,22 +4122,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1756
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1810
     },
     {
-      "entry": "standalone/n-queens/variant-02.lp",
-      "identity": "e5d1dd056876167f3a8fea78d72dbeb03f7942169f4e1b25287fc0c235d288e5",
+      "entry": "corpus/standalone/n-queens/variant-02.lp",
+      "identity": "0ee7e444994b89d19471d70bf9e3b794bbc7b35de264b8088fffc70ae2d13346",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-02.lp",
-          "base_sha256": "b6e636c06664e0e3b1a34b883e342f9c7b599f8625e154adb1927d41442fca02",
-          "derived_sha256": "a80305b9b16f080233ee1107c310290e1db3d312e3689f9a75366e02252a9b50",
-          "derived_bytes": 960,
+          "path": "corpus/standalone/n-queens/variant-02.lp",
+          "base_sha256": "1c5451a6cbafe0f433347b5253fc4876e7c56b0a16f2237b513d9c62ee6142a2",
+          "derived_sha256": "3641d96a1910426ed6dc39a820bf9d8b1ceca41f03966d4459de4fd94b76a4c7",
+          "derived_bytes": 987,
           "edits": [
             {
-              "start_byte": 430,
-              "end_byte": 431,
+              "start_byte": 457,
+              "end_byte": 458,
               "before": "8",
               "after": "4"
             }
@@ -4155,22 +4155,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1920
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1974
     },
     {
-      "entry": "standalone/n-queens/variant-02.lp",
-      "identity": "7ce045dbdc5d6ec4ecc340ea2cd9649527c8c5b13caa54301724fb81f367779f",
+      "entry": "corpus/standalone/n-queens/variant-02.lp",
+      "identity": "40715477582dac7a8db256c8542c8e4b7199629784423517807021d5670a0ec7",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-02.lp",
-          "base_sha256": "b6e636c06664e0e3b1a34b883e342f9c7b599f8625e154adb1927d41442fca02",
-          "derived_sha256": "1d66f49646baa1ccc22e742a8097e12d67bcbc6970b57fd985eacbd2c4d84236",
-          "derived_bytes": 960,
+          "path": "corpus/standalone/n-queens/variant-02.lp",
+          "base_sha256": "1c5451a6cbafe0f433347b5253fc4876e7c56b0a16f2237b513d9c62ee6142a2",
+          "derived_sha256": "8cd391d858a0fcfa6a66637e236d0cac63f90375e38af4cfa9575f8907126b7d",
+          "derived_bytes": 987,
           "edits": [
             {
-              "start_byte": 430,
-              "end_byte": 431,
+              "start_byte": 457,
+              "end_byte": 458,
               "before": "8",
               "after": "5"
             }
@@ -4188,22 +4188,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1920
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1974
     },
     {
-      "entry": "standalone/n-queens/variant-04.lp",
-      "identity": "e6501c397aa49ef87032d5596190d9cc637ef377c9c3819d4306b5e6607138ec",
+      "entry": "corpus/standalone/n-queens/variant-04.lp",
+      "identity": "bf7c4aa4acb1ab55d43360d473f77364e23957e30c2aadb5f08da742b6294e6a",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-04.lp",
-          "base_sha256": "d599e4b8e68f0b68df20bfaefb0a9916da69c6829cd340de301b08997cfb9295",
-          "derived_sha256": "d219f47ae6e7761735b6b34fc21f55c09f7ef102f2ba54e92f86f4c19e08162c",
-          "derived_bytes": 919,
+          "path": "corpus/standalone/n-queens/variant-04.lp",
+          "base_sha256": "3ad1c7535c1fb52b75017bf17030be7d1205968778133f3f2d4129094370b875",
+          "derived_sha256": "27ff99d2eba70fd0563ad211d77b4e51d00c79f22be57d7520e5e26f6fc0137c",
+          "derived_bytes": 946,
           "edits": [
             {
-              "start_byte": 389,
-              "end_byte": 390,
+              "start_byte": 416,
+              "end_byte": 417,
               "before": "8",
               "after": "4"
             }
@@ -4221,22 +4221,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1838
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1892
     },
     {
-      "entry": "standalone/n-queens/variant-04.lp",
-      "identity": "5034f6d224787eb02b2325bdbf9df03bc1e8003c22057f0b79ea6ef2f23c12c9",
+      "entry": "corpus/standalone/n-queens/variant-04.lp",
+      "identity": "c78cdaabd52c19dadb03002ce3d72664e18622544a9addb763d387a4f15f9459",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-04.lp",
-          "base_sha256": "d599e4b8e68f0b68df20bfaefb0a9916da69c6829cd340de301b08997cfb9295",
-          "derived_sha256": "046055457d2d8d065a27fa426f04ec44ef714fd7d7106b6eb438e7c8e4f5af21",
-          "derived_bytes": 919,
+          "path": "corpus/standalone/n-queens/variant-04.lp",
+          "base_sha256": "3ad1c7535c1fb52b75017bf17030be7d1205968778133f3f2d4129094370b875",
+          "derived_sha256": "26c13c22ea611b80bcb4be1d0ae1ab8a84fc5fda3994e6712cb257248c849362",
+          "derived_bytes": 946,
           "edits": [
             {
-              "start_byte": 389,
-              "end_byte": 390,
+              "start_byte": 416,
+              "end_byte": 417,
               "before": "8",
               "after": "5"
             }
@@ -4254,22 +4254,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 1838
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 1892
     },
     {
-      "entry": "standalone/n-queens/variant-05.lp",
-      "identity": "1bf9ad9804cf60149add8107b8719f213aec78346422bdd2ad243e908a678b75",
+      "entry": "corpus/standalone/n-queens/variant-05.lp",
+      "identity": "19b27e0245da6d5c3ae4086d44b5300e1eff31837c59c1f5c000bfaafd84bad6",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-05.lp",
-          "base_sha256": "42475b96940e06b957f45441cb5de66681a509d35f1c41ddc72fc36899cbfaaa",
-          "derived_sha256": "8521ca30019bc24c474f7207f8ebd8f061e2d3aaaf6ad63e0db0bf0e47686dd3",
-          "derived_bytes": 1078,
+          "path": "corpus/standalone/n-queens/variant-05.lp",
+          "base_sha256": "8c74d20c33de944cbc64a5bbdcd8da97881025bcf4d89d525d7ebe5e00f3cf7c",
+          "derived_sha256": "14f71cb46f7b2225796cd8e9d1683813c094bafae4147605229bbef07723e765",
+          "derived_bytes": 1105,
           "edits": [
             {
-              "start_byte": 327,
-              "end_byte": 328,
+              "start_byte": 354,
+              "end_byte": 355,
               "before": "8",
               "after": "4"
             }
@@ -4287,22 +4287,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 2156
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 2210
     },
     {
-      "entry": "standalone/n-queens/variant-05.lp",
-      "identity": "df4ce0987f9c56500a76db64036e9c0338d689b1fec534517f0f175b238fe2df",
+      "entry": "corpus/standalone/n-queens/variant-05.lp",
+      "identity": "4e6e33c67592c8a75e375fb8efe8d22dfcd4a5107983b8f1354df9644cab6054",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-05.lp",
-          "base_sha256": "42475b96940e06b957f45441cb5de66681a509d35f1c41ddc72fc36899cbfaaa",
-          "derived_sha256": "68e8323f7b0117099a70dc5b26aa364f2828c483efaaaeddb14753f47f11afc7",
-          "derived_bytes": 1078,
+          "path": "corpus/standalone/n-queens/variant-05.lp",
+          "base_sha256": "8c74d20c33de944cbc64a5bbdcd8da97881025bcf4d89d525d7ebe5e00f3cf7c",
+          "derived_sha256": "1cc0f7d98933953672b5155a695e39236ff92fa6c4ab219a732d0c1534464c84",
+          "derived_bytes": 1105,
           "edits": [
             {
-              "start_byte": 327,
-              "end_byte": 328,
+              "start_byte": 354,
+              "end_byte": 355,
               "before": "8",
               "after": "5"
             }
@@ -4320,22 +4320,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 2156
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 2210
     },
     {
-      "entry": "standalone/n-queens/variant-06.lp",
-      "identity": "7b205afd1161823a8b394a1496741f99b670a273d21090bb2c8880bdaed4ff84",
+      "entry": "corpus/standalone/n-queens/variant-06.lp",
+      "identity": "cc59bff2c90a8eba055f8946285cb67f439d019d6b68f16b4f648325957f89d7",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-06.lp",
-          "base_sha256": "9d6ff26ac9bec747f4a237145ea732fd689d065545254186375afc682604fc3c",
-          "derived_sha256": "a0e69f93aecc8e5f0bd88149ff007c018cf2084e6ffc883041514e6bb54788ad",
-          "derived_bytes": 1116,
+          "path": "corpus/standalone/n-queens/variant-06.lp",
+          "base_sha256": "07798a3af861c6f0eb29399d65114be4d6c3c79bed3d6530493465f89f889338",
+          "derived_sha256": "a47223f27dbf5863eae5f17d3ea9ee6d33ec1507c741396bd7915d9f3ddab4e4",
+          "derived_bytes": 1143,
           "edits": [
             {
-              "start_byte": 409,
-              "end_byte": 410,
+              "start_byte": 436,
+              "end_byte": 437,
               "before": "8",
               "after": "4"
             }
@@ -4353,22 +4353,22 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 2232
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 2286
     },
     {
-      "entry": "standalone/n-queens/variant-06.lp",
-      "identity": "402994d0ec9a525cbefe5f655e14a37f47b9c40a6851970e2e6ff227eab12653",
+      "entry": "corpus/standalone/n-queens/variant-06.lp",
+      "identity": "c932bedbb1b74998b056b031e1321f96c02701dee6acaeb18f93afe99b6f579f",
       "sources": [
         {
-          "path": "standalone/n-queens/variant-06.lp",
-          "base_sha256": "9d6ff26ac9bec747f4a237145ea732fd689d065545254186375afc682604fc3c",
-          "derived_sha256": "65a3a7988178e08f91fb40bfb1cd3812f1a38d0eced6417870563d8e023c6db8",
-          "derived_bytes": 1116,
+          "path": "corpus/standalone/n-queens/variant-06.lp",
+          "base_sha256": "07798a3af861c6f0eb29399d65114be4d6c3c79bed3d6530493465f89f889338",
+          "derived_sha256": "a513b91cbf46ac045cd89a5f485a2128447ca726268a29dc14fdc72edd1efca9",
+          "derived_bytes": 1143,
           "edits": [
             {
-              "start_byte": 409,
-              "end_byte": 410,
+              "start_byte": 436,
+              "end_byte": 437,
               "before": "8",
               "after": "5"
             }
@@ -4386,8 +4386,8 @@
       },
       "amended": true,
       "generated": null,
-      "manifest_sha256": "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958",
-      "source_bytes": 2232
+      "batch_sha256": "e21083895bd2707d397ee3cafaa28e543fb95161a4e1b7f91cb2ec99e714224a",
+      "source_bytes": 2286
     },
     {
       "entry": "generated/monotone-choices-6.lp",
@@ -4409,7 +4409,7 @@
         "sha256": "1779f05ccf84d6f7bb3b2cd744fb764830a23e64e28b418b0c818b2d9b105d03",
         "bytes": 52
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 52
     },
     {
@@ -4432,7 +4432,7 @@
         "sha256": "2cfba88c69c4ed7e79b57fa554f397698cd95797b0e612f821d2f0665491e7e7",
         "bytes": 52
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 52
     },
     {
@@ -4455,7 +4455,7 @@
         "sha256": "bcd279fa60e261d914ad40963f05f627f3aceab2afd0517df47f9e49b8e8c979",
         "bytes": 53
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 53
     },
     {
@@ -4478,7 +4478,7 @@
         "sha256": "25436491cbd00d90378e5651257ae6cb11c9431d4d9c2291b3a082583529fd0e",
         "bytes": 69
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 69
     },
     {
@@ -4501,7 +4501,7 @@
         "sha256": "9465ccc41493a9d53b6daba847c611c79b04bb0ef5e3afa501debff056f2edd3",
         "bytes": 70
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 70
     },
     {
@@ -4524,7 +4524,7 @@
         "sha256": "bd07679ea30509256b6a33a64d247ed68dfef39e713832aac92660cda9723cef",
         "bytes": 70
       },
-      "manifest_sha256": null,
+      "batch_sha256": null,
       "source_bytes": 70
     }
   ]

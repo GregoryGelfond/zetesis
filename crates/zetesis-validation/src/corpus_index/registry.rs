@@ -1,139 +1,153 @@
-//! Assigning stable ids: the committed index is the registry.
+//! Reconciling the registry with the tree.
 //!
-//! A derived entry carries the id its path proposes. [`assign`] gives it the
-//! registered id instead when the registry knows the program:
+//! The committed index is the registry: only `add` and `retire` change which
+//! ids exist. [`reconcile`] takes the registry and the runnable programs found
+//! in the tree, each with its derived files, and:
 //!
-//! 1. at a place it has had (its program path is a registered program or
-//!    alias), which requires the same content, or [`Error::Changed`];
-//! 2. else moved: a registered entry not otherwise matched with the same
-//!    content.
+//! 1. keeps an entry whose program is still at its path with the same file
+//!    digests, in order, refreshing its derived fields; the same path with
+//!    other digests is [`Error::Changed`];
+//! 2. follows an entry whose program is gone to an unregistered program with
+//!    the same digests, which it then names, its old path becoming an alias;
+//!    with none, the entry is [`Error::Vanished`];
+//! 3. returns the programs no entry names, which only `add` may register.
 //!
-//! The same content is the same file digests, in order, and the same
-//! contract digest; paths do not enter it.
-//!
-//! A registered entry left unmatched is [`Error::Vanished`]. An unmatched
-//! derived entry gets its proposed id, or the first of `id~2`, `id~3`, ...
-//! that no live or retired entry holds; a retirement without a replacement
-//! of the program at its place names it. So no id ever names two programs,
-//! and every replacement link names an id and ends at a live one or none.
+//! Paths do not enter "the same content". Ids, aliases and retired ids name
+//! one thing each, and every replacement link names an id and ends at a live
+//! one or none.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Entry, Error, Index, Retired};
+use super::{Entry, Error, File, Index, Origin, Retired};
 
-pub(super) fn assign(prior: Option<&Index>, derived: Index) -> Result<Index, Error> {
-    let (live, mut retired): (&[Entry], Vec<Retired>) = prior.map_or((&[], Vec::new()), |prior| {
-        (prior.entries.as_slice(), prior.retired.clone())
-    });
-    let matched = matches(live, &derived.entries)?;
-    let mut reserved: BTreeSet<String> = live
+/// A runnable program found in the tree, with its derived files.
+pub(super) struct Found {
+    /// Repository-relative path of the program.
+    pub program: String,
+    /// The program and its include closure.
+    pub files: Vec<File>,
+}
+
+/// The registry brought up to date with the tree, and the programs it does
+/// not name, in tree order.
+pub(super) fn reconcile(prior: Index, found: Vec<Found>) -> Result<(Index, Vec<String>), Error> {
+    let at: BTreeMap<String, usize> = found
         .iter()
-        .map(|entry| entry.id.clone())
-        .chain(retired.iter().map(|record| record.id.clone()))
+        .enumerate()
+        .map(|(position, item)| (item.program.clone(), position))
         .collect();
-    let mut renamed = BTreeMap::new();
-    let mut entries = Vec::with_capacity(derived.entries.len());
-    for (mut entry, registered) in derived.entries.into_iter().zip(matched) {
-        let proposed = entry.id.clone();
-        if let Some(old) = registered.map(|position| &live[position]) {
-            entry.id.clone_from(&old.id);
-            entry.aliases = merged(&old.aliases, entry.aliases);
-        } else {
-            entry.id = fresh(&proposed, &reserved);
-            reserved.insert(entry.id.clone());
-            if let Some(record) = retired
-                .iter_mut()
-                .find(|record| record.program == entry.program && record.replaced_by.is_none())
-            {
-                record.replaced_by = Some(entry.id.clone());
+    let registered: BTreeSet<&str> = prior
+        .entries
+        .iter()
+        .map(|entry| entry.program.as_str())
+        .collect();
+    let mut used = vec![false; found.len()];
+    let mut entries = Vec::with_capacity(prior.entries.len());
+    for mut entry in prior.entries.iter().cloned() {
+        let position = match at.get(&entry.program) {
+            Some(&position) if same_content(&entry.files, &found[position].files) => position,
+            Some(_) => return Err(Error::Changed { id: entry.id }),
+            None => found
+                .iter()
+                .enumerate()
+                .position(|(position, item)| {
+                    !used[position]
+                        && !registered.contains(item.program.as_str())
+                        && same_content(&entry.files, &item.files)
+                })
+                .ok_or_else(|| Error::Vanished {
+                    id: entry.id.clone(),
+                })?,
+        };
+        used[position] = true;
+        let item = &found[position];
+        if item.program != entry.program {
+            let old = std::mem::replace(&mut entry.program, item.program.clone());
+            if !entry.aliases.contains(&old) {
+                entry.aliases.push(old);
             }
         }
-        renamed.insert(proposed, entry.id.clone());
+        entry.files.clone_from(&item.files);
         entries.push(entry);
     }
-    let mut panels = derived.panels;
-    for panel in &mut panels {
-        for item in &mut panel.entries {
-            item.id = renamed
-                .get(&item.id)
-                .ok_or_else(|| Error::UnknownPanelEntry {
-                    panel: panel.id.clone(),
-                    id: item.id.clone(),
-                })?
-                .clone();
-        }
-    }
-    let index = Index {
-        entries,
-        panels,
-        retired,
-        ..derived
-    };
+    let unregistered = found
+        .into_iter()
+        .zip(used)
+        .filter(|(_, used)| !used)
+        .map(|(item, _)| item.program)
+        .collect();
+    let index = Index { entries, ..prior };
     unique(&index)?;
-    Ok(index)
+    Ok((index, unregistered))
 }
 
-/// For each derived entry, the position of the registered entry it is.
-fn matches(live: &[Entry], derived: &[Entry]) -> Result<Vec<Option<usize>>, Error> {
-    let mut used = vec![false; live.len()];
-    let mut matched = vec![None; derived.len()];
-    for (slot, entry) in matched.iter_mut().zip(derived) {
-        let Some(position) = live
-            .iter()
-            .position(|old| old.program == entry.program || old.aliases.contains(&entry.program))
-        else {
-            continue;
-        };
-        let old = &live[position];
-        if !same_content(old, entry) {
-            return Err(Error::Changed { id: old.id.clone() });
-        }
-        if std::mem::replace(&mut used[position], true) {
-            return Err(Error::Duplicate {
-                value: old.id.clone(),
-            });
-        }
-        *slot = Some(position);
-    }
-    for (slot, entry) in matched.iter_mut().zip(derived) {
-        if slot.is_some() {
-            continue;
-        }
-        if let Some(position) = live
-            .iter()
-            .enumerate()
-            .position(|(position, old)| !used[position] && same_content(old, entry))
-        {
-            used[position] = true;
-            *slot = Some(position);
-        }
-    }
-    if let Some(position) = used.iter().position(|used| !used) {
-        return Err(Error::Vanished {
-            id: live[position].id.clone(),
+/// Register `program` with `origin` and `aliases` under the id its path
+/// proposes (or the first free `id~n`). `replaces`, when given, names a live
+/// id, retired now with a link to the new one, or a retired id without a
+/// replacement, which gains the link. The caller derives its files.
+pub(super) fn register(
+    index: &mut Index,
+    program: &str,
+    files: Vec<File>,
+    origin: Origin,
+    aliases: Vec<String>,
+    replaces: Option<(&str, &str)>,
+) -> Result<String, Error> {
+    if index.entries.iter().any(|entry| entry.program == program) {
+        return Err(Error::Registered {
+            path: program.to_owned(),
         });
     }
-    Ok(matched)
-}
-
-/// Whether `new` has the content of `old`, wherever either is: the same file
-/// digests, in order, and the same contract digest.
-fn same_content(old: &Entry, new: &Entry) -> bool {
-    let digests = |entry: &Entry| -> Vec<String> {
-        entry.files.iter().map(|file| file.sha256.clone()).collect()
-    };
-    digests(old) == digests(new) && old.contract_identity() == new.contract_identity()
-}
-
-/// The registered aliases, then the new ones not already among them.
-fn merged(old: &[String], new: Vec<String>) -> Vec<String> {
-    let mut aliases = old.to_vec();
-    for alias in new {
-        if !aliases.contains(&alias) {
-            aliases.push(alias);
+    let reserved: BTreeSet<String> = index
+        .entries
+        .iter()
+        .map(|entry| entry.id.clone())
+        .chain(index.retired.iter().map(|record| record.id.clone()))
+        .collect();
+    let id = fresh(&proposed_id(program), &reserved);
+    if let Some((old, reason)) = replaces {
+        if let Some(position) = index.entries.iter().position(|entry| entry.id == old) {
+            let retired = index.entries.remove(position);
+            index.retired.push(Retired {
+                id: retired.id,
+                program: retired.program,
+                replaced_by: Some(id.clone()),
+                reason: reason.to_owned(),
+            });
+        } else {
+            // A retirement made before its replacement existed gains the link
+            // now; its reason is kept.
+            let record = index
+                .retired
+                .iter_mut()
+                .find(|record| record.id == old && record.replaced_by.is_none())
+                .ok_or_else(|| Error::UnknownId { id: old.to_owned() })?;
+            record.replaced_by = Some(id.clone());
         }
     }
-    aliases
+    index.entries.push(Entry {
+        id: id.clone(),
+        program: program.to_owned(),
+        origin,
+        aliases,
+        files,
+    });
+    unique(index)?;
+    Ok(id)
+}
+
+/// The id a program's path proposes: the path under `corpus/`, without
+/// `.lp`.
+fn proposed_id(program: &str) -> String {
+    let path = program.strip_prefix("corpus/").unwrap_or(program);
+    path.strip_suffix(".lp").unwrap_or(path).to_owned()
+}
+
+/// The same content: the same file digests, in order.
+fn same_content(old: &[File], new: &[File]) -> bool {
+    old.iter()
+        .map(|file| &file.sha256)
+        .eq(new.iter().map(|file| &file.sha256))
 }
 
 /// `proposed`, or the first `proposed~n` from 2 that is not reserved.
@@ -149,7 +163,7 @@ fn fresh(proposed: &str, reserved: &BTreeSet<String>) -> String {
 }
 
 /// Refuse an id, alias or retired id that names two things.
-fn unique(index: &Index) -> Result<(), Error> {
+pub(super) fn unique(index: &Index) -> Result<(), Error> {
     let mut names = BTreeSet::new();
     let mut claim = |name: &str| {
         if names.insert(name.to_owned()) {
@@ -201,10 +215,4 @@ fn replacements(index: &Index) -> Result<(), Error> {
         }
     }
     Ok(())
-}
-
-impl Entry {
-    fn contract_identity(&self) -> Option<&str> {
-        self.contract.as_ref().map(super::ContractRef::identity)
-    }
 }

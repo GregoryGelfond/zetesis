@@ -338,7 +338,7 @@ fn seals(corpus: &curated::Corpus, request: &Request<'_>) -> Result<Vec<FileSeal
         });
     }
     let manifest = identity::seal(
-        &request.corpus.join("manifest.json"),
+        &request.corpus.join(curated::MANIFEST_PATH),
         request.limits.corpus.manifest_bytes,
     )?;
     if manifest.sha256() != curated::MANIFEST_SHA256 {
@@ -349,7 +349,7 @@ fn seals(corpus: &curated::Corpus, request: &Request<'_>) -> Result<Vec<FileSeal
     }
     seals.push(manifest);
     let license = identity::seal(
-        &request.corpus.join("LICENSE.md"),
+        &request.corpus.join(curated::LICENSE_PATH),
         request.limits.corpus.license_bytes,
     )?;
     if license.sha256() != curated::LICENSE_SHA256 {

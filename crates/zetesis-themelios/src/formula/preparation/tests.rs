@@ -171,7 +171,9 @@ fn grounding_retains_an_independent_scalar_budget_charge() {
 
 #[test]
 fn prepared_einstein_retains_a_terminal_flat_definition() {
-    let prepared = prepared(include_str!("../../../../../examples/einstein-riddle.lp"));
+    let prepared = prepared(include_str!(
+        "../../../../../corpus/standalone/einstein-riddle/variant-01.lp"
+    ));
     assert_eq!(
         prepared.analysis_basis(),
         crate::AnalysisBasis::NormalizedProgram

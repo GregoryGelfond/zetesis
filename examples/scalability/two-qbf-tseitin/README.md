@@ -40,7 +40,7 @@ there are four candidates and one heavy query.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/two-qbf-tseitin/two_qbf_tseitin.lp --all
+zetesis solve corpus/standalone/two-qbf/variant-04.lp --all
 zetesis-bench run --workloads examples/scalability/two-qbf-tseitin/manifest.json \
   --compare-threads 1,14 --repetitions 3 --memory-runs 0 \
   --timeout-seconds 120 --campaign-seconds 1800 --report two-qbf-tseitin.json

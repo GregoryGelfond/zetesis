@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": "..",
+  "root": "../..",
   "cases": [
     {
-      "entry": "vaelii-exact/fact.lp",
+      "entry": "corpus/standalone/facts/single-fact.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -17,14 +17,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/fact.lp",
+          "path": "corpus/standalone/facts/single-fact.lp",
           "sha256": "8d181a7c4460b429efe23e49a92a688ba0e2548a64b98f75d15b307987e4edd0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/unsat.lp",
+      "entry": "corpus/standalone/integrity-constraints/unsatisfiable.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -38,14 +38,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/unsat.lp",
+          "path": "corpus/standalone/integrity-constraints/unsatisfiable.lp",
           "sha256": "58f15ba7b349b61b5b19f5b4037348b4d59601ae151618433911655e5b469cad",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/free-choices.lp",
+      "entry": "corpus/standalone/choice-rules/two-free-choices.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -59,14 +59,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/free-choices.lp",
+          "path": "corpus/standalone/choice-rules/two-free-choices.lp",
           "sha256": "ba9c413a8b1a73739836e8611a26631d54cdff964cbcfcfa47ecd84db14f5368",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/integrity.lp",
+      "entry": "corpus/standalone/integrity-constraints/forced-branch.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "optimal",
@@ -82,14 +82,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/integrity.lp",
+          "path": "corpus/standalone/integrity-constraints/forced-branch.lp",
           "sha256": "8acf4ad52bad907b39a34800617b91633794ccf4eac05f6a3741679f8dacb59c",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/two-level.lp",
+      "entry": "corpus/standalone/optimization/two-priority-levels.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "optimal",
@@ -106,14 +106,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/two-level.lp",
+          "path": "corpus/standalone/optimization/two-priority-levels.lp",
           "sha256": "1c3639db112b119dfbb288a36fcafe26ac0a545cf6f5a194ac411ad2b990d6f6",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/weight-constraint.lp",
+      "entry": "corpus/standalone/weight-constraints/bounded-cardinality.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "optimal",
@@ -129,14 +129,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/weight-constraint.lp",
+          "path": "corpus/standalone/weight-constraints/bounded-cardinality.lp",
           "sha256": "b675eaac751844408afd307b78ca49a70c5e683cd921b02099df05a382582c9b",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/pigeonhole6.lp",
+      "entry": "corpus/standalone/pigeonhole/ground-6.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -150,14 +150,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/pigeonhole6.lp",
+          "path": "corpus/standalone/pigeonhole/ground-6.lp",
           "sha256": "754a2c87a6ec79c4a8a65f53296c83d306fa5e80bab4060beae2f00bee0678dd",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/pigeonhole9.lp",
+      "entry": "corpus/standalone/pigeonhole/ground-9.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -171,14 +171,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/pigeonhole9.lp",
+          "path": "corpus/standalone/pigeonhole/ground-9.lp",
           "sha256": "3d27bfe4c43db9315ffe69dc8d4ba3eec4d7e9cfe9b06f58ed55cfa0b0ba47f3",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/cover60.lp",
+      "entry": "corpus/standalone/vertex-cover/ground-60.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "optimal",
@@ -194,7 +194,7 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/cover60.lp",
+          "path": "corpus/standalone/vertex-cover/ground-60.lp",
           "sha256": "93fbda1a9a2ffc389d982505a7a13c530e136ac3a405418cf63cff0ef6ef8989",
           "includes": []
         }

@@ -7,7 +7,7 @@ use zetesis_validation::curated::{self, Corpus, Limits};
 pub(crate) fn corpus() -> &'static Corpus {
     static CORPUS: OnceLock<Corpus> = OnceLock::new();
     CORPUS.get_or_init(|| {
-        let root = repository::upstream().join("curated");
+        let root = repository::root();
         curated::open(&root, Limits::default()).expect("sealed curated upstream corpus")
     })
 }

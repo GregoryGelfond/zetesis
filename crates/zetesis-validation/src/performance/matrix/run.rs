@@ -82,7 +82,8 @@ pub(super) fn campaign(
     let schedule = admit_schedule(request, workloads, cancelled)?;
     let started =
         capture::unix_ns().ok_or(Error::Configuration("UTC metadata precedes Unix epoch"))?;
-    let corpus = examples::load(request.corpus, request.limits.corpus).map_err(Error::Corpus)?;
+    let corpus = examples::load(request.corpus, examples::CORRECTNESS, request.limits.corpus)
+        .map_err(Error::Corpus)?;
     let cases = prepare(&corpus, request, workloads)?;
     let sources: BTreeSet<_> = cases
         .iter()
@@ -106,7 +107,7 @@ pub(super) fn campaign(
             "instrumented_explicit_profile_matrix_v1"
         },
         tool: request.tool.clone(),
-        manifest_sha256: examples::MANIFEST_SHA256,
+        batch_sha256: corpus.batch_sha256().to_owned(),
         manifest_scope: "correctness_catalog_context; authored_generated_and_external_bundle_workloads_retain_independent_source_and_contract_identities",
         plan: RecordedPlan {
             plan: request.plan.clone(),

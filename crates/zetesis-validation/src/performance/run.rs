@@ -36,7 +36,8 @@ pub(super) fn campaign(request: &Request<'_>, helper: Option<&Path>) -> Result<R
         ))?;
     let started_unix_ns =
         unix_ns().ok_or(Error::Configuration("UTC metadata precedes Unix epoch"))?;
-    let corpus = examples::load(request.corpus, request.limits.corpus).map_err(Error::Corpus)?;
+    let corpus = examples::load(request.corpus, examples::CORRECTNESS, request.limits.corpus)
+        .map_err(Error::Corpus)?;
     let sources = match request.schedule.suite() {
         Some(suite) => source_paths(&corpus, suite)?,
         None => selected_sources(&corpus, request.schedule.cases())?,
@@ -61,7 +62,7 @@ pub(super) fn campaign(request: &Request<'_>, helper: Option<&Path>) -> Result<R
     let mut report = Report {
         schema: if request.schedule.extended() { 2 } else { 1 },
         native_resource_policy: "ordinary",
-        manifest_sha256: examples::MANIFEST_SHA256,
+        batch_sha256: corpus.batch_sha256().to_owned(),
         schedule: request.schedule.clone(),
         formula_joins: request.formula_joins,
         limits: request.limits,
@@ -157,8 +158,8 @@ pub(super) fn checked_seal(path: &Path, limit: usize, expected: &str) -> Result<
 pub(in crate::performance) const NATIVE_SEAL: usize = 0;
 
 /// Seal the native executable, the reference executable when one takes part,
-/// the corpus manifest and license, and the selected sources, in that order:
-/// retained-report readers take the prefix by position.
+/// the batch file and the corpus index, and the selected sources, in that
+/// order: retained-report readers take the prefix by position.
 pub(super) fn seals(
     corpus: &examples::Corpus,
     sources: &BTreeSet<&str>,
@@ -182,14 +183,14 @@ pub(super) fn seals(
         ));
     }
     sealed.push(checked_seal(
-        &root.join("manifest.json"),
+        &root.join(corpus.batch_path()),
         limits.corpus.manifest_bytes,
-        examples::MANIFEST_SHA256,
+        corpus.batch_sha256(),
     )?);
     sealed.push(checked_seal(
-        &root.join("LICENSE"),
-        limits.corpus.source_bytes,
-        corpus.license_sha256(),
+        &root.join(crate::corpus_index::INDEX_PATH),
+        crate::corpus_index::MAX_FILE_BYTES,
+        corpus.index_sha256(),
     )?);
     for source in corpus
         .files()

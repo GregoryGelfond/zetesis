@@ -85,7 +85,7 @@ fn compile(
 fn sudoku_fits_default_grounding_allowance() {
     let observer = Observer::default();
     let admitted = compile(
-        include_str!("../../../../examples/sudoku.lp"),
+        include_str!("../../../../corpus/standalone/sudoku/variant-01.lp"),
         &FormulaLimits::default(),
         Some(&observer),
     );

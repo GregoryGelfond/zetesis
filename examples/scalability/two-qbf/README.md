@@ -41,7 +41,7 @@ answer sets. Larger `forall` and `width` lengthen each candidate's subset query.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/two-qbf/two_qbf.lp --all
+zetesis solve corpus/standalone/two-qbf/variant-01.lp --all
 zetesis-bench run --workloads examples/scalability/two-qbf/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

@@ -66,7 +66,7 @@ impl Fixture {
             "printf '%s' '{\"Result\":\"UNSATISFIABLE\",\"Models\":{\"More\":\"no\",\"Number\":0},\"Call\":[{}]}'",
         );
         Self {
-            corpus: repository::correctness(),
+            corpus: repository::root(),
             report: directory.path().join("matrix.json"),
             native,
             reference,
@@ -230,10 +230,11 @@ fn every_corpus_cell_retains_its_refusal() {
 fn variant(fixture: &Fixture, size: i32) -> matrix::Workload {
     let corpus = zetesis_validation::examples::load(
         &fixture.corpus,
+        zetesis_validation::examples::CORRECTNESS,
         zetesis_validation::examples::Limits::default(),
     )
     .unwrap();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     matrix::Workload::amended(
         &corpus,
         path,
@@ -335,7 +336,10 @@ fn generated_cells_launch_their_exact_bytes_under_their_own_contract() {
     assert!(report.accounted());
     assert_eq!(
         report.cases(),
-        ["generated/chain-3.lp", "standalone/n-queens/variant-01.lp"]
+        [
+            "generated/chain-3.lp",
+            "corpus/standalone/n-queens/variant-01.lp"
+        ]
     );
     let native = report
         .samples()
@@ -396,12 +400,13 @@ fn original_workloads_keep_the_default_contract() {
     let fixture = Fixture::new();
     let corpus = zetesis_validation::examples::load(
         &fixture.corpus,
+        zetesis_validation::examples::CORRECTNESS,
         zetesis_validation::examples::Limits::default(),
     )
     .unwrap();
     let original = matrix::Workload::original(
         &corpus,
-        "standalone/n-queens/variant-01.lp",
+        "corpus/standalone/n-queens/variant-01.lp",
         matrix::WorkloadLimits::default(),
     )
     .unwrap();
@@ -442,12 +447,13 @@ fn explicit_workloads_stay_within_the_allowed_suite() {
     let fixture = Fixture::new();
     let corpus = zetesis_validation::examples::load(
         &fixture.corpus,
+        zetesis_validation::examples::CORRECTNESS,
         zetesis_validation::examples::Limits::default(),
     )
     .unwrap();
     let workload = matrix::Workload::original(
         &corpus,
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
         matrix::WorkloadLimits::default(),
     )
     .unwrap();
@@ -830,17 +836,17 @@ fn a_run_measures_exactly_the_named_cases() {
         .arg(&fixture.reference)
         .arg("--report")
         .arg(&fixture.report)
-        .args(["--case", "standalone/send-money/send-money.lp"])
+        .args(["--case", "corpus/standalone/send-money/variant-01.lp"])
         .output()
         .unwrap();
     let evidence = fixture.evidence();
     assert_eq!(
         evidence["report"]["cases"],
-        serde_json::json!(["standalone/send-money/send-money.lp"])
+        serde_json::json!(["corpus/standalone/send-money/variant-01.lp"])
     );
     assert_eq!(
         evidence["report"]["plan"]["selection"],
-        serde_json::json!(["standalone/send-money/send-money.lp"])
+        serde_json::json!(["corpus/standalone/send-money/variant-01.lp"])
     );
 }
 
@@ -862,7 +868,7 @@ fn selected_series(fixture: &Fixture, paths: &[&str]) -> matrix::Report {
 fn series_selection_keeps_requested_entry_order() {
     let fixture = Fixture::new();
     let selected = [
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
         "generated/chain-1000.lp",
     ];
     let report = selected_series(&fixture, &selected);
@@ -882,7 +888,7 @@ fn series_selection_keeps_requested_entry_order() {
 #[test]
 fn series_selection_expands_every_amended_cell() {
     let fixture = Fixture::new();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     let report = selected_series(&fixture, &[path]);
     assert_eq!(report.cases(), [path, path]);
     let workloads = report.workloads().unwrap();
@@ -907,7 +913,7 @@ fn series_selection_refuses_unknown_entries_before_launch() {
     request.plan = request
         .plan
         .with_cases(vec![
-            "standalone/send-money/send-money.lp".to_owned(),
+            "corpus/standalone/send-money/variant-01.lp".to_owned(),
             "not-a-series-workload.lp".to_owned(),
         ])
         .unwrap();
@@ -1154,7 +1160,7 @@ fn later_workload_shadow_prevents_every_child_launch() {
 }
 
 #[test]
-fn corpus_command_counts_family_in_the_regular_scorecard() {
+fn corpus_command_counts_the_bundles_in_the_regular_scorecard() {
     let fixture = Fixture::new();
     let report = performance::command::run_with_cancellation(
         &fixture.request(Suite::Corpus),
@@ -1162,22 +1168,24 @@ fn corpus_command_counts_family_in_the_regular_scorecard() {
         &std::sync::atomic::AtomicBool::new(true),
     )
     .unwrap();
-    assert_eq!(report.cases().len(), 117);
-    assert_eq!(report.cases()[94], "family-crossing/integrated.lp");
-    assert_eq!(report.cases()[95], "vaelii-reconstructed/arith1k.lp");
+    assert_eq!(report.cases().len(), 116);
+    assert_eq!(
+        report.cases()[94],
+        "corpus/standalone/labelled-edge-join/graph-1k.lp"
+    );
     assert!(
         report.workloads().unwrap()[94..]
             .iter()
             .all(zetesis_validation::performance::matrix::Workload::is_bundle)
     );
     assert!(report.accounted());
-    assert_eq!(report.samples().len(), 468);
+    assert_eq!(report.samples().len(), 464);
     assert!(report.samples().iter().all(|sample| {
         sample.decision() == Decision::NotAttempted && sample.capture().is_none()
     }));
     let summary = report.summary();
-    assert_eq!(summary.cases.len(), 117);
-    assert_eq!(summary.cells.len(), 234);
+    assert_eq!(summary.cases.len(), 116);
+    assert_eq!(summary.cells.len(), 232);
     assert_eq!(
         summary.cells.iter().filter(|cell| cell.case == 94).count(),
         2
@@ -1185,11 +1193,11 @@ fn corpus_command_counts_family_in_the_regular_scorecard() {
 }
 
 #[test]
-fn corpus_selection_keeps_family_in_requested_order() {
+fn corpus_selection_keeps_a_bundle_in_requested_order() {
     let fixture = Fixture::new();
     let selected = [
-        "family-crossing/integrated.lp",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/labelled-edge-join/graph-1k.lp",
+        "corpus/standalone/send-money/variant-01.lp",
     ];
     let mut request = fixture.request(Suite::Corpus);
     request.plan = request

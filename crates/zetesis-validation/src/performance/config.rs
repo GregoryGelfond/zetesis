@@ -47,14 +47,14 @@ impl Case {
     #[must_use]
     pub fn path(&self) -> &str {
         match self {
-            Self::Send => "standalone/send-money/send-money.lp",
-            Self::Queens02 => "standalone/n-queens/variant-02.lp",
-            Self::TaskAllocation => "scenarios/task-allocation/variant-04/05-larger-mix.lp",
-            Self::Queens01 => "standalone/n-queens/variant-01.lp",
-            Self::Queens03 => "standalone/n-queens/variant-03.lp",
-            Self::Queens04 => "standalone/n-queens/variant-04.lp",
-            Self::Queens05 => "standalone/n-queens/variant-05.lp",
-            Self::Queens06 => "standalone/n-queens/variant-06.lp",
+            Self::Send => "corpus/standalone/send-money/variant-01.lp",
+            Self::Queens02 => "corpus/standalone/n-queens/variant-02.lp",
+            Self::TaskAllocation => "corpus/instances/task-allocation/variant-04/05-larger-mix.lp",
+            Self::Queens01 => "corpus/standalone/n-queens/variant-01.lp",
+            Self::Queens03 => "corpus/standalone/n-queens/variant-03.lp",
+            Self::Queens04 => "corpus/standalone/n-queens/variant-04.lp",
+            Self::Queens05 => "corpus/standalone/n-queens/variant-05.lp",
+            Self::Queens06 => "corpus/standalone/n-queens/variant-06.lp",
             Self::Selected(path) => path,
         }
     }

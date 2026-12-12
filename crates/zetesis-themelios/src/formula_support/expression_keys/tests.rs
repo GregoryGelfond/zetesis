@@ -329,7 +329,7 @@ mod rounds;
 
 #[test]
 fn computed_domains_keep_priority_over_an_ordinary_numeric_posting() {
-    let source = include_str!("../../../../../examples/sudoku.lp");
+    let source = include_str!("../../../../../corpus/standalone/sudoku/variant-01.lp");
     let reference_receipts = Receipts::default();
     let reference = controlled(true, || {
         ground(testing::prepare(source), Some(&reference_receipts), None)

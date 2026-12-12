@@ -21,7 +21,7 @@ fn every_queens_variant_accepts_the_same_board_parameter() {
         "0",
     ])
     .unwrap();
-    let root = repository::correctness().join("standalone/n-queens");
+    let root = repository::corpus().join("standalone/n-queens");
     for variant in 1..=6 {
         let source =
             std::fs::read_to_string(root.join(format!("variant-{variant:02}.lp"))).unwrap();
@@ -70,7 +70,7 @@ fn every_queens_variant_accepts_the_same_board_parameter() {
 
 #[test]
 fn queens_variant_one_completes_all_92_boards() {
-    let path = repository::correctness().join("standalone/n-queens/variant-01.lp");
+    let path = repository::corpus().join("standalone/n-queens/variant-01.lp");
     let result = Command::new(env!("CARGO_BIN_EXE_zetesis"))
         .args(["--backend", "cpu", "--models", "0"])
         .arg(path)

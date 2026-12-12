@@ -75,93 +75,26 @@ pub(crate) fn same(reference: &Answer, native: &Answer) -> bool {
         && reference.model_count == native.model_count
 }
 
-fn integers(text: &str) -> Result<Vec<i64>, String> {
-    crate::answers::parse_costs(text, crate::answers::Limits::for_bytes(text.len()))
-        .map_err(|error| error.to_string())
-}
-fn split_atoms(text: &str, comma_separated: bool) -> Result<Vec<String>, String> {
-    crate::answers::split_display(
-        text,
-        comma_separated,
-        crate::answers::Limits::for_bytes(text.len()),
-    )
-    .map_err(|error| error.to_string())
-}
-
+/// Check `answer` against the contract `case`'s header states.
 pub(crate) fn contracts(case: &Case, answer: &Answer) -> Result<(), String> {
-    if let Some(contract) = &case.example_contract {
-        return contract
-            .check(&answer.reported)
-            .map_err(|error| error.to_string());
-    }
-    if answer.satisfiable != (case.expected_satisfiability == "sat") {
-        return Err("@expect mismatch".into());
-    }
-    for contract in &case.contracts {
-        let argument = contract.arguments.trim();
-        match contract.tag.as_str() {
-            "expect" | "note" => (),
-            "cost" => {
-                if answer.cost.as_ref() != Some(&integers(braces(argument)?)?) {
-                    return Err("@cost mismatch".into());
-                }
-            }
-            "count" => {
-                let expected = argument
-                    .strip_prefix("optimal")
-                    .unwrap_or(argument)
-                    .trim()
-                    .parse::<u64>()
-                    .map_err(|error| error.to_string())?;
-                if answer.model_count != expected {
-                    return Err("@count mismatch".into());
-                }
-            }
-            "model" | "optimal" => {
-                if !answer
-                    .models
-                    .contains(&split_atoms(braces(argument)?, true)?)
-                {
-                    return Err(format!("@{} witness mismatch", contract.tag));
-                }
-            }
-            "cautious" => {
-                let expected = split_atoms(
-                    braces(
-                        argument
-                            .strip_prefix("optimal")
-                            .ok_or("unsupported cautious scope")?
-                            .trim(),
-                    )?,
-                    true,
-                )?;
-                if answer.models.is_empty()
-                    || !answer.models.iter().all(|model| {
-                        expected
-                            .iter()
-                            .all(|atom| model.binary_search(atom).is_ok())
-                    })
-                {
-                    return Err("@cautious optimal mismatch".into());
-                }
-            }
-            unknown => return Err(format!("unimplemented contract tag @{unknown}")),
-        }
-    }
-    Ok(())
-}
-
-fn braces(text: &str) -> Result<&str, String> {
-    text.trim()
-        .strip_prefix('{')
-        .and_then(|value| value.strip_suffix('}'))
-        .map(str::trim)
-        .ok_or_else(|| "contract needs a braced value".to_owned())
+    case.contract
+        .check(&answer.reported)
+        .map_err(|error| error.to_string())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{native, reference, same, split_atoms};
+    use super::{native, reference, same};
+
+    /// The printed symbols of `text`, as the answer parser splits them.
+    fn split_atoms(text: &str, comma_separated: bool) -> Result<Vec<String>, String> {
+        crate::answers::split_display(
+            text,
+            comma_separated,
+            crate::answers::Limits::for_bytes(text.len()),
+        )
+        .map_err(|error| error.to_string())
+    }
 
     #[test]
     fn quoted_strings_and_nested_tuples_remain_single_atoms() {

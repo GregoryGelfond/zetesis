@@ -141,7 +141,7 @@ fn nested_mastermind_possible_atoms_follow_the_carrier() {
     // unconditional. score/3 pairs every carrier value of B with every carrier
     // value of H, so it holds values no answer set realizes (for example B > H).
     let admitted = formula(include_str!(
-        "../../../../examples/scalability/mastermind-nested.lp"
+        "../../../../corpus/standalone/mastermind/variant-02.lp"
     ));
     let count = |name: &str| {
         possible(&admitted)

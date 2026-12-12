@@ -401,9 +401,9 @@ fn comparison_preserves_a_writer_failure_after_rows() {
 
 #[test]
 fn amended_workloads_have_distinct_human_labels() {
-    let root = repository::correctness();
-    let corpus = examples::load(&root, examples::Limits::default()).unwrap();
-    let entry = "standalone/n-queens/variant-01.lp";
+    let root = repository::root();
+    let corpus = examples::load(&root, examples::CORRECTNESS, examples::Limits::default()).unwrap();
+    let entry = "corpus/standalone/n-queens/variant-01.lp";
     let workloads: Vec<_> = [10, 11]
         .into_iter()
         .map(|replacement| {

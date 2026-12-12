@@ -24,8 +24,7 @@ use zetesis_stable::{Cancellation, Engagement, Limits, RegionWalkEngagement, Sta
 
 /// A standalone eight-queens encoding: 92 answer sets, enough independent
 /// choices to expose a substantial branching tree.
-const QUEENS: &str =
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-02.lp");
+const QUEENS: &str = include_str!("../../../../corpus/standalone/n-queens/variant-02.lp");
 const EXPECTED_MODELS: usize = 92;
 /// Runs per worker count. Large enough to expose a schedule-dependent fault,
 /// small enough to keep the portable suite quick: this test builds unoptimized,

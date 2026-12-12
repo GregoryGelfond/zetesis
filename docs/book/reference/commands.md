@@ -50,11 +50,11 @@ receive an explicit diagnostic. Source diagnostics and arithmetic warnings go
 to stderr. See the [language reference](language.md) for supported constructs
 and the policy for evaluated zero divisors.
 
-The self-contained [Sudoku example](https://github.com/GregoryGelfond/zetesis/blob/main/examples/sudoku.lp)
+The self-contained [Sudoku example](https://github.com/GregoryGelfond/zetesis/blob/main/corpus/standalone/sudoku/variant-01.lp)
 combines exact-one choices with arithmetic block constraints:
 
 ```sh
-zetesis solve examples/sudoku.lp --all
+zetesis solve corpus/standalone/sudoku/variant-01.lp --all
 ```
 
 It has one answer containing 81 `digit(Row,Column,Value)` atoms. Eight given
@@ -71,7 +71,7 @@ the program, in any loaded file, and defines `NAME` when no statement does.
 Repeat the option for several constants.
 
 ```sh
-zetesis solve examples/scalability/n-queens.lp -c n=4 --all
+zetesis solve corpus/standalone/n-queens/variant-07.lp -c n=4 --all
 ```
 
 The example's own `#const n = 8.` gives 92 answers; with `-c n=4` it gives 2.
@@ -352,7 +352,7 @@ zetesis test scalability --threads 1,2,4,8,14 --report scalability-check.json
 
 `test corpus` checks all 94 entries in the repository's pinned clean corpus
 against external clingo. `--repo` defaults to the current directory; it must
-contain `examples/correctness` and the maintained manifest. Inputs are verified
+contain `corpus` and the maintained manifest. Inputs are verified
 locally and are never downloaded. The comparison preserves selected displays,
 model multiplicities, optimum ties and costs. It does not recover hidden clingo
 interpretations from a projected display. Clingo remains an external reference,
@@ -383,7 +383,7 @@ no warmup, timed or RSS rounds. Native profiles request CPU eager grounding,
 indexed formula joins, region search and one exact completion worker. Thread
 counts default to `1,2,4,8,14`; one through eight profiles, each at most 256
 threads, are admitted. The positional corpus root defaults to
-`examples/correctness`, and `--examples` defaults to `examples`. Both must come
+`corpus`, and `--examples` defaults to `examples`. Both must come
 from the maintained checkout. `--include-einstein` adds the unchanged Einstein
 riddle as a twenty-first workload. `--memory` applies one native memory allowance
 to each requested thread profile.

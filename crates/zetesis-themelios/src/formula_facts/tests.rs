@@ -452,11 +452,12 @@ fn programs(directory: &Path, found: &mut Vec<PathBuf>) {
     }
 }
 
-/// Every program of the examples tree: the correctness and scalability corpus
-/// and the book's examples, each loaded as a bundle with its includes.
+/// Every program of the corpus and of the book's examples tree, each loaded
+/// as a bundle with its includes.
 #[test]
 fn corpus_programs_agree_with_fact_rules() {
     let mut found = Vec::new();
+    programs(&zetesis_test_support::repository::corpus(), &mut found);
     programs(&zetesis_test_support::repository::examples(), &mut found);
     found.sort();
     assert!(found.len() > 100, "{}", found.len());

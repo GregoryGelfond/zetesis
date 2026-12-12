@@ -21,7 +21,7 @@ fn all_queens_variants_have_sealed_parameter_workloads() {
     let corpus = corpus();
     let mut identities = std::collections::BTreeSet::new();
     for variant in 1..=6 {
-        let path = format!("standalone/n-queens/variant-{variant:02}.lp");
+        let path = format!("corpus/standalone/n-queens/variant-{variant:02}.lp");
         let source = corpus
             .files()
             .iter()
@@ -70,7 +70,7 @@ fn all_queens_variants_have_sealed_parameter_workloads() {
 #[test]
 fn noop_edits_preserve_identity_and_contract() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     let original = Workload::original(&corpus, path, WorkloadLimits::default()).unwrap();
     let unchanged = Workload::amended(
         &corpus,
@@ -88,7 +88,7 @@ fn noop_edits_preserve_identity_and_contract() {
 #[test]
 fn workload_retention_obeys_each_byte_ceiling() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     for limits in [
         WorkloadLimits {
             source_bytes: 0,
@@ -110,7 +110,7 @@ fn workload_retention_obeys_each_byte_ceiling() {
 #[test]
 fn workload_byte_boundaries_are_inclusive() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     let amendments = [amendment(path, 12)];
     let admitted =
         Workload::amended(&corpus, path, &amendments, WorkloadLimits::default()).unwrap();
@@ -144,7 +144,7 @@ fn workload_byte_boundaries_are_inclusive() {
 #[test]
 fn amendment_count_is_bounded_before_derivation() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     let limits = WorkloadLimits {
         amendments: 0,
         ..WorkloadLimits::default()
@@ -164,7 +164,7 @@ fn amendment_count_is_bounded_before_derivation() {
 #[test]
 fn repeated_declaration_requests_are_refused() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     assert!(
         Workload::amended(
             &corpus,
@@ -179,7 +179,7 @@ fn repeated_declaration_requests_are_refused() {
 #[test]
 fn amendments_cannot_escape_the_entry_closure() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     assert!(
         Workload::amended(
             &corpus,
@@ -199,7 +199,7 @@ fn unknown_entries_are_refused() {
 #[test]
 fn amendment_names_are_resolved_as_declarations() {
     let corpus = corpus();
-    let path = "standalone/n-queens/variant-01.lp";
+    let path = "corpus/standalone/n-queens/variant-01.lp";
     let requested = ConstantAmendment {
         name: "#include \"foreign.lp\".",
         ..amendment(path, 12)

@@ -1,7 +1,7 @@
 # scalability examples
 
 Parametric ASP programs for measuring solver throughput and scaling, authored for
-this corpus. Where the [correctness](../correctness) group covers semantic breadth
+this corpus. Where the [correctness batch](../../corpus/README.md) covers semantic breadth
 on small instances, these carry one scaling knob each so the same encoding spans a
 wide workload — from a quick default up to instances large enough to profile.
 
@@ -53,11 +53,6 @@ motivated adding these two classical problems. The programs and comments here
 were independently authored from their mathematical specifications; no upstream
 source was copied.
 
-The contributed [draw-poker workload](poker/README.md) complements these
-parametric cases. Its included-source bundle records all 36 nonroyal straight
-flushes and runs through the existing explicit workload matrix, with fresh clingo
-qualification. It is selected separately and does not change either default
-suite population.
 
 The [shifted-weight subset-sum workload](shifted-subset-sum/README.md) adds a
 complete unsatisfiable sum and nearby unique-answer controls. It uses the same
@@ -100,12 +95,12 @@ workload.
 From the repository root, using the installed solver:
 
 ```sh
-zetesis solve examples/scalability/n-queens.lp --all
-zetesis solve examples/scalability/pigeonhole.lp --stats
-zetesis solve examples/scalability/mastermind.lp --all
-zetesis solve examples/scalability/prime-sieve.lp --all
-zetesis solve examples/scalability/subset-sum.lp --all
-zetesis solve examples/einstein-riddle.lp --all
+zetesis solve corpus/standalone/n-queens/variant-07.lp --all
+zetesis solve corpus/standalone/pigeonhole/variant-01.lp --stats
+zetesis solve corpus/standalone/mastermind/variant-01.lp --all
+zetesis solve corpus/standalone/prime-sieve/variant-01.lp --all
+zetesis solve corpus/standalone/subset-sum/variant-01.lp --all
+zetesis solve corpus/standalone/einstein-riddle/variant-01.lp --all
 ```
 
 Einstein uses automatic grounding and ordinary resource defaults. The solver
@@ -125,7 +120,7 @@ scalability` commands use one library-owned population of twenty workloads:
 queens at n=8/9/10, pigeonhole at h=5/6/7, Mastermind at colors=5/6/8,
 nested Mastermind at colors=8, the established correctness queens variant
 02, SEND+MORE=MONEY and task-allocation cases, and the authored
-[Sudoku grid](../sudoku.lp), followed by prime sieve at n=30/100/300 and subset
+[Sudoku grid](../../corpus/standalone/sudoku/variant-01.lp), followed by prime sieve at n=30/100/300 and subset
 sum at n=12/20/30. The first fourteen workloads keep their established order.
 The separate pinned correctness corpus remains 94 cases. Sudoku has eight givens
 per row and exercises grounding and language handling. Test qualifications

@@ -27,8 +27,7 @@ use zetesis_test_support::counts::nonzero;
 
 /// A standalone eight-queens encoding: 92 answer sets over a branching
 /// region tree.
-const QUEENS: &str =
-    include_str!("../../../../examples/correctness/standalone/n-queens/variant-02.lp");
+const QUEENS: &str = include_str!("../../../../corpus/standalone/n-queens/variant-02.lp");
 /// Runs per combination: sixty-four enumerations per theory across the
 /// sixteen combinations, which samples interleavings while keeping the
 /// unoptimized portable suite within tens of seconds.

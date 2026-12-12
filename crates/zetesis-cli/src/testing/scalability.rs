@@ -16,11 +16,13 @@ use super::{Completion, Error, ProcessOptions, ViewOptions};
 #[derive(Debug, Args)]
 #[command(group(clap::ArgGroup::new("scalability_report").args(["report"]).required(true)))]
 pub struct ScalabilityOptions {
-    /// Verified correctness catalog used by the three unchanged corpus cases.
-    #[arg(default_value = "examples/correctness")]
+    /// Repository root whose correctness batch supplies the three unchanged
+    /// corpus cases.
+    #[arg(default_value = ".")]
     pub root: PathBuf,
-    /// Authored examples root; metadata and source digests are checked.
-    #[arg(long, default_value = "examples")]
+    /// Repository root for the authored programs; metadata and source
+    /// digests are checked.
+    #[arg(long, default_value = ".")]
     pub examples: PathBuf,
     /// Include the unchanged Einstein riddle in the workload selection.
     #[arg(long)]

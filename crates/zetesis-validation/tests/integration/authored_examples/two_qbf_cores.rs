@@ -17,22 +17,22 @@ struct Fixture {
 }
 
 const PARITY: Fixture = Fixture {
-    directory: "scalability/two-qbf-parity",
-    entry: "two_qbf_parity.lp",
+    directory: "examples/scalability/two-qbf-parity",
+    entry: "corpus/standalone/two-qbf/variant-02.lp",
     source_sha256: "2c3a862dabf858f0f017083a3c6753cf97fb33a7d69092817a451b78f98ff3ea",
-    manifest_sha256: "ff861bd1ecae264ea0fa0a47a7708f24a1fbab0903078301702b430d71b79412",
+    manifest_sha256: "d8909c258eb291102f0e38dcf893db76c098716bf16bfbc95fde3fc14bd5472d",
 };
 const TSEITIN: Fixture = Fixture {
-    directory: "scalability/two-qbf-tseitin",
-    entry: "two_qbf_tseitin.lp",
+    directory: "examples/scalability/two-qbf-tseitin",
+    entry: "corpus/standalone/two-qbf/variant-04.lp",
     source_sha256: "7c18fe0f648b6d74ba4979e691d5e73ecd2e4074365da199fdef0f8f0710ad5b",
-    manifest_sha256: "bb956bc556cc4a3b9f41c22ac6fefcf81549a68e777cae45c560560ee7509595",
+    manifest_sha256: "1670ea1b321c689249fb90b2104059ed036920f6d14cbfee4f18ea523379f5dc",
 };
 const PIGEONHOLE: Fixture = Fixture {
-    directory: "scalability/two-qbf-pigeonhole",
-    entry: "two_qbf_pigeonhole.lp",
+    directory: "examples/scalability/two-qbf-pigeonhole",
+    entry: "corpus/standalone/two-qbf/variant-03.lp",
     source_sha256: "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
-    manifest_sha256: "989acb743ef41942a5c75d6cb845c4ddc58df453d93b17d5316f85dc8ab47d17",
+    manifest_sha256: "331ba227abe366fe747c39cde5a5ac1aaa938559f5577feea25cb4543a2685a4",
 };
 
 /// The core a workload builds, with its constants as the program names them.
@@ -128,8 +128,7 @@ fn patterns(parity: bool) -> Vec<[bool; 3]> {
 /// The committed graph on `vertices` vertices, read from the program's facts
 /// `edge(N, E, U, V).`, in edge order.
 fn graph(vertices: i64) -> Vec<(u32, u32, u32)> {
-    let source =
-        std::fs::read_to_string(root().join(TSEITIN.directory).join(TSEITIN.entry)).unwrap();
+    let source = std::fs::read_to_string(root().join(TSEITIN.entry)).unwrap();
     let mut edges = source
         .split("edge(")
         .skip(1)
@@ -443,9 +442,9 @@ fn two_qbf_core_cases_include_true_and_false_formulas() {
 fn two_qbf_core_constant_edits_retain_checked_provenance() {
     for (fixture, default) in FIXTURES {
         let original = workload(fixture);
-        let directory = root().join(fixture.directory);
+        let repository = root();
         let program = AuthoredProgram {
-            root: &directory,
+            root: &repository,
             entry: fixture.entry,
             sha256: fixture.source_sha256,
             contract: original.contract().unwrap(),
@@ -495,7 +494,7 @@ fn two_qbf_core_complete_families_satisfy_their_cores() {
                 .chain([fixture.entry.to_owned()])
                 .collect::<Vec<_>>();
             let run = oracle::run_in(
-                &root().join(fixture.directory),
+                &root(),
                 arguments.iter().map(String::as_str),
                 &oracle::DECIDED,
                 oracle::Limits {

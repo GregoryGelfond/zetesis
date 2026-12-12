@@ -77,7 +77,7 @@ pub struct Workload {
     identity: String,
     /// Corpus identity of a corpus workload; absent for independent inputs.
     #[serde(skip_serializing_if = "Option::is_none")]
-    manifest_sha256: Option<&'static str>,
+    batch_sha256: Option<String>,
     sources: Vec<Source>,
     default_contract: examples::Contract,
     amended: bool,
@@ -255,14 +255,14 @@ impl Workload {
                 edits,
             });
         }
-        let identity = budget.text(&corpus_identity(&entry, corpus.manifest_sha256(), &sources))?;
+        let identity = budget.text(&corpus_identity(&entry, corpus.batch_sha256(), &sources))?;
         let amended = sources
             .iter()
             .any(|source| source.base_sha256 != source.derived_sha256);
         Ok(Self {
             entry,
             identity,
-            manifest_sha256: Some(corpus.manifest_sha256()),
+            batch_sha256: Some(corpus.batch_sha256().to_owned()),
             amended,
             sources,
             default_contract,
@@ -309,7 +309,7 @@ impl Workload {
         Ok(Self {
             entry,
             identity,
-            manifest_sha256: None,
+            batch_sha256: None,
             sources: Vec::new(),
             default_contract: contract,
             amended: false,
@@ -416,7 +416,7 @@ impl Workload {
             .ok_or(Error::Configuration(
                 "workload entry differs from the request corpus",
             ))?;
-        if self.manifest_sha256 != Some(corpus.manifest_sha256())
+        if self.batch_sha256.as_deref() != Some(corpus.batch_sha256())
             || self.default_contract != *case.contract()
             || self.sources.len() != case.transitive_source_paths().len()
             || self.metadata_bytes > limits.corpus.manifest_bytes
@@ -523,11 +523,11 @@ pub(crate) fn workload_label<'a>(
     label
 }
 
-fn corpus_identity(entry: &str, manifest_sha256: &str, sources: &[Source]) -> String {
+fn corpus_identity(entry: &str, batch_sha256: &str, sources: &[Source]) -> String {
     let mut hash = Sha256::new();
     hash.update(b"zetesis-workload-v1\0");
     field(&mut hash, entry.as_bytes());
-    field(&mut hash, manifest_sha256.as_bytes());
+    field(&mut hash, batch_sha256.as_bytes());
     for source in sources {
         field(&mut hash, source.path.as_bytes());
         field(&mut hash, source.base_sha256.as_bytes());

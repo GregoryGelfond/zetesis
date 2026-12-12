@@ -83,7 +83,7 @@ fn medians_are_taken_per_cell_profile_and_report() {
     let before = report(
         &[
             "generated/chain-1000.lp",
-            "standalone/send-money/send-money.lp",
+            "corpus/standalone/send-money/variant-01.lp",
         ],
         &[
             &[3_000_000, 1_000_000, 2_000_000],
@@ -95,7 +95,7 @@ fn medians_are_taken_per_cell_profile_and_report() {
     let after = report(
         &[
             "generated/chain-1000.lp",
-            "standalone/send-money/send-money.lp",
+            "corpus/standalone/send-money/variant-01.lp",
         ],
         &[
             &[1_000_000, 500_000, 750_000],
@@ -143,7 +143,7 @@ fn three_reports_divide_in_order_and_last_over_first() {
     // column stands for every pair, even where the first cell cannot fill it.
     let cases = &[
         "generated/chain-1000.lp",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
     ];
     let first = report(
         cases,
@@ -260,7 +260,7 @@ fn scoreboards_count_the_cells_the_native_solver_decided_faster() {
     let only = report(
         &[
             "generated/chain-1000.lp",
-            "standalone/send-money/send-money.lp",
+            "corpus/standalone/send-money/variant-01.lp",
             "generated/queens-11.lp",
         ],
         &[&[2_000_000], &[500_000], &[1_000_000]],
@@ -282,7 +282,7 @@ fn scoreboards_count_the_cells_the_native_solver_decided_faster() {
     let verdicts = board["verdicts"].as_array().unwrap();
     // Fastest ratio first; each verdict carries the medians its ratio
     // derives from, and no ratio.
-    assert_eq!(verdicts[0]["cell"], "send-money/send-money");
+    assert_eq!(verdicts[0]["cell"], "send-money/variant-01");
     assert_eq!(verdicts[0]["native_ns"], 500_000);
     assert_eq!(verdicts[0]["reference_ns"], 1_000_000);
     assert_eq!(verdicts[1]["cell"], "generated/queens-11");
@@ -294,7 +294,7 @@ fn scoreboards_count_the_cells_the_native_solver_decided_faster() {
     );
     let markdown = comparison.markdown();
     assert!(markdown.contains("faster on 1 of 3 cells where both passed (33.3%)."));
-    assert!(markdown.contains("| send-money/send-money | 0.500 | 1.000 | 0.500 |"));
+    assert!(markdown.contains("| send-money/variant-01 | 0.500 | 1.000 | 0.500 |"));
     assert!(markdown.contains("| generated/chain-1000 | 2.000 | 1.000 | 2.000 |"));
     // The campaign ran no memory rounds, so no memory table is printed.
     assert!(!markdown.contains("Peak memory"));
@@ -566,7 +566,7 @@ fn reports_must_share_their_cells() {
 
 #[test]
 fn reports_must_share_workload_content_at_each_position() {
-    let entry = "standalone/n-queens/variant-01.lp";
+    let entry = "corpus/standalone/n-queens/variant-01.lp";
     let mut one = report(&[entry], &[&[1]], &[1], None);
     one["report"]["workloads"] = json!([
         {"entry": entry, "identity": "ab".repeat(32), "amended": true,
@@ -592,7 +592,7 @@ fn reports_must_share_workload_content_at_each_position() {
 
 #[test]
 fn reordered_workloads_with_one_entry_are_different_cells() {
-    let entry = "standalone/n-queens/variant-01.lp";
+    let entry = "corpus/standalone/n-queens/variant-01.lp";
     let mut one = report(&[entry, entry], &[&[1], &[2]], &[1, 2], None);
     one["report"]["workloads"] = json!([
         {"entry": entry, "identity": "ab".repeat(32)},
@@ -833,9 +833,9 @@ fn cells_are_labelled_by_family_or_by_amended_entry() {
     let mut one = report(
         &[
             "generated/chain-1000.lp",
-            "standalone/n-queens/variant-01.lp",
-            "standalone/n-queens/variant-01.lp",
-            "standalone/send-money/send-money.lp",
+            "corpus/standalone/n-queens/variant-01.lp",
+            "corpus/standalone/n-queens/variant-01.lp",
+            "corpus/standalone/send-money/variant-01.lp",
         ],
         &[&[1], &[1], &[1], &[1]],
         &[1, 1, 1, 1],
@@ -844,13 +844,13 @@ fn cells_are_labelled_by_family_or_by_amended_entry() {
     one["report"]["workloads"] = json!([
         {"entry": "generated/chain-1000.lp", "identity": "11".repeat(32),
          "generated": {"family": "chain", "size": 1000}},
-        {"entry": "standalone/n-queens/variant-01.lp", "amended": true,
+        {"entry": "corpus/standalone/n-queens/variant-01.lp", "amended": true,
          "identity": "22".repeat(32),
          "sources": [{"edits": [{"before": "8", "after": "10"}]}]},
-        {"entry": "standalone/n-queens/variant-01.lp", "amended": true,
+        {"entry": "corpus/standalone/n-queens/variant-01.lp", "amended": true,
          "identity": "33".repeat(32),
          "sources": [{"edits": [{"before": "8", "after": "11"}]}]},
-        {"entry": "standalone/send-money/send-money.lp", "identity": "44".repeat(32),
+        {"entry": "corpus/standalone/send-money/variant-01.lp", "identity": "44".repeat(32),
          "amended": false, "sources": []}
     ]);
     let comparison = compare(&[Labelled {
@@ -869,7 +869,7 @@ fn cells_are_labelled_by_family_or_by_amended_entry() {
             "chain-1000",
             "n-queens/variant-01 8→10",
             "n-queens/variant-01 8→11",
-            "send-money/send-money"
+            "send-money/variant-01"
         ]
     );
     let markdown = comparison.markdown();
@@ -878,7 +878,7 @@ fn cells_are_labelled_by_family_or_by_amended_entry() {
 
 #[test]
 fn workload_labels_retain_every_recorded_edit() {
-    let entry = "standalone/n-queens/variant-01.lp";
+    let entry = "corpus/standalone/n-queens/variant-01.lp";
     let mut one = report(&[entry], &[&[1]], &[1], None);
     one["report"]["workloads"] = json!([{
         "entry": entry, "amended": true, "identity": "22".repeat(32),
@@ -1097,7 +1097,7 @@ fn clingo_free(mut report: Value) -> Value {
 fn mixed() -> (Value, Value) {
     let cases = [
         "generated/chain-1000.lp",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
     ];
     let native: &[&[u64]] = &[
         &[3_000_000, 1_000_000, 2_000_000],
@@ -1273,7 +1273,7 @@ fn compare_census() -> zetesis_validation::performance::series::Comparison {
     let (with_clingo, _) = mixed();
     let cases = [
         "generated/chain-1000.lp",
-        "standalone/send-money/send-money.lp",
+        "corpus/standalone/send-money/variant-01.lp",
     ];
     let native: &[&[u64]] = &[
         &[3_000_000, 1_000_000, 2_000_000],

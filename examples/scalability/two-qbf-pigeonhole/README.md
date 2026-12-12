@@ -14,7 +14,7 @@ too.
 The core places `holes + 1` pigeons into `holes` holes: one clause per pigeon
 says it sits in some hole, and one clause per hole and pair of pigeons says they
 do not share it, so no assignment satisfies it. The [pigeonhole
-workload](../pigeonhole.lp) states the same principle as an unsatisfiable
+workload](../../../corpus/standalone/pigeonhole/variant-01.lp) states the same principle as an unsatisfiable
 program; here it is the universal side's core.
 
 Each existential assignment `A = 0..2^exists - 1` selects a core: the first
@@ -39,7 +39,7 @@ candidate's subset query must not cost.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp --all
+zetesis solve corpus/standalone/two-qbf/variant-03.lp --all
 zetesis-bench run --workloads examples/scalability/two-qbf-pigeonhole/manifest.json \
   --compare-threads 1,14 --repetitions 3 --memory-runs 0 \
   --timeout-seconds 120 --campaign-seconds 1800 --report two-qbf-pigeonhole.json

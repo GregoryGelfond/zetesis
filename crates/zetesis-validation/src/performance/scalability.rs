@@ -60,9 +60,12 @@ pub fn native_answers(mut base: native_json::Limits) -> native_json::Limits {
     base
 }
 
-/// Reviewed metadata for the default scalability fixtures.
+/// The scalability manifest: reviewed metadata for the default scalability
+/// fixtures, relative to the repository root.
+pub const MANIFEST_PATH: &str = "examples/scalability/manifest.json";
+/// SHA-256 of [`MANIFEST_PATH`].
 pub const MANIFEST_SHA256: &str =
-    "75b83b6666efe9563cdaaf2a1a15afef801987409954b960b486d3a20d898abe";
+    "837e4b4fa063da9dc99413954ed08528c500f1d0827081649da0c04eaaecdf7a";
 
 /// The clingo release the sealed scalability manifest records.
 ///
@@ -74,10 +77,10 @@ pub(crate) const SUDOKU_SHA256: &str =
     "9ee5cb65a0ad7e563af9378a46e04b3a19762850ce7cb476ad7d9adbe27466ef";
 pub(crate) const EINSTEIN_SHA256: &str =
     "d142a0b2f515954e6d4bbceeebac7f25f87f040ebc72897049c666dd9db1652b";
-/// The Sudoku workload's entry, relative to the examples directory.
-pub(crate) const SUDOKU_ENTRY: &str = "sudoku.lp";
-/// The optional Einstein workload's entry, relative to the examples directory.
-pub(crate) const EINSTEIN_ENTRY: &str = "einstein-riddle.lp";
+/// The Sudoku workload's entry, relative to the repository root.
+pub(crate) const SUDOKU_ENTRY: &str = "corpus/standalone/sudoku/variant-01.lp";
+/// The optional Einstein workload's entry, relative to the repository root.
+pub(crate) const EINSTEIN_ENTRY: &str = "corpus/standalone/einstein-riddle/variant-01.lp";
 
 /// One step of the suite, in its order; the optional Einstein case follows.
 pub(crate) enum Step {
@@ -159,16 +162,14 @@ fn unsupported(manifest: &Manifest) -> bool {
 
 fn fixtures(root: &Path, limits: WorkloadLimits) -> Result<Vec<Fixture>, Error> {
     let root = examples::Files::canonical(root).map_err(Error::Corpus)?;
-    let path =
-        examples::Files::confined(&root, "scalability/manifest.json").map_err(Error::Corpus)?;
+    let path = examples::Files::confined(&root, MANIFEST_PATH).map_err(Error::Corpus)?;
     let bytes = examples::Files::read(
         &path,
         limits.metadata_bytes,
         examples::Resource::ManifestBytes,
     )
     .map_err(Error::Corpus)?;
-    examples::Files::digest("scalability/manifest.json", &bytes, MANIFEST_SHA256)
-        .map_err(Error::Corpus)?;
+    examples::Files::digest(MANIFEST_PATH, &bytes, MANIFEST_SHA256).map_err(Error::Corpus)?;
     let manifest: Manifest = serde_json::from_slice(&bytes)
         .map_err(|error| Error::Corpus(examples::Error::Json(error)))?;
     if unsupported(&manifest) {
@@ -183,9 +184,9 @@ fn workload(
     size: i32,
     limits: WorkloadLimits,
 ) -> Result<Workload, Error> {
-    let entry = format!("scalability/{}", fixture.path);
+    let entry = &fixture.path;
     let amendment = ConstantAmendment {
-        source_path: &entry,
+        source_path: entry,
         name: &fixture.scaling_constant,
         expected: fixture.default_value,
         replacement: size,
@@ -193,7 +194,7 @@ fn workload(
     Workload::authored(
         AuthoredProgram {
             root,
-            entry: &entry,
+            entry,
             sha256: &fixture.source_sha256,
             contract: &fixture.contract,
         },
@@ -208,7 +209,7 @@ fn workload(
 
 /// Admit the reviewed parametric programs at their default sizes, with
 /// their original complete-family contracts.
-/// `root` is the repository's `examples` directory.
+/// `root` is the repository root.
 ///
 /// # Errors
 /// Refuses changed metadata/sources, unsupported syntax or admission limits.
@@ -221,7 +222,7 @@ pub fn defaults(root: &Path, limits: WorkloadLimits) -> Result<Vec<Workload>, Er
 
 /// Admit the authored Sudoku fixture with its unique complete grid display.
 /// Eight given digits per row make this a grounding and language workload,
-/// not a difficult Sudoku search instance. `root` is the examples directory.
+/// not a difficult Sudoku search instance. `root` is the repository root.
 ///
 /// # Errors
 /// Refuses changed source bytes, unsupported syntax or admission limits.
@@ -360,7 +361,8 @@ pub fn run_with_cancellation(
             "authored scalability requires the scalability suite",
         ));
     }
-    let corpus = examples::load(request.corpus, request.limits.corpus).map_err(Error::Corpus)?;
+    let corpus = examples::load(request.corpus, examples::CORRECTNESS, request.limits.corpus)
+        .map_err(Error::Corpus)?;
     let limits = WorkloadLimits {
         source_bytes: request.limits.corpus.source_bytes,
         total_source_bytes: request.limits.corpus.total_source_bytes,

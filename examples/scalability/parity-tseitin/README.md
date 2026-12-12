@@ -36,7 +36,7 @@ source and this complete default contract. With `odd=0` the same graph has
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/parity-tseitin/parity_tseitin.lp --all
+zetesis solve corpus/standalone/parity/variant-03.lp --all
 zetesis-bench run --workloads examples/scalability/parity-tseitin/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

@@ -50,32 +50,31 @@ the actual argument sequences.
 
 ### What runs
 
-The positional directory, the corpus, defaults to `examples/correctness`
+The positional directory, the corpus, defaults to `corpus`
 relative to the current directory. Supply the directory from a repository
 checkout when running elsewhere; the tool does not fetch or bundle these
 inputs.
 
 | `--suite` | Workloads |
 | --- | --- |
-| `corpus` (the default) | All 117 maintained cases: the 94-case correctness catalog, integrated Family Crossing, 13 of the 14 [reconstructed Vaelii-shaped workloads](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-reconstructed/README.md) and 9 [exact Vaelii test programs](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-exact/README.md) |
+| `corpus` (the default) | All 116 maintained cases: the 94-program correctness batch, 13 of the 14 [reconstructed Vaelii-shaped workloads](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-reconstructed/README.md) and 9 [exact Vaelii test programs](https://github.com/GregoryGelfond/zetesis/blob/main/examples/vaelii-exact/README.md) |
 | `baseline` | SEND, queens variant 02 and task allocation |
 | `queens` | The six unchanged eight-queens encodings |
 | `series` | The maintained 22 generated, constant-amended and original workloads |
 | `scalability` | Twenty authored and corpus workloads, with indexed formula joins and region search |
 
-`--case PATH` measures one case of the suite, named relative to the corpus
-directory; repeat it to measure several, in the order given. Family Crossing
-uses `--case family-crossing/integrated.lp`, relative to the enclosing
-`examples` directory. For `series`, use
+`--case PATH` measures one case of the suite, named by its path from the
+repository root, such as `corpus/standalone/send-money/variant-01.lp`; repeat
+it to measure several, in the order given. For `series`, use
 the workload entry path (including `generated/...`); a repeated amended entry
-such as `standalone/n-queens/variant-01.lp` selects both its ten- and eleven-queen
+such as `corpus/standalone/n-queens/variant-01.lp` selects both its ten- and eleven-queen
 cells in their series order. A case outside the suite is refused before anything
 launches. The scalability suite measures its
 own workloads and accepts no `--case`; it alone accepts `--examples`, its
-authored root, which defaults to `examples`, and `--include-einstein`, which
+authored root, which defaults to the repository root `.`, and `--include-einstein`, which
 adds the unchanged Einstein riddle as a twenty-first workload. Prime sieve at
 n=30/100/300 and subset sum at n=12/20/30 follow the established fourteen
-workloads; the 94-case correctness catalog is unchanged. The maintained
+workloads; the 94-program correctness batch is unchanged. The maintained
 Sudoku case has eight givens per row: it tests grounding and language handling,
 not difficult Sudoku search. The series suite raises the per-invocation,
 capture, evidence and native-decoder ceilings to the sizes of its records.
@@ -92,21 +91,18 @@ their matrix request; execution itself never raises supplied limits.
 
 ### The maintained corpus
 
-The ordinary `corpus` suite composes the pinned 94-case correctness catalog
-with `family-crossing/integrated.lp` from the enclosing examples directory.
-Family Crossing is one regular case in campaign totals and scorecards. Its
-three original source files and include spellings are preserved byte for byte;
-[its manifest](https://github.com/GregoryGelfond/zetesis/blob/main/examples/family-crossing/manifest.json) seals the graph
-and records complete optimal enumeration: all eight final ties at cost 29.
-Fresh clingo qualification must corroborate this expectation in each campaign,
-followed by the ordinary full native-model and selected-output comparisons.
-A best incumbent, cost alone or an interrupted enumeration cannot qualify it.
-
-The original catalog and its correctness-gate population remain 94 cases.
-Historical 94-case performance reports keep that population; do not combine
-them with a separately timed Family Crossing run to claim a new 95-case total.
-Reports of the 95-case corpus likewise keep that population. A current
-whole-corpus comparison runs all 117 cases under one recorded plan.
+The ordinary `corpus` suite composes the 94-program
+[correctness batch](https://github.com/GregoryGelfond/zetesis/blob/main/corpus/batches/correctness.json)
+with the two Vaelii bundles below, 116 cases under one recorded plan. Each
+batch program carries its contract in its own header, and the
+[corpus index](https://github.com/GregoryGelfond/zetesis/blob/main/corpus/index.json)
+seals every file the batch reads. Fresh clingo qualification must corroborate
+each contract in each campaign, followed by the ordinary full native-model and
+selected-output comparisons. A best incumbent, cost alone or an interrupted
+enumeration cannot qualify a case.
+Historical reports keep their own populations: the 94-case catalog, the
+95-case corpus with Family Crossing and the 117-case corpus with the Vaelii
+bundles. Do not combine separately timed runs to claim a new total.
 Vaelii programs that exceed the corpus child timeout or capture limit (the
 exact 90-vertex cover and 13-pigeon pigeonhole, and reconstructed `sg1k`)
 stay in the separately selected `examples/vaelii-slow/manifest.json`
@@ -157,8 +153,8 @@ source files. Its `sources` list names authored inputs by `id`, `root`, `entry`,
 `authored` names a `source` and `amendments`; `corpus` names an `entry` and
 `amendments`; `generated` names an existing lowercase family and its `size`.
 An amendment contains `source_path`, `name`, `expected` and `replacement`.
-The optional `catalog` supplies the pinned correctness catalog for corpus
-amendments. It and authored roots resolve relative to the manifest. Before
+The optional `catalog` names the repository root whose correctness batch
+supplies corpus amendments. It and authored roots resolve relative to the manifest. Before
 materialization, a corpus workload must also match the campaign's catalog
 identity, original contract and complete source closure.
 

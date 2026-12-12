@@ -1,18 +1,18 @@
 //! Authored parity sources retain their facts, full families and root receipts.
 
 use super::*;
-use zetesis_test_support::repository::examples;
+use zetesis_test_support::repository;
 use zetesis_validation::{
     answers::native_json,
     examples::{Edit, derive_source},
 };
 
-const TSEITIN: &str = "scalability/parity-tseitin/parity_tseitin.lp";
-const CHAIN: &str = "scalability/parity-chain/parity_chain.lp";
-const MIXED: &str = "scalability/parity-mixed/parity_mixed.lp";
+const TSEITIN: &str = "corpus/standalone/parity/variant-03.lp";
+const CHAIN: &str = "corpus/standalone/parity/variant-01.lp";
+const MIXED: &str = "corpus/standalone/parity/variant-02.lp";
 
 fn source(path: &str) -> String {
-    std::fs::read_to_string(examples().join(path)).unwrap()
+    std::fs::read_to_string(repository::root().join(path)).unwrap()
 }
 
 fn even_source(path: &str, name: &str) -> String {

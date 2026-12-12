@@ -286,653 +286,653 @@ fn absolute_include_paths_remain_absolute() {
     );
 }
 
-// Snapshot of the correctness examples' cases and include closures, as
-// examples/correctness/manifest.json records them.
+// Snapshot of the correctness batch's programs and include closures, as
+// corpus/index.json records them for the ids of corpus/batches/correctness.json.
 // This deliberately uses no JSON/runtime dependency in the source boundary.
 const CORPUS_CASES: &[(&str, &[&str])] = &[
     (
-        "scenarios/equality-generalized-tsp/01-basic.lp",
+        "corpus/instances/equality-generalized-tsp/01-basic.lp",
         &[
-            "scenarios/equality-generalized-tsp/01-basic.lp",
-            "encodings/equality-generalized-tsp/egtsp.lp",
+            "corpus/instances/equality-generalized-tsp/01-basic.lp",
+            "corpus/domains/equality-generalized-tsp/egtsp.lp",
         ],
     ),
     (
-        "scenarios/equality-generalized-tsp/02-larger.lp",
+        "corpus/instances/equality-generalized-tsp/02-larger.lp",
         &[
-            "scenarios/equality-generalized-tsp/02-larger.lp",
-            "encodings/equality-generalized-tsp/egtsp.lp",
+            "corpus/instances/equality-generalized-tsp/02-larger.lp",
+            "corpus/domains/equality-generalized-tsp/egtsp.lp",
         ],
     ),
     (
-        "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+        "corpus/instances/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
         &[
-            "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
-            "encodings/equality-generalized-tsp/egtsp.lp",
+            "corpus/instances/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+            "corpus/domains/equality-generalized-tsp/egtsp.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/01-basic.lp",
+        "corpus/instances/shortest-path/variant-01/01-basic.lp",
         &[
-            "scenarios/shortest-path/variant-01/01-basic.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/01-basic.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/02-start-equals-end.lp",
+        "corpus/instances/shortest-path/variant-01/02-start-equals-end.lp",
         &[
-            "scenarios/shortest-path/variant-01/02-start-equals-end.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/02-start-equals-end.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
+        "corpus/instances/shortest-path/variant-01/03-zero-cost-detour.lp",
         &[
-            "scenarios/shortest-path/variant-01/03-zero-cost-detour.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/03-zero-cost-detour.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/04-no-path.lp",
+        "corpus/instances/shortest-path/variant-01/04-no-path.lp",
         &[
-            "scenarios/shortest-path/variant-01/04-no-path.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/04-no-path.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/05-multi-path.lp",
+        "corpus/instances/shortest-path/variant-01/05-multi-path.lp",
         &[
-            "scenarios/shortest-path/variant-01/05-multi-path.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/05-multi-path.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/06-layered-dag.lp",
+        "corpus/instances/shortest-path/variant-01/06-layered-dag.lp",
         &[
-            "scenarios/shortest-path/variant-01/06-layered-dag.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/06-layered-dag.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/07-cycles.lp",
+        "corpus/instances/shortest-path/variant-01/07-cycles.lp",
         &[
-            "scenarios/shortest-path/variant-01/07-cycles.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/07-cycles.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-01/08-negative-weights.lp",
+        "corpus/instances/shortest-path/variant-01/08-negative-weights.lp",
         &[
-            "scenarios/shortest-path/variant-01/08-negative-weights.lp",
-            "encodings/shortest-path/variant-01.lp",
+            "corpus/instances/shortest-path/variant-01/08-negative-weights.lp",
+            "corpus/domains/shortest-path/variant-01.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/01-basic.lp",
+        "corpus/instances/shortest-path/variant-02/01-basic.lp",
         &[
-            "scenarios/shortest-path/variant-02/01-basic.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/01-basic.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/02-start-equals-end.lp",
+        "corpus/instances/shortest-path/variant-02/02-start-equals-end.lp",
         &[
-            "scenarios/shortest-path/variant-02/02-start-equals-end.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/02-start-equals-end.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
+        "corpus/instances/shortest-path/variant-02/03-before-forces-detour.lp",
         &[
-            "scenarios/shortest-path/variant-02/03-before-forces-detour.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/03-before-forces-detour.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
+        "corpus/instances/shortest-path/variant-02/04-after-forces-extension.lp",
         &[
-            "scenarios/shortest-path/variant-02/04-after-forces-extension.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/04-after-forces-extension.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
+        "corpus/instances/shortest-path/variant-02/05-ordering-unsat.lp",
         &[
-            "scenarios/shortest-path/variant-02/05-ordering-unsat.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/05-ordering-unsat.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
+        "corpus/instances/shortest-path/variant-02/06-layered-dag-before.lp",
         &[
-            "scenarios/shortest-path/variant-02/06-layered-dag-before.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/06-layered-dag-before.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
+        "corpus/instances/shortest-path/variant-02/07-layered-dag-before-after.lp",
         &[
-            "scenarios/shortest-path/variant-02/07-layered-dag-before-after.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/07-layered-dag-before-after.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+        "corpus/instances/shortest-path/variant-02/08-tie-break-under-ordering.lp",
         &[
-            "scenarios/shortest-path/variant-02/08-tie-break-under-ordering.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/08-tie-break-under-ordering.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-02/09-negative-weights.lp",
+        "corpus/instances/shortest-path/variant-02/09-negative-weights.lp",
         &[
-            "scenarios/shortest-path/variant-02/09-negative-weights.lp",
-            "encodings/shortest-path/variant-02.lp",
+            "corpus/instances/shortest-path/variant-02/09-negative-weights.lp",
+            "corpus/domains/shortest-path/variant-02.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/01-basic.lp",
+        "corpus/instances/shortest-path/variant-03/01-basic.lp",
         &[
-            "scenarios/shortest-path/variant-03/01-basic.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/01-basic.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/02-start-equals-end.lp",
+        "corpus/instances/shortest-path/variant-03/02-start-equals-end.lp",
         &[
-            "scenarios/shortest-path/variant-03/02-start-equals-end.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/02-start-equals-end.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
+        "corpus/instances/shortest-path/variant-03/03-budget-forces-detour.lp",
         &[
-            "scenarios/shortest-path/variant-03/03-budget-forces-detour.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/03-budget-forces-detour.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+        "corpus/instances/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
         &[
-            "scenarios/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/04-cost-at-cap-allowed.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/05-budget-unsat.lp",
+        "corpus/instances/shortest-path/variant-03/05-budget-unsat.lp",
         &[
-            "scenarios/shortest-path/variant-03/05-budget-unsat.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/05-budget-unsat.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
+        "corpus/instances/shortest-path/variant-03/06-layered-dag-cap.lp",
         &[
-            "scenarios/shortest-path/variant-03/06-layered-dag-cap.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/06-layered-dag-cap.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+        "corpus/instances/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
         &[
-            "scenarios/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/07-layered-dag-tight-cap.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
+        "corpus/instances/shortest-path/variant-03/08-tie-break-under-cap.lp",
         &[
-            "scenarios/shortest-path/variant-03/08-tie-break-under-cap.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/08-tie-break-under-cap.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-03/09-negative-weights.lp",
+        "corpus/instances/shortest-path/variant-03/09-negative-weights.lp",
         &[
-            "scenarios/shortest-path/variant-03/09-negative-weights.lp",
-            "encodings/shortest-path/variant-03.lp",
+            "corpus/instances/shortest-path/variant-03/09-negative-weights.lp",
+            "corpus/domains/shortest-path/variant-03.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/01-basic.lp",
+        "corpus/instances/shortest-path/variant-04/01-basic.lp",
         &[
-            "scenarios/shortest-path/variant-04/01-basic.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/01-basic.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/02-start-equals-end.lp",
+        "corpus/instances/shortest-path/variant-04/02-start-equals-end.lp",
         &[
-            "scenarios/shortest-path/variant-04/02-start-equals-end.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/02-start-equals-end.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+        "corpus/instances/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
         &[
-            "scenarios/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/03-before-forces-detour-within-budget.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
+        "corpus/instances/shortest-path/variant-04/04-ordering-violates-budget.lp",
         &[
-            "scenarios/shortest-path/variant-04/04-ordering-violates-budget.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/04-ordering-violates-budget.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
+        "corpus/instances/shortest-path/variant-04/05-after-and-budget-interact.lp",
         &[
-            "scenarios/shortest-path/variant-04/05-after-and-budget-interact.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/05-after-and-budget-interact.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+        "corpus/instances/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
         &[
-            "scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
+        "corpus/instances/shortest-path/variant-04/07-layered-dag-combined.lp",
         &[
-            "scenarios/shortest-path/variant-04/07-layered-dag-combined.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/07-layered-dag-combined.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+        "corpus/instances/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
         &[
-            "scenarios/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/08-tie-break-under-ordering-and-cap.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/shortest-path/variant-04/09-negative-weights.lp",
+        "corpus/instances/shortest-path/variant-04/09-negative-weights.lp",
         &[
-            "scenarios/shortest-path/variant-04/09-negative-weights.lp",
-            "encodings/shortest-path/variant-04.lp",
+            "corpus/instances/shortest-path/variant-04/09-negative-weights.lp",
+            "corpus/domains/shortest-path/variant-04.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-01/01-basic.lp",
+        "corpus/instances/task-allocation/variant-01/01-basic.lp",
         &[
-            "scenarios/task-allocation/variant-01/01-basic.lp",
-            "encodings/task-allocation/variant-01.lp",
+            "corpus/instances/task-allocation/variant-01/01-basic.lp",
+            "corpus/domains/task-allocation/variant-01.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-01/02-agent-reuse.lp",
+        "corpus/instances/task-allocation/variant-01/02-agent-reuse.lp",
         &[
-            "scenarios/task-allocation/variant-01/02-agent-reuse.lp",
-            "encodings/task-allocation/variant-01.lp",
+            "corpus/instances/task-allocation/variant-01/02-agent-reuse.lp",
+            "corpus/domains/task-allocation/variant-01.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
+        "corpus/instances/task-allocation/variant-01/03-selective-compatibility.lp",
         &[
-            "scenarios/task-allocation/variant-01/03-selective-compatibility.lp",
-            "encodings/task-allocation/variant-01.lp",
+            "corpus/instances/task-allocation/variant-01/03-selective-compatibility.lp",
+            "corpus/domains/task-allocation/variant-01.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+        "corpus/instances/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
         &[
-            "scenarios/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
-            "encodings/task-allocation/variant-01.lp",
+            "corpus/instances/task-allocation/variant-01/04-no-compatible-agent-unsat.lp",
+            "corpus/domains/task-allocation/variant-01.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-01/05-larger-mix.lp",
+        "corpus/instances/task-allocation/variant-01/05-larger-mix.lp",
         &[
-            "scenarios/task-allocation/variant-01/05-larger-mix.lp",
-            "encodings/task-allocation/variant-01.lp",
+            "corpus/instances/task-allocation/variant-01/05-larger-mix.lp",
+            "corpus/domains/task-allocation/variant-01.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-02/01-basic.lp",
+        "corpus/instances/task-allocation/variant-02/01-basic.lp",
         &[
-            "scenarios/task-allocation/variant-02/01-basic.lp",
-            "encodings/task-allocation/variant-02.lp",
+            "corpus/instances/task-allocation/variant-02/01-basic.lp",
+            "corpus/domains/task-allocation/variant-02.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
+        "corpus/instances/task-allocation/variant-02/02-makespan-tiebreak.lp",
         &[
-            "scenarios/task-allocation/variant-02/02-makespan-tiebreak.lp",
-            "encodings/task-allocation/variant-02.lp",
+            "corpus/instances/task-allocation/variant-02/02-makespan-tiebreak.lp",
+            "corpus/domains/task-allocation/variant-02.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-02/03-cost-dominates.lp",
+        "corpus/instances/task-allocation/variant-02/03-cost-dominates.lp",
         &[
-            "scenarios/task-allocation/variant-02/03-cost-dominates.lp",
-            "encodings/task-allocation/variant-02.lp",
+            "corpus/instances/task-allocation/variant-02/03-cost-dominates.lp",
+            "corpus/domains/task-allocation/variant-02.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+        "corpus/instances/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
         &[
-            "scenarios/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
-            "encodings/task-allocation/variant-02.lp",
+            "corpus/instances/task-allocation/variant-02/04-no-compatible-agent-unsat.lp",
+            "corpus/domains/task-allocation/variant-02.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-02/05-larger-mix.lp",
+        "corpus/instances/task-allocation/variant-02/05-larger-mix.lp",
         &[
-            "scenarios/task-allocation/variant-02/05-larger-mix.lp",
-            "encodings/task-allocation/variant-02.lp",
+            "corpus/instances/task-allocation/variant-02/05-larger-mix.lp",
+            "corpus/domains/task-allocation/variant-02.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-03/01-basic.lp",
+        "corpus/instances/task-allocation/variant-03/01-basic.lp",
         &[
-            "scenarios/task-allocation/variant-03/01-basic.lp",
-            "encodings/task-allocation/variant-03.lp",
+            "corpus/instances/task-allocation/variant-03/01-basic.lp",
+            "corpus/domains/task-allocation/variant-03.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-03/02-multiple-groups.lp",
+        "corpus/instances/task-allocation/variant-03/02-multiple-groups.lp",
         &[
-            "scenarios/task-allocation/variant-03/02-multiple-groups.lp",
-            "encodings/task-allocation/variant-03.lp",
+            "corpus/instances/task-allocation/variant-03/02-multiple-groups.lp",
+            "corpus/domains/task-allocation/variant-03.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+        "corpus/instances/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
         &[
-            "scenarios/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-            "encodings/task-allocation/variant-03.lp",
+            "corpus/instances/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
+            "corpus/domains/task-allocation/variant-03.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+        "corpus/instances/task-allocation/variant-03/04-incompatible-group-unsat.lp",
         &[
-            "scenarios/task-allocation/variant-03/04-incompatible-group-unsat.lp",
-            "encodings/task-allocation/variant-03.lp",
+            "corpus/instances/task-allocation/variant-03/04-incompatible-group-unsat.lp",
+            "corpus/domains/task-allocation/variant-03.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-03/05-larger-mix.lp",
+        "corpus/instances/task-allocation/variant-03/05-larger-mix.lp",
         &[
-            "scenarios/task-allocation/variant-03/05-larger-mix.lp",
-            "encodings/task-allocation/variant-03.lp",
+            "corpus/instances/task-allocation/variant-03/05-larger-mix.lp",
+            "corpus/domains/task-allocation/variant-03.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-04/01-basic.lp",
+        "corpus/instances/task-allocation/variant-04/01-basic.lp",
         &[
-            "scenarios/task-allocation/variant-04/01-basic.lp",
-            "encodings/task-allocation/variant-04.lp",
+            "corpus/instances/task-allocation/variant-04/01-basic.lp",
+            "corpus/domains/task-allocation/variant-04.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-04/02-precedence.lp",
+        "corpus/instances/task-allocation/variant-04/02-precedence.lp",
         &[
-            "scenarios/task-allocation/variant-04/02-precedence.lp",
-            "encodings/task-allocation/variant-04.lp",
+            "corpus/instances/task-allocation/variant-04/02-precedence.lp",
+            "corpus/domains/task-allocation/variant-04.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-04/03-agent-serialization.lp",
+        "corpus/instances/task-allocation/variant-04/03-agent-serialization.lp",
         &[
-            "scenarios/task-allocation/variant-04/03-agent-serialization.lp",
-            "encodings/task-allocation/variant-04.lp",
+            "corpus/instances/task-allocation/variant-04/03-agent-serialization.lp",
+            "corpus/domains/task-allocation/variant-04.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+        "corpus/instances/task-allocation/variant-04/04-window-too-tight-unsat.lp",
         &[
-            "scenarios/task-allocation/variant-04/04-window-too-tight-unsat.lp",
-            "encodings/task-allocation/variant-04.lp",
+            "corpus/instances/task-allocation/variant-04/04-window-too-tight-unsat.lp",
+            "corpus/domains/task-allocation/variant-04.lp",
         ],
     ),
     (
-        "scenarios/task-allocation/variant-04/05-larger-mix.lp",
+        "corpus/instances/task-allocation/variant-04/05-larger-mix.lp",
         &[
-            "scenarios/task-allocation/variant-04/05-larger-mix.lp",
-            "encodings/task-allocation/variant-04.lp",
+            "corpus/instances/task-allocation/variant-04/05-larger-mix.lp",
+            "corpus/domains/task-allocation/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-01/01-basic.lp",
+        "corpus/instances/traveling-salesman/variant-01/01-basic.lp",
         &[
-            "scenarios/traveling-salesman/variant-01/01-basic.lp",
-            "encodings/traveling-salesman/variant-01.lp",
+            "corpus/instances/traveling-salesman/variant-01/01-basic.lp",
+            "corpus/domains/traveling-salesman/variant-01.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
+        "corpus/instances/traveling-salesman/variant-01/02-multiple-tours.lp",
         &[
-            "scenarios/traveling-salesman/variant-01/02-multiple-tours.lp",
-            "encodings/traveling-salesman/variant-01.lp",
+            "corpus/instances/traveling-salesman/variant-01/02-multiple-tours.lp",
+            "corpus/domains/traveling-salesman/variant-01.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
+        "corpus/instances/traveling-salesman/variant-01/03-asymmetric.lp",
         &[
-            "scenarios/traveling-salesman/variant-01/03-asymmetric.lp",
-            "encodings/traveling-salesman/variant-01.lp",
+            "corpus/instances/traveling-salesman/variant-01/03-asymmetric.lp",
+            "corpus/domains/traveling-salesman/variant-01.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-01/04-subtour-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-01/04-subtour-unsat.lp",
-            "encodings/traveling-salesman/variant-01.lp",
+            "corpus/instances/traveling-salesman/variant-01/04-subtour-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-01.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-01/05-ring.lp",
+        "corpus/instances/traveling-salesman/variant-01/05-ring.lp",
         &[
-            "scenarios/traveling-salesman/variant-01/05-ring.lp",
-            "encodings/traveling-salesman/variant-01.lp",
+            "corpus/instances/traveling-salesman/variant-01/05-ring.lp",
+            "corpus/domains/traveling-salesman/variant-01.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/01-basic.lp",
+        "corpus/instances/traveling-salesman/variant-02/01-basic.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/01-basic.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/01-basic.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
+        "corpus/instances/traveling-salesman/variant-02/02-single-salesman.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/02-single-salesman.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/02-single-salesman.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/03-too-many-salesmen-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
+        "corpus/instances/traveling-salesman/variant-02/04-equal-cost-split.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/04-equal-cost-split.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/04-equal-cost-split.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+        "corpus/instances/traveling-salesman/variant-02/05-larger-asymmetric.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/05-larger-asymmetric.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
+        "corpus/instances/traveling-salesman/variant-02/06-unreachable-edge.lp",
         &[
-            "scenarios/traveling-salesman/variant-02/06-unreachable-edge.lp",
-            "encodings/traveling-salesman/variant-02.lp",
+            "corpus/instances/traveling-salesman/variant-02/06-unreachable-edge.lp",
+            "corpus/domains/traveling-salesman/variant-02.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/01-basic.lp",
+        "corpus/instances/traveling-salesman/variant-03/01-basic.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/01-basic.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/01-basic.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
+        "corpus/instances/traveling-salesman/variant-03/02-single-salesman.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/02-single-salesman.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/02-single-salesman.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/03-depot-crossing-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
+        "corpus/instances/traveling-salesman/variant-03/04-equal-cost-split.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/04-equal-cost-split.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/04-equal-cost-split.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
+        "corpus/instances/traveling-salesman/variant-03/05-larger-three-depots.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/05-larger-three-depots.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/05-larger-three-depots.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
+        "corpus/instances/traveling-salesman/variant-03/06-unreachable-edge.lp",
         &[
-            "scenarios/traveling-salesman/variant-03/06-unreachable-edge.lp",
-            "encodings/traveling-salesman/variant-03.lp",
+            "corpus/instances/traveling-salesman/variant-03/06-unreachable-edge.lp",
+            "corpus/domains/traveling-salesman/variant-03.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/01-basic.lp",
+        "corpus/instances/traveling-salesman/variant-04/01-basic.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/01-basic.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/01-basic.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
+        "corpus/instances/traveling-salesman/variant-04/02-single-salesman.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/02-single-salesman.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/02-single-salesman.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/03-window-too-tight-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/04-depot-window-too-tight-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+        "corpus/instances/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
+        "corpus/instances/traveling-salesman/variant-04/06-unreachable-edge.lp",
         &[
-            "scenarios/traveling-salesman/variant-04/06-unreachable-edge.lp",
-            "encodings/traveling-salesman/variant-04.lp",
+            "corpus/instances/traveling-salesman/variant-04/06-unreachable-edge.lp",
+            "corpus/domains/traveling-salesman/variant-04.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/01-basic.lp",
+        "corpus/instances/traveling-salesman/variant-05/01-basic.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/01-basic.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/01-basic.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+        "corpus/instances/traveling-salesman/variant-05/02-tight-bound-exact.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/02-tight-bound-exact.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+        "corpus/instances/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/03-revisit-too-tight-unsat.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+        "corpus/instances/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+        "corpus/instances/traveling-salesman/variant-05/05-three-depots-mixed.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/05-three-depots-mixed.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
+        "corpus/instances/traveling-salesman/variant-05/06-unreachable-edge.lp",
         &[
-            "scenarios/traveling-salesman/variant-05/06-unreachable-edge.lp",
-            "encodings/traveling-salesman/variant-05.lp",
+            "corpus/instances/traveling-salesman/variant-05/06-unreachable-edge.lp",
+            "corpus/domains/traveling-salesman/variant-05.lp",
         ],
     ),
     (
-        "standalone/n-queens/variant-01.lp",
-        &["standalone/n-queens/variant-01.lp"],
+        "corpus/standalone/n-queens/variant-01.lp",
+        &["corpus/standalone/n-queens/variant-01.lp"],
     ),
     (
-        "standalone/n-queens/variant-02.lp",
-        &["standalone/n-queens/variant-02.lp"],
+        "corpus/standalone/n-queens/variant-02.lp",
+        &["corpus/standalone/n-queens/variant-02.lp"],
     ),
     (
-        "standalone/n-queens/variant-03.lp",
-        &["standalone/n-queens/variant-03.lp"],
+        "corpus/standalone/n-queens/variant-03.lp",
+        &["corpus/standalone/n-queens/variant-03.lp"],
     ),
     (
-        "standalone/n-queens/variant-04.lp",
-        &["standalone/n-queens/variant-04.lp"],
+        "corpus/standalone/n-queens/variant-04.lp",
+        &["corpus/standalone/n-queens/variant-04.lp"],
     ),
     (
-        "standalone/n-queens/variant-05.lp",
-        &["standalone/n-queens/variant-05.lp"],
+        "corpus/standalone/n-queens/variant-05.lp",
+        &["corpus/standalone/n-queens/variant-05.lp"],
     ),
     (
-        "standalone/n-queens/variant-06.lp",
-        &["standalone/n-queens/variant-06.lp"],
+        "corpus/standalone/n-queens/variant-06.lp",
+        &["corpus/standalone/n-queens/variant-06.lp"],
     ),
     (
-        "standalone/send-money/send-money.lp",
-        &["standalone/send-money/send-money.lp"],
+        "corpus/standalone/send-money/variant-01.lp",
+        &["corpus/standalone/send-money/variant-01.lp"],
     ),
 ];
 
 #[test]
 fn correctness_entry_graphs_load_with_original_source_identity() {
     use std::collections::BTreeSet;
-    let root = repository::correctness()
+    let root = repository::root()
         .canonicalize()
         .expect("correctness examples root");
     assert_eq!(CORPUS_CASES.len(), 94);

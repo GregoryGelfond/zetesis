@@ -15,11 +15,12 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
-        let original = repository::upstream().join("curated");
+        let original = repository::root();
         let admitted = curated::open(&original, curated::Limits::default()).unwrap();
         let root = directory.path().join("corpus");
         fs::create_dir(&root).unwrap();
-        for name in ["manifest.json", "LICENSE.md"] {
+        for name in [curated::MANIFEST_PATH, curated::LICENSE_PATH] {
+            fs::create_dir_all(root.join(name).parent().unwrap()).unwrap();
             fs::copy(original.join(name), root.join(name)).unwrap();
         }
         for case in admitted.cases() {
@@ -62,8 +63,11 @@ fn admitted_input_changes_are_refused_before_execution_sealing() {
     let original = seals(&fixture.corpus, &fixture.request()).unwrap();
     assert_eq!(original.len(), fixture.corpus.cases().len() + 4);
     for (name, reason) in [
-        ("manifest.json", "manifest changed after verification"),
-        ("LICENSE.md", "license changed after verification"),
+        (
+            curated::MANIFEST_PATH,
+            "manifest changed after verification",
+        ),
+        (curated::LICENSE_PATH, "license changed after verification"),
         (
             fixture.corpus.cases()[0].path(),
             "source changed after verification",

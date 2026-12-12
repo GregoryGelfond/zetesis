@@ -66,7 +66,12 @@ fn cancelled_typed_selection_keeps_every_position() {
 fn typed_selection_mutation_invalidates_existing_seals() {
     let fixture = Fixture::new();
     let (path, workloads) = typed(&fixture);
-    let corpus = examples::load(&fixture.corpus, examples::Limits::default()).unwrap();
+    let corpus = examples::load(
+        &fixture.corpus,
+        examples::CORRECTNESS,
+        examples::Limits::default(),
+    )
+    .unwrap();
     let before = seal_inputs(
         &corpus,
         &BTreeSet::new(),

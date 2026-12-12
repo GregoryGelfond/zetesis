@@ -80,7 +80,7 @@ const AUTHORED: [(&str, &[ConstantChange]); 45] = [
 
 pub(super) fn workloads(expected: &[Value]) -> Vec<Workload> {
     let mut result = Vec::new();
-    for ((directory, specifications), record) in AUTHORED.iter().zip(expected) {
+    for ((_source, specifications), record) in AUTHORED.iter().zip(expected) {
         let entry = record["entry"].as_str().unwrap();
         let contract: examples::Contract =
             serde_json::from_value(record["default_contract"].clone()).unwrap();
@@ -96,7 +96,7 @@ pub(super) fn workloads(expected: &[Value]) -> Vec<Workload> {
         result.push(
             Workload::authored(
                 AuthoredProgram {
-                    root: &repository::examples().join("scalability").join(directory),
+                    root: &repository::root(),
                     entry,
                     sha256: record["sources"][0]["base_sha256"].as_str().unwrap(),
                     contract: &contract,
@@ -107,7 +107,12 @@ pub(super) fn workloads(expected: &[Value]) -> Vec<Workload> {
             .unwrap(),
         );
     }
-    let corpus = examples::load(&repository::correctness(), examples::Limits::default()).unwrap();
+    let corpus = examples::load(
+        &repository::root(),
+        examples::CORRECTNESS,
+        examples::Limits::default(),
+    )
+    .unwrap();
     for (variant, sizes) in [
         (1, &[4, 5, 6][..]),
         (3, &[4, 5, 6][..]),
@@ -116,7 +121,7 @@ pub(super) fn workloads(expected: &[Value]) -> Vec<Workload> {
         (5, &[4, 5][..]),
         (6, &[4, 5][..]),
     ] {
-        let entry = format!("standalone/n-queens/variant-{variant:02}.lp");
+        let entry = format!("corpus/standalone/n-queens/variant-{variant:02}.lp");
         for &replacement in sizes {
             result.push(
                 Workload::amended(

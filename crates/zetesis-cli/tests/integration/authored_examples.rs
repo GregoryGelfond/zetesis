@@ -2,7 +2,7 @@
 use clap::Parser;
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{Completion, Options, run_with_diagnostics};
-use zetesis_test_support::repository::examples as root;
+use zetesis_test_support::repository::root;
 use zetesis_validation::{
     answers::native_json,
     performance::{
@@ -16,15 +16,17 @@ fn check(workload: &Workload) {
     check_source(&root().join(workload.entry()), workload);
 }
 
-/// A contributed workload's default, solved from the directory its manifest
-/// names as the workload's root.
+/// A contributed workload's default, named by its manifest's directory under
+/// `examples/` and solved from the corpus program the manifest names.
 fn check_bundle(directory: &str) {
-    let directory = root().join(directory);
-    let mut workloads =
-        bundles::load(&directory.join("manifest.json"), WorkloadLimits::default()).unwrap();
+    let manifest = root()
+        .join("examples")
+        .join(directory)
+        .join("manifest.json");
+    let mut workloads = bundles::load(&manifest, WorkloadLimits::default()).unwrap();
     assert_eq!(workloads.len(), 1);
     let workload = workloads.pop().unwrap();
-    check_source(&directory.join(workload.entry()), &workload);
+    check(&workload);
 }
 
 fn check_source(path: &std::path::Path, workload: &Workload) {

@@ -43,14 +43,15 @@ pub fn run_with_cancellation(
     cancelled: &std::sync::atomic::AtomicBool,
 ) -> Result<matrix::Report, Error> {
     if request.plan.suite() == matrix::Suite::Corpus {
-        let catalog =
-            crate::examples::load(request.corpus, request.limits.corpus).map_err(Error::Corpus)?;
-        let root = catalog.root().parent().ok_or(Error::Configuration(
-            "the correctness catalog has no enclosing examples directory",
-        ))?;
+        let catalog = crate::examples::load(
+            request.corpus,
+            crate::examples::CORRECTNESS,
+            request.limits.corpus,
+        )
+        .map_err(Error::Corpus)?;
         let workloads = corpus::workloads(
             &catalog,
-            root,
+            catalog.root(),
             matrix::WorkloadLimits {
                 source_bytes: request.limits.corpus.source_bytes,
                 total_source_bytes: request.limits.corpus.total_source_bytes,
@@ -60,8 +61,12 @@ pub fn run_with_cancellation(
         )?;
         matrix::run_selected_workloads_with_cancellation(request, &workloads, invocation, cancelled)
     } else if request.plan.suite() == matrix::Suite::Series {
-        let corpus =
-            crate::examples::load(request.corpus, request.limits.corpus).map_err(Error::Corpus)?;
+        let corpus = crate::examples::load(
+            request.corpus,
+            crate::examples::CORRECTNESS,
+            request.limits.corpus,
+        )
+        .map_err(Error::Corpus)?;
         let workloads = series::workloads(&corpus, matrix::WorkloadLimits::default())?;
         matrix::run_selected_workloads_with_cancellation(request, &workloads, invocation, cancelled)
     } else {

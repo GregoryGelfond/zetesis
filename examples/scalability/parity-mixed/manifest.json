@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "parity_mixed.lp",
+      "entry": "corpus/standalone/parity/variant-02.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -40,7 +40,7 @@
       },
       "files": [
         {
-          "path": "parity_mixed.lp",
+          "path": "corpus/standalone/parity/variant-02.lp",
           "sha256": "850168bb72c8068b6f9e067400a688293df88b5187409093c1be88754cbd80fe",
           "includes": []
         }

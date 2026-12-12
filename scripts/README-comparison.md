@@ -4,11 +4,11 @@ Use the installed `zetesis-bench run` command in a quiet measurement window afte
 qualification. Sources, solver executables and report destinations are explicit:
 
 ```sh
-zetesis-bench run examples/correctness --suite baseline \
+zetesis-bench run corpus --suite baseline \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report /new/path/baseline.json
 
-zetesis-bench run examples/correctness \
+zetesis-bench run corpus \
   --case scenarios/shortest-path/variant-01/01-basic.lp \
   --case standalone/send-money/send-money.lp \
   --memory-runs 5 --warmups 3 --repetitions 21 \
@@ -69,7 +69,7 @@ and stay with their builds. The amended cells have no recorded contract, so
 they need clingo. Then derive the retained comparison:
 
 ```sh
-zetesis-bench run examples/correctness --suite series \
+zetesis-bench run corpus --suite series \
   --warmups 1 --repetitions 3 --timeout-seconds 30 --campaign-seconds 3600 \
   --zetesis /path/to/zetesis --clingo /path/to/clingo \
   --report /new/path/series-after.json

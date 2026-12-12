@@ -318,7 +318,7 @@ fn source_json_is_accepted_by_canonical_telemetry() {
         ("a. b :- a.", 1),
         ("a. :- a.", 0),
         (
-            include_str!("../../../../examples/scalability/prime-sieve.lp"),
+            include_str!("../../../../corpus/standalone/prime-sieve/variant-01.lp"),
             1,
         ),
     ] {

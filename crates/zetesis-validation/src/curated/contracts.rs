@@ -120,7 +120,10 @@ fn identity(
         .filter(|&byte| byte == b'\n')
         .count();
     if case.id != identity
-        || case.path != format!("programs/{}.lp", case.id)
+        || !case.path.starts_with("corpus/")
+        || !std::path::Path::new(&case.path)
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("lp"))
         || case.license != "MIT"
         || !origins.contains_key(origin.source_file.as_str())
         || origin.assertion_ordinal == 0

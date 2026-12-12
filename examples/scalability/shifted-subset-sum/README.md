@@ -13,14 +13,14 @@ of three or more items exceeds either target.
 These cases distinguish an unattainable sum from its surrounding numeric
 interval. Adjacent weights have greatest common divisor one, so divisibility
 alone cannot rule out the impossible target. The original
-[subset-sum example](../subset-sum.lp) remains a complementary case with
+[subset-sum example](../../../corpus/standalone/subset-sum/variant-01.lp) remains a complementary case with
 weights `1..n`.
 
 [manifest.json](manifest.json) seals the unchanged source and its complete
 zero-answer default contract. From the repository root:
 
 ```sh
-zetesis solve examples/scalability/shifted-subset-sum/subset_sum.lp --all
+zetesis solve corpus/standalone/subset-sum/variant-02.lp --all
 zetesis-bench run --workloads examples/scalability/shifted-subset-sum/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

@@ -5,18 +5,20 @@ use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
-use zetesis_test_support::repository::upstream as upstream_root;
+use zetesis_test_support::repository;
+use zetesis_validation::corpus_index;
 use zetesis_validation::curated::{self, Corpus, Error, Limits, Resource};
 
+/// The repository root, which holds the curated manifest and its programs.
 fn curated_root() -> PathBuf {
-    upstream_root().join("curated")
+    repository::root()
 }
 fn verified() -> Corpus {
     curated::open(&curated_root(), Limits::default()).unwrap()
 }
 fn isolated() -> tempfile::TempDir {
     let directory = tempfile::tempdir().unwrap();
-    for name in ["manifest.json", "LICENSE.md"] {
+    for name in [curated::MANIFEST_PATH, curated::LICENSE_PATH] {
         copy_file(&curated_root().join(name), &directory.path().join(name));
     }
     for case in verified().cases() {
@@ -137,7 +139,9 @@ fn provenance_identifies_the_public_originals() {
 
 #[test]
 fn license_bytes_obey_the_inclusive_limit() {
-    let count = fs::read(curated_root().join("LICENSE.md")).unwrap().len();
+    let count = fs::read(curated_root().join(curated::LICENSE_PATH))
+        .unwrap()
+        .len();
     assert!(
         curated::open(
             &curated_root(),
@@ -186,27 +190,27 @@ fn changed_source_bytes_fail_reverification() {
 #[test]
 fn changed_manifest_whitespace_fails_the_seal() {
     let directory = isolated();
-    let path = directory.path().join("manifest.json");
+    let path = directory.path().join(curated::MANIFEST_PATH);
     let mut bytes = fs::read(&path).unwrap();
     bytes.push(b'\n');
     fs::write(path, bytes).unwrap();
     assert!(
-        matches!(curated::open(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == "manifest.json")
+        matches!(curated::open(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == curated::MANIFEST_PATH)
     );
 }
 
 #[test]
 fn changed_license_bytes_fail_the_seal() {
     let directory = isolated();
-    fs::write(directory.path().join("LICENSE.md"), b"changed").unwrap();
+    fs::write(directory.path().join(curated::LICENSE_PATH), b"changed").unwrap();
     assert!(
-        matches!(curated::open(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == "LICENSE.md")
+        matches!(curated::open(directory.path(), Limits::default()), Err(Error::Digest { path, .. }) if path == curated::LICENSE_PATH)
     );
 }
 
 #[test]
 fn serialized_manifest_bytes_have_an_inclusive_limit() {
-    let length = fs::read(curated_root().join("manifest.json"))
+    let length = fs::read(curated_root().join(curated::MANIFEST_PATH))
         .unwrap()
         .len();
     let limits = Limits {
@@ -428,4 +432,22 @@ fn full_atom_limits_count_occurrences_across_models() {
         count,
         count - 1,
     );
+}
+
+#[test]
+fn each_curated_program_is_a_corpus_entry_with_the_sealed_digest() {
+    // The curated manifest seals each program's bytes itself; the corpus
+    // index must record the same program and digest, so the two cannot drift.
+    let root = curated_root();
+    corpus_index::check(&root).unwrap();
+    let index: corpus_index::Index =
+        serde_json::from_slice(&fs::read(root.join(corpus_index::INDEX_PATH)).unwrap()).unwrap();
+    for case in verified().cases() {
+        let entry = index
+            .entries
+            .iter()
+            .find(|entry| entry.program == case.path())
+            .unwrap_or_else(|| panic!("no corpus entry for {}", case.path()));
+        assert_eq!(entry.files[0].sha256, case.source_sha256(), "{}", case.id());
+    }
 }

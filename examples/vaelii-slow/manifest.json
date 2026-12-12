@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": "..",
+  "root": "../..",
   "cases": [
     {
-      "entry": "vaelii-reconstructed/sg1k.lp",
+      "entry": "corpus/standalone/same-generation/graph-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -17,14 +17,14 @@
       },
       "files": [
         {
-          "path": "vaelii-reconstructed/sg1k.lp",
+          "path": "corpus/standalone/same-generation/graph-1k.lp",
           "sha256": "131c865ac8d84f2679eb53fc88e54e1d4413c924ad83c4f557299e21dbaa4d25",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/cover90.lp",
+      "entry": "corpus/standalone/vertex-cover/ground-90.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "optimal",
@@ -40,14 +40,14 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/cover90.lp",
+          "path": "corpus/standalone/vertex-cover/ground-90.lp",
           "sha256": "2f96d1432eff2fbc1976be17984a0901d53dcbed72d7b95f1bea525332890273",
           "includes": []
         }
       ]
     },
     {
-      "entry": "vaelii-exact/pigeonhole13.lp",
+      "entry": "corpus/standalone/pigeonhole/ground-13.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -61,7 +61,7 @@
       },
       "files": [
         {
-          "path": "vaelii-exact/pigeonhole13.lp",
+          "path": "corpus/standalone/pigeonhole/ground-13.lp",
           "sha256": "9de63352bdd7cafaacc787959f78de19c5b8fd4c7568609a8c53c80f86211382",
           "includes": []
         }

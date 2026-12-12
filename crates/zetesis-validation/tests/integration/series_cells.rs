@@ -30,11 +30,11 @@ fn the_series_names_its_cells_in_a_fixed_order() {
             "generated/producer-chain-700.lp",
             "generated/latin-square-5.lp",
             "generated/planning-14.lp",
-            "standalone/n-queens/variant-01.lp",
-            "standalone/n-queens/variant-01.lp",
-            "standalone/n-queens/variant-04.lp",
-            "standalone/send-money/send-money.lp",
-            "scenarios/task-allocation/variant-04/05-larger-mix.lp",
+            "corpus/standalone/n-queens/variant-01.lp",
+            "corpus/standalone/n-queens/variant-01.lp",
+            "corpus/standalone/n-queens/variant-04.lp",
+            "corpus/standalone/send-money/variant-01.lp",
+            "corpus/instances/task-allocation/variant-04/05-larger-mix.lp",
         ]
     );
     assert_eq!(series::CELLS, workloads.len());

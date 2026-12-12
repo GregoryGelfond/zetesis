@@ -740,19 +740,21 @@ fn scenario(instance: &str, include: &str, encoding: &str) -> String {
 #[test]
 fn nested_mastermind_skips_without_changing_support_or_theory() {
     equivalent(include_str!(
-        "../../../../../../examples/scalability/mastermind-nested.lp"
+        "../../../../../../corpus/standalone/mastermind/variant-02.lp"
     ));
 }
 
 #[test]
 fn sudoku_skips_without_changing_support_or_theory() {
-    equivalent(include_str!("../../../../../../examples/sudoku.lp"));
+    equivalent(include_str!(
+        "../../../../../../corpus/standalone/sudoku/variant-01.lp"
+    ));
 }
 
 #[test]
 fn n_queens_skips_without_changing_support_or_theory() {
     equivalent(include_str!(
-        "../../../../../../examples/scalability/n-queens.lp"
+        "../../../../../../corpus/standalone/n-queens/variant-07.lp"
     ));
 }
 
@@ -760,12 +762,10 @@ fn n_queens_skips_without_changing_support_or_theory() {
 fn a_traveling_salesman_scenario_skips_without_changing_support_or_theory() {
     equivalent(&scenario(
         include_str!(
-            "../../../../../../examples/correctness/scenarios/traveling-salesman/variant-05/05-three-depots-mixed.lp"
+            "../../../../../../corpus/instances/traveling-salesman/variant-05/05-three-depots-mixed.lp"
         ),
-        "#include \"../../../encodings/traveling-salesman/variant-05.lp\".",
-        include_str!(
-            "../../../../../../examples/correctness/encodings/traveling-salesman/variant-05.lp"
-        ),
+        "#include \"../../../domains/traveling-salesman/variant-05.lp\".",
+        include_str!("../../../../../../corpus/domains/traveling-salesman/variant-05.lp"),
     ));
 }
 
@@ -773,12 +773,10 @@ fn a_traveling_salesman_scenario_skips_without_changing_support_or_theory() {
 fn a_shortest_path_scenario_skips_without_changing_support_or_theory() {
     equivalent(&scenario(
         include_str!(
-            "../../../../../../examples/correctness/scenarios/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
+            "../../../../../../corpus/instances/shortest-path/variant-04/06-layered-dag-ordering-cap.lp"
         ),
-        "#include \"../../../encodings/shortest-path/variant-04.lp\".",
-        include_str!(
-            "../../../../../../examples/correctness/encodings/shortest-path/variant-04.lp"
-        ),
+        "#include \"../../../domains/shortest-path/variant-04.lp\".",
+        include_str!("../../../../../../corpus/domains/shortest-path/variant-04.lp"),
     ));
 }
 

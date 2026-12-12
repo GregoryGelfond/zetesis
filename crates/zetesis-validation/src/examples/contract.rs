@@ -41,8 +41,25 @@ pub struct Contract {
     pub(super) notes: Vec<String>,
 }
 impl Contract {
+    /// Refuse an inconsistent contract: unsorted symbols, a cost on the
+    /// ordinary family, or an unsatisfiable contract that requires a display.
     pub(crate) fn validate(&self) -> Result<(), super::Error> {
-        super::document::validate_contract(self)
+        let sorted = |symbols: &[String]| symbols.windows(2).all(|pair| pair[0] <= pair[1]);
+        if self.witnesses.iter().any(|witness| !sorted(witness))
+            || !sorted(&self.required_symbols)
+            || self.family == Family::All && self.cost.is_some()
+            || self.satisfiability == Satisfiability::Unsat
+                && (self.cost.is_some()
+                    || !self.witnesses.is_empty()
+                    || !self.required_symbols.is_empty()
+                    || self.model_count.is_some_and(|count| count != 0))
+            || self.satisfiability == Satisfiability::Sat && self.model_count == Some(0)
+        {
+            return Err(super::Error::Contract(
+                "inconsistent display contract".into(),
+            ));
+        }
+        Ok(())
     }
 
     /// The complete ordinary family of a satisfiable program with `count`
@@ -132,7 +149,7 @@ impl Contract {
     /// # Errors
     /// Identifies the first violated typed expectation.
     pub fn check(&self, answers: &ReportedAnswers) -> Result<(), ContractMismatch> {
-        if super::document::validate_contract(self).is_err() {
+        if self.validate().is_err() {
             return Err(ContractMismatch::InvalidContract);
         }
         if answers.satisfiable() != (self.satisfiability == Satisfiability::Sat) {

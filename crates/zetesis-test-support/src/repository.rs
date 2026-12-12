@@ -14,22 +14,38 @@ pub fn examples() -> PathBuf {
     root().join("examples")
 }
 
-/// The repository's correctness suite, the curated examples the tests load.
+/// The repository's ASP corpus (ruling 0018).
 #[must_use]
-pub fn correctness() -> PathBuf {
-    examples().join("correctness")
+pub fn corpus() -> PathBuf {
+    root().join("corpus")
+}
+
+/// Copy the repository's `corpus/` tree to `root/corpus`, so that `root` can
+/// stand in for the repository root in a test that changes the corpus.
+///
+/// # Panics
+/// Panics if a directory cannot be read or a file cannot be copied.
+pub fn copy_corpus(root: &Path) {
+    copy_tree(&corpus(), &root.join("corpus"));
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for item in std::fs::read_dir(from).unwrap() {
+        let item = item.unwrap();
+        let target = to.join(item.file_name());
+        if item.file_type().unwrap().is_dir() {
+            copy_tree(&item.path(), &target);
+        } else {
+            std::fs::copy(item.path(), &target).unwrap();
+        }
+    }
 }
 
 /// The vendored clingo 5.8.2 upstream sources.
 #[must_use]
 pub fn upstream() -> PathBuf {
     root().join("validation/upstream/clingo-5.8.2")
-}
-
-/// The kr-domains originals the correctness suite was adapted from.
-#[must_use]
-pub fn kr_domains() -> PathBuf {
-    root().join("validation/corpus/kr-domains")
 }
 
 #[cfg(test)]
@@ -43,17 +59,36 @@ mod tests {
     }
 
     #[test]
-    fn the_correctness_suite_holds_its_manifest() {
-        assert!(correctness().join("manifest.json").is_file());
+    fn the_corpus_holds_its_index() {
+        assert!(corpus().join("index.json").is_file());
+    }
+
+    #[test]
+    fn a_corpus_copy_holds_every_corpus_file() {
+        let directory = std::env::temp_dir().join(format!("corpus-copy-{}", std::process::id()));
+        copy_corpus(&directory);
+        let count = |root: &Path| {
+            let mut count = 0;
+            let mut pending = vec![root.to_path_buf()];
+            while let Some(path) = pending.pop() {
+                for item in std::fs::read_dir(path).unwrap() {
+                    let item = item.unwrap();
+                    if item.file_type().unwrap().is_dir() {
+                        pending.push(item.path());
+                    } else {
+                        count += 1;
+                    }
+                }
+            }
+            count
+        };
+        let copied = count(&directory.join("corpus"));
+        std::fs::remove_dir_all(&directory).unwrap();
+        assert_eq!(copied, count(&corpus()));
     }
 
     #[test]
     fn the_upstream_sources_hold_the_curated_corpus() {
         assert!(upstream().join("curated/manifest.json").is_file());
-    }
-
-    #[test]
-    fn the_kr_domains_originals_keep_their_license() {
-        assert!(kr_domains().join("LICENSE").is_file());
     }
 }

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "subset_sum.lp",
+      "entry": "corpus/standalone/subset-sum/variant-02.lp",
       "contract": {
         "satisfiability": "unsat",
         "family": "all",
@@ -18,7 +18,7 @@
       },
       "files": [
         {
-          "path": "subset_sum.lp",
+          "path": "corpus/standalone/subset-sum/variant-02.lp",
           "sha256": "366ed74d26e462b7f1fc02fc73bf4891daa1843b71a7351b01c8e5c137e627de",
           "includes": []
         }

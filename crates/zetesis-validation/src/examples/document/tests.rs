@@ -1,278 +1,192 @@
-//! Structural contracts remain enforced independently of the outer manifest seal.
+//! Loading a batch through the corpus index.
 
-use super::*;
-use zetesis_test_support::repository::{self, kr_domains as original_root};
+use std::path::Path;
 
-fn root() -> PathBuf {
-    repository::correctness().canonicalize().unwrap()
+use super::super::{Error, Limits, Resource, load};
+use crate::corpus_index::{self, Origin, Registration};
+
+const DOMAIN: &str = "corpus/domains/colouring/variant-01.lp";
+const INSTANCE: &str = "corpus/instances/colouring/variant-01/01-triangle.lp";
+const STANDALONE: &str = "corpus/standalone/parity/variant-01.lp";
+const INSTANCE_ID: &str = "instances/colouring/variant-01/01-triangle";
+const STANDALONE_ID: &str = "standalone/parity/variant-01";
+
+fn put(root: &Path, path: &str, text: &str) {
+    let path = root.join(path);
+    std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
+    std::fs::write(path, text).expect("a written file");
 }
-fn document() -> Document {
-    serde_json::from_slice(&std::fs::read(root().join("manifest.json")).unwrap()).unwrap()
+
+/// A repository with two registered programs and the batch `ids` names.
+fn repository(ids: &[&str]) -> tempfile::TempDir {
+    let directory = tempfile::tempdir().expect("a temporary directory");
+    let root = directory.path();
+    put(root, DOMAIN, "colour(X,red) :- vertex(X).\n");
+    put(
+        root,
+        INSTANCE,
+        "% Triangle.\n% @expect sat\n% @count 1\n\n#include \"../../../domains/colouring/variant-01.lp\".\nvertex(1;2;3).\n",
+    );
+    put(root, STANDALONE, "% @expect unsat\np :- not p.\n");
+    let authored = |program: &str| Registration {
+        program: program.to_owned(),
+        origin: Origin::Authored,
+        aliases: Vec::new(),
+        replaces: None,
+    };
+    corpus_index::add(root, vec![authored(INSTANCE), authored(STANDALONE)]).expect("registered");
+    batch(root, ids);
+    directory
 }
-fn invalid(change: impl FnOnce(&mut Document)) {
-    let mut document = document();
-    change(&mut document);
+
+fn batch(root: &Path, ids: &[&str]) {
+    let batch = serde_json::json!({
+        "schema_version": 1,
+        "description": "test",
+        "profile": {"process_timeout_seconds": 60, "max_output_bytes": 1024},
+        "ids": ids,
+    });
+    put(root, "corpus/batches/test.json", &format!("{batch:#}\n"));
+}
+
+#[test]
+fn a_batch_loads_its_programs_in_batch_order() {
+    let directory = repository(&[STANDALONE_ID, INSTANCE_ID]);
+    let corpus = load(directory.path(), "test", Limits::default()).unwrap();
+    let ids: Vec<&str> = corpus.cases().iter().map(super::Case::id).collect();
+    assert_eq!(ids, [STANDALONE_ID, INSTANCE_ID]);
+}
+
+#[test]
+fn a_case_reads_its_contract_from_its_header() {
+    let directory = repository(&[INSTANCE_ID]);
+    let corpus = load(directory.path(), "test", Limits::default()).unwrap();
+    assert_eq!(corpus.cases()[0].contract().model_count(), Some(1));
+}
+
+#[test]
+fn a_case_lists_its_program_then_its_includes() {
+    let directory = repository(&[INSTANCE_ID]);
+    let corpus = load(directory.path(), "test", Limits::default()).unwrap();
+    assert_eq!(
+        corpus.cases()[0].transitive_source_paths(),
+        [INSTANCE, DOMAIN]
+    );
+    let paths: Vec<&str> = corpus.files().iter().map(super::Source::path).collect();
+    assert_eq!(paths, [DOMAIN, INSTANCE]);
+}
+
+#[test]
+fn the_profile_comes_from_the_batch() {
+    let directory = repository(&[INSTANCE_ID]);
+    let corpus = load(directory.path(), "test", Limits::default()).unwrap();
+    assert_eq!(corpus.profile().process_timeout_seconds, 60);
+    assert_eq!(corpus.batch_path(), "corpus/batches/test.json");
+}
+
+#[test]
+fn an_unknown_id_is_refused() {
+    let directory = repository(&["instances/nowhere"]);
     assert!(matches!(
-        validate_cases(&document, &root(), Limits::default()),
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains("instances/nowhere")
+    ));
+}
+
+#[test]
+fn a_repeated_id_is_refused() {
+    let directory = repository(&[INSTANCE_ID, INSTANCE_ID]);
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains("twice")
+    ));
+}
+
+#[test]
+fn a_changed_file_is_refused_through_the_index() {
+    let directory = repository(&[INSTANCE_ID]);
+    put(directory.path(), DOMAIN, "colour(X,blue) :- vertex(X).\n");
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Index(_))
+    ));
+}
+
+#[test]
+fn an_annotation_in_an_included_file_is_refused() {
+    let directory = repository(&[INSTANCE_ID]);
+    // Registered with the annotation, so only the loader can refuse it.
+    let root = directory.path();
+    std::fs::remove_file(root.join(corpus_index::INDEX_PATH)).unwrap();
+    put(root, DOMAIN, "% @expect sat\ncolour(X,red) :- vertex(X).\n");
+    let authored = |program: &str| Registration {
+        program: program.to_owned(),
+        origin: Origin::Authored,
+        aliases: Vec::new(),
+        replaces: None,
+    };
+    corpus_index::add(root, vec![authored(INSTANCE), authored(STANDALONE)]).unwrap();
+    assert!(matches!(
+        load(root, "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains(DOMAIN)
+    ));
+}
+
+#[test]
+fn a_batch_name_cannot_leave_the_batch_folder() {
+    let directory = repository(&[INSTANCE_ID]);
+    assert!(matches!(
+        load(directory.path(), "../index", Limits::default()),
         Err(Error::Contract(_))
     ));
 }
 
 #[test]
-fn target_metadata_cannot_redefine_the_pinned_population() {
-    for field in [
-        "schema_version",
-        "upstream",
-        "revision",
-        "license",
-        "copyright",
-        "original_manifest_sha256",
-    ] {
-        let mut value: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(root().join("manifest.json")).unwrap()).unwrap();
-        value[field] = if field == "schema_version" {
-            serde_json::json!(99)
-        } else {
-            serde_json::json!("changed")
-        };
-        let document: Document = serde_json::from_value(value).unwrap();
-        assert!(
-            matches!(
-                validate_header(&document, Limits::default()),
-                Err(Error::Contract(_))
-            ),
-            "{field}"
-        );
-    }
-}
-
-#[test]
-fn missing_entry_sources_are_refused() {
-    invalid(|document| {
-        document.cases[0].path = "missing.lp".into();
-    });
-}
-
-#[test]
-fn duplicate_entry_sources_are_refused() {
-    invalid(|document| {
-        let first = document.cases[0].path.clone();
-        document.cases[1].path = first;
-    });
-}
-
-#[test]
-fn entry_hashes_must_match_the_source_table() {
-    invalid(|document| {
-        document.cases[0].source_sha256 = "different bytes".into();
-    });
-}
-
-#[test]
-fn direct_include_records_cannot_be_omitted() {
-    invalid(|document| {
-        document.cases[0].includes.clear();
-    });
-}
-
-#[test]
-fn dependency_closures_cannot_omit_the_entry() {
-    invalid(|document| {
-        let entry = document.cases[0].path.clone();
-        document.cases[0]
-            .transitive_source_paths
-            .retain(|path| path != &entry);
-    });
-}
-
-#[test]
-fn missing_include_targets_are_refused() {
-    invalid(|document| {
-        let target = document.cases[0].includes[0].clone();
-        document.files.retain(|source| source.path != target);
-    });
-}
-
-#[test]
-fn recorded_include_paths_must_match_their_spelling() {
-    invalid(|document| {
-        let entry = document.cases[0].path.clone();
-        let source = document
-            .files
-            .iter_mut()
-            .find(|source| source.path == entry)
-            .unwrap();
-        source.includes[0].spelling = "../../LICENSE".into();
-    });
-}
-
-#[test]
-fn repeated_closure_entries_are_refused() {
-    invalid(|document| {
-        let duplicate = document.cases[0].transitive_source_paths[0].clone();
-        document.cases[0].transitive_source_paths.push(duplicate);
-    });
-}
-
-#[test]
-fn unsatisfiable_contracts_cannot_require_models() {
-    let mut contract = document().cases.remove(0).contract;
-    contract.satisfiability = Satisfiability::Unsat;
-    contract.cost = None;
-    contract.witnesses.clear();
-    contract.required_symbols.clear();
-    contract.model_count = Some(1);
-    assert!(validate_contract(&contract).is_err());
-}
-
-#[test]
-fn ordinary_contracts_cannot_select_a_cost_vector() {
-    let mut contract = document().cases.remove(0).contract;
-    contract.family = Family::All;
-    assert!(validate_contract(&contract).is_err());
-}
-
-#[test]
-fn positive_model_claims_cannot_require_zero_models() {
-    let mut contract = document().cases.remove(0).contract;
-    contract.model_count = Some(0);
-    assert!(validate_contract(&contract).is_err());
-}
-
-fn provenance_case() -> Corpus {
-    let mut corpus = load(&root(), Limits::default()).unwrap();
-    let path = corpus.cases[0].path.clone();
-    corpus.files.retain(|source| source.path == path);
-    corpus.cases.retain(|case| case.path == path);
-    corpus
-}
-
-fn provenance_error(corpus: &Corpus, expected: &str) {
-    let error =
-        crate::examples::verify_originals(corpus, &original_root(), Limits::default()).unwrap_err();
-    assert!(matches!(&error, Error::Contract(detail) if detail.contains(expected)));
-    assert!(error.to_string().contains(&corpus.files[0].path));
-}
-
-#[test]
-fn original_deletion_must_reproduce_retained_text() {
-    let mut corpus = provenance_case();
-    // Exercise the derivation check independently of the outer manifest seal.
-    corpus.files[0].text.push_str("changed.\n");
-    provenance_error(&corpus, "recorded source derivation differs");
-}
-
-#[test]
-fn original_include_coordinates_are_one_based() {
-    let mut corpus = provenance_case();
-    corpus.files[0].includes[0].line = 0;
-    provenance_error(&corpus, "original include coordinate differs");
-}
-
-#[test]
-fn original_contracts_must_reproduce_typed_notes() {
-    let mut corpus = provenance_case();
-    corpus.cases[0]
-        .contract
-        .notes
-        .push("unrecorded note".into());
-    provenance_error(&corpus, "original display contract differs");
-}
-
-#[test]
-fn shared_sources_cannot_own_case_annotations() {
-    let mut corpus = provenance_case();
-    corpus.cases.clear();
-    provenance_error(&corpus, "unowned annotations");
-}
-
-fn original_fixture(corpus: &Corpus, bytes: &[u8]) -> tempfile::TempDir {
-    let directory = tempfile::tempdir().unwrap();
-    std::fs::copy(
-        original_root().join("LICENSE"),
-        directory.path().join("LICENSE"),
+fn a_batch_of_another_schema_is_refused() {
+    let directory = repository(&[INSTANCE_ID]);
+    let path = directory.path().join("corpus/batches/test.json");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        text.replace("\"schema_version\": 1", "\"schema_version\": 2"),
     )
     .unwrap();
-    let path = directory.path().join(corpus.files[0].path());
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(path, bytes).unwrap();
-    directory
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains("schema")
+    ));
 }
 
 #[test]
-fn original_decoding_retains_the_utf8_cause() {
-    let mut corpus = provenance_case();
-    let bytes = [0xff];
-    // Seal the invalid bytes at this private boundary so decoding, rather than
-    // identity checking, supplies the refusal under test.
-    corpus.files[0].original_sha256 = crate::digest::sha256(&bytes);
-    let directory = original_fixture(&corpus, &bytes);
-    let error = crate::examples::verify_originals(&corpus, directory.path(), Limits::default())
-        .unwrap_err();
-    assert!(error.to_string().starts_with("examples source: "));
-    let cause = std::error::Error::source(&error)
-        .unwrap()
-        .downcast_ref::<std::string::FromUtf8Error>()
-        .unwrap();
-    assert_eq!(cause.as_bytes(), bytes);
+fn the_case_ceiling_is_inclusive() {
+    let directory = repository(&[INSTANCE_ID, STANDALONE_ID]);
+    let limits = |cases| Limits {
+        cases,
+        ..Limits::default()
+    };
+    assert!(load(directory.path(), "test", limits(2)).is_ok());
+    assert!(matches!(
+        load(directory.path(), "test", limits(1)),
+        Err(Error::Limit {
+            resource: Resource::Cases,
+            ..
+        })
+    ));
 }
 
 #[test]
-fn original_sources_obey_their_independent_byte_cap() {
-    let corpus = provenance_case();
-    let limit = std::fs::read(original_root().join("LICENSE"))
-        .unwrap()
-        .len();
-    let directory = original_fixture(&corpus, &vec![b'a'; limit + 1]);
-    let error = crate::examples::verify_originals(
-        &corpus,
-        directory.path(),
-        Limits {
-            source_bytes: limit,
-            ..Limits::default()
-        },
-    )
-    .unwrap_err();
-    assert!(matches!(error, Error::Limit {
-        resource: Resource::SourceBytes, observed, limit: actual,
-    } if observed == (limit + 1) as u128 && actual == limit));
-}
-
-#[test]
-fn malformed_document_errors_retain_schema_evidence() {
-    let error = Error::Json(
-        serde_json::from_str::<Document>("{\"schema_version\":true}")
-            .err()
-            .unwrap(),
-    );
-    assert!(error.to_string().starts_with("examples manifest: "));
-    let cause = std::error::Error::source(&error)
-        .unwrap()
-        .downcast_ref::<serde_json::Error>()
-        .unwrap();
-    assert!(cause.is_data());
-    assert_eq!(cause.line(), 1);
-}
-
-#[test]
-fn absent_include_spellings_retain_filesystem_evidence() {
-    let mut document = document();
-    let path = document.cases[0].path.clone();
-    let source = document
-        .files
-        .iter_mut()
-        .find(|source| source.path == path)
-        .unwrap();
-    source.includes[0].spelling = "absent.lp".into();
-    let expected = root()
-        .join(Path::new(&path).parent().unwrap())
-        .join("absent.lp");
-    let error = validate_cases(&document, &root(), Limits::default()).unwrap_err();
-    assert!(matches!(error, Error::Io { path, source }
-        if path == expected && source.kind() == std::io::ErrorKind::NotFound));
-}
-
-#[test]
-fn consistent_case_metadata_cannot_admit_invalid_contracts() {
-    invalid(|document| document.cases[0].contract.model_count = Some(0));
+fn the_source_ceiling_counts_every_distinct_file() {
+    let directory = repository(&[INSTANCE_ID, STANDALONE_ID]);
+    let limits = |files| Limits {
+        files,
+        ..Limits::default()
+    };
+    assert!(load(directory.path(), "test", limits(3)).is_ok());
+    assert!(matches!(
+        load(directory.path(), "test", limits(2)),
+        Err(Error::Limit {
+            resource: Resource::Files,
+            ..
+        })
+    ));
 }

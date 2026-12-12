@@ -72,7 +72,7 @@ fn expected_model(facts: &str) -> BTreeSet<Atom> {
 
 #[test]
 fn task_allocation_graphs_have_complete_optimal_contracts() {
-    let base = repository::correctness().join("scenarios/task-allocation/variant-01");
+    let base = repository::corpus().join("instances/task-allocation/variant-01");
     let cases = [
         (
             "01-basic.lp",
@@ -129,7 +129,7 @@ fn task_allocation_graphs_have_complete_optimal_contracts() {
                     .get(origin.location().expect("parsed source").source)
                     .expect("original objective source")
                     .path()
-                    .ends_with("encodings/task-allocation/variant-01.lp")
+                    .ends_with("corpus/domains/task-allocation/variant-01.lp")
             );
         }
         let models = scored(

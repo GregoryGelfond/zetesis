@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "strategic_companies.lp",
+      "entry": "corpus/standalone/strategic-companies/variant-01.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -48,7 +48,7 @@
       },
       "files": [
         {
-          "path": "strategic_companies.lp",
+          "path": "corpus/standalone/strategic-companies/variant-01.lp",
           "sha256": "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93",
           "includes": []
         }

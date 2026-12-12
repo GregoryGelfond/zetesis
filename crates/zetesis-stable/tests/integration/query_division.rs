@@ -29,13 +29,10 @@ const HANG_GUARD: Duration = Duration::from_mins(1);
 /// Runs per configuration.
 const RUNS: usize = 4;
 
-const PARITY: &str =
-    include_str!("../../../../examples/scalability/two-qbf-parity/two_qbf_parity.lp");
-const TSEITIN: &str =
-    include_str!("../../../../examples/scalability/two-qbf-tseitin/two_qbf_tseitin.lp");
-const PIGEONHOLE: &str =
-    include_str!("../../../../examples/scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp");
-const RANDOM: &str = include_str!("../../../../examples/scalability/two-qbf/two_qbf.lp");
+const PARITY: &str = include_str!("../../../../corpus/standalone/two-qbf/variant-02.lp");
+const TSEITIN: &str = include_str!("../../../../corpus/standalone/two-qbf/variant-04.lp");
+const PIGEONHOLE: &str = include_str!("../../../../corpus/standalone/two-qbf/variant-03.lp");
+const RANDOM: &str = include_str!("../../../../corpus/standalone/two-qbf/variant-01.lp");
 
 /// `source` with one constant's definition replaced, as a `#const` amendment
 /// would set it.

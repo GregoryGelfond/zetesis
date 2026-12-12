@@ -148,8 +148,9 @@ pub enum ConflictCore {
 /// One benchmark campaign; statistics are always part of its protocol.
 #[derive(Debug, Args)]
 pub struct RunOptions {
-    /// Existing clean corpus directory from the repository; never downloaded.
-    #[arg(default_value = "examples/correctness")]
+    /// Repository root whose corpus/ holds the correctness batch; never
+    /// downloaded.
+    #[arg(default_value = ".")]
     pub root: PathBuf,
     /// Maintained workload selection.
     #[arg(long, value_enum, default_value_t)]
@@ -680,7 +681,7 @@ fn campaign(
             options
                 .examples
                 .as_deref()
-                .unwrap_or_else(|| Path::new("examples")),
+                .unwrap_or_else(|| Path::new(".")),
             options.include_einstein,
             options.invocation(),
             cancelled,

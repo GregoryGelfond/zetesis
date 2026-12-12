@@ -1,48 +1,42 @@
-//! Clean, pinned correctness examples and contracts on solver-reported displays.
+//! Batches of the corpus (ruling 0018) and contracts on solver-reported
+//! displays.
 //!
-//! Normal loading needs only the examples directory. An explicit provenance
-//! audit checks the retained originals and removes exactly the recorded comment
-//! lines, then applies recorded byte replacements. Include spellings remain
-//! unchanged. Curated sources have distinct byte identities and physical line
-//! numbers; provenance is not a semantic equivalence proof. Contracts describe
-//! selected reported displays; they do not implement consequence computation.
+//! A batch is a named list of corpus ids in `corpus/batches/<name>.json`.
+//! Loading one checks that the committed corpus index is current, reads each
+//! program and the files it includes, checks every file against the digest
+//! the index records, and reads each program's contract from the elenctic
+//! annotations of its leading comments. Contracts describe selected reported
+//! displays; they do not implement consequence computation.
 
+mod annotations;
 mod contract;
 mod document;
-mod originals;
+mod edits;
 
 use std::fmt;
 use std::path::{Path, PathBuf};
 
 pub use contract::{Contract, ContractMismatch, Family, Satisfiability};
-pub use document::{Annotation, Case, Corpus, Edit, Include, ReferenceToolchain, Source};
-pub use originals::{derive_source, verify_originals};
+pub use document::{BATCHES, Case, Corpus, Profile, Source};
+pub use edits::{Edit, derive_source};
 
-/// Seal of the complete cleaned-source and typed-contract manifest.
-pub const MANIFEST_SHA256: &str =
-    "b43df1adf17ae0c035f1e310a5c15345c26cbcad8b59596932627c46fd1c6958";
-/// Pinned upstream revision, shared with the retained historical corpus.
-pub const UPSTREAM_REVISION: &str = "38f0660ded448ed268c5a68759ceb0e2840dd497";
-const ORIGINAL_MANIFEST_SHA256: &str =
-    "a99dafc272fb0047c01f984e27bf22943f2aa5f9c8acf04e4ed1de6ac1a3fe88";
-const SOURCE_COUNT: usize = 108;
-const CASE_COUNT: usize = 94;
+/// The batch of every program taken from kr-domains, each checked against
+/// the contract in its file.
+pub const CORRECTNESS: &str = "correctness";
 
-/// Inclusive serialized-input and retained-source ceilings; zero means zero.
-/// JSON allocations are bounded by manifest bytes. These are acceptance limits,
-/// not allocator overhead or process RSS estimates. Originals are read one at a
-/// time and bounded separately from the retained clean sources.
+/// Inclusive input ceilings; zero means zero. These are acceptance limits,
+/// not allocator overhead or process RSS estimates.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
-    /// Serialized manifest bytes.
+    /// Bytes of a batch or manifest file.
     pub manifest_bytes: usize,
-    /// Bytes in one source, original source, or license.
+    /// Bytes in one source file.
     pub source_bytes: usize,
-    /// Combined bytes of all retained clean sources.
+    /// Combined bytes of every file a batch reads.
     pub total_source_bytes: usize,
-    /// Source records, including shared schemas.
+    /// Distinct files a batch reads, programs and includes together.
     pub files: usize,
-    /// Runnable case records.
+    /// Programs in a batch.
     pub cases: usize,
     /// Printed-symbol occurrences across all witness and required-symbol contracts.
     pub contract_symbols: usize,
@@ -53,8 +47,8 @@ impl Default for Limits {
             manifest_bytes: 1_048_576,
             source_bytes: 1_048_576,
             total_source_bytes: 4_194_304,
-            files: SOURCE_COUNT,
-            cases: CASE_COUNT,
+            files: 4096,
+            cases: 4096,
             contract_symbols: 65_536,
         }
     }
@@ -63,13 +57,13 @@ impl Default for Limits {
 /// Quantity refused while establishing corpus integrity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Resource {
-    /// Serialized manifest bytes.
+    /// Bytes of a batch or manifest file.
     ManifestBytes,
-    /// Bytes in one source or license.
+    /// Bytes in one source file.
     SourceBytes,
-    /// Combined retained clean-source bytes.
+    /// Combined bytes of a batch's files.
     TotalSourceBytes,
-    /// Source records.
+    /// Distinct files of a batch.
     Files,
     /// Runnable cases.
     Cases,
@@ -89,8 +83,10 @@ pub enum Error {
         /// Underlying filesystem error.
         source: std::io::Error,
     },
-    /// Manifest does not obey its declared JSON schema.
+    /// A batch or manifest does not obey its JSON schema.
     Json(serde_json::Error),
+    /// The corpus index is not current, or cannot be read.
+    Index(crate::corpus_index::Error),
     /// A source is not UTF-8.
     Utf8(std::string::FromUtf8Error),
     /// An inclusive ceiling was exceeded.
@@ -116,7 +112,7 @@ pub enum Error {
     /// A file inside its selected root, named by its resolved path, is not a
     /// regular file.
     Irregular(PathBuf),
-    /// Provenance, dependencies, or a typed contract is inconsistent.
+    /// A batch, its ids or a program's contract is inconsistent.
     Contract(String),
 }
 /// This corpus's confined, bounded file reads, failing in its own error type.
@@ -158,6 +154,7 @@ impl fmt::Display for Error {
             Self::Allocation(error) => write!(f, "examples source allocation: {error}"),
             Self::Io { path, source } => write!(f, "{}: {source}", path.display()),
             Self::Json(error) => write!(f, "examples manifest: {error}"),
+            Self::Index(error) => write!(f, "corpus index: {error}"),
             Self::Utf8(error) => write!(f, "examples source: {error}"),
             Self::Limit {
                 resource,
@@ -187,19 +184,31 @@ impl std::error::Error for Error {
             Self::Allocation(error) => Some(error),
             Self::Io { source, .. } => Some(source),
             Self::Json(error) => Some(error),
+            Self::Index(error) => Some(error),
             Self::Utf8(error) => Some(error),
             _ => None,
         }
     }
 }
 
-/// Load and seal the self-contained examples, license, dependencies and contracts.
-/// No upstream checkout, original corpus, external tool, or solver is consulted.
+/// Load the batch `batch` of the corpus under the repository `root`.
+/// No external tool or solver is consulted.
 ///
 /// # Errors
-/// Refuses changed bytes, unconfined paths ([`Error::Path`]), files inside
-/// `root` that are not regular files ([`Error::Irregular`]), invalid metadata
-/// or exceeded limits.
-pub fn load(root: &Path, limits: Limits) -> Result<Corpus, Error> {
-    document::load(root, limits)
+/// Refuses a stale corpus index ([`Error::Index`]), an unknown or repeated
+/// id, changed bytes, unconfined paths ([`Error::Path`]), irregular files
+/// ([`Error::Irregular`]), a missing or inconsistent contract, an annotation
+/// in an included file, or exceeded limits.
+pub fn load(root: &Path, batch: &str, limits: Limits) -> Result<Corpus, Error> {
+    document::load(root, batch, limits)
+}
+
+/// The contract the header of `text` states, for tests that build a case
+/// without a corpus.
+///
+/// # Errors
+/// As a corpus program's header would be refused.
+#[cfg(test)]
+pub(crate) fn header_contract(text: &str) -> Result<Contract, Error> {
+    annotations::contract("synthetic.lp", text)
 }

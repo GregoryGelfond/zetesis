@@ -3,9 +3,9 @@
 use super::{BTreeSet, Workload, WorkloadLimits, bundles, examples, root};
 use zetesis_validation::performance::matrix::{AuthoredProgram, ConstantAmendment};
 
-const ENTRY: &str = "strategic_companies.lp";
+const ENTRY: &str = "corpus/standalone/strategic-companies/variant-01.lp";
 const SOURCE_SHA256: &str = "cf562da040add78158e15760e7cdd2c2fa859bb9dd7e2c4f1194494a6cf8cc93";
-const MANIFEST_SHA256: &str = "546e90661ee87f91956acea79a7e252dc36dc119bfba034daf7c4d77c5148425";
+const MANIFEST_SHA256: &str = "901a27005930ebe3b30fbdbbd142ea0472e14f3c2547f5d0a1f213fe05bf7fb9";
 
 /// One instance's constants, as the program names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,7 +136,7 @@ impl Instance {
 
 fn workload() -> Workload {
     let mut workloads = bundles::load(
-        &root().join("scalability/strategic-companies/manifest.json"),
+        &root().join("examples/scalability/strategic-companies/manifest.json"),
         WorkloadLimits::default(),
     )
     .unwrap();
@@ -178,9 +178,9 @@ fn strategic_companies_default_holding_has_controlled_companies() {
 #[test]
 fn strategic_companies_constant_edits_retain_checked_provenance() {
     let original = workload();
-    let directory = root().join("scalability/strategic-companies");
+    let repository = root();
     let program = AuthoredProgram {
-        root: &directory,
+        root: &repository,
         entry: ENTRY,
         sha256: SOURCE_SHA256,
         contract: original.contract().unwrap(),
@@ -232,7 +232,7 @@ fn strategic_companies_complete_families_list_every_strategic_set() {
             .chain([ENTRY.to_owned()])
             .collect::<Vec<_>>();
         let run = oracle::run_in(
-            &root().join("scalability/strategic-companies"),
+            &root(),
             arguments.iter().map(String::as_str),
             &oracle::DECIDED,
             oracle::Limits {

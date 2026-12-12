@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{Completion, Options, run};
 use zetesis_clingo_support as oracle;
-use zetesis_test_support::repository::examples as root;
+use zetesis_test_support::repository::root;
 
 /// One core family: its committed program, its size constant with the
 /// committed value, and the sizes of the series.
@@ -28,7 +28,7 @@ struct Family {
 
 const PARITY: Family = Family {
     name: "parity",
-    path: "scalability/two-qbf-parity/two_qbf_parity.lp",
+    path: "corpus/standalone/two-qbf/variant-02.lp",
     constant: "n",
     default: 6,
     sizes: [16, 20, 24, 28],
@@ -37,7 +37,7 @@ const PARITY: Family = Family {
 };
 const TSEITIN: Family = Family {
     name: "tseitin",
-    path: "scalability/two-qbf-tseitin/two_qbf_tseitin.lp",
+    path: "corpus/standalone/two-qbf/variant-04.lp",
     constant: "vertices",
     default: 12,
     sizes: [12, 18, 24, 30],
@@ -46,7 +46,7 @@ const TSEITIN: Family = Family {
 };
 const PIGEONHOLE: Family = Family {
     name: "pigeonhole",
-    path: "scalability/two-qbf-pigeonhole/two_qbf_pigeonhole.lp",
+    path: "corpus/standalone/two-qbf/variant-03.lp",
     constant: "holes",
     default: 4,
     sizes: [5, 6, 7, 8],

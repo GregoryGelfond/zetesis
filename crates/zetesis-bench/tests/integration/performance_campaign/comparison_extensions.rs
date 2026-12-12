@@ -2,7 +2,7 @@
 use super::{Fixture, NO_PATH, Path, Value, executable, fs};
 use zetesis_validation::performance::{self, Decision, Phase, Schedule};
 
-const SHORTEST: &str = "scenarios/shortest-path/variant-01/01-basic.lp";
+const SHORTEST: &str = "corpus/instances/shortest-path/variant-01/01-basic.lp";
 
 fn selected(fixture: &Fixture) -> performance::Request<'_> {
     let mut request = fixture.request();
@@ -237,6 +237,7 @@ fn selected_include_mutation_prevents_campaign_setup() {
     let fixture = Fixture::new("", |_| {});
     let corpus = zetesis_validation::examples::load(
         &fixture.corpus,
+        zetesis_validation::examples::CORRECTNESS,
         zetesis_validation::examples::Limits::default(),
     )
     .unwrap();

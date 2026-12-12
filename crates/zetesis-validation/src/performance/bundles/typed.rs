@@ -182,6 +182,7 @@ pub(super) fn load(
         .map(|path| {
             examples::load(
                 &parent.join(path),
+                examples::CORRECTNESS,
                 examples::Limits {
                     manifest_bytes: limits.metadata_bytes,
                     source_bytes: limits.source_bytes,

@@ -8,6 +8,8 @@ use super::{Result, dataset::Dataset, require};
 
 const MAX_EMBEDDED_OBSERVATION_BYTES: usize = 1_048_576;
 
+/// The cases as the historical records name them: paths under the correctness
+/// catalog before ruling 0018 moved it. Historical records are not rewritten.
 const PATHS: [&str; 9] = [
     "standalone/n-queens/variant-01.lp",
     "standalone/n-queens/variant-02.lp",

@@ -1,7 +1,9 @@
 //! Exact selected clingo sources, provenance, and complete model contracts.
 //!
 //! Normal verification reads only the curated manifest, license, and `.lp`
-//! files. Preserved assertion excerpts independently decode to those source
+//! files. The manifest and license stay under `validation/upstream`; each
+//! case's program is a file of the repository corpus (ruling 0018), named by
+//! its repository-relative path. Preserved assertion excerpts independently decode to those source
 //! bytes and helper expectations. Verification never reads C++ files or runs a solver.
 //! Upstream hashes, notices and spans are recorded provenance: checking the
 //! original span correspondence requires retrieving the linked upstream files.
@@ -15,9 +17,13 @@ use std::path::{Path, PathBuf};
 
 pub use document::{Case, Contract, Corpus, Origin, Provenance};
 
+/// The curated manifest, relative to the repository root.
+pub const MANIFEST_PATH: &str = "validation/upstream/clingo-5.8.2/curated/manifest.json";
 /// Immutable curated target identity, independent of native admission labels.
 pub const MANIFEST_SHA256: &str =
-    "305341267f879edf28df759af132dc00dbb0aba88da083adc73ee4cc2b1d9545";
+    "1e4c912325c21c14315d2a84447a4f9a0685f355f4718626b3ed16d367de004e";
+/// The MIT notice of the selected assertions, relative to the repository root.
+pub const LICENSE_PATH: &str = "validation/upstream/clingo-5.8.2/curated/LICENSE.md";
 /// Original clingo revision of these selected assertions.
 pub const UPSTREAM_REVISION: &str = "a99ffb2a58293c68b28fcc283a1d1c9ccad900fe";
 pub(super) const CASE_COUNT: usize = 24;
@@ -198,7 +204,8 @@ impl From<serde_json::Error> for Error {
 }
 
 /// Verify the pinned curated target and retain its exact UTF-8 source bytes.
-/// Returned paths describe verified inputs; later filesystem changes do not
+/// `root` is the repository root, which holds [`MANIFEST_PATH`],
+/// [`LICENSE_PATH`] and each case's corpus program. Returned paths describe verified inputs; later filesystem changes do not
 /// change the retained sources. No original C++ files or subprocesses are read.
 /// Original-file spans are recorded metadata, not freshly authenticated by this
 /// operation. Retained assertion excerpts are decoded and checked against sources.
@@ -211,11 +218,11 @@ impl From<serde_json::Error> for Error {
 pub fn open(root: &Path, limits: Limits) -> Result<Corpus, Error> {
     let root = Files::canonical(root)?;
     let bytes = Files::read(
-        &Files::confined(&root, "manifest.json")?,
+        &Files::confined(&root, MANIFEST_PATH)?,
         limits.manifest_bytes,
         Resource::ManifestBytes,
     )?;
-    Files::digest("manifest.json", &bytes, MANIFEST_SHA256)?;
+    Files::digest(MANIFEST_PATH, &bytes, MANIFEST_SHA256)?;
     let document: document::Document = serde_json::from_slice(&bytes)?;
     document::load(root, document, limits)
 }

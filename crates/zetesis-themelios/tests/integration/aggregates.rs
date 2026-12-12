@@ -143,7 +143,7 @@ fn aggregate_limits_and_original_rule_evidence_are_independent() {
 
 #[test]
 fn all_queens_encodings_exhaust_the_same_ninety_two_boards() {
-    let root = repository::correctness().join("standalone/n-queens");
+    let root = repository::corpus().join("standalone/n-queens");
     let mut reference = None;
     for variant in [
         "variant-01.lp",

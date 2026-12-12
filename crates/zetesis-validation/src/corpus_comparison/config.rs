@@ -18,17 +18,11 @@ pub enum NativeInvocation {
 
 /// A complete comparison request, without publication or progress destinations.
 ///
-/// If neither source override is present, `repo/examples/correctness` is used.
-/// Either override selects the original-source manifest mode, with the missing
-/// path derived from `repo`. There is no fallback between source views.
+/// The campaign runs the correctness batch of `repo` (ruling 0018).
 #[derive(Clone, Debug)]
 pub struct Request {
-    /// Repository containing the self-contained examples/correctness collection.
+    /// Repository whose `corpus/` holds the correctness batch.
     pub repo: PathBuf,
-    /// Select an original-source corpus directory using historical manifest mode.
-    pub corpus: Option<PathBuf>,
-    /// Select a historical original-source manifest instead of clean examples.
-    pub manifest: Option<PathBuf>,
     /// Independent clingo executable, resolved through PATH if not absolute.
     pub clingo: PathBuf,
     /// Native zetesis executable; never replaced by the reference solver.
@@ -69,8 +63,6 @@ impl Default for Request {
     fn default() -> Self {
         Self {
             repo: PathBuf::from("."),
-            corpus: None,
-            manifest: None,
             clingo: PathBuf::from("clingo"),
             zetesis: PathBuf::from("zetesis"),
             native_oracle: NativeOracle::Auto,

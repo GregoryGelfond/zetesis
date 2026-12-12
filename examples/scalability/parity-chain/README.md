@@ -37,7 +37,7 @@ default contract. With `parity=0` it has 32 answer sets.
 From the repository root:
 
 ```sh
-zetesis solve examples/scalability/parity-chain/parity_chain.lp --all
+zetesis solve corpus/standalone/parity/variant-01.lp --all
 zetesis-bench run --workloads examples/scalability/parity-chain/manifest.json \
   --compare-grounders --compare-threads 1,14 \
   --repetitions 3 --memory-runs 0 \

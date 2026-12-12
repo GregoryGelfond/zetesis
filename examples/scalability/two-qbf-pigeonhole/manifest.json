@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "root": ".",
+  "root": "../../..",
   "cases": [
     {
-      "entry": "two_qbf_pigeonhole.lp",
+      "entry": "corpus/standalone/two-qbf/variant-03.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -20,7 +20,7 @@
       },
       "files": [
         {
-          "path": "two_qbf_pigeonhole.lp",
+          "path": "corpus/standalone/two-qbf/variant-03.lp",
           "sha256": "4de3da43035196cf7f37e5ba17222ceba22d019e223eb6e682c450a8dd6a0c7f",
           "includes": []
         }

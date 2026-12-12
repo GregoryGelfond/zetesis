@@ -49,9 +49,10 @@ impl Fixture {
             ),
         );
         executable(&reference, &format!("printf '%s' {}", quote(UNSAT)));
-        let corpus = repository::correctness();
-        let checked = examples::load(&corpus, examples::Limits::default()).unwrap();
-        let path = "standalone/n-queens/variant-01.lp";
+        let corpus = repository::root();
+        let checked =
+            examples::load(&corpus, examples::CORRECTNESS, examples::Limits::default()).unwrap();
+        let path = "corpus/standalone/n-queens/variant-01.lp";
         // An amended workload takes its complete family from the independent
         // producer; it must not silently retain the original N=8 count contract.
         let workload = Workload::amended(
@@ -121,15 +122,20 @@ impl Fixture {
     /// An unchanged corpus entry whose recorded contract is unsatisfiable,
     /// which the synthetic producers' answers satisfy.
     fn unchanged(&self) -> Workload {
-        let checked = examples::load(&self.corpus, examples::Limits::default()).unwrap();
+        let checked = examples::load(
+            &self.corpus,
+            examples::CORRECTNESS,
+            examples::Limits::default(),
+        )
+        .unwrap();
         Workload::original(&checked, UNSAT_CASES[0], WorkloadLimits::default()).unwrap()
     }
 }
 
 /// Corpus entries whose recorded contracts are unsatisfiable.
 const UNSAT_CASES: [&str; 2] = [
-    "scenarios/shortest-path/variant-01/04-no-path.lp",
-    "scenarios/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
+    "corpus/instances/shortest-path/variant-01/04-no-path.lp",
+    "corpus/instances/equality-generalized-tsp/03-unreachable-subset-unsat.lp",
 ];
 
 fn run_unchanged(fixture: &Fixture, request: &Request<'_>) -> Report {
@@ -231,7 +237,7 @@ fn cancelled_scalability_keeps_every_workload_and_requested_position() {
         NonZeroUsize::MIN,
     )
     .unwrap();
-    let root = repository::examples();
+    let root = repository::root();
     let report = crate::performance::scalability::run_with_cancellation(
         &request,
         &root,
@@ -281,7 +287,7 @@ fn scalability_wrapper_preserves_explicit_admission_limits() {
     )
     .unwrap();
     request.limits.corpus.manifest_bytes = 1;
-    let root = repository::examples();
+    let root = repository::root();
     assert!(matches!(
         crate::performance::scalability::run_with_cancellation(
             &request,
