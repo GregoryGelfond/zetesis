@@ -287,6 +287,25 @@ pub fn bindings(
     Ok(Some(found))
 }
 
+/// The value an atom is shown as in an answer set's display: its predicate
+/// applied to its arguments, negative when the predicate is classically
+/// negated, so `-q` and `-p(1)` are shown as negative constructors.
+///
+/// # Errors
+/// [`QueryError::Value`] when the value exceeds `limits`.
+pub fn shown_value(atom: &Atom, limits: ValueLimits) -> Result<Value, QueryError> {
+    let predicate = atom.predicate();
+    let mut nodes = vec![ValueNode::Function {
+        name: predicate.name().to_owned(),
+        sign: predicate.sign(),
+        arity: predicate.arity(),
+    }];
+    for value in atom.values() {
+        nodes.extend(value.preorder().iter().cloned());
+    }
+    Value::from_nodes(nodes, limits).map_err(QueryError::Value)
+}
+
 /// A truth value in one answer set, ordered so that a conjunction is the
 /// least of its parts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -377,7 +396,7 @@ fn unify_atom(
     limits: ValueLimits,
 ) -> Result<bool, QueryError> {
     for (argument, value) in pattern.arguments.iter().zip(atom.values()) {
-        if !unify(argument, &nodes(value), binding, limits)? {
+        if !unify(argument, &value.preorder(), binding, limits)? {
             return Ok(false);
         }
     }
@@ -456,7 +475,7 @@ fn instance(pattern: &Pattern, binding: &[Value], limits: ValueLimits) -> Result
                 match node {
                     PatternNode::Value(node) => ground.push(node.clone()),
                     PatternNode::Variable(variable) => {
-                        ground.extend(nodes(&binding[*variable]).iter().cloned());
+                        ground.extend(binding[*variable].preorder().iter().cloned());
                     }
                 }
             }
@@ -464,19 +483,6 @@ fn instance(pattern: &Pattern, binding: &[Value], limits: ValueLimits) -> Result
         })
         .collect::<Result<Vec<_>, QueryError>>()?;
     Atom::new(pattern.predicate.clone(), values).map_err(QueryError::Construction)
-}
-
-/// A closed term's preorder nodes.
-fn nodes(value: &Value) -> std::borrow::Cow<'_, [ValueNode]> {
-    use std::borrow::Cow;
-    match value {
-        Value::Structured(structured) => Cow::Borrowed(structured.nodes()),
-        Value::Infimum => Cow::Owned(vec![ValueNode::Infimum]),
-        Value::Number(number) => Cow::Owned(vec![ValueNode::Number(*number)]),
-        Value::String(text) => Cow::Owned(vec![ValueNode::String(text.clone())]),
-        Value::Symbol(name) => Cow::Owned(vec![ValueNode::Symbol(name.clone())]),
-        Value::Supremum => Cow::Owned(vec![ValueNode::Supremum]),
-    }
 }
 
 const fn value_arity(node: &ValueNode) -> usize {

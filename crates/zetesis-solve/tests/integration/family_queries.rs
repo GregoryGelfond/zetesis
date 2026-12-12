@@ -281,3 +281,31 @@ fn a_pattern_that_no_atom_matches_binds_nothing() {
         .unwrap();
     assert!(found.yes().is_empty() && found.no().is_empty() && found.unknown().is_empty());
 }
+
+#[test]
+fn a_positive_constant_atom_is_shown_as_a_constant() {
+    let shown = zetesis_solve::query::shown_value(
+        &atom(Sign::Positive, "q", vec![]),
+        ValueLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(shown, Value::Symbol("q".into()));
+}
+
+#[test]
+fn a_classically_negated_atom_is_shown_as_a_negative_constructor() {
+    let shown = zetesis_solve::query::shown_value(&not_p(1), ValueLimits::default()).unwrap();
+    let expected = Value::from_nodes(
+        vec![
+            ValueNode::Function {
+                name: "p".into(),
+                sign: Sign::Negative,
+                arity: 1,
+            },
+            ValueNode::Number(1),
+        ],
+        ValueLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(shown, expected);
+}

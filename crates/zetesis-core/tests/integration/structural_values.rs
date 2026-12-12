@@ -288,3 +288,28 @@ fn spelling_cache_is_canonical_at_numeric_and_nullary_boundaries() {
         ));
     }
 }
+
+#[test]
+fn the_preorder_of_a_scalar_is_its_one_node() {
+    assert_eq!(Value::Number(7).preorder().as_ref(), [N::Number(7)]);
+}
+
+#[test]
+fn a_value_is_rebuilt_from_its_preorder() {
+    let nodes = vec![
+        N::Function {
+            name: "f".into(),
+            sign: Sign::Positive,
+            arity: 2,
+        },
+        N::Number(1),
+        N::Function {
+            name: "g".into(),
+            sign: Sign::Negative,
+            arity: 0,
+        },
+    ];
+    let built = Value::from_nodes(nodes, ValueLimits::default()).unwrap();
+    let rebuilt = Value::from_nodes(built.preorder().into_owned(), ValueLimits::default()).unwrap();
+    assert_eq!(rebuilt, built);
+}
