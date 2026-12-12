@@ -577,6 +577,19 @@ Run it from the checkout root with:
 cargo run --locked -p zetesis-solve --no-default-features --example book-world-view-questions
 ```
 
+## Questions over a complete family
+
+`zetesis_solve::query` answers questions over answer sets already
+enumerated, as elenctic 1.1.0 defines them: `answer` gives the three-valued
+answer to a conjunction of ground literals, and `bindings` lists a query's
+candidate bindings by their answer. A candidate binds every variable so that
+each part without `not` has an instance that some answer set holds, or whose
+contrary one holds; variables may occur at any depth of a term. The functions
+take only `zetesis-core` types and say nothing about how the family was
+produced: the caller establishes that it is complete, and of the range a
+claim reads, every answer set or the optimal ones. An empty family has no
+answer.
+
 ## Reuse and identity
 
 ### Projected enumeration
