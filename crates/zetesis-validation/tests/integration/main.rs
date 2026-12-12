@@ -3,7 +3,7 @@
 mod support;
 mod authored_examples;
 mod authored_workloads;
-mod batch_contracts;
+mod registry_contracts;
 mod cli_contracts;
 mod comparison_reports;
 mod corpus_comparison;

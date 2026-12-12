@@ -95,6 +95,16 @@ export PATH="$(dirname "$CLINGO"):$PATH"
 ```
 
 The gate verifies the version and that both names identify the same executable.
+
+### elenctic
+
+The oracle gate also requires elenctic 1.1.0 on `PATH`, the release in
+`validation/elenctic-version`, built with the pinned clingo: elenctic defines
+what a corpus contract means, as clingo defines the answer sets. The gate
+refuses to start when `elenctic version` names another release of either.
+Its campaign judges the contract of every live program in the corpus registry
+except a named few, each listed with its reason in the test's output.
+
 Its 15 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`
 directory. A test failure does not skip later campaigns; setup or receipt-write

@@ -190,6 +190,39 @@ fn book_artifacts() -> Result<(), String> {
     Ok(())
 }
 
+/// The two oracles' version reports, which the oracle gate checks against
+/// the pins in `validation/`.
+fn oracle(role: &str, arguments: &[String]) -> Result<(), String> {
+    let clingo = variable(
+        "CHECK_TEST_CLINGO_VERSION",
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/clingo-version"
+        )),
+    );
+    match role {
+        "clingo" if arguments == ["--version"] => {
+            if variable("CHECK_TEST_CLINGO_FAILURE", "") == "version" {
+                return fail("simulated clingo version failure");
+            }
+            println!("clingo version {clingo}");
+            Ok(())
+        }
+        "elenctic" if arguments == ["version"] => {
+            // elenctic reports itself, then the clingo it embeds.
+            println!(
+                "elenctic {} | MIT\nclingo {clingo} | clingcon 5.2.2",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../validation/elenctic-version"
+                )),
+            );
+            Ok(())
+        }
+        _ => fail("unexpected mock tool invocation"),
+    }
+}
+
 fn cargo(arguments: &[String]) -> Result<(), String> {
     if env::var_os("CHECK_TEST_TRACE").is_some() {
         let failed = variable("CHECK_TEST_ORACLE_FAILURE", "");
@@ -337,22 +370,7 @@ fn execute(role: &str, arguments: &[String]) -> Result<(), String> {
             );
             Ok(())
         }
-        "clingo" if arguments == ["--version"] => {
-            if variable("CHECK_TEST_CLINGO_FAILURE", "") == "version" {
-                return fail("simulated clingo version failure");
-            }
-            println!(
-                "clingo version {}",
-                variable(
-                    "CHECK_TEST_CLINGO_VERSION",
-                    include_str!(concat!(
-                        env!("CARGO_MANIFEST_DIR"),
-                        "/../../validation/clingo-version"
-                    )),
-                )
-            );
-            Ok(())
-        }
+        "clingo" | "elenctic" => oracle(role, arguments),
         "mdbook" => {
             if arguments == ["--version"] {
                 println!("mdbook v0.5.4");

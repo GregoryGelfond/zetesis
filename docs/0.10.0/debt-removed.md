@@ -36,9 +36,9 @@ batches under `corpus/batches/` and each contract in its program's header.
 - The reconstructed Vaelii n-queens program (`queens12`), retired: a board of
   another size is a `#const` override of a kr-domains encoding.
 - The opt-in test `example_parity::`, which compared the originals with the
-  cleaned copies under clingo. `batch_contracts::` replaces its contract half:
-  every program of the correctness batch against its header contract, under
-  the batch's profile.
+  cleaned copies under clingo. `registry_contracts::` replaces its contract
+  half: elenctic 1.1.0 judges the header contract of every live program in the
+  registry, with named exclusions.
 - Three supplied programs (draw poker, family crossing, wide Mastermind), with
   their bundle manifests and tests. The README's measured rows for them stay,
   without links. Their ids are retired without a link. Rewrites in the house

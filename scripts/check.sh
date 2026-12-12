@@ -116,6 +116,23 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
         printf 'Oracle checks require clingo %s; found %s\n' "$pinned_clingo" "$oracle_version" >&2
         exit 2
     fi
+    # elenctic, the contract oracle, must be the pinned release over the
+    # pinned clingo.
+    elenctic_version=$(PYTHONDONTWRITEBYTECODE=1 elenctic version) || {
+        printf '%s\n' 'Oracle checks require elenctic on PATH.' >&2
+        exit 2
+    }
+    pinned_elenctic=$(cat -- "$repo_dir/validation/elenctic-version") || {
+        printf '%s\n' 'Oracle checks cannot read validation/elenctic-version.' >&2
+        exit 2
+    }
+    case "$elenctic_version" in
+        "elenctic $pinned_elenctic "*"clingo $pinned_clingo "*) ;;
+        *)
+            printf 'Oracle checks require elenctic %s with clingo %s; found %s\n' \
+                "$pinned_elenctic" "$pinned_clingo" "$elenctic_version" >&2
+            exit 2 ;;
+    esac
     mkdir -p -- target/oracle-checks
     oracle_records=$(mktemp -d "$repo_dir/target/oracle-checks/run.XXXXXXXX")
     printf '%s\n' "$CLINGO" > "$oracle_records/executable.txt"
@@ -145,7 +162,7 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
     oracle_test --locked --no-fail-fast -p zetesis-themelios --test integration -- --ignored --show-output arithmetic_validation:: support_delta:: extremal_terms:: observation_bindings:: objective_rich_cycles:: objective_pools:: conditional_heads:: conditional_arithmetic:: keyed_constraints:: fixed_constraints:: strong_negation::
     oracle_test --locked --no-fail-fast -p zetesis-solve --no-default-features --test integration language_consumers::original_sources_retain_declared_reference_results -- --ignored --show-output
     oracle_test --locked --no-fail-fast -p zetesis-solve --no-default-features --test integration -- --ignored --show-output projected_reference::
-    oracle_test --locked --no-fail-fast -p zetesis-validation --test integration -- --ignored --show-output batch_contracts:: authored_examples::
+    oracle_test --locked --no-fail-fast -p zetesis-validation --test integration -- --ignored --show-output registry_contracts:: authored_examples::
     oracle_test --locked --no-fail-fast -p zetesis-themelios --test integration -- --ignored --show-output objective_boundaries:: objective_dependency_contracts::
     oracle_test --locked --no-fail-fast -p zetesis-themelios --test integration -- --ignored --show-output objective_scopes:: objective_carrier_composition:: objective_language_boundaries::
     oracle_test --locked --no-fail-fast -p zetesis-themelios --test integration -- --ignored --show-output head_contributions:: objective_source_completion:: objective_field_expressions:: objective_priority_reporting:: objective_cyclic_producers:: objective_rich_producers:: observation_expressions:: observation_scopes:: observation_families::

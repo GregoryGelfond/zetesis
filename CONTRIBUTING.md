@@ -372,6 +372,8 @@ Run `scripts/check.sh book` for the checked manual. It requires mdBook 0.5.4;
 Lean uses the toolchain pinned under `proofs`. External comparisons require
 clingo 5.8.3 on `PATH` and its absolute executable path in `CLINGO`, as described
 in the tool setup guide. That release is the text of `validation/clingo-version`.
+They also require elenctic 1.1.0, the text of `validation/elenctic-version`,
+on `PATH`.
 Tests should exercise semantics and failure boundaries,
 including property and adversarial cases; do not mirror the implementation or
 weaken gates to accommodate a feature.
