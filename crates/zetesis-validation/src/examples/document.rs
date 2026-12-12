@@ -43,16 +43,18 @@ impl Source {
     }
 }
 
-/// A runnable program of the batch and the contract its header states.
+/// A runnable program of the batch and, when the load read it, the contract
+/// its header states: `C` is [`Contract`] for [`super::load`] and `()` for
+/// [`super::load_sources`], which leaves the contract to its caller.
 #[derive(Debug)]
-pub struct Case {
+pub struct Case<C = Contract> {
     id: String,
     path: String,
     sha256: String,
     files: Vec<String>,
-    contract: Contract,
+    contract: C,
 }
-impl Case {
+impl<C> Case<C> {
     /// The program's corpus id.
     #[must_use]
     pub fn id(&self) -> &str {
@@ -74,6 +76,8 @@ impl Case {
     pub fn transitive_source_paths(&self) -> &[String] {
         &self.files
     }
+}
+impl Case {
     /// Expectations on selected reported displays.
     #[must_use]
     pub const fn contract(&self) -> &Contract {
@@ -83,7 +87,7 @@ impl Case {
 
 /// A loaded batch: its cases in batch order and every file they read.
 #[derive(Debug)]
-pub struct Corpus {
+pub struct Corpus<C = Contract> {
     root: PathBuf,
     batch: String,
     batch_sha256: String,
@@ -91,9 +95,9 @@ pub struct Corpus {
     description: String,
     profile: Profile,
     files: Vec<Source>,
-    cases: Vec<Case>,
+    cases: Vec<Case<C>>,
 }
-impl Corpus {
+impl<C> Corpus<C> {
     /// Canonical repository root used for this load.
     #[must_use]
     pub fn root(&self) -> &Path {
@@ -131,7 +135,7 @@ impl Corpus {
     }
     /// Runnable programs, in batch order.
     #[must_use]
-    pub fn cases(&self) -> &[Case] {
+    pub fn cases(&self) -> &[Case<C>] {
         &self.cases
     }
     /// Every file the cases read, ordered by path.
@@ -141,7 +145,37 @@ impl Corpus {
     }
 }
 
-pub(super) fn load(root: &Path, name: &str, limits: Limits) -> Result<Corpus, Error> {
+/// What a load reads from a program's header, charged against the limits.
+pub(super) trait Header: Sized {
+    fn read(path: &str, text: &str, totals: &mut Totals, limits: Limits) -> Result<Self, Error>;
+}
+
+impl Header for Contract {
+    fn read(path: &str, text: &str, totals: &mut Totals, limits: Limits) -> Result<Self, Error> {
+        let contract = annotations::contract(path, text)?;
+        totals.symbols += contract
+            .witnesses()
+            .iter()
+            .map(|witness| witness.len() as u128)
+            .sum::<u128>()
+            + contract.required_symbols().len() as u128;
+        Error::ceiling(
+            Resource::ContractSymbols,
+            totals.symbols,
+            limits.contract_symbols,
+        )?;
+        Ok(contract)
+    }
+}
+
+/// Nothing: the caller reads the header itself.
+impl Header for () {
+    fn read(_: &str, _: &str, _: &mut Totals, _: Limits) -> Result<Self, Error> {
+        Ok(())
+    }
+}
+
+pub(super) fn load<C: Header>(root: &Path, name: &str, limits: Limits) -> Result<Corpus<C>, Error> {
     if !corpus_index::valid_name(name) {
         return Err(Error::Contract(format!("batch name {name:?}")));
     }
@@ -194,7 +228,7 @@ pub(super) fn load(root: &Path, name: &str, limits: Limits) -> Result<Corpus, Er
 
 /// Running totals checked against [`Limits`].
 #[derive(Default)]
-struct Totals {
+pub(super) struct Totals {
     files: u128,
     bytes: u128,
     symbols: u128,
@@ -207,13 +241,13 @@ struct Totals {
 /// on batch order. A file not read yet is charged against the limits when
 /// it is read, before its includes are followed, so a large closure stops
 /// at the ceiling instead of being read whole.
-fn case(
+fn case<C: Header>(
     root: &Path,
     entry: &corpus_index::Entry,
     files: &mut BTreeMap<String, Source>,
     totals: &mut Totals,
     limits: Limits,
-) -> Result<Case, Error> {
+) -> Result<Case<C>, Error> {
     let paths = corpus_index::closure(&entry.program, |path| {
         if let Some(cached) = files.get(path) {
             if path != entry.program {
@@ -232,18 +266,7 @@ fn case(
         Ok(targets)
     })?;
     let program = &files[&entry.program];
-    let contract = annotations::contract(&entry.program, program.source())?;
-    totals.symbols += contract
-        .witnesses()
-        .iter()
-        .map(|witness| witness.len() as u128)
-        .sum::<u128>()
-        + contract.required_symbols().len() as u128;
-    Error::ceiling(
-        Resource::ContractSymbols,
-        totals.symbols,
-        limits.contract_symbols,
-    )?;
+    let contract = C::read(&entry.program, program.source(), totals, limits)?;
     Ok(Case {
         id: entry.id.clone(),
         path: entry.program.clone(),
