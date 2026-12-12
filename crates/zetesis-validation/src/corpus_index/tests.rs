@@ -662,3 +662,20 @@ fn an_index_with_two_live_ids_for_one_program_is_refused() {
         Err(Error::Duplicate { .. })
     ));
 }
+
+#[test]
+fn check_refuses_an_included_file_that_is_not_a_domain_or_shared_program() {
+    // Only `.lp` files are collected and given origin records, so a shared
+    // `.inc` file would otherwise be read without one.
+    let directory = registered();
+    put(directory.path(), "corpus/shared/facts.inc", "q.\n");
+    append(
+        directory.path(),
+        STANDALONE,
+        "#include \"../../shared/facts.inc\".\n",
+    );
+    assert!(matches!(
+        check(directory.path()),
+        Err(Error::Unrecorded { .. })
+    ));
+}

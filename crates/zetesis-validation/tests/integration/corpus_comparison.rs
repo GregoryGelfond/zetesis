@@ -99,3 +99,17 @@ fn source_integrity_failure_prevents_case_execution() {
     assert!(matches!(error, Error::Corpus(_)));
     assert_eq!(observed, 0);
 }
+
+#[test]
+fn a_typed_case_result_names_the_files_its_program_included() {
+    let directory = tempfile::tempdir().unwrap();
+    let report = corpus_comparison::run(&request(directory.path()), |_| {}).unwrap();
+    // The first case is an instance that includes its domain model.
+    let case = &report.cases()[0];
+    assert!(!case.includes().is_empty());
+    assert!(
+        case.includes()
+            .iter()
+            .all(|(path, sha256)| path.starts_with("corpus/domains/") && sha256.len() == 64)
+    );
+}

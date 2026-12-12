@@ -118,17 +118,9 @@ fn a_file_is_sealed_with_the_digest_of_the_bytes_read() {
 #[test]
 fn an_annotation_in_an_included_file_is_refused() {
     let directory = repository(&[INSTANCE_ID]);
-    // Registered with the annotation, so only the loader can refuse it.
+    // Annotated after registration, so only the loader can refuse it.
     let root = directory.path();
-    std::fs::remove_file(root.join(corpus_index::INDEX_PATH)).unwrap();
     put(root, DOMAIN, "% @expect sat\ncolour(X,red) :- vertex(X).\n");
-    let authored = |program: &str| Registration {
-        program: program.to_owned(),
-        origin: Origin::Authored,
-        aliases: Vec::new(),
-        replaces: None,
-    };
-    corpus_index::add(root, vec![authored(INSTANCE), authored(STANDALONE)]).unwrap();
     assert!(matches!(
         load(root, "test", Limits::default()),
         Err(Error::Contract(detail)) if detail.contains(DOMAIN)

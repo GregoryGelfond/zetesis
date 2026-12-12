@@ -222,6 +222,119 @@ sha256() {
     printf '%s\n' "$digest"
 }
 
+jq -r '.cases[].path' "$manifest" > "$out/cases.txt" || fail_setup 'cannot read the case list'
+case_count=$(wc -l < "$out/cases.txt" | tr -d ' ')
+[ "$case_count" -gt 0 ] || fail_setup 'the batch selects no cases'
+# A case's artifacts live under its path with `/` written as `_`; two cases
+# that map to one name would overwrite each other.
+duplicate=$(tr '/' '_' < "$out/cases.txt" | sort | uniq -d | sed -n '1p')
+[ -z "$duplicate" ] || fail_setup "two cases share the artifact name $duplicate"
+corpus_real=$(CDPATH='' cd -- "$corpus_root" && pwd -P) || fail_setup "cannot resolve $corpus_root"
+
+# includes_of FILE: the `#include "PATH".` targets of one corpus file,
+# relative to the corpus root. Includes resolve against the including
+# file's directory. A `<...>` include, or a target outside the corpus root,
+# stops the run: its bytes could not be checked.
+includes_of() {
+    includes_dir=$(dirname -- "$1")
+    # The file's code, as clingo's lexer reads it: line comments, block
+    # comments (%* ... *%) and nothing inside a string end a directive's
+    # search; lines are joined, so a directive may span them. A directive
+    # in any other form is UNSUPPORTED and stops the run, so no include
+    # clingo reads goes unsealed.
+    awk '
+        {
+            n = length($0)
+            for (k = 1; k <= n; k++) {
+                c = substr($0, k, 1)
+                if (state == "block") {
+                    if (c == "*" && substr($0, k + 1, 1) == "%") { state = ""; k++ }
+                    continue
+                }
+                if (state == "string") {
+                    code = code c
+                    if (c == "\\") { code = code substr($0, k + 1, 1); k++ }
+                    else if (c == "\"") state = ""
+                    continue
+                }
+                if (c == "%") {
+                    if (substr($0, k + 1, 1) == "*") { state = "block"; k++; continue }
+                    break
+                }
+                if (c == "\"") state = "string"
+                code = code c
+            }
+            if (state == "string") state = ""
+            code = code " "
+        }
+        END {
+            while (match(code, /#include[ \t]*/)) {
+                rest = substr(code, RSTART + RLENGTH)
+                if (substr(rest, 1, 1) == "<") { print "SYSTEM"; code = rest; continue }
+                if (!match(rest, /^"[^"]*"/)) { print "UNSUPPORTED"; code = rest; continue }
+                found = substr(rest, 2, RLENGTH - 2)
+                print "FILE\t" found
+                code = substr(rest, RLENGTH + 1)
+            }
+        }' "$corpus_root/$1" > "$out/includes.tmp" || fail_setup "cannot read $1"
+    while IFS="$(printf '\t')" read -r include_kind include_path; do
+        [ "$include_kind" != UNSUPPORTED ] || fail_setup "an #include form this scan cannot read in $1"
+        [ "$include_kind" = FILE ] || fail_setup "system include in $1"
+        target_dir=$(CDPATH='' cd -- "$corpus_root/$includes_dir/$(dirname -- "$include_path")" \
+            2>/dev/null && pwd -P) || fail_setup "include not found in $1: $include_path"
+        case $target_dir/ in
+            "$corpus_real"/*) ;;
+            *) fail_setup "include outside the corpus root in $1: $include_path" ;;
+        esac
+        target=${target_dir#"$corpus_real"}/$(basename -- "$include_path")
+        printf '%s\n' "${target#/}"
+    done < "$out/includes.tmp"
+}
+
+# source_closure CASE: every file CASE reads, itself first, then the
+# includes in the order found, each once.
+source_closure() {
+    printf '%s\n' "$1" > "$out/closure.tmp"
+    closure_done=0
+    while [ "$closure_done" -lt "$(wc -l < "$out/closure.tmp")" ]; do
+        closure_done=$((closure_done + 1))
+        includes_of "$(sed -n "${closure_done}p" "$out/closure.tmp")" > "$out/found.tmp"
+        while IFS= read -r found; do
+            grep -qxF -- "$found" "$out/closure.tmp" || printf '%s\n' "$found" >> "$out/closure.tmp"
+        done < "$out/found.tmp"
+    done
+    cat -- "$out/closure.tmp"
+}
+
+# Batch mode seals as it reads: each case's files and their digests become
+# a manifest of the form `--manifest` takes, so that the run can be
+# replayed, and the run below verifies against it as in manifest mode.
+if [ -n "$seal_on_read" ]; then
+    : > "$out/sealed.tsv"
+    while IFS= read -r case_path; do
+        source_closure "$case_path" > "$out/sealed.closure"
+        while IFS= read -r source_path; do
+            [ -r "$corpus_root/$source_path" ] || fail_setup "source not readable: $source_path"
+            digest=$(sha256 "$corpus_root/$source_path") \
+                || fail_setup "cannot hash $source_path"
+            printf '%s\t%s\t%s\n' "$case_path" "$source_path" "$digest" >> "$out/sealed.tsv"
+        done < "$out/sealed.closure"
+    done < "$out/cases.txt"
+    # A case's closure lists the case first, then its includes.
+    jq -R -s '
+        [split("\n")[] | select(length > 0) | split("\t")
+         | {case: .[0], path: .[1], sha256: .[2]}]
+        | group_by(.case) as $groups
+        | {cases: [$cases[] as $case
+            | ($groups[] | select(.[0].case == $case)) as $files
+            | {path: $case, sha256: $files[0].sha256,
+               includes: [$files[1:][] | {path, sha256}]}]}
+    ' --argjson cases "$(jq -R -s 'split("\n") | map(select(length > 0))' "$out/cases.txt")" \
+        "$out/sealed.tsv" > "$out/manifest.sealed.json" \
+        || fail_setup 'cannot write the sealed manifest'
+    mv -- "$out/manifest.sealed.json" "$manifest" || fail_setup 'cannot write the sealed manifest'
+fi
+
 # Hashed here, in this shell, so that a failure stops the run.
 if [ -n "${batch_file-}" ]; then
     batch_digest=$(sha256 "$batch_file") || fail_setup "cannot hash $batch_file"
@@ -257,63 +370,6 @@ head_digest=$(sha256 "$head_bin") || fail_setup "cannot hash $head_bin"
     done
 } > "$out/identities.tsv"
 
-jq -r '.cases[].path' "$manifest" > "$out/cases.txt" || fail_setup 'cannot read the case list'
-case_count=$(wc -l < "$out/cases.txt" | tr -d ' ')
-[ "$case_count" -gt 0 ] || fail_setup 'the batch selects no cases'
-# A case's artifacts live under its path with `/` written as `_`; two cases
-# that map to one name would overwrite each other.
-duplicate=$(tr '/' '_' < "$out/cases.txt" | sort | uniq -d | sed -n '1p')
-[ -z "$duplicate" ] || fail_setup "two cases share the artifact name $duplicate"
-corpus_real=$(CDPATH='' cd -- "$corpus_root" && pwd -P) || fail_setup "cannot resolve $corpus_root"
-
-# includes_of FILE: the `#include "PATH".` targets of one corpus file,
-# relative to the corpus root. Includes resolve against the including
-# file's directory. A `<...>` include, or a target outside the corpus root,
-# stops the run: its bytes could not be checked.
-includes_of() {
-    includes_dir=$(dirname -- "$1")
-    awk '
-        { sub(/%.*/, "") }
-        /#include[ \t]*</ { print "SYSTEM"; next }
-        {
-            # Every directive of the line, not only the last.
-            line = $0
-            while (match(line, /#include[ \t]*"[^"]*"/)) {
-                found = substr(line, RSTART, RLENGTH)
-                sub(/^#include[ \t]*"/, "", found)
-                sub(/"$/, "", found)
-                print "FILE\t" found
-                line = substr(line, RSTART + RLENGTH)
-            }
-        }' "$corpus_root/$1" > "$out/includes.tmp" || fail_setup "cannot read $1"
-    while IFS="$(printf '\t')" read -r include_kind include_path; do
-        [ "$include_kind" = FILE ] || fail_setup "system include in $1"
-        target_dir=$(CDPATH='' cd -- "$corpus_root/$includes_dir/$(dirname -- "$include_path")" \
-            2>/dev/null && pwd -P) || fail_setup "include not found in $1: $include_path"
-        case $target_dir/ in
-            "$corpus_real"/*) ;;
-            *) fail_setup "include outside the corpus root in $1: $include_path" ;;
-        esac
-        target=${target_dir#"$corpus_real"}/$(basename -- "$include_path")
-        printf '%s\n' "${target#/}"
-    done < "$out/includes.tmp"
-}
-
-# source_closure CASE: every file CASE reads, itself first, then the
-# includes in the order found, each once.
-source_closure() {
-    printf '%s\n' "$1" > "$out/closure.tmp"
-    closure_done=0
-    while [ "$closure_done" -lt "$(wc -l < "$out/closure.tmp")" ]; do
-        closure_done=$((closure_done + 1))
-        includes_of "$(sed -n "${closure_done}p" "$out/closure.tmp")" > "$out/found.tmp"
-        while IFS= read -r found; do
-            grep -qxF -- "$found" "$out/closure.tmp" || printf '%s\n' "$found" >> "$out/closure.tmp"
-        done < "$out/found.tmp"
-    done
-    cat -- "$out/closure.tmp"
-}
-
 # Every source a case reads, found by following its includes, must carry a
 # digest in the manifest and match it. The manifest's own include lists are
 # not trusted to be complete.
@@ -327,19 +383,10 @@ case_index=0
 while IFS= read -r case_path; do
     id=$(printf '%s' "$case_path" | tr '/' '_')
     source_closure "$case_path" | sort > "$out/sources/$id.closure"
-    if [ -n "$seal_on_read" ]; then
-        while IFS= read -r source_path; do
-            [ -r "$corpus_root/$source_path" ] || fail_setup "source not readable: $source_path"
-            digest=$(sha256 "$corpus_root/$source_path") \
-                || fail_setup "cannot hash $source_path"
-            printf '%s\t%s\n' "$source_path" "$digest"
-        done < "$out/sources/$id.closure" > "$out/sources/$id.digests"
-    else
-        jq -r --argjson i "$case_index" '.cases[$i]
-            | ([{path, sha256}] + [(.includes // [])[] | {path, sha256}])[]
-            | "\(.path)\t\(.sha256)"' "$manifest" | sort -u > "$out/sources/$id.digests" \
-            || fail_setup "cannot read the manifest digests of $case_path"
-    fi
+    jq -r --argjson i "$case_index" '.cases[$i]
+        | ([{path, sha256}] + [(.includes // [])[] | {path, sha256}])[]
+        | "\(.path)\t\(.sha256)"' "$manifest" | sort -u > "$out/sources/$id.digests" \
+        || fail_setup "cannot read the manifest digests of $case_path"
     cut -f1 "$out/sources/$id.digests" | sort -u > "$out/sources/$id.listed"
     missing=$(comm -23 "$out/sources/$id.closure" "$out/sources/$id.listed" | sed -n '1p')
     [ -z "$missing" ] || fail_setup "no manifest digest for $missing, read by $case_path"

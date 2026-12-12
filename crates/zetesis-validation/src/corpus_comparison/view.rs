@@ -69,11 +69,9 @@ impl CaseResult {
         if let Some(detail) = self.decision.detail() {
             value["detail"] = detail.into();
         }
-        if !self.evidence.source.includes.is_empty() {
+        if !self.includes().is_empty() {
             value["includes"] = self
-                .evidence
-                .source
-                .includes
+                .includes()
                 .iter()
                 .map(|(path, sha256)| json!({"path": path, "sha256": sha256}))
                 .collect();

@@ -15,6 +15,9 @@ pub struct Source {
     path: String,
     sha256: String,
     includes: Vec<String>,
+    /// The resolved targets of `includes`, so that a file reached again is
+    /// traversed without being copied or parsed again.
+    targets: Vec<String>,
     text: String,
 }
 impl Source {
@@ -211,24 +214,23 @@ fn case(
     totals: &mut Totals,
     limits: Limits,
 ) -> Result<Case, Error> {
-    let closure = corpus_index::closure(
-        &entry.program,
-        |path| match files.get(path) {
-            Some(cached) => Ok(cached.text.clone().into_bytes()),
-            None => charged(root, path, totals, limits),
-        },
-        Error::Index,
-    )?;
-    let mut paths = Vec::with_capacity(closure.len());
-    for file in closure {
-        if file.path != entry.program {
-            annotations::none(&file.path, &String::from_utf8_lossy(&file.bytes))?;
+    let paths = corpus_index::closure(&entry.program, |path| {
+        if let Some(cached) = files.get(path) {
+            if path != entry.program {
+                annotations::none(path, cached.source())?;
+            }
+            return Ok(cached.targets.clone());
         }
-        paths.push(file.path.clone());
-        if !files.contains_key(&file.path) {
-            files.insert(file.path.clone(), source(file)?);
+        let bytes = charged(root, path, totals, limits)?;
+        let file = corpus_index::file(path.to_owned(), bytes).map_err(Error::Index)?;
+        let source = source(file)?;
+        if path != entry.program {
+            annotations::none(path, source.source())?;
         }
-    }
+        let targets = source.targets.clone();
+        files.insert(path.to_owned(), source);
+        Ok(targets)
+    })?;
     let program = &files[&entry.program];
     let contract = annotations::contract(&entry.program, program.source())?;
     totals.symbols += contract
@@ -270,6 +272,7 @@ fn charged(root: &Path, path: &str, totals: &mut Totals, limits: Limits) -> Resu
 fn source(file: corpus_index::Read) -> Result<Source, Error> {
     Ok(Source {
         sha256: sha256(&file.bytes),
+        targets: corpus_index::targets(&file),
         includes: file
             .includes
             .into_iter()

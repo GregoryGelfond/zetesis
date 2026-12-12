@@ -61,6 +61,12 @@ impl CaseResult {
     pub fn source_sha256(&self) -> &str {
         &self.evidence.source.sha256
     }
+    /// Each file the program includes, transitively, with the SHA-256 of
+    /// the bytes this run read; empty for a program without includes.
+    #[must_use]
+    pub fn includes(&self) -> &[(String, String)] {
+        &self.evidence.source.includes
+    }
     /// Checked per-source outcome, independent of its rendered spelling.
     #[must_use]
     pub const fn decision(&self) -> &Decision {

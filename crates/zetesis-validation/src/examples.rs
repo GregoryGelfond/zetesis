@@ -195,12 +195,14 @@ impl std::error::Error for Error {
     }
 }
 
-/// Load the batch `batch` of the corpus under the repository `root`.
-/// No external tool or solver is consulted.
+/// Load the batch `batch` of the corpus under the repository `root`, and
+/// record the SHA-256 of every file's bytes as read. No digest is checked
+/// against an earlier seal: an edited program keeps its id and is loaded
+/// with its new digest. No external tool or solver is consulted.
 ///
 /// # Errors
-/// Refuses a stale corpus index ([`Error::Index`]), an unknown or repeated
-/// id, changed bytes, unconfined paths ([`Error::Path`]), irregular files
+/// Refuses an invalid corpus index ([`Error::Index`]), an unknown or repeated
+/// id, unconfined paths ([`Error::Path`]), irregular files
 /// ([`Error::Irregular`]), a missing or inconsistent contract, an annotation
 /// in an included file, or exceeded limits.
 pub fn load(root: &Path, batch: &str, limits: Limits) -> Result<Corpus, Error> {

@@ -410,3 +410,19 @@ and not reviewed again. All eleven are counted as caught.
 | 8 | P2 | Two live ids may name one program | Fixed: the index parser refuses a file two live records claim (test) |
 | 9 | P3 | The removed module's `cfg` now limits `series_cells` to two platforms | Fixed: removed |
 | 10 | P3 | The shared-file test counts retained files, not reads | Fixed: it checks that the shared file is charged once against the file limit |
+
+Re-review of `939e8271a`. Fixed in the next commit, after the one re-review
+and not reviewed again. All eight are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 11 | P1 | Batch mode of `byte-identity.sh` misses an `#include` whose path is on the next line | Fixed: the scan reads code as clingo's lexer does (line and block comments, strings, directives across lines); a form it cannot read stops the run |
+| 12 | P2 | `check` passes an included file that is not a domain or shared program, without an origin | Fixed: every included file must be a collected domain or shared file (test) |
+| 13 | P2 | `check` and `add` keep every file's bytes of a closure | Fixed: the traversal keeps paths only; each caller's visit reads, checks and releases a file |
+| 14 | P2 | The loader copies and parses a shared file again on each visit | Fixed: a source keeps its resolved include targets, which later visits traverse |
+| 15 | P2 | The manifest of a batch run cannot be replayed with `--manifest` | Fixed: batch mode writes every case's files and digests into the manifest first, then verifies against it (a replay of a correctness run was identical) |
+| 16 | P2 | The README and the `examples::load` documentation still promise pinned digests | Fixed: both say that the bytes read are recorded, not checked against an earlier seal |
+| 17 | P3 | Vanished programs are found by a linear search per entry | Fixed: a set lookup |
+| 18 | P3 | The typed case result does not expose the included files | Fixed: `CaseResult::includes`, which the JSON view uses (test) |
+
+Review counts for this branch: 18 caught, 0 slipped so far.

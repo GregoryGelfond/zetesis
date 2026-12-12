@@ -364,10 +364,11 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
     // Unlike `add`, `check` does not start from an empty registry.
     let index = parse(&read(&root, INDEX_PATH)?)?;
     let tree = collect::tree(&root)?;
+    let runnable: BTreeSet<&str> = tree.runnable.iter().map(String::as_str).collect();
     if let Some(entry) = index
         .entries
         .iter()
-        .find(|entry| !tree.runnable.contains(&entry.program))
+        .find(|entry| !runnable.contains(entry.program.as_str()))
     {
         return Err(Error::Vanished {
             id: entry.id.clone(),
@@ -389,12 +390,22 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
             paths: unregistered,
         });
     }
+    let includable: BTreeSet<&str> = tree.includable.iter().map(String::as_str).collect();
     let mut reached = BTreeSet::new();
     for entry in &index.entries {
-        for file in closure(&entry.program, |path| read(&root, path), |error| error)? {
-            well_formed(&entry.program, &file)?;
-            reached.insert(file.path);
+        let paths = closure(&entry.program, |path| checked(&root, &entry.program, path))?;
+        // Every included file must be one of the tree's domain or shared
+        // files, so that it has an origin record; an included program or a
+        // file of another kind has none.
+        let unrecorded: Vec<String> = paths[1..]
+            .iter()
+            .filter(|path| !includable.contains(path.as_str()))
+            .cloned()
+            .collect();
+        if !unrecorded.is_empty() {
+            return Err(Error::Unrecorded { paths: unrecorded });
         }
+        reached.extend(paths);
     }
     let orphans: Vec<String> = tree
         .includable
@@ -588,11 +599,9 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
         if !tree.runnable.contains(&registration.program) {
             return Err(refused());
         }
-        closure(
-            &registration.program,
-            |path| read(&root, path),
-            |error| error,
-        )?;
+        closure(&registration.program, |path| {
+            checked(&root, &registration.program, path)
+        })?;
         let replaces = registration
             .replaces
             .as_ref()
@@ -817,34 +826,53 @@ fn includes(path: &str, bytes: &[u8]) -> Result<Vec<Include>, Error> {
 }
 
 /// The program and every file it includes, transitively, each once, in
-/// breadth-first discovery order, each read through `read` (which bounds and
-/// confines it) and its includes resolved. The one definition of a
-/// program's files, for [`check`] and for the batch loader.
+/// breadth-first discovery order. `visit` reads one file and returns the
+/// targets of its includes; what it keeps of the file is the caller's
+/// choice, so no file's bytes need outlive its visit. The one definition of
+/// a program's files, for [`check`], [`add`] and the batch loader.
 ///
 /// # Errors
-/// The first failure of `read`, or an include refusal mapped through
-/// `refused`.
+/// The first failure of `visit`.
 pub(crate) fn closure<E>(
     program: &str,
-    mut read: impl FnMut(&str) -> Result<Vec<u8>, E>,
-    refused: impl Fn(Error) -> E,
-) -> Result<Vec<Read>, E> {
+    mut visit: impl FnMut(&str) -> Result<Vec<String>, E>,
+) -> Result<Vec<String>, E> {
     let mut seen = BTreeSet::from([program.to_owned()]);
     let mut queue = VecDeque::from([program.to_owned()]);
-    let mut files = Vec::new();
+    let mut paths = Vec::new();
     while let Some(path) = queue.pop_front() {
-        let bytes = read(&path)?;
-        let includes = includes(&path, &bytes).map_err(&refused)?;
-        for include in &includes {
-            if seen.insert(include.target.clone()) {
-                queue.push_back(include.target.clone());
+        for target in visit(&path)? {
+            if seen.insert(target.clone()) {
+                queue.push_back(target);
             }
         }
-        files.push(Read {
-            path,
-            bytes,
-            includes,
-        });
+        paths.push(path);
     }
-    Ok(files)
+    Ok(paths)
+}
+
+/// `path`'s bytes, read within the per-file bound, and its includes.
+pub(crate) fn file(path: String, bytes: Vec<u8>) -> Result<Read, Error> {
+    let includes = includes(&path, &bytes)?;
+    Ok(Read {
+        path,
+        bytes,
+        includes,
+    })
+}
+
+/// The targets of `file`'s includes, in source order.
+pub(crate) fn targets(file: &Read) -> Vec<String> {
+    file.includes
+        .iter()
+        .map(|include| include.target.clone())
+        .collect()
+}
+
+/// Visit one file of `program`'s closure for [`check`] and [`add`]: read
+/// it, check that it is well formed, and keep nothing but its targets.
+fn checked(root: &Path, program: &str, path: &str) -> Result<Vec<String>, Error> {
+    let file = file(path.to_owned(), read(root, path)?)?;
+    well_formed(program, &file)?;
+    Ok(targets(&file))
 }

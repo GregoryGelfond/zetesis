@@ -59,10 +59,12 @@ PATH. Relative executable paths resolve from the caller's working directory,
 not the corpus. `--help` lists capture limits and native resource controls.
 Omitting `--report` writes JSON to stdout; progress uses stderr.
 
-The validator checks pinned source hashes before spawning children. Its default
-corpus run executes those paths directly: keep them unchanged during execution.
-It does not reserve paths or reseal them afterward. The selected and performance
-libraries separately use private source copies and before/after identity checks.
+The validator records the SHA-256 of the bytes it reads, the program's and
+each included file's, in the report; it checks them against no earlier seal,
+since an edited program keeps its id. Its default corpus run executes those
+paths directly: keep them unchanged during execution. It does not reserve
+paths or reseal them afterward. The performance libraries separately use
+private source copies and before/after identity checks.
 
 Reports preserve exact arguments, source identities, actual reference version,
 process outcomes, diagnostics, normalized answers and per-case decisions.
