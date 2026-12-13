@@ -586,15 +586,14 @@ fn cost(head: &[Element], line: usize) -> Result<Reading, ContractError> {
 
 fn witness(head: &[Element], fixed: Option<Range>, line: usize) -> Result<Reading, ContractError> {
     let (head, condition) = after(head, "where", line)?;
+    let (range, rest) = fixed.map_or_else(|| range(head), |fixed| (fixed, head));
+    // The witness is read first, so that `where` cannot hide a missing one.
+    let display = ground_display(rest, line)?;
     if let Some(group) = condition {
         valuations(&group.text, line)?;
         return Ok(Reading::Clingcon);
     }
-    let (range, rest) = fixed.map_or_else(|| range(head), |fixed| (fixed, head));
-    Ok(Reading::Witness {
-        display: ground_display(rest, line)?,
-        range,
-    })
+    Ok(Reading::Witness { display, range })
 }
 
 /// `@assign [optimal] { term = integer, … }`: checked, then left to clingcon.
@@ -629,7 +628,7 @@ fn valuations(text: &str, line: usize) -> Result<(), ContractError> {
             "expected at least one `term = integer`, found `{ }`",
         ));
     }
-    let raised = raise_str(&format!(":- {text}."), Dialect::Clingo).map_err(|_| unreadable())?;
+    let raised = raise_str(&format!(":- {text}\n."), Dialect::Clingo).map_err(|_| unreadable())?;
     if raised.has_errors() {
         return Err(unreadable());
     }
@@ -795,24 +794,27 @@ fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
     }
 }
 
-/// Whether `;` separates parts of `text`: outside strings and parentheses.
+/// Whether `;` separates parts of `text`: a semicolon token outside
+/// parentheses, as clingo's lexer reads it, so one in a string or a comment
+/// separates nothing. Text that does not lex is left to the literal reader.
 fn separated_by_semicolon(text: &str) -> bool {
-    let mut scan = Scan::default();
+    let Ok(parse) = parse_str(&format!(":- {text}\n."), Dialect::Clingo) else {
+        return false;
+    };
     let mut depth = 0i64;
-    for character in text.chars() {
-        let quoted = scan.quoted;
-        scan = scan.step(character);
-        if quoted || scan.quoted {
-            continue;
-        }
-        match character {
-            '(' => depth += 1,
-            ')' => depth -= 1,
-            ';' if depth == 0 => return true,
-            _ => {}
-        }
-    }
-    false
+    parse
+        .syntax()
+        .descendants_with_tokens()
+        .filter_map(themelios_syntax::tree::NodeOrToken::into_token)
+        .any(|token| {
+            match token.kind() {
+                SyntaxKind::L_PAREN => depth += 1,
+                SyntaxKind::R_PAREN => depth -= 1,
+                SyntaxKind::SEMICOLON => return depth == 0,
+                _ => {}
+            }
+            false
+        })
 }
 
 /// One literal of a group: `not` or none, the atom's sign, name and terms.
@@ -829,7 +831,7 @@ fn items(text: &str, line: usize) -> Result<Vec<Item>, ContractError> {
         return Ok(Vec::new());
     }
     let unreadable = || fault(line, format!("expected literals, found `{}`", text.trim()));
-    let raised = raise_str(&format!(":- {text}."), Dialect::Clingo).map_err(|_| unreadable())?;
+    let raised = raise_str(&format!(":- {text}\n."), Dialect::Clingo).map_err(|_| unreadable())?;
     if raised.has_errors() {
         return Err(unreadable());
     }
@@ -889,7 +891,7 @@ fn ground_atom(item: &Item, line: usize) -> Result<Atom, ContractError> {
 
 /// The named variables of a group in order of first occurrence; `_` is refused.
 fn variable_order(text: &str, line: usize) -> Result<BTreeMap<String, usize>, ContractError> {
-    let parse = parse_str(&format!(":- {text}."), Dialect::Clingo)
+    let parse = parse_str(&format!(":- {text}\n."), Dialect::Clingo)
         .map_err(|_| fault(line, "query too large"))?;
     let mut order = BTreeMap::new();
     for token in parse

@@ -471,3 +471,26 @@ fn an_assignment_that_is_no_term_equals_integer_list_is_refused() {
         assert!(clingcon_refuses(tag), "{tag}");
     }
 }
+
+#[test]
+fn a_comment_inside_a_literal_group_is_read_as_a_comment() {
+    // elenctic 1.1.0 passes this contract for the program `p.`.
+    assert_eq!(
+        readings("% @expect sat\n% @cautious { p % a comment }\n").len(),
+        2
+    );
+}
+
+#[test]
+fn a_semicolon_inside_a_query_comment_separates_nothing() {
+    assert_eq!(
+        readings("% @expect sat\n% @query yes { p % a; b }\n").len(),
+        2
+    );
+}
+
+#[test]
+fn a_where_clause_without_a_witness_is_refused() {
+    // elenctic 1.1.0 refuses it: the literal group is missing.
+    assert!(clingcon_refuses("@answer-set where { x = 1 }"));
+}
