@@ -780,6 +780,13 @@ without inventing a span; warning `location()` and `diagnostic()` then return
 before solving; JSON answer output remains separate. The same distinction between
 logical identity and optional source evidence applies to arithmetic failures.
 
+A negative exponent is a fatal arithmetic failure, by design. `2**(-1)` is
+one half, which no integer represents, so `p(2**(-1)).` refuses admission.
+clingo instead gives `x**(-n)` the value 0 (and omits the instance for
+`0**(-n)`); zetesis does not, since 0 is not the value of the expression
+and a refusal is never a wrong answer. Overflow refuses for the same
+reason: zetesis does not wrap integers.
+
 Local choice and aggregate elements have separate families for each fixed outer
 binding. In `d(0;1). e(0,0). e(1,1).
 {p(K,X):e(K,X),1/X=1} :- d(K).`, the `K=0` family holds one instance, which
