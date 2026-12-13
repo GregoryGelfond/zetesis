@@ -297,6 +297,26 @@ impl SourceBundle {
     pub fn total_bytes(&self) -> usize {
         self.total_bytes
     }
+
+    /// The names a `#const` of any of the bundle's files defines, with the
+    /// names bound to it ([`Self::with_constants`]). Preparation replaces
+    /// each such name wherever the program spells it as a term, so no
+    /// answer set holds an atom with it among its arguments. Linear in the
+    /// bundle's statements; a `#const` without a name defines none.
+    #[must_use]
+    pub fn constant_names(&self) -> BTreeSet<String> {
+        let mut names: BTreeSet<String> = self.constants.names().map(str::to_owned).collect();
+        for source in &self.sources {
+            for statement in source.parsed().tree().statements() {
+                if let ast::Statement::Const(constant) = statement
+                    && let Some(name) = constant.name()
+                {
+                    names.insert(name.text().to_owned());
+                }
+            }
+        }
+        names
+    }
 }
 
 impl Sources for SourceBundle {

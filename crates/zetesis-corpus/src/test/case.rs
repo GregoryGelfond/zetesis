@@ -13,7 +13,7 @@ use std::num::NonZeroUsize;
 use std::path::PathBuf;
 
 use zetesis_algebra::{Cancellation, Stop as Signal};
-use zetesis_core::ValueLimits;
+use zetesis_core::{ValueLimits, ValueNode};
 use zetesis_solve::shown_family::{ShownError, ShownFamily, ShownLimits};
 use zetesis_solve::{AnswerSelection, Resources};
 use zetesis_themelios::{GroundingOptions, SealedSources, SourceBundle};
@@ -292,14 +292,26 @@ fn bundle(
     scenario: &[Assumption],
     limits: zetesis_themelios::BundleLimits,
 ) -> Result<SourceBundle, Outcome> {
+    let program = sealed_bundle(input, &input.text, limits)?;
+    if scenario.is_empty() {
+        return Ok(program);
+    }
+    let text = scenario_text(&input.text, scenario, &program.constant_names())?;
+    sealed_bundle(input, &text, limits)
+}
+
+/// The bundle of the case with `text` as its program, which must read every
+/// file the corpus resolved for the case.
+fn sealed_bundle(
+    input: &Input,
+    text: &str,
+    limits: zetesis_themelios::BundleLimits,
+) -> Result<SourceBundle, Outcome> {
     let mut sealed = SealedSources::new(&input.root);
     for (path, bytes) in &input.files {
         sealed.insert(path, bytes.clone());
     }
-    sealed.insert(
-        &input.path,
-        scenario_text(&input.text, scenario)?.into_bytes(),
-    );
+    sealed.insert(&input.path, text.as_bytes().to_vec());
     let bundle = SourceBundle::load_sealed([input.root.join(&input.path)], &sealed, limits)
         .map_err(|error| Outcome::Error(Fault::Bundle(error.to_string())))?;
     let read: BTreeSet<&std::path::Path> = bundle
@@ -334,9 +346,28 @@ fn bundle_options(resources: Resources) -> zetesis_themelios::BundleAdmissionOpt
 }
 
 /// The program's text with the scenario's constraints after it.
-fn scenario_text(text: &str, scenario: &[Assumption]) -> Result<String, Outcome> {
+/// The program `text` with one constraint per assumption of `scenario`,
+/// which selects exactly the answer sets agreeing with it.
+///
+/// An assumption is a ground atom: a symbol among its arguments is that
+/// symbol, while the program's text, the constraint's included, has every
+/// name in `constants` replaced by its value. No answer set holds an atom
+/// with such a name among its arguments, so its assumption is decided here
+/// rather than spelled into the program: assumed to hold, it selects no
+/// answer set (`:- #true.`); assumed not to hold, it selects every one.
+fn scenario_text(
+    text: &str,
+    scenario: &[Assumption],
+    constants: &BTreeSet<String>,
+) -> Result<String, Outcome> {
     let mut program = text.to_owned();
     for assumption in scenario {
+        if names_constant(assumption.atom(), constants) {
+            if assumption.holds() {
+                program.push_str("\n:- #true.");
+            }
+            continue;
+        }
         let atom = assumption
             .atom()
             .shown_value(ValueLimits::default())
@@ -345,6 +376,19 @@ fn scenario_text(text: &str, scenario: &[Assumption]) -> Result<String, Outcome>
         let _ = write!(program, "\n:- {negation}{atom}.");
     }
     Ok(program)
+}
+
+/// Whether one of `atom`'s arguments contains a constant named in
+/// `constants`, of either sign, at any depth.
+fn names_constant(atom: &zetesis_core::Atom, constants: &BTreeSet<String>) -> bool {
+    atom.values().iter().any(|value| {
+        value.preorder().iter().any(|node| match node {
+            ValueNode::Symbol(name) | ValueNode::Function { name, arity: 0, .. } => {
+                constants.contains(name)
+            }
+            _ => false,
+        })
+    })
 }
 
 /// Why a family was not returned, as the case's outcome.
@@ -488,6 +532,18 @@ mod tests {
             verdict(&contract, &reads, &token),
             Outcome::Inconclusive(Stop::Cancelled)
         );
+    }
+
+    #[test]
+    fn an_assumption_naming_a_constant_reads_the_symbol_not_its_value() {
+        // elenctic 1.1.0 passes this contract: `p(n)` is the ground atom whose
+        // argument is the symbol `n`, which no answer set holds once `#const`
+        // has replaced `n` throughout the program.
+        let program = "% @expect unsat assuming { p(n) }\n\
+                       % @expect sat assuming { not p(n) }\n\
+                       % @count 1 assuming { not p(n) }\n\
+                       #const n = 1.\np(1).\n";
+        assert_eq!(outcome(program), Outcome::Passed);
     }
 
     #[test]

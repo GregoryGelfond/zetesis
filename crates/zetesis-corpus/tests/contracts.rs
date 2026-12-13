@@ -308,6 +308,15 @@ fn a_contract_without_expect_is_refused() {
 }
 
 #[test]
+fn an_expect_under_assumptions_alone_satisfies_the_requirement() {
+    // elenctic 1.1.0 requires some `@expect` tag, of any scenario.
+    assert_eq!(
+        readings("% @expect unsat assuming { p }\n% @count 1 assuming { not p }\n").len(),
+        2
+    );
+}
+
+#[test]
 fn a_second_expect_is_refused() {
     assert!(refused("% @expect sat\n% @expect sat\n"));
 }

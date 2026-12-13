@@ -77,7 +77,11 @@ Each step is a library call; the runner only sequences them.
   set is complete whether or not the program optimizes.
 - **Scenarios.** A claim's scenario adds `:- not l.` for each `l` and `:- l.`
   for each `not l`, which selects exactly the answer sets agreeing with the
-  assumptions. Claims sharing a scenario and a range share a search.
+  assumptions. An assumption whose atom has among its arguments a name the
+  program's `#const` defines is decided without being spelled: the program
+  replaces that name throughout, so no answer set holds the atom, and the
+  assumption selects no answer set (`:- #true.`) or every one. Claims
+  sharing a scenario and a range share a search.
 - **The adapter** evaluates each answer set's view once: its full atoms for
   `@query`, its shown atoms and terms as the canonical display, with symbol
   multiplicity and the number of answer sets per display kept, and the

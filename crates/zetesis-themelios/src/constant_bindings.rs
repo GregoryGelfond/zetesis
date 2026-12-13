@@ -209,6 +209,11 @@ impl ConstantBindings {
         Ok(())
     }
 
+    /// The bound names.
+    pub(crate) fn names(&self) -> impl Iterator<Item = &str> {
+        self.values.keys().map(Name::as_str)
+    }
+
     /// Whether `name` is bound; its program definitions are then replaced.
     pub(crate) fn binds(&self, name: &str) -> bool {
         Name::new(name).is_ok_and(|name| self.values.contains_key(&name))

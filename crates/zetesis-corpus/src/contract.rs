@@ -1047,10 +1047,16 @@ fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
             claim.scenario.is_empty() && matches!(claim.reading, Reading::Expect { .. })
         })
         .collect();
-    match expects.as_slice() {
-        [] => return Err(fault(0, "missing `@expect`")),
-        [_, again, ..] => return Err(fault(again.line, "`@expect` given more than once")),
-        [_] => {}
+    // elenctic requires some `@expect`, of any scenario, and at most one
+    // without assumptions.
+    if !claims
+        .iter()
+        .any(|claim| matches!(claim.reading, Reading::Expect { .. }))
+    {
+        return Err(fault(0, "missing `@expect`"));
+    }
+    if let [_, again, ..] = expects.as_slice() {
+        return Err(fault(again.line, "`@expect` given more than once"));
     }
     let expecting = |satisfiable: bool| -> BTreeSet<&[Assumption]> {
         claims

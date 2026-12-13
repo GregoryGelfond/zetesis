@@ -114,3 +114,34 @@ fn a_sealed_cycle_is_refused() {
         Err(BundleError::Cycle { .. })
     ));
 }
+
+#[test]
+fn a_bundle_names_the_constants_its_files_define() {
+    let sources = sealed(&[
+        ("p.lp", "#include \"d.lp\".\n#const n = 1.\np(n).\n"),
+        ("d.lp", "#const m = n.\nq(m).\n"),
+    ]);
+    let bundle = SourceBundle::load_sealed(["p.lp"], &sources, BundleLimits::default()).unwrap();
+    assert_eq!(
+        bundle.constant_names(),
+        ["m", "n"].map(str::to_owned).into_iter().collect()
+    );
+}
+
+#[test]
+fn a_bundle_names_the_constants_bound_to_it() {
+    let sources = sealed(&[("p.lp", "p(k).\n")]);
+    let bundle = SourceBundle::load_sealed(["p.lp"], &sources, BundleLimits::default())
+        .unwrap()
+        .with_constants(
+            zetesis_themelios::ConstantBindings::parse(
+                ["k=2"],
+                zetesis_themelios::AdmissionOptions::default(),
+            )
+            .unwrap(),
+        );
+    assert_eq!(
+        bundle.constant_names(),
+        ["k"].map(str::to_owned).into_iter().collect()
+    );
+}
