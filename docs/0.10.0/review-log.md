@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 181 |
+| Defects the review caught | 197 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -580,4 +580,33 @@ measured complexity bound, with the tests mutation asked for.
 | --- | --- | --- | --- |
 | 1 | P2 | A cached file is not checked again when a later case includes it; a hand-edited index can name an annotated domain file as a program | Fixed in `46741fe97`: the check on every use is restored; both orders are tested, and the earlier order fails under the mutant that survived |
 | 2 | P3 | The add refusal tests accept a panic's exit status | Fixed in `46741fe97`: both require exit 2 |
+
+## 14. `perf/clingo6-lessons/wp-01-bench-proposal`
+
+- Proposes the design of `zetesis-bench` (`docs/0.10.0/bench.md`), before
+  any code.
+- Head reviewed: `b672cd9d55d6f730f0474df9bf4ae269b91fea9f`.
+- Verdict: the example commands do not produce the complete families the
+  design requires, and the comparison rules permit claims about different
+  workloads or incomplete evidence.
+- Re-reviewed once, as findings 1 to 7 are must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The example commands pass the include closure; a file given twice is refused | Revised in `df914506a`: the program alone is passed, in a private copy of its sealed closure |
+| 2 | P1 | The example commands do not enumerate every optimal tie | Revised in `df914506a`: `--all` and `--opt-mode=optN`; a reader refuses output that does not state completeness |
+| 3 | P1 | One printed family is judged against claims of other ranges and scenarios | Revised in `df914506a`: only the claims that family can establish are judged; the rest are recorded as unchecked |
+| 4 | P1 | Agreement ignores how often each display occurs | Revised in `df914506a`: equal displays with equal occurrences |
+| 5 | P1 | The answer bytes are confused with the raw capture limit | Revised in `df914506a`: answer bytes on decoded displays; a separate capture allowance; the stopping limit is reported |
+| 6 | P1 | The scalability replacement loses its clingo check | Revised in `df914506a`: clingo is its reference; a missing comparison is no pass |
+| 7 | P1 | `compare` could compare different workloads or settings | Revised in `df914506a`: cases match by id and file digests, systems by command; what is left out is listed |
+| 8 | P2 | A failing exit status with readable output could qualify | Revised in `df914506a`: each reader checks the exit status with the document |
+| 9 | P2 | A reference timeout is not defined | Revised in `df914506a`: the pair table of section 5, after ruling 0009 |
+| 10 | P2 | Size classes follow whichever reference the report has | Revised in `df914506a`: classes come from a 5.8.3 report, or are not shown |
+| 11 | P2 | Milestones are scored without their evidence | Revised in `df914506a`: `not evaluated` when a prerequisite is absent |
+| 12 | P2 | A version string does not pin the reference or the build | Revised in `df914506a`: claim runs: expected versions and a zetesis build record |
+| 13 | P2 | Warmups are not told from measured rounds | Revised in `df914506a`: each observation has a role |
+| 14 | P2 | The CLI's statistics types live in the matrix to be removed | Revised in `df914506a`: they move first; the order of work says so |
+| 15 | P2 | The removals need a compatibility ruling, not only a changelog line | Revised in `df914506a`: put to the owner by name, decision 9 |
+| 16 | P2 | The hyperfine experiment compares different output handling | Revised in `df914506a`: both sides read a pipe; the stated limitation is corrected |
 
