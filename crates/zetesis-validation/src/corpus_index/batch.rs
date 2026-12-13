@@ -36,13 +36,21 @@ pub(crate) struct Batch {
     pub ids: Vec<String>,
 }
 
-/// A batch file's fields after its `schema_version`.
+/// A batch file of this schema, read strictly: no unknown or repeated field.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
+    schema_version: serde_json::Value,
     description: String,
     profile: Profile,
     ids: Vec<String>,
+}
+
+/// Only the `schema_version` of a batch file, read leniently, to name the
+/// schema of a file the strict reading refuses.
+#[derive(Deserialize)]
+struct Version {
+    schema_version: Option<serde_json::Value>,
 }
 
 /// Why a batch file is refused.
@@ -68,24 +76,36 @@ pub(crate) fn path(name: &str) -> String {
     format!("{BATCHES}/{name}.json")
 }
 
+fn version_refusal(version: &serde_json::Value) -> Refusal {
+    Refusal::Contract(format!("batch schema {version} is not {SCHEMA}"))
+}
+
+fn missing_version() -> Refusal {
+    Refusal::Contract("a batch names its schema_version".to_owned())
+}
+
 /// Read a batch file's bytes.
 ///
 /// # Errors
 /// [`Refusal::Json`] for other JSON; [`Refusal::Contract`] for another
 /// schema or an id listed twice.
 pub(crate) fn parse(bytes: &[u8]) -> Result<Batch, Refusal> {
-    // The version is read first: another version's fields are not this one's.
-    let mut value: serde_json::Value = serde_json::from_slice(bytes).map_err(Refusal::Json)?;
-    let version = value
-        .as_object_mut()
-        .and_then(|fields| fields.remove("schema_version"))
-        .ok_or_else(|| Refusal::Contract("a batch names its schema_version".to_owned()))?;
-    if version != SCHEMA {
-        return Err(Refusal::Contract(format!(
-            "batch schema {version} is not {SCHEMA}"
-        )));
+    // Read from the bytes, so that a repeated field is refused. When the
+    // strict reading fails, another schema is named before its fields are.
+    let document: Document = serde_json::from_slice(bytes).map_err(|strict| {
+        match serde_json::from_slice::<Version>(bytes) {
+            Ok(Version {
+                schema_version: Some(version),
+            }) if version != SCHEMA => version_refusal(&version),
+            Ok(Version {
+                schema_version: None,
+            }) => missing_version(),
+            _ => Refusal::Json(strict),
+        }
+    })?;
+    if document.schema_version != SCHEMA {
+        return Err(version_refusal(&document.schema_version));
     }
-    let document: Document = serde_json::from_value(value).map_err(Refusal::Json)?;
     let mut seen = std::collections::BTreeSet::new();
     if let Some(id) = document.ids.iter().find(|id| !seen.insert(id.as_str())) {
         return Err(Refusal::Contract(format!("{id} is listed twice")));

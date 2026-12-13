@@ -629,6 +629,24 @@ fn check_refuses_a_batch_of_the_process_profile() {
 }
 
 #[test]
+fn check_refuses_a_batch_that_repeats_a_field() {
+    // A repeated field would let two readers of one file see two profiles.
+    let directory = registered();
+    put(
+        directory.path(),
+        "corpus/batches/example.json",
+        r#"{"schema_version": 2, "description": "d",
+            "profile": {"deadline_seconds": 1, "answer_bytes": 1},
+            "profile": {"deadline_seconds": 9, "answer_bytes": 9},
+            "ids": ["standalone/parity/variant-01"]}"#,
+    );
+    assert!(matches!(
+        check(directory.path()),
+        Err(Error::Batch { detail, .. }) if detail.contains("duplicate field")
+    ));
+}
+
+#[test]
 fn a_malformed_taken_digest_is_refused_also_with_edits() {
     let directory = tree();
     put(directory.path(), "corpus/licenses/example.LICENSE", "MIT\n");
