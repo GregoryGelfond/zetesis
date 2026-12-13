@@ -95,3 +95,12 @@ fn an_external_call_is_refused() {
         Err(ClosedTermError::Evaluation(_))
     ));
 }
+
+#[test]
+fn a_sign_applies_to_a_function_after_its_arguments_are_evaluated() {
+    // elenctic 1.1.0 reads `p(-f(1+1))` as `p(-f(2))`.
+    assert_eq!(
+        closed_value(&term("-f(1+1)")).unwrap(),
+        structured(vec![function("f", Sign::Negative, 1), ValueNode::Number(2)])
+    );
+}

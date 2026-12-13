@@ -31,7 +31,8 @@ impl std::error::Error for ClosedTermError {}
 /// before a function or constant gives it the opposite sign, at any depth.
 /// Constants of the program are not substituted: the term is read alone.
 ///
-/// Work and space are linear in the term's nodes.
+/// Work is linear in the term's nodes for each enclosing `-`, since the
+/// operand of each is evaluated where it stands; space is linear.
 ///
 /// # Errors
 /// [`ClosedTermError::Evaluation`] for a variable, an external call, a pool,
@@ -42,24 +43,28 @@ pub fn closed_value(term: &Term) -> Result<Value, ClosedTermError> {
         TermParts::UnaryOperation {
             operator: UnaryOp::Negate,
             argument,
-        } => match &argument {
-            Term::Symbolic(Symbol::Function {
-                name,
-                arguments,
-                sign,
-            }) => Term::Symbolic(Symbol::Function {
-                name: name.clone(),
-                arguments: arguments.clone(),
-                sign: match sign {
-                    Sign::Positive => Sign::Negative,
-                    Sign::Negative => Sign::Positive,
+        } => {
+            // The argument is evaluated first: `-f(1+1)` negates `f(2)`. One
+            // that does not evaluate is left for `evaluate` below to refuse.
+            match evaluate(&argument) {
+                Ok(Symbol::Function {
+                    ref name,
+                    ref arguments,
+                    sign,
+                }) => Term::Symbolic(Symbol::Function {
+                    name: name.clone(),
+                    arguments: arguments.clone(),
+                    sign: match sign {
+                        Sign::Positive => Sign::Negative,
+                        Sign::Negative => Sign::Positive,
+                    },
+                }),
+                _ => Term::UnaryOperation {
+                    operator: UnaryOp::Negate,
+                    argument: Box::new(argument),
                 },
-            }),
-            _ => Term::UnaryOperation {
-                operator: UnaryOp::Negate,
-                argument: Box::new(argument),
-            },
-        },
+            }
+        }
         other => Term::from(other),
     });
     let symbol = evaluate(&signed).map_err(ClosedTermError::Evaluation)?;
