@@ -2,6 +2,7 @@
 % @expect sat
 % @cost { 3 }
 % @cautious optimal { traversed_by(a,b,1,s1), traversed_by(b,c,1,s1), traversed_by(c,a,1,s1), depot(s1,a) }
+% @optimal { depot(s1,a), tour_time(s1,6), traversed_by(a,b,1,s1), traversed_by(b,c,1,s1), traversed_by(c,a,1,s1), visit_time(a,s1,6), visit_time(b,s1,2), visit_time(c,s1,4) }
 %
 % A single salesman patrolling a -> b -> c -> a, each edge cost 1 and time 2, so
 % tour_time(s1) = 6. max_revisit_interval(b,6) and (c,6) hold at the bound: the

@@ -2,6 +2,8 @@
 % @expect sat
 % @cost { 5 }
 % @count optimal 2
+% @optimal { included(a,b,1), included(b,c,1), included(c,d,1), included(d,e,1), included(e,a,1), start(a) }
+% @optimal { included(a,e,1), included(b,a,1), included(c,b,1), included(d,c,1), included(e,d,1), start(a) }
 %
 % A ring a-b-c-d-e-a with both directions at cost 1, plus full diagonals at cost
 % 5. The cheap Hamiltonian cycle is the ring itself, cost 5 (five unit edges); any

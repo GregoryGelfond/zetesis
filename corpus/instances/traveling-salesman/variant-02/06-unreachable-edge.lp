@@ -2,6 +2,8 @@
 % @expect sat
 % @cost { 6 }
 % @count optimal 2
+% @optimal { start(s), traversed_by(a,s,1,m1), traversed_by(b,c,1,m2), traversed_by(c,d,1,m2), traversed_by(d,s,1,m2), traversed_by(s,a,1,m1), traversed_by(s,b,1,m2) }
+% @optimal { start(s), traversed_by(a,s,1,m2), traversed_by(b,c,1,m1), traversed_by(c,d,1,m1), traversed_by(d,s,1,m1), traversed_by(s,a,1,m2), traversed_by(s,b,1,m1) }
 %
 % One salesman tours s -> a -> s and the other s -> b -> c -> d -> s, for a total
 % cost of 6. The arc d -> b carries a cost of -5, so the optimizer actively wants

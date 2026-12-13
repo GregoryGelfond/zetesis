@@ -534,7 +534,7 @@
       "closure": [
         {
           "path": "corpus/instances/shortest-path/variant-02/06-layered-dag-before.lp",
-          "sha256": "bca2a692580e19ce9e19a75e4bc13177d712f5a6796f188efd33b4f69fbee55f"
+          "sha256": "5ddecd3c6f9c82b140057fc864970dd8070a54fb39b1c99c945a882713fb637b"
         },
         {
           "path": "corpus/domains/shortest-path/variant-02.lp",
@@ -831,7 +831,7 @@
       "closure": [
         {
           "path": "corpus/instances/shortest-path/variant-03/06-layered-dag-cap.lp",
-          "sha256": "6600249ce52aac34efbb4adcba064628ae09abe376d7bd2f1c7693d53798575d"
+          "sha256": "44dc409c75106564b35e9a68d0566a1770783229039cbf3aafb60bbdcc520a1d"
         },
         {
           "path": "corpus/domains/shortest-path/variant-03.lp",
@@ -1162,7 +1162,7 @@
       "closure": [
         {
           "path": "corpus/instances/shortest-path/variant-04/06-layered-dag-ordering-cap.lp",
-          "sha256": "4c238f57d6b4bff03b40eafb63f4b9bcc451d7c9f486a418acedc9f5e111374b"
+          "sha256": "fab0fa4df679f36916f051d761ea9ec2222b1fc919900eaeace02e206740981b"
         },
         {
           "path": "corpus/domains/shortest-path/variant-04.lp",
@@ -1642,7 +1642,7 @@
       "closure": [
         {
           "path": "corpus/instances/task-allocation/variant-03/01-basic.lp",
-          "sha256": "ab9a16219fa9135339dff45f4aa8e6c13a62cd68750a0a3d18723fa82ac342c9"
+          "sha256": "b894647f3c1007be5c5c6b3ed87a1686b1fc6fbba699dc8eb230c94ca787c5d0"
         },
         {
           "path": "corpus/domains/task-allocation/variant-03.lp",
@@ -1762,7 +1762,7 @@
       "closure": [
         {
           "path": "corpus/instances/task-allocation/variant-03/03-mixed-grouped-ungrouped.lp",
-          "sha256": "90c3cc595de25d0ed0ab149bf1883fd81c3db2bd4f43a6a1a1b251c8e0dbedd0"
+          "sha256": "3497f41042fb463f5251581244dd401311dab3569c4cb2319431b3f05049618d"
         },
         {
           "path": "corpus/domains/task-allocation/variant-03.lp",
@@ -28183,7 +28183,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/02-multiple-tours.lp",
-          "sha256": "deff04d79886467213459b260ee664dac1de3a5d95091019f6be0376ad54d78d"
+          "sha256": "afad7ad4043650bc7e976f44423a1f157eae0e1c732c53438891bbe92ac06f76"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-01.lp",
@@ -28281,7 +28281,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-01/05-ring.lp",
-          "sha256": "4ee58b57f9d52f9adca3af529ee5c2cdf555284598576d9f8d7f366e48d1b8db"
+          "sha256": "27d68289f2f5a504504688cc188e515a535516f327d195ef36bc32a8effd7dea"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-01.lp",
@@ -28326,7 +28326,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/01-basic.lp",
-          "sha256": "de8f56c70c5eb93d1b6b4970a280866f4a756fe846dbf6511de1d1545a67b2e0"
+          "sha256": "7bbaef826092d11ac54355f43607d1768dd6d1a75bf35c225cdde0d79613617c"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-02.lp",
@@ -28421,7 +28421,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/04-equal-cost-split.lp",
-          "sha256": "5b5841a49369f5846519ac6d7c9386f084fa9781c61165c90fad74ca8f37f4ec"
+          "sha256": "f6dd344e7c1074900a19b7c81395e5f7882b6771d8ac215afc220c14095f51f5"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-02.lp",
@@ -28468,7 +28468,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/05-larger-asymmetric.lp",
-          "sha256": "0003c1f6772dc8a2400ba2e6efb93f92b9084c124f0ec4771318b8694ffc8f5d"
+          "sha256": "0b6610575a9b4c37b4fb2752f276544fc0afc3bf9513adf659d8ae3095733583"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-02.lp",
@@ -28515,7 +28515,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-02/06-unreachable-edge.lp",
-          "sha256": "23bee6953748f789a7f0832951d16d0c603969786d68c187b1181cd2552195c4"
+          "sha256": "4a8e3cb0ab550e31e6e0020adde5e98b59e33e548ac163bd6c8bf7c1904f704c"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-02.lp",
@@ -28646,7 +28646,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/04-equal-cost-split.lp",
-          "sha256": "c0867f74cd3dc65a885d7f53a9b3e173b551bb44790b2563dfacbc50f4a15ef6"
+          "sha256": "376f56264ca81ed3aedc8e1f891194013c292943d2e995bef4360554464ce5d6"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-03.lp",
@@ -28722,7 +28722,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-03/06-unreachable-edge.lp",
-          "sha256": "ce3cc69b89a3213346d902b65a75bfefbc9eaee22a2e6c349e669475a485abcc"
+          "sha256": "fc17e67ee57fe5c999712d02ff43ada2a3b40452422a62ea2a7bb6dfbe568684"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-03.lp",
@@ -28762,7 +28762,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/01-basic.lp",
-          "sha256": "8defb5f8e6eb73ed4e4219580696c7190b23b5bd387373a674424279acb1c7b9"
+          "sha256": "64a548de2e7eb3d8a52bab62a6cbd934cd6675ebf3d31a34439f0f3e50f5ebd6"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-04.lp",
@@ -28800,7 +28800,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/02-single-salesman.lp",
-          "sha256": "4463d2b82ab20be24e24c81b4538bc3c52b8aaaeb9e72f1e6e5e4758962ba57b"
+          "sha256": "dbe0655c460e3c973e05572a1c78395a97f3240a12cfe4d71371d7fc513f3895"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-04.lp",
@@ -28886,7 +28886,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/05-three-depots-asymmetric-times.lp",
-          "sha256": "1e7029363f705f7677550eb253c3ab409a204f760ab520487a1fb30bdbfe7d7b"
+          "sha256": "66a780a693e4c307790e797ed97a37b0c0d9ae59fff0bc2a585a65aab0ea041a"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-04.lp",
@@ -28930,7 +28930,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-04/06-unreachable-edge.lp",
-          "sha256": "88225f38d7942ff3439815d0e0ec7c8c058296c593fbf86c68a838d85538d6de"
+          "sha256": "c5e3f6c93bddbd1dc404db1067ec07f71fa68188d89fc43e3737ebb9636c48f3"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-04.lp",
@@ -28970,7 +28970,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/01-basic.lp",
-          "sha256": "3b39ab47fb9ba43981a963f8565ef030b04d96dd3c9bdbf7943ddaef4f3a0311"
+          "sha256": "7c686a1dbc9497bbd2e0ded68438db0bf85a8c660af7bad82572d0ea7f393d59"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-05.lp",
@@ -29006,7 +29006,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/02-tight-bound-exact.lp",
-          "sha256": "bff9a61cb073889d74af6dceda6aac5a77bcc0d6cd3320c83ec68d270b94845d"
+          "sha256": "f5e76ecfbbe8b1c76abb179683749267026a666e59895bed69679196fdc435d1"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-05.lp",
@@ -29062,7 +29062,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/04-depot-and-vertex-revisits.lp",
-          "sha256": "85544a1adf34a122e5cb6747ad1f879fbad3a784924ad062c9507c60f4152387"
+          "sha256": "89bcbc6915649939bd7852ae81edf83e6963b2c9cb03ccb944469a7088ea7813"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-05.lp",
@@ -29108,7 +29108,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/05-three-depots-mixed.lp",
-          "sha256": "1efdc2a1c21434c70eb1a6da8e9b61cb72df7bf7c538b4d910105b3d722b8439"
+          "sha256": "3e52d4d3b8ecf9c7c6d3a53e3f3df522a795678300f331c47134aba8ba50e2f7"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-05.lp",
@@ -29152,7 +29152,7 @@
       "closure": [
         {
           "path": "corpus/instances/traveling-salesman/variant-05/06-unreachable-edge.lp",
-          "sha256": "688c04b6e6cf04b0f42e6e38c15cb23e47ddad0d0804d0a6ed8b29f17008fb5d"
+          "sha256": "82e618244409fc3f0a1349011088b811618c7224356e989a534592879d0d1723"
         },
         {
           "path": "corpus/domains/traveling-salesman/variant-05.lp",

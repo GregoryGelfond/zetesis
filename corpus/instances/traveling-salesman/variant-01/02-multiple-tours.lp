@@ -2,6 +2,8 @@
 % @expect sat
 % @cost { 8 }
 % @count optimal 2
+% @optimal { included(a,b,1), included(b,c,2), included(c,d,1), included(d,a,4), start(a) }
+% @optimal { included(a,d,4), included(b,a,1), included(c,b,2), included(d,c,1), start(a) }
 %
 % Six undirected edges (each as two directed edges of equal cost): a-b 1, a-c 3,
 % a-d 4, b-c 2, b-d 5, c-d 1. The three Hamiltonian cycles cost:
