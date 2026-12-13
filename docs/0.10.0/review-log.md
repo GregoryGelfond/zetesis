@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 190 |
+| Defects the review caught | 221 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -581,6 +581,55 @@ measured complexity bound, with the tests mutation asked for.
 | 1 | P2 | A cached file is not checked again when a later case includes it; a hand-edited index can name an annotated domain file as a program | Fixed in `46741fe97`: the check on every use is restored; both orders are tested, and the earlier order fails under the mutant that survived |
 | 2 | P3 | The add refusal tests accept a panic's exit status | Fixed in `46741fe97`: both require exit 2 |
 
+## 14. `perf/clingo6-lessons/wp-01-bench-proposal`
+
+- Proposes the design of `zetesis-bench` (`docs/0.10.0/bench.md`), before
+  any code.
+- Head reviewed: `b672cd9d55d6f730f0474df9bf4ae269b91fea9f`.
+- Verdict: the example commands do not produce the complete families the
+  design requires, and the comparison rules permit claims about different
+  workloads or incomplete evidence.
+- Re-reviewed once, as findings 1 to 7 are must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The example commands pass the include closure; a file given twice is refused | Revised in `df914506a`: the program alone is passed, in a private copy of its sealed closure |
+| 2 | P1 | The example commands do not enumerate every optimal tie | Revised in `df914506a`: `--all` and `--opt-mode=optN`; a reader refuses output that does not state completeness |
+| 3 | P1 | One printed family is judged against claims of other ranges and scenarios | Revised in `df914506a`: only the claims that family can establish are judged; the rest are recorded as unchecked |
+| 4 | P1 | Agreement ignores how often each display occurs | Revised in `df914506a`: equal displays with equal occurrences |
+| 5 | P1 | The answer bytes are confused with the raw capture limit | Revised in `df914506a`: answer bytes on decoded displays; a separate capture allowance; the stopping limit is reported |
+| 6 | P1 | The scalability replacement loses its clingo check | Revised in `df914506a`: clingo is its reference; a missing comparison is no pass |
+| 7 | P1 | `compare` could compare different workloads or settings | Revised in `df914506a`: cases match by id and file digests, systems by command; what is left out is listed |
+| 8 | P2 | A failing exit status with readable output could qualify | Revised in `df914506a`: each reader checks the exit status with the document |
+| 9 | P2 | A reference timeout is not defined | Revised in `df914506a`: the pair table of section 5, after ruling 0009 |
+| 10 | P2 | Size classes follow whichever reference the report has | Revised in `df914506a`: classes come from a 5.8.3 report, or are not shown |
+| 11 | P2 | Milestones are scored without their evidence | Revised in `df914506a`: `not evaluated` when a prerequisite is absent |
+| 12 | P2 | A version string does not pin the reference or the build | Revised in `df914506a`: claim runs: expected versions and a zetesis build record |
+| 13 | P2 | Warmups are not told from measured rounds | Revised in `df914506a`: each observation has a role |
+| 14 | P2 | The CLI's statistics types live in the matrix to be removed | Revised in `df914506a`: they move first; the order of work says so |
+| 15 | P2 | The removals need a compatibility ruling, not only a changelog line | Revised in `df914506a`: put to the owner by name, decision 9 |
+| 16 | P2 | The hyperfine experiment compares different output handling | Revised in `df914506a`: both sides read a pipe; the stated limitation is corrected |
+
+Re-review of `97deb040e`; its findings are fixed and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A bounded win needs a qualified system, but qualification needs the timed-out reference | Revised in `9f911dfd3`: process, pair and case verdicts are separate levels |
+| 2 | P1 | clingo's completion fields do not show every tie was enumerated | Revised in `9f911dfd3`: the reader is today's `answers::clingo_json`, kept |
+| 3 | P1 | The scalability replacement loses the execution-route check | Revised in `9f911dfd3`: the zetesis reader checks the reported route |
+| 4 | P1 | `compare` could call a change of limits a regression | Revised in `9f911dfd3`: a verdict only under the same limits in force |
+| 5 | P1 | Milestones could be scored on another batch or build | Revised in `9f911dfd3`: scored only for the mandate's own configuration and build |
+| 6 | P1 | The launcher is attested, not the solver that ran | Revised in `9f911dfd3`: both executables are recorded; version and build come from the solver |
+| 7 | P2 | The report lacks the profile values | Revised in `9f911dfd3`: the limits in force are recorded |
+| 8 | P2 | A raw-output hash cannot support an audit of agreement | Revised in `9f911dfd3`: canonical families are kept in sealed files |
+| 9 | P2 | A solver-reported deadline reads as a partial enumeration | Revised in `9f911dfd3`: read as a deadline, with its clock |
+| 10 | P2 | Rounds that disagree have no case verdict | Revised in `9f911dfd3`: every scheduled pair must be a ratio; else `inconsistent` |
+| 11 | P2 | A claim run may lack an independent reference | Revised in `9f911dfd3`: required |
+| 12 | P2 | clingo 6 membership can go stale | Revised in `9f911dfd3`: both clingos run and must agree; decision 11 |
+| 13 | P2 | Two more consumers of the matrix | Revised in `9f911dfd3`: the solver test and the manual example move first |
+| 14 | P2 | The residual-evidence campaign has no replacement | Revised in `9f911dfd3`: it stays until Phase 2; decision 5 |
+| 15 | P2 | The example fails its own claim preflight | Revised in `9f911dfd3`: each system states its version |
+
 ## 15. `perf/clingo6-lessons/wp-01-corpus-graphs`
 
 - Factors the graph programs over shared graphs, adds a readable vertex
@@ -590,8 +639,6 @@ measured complexity bound, with the tests mutation asked for.
   not complete under the oracle gate, and the poker model admits impossible
   deals.
 - Re-reviewed once, as finding 1 is must-fix.
-- The tally on this branch does not yet include section 14, which is on the
-  bench proposal's branch; the merge adds the two.
 
 | # | Sev. | Finding | Disposition |
 | --- | --- | --- | --- |
@@ -609,4 +656,5 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
 | 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
 | 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
+||||||| 18183ad42
 
