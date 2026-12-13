@@ -82,3 +82,4 @@ and how it lands.
 | [0012](0012-cleanup-and-optimization.md) | The 0.10.0 cleanup and optimization pass | Accepted | Stage B only |
 | [0013](0013-krml-consumer.md) | KRML as a consumer | Accepted | No |
 | [0014](0014-rulings-check.md) | Shared ruling-card check: standalone repo | Accepted | No |
+| [0019](0019-formal-verification-after-0.10.0.md) | Formal verification after 0.10.0: from a certifying solver to a verified one | Proposed | No |
