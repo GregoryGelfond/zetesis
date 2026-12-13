@@ -23,6 +23,11 @@ rank(2..14).
 5 { hand(P,R,S) : rank(R), suit(S) } 5 :-
     player(P).
 
+% There is one deck: no card is in two hands.
+:- hand(P1,R,S),
+   hand(P2,R,S),
+   P1 < P2.
+
 % copies(P,R,N): player P holds N cards of rank R, with N at least 1.
 copies(P,R,N) :-
     player(P),

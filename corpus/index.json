@@ -2676,14 +2676,6 @@
       "aliases": []
     },
     {
-      "id": "instances/vertex-cover/variant-01/02-sparse-90",
-      "program": "corpus/instances/vertex-cover/variant-01/02-sparse-90.lp",
-      "origin": {
-        "kind": "authored"
-      },
-      "aliases": []
-    },
-    {
       "id": "instances/mastermind/variant-01/01-six-positions-eight-colours",
       "program": "corpus/instances/mastermind/variant-01/01-six-positions-eight-colours.lp",
       "origin": {
@@ -3029,13 +3021,6 @@
         "kind": "generated",
         "generator": "read back once from the ground weighted vertex covers of examples/vaelii-exact/gen.py at 181ab4886 (vaelii/vaelii test/vaelii/asp_aspif_test.clj at 03c728ce8a66)"
       }
-    },
-    {
-      "path": "corpus/shared/graphs/sparse-90.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "read back once from the ground weighted vertex covers of examples/vaelii-exact/gen.py at 181ab4886 (vaelii/vaelii test/vaelii/asp_aspif_test.clj at 03c728ce8a66)"
-      }
     }
   ],
   "retired": [
@@ -3047,7 +3032,7 @@
         "family-crossing/integrated.lp"
       ],
       "replaced_by": "instances/bridge-crossing/variant-01/01-family-of-five",
-      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
+      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
       "id": "scalability/poker/draw_poker_tests",
@@ -3058,7 +3043,7 @@
         "draw_poker_tests.lp"
       ],
       "replaced_by": "instances/draw-poker/variant-01/01-straight-flushes",
-      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
+      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
       "id": "wide-mastermind/68/mm-68-examples",
@@ -3068,7 +3053,7 @@
         "wide-mastermind/68/mm-68-examples.lp"
       ],
       "replaced_by": "instances/mastermind/variant-01/01-six-positions-eight-colours",
-      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
+      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
       "id": "kr-domains/scenarios/equality-generalized-tsp/01-basic",
