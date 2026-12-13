@@ -4,7 +4,15 @@ use themelios_program::symbol::{Name, Sign, Symbol};
 use zetesis_core::{Value, ValueError, ValueLimits, ValueNode, ValueNodeRef, ValueResource};
 
 pub(crate) fn from_symbol(symbol: &Symbol) -> Result<Value, ValueError> {
-    traverse(symbol, ValueLimits::default(), Construction::default())
+    from_symbol_within(symbol, ValueLimits::default())
+}
+
+/// [`from_symbol`] under the caller's `limits`.
+pub(crate) fn from_symbol_within(
+    symbol: &Symbol,
+    limits: ValueLimits,
+) -> Result<Value, ValueError> {
+    traverse(symbol, limits, Construction::default())
 }
 
 /// Check the logical value without constructing nodes or rendering output.

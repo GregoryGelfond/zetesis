@@ -296,8 +296,8 @@ impl ModelView<'_> {
     /// Work and allocation are linear in the shown atoms' and terms' nodes.
     ///
     /// # Errors
-    /// Refuses a shown atom beyond `limits` or a failed reservation; no partial
-    /// list is returned. Shown terms were bounded when the view was evaluated.
+    /// Refuses a shown atom or term beyond `limits`, or a failed reservation;
+    /// no partial list is returned.
     pub fn shown_values(
         &self,
         limits: zetesis_core::ValueLimits,
@@ -309,10 +309,9 @@ impl ModelView<'_> {
                 .shown_value(limits)
                 .map_err(Error::Value)
         });
-        let terms = self
-            .shown_terms()
-            .iter()
-            .map(|term| crate::structural_value::from_symbol(term).map_err(Error::Value));
+        let terms = self.shown_terms().iter().map(|term| {
+            crate::structural_value::from_symbol_within(term, limits).map_err(Error::Value)
+        });
         atoms.chain(terms).collect()
     }
 

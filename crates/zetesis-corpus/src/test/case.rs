@@ -266,6 +266,11 @@ fn collect(
         Err(failure) if failure.error().interruption().is_some() => {
             return Err(Outcome::Inconclusive(stopped(token, failure.to_string())));
         }
+        // A ceiling says the program needs more than it was allowed, not
+        // that zetesis does not support it.
+        Err(failure) if failure.error().is_resource_limit() => {
+            return Err(Outcome::Inconclusive(Stop::Allowance(failure.to_string())));
+        }
         Err(failure) => {
             return Err(Outcome::Refused(Refusal::Admission(failure.to_string())));
         }
@@ -313,7 +318,12 @@ fn sealed_bundle(
     }
     sealed.insert(&input.path, text.as_bytes().to_vec());
     let bundle = SourceBundle::load_sealed([input.root.join(&input.path)], &sealed, limits)
-        .map_err(|error| Outcome::Error(Fault::Bundle(error.to_string())))?;
+        .map_err(|error| match error {
+            zetesis_themelios::BundleError::Limit { .. } => {
+                Outcome::Inconclusive(Stop::Allowance(error.to_string()))
+            }
+            error => Outcome::Error(Fault::Bundle(error.to_string())),
+        })?;
     let read: BTreeSet<&std::path::Path> = bundle
         .sources()
         .iter()
@@ -405,15 +415,19 @@ fn shown_error(error: &ShownError, token: &Cancellation) -> Outcome {
         {
             Outcome::Inconclusive(stopped(token, error.to_string()))
         }
-        ShownError::View(view)
-            if matches!(
-                view.kind(),
-                zetesis_themelios::observation::ErrorKind::Limit { .. }
-            ) =>
-        {
+        ShownError::View(view) => match view.kind() {
+            zetesis_themelios::observation::ErrorKind::Limit { .. } => {
+                Outcome::Inconclusive(Stop::Allowance(error.to_string()))
+            }
+            zetesis_themelios::observation::ErrorKind::Stopped(_) => {
+                Outcome::Inconclusive(stopped(token, error.to_string()))
+            }
+            _ => Outcome::Error(Fault::Solver(error.to_string())),
+        },
+        ShownError::Value(value) if value.is_resource_refusal() => {
             Outcome::Inconclusive(Stop::Allowance(error.to_string()))
         }
-        ShownError::Solve(_) | ShownError::View(_) | ShownError::Value(_) => {
+        ShownError::Solve(_) | ShownError::Value(_) => {
             Outcome::Error(Fault::Solver(error.to_string()))
         }
     }

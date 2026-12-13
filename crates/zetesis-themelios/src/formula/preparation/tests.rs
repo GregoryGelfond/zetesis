@@ -265,6 +265,22 @@ fn exact_source_admission_keeps_accepted_work_and_cancellation() {
 }
 
 #[test]
+fn a_work_ceiling_is_a_resource_limit_and_a_cancellation_is_not() {
+    let (mut prepared, _key) = prepared_with_identity();
+    prepared.preparation.limits.max_work = prepared.preparation.accounting.work;
+    assert!(prepared.try_source().unwrap_err().is_resource_limit());
+
+    let (mut prepared, _key) = prepared_with_identity();
+    let cancellation = zetesis_algebra::Cancellation::default();
+    prepared
+        .preparation
+        .budget
+        .set_cancellation(Some(cancellation.clone()));
+    cancellation.cancel();
+    assert!(!prepared.try_source().unwrap_err().is_resource_limit());
+}
+
+#[test]
 fn declined_source_class_retains_its_charges_for_the_original_ground_door() {
     let mut prepared = prepared("{a}.");
     let accepted = prepared.preparation.accounting.work;

@@ -817,3 +817,18 @@ fn shown_values_list_the_atoms_then_the_terms_as_occurrences() {
         .collect();
     assert_eq!(shown, ["a", "a", "(1,\"s\")"]);
 }
+
+#[test]
+fn shown_terms_are_held_to_the_callers_value_limits() {
+    // `f(g(1))` is deeper than one level, as a term exactly as an atom would be.
+    let fixture = ObservationFixture::with_directives(
+        Model::new([atom("a", vec![])]).unwrap(),
+        "a. #show. #show f(g(1)).",
+    );
+    let shallow = ValueLimits {
+        max_depth: 1,
+        ..ValueLimits::default()
+    };
+    assert!(fixture.view().shown_values(ValueLimits::default()).is_ok());
+    assert!(fixture.view().shown_values(shallow).is_err());
+}
