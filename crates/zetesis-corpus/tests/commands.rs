@@ -1,10 +1,14 @@
 //! The `zetesis-corpus` commands as a user runs them: exit status and the
 //! report each writes.
 
+mod common;
+
 use std::process::Command;
 
 use serde_json::Value;
 use zetesis_test_support::repository::root as repository;
+
+use common::repository_of;
 
 fn corpus_command() -> Command {
     Command::new(env!("CARGO_BIN_EXE_zetesis-corpus"))
@@ -43,39 +47,6 @@ fn a_refused_corpus_emits_no_verified_report() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8(output.stderr).unwrap().contains(program));
-}
-
-/// A repository whose corpus registers each `(name, text)` as an authored
-/// standalone program and lists them all, in order, in the batch `b`.
-fn repository_of(programs: &[(&str, &str)]) -> tempfile::TempDir {
-    let directory = tempfile::tempdir().unwrap();
-    let corpus = directory.path().join("corpus");
-    std::fs::create_dir_all(corpus.join("standalone/t")).unwrap();
-    std::fs::create_dir_all(corpus.join("batches")).unwrap();
-    let mut entries = Vec::new();
-    for (name, text) in programs {
-        let program = format!("corpus/standalone/t/{name}.lp");
-        std::fs::write(directory.path().join(&program), text).unwrap();
-        entries.push(serde_json::json!({
-            "id": format!("t/{name}"), "program": program,
-            "origin": {"kind": "authored"}, "aliases": []
-        }));
-    }
-    let index = serde_json::json!({
-        "schema_version": 5, "entries": entries, "included": [], "retired": []
-    });
-    std::fs::write(corpus.join("index.json"), index.to_string()).unwrap();
-    let ids: Vec<String> = programs
-        .iter()
-        .map(|(name, _)| format!("t/{name}"))
-        .collect();
-    let batch = serde_json::json!({
-        "schema_version": 2, "description": "a test batch",
-        "profile": {"deadline_seconds": 60, "answer_bytes": 1_048_576},
-        "ids": ids
-    });
-    std::fs::write(corpus.join("batches/b.json"), batch.to_string()).unwrap();
-    directory
 }
 
 /// Run `zetesis-corpus test b --json` in `directory`: exit status and report.
@@ -294,10 +265,14 @@ fn one_interrupt_cancels_the_run_and_fails_it() {
         .stderr(std::process::Stdio::piped())
         .spawn()
         .unwrap();
-    // The first case's progress line: the slow case is now running.
+    // The second progress line names the slow case as it starts: it is
+    // running when the interrupt arrives.
     let mut stderr = std::io::BufReader::new(child.stderr.take().unwrap());
     let mut line = String::new();
     stderr.read_line(&mut line).unwrap();
+    line.clear();
+    stderr.read_line(&mut line).unwrap();
+    assert_eq!(line.trim_end(), "[2/2] t/b");
     let signalled = Command::new("kill")
         .args(["-INT", &child.id().to_string()])
         .status()
@@ -308,9 +283,11 @@ fn one_interrupt_cancels_the_run_and_fails_it() {
     assert_eq!(output.status.code(), Some(1));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["cancelled"], true);
-    // The second case is inconclusive or not started, as the interrupt
-    // lands before or after it starts; either way the run does not pass.
     assert_eq!(report["passed"], false);
+    // The interrupt stopped the running case; a run that ignored it would
+    // finish the case or reach its deadline instead.
+    assert_eq!(report["cases"][1]["outcome"], "inconclusive");
+    assert_eq!(report["cases"][1]["detail"], "cancelled");
 }
 
 #[test]
@@ -343,4 +320,42 @@ fn progress_names_each_case_as_it_starts_and_the_table_each_once() {
     );
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.matches("t/a").count(), 1);
+}
+
+#[test]
+fn the_report_lists_each_case_file_with_its_digest() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    let (_, report) = test_batch(directory.path());
+    let files = &report["cases"][0]["files"];
+    assert_eq!(files[0]["path"], "corpus/standalone/t/a.lp");
+    assert_eq!(files[0]["sha256"].as_str().map(str::len), Some(64));
+}
+
+#[test]
+fn a_family_without_answer_sets_is_reported_unsatisfiable() {
+    let directory = repository_of(&[("a", "% @expect unsat\na. :- a.\n")]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(0));
+    assert_eq!(report["cases"][0]["families"][0]["satisfiable"], false);
+}
+
+#[test]
+fn an_optimal_family_is_reported_optimal() {
+    let program = "% @expect sat\n% @count optimal 1\n{a}. #minimize { 1 : a }.\n";
+    let directory = repository_of(&[("a", program)]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(0));
+    assert_eq!(report["cases"][0]["families"][0]["optimal"], true);
+}
+
+#[test]
+fn a_report_path_without_a_directory_is_written_in_the_current_one() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    let status = corpus_command()
+        .current_dir(directory.path())
+        .args(["test", "b", "--report", "report.json", "--root", "."])
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(0));
+    assert!(directory.path().join("report.json").is_file());
 }

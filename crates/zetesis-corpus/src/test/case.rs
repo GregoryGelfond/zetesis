@@ -709,4 +709,127 @@ mod tests {
         };
         assert!(detail.contains("q.lp"), "{detail}");
     }
+
+    /// The case `program` run at one thread with ample limits.
+    fn ran(program: &str) -> Ran {
+        let root = tempfile::tempdir().unwrap();
+        let profile = Profile {
+            deadline: std::time::Duration::from_mins(1),
+            answer_bytes: 1 << 20,
+        };
+        run(
+            &input(root.path(), &[("p.lp", program)]),
+            NonZeroUsize::MIN,
+            profile,
+            &Cancellation::default(),
+            Instant::now() + profile.deadline,
+        )
+    }
+
+    #[test]
+    fn a_negated_constant_in_an_assumption_reads_the_symbol() {
+        // elenctic 1.1.0 passes this contract: `-c` is the symbol negated,
+        // never `-1`.
+        let program = "% @expect sat\n% @count 0 assuming { p(-c) }\n\
+                       #const c = 1.\n{p(-1)}.\n";
+        assert_eq!(outcome(program), Outcome::Passed);
+    }
+
+    #[test]
+    fn an_assumption_on_a_number_is_spelled_into_the_program() {
+        let program = "% @expect sat\n% @count 1 assuming { p(1) }\n{p(1)}.\n";
+        assert_eq!(outcome(program), Outcome::Passed);
+    }
+
+    #[test]
+    fn an_optimal_search_without_an_objective_serves_every_claim() {
+        // Without an objective the optimal search covers every answer set,
+        // so one search serves both claims (the optimal one is refused).
+        let program = "% @expect sat\n% @count 2\n% @count optimal 2\n{a}.\n";
+        assert_eq!(ran(program).families.len(), 1);
+    }
+
+    #[test]
+    fn a_count_of_all_answer_sets_does_not_read_the_optimal_family() {
+        let program = "% @expect sat\n% @count 2\n% @count optimal 1\n\
+                       {a}. #minimize { 1 : a }.\n";
+        assert_eq!(outcome(program), Outcome::Passed);
+    }
+
+    /// The searches of `program`'s claims, in claim order.
+    fn searches(contract: &crate::contract::Contract) -> Vec<(&[Assumption], Range)> {
+        contract
+            .claims()
+            .iter()
+            .map(|claim| (claim.scenario(), claim.reading().range()))
+            .collect()
+    }
+
+    /// The display bytes of the family of each scenario, read alone.
+    fn display_bytes(input: &Input, searches: &[(&[Assumption], Range)]) -> u64 {
+        let mut scenarios: Vec<&[Assumption]> =
+            searches.iter().map(|&(scenario, _)| scenario).collect();
+        scenarios.dedup();
+        scenarios
+            .into_iter()
+            .map(|scenario| {
+                collect(
+                    input,
+                    scenario,
+                    AnswerSelection::All,
+                    NonZeroUsize::MIN,
+                    ShownLimits::default(),
+                    &mut ModelRetention::default(),
+                    &Cancellation::default(),
+                )
+                .unwrap()
+                .display_bytes()
+            })
+            .sum()
+    }
+
+    #[test]
+    fn display_bytes_of_exactly_the_case_s_budget_are_admitted() {
+        let root = tempfile::tempdir().unwrap();
+        let program = "% @expect sat\n% @count 2\n% @count 1 assuming { a }\n{a}.\n";
+        let input = input(root.path(), &[("p.lp", program)]);
+        let contract = read(&input.text).unwrap().unwrap();
+        let searches = searches(&contract);
+        let allowance = ShownLimits {
+            display_bytes: display_bytes(&input, &searches),
+            ..ShownLimits::default()
+        };
+        let reads = read_families(
+            &input,
+            &searches,
+            NonZeroUsize::MIN,
+            allowance,
+            &Cancellation::default(),
+        );
+        assert_eq!(reads.map(|reads| reads.len()).ok(), Some(2));
+    }
+
+    #[test]
+    fn display_bytes_of_every_search_are_charged_to_one_budget() {
+        let root = tempfile::tempdir().unwrap();
+        let program = "% @expect sat\n% @count 2\n% @count 1 assuming { a }\n{a}.\n";
+        let input = input(root.path(), &[("p.lp", program)]);
+        let contract = read(&input.text).unwrap().unwrap();
+        let searches = searches(&contract);
+        let allowance = ShownLimits {
+            display_bytes: display_bytes(&input, &searches) - 1,
+            ..ShownLimits::default()
+        };
+        let Err((outcome, reads)) = read_families(
+            &input,
+            &searches,
+            NonZeroUsize::MIN,
+            allowance,
+            &Cancellation::default(),
+        ) else {
+            panic!("the second family fits only a budget of its own");
+        };
+        assert_eq!(outcome, Outcome::Inconclusive(Stop::AnswerBudget));
+        assert_eq!(reads.len(), 1);
+    }
 }
