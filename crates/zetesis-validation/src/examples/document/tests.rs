@@ -128,6 +128,23 @@ fn an_annotation_in_an_included_file_is_refused() {
 }
 
 #[test]
+fn an_include_of_another_program_is_refused() {
+    // So a file is a program in every case that reads it or in none, and
+    // the annotation check made when a file is first read holds for all.
+    let directory = repository(&[STANDALONE_ID, INSTANCE_ID]);
+    let root = directory.path();
+    put(
+        root,
+        INSTANCE,
+        "% @expect sat\n#include \"../../../standalone/parity/variant-01.lp\".\n",
+    );
+    assert!(matches!(
+        load(root, "test", Limits::default()),
+        Err(Error::Index(corpus_index::Error::Include { path, .. })) if path == INSTANCE
+    ));
+}
+
+#[test]
 fn a_batch_name_cannot_leave_the_batch_folder() {
     let directory = repository(&[INSTANCE_ID]);
     assert!(matches!(
