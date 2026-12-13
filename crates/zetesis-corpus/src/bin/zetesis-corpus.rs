@@ -226,10 +226,21 @@ fn run(
     // was still interrupted, and does not pass.
     report.cancelled |= interrupted.load(Ordering::Acquire);
     let document = view::json(&report);
+    // The report is fixed from here. An interrupt while it is written is
+    // not the run's: it ends the command after the step that sees it, with
+    // a failure, never success.
+    let published = || {
+        if interrupted.load(Ordering::Acquire) {
+            Err("interrupted while the report was written")
+        } else {
+            Ok(())
+        }
+    };
     if let Some(mut file) = file {
         serde_json::to_writer_pretty(&mut file, &document)?;
         file.write_all(b"\n")?;
         file.sync_all()?;
+        published()?;
     }
     let stdout = io::stdout();
     let mut output = stdout.lock();
@@ -240,6 +251,7 @@ fn run(
         output.write_all(view::table(&report).as_bytes())?;
     }
     output.flush()?;
+    published()?;
     Ok(if report.passed() {
         ExitCode::SUCCESS
     } else {

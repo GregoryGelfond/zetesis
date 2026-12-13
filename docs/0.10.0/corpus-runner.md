@@ -178,7 +178,9 @@ batch moves to it:
   does not pass.
 - **An interrupt** cancels the run: the running case is `inconclusive`, the
   rest `not-started`, and the report is still written, marked cancelled,
-  also when it arrives after the last case. This holds on Linux and macOS;
+  also when it arrives after the last case. One that arrives while the
+  report is written ends the command with exit 2, never 0, after the step
+  that sees it. This holds on Linux and macOS;
   elsewhere no handler is installed and an interrupt ends the process.
 - **A deadline** that the clock cannot represent, with its grace, is refused
   before any case runs.
