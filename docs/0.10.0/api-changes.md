@@ -51,6 +51,15 @@ the recorded API, and are listed in [debt-removed.md](debt-removed.md).
   (non-exhaustive).
 - `ParsedSource::with_constants`, `ParsedSource::constants`,
   `SourceBundle::with_constants` and `SourceBundle::constants`.
+- For the corpus runner: `zetesis_solve::query` (`Literal`, `Pattern`,
+  `PatternNode`, `Part`, `Bindings`, `BindingLimits`, `QueryError`,
+  `answer`, `bindings`) and `zetesis_solve::shown_family` (`ShownFamily`,
+  `ShownLimits`, `ShownError`).
+- `zetesis_themelios::SealedSources`, `SourceBundle::load_sealed`,
+  `SourceBundle::constant_names`, `closed_value` and `ClosedTermError`,
+  `ModelView::shown_values` and `FormulaFailure::is_resource_limit`.
+- `zetesis_core::Value::preorder`, `Atom::shown_value` and
+  `zetesis_algebra::Cancellation::until`.
 
 ## Candidates, not yet accepted
 
