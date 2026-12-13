@@ -12,7 +12,7 @@ use super::{
 use crate::examples;
 
 const VAELII_MANIFEST_SHA256: &str =
-    "f078badf6ec56731ef7950cfb119154a18993bf1801c0026f9dddadd81f74b97";
+    "62ce97ce8ccd87ea2719553e6c8c32cf22d22895e63c36e27cf4de4e860cc4bc";
 const VAELII_EXACT_MANIFEST_SHA256: &str =
     "e63f3551d0dec727c917c5da78293073947b0e531087b46a59fb12c24d5bfb8b";
 

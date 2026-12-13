@@ -41,8 +41,10 @@ batches under `corpus/batches/` and each contract in its program's header.
   registry, with named exclusions.
 - Three supplied programs (draw poker, family crossing, wide Mastermind), with
   their bundle manifests and tests. The README's measured rows for them stay,
-  without links. Their ids are retired without a link. Rewrites in the house
-  style are to be added with `zetesis-corpus add --replaces`.
+  without links. Their ids are retired, each with a link to its rewrite in
+  the house style: `instances/draw-poker/variant-01/01-straight-flushes`,
+  `instances/bridge-crossing/variant-01/01-family-of-five` and
+  `instances/mastermind/variant-01/01-six-positions-eight-colours`.
 
 - The clingo comparison of the corpus (corpus runner, section 8):
   `zetesis test corpus`, the `zetesis-validate` binary, `scripts/validate.sh`

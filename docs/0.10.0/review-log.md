@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 181 |
+| Defects the review caught | 190 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -580,4 +580,33 @@ measured complexity bound, with the tests mutation asked for.
 | --- | --- | --- | --- |
 | 1 | P2 | A cached file is not checked again when a later case includes it; a hand-edited index can name an annotated domain file as a program | Fixed in `46741fe97`: the check on every use is restored; both orders are tested, and the earlier order fails under the mutant that survived |
 | 2 | P3 | The add refusal tests accept a panic's exit status | Fixed in `46741fe97`: both require exit 2 |
+
+## 15. `perf/clingo6-lessons/wp-01-corpus-graphs`
+
+- Factors the graph programs over shared graphs, adds a readable vertex
+  cover, and rewrites the three supplied programs (corpus items 1 and 2).
+- Head reviewed: `7d5c76f9d85051958c5efaebef43b7d69485bd2c`.
+- Verdict: the registry check and bundle loading pass; one new instance does
+  not complete under the oracle gate, and the poker model admits impossible
+  deals.
+- Re-reviewed once, as finding 1 is must-fix.
+- The tally on this branch does not yet include section 14, which is on the
+  bench proposal's branch; the merge adds the two.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The 90-vertex cover is undecided under the oracle gate's limit | Fixed in `aa23f194a`: the instance and its graph leave; the ground program states that case |
+| 2 | P2 | Two poker players can hold the same card | Fixed in `aa23f194a`: one deck: a constraint; two royal flushes give 12 deals |
+| 3 | P2 | The retired ids lost the reasons for their retirement | Fixed in `aa23f194a`: the first reasons restored, links kept |
+| 4 | P2 | The reachability witnesses are not in the old bench's manifest | Fixed in `aa23f194a`: copied from the headers; seal refreshed |
+| 5 | P2 | The Mastermind count does not pin the guess's order | Fixed in `aa23f194a`: a witness code that another order refuses |
+| 6 | P3 | The migration note still says the rewrites are pending | Fixed in `aa23f194a`: it names the three replacements |
+
+Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
+| 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
+| 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
 

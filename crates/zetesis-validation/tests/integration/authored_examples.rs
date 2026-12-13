@@ -285,11 +285,11 @@ fn maintained_corpus_appends_the_vaelii_bundles_to_the_batch() {
     }
     assert_eq!(
         workloads[94].entry(),
-        "corpus/standalone/labelled-edge-join/graph-1k.lp"
+        "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp"
     );
     assert_eq!(
         workloads[105].entry(),
-        "corpus/standalone/stratified-reachability/graph-10k.lp"
+        "corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp"
     );
     assert_eq!(
         workloads[106].entry(),

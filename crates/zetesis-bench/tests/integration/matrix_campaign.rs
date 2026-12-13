@@ -1171,7 +1171,7 @@ fn corpus_command_counts_the_bundles_in_the_regular_scorecard() {
     assert_eq!(report.cases().len(), 115);
     assert_eq!(
         report.cases()[94],
-        "corpus/standalone/labelled-edge-join/graph-1k.lp"
+        "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp"
     );
     assert!(
         report.workloads().unwrap()[94..]
@@ -1196,7 +1196,7 @@ fn corpus_command_counts_the_bundles_in_the_regular_scorecard() {
 fn corpus_selection_keeps_a_bundle_in_requested_order() {
     let fixture = Fixture::new();
     let selected = [
-        "corpus/standalone/labelled-edge-join/graph-1k.lp",
+        "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp",
         "corpus/standalone/send-money/variant-01.lp",
     ];
     let mut request = fixture.request(Suite::Corpus);

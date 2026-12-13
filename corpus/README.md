@@ -37,7 +37,8 @@ test a language feature rather than a problem are filed under the feature:
 | --- | --- |
 | Routing and scheduling | `equality-generalized-tsp`, `shortest-path`, `task-allocation`, `traveling-salesman` |
 | Graphs | `ancestor-count`, `graceful-graphs`, `graph-colouring`, `labelled-edge-join`, `reachability`, `same-generation`, `stratified-reachability`, `transitive-closure`, `unreachability`, `vertex-cover` |
-| Puzzles | `einstein-riddle`, `mastermind`, `n-queens`, `send-money`, `sudoku` |
+| Puzzles | `draw-poker`, `einstein-riddle`, `mastermind`, `n-queens`, `send-money`, `sudoku` |
+| Planning | `bridge-crossing` |
 | Combinatorics and arithmetic | `parity`, `permutation-pattern-matching`, `pigeonhole`, `prime-sieve`, `subset-sum` |
 | Quantified and hard classes | `strategic-companies`, `two-qbf` |
 | Language features | `aggregates`, `assignment-aggregates`, `choice-rules`, `conditional-literals`, `disjunction`, `facts`, `head-aggregates`, `integrity-constraints`, `interval-solving`, `optimization`, `pooling`, `projection`, `weight-constraints` |

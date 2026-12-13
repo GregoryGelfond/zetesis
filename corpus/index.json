@@ -230,162 +230,6 @@
       ]
     },
     {
-      "id": "vaelii-reconstructed/arith1k",
-      "program": "corpus/standalone/labelled-edge-join/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/arith1k.lp",
-        "vaelii-reconstructed/arith1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/arith10k",
-      "program": "corpus/standalone/labelled-edge-join/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/arith10k.lp",
-        "vaelii-reconstructed/arith10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/closure1k",
-      "program": "corpus/standalone/transitive-closure/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/closure1k.lp",
-        "vaelii-reconstructed/closure1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/closure10k",
-      "program": "corpus/standalone/transitive-closure/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/closure10k.lp",
-        "vaelii-reconstructed/closure10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/firstask1k",
-      "program": "corpus/standalone/reachability/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/firstask1k.lp",
-        "vaelii-reconstructed/firstask1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/firstask10k",
-      "program": "corpus/standalone/reachability/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/firstask10k.lp",
-        "vaelii-reconstructed/firstask10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/naf1k",
-      "program": "corpus/standalone/unreachability/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/naf1k.lp",
-        "vaelii-reconstructed/naf1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/naf10k",
-      "program": "corpus/standalone/unreachability/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/naf10k.lp",
-        "vaelii-reconstructed/naf10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/agg1k",
-      "program": "corpus/standalone/ancestor-count/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/agg1k.lp",
-        "vaelii-reconstructed/agg1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/agg10k",
-      "program": "corpus/standalone/ancestor-count/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/agg10k.lp",
-        "vaelii-reconstructed/agg10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/stratrec1k",
-      "program": "corpus/standalone/stratified-reachability/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/stratrec1k.lp",
-        "vaelii-reconstructed/stratrec1k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/stratrec10k",
-      "program": "corpus/standalone/stratified-reachability/graph-10k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/stratrec10k.lp",
-        "vaelii-reconstructed/stratrec10k.lp"
-      ]
-    },
-    {
-      "id": "vaelii-reconstructed/sg1k",
-      "program": "corpus/standalone/same-generation/graph-1k.lp",
-      "origin": {
-        "kind": "generated",
-        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts"
-      },
-      "aliases": [
-        "examples/vaelii-reconstructed/sg1k.lp",
-        "vaelii-reconstructed/sg1k.lp"
-      ]
-    },
-    {
       "id": "vaelii-exact/cover90",
       "program": "corpus/standalone/vertex-cover/ground-90.lp",
       "origin": {
@@ -2692,9 +2536,221 @@
         }
       },
       "aliases": []
+    },
+    {
+      "id": "instances/ancestor-count/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/ancestor-count/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/ancestor-count/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/ancestor-count/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/ancestor-count/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/ancestor-count/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/labelled-edge-join/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/labelled-edge-join/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/labelled-edge-join/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/labelled-edge-join/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/labelled-edge-join/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/reachability/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/reachability/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/reachability/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/reachability/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/reachability/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/reachability/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/same-generation/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/same-generation/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/same-generation/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/stratified-reachability/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/stratified-reachability/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/stratified-reachability/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/stratified-reachability/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/stratified-reachability/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/transitive-closure/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/transitive-closure/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/transitive-closure/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/transitive-closure/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/transitive-closure/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/transitive-closure/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/unreachability/variant-01/01-random-dag-1k",
+      "program": "corpus/instances/unreachability/variant-01/01-random-dag-1k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/unreachability/graph-1k.lp"
+      ]
+    },
+    {
+      "id": "instances/unreachability/variant-01/02-random-dag-10k",
+      "program": "corpus/instances/unreachability/variant-01/02-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": [
+        "corpus/standalone/unreachability/graph-10k.lp"
+      ]
+    },
+    {
+      "id": "instances/vertex-cover/variant-01/01-sparse-60",
+      "program": "corpus/instances/vertex-cover/variant-01/01-sparse-60.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/mastermind/variant-01/01-six-positions-eight-colours",
+      "program": "corpus/instances/mastermind/variant-01/01-six-positions-eight-colours.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/01-straight-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/01-straight-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/02-royal-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/02-royal-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/03-four-of-a-kind",
+      "program": "corpus/instances/draw-poker/variant-01/03-four-of-a-kind.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/04-full-houses",
+      "program": "corpus/instances/draw-poker/variant-01/04-full-houses.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/01-family-of-five",
+      "program": "corpus/instances/bridge-crossing/variant-01/01-family-of-five.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/05-two-royal-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/05-two-royal-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
+    {
+      "path": "corpus/domains/ancestor-count/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/bridge-crossing/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/draw-poker/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
     {
       "path": "corpus/domains/equality-generalized-tsp/egtsp.lp",
       "origin": {
@@ -2707,6 +2763,30 @@
           "taken_sha256": "74e697de87e40c0ece5bcb8c496a199f428aa763000a9e6ed176314fceb18a32",
           "edits": []
         }
+      }
+    },
+    {
+      "path": "corpus/domains/labelled-edge-join/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/mastermind/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/reachability/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/same-generation/variant-01.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
@@ -2766,6 +2846,12 @@
       }
     },
     {
+      "path": "corpus/domains/stratified-reachability/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
       "path": "corpus/domains/task-allocation/variant-01.lp",
       "origin": {
         "kind": "taken",
@@ -2819,6 +2905,12 @@
           "taken_sha256": "7a16f9cb73d644ea061ee71a8aed3a5686f5dce3dc6e1015cdf83c603305e421",
           "edits": []
         }
+      }
+    },
+    {
+      "path": "corpus/domains/transitive-closure/variant-01.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
@@ -2890,6 +2982,53 @@
           "edits": []
         }
       }
+    },
+    {
+      "path": "corpus/domains/unreachability/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/vertex-cover/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/random-dag-10k-labels.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/random-dag-10k.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/random-dag-1k-labels.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/random-dag-1k.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/sparse-60.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "read back once from the ground weighted vertex covers of examples/vaelii-exact/gen.py at 181ab4886 (vaelii/vaelii test/vaelii/asp_aspif_test.clj at 03c728ce8a66)"
+      }
     }
   ],
   "retired": [
@@ -2900,7 +3039,7 @@
         "examples/family-crossing/integrated.lp",
         "family-crossing/integrated.lp"
       ],
-      "replaced_by": null,
+      "replaced_by": "instances/bridge-crossing/variant-01/01-family-of-five",
       "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
@@ -2911,7 +3050,7 @@
         "scalability/poker/draw_poker_tests.lp",
         "draw_poker_tests.lp"
       ],
-      "replaced_by": null,
+      "replaced_by": "instances/draw-poker/variant-01/01-straight-flushes",
       "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
@@ -2921,7 +3060,7 @@
         "examples/wide-mastermind/68/mm-68-examples.lp",
         "wide-mastermind/68/mm-68-examples.lp"
       ],
-      "replaced_by": null,
+      "replaced_by": "instances/mastermind/variant-01/01-six-positions-eight-colours",
       "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
     },
     {
@@ -3967,6 +4106,136 @@
       ],
       "replaced_by": null,
       "reason": "n-queens at another board size is a #const override of a kr-domains encoding"
+    },
+    {
+      "id": "vaelii-reconstructed/agg1k",
+      "program": "corpus/standalone/ancestor-count/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/agg1k.lp",
+        "vaelii-reconstructed/agg1k.lp"
+      ],
+      "replaced_by": "instances/ancestor-count/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/agg10k",
+      "program": "corpus/standalone/ancestor-count/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/agg10k.lp",
+        "vaelii-reconstructed/agg10k.lp"
+      ],
+      "replaced_by": "instances/ancestor-count/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/arith1k",
+      "program": "corpus/standalone/labelled-edge-join/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/arith1k.lp",
+        "vaelii-reconstructed/arith1k.lp"
+      ],
+      "replaced_by": "instances/labelled-edge-join/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/arith10k",
+      "program": "corpus/standalone/labelled-edge-join/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/arith10k.lp",
+        "vaelii-reconstructed/arith10k.lp"
+      ],
+      "replaced_by": "instances/labelled-edge-join/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/firstask1k",
+      "program": "corpus/standalone/reachability/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/firstask1k.lp",
+        "vaelii-reconstructed/firstask1k.lp"
+      ],
+      "replaced_by": "instances/reachability/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/firstask10k",
+      "program": "corpus/standalone/reachability/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/firstask10k.lp",
+        "vaelii-reconstructed/firstask10k.lp"
+      ],
+      "replaced_by": "instances/reachability/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/sg1k",
+      "program": "corpus/standalone/same-generation/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/sg1k.lp",
+        "vaelii-reconstructed/sg1k.lp"
+      ],
+      "replaced_by": "instances/same-generation/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/stratrec1k",
+      "program": "corpus/standalone/stratified-reachability/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/stratrec1k.lp",
+        "vaelii-reconstructed/stratrec1k.lp"
+      ],
+      "replaced_by": "instances/stratified-reachability/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/stratrec10k",
+      "program": "corpus/standalone/stratified-reachability/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/stratrec10k.lp",
+        "vaelii-reconstructed/stratrec10k.lp"
+      ],
+      "replaced_by": "instances/stratified-reachability/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/closure1k",
+      "program": "corpus/standalone/transitive-closure/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/closure1k.lp",
+        "vaelii-reconstructed/closure1k.lp"
+      ],
+      "replaced_by": "instances/transitive-closure/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/closure10k",
+      "program": "corpus/standalone/transitive-closure/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/closure10k.lp",
+        "vaelii-reconstructed/closure10k.lp"
+      ],
+      "replaced_by": "instances/transitive-closure/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/naf1k",
+      "program": "corpus/standalone/unreachability/graph-1k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/naf1k.lp",
+        "vaelii-reconstructed/naf1k.lp"
+      ],
+      "replaced_by": "instances/unreachability/variant-01/01-random-dag-1k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
+    },
+    {
+      "id": "vaelii-reconstructed/naf10k",
+      "program": "corpus/standalone/unreachability/graph-10k.lp",
+      "aliases": [
+        "examples/vaelii-reconstructed/naf10k.lp",
+        "vaelii-reconstructed/naf10k.lp"
+      ],
+      "replaced_by": "instances/unreachability/variant-01/02-random-dag-10k",
+      "reason": "factored into a domain model and an instance over a shared graph (ruling 0018, rule 4)"
     }
   ]
 }

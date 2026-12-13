@@ -1,6 +1,6 @@
 //! The contract a corpus program states in its leading comments, in the
 //! elenctic tags the corpus uses (ruling 0018): `@expect`, `@count`, `@cost`,
-//! `@answer-set`, `@optimal`, `@cautious optimal` and `@note`.
+//! `@answer-set`, `@optimal`, `@cautious`, `@cautious optimal` and `@note`.
 
 use super::{Contract, Error, Family, Satisfiability};
 use crate::answers;
@@ -69,6 +69,18 @@ fn braces(text: &str) -> Result<&str, Error> {
 fn symbols(text: &str) -> Result<Vec<String>, Error> {
     answers::split_display(braces(text)?, true, answers::Limits::for_bytes(text.len()))
         .map_err(|error| Error::Contract(error.to_string()))
+}
+/// The family a `@cautious` claim ranges over and its braced symbols: the
+/// optimal answer sets after `optimal`, every answer set when no scope is
+/// written. Any other scope is refused.
+fn cautious_scope(argument: &str) -> Result<(Family, &str), Error> {
+    if let Some(symbols) = argument.strip_prefix("optimal ") {
+        Ok((Family::Optimal, symbols.trim()))
+    } else if argument.starts_with('{') {
+        Ok((Family::All, argument))
+    } else {
+        Err(invalid("unsupported required-symbol annotation scope"))
+    }
 }
 fn set<T: PartialEq>(slot: &mut Option<T>, value: T) -> Result<(), Error> {
     if slot.as_ref().is_some_and(|previous| previous != &value) {
@@ -142,11 +154,9 @@ fn translate(annotations: &[&str]) -> Result<Contract, Error> {
                 witnesses.push(symbols(argument)?);
             }
             "cautious" => {
-                set(&mut family, Family::Optimal)?;
-                let argument = argument
-                    .strip_prefix("optimal ")
-                    .ok_or_else(|| invalid("unsupported required-symbol annotation scope"))?;
-                required_symbols.extend(symbols(argument.trim())?);
+                let (scope, argument) = cautious_scope(argument)?;
+                set(&mut family, scope)?;
+                required_symbols.extend(symbols(argument)?);
             }
             "note" => notes.push(argument.to_owned()),
             _ => return Err(invalid("unsupported annotation")),
