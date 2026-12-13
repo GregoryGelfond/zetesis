@@ -306,15 +306,14 @@ fn a_witness_is_shown_exactly_or_not_at_all() {
 
 #[test]
 fn a_byte_budget_of_exactly_the_payload_admits_the_family() {
+    // The payload is measured with the ledger itself, apart from `collect`:
+    // each answer set's interpretation, with no other payload.
     let source = "{a}. h. #show a/0.";
+    let family = collect(source, AnswerSelection::All, ShownLimits::default()).unwrap();
     let mut measured = ModelRetention::default();
-    collect_into(
-        source,
-        AnswerSelection::All,
-        ShownLimits::default(),
-        &mut measured,
-    )
-    .unwrap();
+    for model in family.answer_sets() {
+        measured.admit(model, 0, usize::MAX).unwrap().commit();
+    }
     let exact = ShownLimits {
         retained_bytes: measured.payload().bytes,
         ..ShownLimits::default()
