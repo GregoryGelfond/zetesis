@@ -436,3 +436,33 @@ fn an_edit_of_an_authored_program_is_refused() {
         "{stderr}"
     );
 }
+
+#[test]
+fn a_taken_program_is_registered_with_its_source_and_edits() {
+    let directory = repository_of(&[]);
+    let licence = "corpus/licenses/x.LICENSE";
+    std::fs::create_dir_all(directory.path().join("corpus/licenses")).unwrap();
+    std::fs::write(directory.path().join(licence), "licence\n").unwrap();
+    let digest = "0".repeat(64);
+    let program = "corpus/standalone/t/new.lp";
+    std::fs::write(directory.path().join(program), "% @expect sat\np.\n").unwrap();
+    let output = corpus_command()
+        .args(["add", program, "--kind", "taken", "--upstream", "u"])
+        .args(["--revision", "r", "--source-path", "s.lp"])
+        .args(["--license", licence, "--taken-sha256", &digest])
+        .args(["--edit", "e", "--root"])
+        .arg(directory.path())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let index = std::fs::read_to_string(directory.path().join("corpus/index.json")).unwrap();
+    let index: Value = serde_json::from_str(&index).unwrap();
+    let origin = &index["entries"][0]["origin"];
+    assert_eq!(origin["kind"], "taken");
+    assert_eq!(origin["source"]["upstream"], "u");
+    assert_eq!(origin["source"]["revision"], "r");
+    assert_eq!(origin["source"]["path"], "s.lp");
+    assert_eq!(origin["source"]["license"], licence);
+    assert_eq!(origin["source"]["taken_sha256"], digest);
+    assert_eq!(origin["source"]["edits"], serde_json::json!(["e"]));
+}

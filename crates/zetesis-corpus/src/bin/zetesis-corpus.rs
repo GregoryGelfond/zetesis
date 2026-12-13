@@ -123,21 +123,26 @@ enum Kind {
 }
 
 impl AddArgs {
-    fn registration(self) -> Result<corpus_index::Registration, String> {
+    /// The source of a taken program: every option it requires, and its edits.
+    fn source(&mut self) -> Result<corpus_index::Source, String> {
+        Ok(corpus_index::Source {
+            upstream: required(self.upstream.take(), "--upstream")?,
+            revision: required(self.revision.take(), "--revision")?,
+            path: required(self.source_path.take(), "--source-path")?,
+            license: required(self.license.take(), "--license")?,
+            taken_sha256: required(self.taken_sha256.take(), "--taken-sha256")?,
+            edits: std::mem::take(&mut self.edits),
+        })
+    }
+
+    fn registration(mut self) -> Result<corpus_index::Registration, String> {
         if !matches!(self.kind, Kind::Taken) && !self.edits.is_empty() {
             return Err("--edit applies to a taken program only".into());
         }
         let origin = match self.kind {
             Kind::Authored => corpus_index::Origin::Authored,
             Kind::Taken => corpus_index::Origin::Taken {
-                source: corpus_index::Source {
-                    upstream: required(self.upstream, "--upstream")?,
-                    revision: required(self.revision, "--revision")?,
-                    path: required(self.source_path, "--source-path")?,
-                    license: required(self.license, "--license")?,
-                    taken_sha256: required(self.taken_sha256, "--taken-sha256")?,
-                    edits: self.edits,
-                },
+                source: self.source()?,
             },
             Kind::Generated => corpus_index::Origin::Generated {
                 generator: required(self.generator, "--generator")?,
