@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 149 |
+| Defects the review caught | 168 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -481,3 +481,39 @@ Review counts for this branch: 18 caught, 0 slipped so far.
 | 10 | P2 | The output limit has no defined meaning in a library run | Fixed: an answer budget charging every occurrence's canonical display |
 | 11 | P2 | A completed unsatisfiable case loses its summary | Fixed: unsatisfiable, zero, no cost |
 | 12 | P3 | The construction cost omits repeated occurrences | Fixed: stated over all occurrences |
+
+## 12. `perf/clingo6-lessons/wp-01-corpus-runner`
+
+- Implements the corpus runner, `zetesis-corpus test BATCH`, as the
+  specification of section 11 describes; judges every live contract with
+  elenctic; removes the clingo comparison of the corpus (`zetesis test
+  corpus`, `zetesis-validate`), as the 0.10.0 break allows.
+- Head reviewed: `329791d8a`.
+- Verdict: the runner can judge a different family from elenctic, reject
+  valid witnesses, or pass a case after its deadline.
+- Disposition: all fixed, each with a test where one is honest; one
+  re-review, as findings 1 to 4 are must-fix. All nineteen are counted as
+  caught. The contract reader was also stricter than elenctic: it required
+  an `@expect` without assumptions (fixed with finding 1).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Scenario assumptions are spelled into the program before `#const` replaces names | Fixed in `62c3facf9`: an assumption naming a program constant is decided, not spelled (no answer set holds it); `SourceBundle::constant_names` (tests) |
+| 2 | P1 | Claims are judged on every shown value, not on the shown literals | Fixed in `691682825`: `Shown` keeps classical literals only, as elenctic does (tests) |
+| 3 | P1 | Claim evaluation does not observe the case's deadline | Fixed in `ca31bbfd0`: queries poll the case token, and a verdict reached after a stop is inconclusive (test) |
+| 4 | P1 | A binding join has no memory bound | Fixed in `ca31bbfd0`: `BindingLimits` bounds the rows; excess is `QueryError::Rows`, inconclusive (test) |
+| 5 | P2 | A failed count is reported before a cost claim's missing objective | Fixed in `691682825`: every claim's precondition is checked first (test) |
+| 6 | P2 | `-f(1+1)` loses its sign | Fixed in `000c17e34`: the operand is evaluated before the sign applies (test) |
+| 7 | P2 | A malformed `@assign` or `where` is taken for a clingcon claim | Fixed in `c93f98764`: `term = integer` lists are read as elenctic reads them (tests) |
+| 8 | P2 | Included files recognize tags with a different rule | Fixed in `c93f98764`: one recognizer, `zetesis_validation::tags::tag_line` (tests) |
+| 9 | P2 | Admission and bundle ceilings read as unsupported or a fault | Fixed in `2fcb026fa`: `FormulaFailure::is_resource_limit`; both are inconclusive (test of the classifier) |
+| 10 | P2 | A stop or value limit while a display is evaluated is a solver fault | Fixed in `2fcb026fa`: inconclusive, by its typed cause |
+| 11 | P2 | Shown terms ignore the caller's value limits | Fixed in `2fcb026fa` (test) |
+| 12 | P2 | An interrupt in the watcher's last sleep is lost | Fixed in `825150f41`: the flag is read again after the run; no honest test of the race |
+| 13 | P2 | A deadline beyond the clock panics | Fixed in `825150f41`: refused before any case, and checked per case (test) |
+| 14 | P2 | The interrupt import does not compile off Linux and macOS | Fixed in `825150f41`: gated; elsewhere an interrupt ends the process. Not compiled for another target here |
+| 15 | P2 | The version-first batch parse accepts a repeated field | Fixed in `916fa65cc`: the strict reading is from the bytes again (test) |
+| 16 | P2 | Query variable numbers can overflow | Fixed in `ca31bbfd0`: refused as a shape error (test) |
+| 17 | P2 | The shown-set index is rebuilt for each claim | Fixed in `691682825`: built once per family |
+| 18 | P2 | The recorder runs clingo on the files, not the bytes hashed | Fixed in `651733a5e`: a snapshot of the hashed bytes; a new recording equals the fixture |
+| 19 | P2 | The elenctic test does not check the process's exit status | Fixed in `4c9caa5ac` |
