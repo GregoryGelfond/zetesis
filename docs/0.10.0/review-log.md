@@ -13,7 +13,7 @@ Review command, run in the branch's worktree:
 | Count | Value |
 | --- | ---: |
 | Defects the review caught | 179 |
-| Defects that slipped past it, found later | 1 |
+| Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
 finds a defect in a change the review passed.
@@ -536,7 +536,33 @@ Review counts for this branch: 18 caught, 0 slipped so far.
 | 24 | P2 | A cancelled query with no match returns an empty answer | Fixed in `50b14db5a`: the query polls before it scans and at each model (test) |
 | 25 | P2 | `where` hides a missing witness | Fixed in `2aef03827`: the witness is read first (test) |
 | 26 | P2 | A comment in a literal group swallows the terminator, and a `;` in a comment separates a query | Fixed in `2aef03827`: the terminator is on its own line; separators are read from tokens (tests) |
-| 27 | P2 | Contract terms are evaluated with checked arithmetic; elenctic wraps at 32 bits | Deferred to the owner: a wrapping evaluator for contract terms would give contracts an arithmetic of their own, apart from program admission's. Now such a contract is a contract error, never a wrong verdict, and no corpus contract overflows |
+| 27 | P2 | Contract terms are evaluated with checked arithmetic; elenctic wraps at 32 bits | Deferred to the owner, then done in `77e30c171` on his ruling: contract terms take elenctic's 32-bit wrapping arithmetic (a negative exponent gives 0); program admission stays checked, and refuses a negative exponent by design (`4b4c445b4`) (tests) |
 | 28 | P2 | The fixture's `path` is not checked against the case | Fixed in `c7b6afae6` (test, which fails on a swapped path) |
 | 29 | P2 | An interrupt while the report is written is swallowed | Fixed in `24eab4ddd`: each publication step reads the flag; an interrupt there exits 2. No honest test of the race |
 | 30 | P2 | Overflowing arities wrap in pattern validation | Fixed in `50b14db5a`: checked, a shape error (test) |
+
+### Milestone design review of `8993b7a1b`
+
+A design review at the end of the runner milestone, on the owner's word:
+the runner against its goals and against what a solid, elegant corpus
+runner is. It is a prompted, read-only `codex exec` review, not
+`codex review`; its findings are a list for the owner to rule on, and no
+review follows their fixes. The owner took all seven, in the order 1, 5,
+2, 3, 4, 6, 7.
+
+- Verdict: a solid replacement for the clingo comparison; keep the
+  milestone open until the seven are done.
+- Tally: findings 1 and 5 are defects in code both reviews above passed,
+  so they are counted as slips. Finding 5's exit status for a single
+  interrupt came from the fix for finding 29, which no review read. The
+  other five are design changes, not counted.
+
+| # | Weight | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | must | A malformed literal group passes once equal statements are merged: `@answer-set { a. :- a }` reads as `a` | Fixed in `8d956a161`: each group is parsed once and checked as written, before lowering; separators and variable order come from the same tree (test) |
+| 2 | must | Claims the runner cannot execute lose their meaning; finding 27 | Done in `77e30c171`: `@assign` and `where` claims are typed assignments, refused as clingcon claims; contract terms wrap as elenctic's (tests) |
+| 3 | must | The judge takes a family and an index built apart from it; the report conflates two counts | Done in `662c4f3fa`: the family derives its shown sets and answers witness, cautious and brave questions; the report names answer sets, displays and shown sets apart (tests) |
+| 4 | must | Twenty-two correctness cases with one or two optimal displays have no witness | Done in `574966a7a`: each display is witnessed, upheld by elenctic and by zetesis on the batch; the clingo fixture is recorded again, answers unchanged |
+| 5 | must | A single interrupt exits 2, not 1; the report file is created before the batch loads | Fixed in `33ce95f8b`: the path is checked first, the report is published whole from a synced temporary file, and only a second interrupt fails publication (tests) |
+| 6 | should | A sparse interpretation keeps its whole catalog alive under a small atom charge | Done in `8826e2d37`: one `ModelRetention` ledger for the case charges each catalog once and each selection (tests, one fails under a ledger per search) |
+| 7 | should | Progress names the previous case and repeats the table's rows | Done in `4d5f719f4`: `[position/total] id` as each case starts; outcomes once, in the table (test) |
