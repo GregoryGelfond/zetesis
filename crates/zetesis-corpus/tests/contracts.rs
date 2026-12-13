@@ -577,6 +577,12 @@ fn an_escaped_quote_does_not_end_a_string_in_a_group() {
 }
 
 #[test]
+fn a_closing_brace_inside_a_string_does_not_close_a_group() {
+    let text = format!("{SAT}% @answer-set {{ p(\"a}}\") }}\n");
+    assert_eq!(contract(&text).claims().len(), 2);
+}
+
+#[test]
 fn a_group_continues_over_several_comment_lines() {
     let text = format!("{SAT}% @answer-set {{\n%   a,\n%   b }}\na. b.\n");
     let Reading::Witness { display, .. } = &readings(&text)[1] else {
@@ -616,6 +622,7 @@ fn a_query_word_may_touch_its_group() {
 fn a_query_head_of_another_shape_is_refused() {
     // Each is an error in elenctic 1.1.0.
     for head in [
+        "yes a",
         "yes { a } extra",
         "{ yes } { a }",
         "yes { a(X) } = x",
