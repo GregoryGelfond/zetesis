@@ -5,7 +5,7 @@ use zetesis_algebra::{Cancellation, Stop};
 use zetesis_core::{Atom, Model, Predicate, Sign, Value, ValueLimits, ValueNode};
 use zetesis_solve::QueryAnswer;
 use zetesis_solve::query::{
-    BindingLimits, Literal, Part, Pattern, PatternNode, QueryError, answer, bindings,
+    BindingLimits, Bindings, Literal, Part, Pattern, PatternNode, QueryError, answer, bindings,
 };
 
 fn atom(sign: Sign, name: &str, values: Vec<Value>) -> Atom {
@@ -229,6 +229,8 @@ fn a_variable_nested_in_a_function_binds_the_matching_subterm() {
     .unwrap()
     .unwrap();
     assert_eq!(found.yes(), numbers(&[1]).as_slice());
+    // `f(2, b)` is no instance of `f(X, a)`: no other row of any kind.
+    assert!(found.no().is_empty() && found.unknown().is_empty());
 }
 
 #[test]
@@ -240,7 +242,9 @@ fn a_repeated_variable_binds_only_equal_arguments() {
             vec![Value::Number(left), Value::Number(right)],
         )
     };
-    let family = [model(vec![s(1, 1), s(1, 2)])];
+    // `s(2, 3)` differs from `s(1, 1)` in its bound value as well, so a
+    // test that accepted unequal arguments would bind `X = 2`.
+    let family = [model(vec![s(1, 1), s(2, 3)])];
     let found = bindings(
         &family,
         &[Part::holds(variable("s", 2, 0))],
@@ -250,6 +254,7 @@ fn a_repeated_variable_binds_only_equal_arguments() {
     .unwrap()
     .unwrap();
     assert_eq!(found.yes(), numbers(&[1]).as_slice());
+    assert!(found.no().is_empty() && found.unknown().is_empty());
 }
 
 #[test]
@@ -447,4 +452,131 @@ fn an_instance_beyond_the_value_limits_is_refused() {
             ..
         }))
     ));
+}
+
+#[test]
+fn a_function_of_no_arguments_matches_its_constant() {
+    // `r(a())` is written as a function; values store it as the constant `a`.
+    let family = [model(vec![atom(
+        Sign::Positive,
+        "r",
+        vec![Value::Symbol("a".into())],
+    )])];
+    let pattern = Pattern::new(
+        Predicate::new("r", 1).unwrap(),
+        vec![vec![PatternNode::Value(ValueNode::Function {
+            name: "a".into(),
+            sign: Sign::Positive,
+            arity: 0,
+        })]],
+    )
+    .unwrap();
+    let found = bindings(
+        &family,
+        &[Part::holds(pattern)],
+        BindingLimits::default(),
+        &Cancellation::default(),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(found.yes(), [Vec::<Value>::new()].as_slice());
+}
+
+#[test]
+fn a_ground_query_binds_the_empty_tuple() {
+    let ground = Pattern::new(
+        Predicate::new("p", 1).unwrap(),
+        vec![vec![PatternNode::Value(ValueNode::Number(1))]],
+    )
+    .unwrap();
+    let found = bindings(
+        &[model(vec![p(1)])],
+        &[Part::holds(ground)],
+        BindingLimits::default(),
+        &Cancellation::default(),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(found.yes(), [Vec::<Value>::new()].as_slice());
+}
+
+#[test]
+fn the_first_variable_only_under_not_is_refused() {
+    let family = [model(vec![p(1)])];
+    let parts = [
+        Part::holds(variable("p", 1, 1)),
+        Part::not(variable("q", 1, 0)),
+    ];
+    assert!(matches!(
+        bindings(
+            &family,
+            &parts,
+            BindingLimits::default(),
+            &Cancellation::default()
+        ),
+        Err(QueryError::Unbound { variable: 0 })
+    ));
+}
+
+/// `p(X)` over `p(1)` to `p(4)`: four rows.
+fn four_rows(rows: usize) -> Result<Option<Bindings>, QueryError> {
+    let limits = BindingLimits {
+        rows,
+        ..BindingLimits::default()
+    };
+    let family = [model((1..=4).map(p).collect())];
+    bindings(
+        &family,
+        &[Part::holds(one("p"))],
+        limits,
+        &Cancellation::default(),
+    )
+}
+
+#[test]
+fn a_row_allowance_admits_exactly_its_rows() {
+    assert!(four_rows(4).is_ok());
+}
+
+#[test]
+fn one_row_beyond_the_allowance_is_refused() {
+    assert!(matches!(four_rows(3), Err(QueryError::Rows { limit: 3 })));
+}
+
+/// `p(X), not q(f(X,X,X))` over `p(1)`: the instance `f(1,1,1)` has four
+/// nodes.
+fn triple_within(values: ValueLimits) -> Result<Option<Bindings>, QueryError> {
+    let triple = Pattern::new(
+        Predicate::new("q", 1).unwrap(),
+        vec![vec![
+            PatternNode::Value(ValueNode::Function {
+                name: "f".into(),
+                sign: Sign::Positive,
+                arity: 3,
+            }),
+            PatternNode::Variable(0),
+            PatternNode::Variable(0),
+            PatternNode::Variable(0),
+        ]],
+    )
+    .unwrap();
+    let limits = BindingLimits {
+        values,
+        ..BindingLimits::default()
+    };
+    bindings(
+        &[model(vec![p(1)])],
+        &[Part::holds(one("p")), Part::not(triple)],
+        limits,
+        &Cancellation::default(),
+    )
+}
+
+#[test]
+fn an_instance_of_exactly_the_node_limit_is_admitted() {
+    let limits = ValueLimits {
+        max_nodes: 4,
+        ..ValueLimits::default()
+    };
+    assert!(triple_within(limits).is_ok());
 }

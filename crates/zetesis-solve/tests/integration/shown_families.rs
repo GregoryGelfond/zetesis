@@ -303,3 +303,21 @@ fn a_witness_is_shown_exactly_or_not_at_all() {
     assert!(family.shows(&set(&["a", "b"])));
     assert!(!family.shows(&set(&["b"])));
 }
+
+#[test]
+fn a_byte_budget_of_exactly_the_payload_admits_the_family() {
+    let source = "{a}. h. #show a/0.";
+    let mut measured = ModelRetention::default();
+    collect_into(
+        source,
+        AnswerSelection::All,
+        ShownLimits::default(),
+        &mut measured,
+    )
+    .unwrap();
+    let exact = ShownLimits {
+        retained_bytes: measured.payload().bytes,
+        ..ShownLimits::default()
+    };
+    assert!(collect(source, AnswerSelection::All, exact).is_ok());
+}
