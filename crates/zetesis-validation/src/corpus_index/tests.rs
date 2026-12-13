@@ -82,7 +82,7 @@ fn ids(root: &Path) -> Vec<String> {
 fn the_committed_corpus_passes_check() {
     let summary = check(&repository()).expect("the committed corpus passes");
     assert_eq!(summary.entries, 160);
-    assert_eq!(summary.retired, 98);
+    assert_eq!(summary.retired, 111);
 }
 
 #[test]

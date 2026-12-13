@@ -25,8 +25,8 @@ fn corpus_check_reports_what_it_verified() {
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["integrity"], "verified");
     assert_eq!(report["entries"], 160);
-    assert_eq!(report["files"], 174);
-    assert_eq!(report["retired"], 98);
+    assert_eq!(report["files"], 185);
+    assert_eq!(report["retired"], 111);
 }
 
 #[test]

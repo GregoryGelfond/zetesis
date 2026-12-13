@@ -3,7 +3,7 @@
   "root": "../..",
   "cases": [
     {
-      "entry": "corpus/standalone/labelled-edge-join/graph-1k.lp",
+      "entry": "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -17,14 +17,42 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/labelled-edge-join/graph-1k.lp",
-          "sha256": "69ea3ac806ea09be502fb3cac52c4e64ee747448393731f7bde90926925914be",
+          "path": "corpus/instances/labelled-edge-join/variant-01/01-random-dag-1k.lp",
+          "sha256": "ea3821d8929bf283ea2a9bc7c0af47ebcd84b60518cd5f530f550407a34a4ce4",
+          "includes": [
+            {
+              "spelling": "../../../domains/labelled-edge-join/variant-01.lp",
+              "target": "corpus/domains/labelled-edge-join/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k-labels.lp",
+              "target": "corpus/shared/graphs/random-dag-1k-labels.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/labelled-edge-join/variant-01.lp",
+          "sha256": "76f7efb393f51a5647b539925d6a2e94b0f75fb92807011bfe2360e0c90586f4",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k-labels.lp",
+          "sha256": "2ac12bb89700022a4ccf4f9855fad6bab93578cff0b2fa9570eb25139ccfe77f",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/labelled-edge-join/graph-10k.lp",
+      "entry": "corpus/instances/labelled-edge-join/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -38,14 +66,42 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/labelled-edge-join/graph-10k.lp",
-          "sha256": "c9820347220b4af272c9d94ac7b12dce7fb1f66a2d4d38e034ce1963f95bdd63",
+          "path": "corpus/instances/labelled-edge-join/variant-01/02-random-dag-10k.lp",
+          "sha256": "571266e48253147701b7eed2d3ad17dfcb47ab73622ed11499aee6e807b63391",
+          "includes": [
+            {
+              "spelling": "../../../domains/labelled-edge-join/variant-01.lp",
+              "target": "corpus/domains/labelled-edge-join/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k-labels.lp",
+              "target": "corpus/shared/graphs/random-dag-10k-labels.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/labelled-edge-join/variant-01.lp",
+          "sha256": "76f7efb393f51a5647b539925d6a2e94b0f75fb92807011bfe2360e0c90586f4",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k-labels.lp",
+          "sha256": "a1ed30d502efd89e28d751da1ed1dd7be76ef76327b42e47c512843b89f8b708",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/transitive-closure/graph-1k.lp",
+      "entry": "corpus/instances/transitive-closure/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -59,14 +115,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/transitive-closure/graph-1k.lp",
-          "sha256": "704adb0a453d227e587ee68332af104b9f04449af71a95ae3e05d82230c93896",
+          "path": "corpus/instances/transitive-closure/variant-01/01-random-dag-1k.lp",
+          "sha256": "c46add1bb4f529510ae1319e6fa8319db74f2a8e73ca3f94cc0aeabbd9c97a8d",
+          "includes": [
+            {
+              "spelling": "../../../domains/transitive-closure/variant-01.lp",
+              "target": "corpus/domains/transitive-closure/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/transitive-closure/variant-01.lp",
+          "sha256": "29eb133eb194b5ce0862bf96279ee79ceb755a79173ccdcb3438169c2670663d",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/transitive-closure/graph-10k.lp",
+      "entry": "corpus/instances/transitive-closure/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -80,14 +155,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/transitive-closure/graph-10k.lp",
-          "sha256": "ada191e11b8ae95a4ac1f5a8ac69291bbbd529acb79b1f0e365394f39fd6de7a",
+          "path": "corpus/instances/transitive-closure/variant-01/02-random-dag-10k.lp",
+          "sha256": "6a0d70691a34c69f71758bfb0cfa8a59827ff47bbc4f592de2a98b3f3d40dd9d",
+          "includes": [
+            {
+              "spelling": "../../../domains/transitive-closure/variant-01.lp",
+              "target": "corpus/domains/transitive-closure/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/transitive-closure/variant-01.lp",
+          "sha256": "29eb133eb194b5ce0862bf96279ee79ceb755a79173ccdcb3438169c2670663d",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/reachability/graph-1k.lp",
+      "entry": "corpus/instances/reachability/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -101,14 +195,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/reachability/graph-1k.lp",
-          "sha256": "fee78a60363a3ff295afcb7dbd8b140cdb58eb5fde64b7401383caee405a68be",
+          "path": "corpus/instances/reachability/variant-01/01-random-dag-1k.lp",
+          "sha256": "8aa7fb09c715f9c578960ffe4e8f493efac0f65e8a7306c5dfb8165bb003c28f",
+          "includes": [
+            {
+              "spelling": "../../../domains/reachability/variant-01.lp",
+              "target": "corpus/domains/reachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/reachability/variant-01.lp",
+          "sha256": "efa31a8575226c4e7c0e3ca89eb883471e5474f64c9074ad123e7c228dd56ee9",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/reachability/graph-10k.lp",
+      "entry": "corpus/instances/reachability/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -122,14 +235,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/reachability/graph-10k.lp",
-          "sha256": "cbda0cfd7fe417f32f4411843646474802b016d1efc5c77268f7d1a42148023f",
+          "path": "corpus/instances/reachability/variant-01/02-random-dag-10k.lp",
+          "sha256": "b969af806ecf3f40045325337af507064d948baf77f43ae0baa70b610b28c84a",
+          "includes": [
+            {
+              "spelling": "../../../domains/reachability/variant-01.lp",
+              "target": "corpus/domains/reachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/reachability/variant-01.lp",
+          "sha256": "efa31a8575226c4e7c0e3ca89eb883471e5474f64c9074ad123e7c228dd56ee9",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/unreachability/graph-1k.lp",
+      "entry": "corpus/instances/unreachability/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -143,14 +275,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/unreachability/graph-1k.lp",
-          "sha256": "d32304ba08390aafe035d94fc90cdbac91134aca8ccb58010cea0017d31b069a",
+          "path": "corpus/instances/unreachability/variant-01/01-random-dag-1k.lp",
+          "sha256": "87ab519323762eef3e6ced0a35faed1b9e36ad79b8a1133cc8147a63ce3b59ef",
+          "includes": [
+            {
+              "spelling": "../../../domains/unreachability/variant-01.lp",
+              "target": "corpus/domains/unreachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/unreachability/variant-01.lp",
+          "sha256": "7303d0620b2459e852d55bcd9d403623b7d35a9bf5ee4c2489b938f2956d914f",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/unreachability/graph-10k.lp",
+      "entry": "corpus/instances/unreachability/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -164,14 +315,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/unreachability/graph-10k.lp",
-          "sha256": "ecd5a238e21ffb8f756a5425c6d5889baa2da5eb5960c0000726becfc393c9fa",
+          "path": "corpus/instances/unreachability/variant-01/02-random-dag-10k.lp",
+          "sha256": "2b01d677503d567f22b8cdc84121d6e733d3ff4129f648ab1d5d6039680669db",
+          "includes": [
+            {
+              "spelling": "../../../domains/unreachability/variant-01.lp",
+              "target": "corpus/domains/unreachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/unreachability/variant-01.lp",
+          "sha256": "7303d0620b2459e852d55bcd9d403623b7d35a9bf5ee4c2489b938f2956d914f",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/ancestor-count/graph-1k.lp",
+      "entry": "corpus/instances/ancestor-count/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -185,14 +355,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/ancestor-count/graph-1k.lp",
-          "sha256": "99bc443c3b12ddc3e2767fbb3a159dbab1597266d7a416b382bc48be19c45dd9",
+          "path": "corpus/instances/ancestor-count/variant-01/01-random-dag-1k.lp",
+          "sha256": "adc5aee4de666e21ea620edba2bf030513d1182f067ed627699e332e832687d4",
+          "includes": [
+            {
+              "spelling": "../../../domains/ancestor-count/variant-01.lp",
+              "target": "corpus/domains/ancestor-count/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/ancestor-count/variant-01.lp",
+          "sha256": "74f3c857f68517a4f437daa11d448443306e25680a50555ce9881c5310d2285b",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/ancestor-count/graph-10k.lp",
+      "entry": "corpus/instances/ancestor-count/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -206,14 +395,33 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/ancestor-count/graph-10k.lp",
-          "sha256": "8acef7d447fd7d1d57e84caa1915921f64d7184a1c919e1bc7ea30a399e3237f",
+          "path": "corpus/instances/ancestor-count/variant-01/02-random-dag-10k.lp",
+          "sha256": "a555899e5fad93e56e4a38dfd916e38f455b9513d2fc20293d959deb8b50b44c",
+          "includes": [
+            {
+              "spelling": "../../../domains/ancestor-count/variant-01.lp",
+              "target": "corpus/domains/ancestor-count/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/ancestor-count/variant-01.lp",
+          "sha256": "74f3c857f68517a4f437daa11d448443306e25680a50555ce9881c5310d2285b",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/stratified-reachability/graph-1k.lp",
+      "entry": "corpus/instances/stratified-reachability/variant-01/01-random-dag-1k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -227,14 +435,42 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/stratified-reachability/graph-1k.lp",
-          "sha256": "5e67a88fa8848d3accd05784bdd7c32de6a131e89a39c87620f6a35503902c26",
+          "path": "corpus/instances/stratified-reachability/variant-01/01-random-dag-1k.lp",
+          "sha256": "77f0ba9c600d08a258c23c791951159802416ee48dbbecae3f3b165ff698b043",
+          "includes": [
+            {
+              "spelling": "../../../domains/stratified-reachability/variant-01.lp",
+              "target": "corpus/domains/stratified-reachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k.lp",
+              "target": "corpus/shared/graphs/random-dag-1k.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-1k-labels.lp",
+              "target": "corpus/shared/graphs/random-dag-1k-labels.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/stratified-reachability/variant-01.lp",
+          "sha256": "a8bd17a545f45d4b47aedb6f00b1ef95f0078258309f6cfcd144da626772dd74",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k.lp",
+          "sha256": "3d414317968a637b955bccd930bb4cf203cb3eac88594f3f03f7c71006537bf0",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-1k-labels.lp",
+          "sha256": "2ac12bb89700022a4ccf4f9855fad6bab93578cff0b2fa9570eb25139ccfe77f",
           "includes": []
         }
       ]
     },
     {
-      "entry": "corpus/standalone/stratified-reachability/graph-10k.lp",
+      "entry": "corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp",
       "contract": {
         "satisfiability": "sat",
         "family": "all",
@@ -248,8 +484,36 @@
       },
       "files": [
         {
-          "path": "corpus/standalone/stratified-reachability/graph-10k.lp",
-          "sha256": "334e3c6ca0518c3f274ee10281c2820110fae3c657a4b0ea97877f736aa96c18",
+          "path": "corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp",
+          "sha256": "fde6d18b8b793d7d4e379d6d1a355a069a97c0345bbf706304167ff76c2ac844",
+          "includes": [
+            {
+              "spelling": "../../../domains/stratified-reachability/variant-01.lp",
+              "target": "corpus/domains/stratified-reachability/variant-01.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k.lp",
+              "target": "corpus/shared/graphs/random-dag-10k.lp"
+            },
+            {
+              "spelling": "../../../shared/graphs/random-dag-10k-labels.lp",
+              "target": "corpus/shared/graphs/random-dag-10k-labels.lp"
+            }
+          ]
+        },
+        {
+          "path": "corpus/domains/stratified-reachability/variant-01.lp",
+          "sha256": "a8bd17a545f45d4b47aedb6f00b1ef95f0078258309f6cfcd144da626772dd74",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k.lp",
+          "sha256": "865f9f13cfcdec2b45e70fea94c28a26d7716958128e62a254239a9f7c300414",
+          "includes": []
+        },
+        {
+          "path": "corpus/shared/graphs/random-dag-10k-labels.lp",
+          "sha256": "a1ed30d502efd89e28d751da1ed1dd7be76ef76327b42e47c512843b89f8b708",
           "includes": []
         }
       ]
