@@ -139,3 +139,9 @@ fn required_symbols_cannot_reclassify_ordinary_models() {
 fn satisfiable_annotations_cannot_require_no_models() {
     assert!(translate(&["% @expect sat", "% @count 0"]).is_err());
 }
+
+#[test]
+fn an_included_file_with_an_unspaced_tag_is_refused() {
+    // elenctic reads `%@count 2` as a tag, so an included file may not hold it.
+    assert!(super::none("part.lp", "p.\n%@count 2\n").is_err());
+}

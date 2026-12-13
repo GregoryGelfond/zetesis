@@ -443,3 +443,31 @@ fn every_contract_in_the_corpus_reads() {
     assert!(programs.len() > 100, "the corpus is found");
     assert_eq!(refused, Vec::<String>::new());
 }
+
+/// Whether `tag` is refused in a clingcon contract.
+fn clingcon_refuses(tag: &str) -> bool {
+    refused(&format!(
+        "% @elenctic solver clingcon\n% @expect sat\n% {tag}\n"
+    ))
+}
+
+#[test]
+fn a_well_formed_assignment_is_read_under_clingcon() {
+    assert!(!clingcon_refuses("@assign { x = 1, y = -2 }"));
+    assert!(!clingcon_refuses("@answer-set { p } where { x = 1 }"));
+}
+
+#[test]
+fn an_assignment_that_is_no_term_equals_integer_list_is_refused() {
+    // elenctic 1.1.0 reports each as a syntax fault, not an unsupported claim.
+    for tag in [
+        "@assign broken",
+        "@assign { }",
+        "@assign { x }",
+        "@assign { x = a }",
+        "@assign { x = 1, x = 2 }",
+        "@answer-set { p } where { x }",
+    ] {
+        assert!(clingcon_refuses(tag), "{tag}");
+    }
+}

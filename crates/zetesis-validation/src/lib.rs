@@ -13,6 +13,7 @@ pub mod performance;
 pub mod process;
 pub mod residual_evidence;
 pub mod selected;
+pub mod tags;
 
 /// Canonical native atoms and closed values used by structured report views.
 pub use zetesis_core as core;

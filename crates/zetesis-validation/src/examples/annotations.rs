@@ -54,7 +54,7 @@ pub(crate) fn none(path: &str, text: &str) -> Result<(), Error> {
 }
 
 fn is_annotation(line: &str) -> bool {
-    line.trim_start().starts_with("% @")
+    crate::tags::tag_line(line).is_some()
 }
 
 fn invalid(detail: &str) -> Error {

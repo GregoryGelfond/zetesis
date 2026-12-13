@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use themelios_program::program::{
-    Arguments, BodyElement, DefaultNegation, LiteralInner, Statement,
+    Arguments, BodyElement, DefaultNegation, LiteralInner, Relation, Statement,
 };
 use themelios_program::raise::raise_str;
 use themelios_program::term::UnaryOp;
@@ -346,7 +346,7 @@ fn blocks(text: &str) -> Vec<Block> {
     let mut found = Vec::new();
     let mut index = 0;
     while index < lines.len() {
-        let Some((tag, rest)) = tag_line(lines[index]) else {
+        let Some((tag, rest)) = zetesis_validation::tags::tag_line(lines[index]) else {
             index += 1;
             continue;
         };
@@ -363,27 +363,13 @@ fn blocks(text: &str) -> Vec<Block> {
             scan = scan.over(more);
             index += 1;
         }
-        found.push(Block { tag, line, payload });
+        found.push(Block {
+            tag: tag.to_owned(),
+            line,
+            payload,
+        });
     }
     found
-}
-
-/// A tag line, `% @tag rest`: optional space around `%`, a tag of word
-/// characters joined by single hyphens, then its payload.
-fn tag_line(line: &str) -> Option<(String, &str)> {
-    let line = line.strip_prefix('\u{feff}').unwrap_or(line).trim_start();
-    let after = line.strip_prefix('%')?.trim_start().strip_prefix('@')?;
-    let word = |c: char| c.is_alphanumeric() || c == '_';
-    let mut end = after.find(|c: char| !word(c)).unwrap_or(after.len());
-    if end == 0 {
-        return None;
-    }
-    while after[end..].starts_with('-') && after[end + 1..].starts_with(word) {
-        end += 1 + after[end + 1..]
-            .find(|c: char| !word(c))
-            .unwrap_or(after.len() - end - 1);
-    }
-    Some((after[..end].to_owned(), after[end..].trim()))
 }
 
 fn continuation(line: &str) -> Option<&str> {
@@ -508,7 +494,8 @@ fn claim(block: &Block) -> Result<Claim, ContractError> {
         "cautious" => consequences(Mode::Cautious, head, line)?,
         "brave" => consequences(Mode::Brave, head, line)?,
         "query" => query(head, line)?,
-        _ => Reading::Clingcon,
+        "assign" => assign(head, line)?,
+        other => return Err(fault(line, format!("unknown tag `@{other}`"))),
     };
     Ok(Claim {
         reading,
@@ -599,7 +586,8 @@ fn cost(head: &[Element], line: usize) -> Result<Reading, ContractError> {
 
 fn witness(head: &[Element], fixed: Option<Range>, line: usize) -> Result<Reading, ContractError> {
     let (head, condition) = after(head, "where", line)?;
-    if condition.is_some() {
+    if let Some(group) = condition {
+        valuations(&group.text, line)?;
         return Ok(Reading::Clingcon);
     }
     let (range, rest) = fixed.map_or_else(|| range(head), |fixed| (fixed, head));
@@ -607,6 +595,75 @@ fn witness(head: &[Element], fixed: Option<Range>, line: usize) -> Result<Readin
         display: ground_display(rest, line)?,
         range,
     })
+}
+
+/// `@assign [optimal] { term = integer, … }`: checked, then left to clingcon.
+fn assign(head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    match range(head).1 {
+        [group] if group.braced => {
+            valuations(&group.text, line)?;
+            Ok(Reading::Clingcon)
+        }
+        rest => Err(fault(
+            line,
+            format!(
+                "expected `{{ term = integer, … }}`, found `{}`",
+                shown(rest)
+            ),
+        )),
+    }
+}
+
+/// Check `term = integer, …` as elenctic reads it: at least one, each side
+/// closed, the right side an integer, and no term given two integers.
+fn valuations(text: &str, line: usize) -> Result<(), ContractError> {
+    let unreadable = || {
+        fault(
+            line,
+            format!("expected `term = integer`, found `{}`", text.trim()),
+        )
+    };
+    if text.trim().is_empty() {
+        return Err(fault(
+            line,
+            "expected at least one `term = integer`, found `{ }`",
+        ));
+    }
+    let raised = raise_str(&format!(":- {text}."), Dialect::Clingo).map_err(|_| unreadable())?;
+    if raised.has_errors() {
+        return Err(unreadable());
+    }
+    let mut statements = raised.program().statements();
+    let (Some(statement), None) = (statements.next(), statements.next()) else {
+        return Err(unreadable());
+    };
+    let Statement::Rule(rule) = statement.get() else {
+        return Err(unreadable());
+    };
+    let mut assigned = BTreeMap::new();
+    for element in rule.body().get().elements() {
+        let BodyElement::Literal(literal) = element.get() else {
+            return Err(unreadable());
+        };
+        let LiteralInner::Comparison(comparison) = &literal.inner else {
+            return Err(unreadable());
+        };
+        let comparison = comparison.get();
+        let mut steps = comparison.steps();
+        let (DefaultNegation::None, Some((Relation::Eq, right)), None) =
+            (literal.negation, steps.next(), steps.next())
+        else {
+            return Err(unreadable());
+        };
+        let term = closed_value(comparison.first()).map_err(|_| unreadable())?;
+        let Ok(Value::Number(value)) = closed_value(right) else {
+            return Err(unreadable());
+        };
+        if *assigned.entry(term).or_insert(value) != value {
+            return Err(fault(line, "a term is assigned more than once"));
+        }
+    }
+    Ok(())
 }
 
 fn consequences(mode: Mode, head: &[Element], line: usize) -> Result<Reading, ContractError> {
