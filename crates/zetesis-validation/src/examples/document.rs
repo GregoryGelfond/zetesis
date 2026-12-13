@@ -257,10 +257,9 @@ pub(super) struct Totals {
 /// The case of `entry`: its program's files, read through the one closure
 /// definition, those not read yet added to `files`; and
 /// the contract of its header. No file but the program may carry
-/// annotations; each file is checked when it is first read. Acceptance does
-/// not depend on batch order, since only domain and shared files may be
-/// included and no program is one: a file is a program in every case that
-/// reads it, or in none. A file not read yet is charged against the limits when
+/// annotations; that is checked on every use, so acceptance does not depend
+/// on batch order, even for an index that names an included file as a
+/// program (the loader does not verify the tree). A file not read yet is charged against the limits when
 /// it is read, before its includes are followed, so a large closure stops
 /// at the ceiling instead of being read whole.
 fn case<C: Header>(
@@ -284,9 +283,9 @@ fn case<C: Header>(
     })
 }
 
-/// The targets of `path` in the closure of `program`, reading, charging and
-/// checking the file the first time it is reached. A file other than the
-/// program must carry no annotations.
+/// The targets of `path` in the closure of `program`, reading and charging
+/// the file the first time it is reached. A file other than the program must
+/// carry no annotations, which is checked on every use.
 fn visit(
     root: &Path,
     program: &str,
@@ -296,6 +295,9 @@ fn visit(
     limits: Limits,
 ) -> Result<Vec<String>, Error> {
     if let Some(cached) = files.get(path) {
+        if path != program {
+            annotations::none(path, cached.source())?;
+        }
         return Ok(cached.targets.clone());
     }
     let bytes = charged(root, path, totals, limits)?;

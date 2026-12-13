@@ -418,7 +418,7 @@ fn a_generated_program_is_registered_with_its_generator() {
 #[test]
 fn a_taken_program_without_its_upstream_is_refused() {
     let (_, code, stdout, stderr) = add_new(&["--kind", "taken"]);
-    assert_ne!(code, Some(0));
+    assert_eq!(code, Some(2), "a handled refusal, not a panic");
     assert!(stdout.is_empty());
     assert!(
         stderr.contains("--upstream is required for this --kind"),
@@ -429,7 +429,7 @@ fn a_taken_program_without_its_upstream_is_refused() {
 #[test]
 fn an_edit_of_an_authored_program_is_refused() {
     let (_, code, stdout, stderr) = add_new(&["--kind", "authored", "--edit", "e"]);
-    assert_ne!(code, Some(0));
+    assert_eq!(code, Some(2), "a handled refusal, not a panic");
     assert!(stdout.is_empty());
     assert!(
         stderr.contains("--edit applies to a taken program only"),

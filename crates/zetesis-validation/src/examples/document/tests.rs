@@ -127,20 +127,41 @@ fn an_annotation_in_an_included_file_is_refused() {
     ));
 }
 
-#[test]
-fn an_include_of_another_program_is_refused() {
-    // So a file is a program in every case that reads it or in none, and
-    // the annotation check made when a file is first read holds for all.
-    let directory = repository(&[STANDALONE_ID, INSTANCE_ID]);
+/// A repository whose hand-edited index also names the annotated domain
+/// file as a program, with the batch `ids`.
+fn domain_as_program(ids: &[&str]) -> tempfile::TempDir {
+    let directory = repository(ids);
     let root = directory.path();
-    put(
-        root,
-        INSTANCE,
-        "% @expect sat\n#include \"../../../standalone/parity/variant-01.lp\".\n",
-    );
+    put(root, DOMAIN, "% @expect sat\ncolour(X,red) :- vertex(X).\n");
+    let path = root.join(corpus_index::INDEX_PATH);
+    let mut index: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    index["entries"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "id": "domains/colouring", "program": DOMAIN,
+            "origin": {"kind": "authored"}, "aliases": []
+        }));
+    std::fs::write(&path, index.to_string()).unwrap();
+    directory
+}
+
+#[test]
+fn an_annotated_include_read_first_as_a_program_is_refused() {
+    let directory = domain_as_program(&["domains/colouring", INSTANCE_ID]);
     assert!(matches!(
-        load(root, "test", Limits::default()),
-        Err(Error::Index(corpus_index::Error::Include { path, .. })) if path == INSTANCE
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains(DOMAIN)
+    ));
+}
+
+#[test]
+fn an_annotated_include_read_first_as_an_include_is_refused() {
+    let directory = domain_as_program(&[INSTANCE_ID, "domains/colouring"]);
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains(DOMAIN)
     ));
 }
 
