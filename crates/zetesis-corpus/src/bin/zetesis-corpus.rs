@@ -11,6 +11,7 @@ use std::time::Duration;
 use zetesis_algebra::Cancellation;
 use zetesis_corpus::test::{self, view};
 use zetesis_validation::corpus_index;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use zetesis_validation::process::interrupts::Interrupts;
 
 #[derive(Parser)]
@@ -194,6 +195,9 @@ fn run(
         .transpose()?;
     let cancellation = Cancellation::default();
     let interrupted = Arc::new(AtomicBool::new(false));
+    // Elsewhere no handler is installed: an interrupt ends the process, and
+    // the run reports nothing and does not pass.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     let _interrupts = Interrupts::install(&interrupted)?;
     let finished = Arc::new(AtomicBool::new(false));
     let watcher = {
@@ -217,7 +221,10 @@ fn run(
     });
     finished.store(true, Ordering::Release);
     let _ = watcher.join();
-    let report = report?;
+    let mut report = report?;
+    // An interrupt during the watcher's last sleep reached no case; the run
+    // was still interrupted, and does not pass.
+    report.cancelled |= interrupted.load(Ordering::Acquire);
     let document = view::json(&report);
     if let Some(mut file) = file {
         serde_json::to_writer_pretty(&mut file, &document)?;

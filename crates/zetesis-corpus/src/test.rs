@@ -178,6 +178,8 @@ pub enum Fault {
     Panic(String),
     /// The case had not returned by its deadline plus [`GRACE`].
     DidNotReturn,
+    /// The case's deadline was beyond the clock when it started.
+    Deadline,
     /// The case's thread could not be started.
     Thread(String),
 }
@@ -204,12 +206,20 @@ pub struct Summary {
 pub enum Error {
     /// The batch could not be loaded.
     Corpus(examples::Error),
+    /// The profile's deadline plus [`GRACE`] is beyond what the clock can
+    /// represent from now.
+    Deadline(Duration),
 }
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Corpus(error) => write!(f, "corpus refused: {error}"),
+            Self::Deadline(deadline) => write!(
+                f,
+                "a case deadline of {} s is beyond the clock",
+                deadline.as_secs()
+            ),
         }
     }
 }
@@ -231,6 +241,9 @@ pub fn run(
     let corpus = examples::load_sources(&request.root, &request.batch, examples::Limits::default())
         .map_err(Error::Corpus)?;
     let profile = Profile::from(corpus.profile());
+    if bound(Instant::now(), profile.deadline).is_none() {
+        return Err(Error::Deadline(profile.deadline));
+    }
     let mut cases = Vec::with_capacity(corpus.cases().len());
     let mut abandoned = false;
     for case in corpus.cases() {
@@ -281,7 +294,11 @@ fn supervise(
     cancellation: &Cancellation,
 ) -> case::Ran {
     let start = Instant::now();
-    let token = cancellation.until(start + profile.deadline);
+    // `run` checked the bound at its start; a later start can still pass it.
+    let Some((until, wait)) = bound(start, profile.deadline) else {
+        return case::Ran::outcome(Outcome::Error(Fault::Deadline));
+    };
+    let token = cancellation.until(until);
     let (sender, receiver) = mpsc::channel();
     // A counted thread: the calling thread only waits while it runs.
     let thread = zetesis_algebra::threads::spawn(format!("case {}", input.id()), move || {
@@ -294,7 +311,7 @@ fn supervise(
     if let Err(error) = thread {
         return case::Ran::outcome(Outcome::Error(Fault::Thread(error.to_string())));
     }
-    match receiver.recv_timeout(profile.deadline + GRACE) {
+    match receiver.recv_timeout(wait) {
         Ok(Ok(ran)) => ran,
         Ok(Err(panic)) => case::Ran::outcome(Outcome::Error(Fault::Panic(message(&*panic)))),
         Err(mpsc::RecvTimeoutError::Timeout) => {
@@ -304,6 +321,14 @@ fn supervise(
             Fault::Panic("the case ended without a result".into()),
         )),
     }
+}
+
+/// A case's deadline from `start`, and how long to wait for it: `deadline`
+/// plus [`GRACE`]. `None` when either is beyond the clock.
+fn bound(start: Instant, deadline: Duration) -> Option<(Instant, Duration)> {
+    let wait = deadline.checked_add(GRACE)?;
+    start.checked_add(wait)?;
+    Some((start.checked_add(deadline)?, wait))
 }
 
 /// A panic's message, when it has one.

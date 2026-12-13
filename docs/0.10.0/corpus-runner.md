@@ -177,7 +177,11 @@ batch moves to it:
   abort or a stack overflow ends the process: the run reports nothing and
   does not pass.
 - **An interrupt** cancels the run: the running case is `inconclusive`, the
-  rest `not-started`, and the report is still written, marked cancelled.
+  rest `not-started`, and the report is still written, marked cancelled,
+  also when it arrives after the last case. This holds on Linux and macOS;
+  elsewhere no handler is installed and an interrupt ends the process.
+- **A deadline** that the clock cannot represent, with its grace, is refused
+  before any case runs.
 
 ## 7. Cost
 

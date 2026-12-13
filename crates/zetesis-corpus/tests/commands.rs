@@ -235,3 +235,24 @@ fn check_refuses_a_program_without_a_contract() {
     let directory = repository_of(&[("a", "p.\n")]);
     assert_eq!(check(directory.path()), Some(2));
 }
+
+#[test]
+fn a_deadline_beyond_the_clock_is_refused_before_any_case() {
+    let directory = repository_of(&[("a", "% @expect sat\n{p}.\n")]);
+    let batch = serde_json::json!({
+        "schema_version": 2, "description": "a test batch",
+        "profile": {"deadline_seconds": u64::MAX, "answer_bytes": 1_048_576},
+        "ids": ["t/a"]
+    });
+    let path = directory.path().join("corpus/batches/b.json");
+    std::fs::write(path, batch.to_string()).unwrap();
+    let output = corpus_command()
+        .args(["test", "b", "--root"])
+        .arg(directory.path())
+        .output()
+        .unwrap();
+    // A refusal, not a panic (101), and no case is reported.
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("deadline"));
+    assert!(output.stdout.is_empty());
+}

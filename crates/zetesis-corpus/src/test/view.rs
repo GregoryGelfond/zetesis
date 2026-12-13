@@ -96,6 +96,7 @@ fn faulted(fault: &Fault) -> String {
         Fault::Check(reason) => format!("check: {reason}"),
         Fault::Panic(reason) => format!("panic: {reason}"),
         Fault::DidNotReturn => "did not return".into(),
+        Fault::Deadline => "deadline beyond the clock".into(),
         Fault::Thread(reason) => format!("thread: {reason}"),
     }
 }
