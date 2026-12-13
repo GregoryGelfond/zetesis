@@ -2690,11 +2690,49 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/01-straight-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/01-straight-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/02-royal-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/02-royal-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/03-four-of-a-kind",
+      "program": "corpus/instances/draw-poker/variant-01/03-four-of-a-kind.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/04-full-houses",
+      "program": "corpus/instances/draw-poker/variant-01/04-full-houses.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
     {
       "path": "corpus/domains/ancestor-count/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/draw-poker/variant-01.lp",
       "origin": {
         "kind": "authored"
       }
@@ -3005,8 +3043,8 @@
         "scalability/poker/draw_poker_tests.lp",
         "draw_poker_tests.lp"
       ],
-      "replaced_by": null,
-      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
+      "replaced_by": "instances/draw-poker/variant-01/01-straight-flushes",
+      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
     },
     {
       "id": "wide-mastermind/68/mm-68-examples",
