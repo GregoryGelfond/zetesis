@@ -256,3 +256,59 @@ fn a_deadline_beyond_the_clock_is_refused_before_any_case() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("deadline"));
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn a_refused_batch_leaves_no_report_file() {
+    // A mistyped batch must not leave a file that blocks the corrected run.
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    let report = directory.path().join("report.json");
+    let run = |batch: &str| {
+        corpus_command()
+            .args(["test", batch, "--root"])
+            .arg(directory.path())
+            .arg("--report")
+            .arg(&report)
+            .output()
+            .unwrap()
+    };
+    assert_eq!(run("mistyped").status.code(), Some(2));
+    assert!(!report.exists());
+    assert_eq!(run("b").status.code(), Some(0));
+    assert!(report.exists());
+}
+
+/// Pigeonhole, 20 into 19: unsatisfiable, and far slower to prove than the
+/// time an interrupt takes to arrive.
+const SLOW: &str = "% @expect unsat\np(1..20). h(1..19).\n\
+    1 { a(P,H) : h(H) } 1 :- p(P).\n:- a(P,H), a(Q,H), P < Q.\n";
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn one_interrupt_cancels_the_run_and_fails_it() {
+    use std::io::BufRead;
+    let directory = repository_of(&[("a", "% @expect sat\np.\n"), ("b", SLOW)]);
+    let mut child = corpus_command()
+        .args(["test", "b", "--json", "--root"])
+        .arg(directory.path())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    // The first case's progress line: the slow case is now running.
+    let mut stderr = std::io::BufReader::new(child.stderr.take().unwrap());
+    let mut line = String::new();
+    stderr.read_line(&mut line).unwrap();
+    let signalled = Command::new("kill")
+        .args(["-INT", &child.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(signalled.success());
+    let output = child.wait_with_output().unwrap();
+    // A cancelled run does not pass (1); 2 is kept for a failed publication.
+    assert_eq!(output.status.code(), Some(1));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["cancelled"], true);
+    // The second case is inconclusive or not started, as the interrupt
+    // lands before or after it starts; either way the run does not pass.
+    assert_eq!(report["passed"], false);
+}

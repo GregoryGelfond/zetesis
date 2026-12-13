@@ -169,7 +169,8 @@ read, whose digests the report records; a program that does not read every
 file the corpus resolved for it is an error, not a pass. It prints a table of
 outcomes, or the JSON report
 (schema `zetesis-corpus-test`, version 1) with `--json`; `--report PATH`
-writes the JSON report to a new file. It exits 0 when every case passed, 1
+writes the JSON report to a new file, checked before the run and published
+whole after it, so a refused run leaves no file. It exits 0 when every case passed, 1
 when the run did not pass, and 2 when it could not run or write its report.
 
 `check` requires the corpus registry and the tree to agree and every header

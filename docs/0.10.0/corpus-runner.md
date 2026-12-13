@@ -115,7 +115,10 @@ absence. Views are functions of the model:
 
 - a terminal table on standard output, the default;
 - JSON, schema `zetesis-corpus-test` version 1, on standard output with
-  `--json` or written to `--report PATH`, which is refused if the file exists.
+  `--json` or written to `--report PATH`. The path is checked before any
+  case runs and refused if a file is there; nothing is created until the
+  report is fixed, then it is written to a synced temporary file beside the
+  path and published without replacing one, so a refused run leaves no file.
 
 Progress and diagnostics go to standard error. Exit status: 0, the run passed
 and its outputs were written; 1, it ran and did not pass; 2, it could not be

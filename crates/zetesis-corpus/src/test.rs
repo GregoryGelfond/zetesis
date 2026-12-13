@@ -8,6 +8,7 @@
 //! A panic is that case's error. Cases run one at a time, in batch order.
 
 mod case;
+pub mod report;
 pub mod view;
 
 use std::num::NonZeroUsize;

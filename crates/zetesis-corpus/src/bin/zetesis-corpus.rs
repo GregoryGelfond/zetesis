@@ -187,10 +187,11 @@ fn run(
     json: bool,
     path: Option<&Path>,
 ) -> Result<ExitCode, Box<dyn std::error::Error>> {
-    // Refuse an existing report file before any case runs.
-    let file = path
+    // Refuse a report path before any case runs; nothing is created yet.
+    let destination = path
         .map(|path| {
-            std::fs::File::create_new(path).map_err(|error| format!("{}: {error}", path.display()))
+            test::report::Destination::check(path)
+                .map_err(|error| format!("{}: {error}", path.display()))
         })
         .transpose()?;
     let cancellation = Cancellation::default();
@@ -222,13 +223,14 @@ fn run(
     finished.store(true, Ordering::Release);
     let _ = watcher.join();
     let mut report = report?;
-    // An interrupt during the watcher's last sleep reached no case; the run
-    // was still interrupted, and does not pass.
-    report.cancelled |= interrupted.load(Ordering::Acquire);
+    // The run's interrupt is consumed here, also one that arrived during the
+    // watcher's last sleep and reached no case: the run was interrupted and
+    // does not pass (exit 1).
+    report.cancelled |= interrupted.swap(false, Ordering::AcqRel);
     let document = view::json(&report);
-    // The report is fixed from here. An interrupt while it is written is
-    // not the run's: it ends the command after the step that sees it, with
-    // a failure, never success.
+    // The report is fixed from here. An interrupt that arrives while it is
+    // written is not the run's: it ends the command after the step that
+    // sees it, with exit 2, never success.
     let published = || {
         if interrupted.load(Ordering::Acquire) {
             Err("interrupted while the report was written")
@@ -236,10 +238,10 @@ fn run(
             Ok(())
         }
     };
-    if let Some(mut file) = file {
-        serde_json::to_writer_pretty(&mut file, &document)?;
-        file.write_all(b"\n")?;
-        file.sync_all()?;
+    if let Some(destination) = destination {
+        destination
+            .publish(&document)
+            .map_err(|error| format!("{}: {error}", destination.path().display()))?;
         published()?;
     }
     let stdout = io::stdout();
