@@ -127,6 +127,44 @@ fn an_annotation_in_an_included_file_is_refused() {
     ));
 }
 
+/// A repository whose hand-edited index also names the annotated domain
+/// file as a program, with the batch `ids`.
+fn domain_as_program(ids: &[&str]) -> tempfile::TempDir {
+    let directory = repository(ids);
+    let root = directory.path();
+    put(root, DOMAIN, "% @expect sat\ncolour(X,red) :- vertex(X).\n");
+    let path = root.join(corpus_index::INDEX_PATH);
+    let mut index: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    index["entries"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "id": "domains/colouring", "program": DOMAIN,
+            "origin": {"kind": "authored"}, "aliases": []
+        }));
+    std::fs::write(&path, index.to_string()).unwrap();
+    directory
+}
+
+#[test]
+fn an_annotated_include_read_first_as_a_program_is_refused() {
+    let directory = domain_as_program(&["domains/colouring", INSTANCE_ID]);
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains(DOMAIN)
+    ));
+}
+
+#[test]
+fn an_annotated_include_read_first_as_an_include_is_refused() {
+    let directory = domain_as_program(&[INSTANCE_ID, "domains/colouring"]);
+    assert!(matches!(
+        load(directory.path(), "test", Limits::default()),
+        Err(Error::Contract(detail)) if detail.contains(DOMAIN)
+    ));
+}
+
 #[test]
 fn a_batch_name_cannot_leave_the_batch_folder() {
     let directory = repository(&[INSTANCE_ID]);

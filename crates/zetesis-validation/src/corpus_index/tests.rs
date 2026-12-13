@@ -186,6 +186,20 @@ fn add_refuses_a_domain_file_whose_origin_is_recorded() {
 }
 
 #[test]
+fn add_refuses_an_alias_of_a_domain_file() {
+    // A domain file has no id, so no earlier name can point at one.
+    let directory = tree();
+    let aliased = Registration {
+        aliases: vec!["corpus/domains/colouring/old.lp".to_owned()],
+        ..authored(DOMAIN)
+    };
+    assert!(matches!(
+        add(directory.path(), vec![aliased]),
+        Err(Error::Registered { path }) if path == DOMAIN
+    ));
+}
+
+#[test]
 fn add_records_the_origin_of_a_domain_file() {
     let directory = registered();
     let index = committed(directory.path());

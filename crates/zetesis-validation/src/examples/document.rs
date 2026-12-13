@@ -180,17 +180,7 @@ pub(super) fn load<C: Header>(root: &Path, name: &str, limits: Limits) -> Result
         return Err(Error::Contract(format!("batch name {name:?}")));
     }
     let root = Files::canonical(root)?;
-    let batch_bytes = read(
-        &root,
-        &corpus_index::batch_path(name),
-        limits.manifest_bytes,
-        Resource::ManifestBytes,
-    )?;
-    let batch = corpus_index::parse_batch(&batch_bytes).map_err(|refusal| match refusal {
-        Refusal::Json(error) => Error::Json(error),
-        Refusal::Contract(detail) => Error::Contract(detail),
-    })?;
-    Error::ceiling(Resource::Cases, batch.ids.len() as u128, limits.cases)?;
+    let (batch_bytes, batch) = batch(&root, name, limits)?;
     // Only the cases' closures are read, so the batch's limits bound the
     // work; `zetesis-corpus check` verifies the whole tree.
     let index_bytes = read(
@@ -200,20 +190,8 @@ pub(super) fn load<C: Header>(root: &Path, name: &str, limits: Limits) -> Result
         Resource::ManifestBytes,
     )?;
     let index = corpus_index::parse(&index_bytes).map_err(Error::Index)?;
-    let entries: BTreeMap<&str, &corpus_index::Entry> = index
-        .entries
-        .iter()
-        .map(|entry| (entry.id.as_str(), entry))
-        .collect();
     let mut files = BTreeMap::new();
-    let mut cases = Vec::with_capacity(batch.ids.len());
-    let mut totals = Totals::default();
-    for id in &batch.ids {
-        let entry = entries
-            .get(id.as_str())
-            .ok_or_else(|| Error::Contract(format!("{id} is not a live corpus id")))?;
-        cases.push(case(&root, entry, &mut files, &mut totals, limits)?);
-    }
+    let cases = cases(&root, &batch.ids, &index, &mut files, limits)?;
     Ok(Corpus {
         root,
         batch: name.to_owned(),
@@ -224,6 +202,48 @@ pub(super) fn load<C: Header>(root: &Path, name: &str, limits: Limits) -> Result
         files: files.into_values().collect(),
         cases,
     })
+}
+
+/// The batch `name`: its bytes as read and its manifest, its cases within
+/// the limits.
+fn batch(root: &Path, name: &str, limits: Limits) -> Result<(Vec<u8>, corpus_index::Batch), Error> {
+    let bytes = read(
+        root,
+        &corpus_index::batch_path(name),
+        limits.manifest_bytes,
+        Resource::ManifestBytes,
+    )?;
+    let batch = corpus_index::parse_batch(&bytes).map_err(|refusal| match refusal {
+        Refusal::Json(error) => Error::Json(error),
+        Refusal::Contract(detail) => Error::Contract(detail),
+    })?;
+    Error::ceiling(Resource::Cases, batch.ids.len() as u128, limits.cases)?;
+    Ok((bytes, batch))
+}
+
+/// The case of each id, in order, every file they read added to `files` by
+/// path; an id that is no live entry of `index` is refused.
+fn cases<C: Header>(
+    root: &Path,
+    ids: &[String],
+    index: &corpus_index::Index,
+    files: &mut BTreeMap<String, Source>,
+    limits: Limits,
+) -> Result<Vec<Case<C>>, Error> {
+    let entries: BTreeMap<&str, &corpus_index::Entry> = index
+        .entries
+        .iter()
+        .map(|entry| (entry.id.as_str(), entry))
+        .collect();
+    let mut cases = Vec::with_capacity(ids.len());
+    let mut totals = Totals::default();
+    for id in ids {
+        let entry = entries
+            .get(id.as_str())
+            .ok_or_else(|| Error::Contract(format!("{id} is not a live corpus id")))?;
+        cases.push(case(root, entry, files, &mut totals, limits)?);
+    }
+    Ok(cases)
 }
 
 /// Running totals checked against [`Limits`].
@@ -238,7 +258,8 @@ pub(super) struct Totals {
 /// definition, those not read yet added to `files`; and
 /// the contract of its header. No file but the program may carry
 /// annotations; that is checked on every use, so acceptance does not depend
-/// on batch order. A file not read yet is charged against the limits when
+/// on batch order, even for an index that names an included file as a
+/// program (the loader does not verify the tree). A file not read yet is charged against the limits when
 /// it is read, before its includes are followed, so a large closure stops
 /// at the ceiling instead of being read whole.
 fn case<C: Header>(
@@ -249,21 +270,7 @@ fn case<C: Header>(
     limits: Limits,
 ) -> Result<Case<C>, Error> {
     let paths = corpus_index::closure(&entry.program, |path| {
-        if let Some(cached) = files.get(path) {
-            if path != entry.program {
-                annotations::none(path, cached.source())?;
-            }
-            return Ok(cached.targets.clone());
-        }
-        let bytes = charged(root, path, totals, limits)?;
-        let file = corpus_index::file(path.to_owned(), bytes).map_err(Error::Index)?;
-        let source = source(file)?;
-        if path != entry.program {
-            annotations::none(path, source.source())?;
-        }
-        let targets = source.targets.clone();
-        files.insert(path.to_owned(), source);
-        Ok(targets)
+        visit(root, &entry.program, path, files, totals, limits)
     })?;
     let program = &files[&entry.program];
     let contract = C::read(&entry.program, program.source(), totals, limits)?;
@@ -274,6 +281,34 @@ fn case<C: Header>(
         files: paths,
         contract,
     })
+}
+
+/// The targets of `path` in the closure of `program`, reading and charging
+/// the file the first time it is reached. A file other than the program must
+/// carry no annotations, which is checked on every use.
+fn visit(
+    root: &Path,
+    program: &str,
+    path: &str,
+    files: &mut BTreeMap<String, Source>,
+    totals: &mut Totals,
+    limits: Limits,
+) -> Result<Vec<String>, Error> {
+    if let Some(cached) = files.get(path) {
+        if path != program {
+            annotations::none(path, cached.source())?;
+        }
+        return Ok(cached.targets.clone());
+    }
+    let bytes = charged(root, path, totals, limits)?;
+    let file = corpus_index::file(path.to_owned(), bytes).map_err(Error::Index)?;
+    let source = source(file)?;
+    if path != program {
+        annotations::none(path, source.source())?;
+    }
+    let targets = source.targets.clone();
+    files.insert(path.to_owned(), source);
+    Ok(targets)
 }
 
 /// The bytes of `path`, read for the first time: the file is charged
