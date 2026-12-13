@@ -87,6 +87,13 @@ fn the_fixture_records_the_batch_as_it_is() {
         .iter()
         .zip(fixture["cases"].as_array().unwrap())
     {
+        // The answer test runs the entry's path: it must be the case's own.
+        assert_eq!(
+            entry["path"].as_str(),
+            Some(case.path()),
+            "{}: the recorded path is not the case's",
+            case.id()
+        );
         let closure: Vec<(&str, &str)> = case
             .transitive_source_paths()
             .iter()
