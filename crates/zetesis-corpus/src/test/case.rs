@@ -11,6 +11,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
+use std::time::Instant;
 
 use zetesis_algebra::{Cancellation, Stop as Signal};
 use zetesis_core::{ValueLimits, ValueNode};
@@ -88,6 +89,7 @@ pub(super) fn run(
     threads: NonZeroUsize,
     profile: Profile,
     token: &Cancellation,
+    deadline: Instant,
 ) -> Ran {
     let contract = match read(&input.text) {
         Ok(Some(contract)) => contract,
@@ -151,7 +153,7 @@ pub(super) fn run(
             family,
         });
     }
-    let outcome = verdict(&contract, &reads, token);
+    let outcome = verdict(&contract, &reads, token, deadline);
     Ran {
         outcome,
         families: summaries(&reads),
@@ -165,13 +167,22 @@ fn family<'r>(reads: &'r [Read], scenario: &[Assumption], range: Range) -> Optio
         .find(|read| read.scenario == scenario && read.serves.contains(&range))
 }
 
-/// The contract's outcome over `reads`, unless `token` stopped the case by
-/// the time it is reached: a verdict after the case's deadline or
-/// cancellation is not the case's, since its time is spent.
-fn verdict(contract: &crate::contract::Contract, reads: &[Read], token: &Cancellation) -> Outcome {
+/// The contract's outcome over `reads`, unless the case stopped by the time
+/// it is reached: a verdict after the case's `deadline` or cancellation is
+/// not the case's, since its time is spent. The clock is read here, since a
+/// poll samples it only now and then.
+fn verdict(
+    contract: &crate::contract::Contract,
+    reads: &[Read],
+    token: &Cancellation,
+    deadline: Instant,
+) -> Outcome {
     match judgement(contract, reads, token) {
         Outcome::Passed | Outcome::Failed(_) if token.poll().is_err() => {
             Outcome::Inconclusive(stopped(token, "the case's time".into()))
+        }
+        Outcome::Passed | Outcome::Failed(_) if Instant::now() >= deadline => {
+            Outcome::Inconclusive(Stop::Deadline)
         }
         outcome => outcome,
     }
@@ -515,6 +526,7 @@ mod tests {
             NonZeroUsize::MIN,
             profile,
             &Cancellation::default(),
+            Instant::now() + profile.deadline,
         )
         .outcome
     }
@@ -540,11 +552,39 @@ mod tests {
             family,
         }];
         let token = Cancellation::default();
-        assert_eq!(verdict(&contract, &reads, &token), Outcome::Passed);
+        let later = Instant::now() + std::time::Duration::from_mins(1);
+        assert_eq!(verdict(&contract, &reads, &token, later), Outcome::Passed);
         token.cancel();
         assert_eq!(
-            verdict(&contract, &reads, &token),
+            verdict(&contract, &reads, &token, later),
             Outcome::Inconclusive(Stop::Cancelled)
+        );
+    }
+
+    #[test]
+    fn a_verdict_at_the_deadline_is_inconclusive_before_a_poll_sees_it() {
+        // A token whose clock no poll has sampled since the deadline passed.
+        let root = tempfile::tempdir().unwrap();
+        let input = input(root.path(), &[("p.lp", "% @expect sat\na.\n")]);
+        let contract = read(&input.text).unwrap().unwrap();
+        let family = collect(
+            &input,
+            &[],
+            AnswerSelection::All,
+            NonZeroUsize::MIN,
+            ShownLimits::default(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+        let reads = [Read {
+            scenario: Vec::new(),
+            serves: vec![Range::All],
+            shown: Shown::of(&family),
+            family,
+        }];
+        assert_eq!(
+            verdict(&contract, &reads, &Cancellation::default(), Instant::now()),
+            Outcome::Inconclusive(Stop::Deadline)
         );
     }
 

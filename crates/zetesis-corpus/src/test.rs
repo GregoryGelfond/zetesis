@@ -303,7 +303,7 @@ fn supervise(
     // A counted thread: the calling thread only waits while it runs.
     let thread = zetesis_algebra::threads::spawn(format!("case {}", input.id()), move || {
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            case::run(&input, threads, profile, &token)
+            case::run(&input, threads, profile, &token, until)
         }));
         // The receiver is gone only once the run has given up on this case.
         let _ = sender.send(ran);
