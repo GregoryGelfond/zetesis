@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 168 |
+| Defects the review caught | 179 |
 | Defects that slipped past it, found later | 1 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -517,3 +517,26 @@ Review counts for this branch: 18 caught, 0 slipped so far.
 | 17 | P2 | The shown-set index is rebuilt for each claim | Fixed in `691682825`: built once per family |
 | 18 | P2 | The recorder runs clingo on the files, not the bytes hashed | Fixed in `651733a5e`: a snapshot of the hashed bytes; a new recording equals the fixture |
 | 19 | P2 | The elenctic test does not check the process's exit status | Fixed in `4c9caa5ac` |
+
+### Re-review of `73bfd7d17`
+
+- Verdict: the runner could accept a verdict after its deadline, misclassify
+  exhausted allowances, and disagree with elenctic on valid and malformed
+  contracts.
+- Disposition: ten fixed without a further review, as the rule requires;
+  one deferred to the owner (finding 27). All eleven are counted as caught.
+  Every live contract still reads (`zetesis-corpus check`).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 20 | P1 | A poll samples the clock now and then, so a verdict can be accepted past the deadline | Fixed in `cd581f92f`: the verdict reads the clock against the case's absolute deadline (test) |
+| 21 | P1 | A repeated variable is copied into a query instance before its value limits are checked | Fixed in `50b14db5a`: nodes and text are charged before each copy; a value limit is inconclusive (test) |
+| 22 | P2 | The new ceiling classifier is partial; aggregate ceilings read as refusals | Fixed in `a2855e29d`: `is_resource_limit` is the grounding account's exhaustive classifier; the partial one is removed |
+| 23 | P2 | Each search has a fresh atom allowance, though every family is held to the end | Fixed in `9e451ecf7`: one allowance of display bytes and atoms for the case (test, which fails under the old rule) |
+| 24 | P2 | A cancelled query with no match returns an empty answer | Fixed in `50b14db5a`: the query polls before it scans and at each model (test) |
+| 25 | P2 | `where` hides a missing witness | Fixed in `2aef03827`: the witness is read first (test) |
+| 26 | P2 | A comment in a literal group swallows the terminator, and a `;` in a comment separates a query | Fixed in `2aef03827`: the terminator is on its own line; separators are read from tokens (tests) |
+| 27 | P2 | Contract terms are evaluated with checked arithmetic; elenctic wraps at 32 bits | Deferred to the owner: a wrapping evaluator for contract terms would give contracts an arithmetic of their own, apart from program admission's. Now such a contract is a contract error, never a wrong verdict, and no corpus contract overflows |
+| 28 | P2 | The fixture's `path` is not checked against the case | Fixed in `c7b6afae6` (test, which fails on a swapped path) |
+| 29 | P2 | An interrupt while the report is written is swallowed | Fixed in `24eab4ddd`: each publication step reads the flag; an interrupt there exits 2. No honest test of the race |
+| 30 | P2 | Overflowing arities wrap in pattern validation | Fixed in `50b14db5a`: checked, a shape error (test) |
