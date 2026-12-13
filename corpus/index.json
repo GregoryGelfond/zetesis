@@ -2682,6 +2682,14 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/mastermind/variant-01/01-six-positions-eight-colours",
+      "program": "corpus/instances/mastermind/variant-01/01-six-positions-eight-colours.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -2707,6 +2715,12 @@
     },
     {
       "path": "corpus/domains/labelled-edge-join/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/mastermind/variant-01.lp",
       "origin": {
         "kind": "authored"
       }
@@ -3001,8 +3015,8 @@
         "examples/wide-mastermind/68/mm-68-examples.lp",
         "wide-mastermind/68/mm-68-examples.lp"
       ],
-      "replaced_by": null,
-      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
+      "replaced_by": "instances/mastermind/variant-01/01-six-positions-eight-colours",
+      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
     },
     {
       "id": "kr-domains/scenarios/equality-generalized-tsp/01-basic",
