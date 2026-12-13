@@ -2666,6 +2666,22 @@
       "aliases": [
         "corpus/standalone/unreachability/graph-10k.lp"
       ]
+    },
+    {
+      "id": "instances/vertex-cover/variant-01/01-sparse-60",
+      "program": "corpus/instances/vertex-cover/variant-01/01-sparse-60.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/vertex-cover/variant-01/02-sparse-90",
+      "program": "corpus/instances/vertex-cover/variant-01/02-sparse-90.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -2908,6 +2924,12 @@
       }
     },
     {
+      "path": "corpus/domains/vertex-cover/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
       "path": "corpus/shared/graphs/random-dag-10k-labels.lp",
       "origin": {
         "kind": "generated",
@@ -2933,6 +2955,20 @@
       "origin": {
         "kind": "generated",
         "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/sparse-60.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "read back once from the ground weighted vertex covers of examples/vaelii-exact/gen.py at 181ab4886 (vaelii/vaelii test/vaelii/asp_aspif_test.clj at 03c728ce8a66)"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/sparse-90.lp",
+      "origin": {
+        "kind": "generated",
+        "generator": "read back once from the ground weighted vertex covers of examples/vaelii-exact/gen.py at 181ab4886 (vaelii/vaelii test/vaelii/asp_aspif_test.clj at 03c728ce8a66)"
       }
     }
   ],
