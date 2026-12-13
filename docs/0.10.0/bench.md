@@ -277,6 +277,11 @@ This section rests on hyperfine's documentation, version 2.0.0.
   test.
 - **What is taken from it.** The summary statistics, the outlier warning, and
   the habit of reporting a comparison as a ratio with its uncertainty.
+- **What is offered in return.** Trust in a figure should not rest on our
+  tool alone. `zetesis-bench replay` (section 8) writes a case of a report
+  out again and prints the hyperfine command for each of its systems, so
+  that anyone can corroborate a time with an independent tool. The bench
+  depends on hyperfine for nothing.
 - **The experiment that would overturn this.** Time one small and one large
   case, ten rounds each, with our process layer and with hyperfine, on a quiet
   machine, with the same handling of output on both sides (hyperfine's
@@ -299,6 +304,7 @@ two methods must agree on the same cases before the helper goes.
 zetesis-bench run FILE [--report PATH]        measure; write a report
 zetesis-bench show REPORT [--format F]        one report as tables
 zetesis-bench compare BASE HEAD [--format F]  two reports, case by case
+zetesis-bench replay REPORT CASE --into DIR   a case, for an outside timer
 ```
 
 `F` is `terminal` (the default), `json`, `markdown` or `latex`. The LaTeX
@@ -336,6 +342,15 @@ view writes `booktabs` tables meant for inclusion in a paper.
   only where the two clingos' families agree in that run, on the sealed
   bytes. Membership is thus established by each run and cannot go stale
   (decision 11).
+- **`replay`** writes the case's sealed closure into the new directory
+  `DIR`, each file checked against the SHA-256 the report records, and
+  prints one hyperfine command per system of the report: the recorded
+  command with its resolved executable, the report's number of rounds, and
+  output read through a pipe as the bench reads it. It runs nothing itself.
+  It refuses when a file or an executable no longer has its recorded digest.
+  What hyperfine then reports is a corroboration of the wall times only: no
+  output is checked and no deadline holds, so it supports no claim, and a
+  case that the report records as stopped at its deadline is refused.
 - A view of fewer than three measured rounds is labelled a screen and states
   no win, loss or regression.
 
@@ -387,7 +402,7 @@ itself is not otherwise read.
    record of the `zetesis` executable.
 3. `show` with the ruling 0009 figures, tested against the 0.9.0 record;
    `compare`; the Markdown and LaTeX views.
-4. The hyperfine experiment of section 7.
+4. `replay`, and the hyperfine experiment of section 7, which uses it.
 5. The CLI's statistics types moved off the matrix; then removal of the old
    matrix and its commands; the manual page.
 6. The baselines of WP-01, taken on the finished corpus.
