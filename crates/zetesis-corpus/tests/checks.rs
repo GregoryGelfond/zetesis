@@ -199,3 +199,10 @@ fn a_tuple_pattern_binds_its_variable_where_the_rest_matches() {
     assert!(holds(program, "@query yes { q((X, b)) } = { a }"));
     assert!(!holds(program, "@query yes { q((X, b)) } = { a, c }"));
 }
+
+#[test]
+fn bitwise_operators_in_a_claim_are_clingo_s() {
+    // elenctic 1.1.0 passes this witness: 5&3 = 1, 5?3 = 7, 5^3 = 6.
+    let program = "p(1). q(7). r(6).";
+    assert!(holds(program, "@answer-set { p(5&3), q(5?3), r(5^3) }"));
+}

@@ -679,6 +679,84 @@ mod tests {
     }
 
     #[test]
+    fn each_undecided_claim_has_the_outcome_of_its_cause() {
+        let cancelled = Cancellation::default();
+        cancelled.cancel();
+        let stop = cancelled.poll().unwrap_err();
+        let token = Cancellation::default();
+        let allowance = |detail: &str| Outcome::Inconclusive(Stop::Allowance(detail.into()));
+        let cases = [
+            (
+                CheckError::Clingcon,
+                &token,
+                Outcome::Refused(Refusal::Clingcon),
+            ),
+            (
+                CheckError::Query(QueryError::Rows { limit: 3 }),
+                &token,
+                allowance("line 7: a query's bindings exceed 3 rows"),
+            ),
+            (
+                CheckError::Query(QueryError::Value(zetesis_core::ValueError::Allocation)),
+                &token,
+                allowance(&format!(
+                    "line 7: {}",
+                    QueryError::Value(zetesis_core::ValueError::Allocation)
+                )),
+            ),
+            (
+                CheckError::Query(QueryError::Stopped(stop)),
+                &cancelled,
+                Outcome::Inconclusive(Stop::Cancelled),
+            ),
+            (
+                CheckError::Query(QueryError::Shape),
+                &token,
+                Outcome::Error(Fault::Check(format!(
+                    "line 7: {}",
+                    CheckError::Query(QueryError::Shape)
+                ))),
+            ),
+        ];
+        for (error, token, outcome) in cases {
+            assert_eq!(check_error(error, 7, token), outcome);
+        }
+    }
+
+    #[test]
+    fn a_search_cancelled_before_it_starts_is_cancelled() {
+        let cancelled = Cancellation::default();
+        cancelled.cancel();
+        assert_eq!(
+            stopped_search(&cancelled),
+            Outcome::Inconclusive(Stop::Cancelled)
+        );
+    }
+
+    #[test]
+    fn a_search_past_its_deadline_is_at_the_deadline() {
+        let past = Cancellation::default().until(std::time::Instant::now());
+        assert_eq!(stopped_search(&past), Outcome::Inconclusive(Stop::Deadline));
+    }
+
+    /// The outcome of collecting a family whose search `token` stops.
+    fn stopped_search(token: &Cancellation) -> Outcome {
+        let root = tempfile::tempdir().unwrap();
+        let input = input(root.path(), &[("p.lp", "% @expect sat\n{a(1..4)}.\n")]);
+        let searches: &[(&[Assumption], Range)] = &[(&[], Range::All)];
+        let Err((outcome, _)) = read_families(
+            &input,
+            searches,
+            NonZeroUsize::MIN,
+            ShownLimits::default(),
+            token,
+        ) else {
+            panic!("a stopped search returns no family");
+        };
+        outcome
+    }
+
+    #[test]
     fn retained_catalogs_are_charged_across_the_case_s_searches() {
         // Each scenario prepares its own input, so each family holds its own
         // catalog; the case may hold exactly the first family's payload.

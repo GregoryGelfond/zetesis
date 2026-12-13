@@ -338,6 +338,22 @@ fn each_collection_error_names_its_cause() {
         ..ShownLimits::default()
     };
     assert!(message("a.", retained).starts_with("retained interpretations: "));
+    let value = ShownLimits {
+        values: zetesis_core::ValueLimits {
+            max_nodes: 1,
+            ..zetesis_core::ValueLimits::default()
+        },
+        ..ShownLimits::default()
+    };
+    assert!(message("p(f(1)).", value).starts_with("shown value not built: "));
+    let view = ShownLimits {
+        observations: zetesis_themelios::observation::Limits {
+            max_output_bytes: 1,
+            ..zetesis_themelios::observation::Limits::default()
+        },
+        ..ShownLimits::default()
+    };
+    assert!(message("p(1). #show q(X) : p(X).", view).starts_with("display not evaluated: "));
     let owner = formula("{a; b}.");
     let limited = SolveConfig {
         models: 1,
