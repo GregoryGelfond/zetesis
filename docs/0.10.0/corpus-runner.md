@@ -128,7 +128,9 @@ absence. Views are functions of the model:
   report is fixed, then it is written to a synced temporary file beside the
   path and published without replacing one, so a refused run leaves no file.
 
-Progress and diagnostics go to standard error. Exit status: 0, the run passed
+Progress and diagnostics go to standard error: as each case starts,
+`[position/total] id`, so a slow case is named while it runs; outcomes and
+totals are the table's, once. A case that never starts is not announced. Exit status: 0, the run passed
 and its outputs were written; 1, it ran and did not pass; 2, it could not be
 made or its report could not be written (usage, corpus refused, write or flush
 failed).

@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use serde_json::{Value as Json, json};
 
-use super::{CaseResult, Fault, Outcome, Refusal, Report, Stop, Summary};
+use super::{CaseResult, Fault, Outcome, Refusal, Report, Started, Stop, Summary};
 
 /// The JSON schema's name.
 pub const SCHEMA: &str = "zetesis-corpus-test";
@@ -104,8 +104,7 @@ fn faulted(fault: &Fault) -> String {
 
 /// One line of the terminal table: the outcome and the case's id, then the
 /// detail, if any.
-#[must_use]
-pub fn line(case: &CaseResult) -> String {
+fn line(case: &CaseResult) -> String {
     let (kind, detail) = outcome(&case.outcome);
     let detail = match (&case.outcome, detail) {
         (Outcome::Failed(mismatch), _) => format!(
@@ -116,6 +115,12 @@ pub fn line(case: &CaseResult) -> String {
         _ => String::new(),
     };
     format!("{kind:<12} {}{detail}", case.id)
+}
+
+/// The progress line of a case as it starts: `[position/total] id`.
+#[must_use]
+pub fn started(case: Started<'_>) -> String {
+    format!("[{}/{}] {}", case.position, case.total, case.id)
 }
 
 /// The terminal table: one line per case, then the totals.

@@ -218,7 +218,7 @@ fn run(
         })?
     };
     let report = test::run(request, &cancellation, |case| {
-        let _ = writeln!(io::stderr().lock(), "{}", view::line(case));
+        let _ = writeln!(io::stderr().lock(), "{}", view::started(case));
     });
     finished.store(true, Ordering::Release);
     let _ = watcher.join();

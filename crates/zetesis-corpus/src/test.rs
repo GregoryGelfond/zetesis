@@ -231,8 +231,20 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-/// Run every case of `request`'s batch, reporting each result to `progress`
-/// as it is known. Cancelling `cancellation` stops the running case at its
+/// A case about to run: its position in the batch, from 1, of `total`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Started<'a> {
+    /// The case's position, counted from 1.
+    pub position: usize,
+    /// The number of cases in the batch.
+    pub total: usize,
+    /// The case's id.
+    pub id: &'a str,
+}
+
+/// Run every case of `request`'s batch, telling `progress` of each case as
+/// it starts; a case that never starts is not announced, and outcomes are
+/// the report's. Cancelling `cancellation` stops the running case at its
 /// next poll and starts no other.
 ///
 /// # Errors
@@ -241,7 +253,7 @@ impl std::error::Error for Error {}
 pub fn run(
     request: &Request,
     cancellation: &Cancellation,
-    mut progress: impl FnMut(&CaseResult),
+    mut progress: impl FnMut(Started<'_>),
 ) -> Result<Report, Error> {
     let corpus = examples::load_sources(&request.root, &request.batch, examples::Limits::default())
         .map_err(Error::Corpus)?;
@@ -251,7 +263,8 @@ pub fn run(
     }
     let mut cases = Vec::with_capacity(corpus.cases().len());
     let mut abandoned = false;
-    for case in corpus.cases() {
+    let total = corpus.cases().len();
+    for (index, case) in corpus.cases().iter().enumerate() {
         let started = !abandoned && cancellation.poll().is_ok();
         let mut result = CaseResult {
             id: case.id().to_owned(),
@@ -261,13 +274,17 @@ pub fn run(
             families: Vec::new(),
         };
         if started {
+            progress(Started {
+                position: index + 1,
+                total,
+                id: case.id(),
+            });
             let input = case::Input::new(&corpus, case);
             let ran = supervise(input, request.threads, profile, cancellation);
             abandoned = ran.outcome == Outcome::Error(Fault::DidNotReturn);
             result.outcome = ran.outcome;
             result.families = ran.families;
         }
-        progress(&result);
         cases.push(result);
     }
     Ok(Report {
