@@ -154,3 +154,26 @@ pub fn table(report: &Report) -> String {
     );
     text
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Fault, faulted};
+
+    #[test]
+    fn each_fault_s_detail_names_its_kind() {
+        let why = || "x".to_owned();
+        let details = [
+            (Fault::Contract(why()), "contract: x"),
+            (Fault::Bundle(why()), "files: x"),
+            (Fault::Solver(why()), "solver: x"),
+            (Fault::Check(why()), "check: x"),
+            (Fault::Panic(why()), "panic: x"),
+            (Fault::DidNotReturn, "did not return"),
+            (Fault::Deadline, "deadline beyond the clock"),
+            (Fault::Thread(why()), "thread: x"),
+        ];
+        for (fault, detail) in details {
+            assert_eq!(faulted(&fault), detail);
+        }
+    }
+}
