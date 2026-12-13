@@ -250,8 +250,11 @@ fn a_refused_batch_leaves_no_report_file() {
 
 /// Pigeonhole, 20 into 19: unsatisfiable, and far slower to prove than the
 /// time an interrupt takes to arrive.
-const SLOW: &str = "% @expect unsat\np(1..20). h(1..19).\n\
-    1 { a(P,H) : h(H) } 1 :- p(P).\n:- a(P,H), a(Q,H), P < Q.\n";
+/// A case that keeps the solver busy for seconds (about 4.5 s in a debug
+/// build): it enumerates 2^18 answer sets, each with an empty display.
+/// zetesis solves pigeonhole programs of this size at once, so they are no
+/// slow case.
+const SLOW: &str = "% @expect sat\n% @count 1\n{a(1..18)}.\n#show.\n";
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
