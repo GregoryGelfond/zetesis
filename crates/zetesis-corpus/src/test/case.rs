@@ -114,9 +114,41 @@ pub(super) fn run(
         .filter_map(|claim| Some((claim.scenario(), claim.reading().range()?)))
         .collect();
     searches.sort_by_key(|(_, range)| *range != Range::Optimal);
+    let allowance = ShownLimits {
+        display_bytes: profile.answer_bytes,
+        ..ShownLimits::default()
+    };
+    let reads = match read_families(input, &searches, threads, allowance, token) {
+        Ok(reads) => reads,
+        Err((outcome, reads)) => {
+            return Ran {
+                outcome,
+                families: summaries(&reads),
+            };
+        }
+    };
+    let outcome = verdict(&contract, &reads, token, deadline);
+    Ran {
+        outcome,
+        families: summaries(&reads),
+    }
+}
+
+/// The family each search reads, in order, sharing one `allowance` for the
+/// whole case: display bytes and retained atoms spent by one search are not
+/// available to the next, since every family is held until the claims are
+/// judged. A search that does not complete ends the reading, with its
+/// outcome and the families already read.
+fn read_families(
+    input: &Input,
+    searches: &[(&[Assumption], Range)],
+    threads: NonZeroUsize,
+    allowance: ShownLimits,
+    token: &Cancellation,
+) -> Result<Vec<Read>, (Outcome, Vec<Read>)> {
     let mut reads: Vec<Read> = Vec::new();
-    let mut spent = 0;
-    for (scenario, range) in searches {
+    let (mut bytes, mut atoms) = (0, 0);
+    for &(scenario, range) in searches {
         if family(&reads, scenario, range).is_some() {
             continue;
         }
@@ -125,19 +157,20 @@ pub(super) fn run(
             Range::Optimal => AnswerSelection::Optimal,
         };
         let limits = ShownLimits {
-            display_bytes: profile.answer_bytes - spent,
-            ..ShownLimits::default()
+            display_bytes: allowance.display_bytes - bytes,
+            atoms: allowance.atoms - atoms,
+            ..allowance
         };
         let family = match collect(input, scenario, selection, threads, limits, token) {
             Ok(family) => family,
-            Err(outcome) => {
-                return Ran {
-                    outcome,
-                    families: summaries(&reads),
-                };
-            }
+            Err(outcome) => return Err((outcome, reads)),
         };
-        spent += family.display_bytes();
+        bytes += family.display_bytes();
+        atoms += family
+            .answer_sets()
+            .iter()
+            .map(|model| model.atoms().len())
+            .sum::<usize>();
         // An optimal search of a program without an objective covered every
         // answer set: it is the all-answer family too, and an optimal claim
         // reading it is refused by `judge`.
@@ -153,11 +186,7 @@ pub(super) fn run(
             family,
         });
     }
-    let outcome = verdict(&contract, &reads, token, deadline);
-    Ran {
-        outcome,
-        families: summaries(&reads),
-    }
+    Ok(reads)
 }
 
 /// The read a claim of `scenario` over `range` reads, once collected.
@@ -569,6 +598,35 @@ mod tests {
             verdict(&contract, &reads, &token, later),
             Outcome::Inconclusive(Stop::Cancelled)
         );
+    }
+
+    #[test]
+    fn retained_atoms_are_charged_across_the_case_s_searches() {
+        // Each family holds one atom, `a`; the case may hold one in all.
+        let root = tempfile::tempdir().unwrap();
+        let program = "% @expect sat\n% @count 2\n% @count 1 assuming { a }\n{a}.\n";
+        let input = input(root.path(), &[("p.lp", program)]);
+        let contract = read(&input.text).unwrap().unwrap();
+        let searches: Vec<(&[Assumption], Range)> = contract
+            .claims()
+            .iter()
+            .filter_map(|claim| Some((claim.scenario(), claim.reading().range()?)))
+            .collect();
+        let allowance = ShownLimits {
+            atoms: 1,
+            ..ShownLimits::default()
+        };
+        let Err((outcome, reads)) = read_families(
+            &input,
+            &searches,
+            NonZeroUsize::MIN,
+            allowance,
+            &Cancellation::default(),
+        ) else {
+            panic!("the second family fits only a per-search allowance");
+        };
+        assert!(matches!(outcome, Outcome::Inconclusive(Stop::Allowance(_))));
+        assert_eq!(reads.len(), 1);
     }
 
     #[test]
