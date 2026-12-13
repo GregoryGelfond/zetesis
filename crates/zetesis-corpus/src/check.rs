@@ -11,8 +11,9 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use zetesis_core::{Value, ValueLimits, ValueNode};
-use zetesis_solve::query::{QueryError, answer, bindings};
+use zetesis_algebra::Cancellation;
+use zetesis_core::{Value, ValueNode};
+use zetesis_solve::query::{BindingLimits, QueryError, answer, bindings};
 use zetesis_solve::shown_family::ShownFamily;
 use zetesis_solve::{AnswerSelection, QueryAnswer};
 
@@ -113,13 +114,18 @@ fn literal(value: &Value) -> bool {
 /// Work is a lookup in `shown` for a witness, linear in it for a count or
 /// consequences, plus [`answer`] or [`bindings`] for a query.
 ///
+/// A binding query holds its rows to [`BindingLimits::default`] and polls
+/// `token`.
+///
 /// # Errors
 /// [`CheckError`] for a clingcon claim, an optimal claim about a family of a
-/// program without an objective, or a query that cannot be answered.
+/// program without an objective, or a query that cannot be answered, whether
+/// for its shape, its allowance or `token`'s stop.
 pub fn judge(
     reading: &Reading,
     family: &ShownFamily,
     shown: &Shown,
+    token: &Cancellation,
 ) -> Result<Judgement, CheckError> {
     if reading.range() == Some(Range::Optimal) && family.selection() == AnswerSelection::All {
         return Err(CheckError::NoObjective);
@@ -175,7 +181,7 @@ pub fn judge(
             parts,
             bindings: stated,
             ..
-        } => match bindings(family.answer_sets(), parts, ValueLimits::default())
+        } => match bindings(family.answer_sets(), parts, BindingLimits::default(), token)
             .map_err(CheckError::Query)?
         {
             Some(found) => {

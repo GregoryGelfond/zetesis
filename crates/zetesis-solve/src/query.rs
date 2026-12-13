@@ -24,6 +24,8 @@ use zetesis_core::{
     ValueNode,
 };
 
+use zetesis_algebra::{Cancellation, Stop};
+
 use crate::QueryAnswer;
 
 /// A ground literal of a query: an atom, or `not` before one.
@@ -183,6 +185,14 @@ pub enum QueryError {
     Value(ValueError),
     /// An atom of an answer set could not be read.
     Model(ModelError),
+    /// The bindings retained, or a join's rows, exceeded their allowance:
+    /// the query was not answered, which is no answer.
+    Rows {
+        /// The allowance, in rows.
+        limit: usize,
+    },
+    /// The caller's cancellation or deadline stopped the query.
+    Stopped(Stop),
 }
 impl fmt::Display for QueryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -194,10 +204,33 @@ impl fmt::Display for QueryError {
             Self::Construction(error) => write!(f, "{error:?}"),
             Self::Value(error) => write!(f, "{error:?}"),
             Self::Model(error) => write!(f, "{error:?}"),
+            Self::Rows { limit } => write!(f, "the query's bindings exceed {limit} rows"),
+            Self::Stopped(stop) => write!(f, "the query was stopped: {stop:?}"),
         }
     }
 }
 impl std::error::Error for QueryError {}
+
+/// What a binding query may hold and spend: the limits of each bound value,
+/// and the rows retained by any one set of partial bindings, a part's or a
+/// join's, which bounds the join's memory.
+#[derive(Clone, Copy, Debug)]
+pub struct BindingLimits {
+    /// The limits of each bound value and instance argument.
+    pub values: ValueLimits,
+    /// The most rows one set of bindings may hold.
+    pub rows: usize,
+}
+
+impl Default for BindingLimits {
+    /// The default value limits and 2^20 rows.
+    fn default() -> Self {
+        Self {
+            values: ValueLimits::default(),
+            rows: 1 << 20,
+        }
+    }
+}
 
 /// The three-valued answer to the conjunction `query` over `family`; `None`
 /// for an empty family, of which no answer is given.
@@ -231,21 +264,25 @@ pub fn answer(family: &[Model], query: &[Literal]) -> Option<QueryAnswer> {
 /// Work is one unification per atom of each answer set with the predicate of
 /// a part without `not`, either sign, plus the join of the parts' bindings
 /// (their product in the worst case) and one ground answer per candidate.
+/// Every set of bindings is held to `limits.rows` rows, and `token` is polled
+/// once per row produced, so neither memory nor time is unbounded.
 ///
 /// # Errors
-/// [`QueryError::Unbound`] for a variable no part without `not` contains,
-/// and construction, value or model failures while reading atoms and
-/// building instances under `limits`.
+/// [`QueryError::Shape`] for a variable numbered `usize::MAX`;
+/// [`QueryError::Unbound`] for a variable no part without `not` contains;
+/// [`QueryError::Rows`] when bindings exceed their allowance;
+/// [`QueryError::Stopped`] when `token` stops the query; and construction,
+/// value or model failures while reading atoms and building instances.
 pub fn bindings(
     family: &[Model],
     parts: &[Part],
-    limits: ValueLimits,
+    limits: BindingLimits,
+    token: &Cancellation,
 ) -> Result<Option<Bindings>, QueryError> {
-    let count = parts
-        .iter()
-        .flat_map(|part| part.pattern.variables())
-        .max()
-        .map_or(0, |last| last + 1);
+    let count = match parts.iter().flat_map(|part| part.pattern.variables()).max() {
+        Some(last) => last.checked_add(1).ok_or(QueryError::Shape)?,
+        None => 0,
+    };
     let bound: BTreeSet<usize> = parts
         .iter()
         .filter(|part| !part.negated)
@@ -257,13 +294,16 @@ pub fn bindings(
     if family.is_empty() {
         return Ok(None);
     }
+    let budget = Budget { limits, token };
     let mut candidates = BTreeSet::from([vec![None; count]]);
     for part in parts.iter().filter(|part| !part.negated) {
-        let entertained = entertained(family, &part.pattern, count, limits)?;
-        candidates = join(&candidates, &entertained);
+        let entertained = entertained(family, &part.pattern, count, &budget)?;
+        candidates = join(&candidates, &entertained, &budget)?;
     }
+    let limits = limits.values;
     let mut found = Bindings::default();
     for candidate in candidates {
+        token.poll().map_err(QueryError::Stopped)?;
         let binding: Vec<Value> = candidate.into_iter().flatten().collect();
         let query = parts
             .iter()
@@ -323,14 +363,34 @@ fn truth(model: &Model, literal: &Literal, contrary: &Atom) -> Truth {
     }
 }
 
+/// A binding query's allowance and its stop.
+struct Budget<'t> {
+    limits: BindingLimits,
+    token: &'t Cancellation,
+}
+
+impl Budget<'_> {
+    /// Admit one more row into a set now holding `held`.
+    fn admit(&self, held: usize) -> Result<(), QueryError> {
+        self.token.poll().map_err(QueryError::Stopped)?;
+        if held >= self.limits.rows {
+            return Err(QueryError::Rows {
+                limit: self.limits.rows,
+            });
+        }
+        Ok(())
+    }
+}
+
 /// The bindings of `pattern`'s variables under which some answer set holds
 /// its instance or the instance's contrary.
 fn entertained(
     family: &[Model],
     pattern: &Pattern,
     count: usize,
-    limits: ValueLimits,
+    budget: &Budget<'_>,
 ) -> Result<BTreeSet<Vec<Option<Value>>>, QueryError> {
+    let limits = budget.limits.values;
     let opposite = match pattern.predicate.sign() {
         Sign::Positive => Sign::Negative,
         Sign::Negative => Sign::Positive,
@@ -349,7 +409,8 @@ fn entertained(
                     .to_atom(limits)
                     .map_err(|fault| QueryError::Model(ModelError::Catalog(fault)))?;
                 let mut binding = vec![None; count];
-                if unify_atom(pattern, &atom, &mut binding, limits)? {
+                if unify_atom(pattern, &atom, &mut binding, limits)? && !found.contains(&binding) {
+                    budget.admit(found.len())?;
                     found.insert(binding);
                 }
             }
@@ -412,10 +473,12 @@ fn unify(
 fn join(
     left: &BTreeSet<Vec<Option<Value>>>,
     right: &BTreeSet<Vec<Option<Value>>>,
-) -> BTreeSet<Vec<Option<Value>>> {
+    budget: &Budget<'_>,
+) -> Result<BTreeSet<Vec<Option<Value>>>, QueryError> {
     let mut joined = BTreeSet::new();
     for first in left {
         for second in right {
+            budget.token.poll().map_err(QueryError::Stopped)?;
             let merged: Option<Vec<Option<Value>>> = first
                 .iter()
                 .zip(second)
@@ -425,12 +488,15 @@ fn join(
                     (None, None) => Some(None),
                 })
                 .collect();
-            if let Some(merged) = merged {
+            if let Some(merged) = merged
+                && !joined.contains(&merged)
+            {
+                budget.admit(joined.len())?;
                 joined.insert(merged);
             }
         }
     }
-    joined
+    Ok(joined)
 }
 
 /// The ground instance of `pattern` under a binding of every variable.

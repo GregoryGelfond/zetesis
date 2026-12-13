@@ -588,7 +588,10 @@ contrary one holds; variables may occur at any depth of a term. The functions
 take only `zetesis-core` types and say nothing about how the family was
 produced: the caller establishes that it is complete, and of the range a
 claim reads, every answer set or the optimal ones. An empty family has no
-answer.
+answer. `bindings` joins the parts' bindings, whose product can be far
+larger than the family: `BindingLimits::rows` bounds every set of bindings
+it holds, and it polls the caller's `Cancellation`; exceeding the allowance
+or being stopped is a `QueryError`, never a smaller answer.
 
 `zetesis_solve::shown_family::ShownFamily::collect` gathers such a family
 from one session together with what each answer set shows. A display is

@@ -43,7 +43,12 @@ fn judged(program: &str, tag: &str) -> Result<Judgement, CheckError> {
     let contract = read(&text).unwrap().unwrap();
     let reading = contract.claims()[1].reading();
     let family = family(program, reading.range().unwrap());
-    judge(reading, &family, &Shown::of(&family))
+    judge(
+        reading,
+        &family,
+        &Shown::of(&family),
+        &Cancellation::default(),
+    )
 }
 
 fn holds(program: &str, tag: &str) -> bool {
@@ -161,7 +166,12 @@ fn a_clingcon_claim_is_refused() {
     let reading = Reading::Clingcon;
     let family = family("a.", Range::All);
     assert!(matches!(
-        judge(&reading, &family, &Shown::of(&family)),
+        judge(
+            &reading,
+            &family,
+            &Shown::of(&family),
+            &Cancellation::default()
+        ),
         Err(CheckError::Clingcon)
     ));
 }

@@ -22,6 +22,7 @@ use zetesis_validation::examples::{Case, Corpus};
 use super::{Fault, Mismatch, Outcome, Profile, Refusal, Stop, Summary};
 use crate::check::{CheckError, Judgement, Shown, judge};
 use crate::contract::{Assumption, Range, Solver, read};
+use zetesis_solve::query::QueryError;
 
 /// What a case's thread owns: the program and every file it reads, sealed.
 pub(super) struct Input {
@@ -150,7 +151,7 @@ pub(super) fn run(
             family,
         });
     }
-    let outcome = judgement(&contract, &reads);
+    let outcome = verdict(&contract, &reads, token);
     Ran {
         outcome,
         families: summaries(&reads),
@@ -164,10 +165,26 @@ fn family<'r>(reads: &'r [Read], scenario: &[Assumption], range: Range) -> Optio
         .find(|read| read.scenario == scenario && read.serves.contains(&range))
 }
 
+/// The contract's outcome over `reads`, unless `token` stopped the case by
+/// the time it is reached: a verdict after the case's deadline or
+/// cancellation is not the case's, since its time is spent.
+fn verdict(contract: &crate::contract::Contract, reads: &[Read], token: &Cancellation) -> Outcome {
+    match judgement(contract, reads, token) {
+        Outcome::Passed | Outcome::Failed(_) if token.poll().is_err() => {
+            Outcome::Inconclusive(stopped(token, "the case's time".into()))
+        }
+        outcome => outcome,
+    }
+}
+
 /// The contract's outcome: a fault of any claim's preconditions first, as
 /// elenctic reports a contract error before any verdict, then each claim in
 /// written order.
-fn judgement(contract: &crate::contract::Contract, reads: &[Read]) -> Outcome {
+fn judgement(
+    contract: &crate::contract::Contract,
+    reads: &[Read],
+    token: &Cancellation,
+) -> Outcome {
     let mut judged = Vec::new();
     for claim in contract.claims() {
         let Some(range) = claim.reading().range() else {
@@ -186,7 +203,7 @@ fn judgement(contract: &crate::contract::Contract, reads: &[Read]) -> Outcome {
         judged.push((claim, read));
     }
     for (claim, read) in judged {
-        match judge(claim.reading(), &read.family, &read.shown) {
+        match judge(claim.reading(), &read.family, &read.shown, token) {
             Ok(Judgement::Holds) => {}
             Ok(Judgement::Fails { expected, found }) => {
                 return Outcome::Failed(Mismatch {
@@ -196,6 +213,15 @@ fn judgement(contract: &crate::contract::Contract, reads: &[Read]) -> Outcome {
                 });
             }
             Err(CheckError::Clingcon) => return Outcome::Refused(Refusal::Clingcon),
+            Err(CheckError::Query(QueryError::Rows { limit })) => {
+                return Outcome::Inconclusive(Stop::Allowance(format!(
+                    "line {}: a query's bindings exceed {limit} rows",
+                    claim.line()
+                )));
+            }
+            Err(CheckError::Query(QueryError::Stopped(_))) => {
+                return Outcome::Inconclusive(stopped(token, "a query".into()));
+            }
             Err(error) => {
                 return Outcome::Error(Fault::Check(format!("line {}: {error}", claim.line())));
             }
@@ -433,6 +459,35 @@ mod tests {
             &Cancellation::default(),
         )
         .outcome
+    }
+
+    #[test]
+    fn a_verdict_reached_after_the_case_stopped_is_inconclusive() {
+        let root = tempfile::tempdir().unwrap();
+        let input = input(root.path(), &[("p.lp", "% @expect sat\na.\n")]);
+        let contract = read(&input.text).unwrap().unwrap();
+        let family = collect(
+            &input,
+            &[],
+            AnswerSelection::All,
+            NonZeroUsize::MIN,
+            ShownLimits::default(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+        let reads = [Read {
+            scenario: Vec::new(),
+            serves: vec![Range::All],
+            shown: Shown::of(&family),
+            family,
+        }];
+        let token = Cancellation::default();
+        assert_eq!(verdict(&contract, &reads, &token), Outcome::Passed);
+        token.cancel();
+        assert_eq!(
+            verdict(&contract, &reads, &token),
+            Outcome::Inconclusive(Stop::Cancelled)
+        );
     }
 
     #[test]
