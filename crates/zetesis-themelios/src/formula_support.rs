@@ -98,7 +98,7 @@ use crate::grounding_observer::{Event, Work};
 use crate::{ExpansionFailure, FormulaFailure, FormulaLimits, FormulaResource, GroundingOperator};
 use rows::{Advance, Frame, Ownership, Staged};
 
-pub(crate) use accounting::{Accounting, AccountingBaseline};
+pub(crate) use accounting::{Accounting, AccountingBaseline, StopPrecedence};
 pub(crate) use component_plan::{ComponentPlans, ComponentScope};
 pub(crate) use evaluation::{Evaluation, Failures};
 pub(crate) use prepared::PreparedRule;

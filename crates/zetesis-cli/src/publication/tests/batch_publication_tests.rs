@@ -522,6 +522,28 @@ fn publish_case(
     .unwrap()
 }
 
+/// The recorded displays of one case, each repeated as many times as answer
+/// sets show it, in sorted order: the multiset `records` gives.
+fn recorded_models(answer: &serde_json::Value) -> Vec<Vec<String>> {
+    let mut models: Vec<Vec<String>> = answer["displays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|display| {
+            let symbols: Vec<String> = display["symbols"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|symbol| symbol.as_str().unwrap().to_owned())
+                .collect();
+            let occurrences = usize::try_from(display["occurrences"].as_u64().unwrap()).unwrap();
+            std::iter::repeat_n(symbols, occurrences)
+        })
+        .collect();
+    models.sort();
+    models
+}
+
 fn one_answer_case(root: &std::path::Path, case: &serde_json::Value, workers: usize) {
     let path = case["path"].as_str().unwrap();
     let mut options = options();
@@ -556,22 +578,7 @@ fn one_answer_case(root: &std::path::Path, case: &serde_json::Value, workers: us
     assert!(captured.semantic().optimum_proved(), "{path}");
     let displayed = records(&output);
     assert_eq!(displayed.len(), 1, "{path}");
-    let models: Vec<Vec<String>> = expected["models"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| {
-            let mut atoms: Vec<_> = row
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|atom| atom.as_str().unwrap().to_owned())
-                .collect();
-            atoms.sort();
-            atoms
-        })
-        .collect();
-    assert!(models.contains(&displayed[0]), "{path}");
+    assert!(recorded_models(expected).contains(&displayed[0]), "{path}");
 }
 
 fn correctness_case(
@@ -613,23 +620,7 @@ fn correctness_case(
         expected["model_count"].as_u64().unwrap(),
         "{path}"
     );
-    let mut expected_models: Vec<Vec<String>> = expected["models"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| {
-            let mut atoms: Vec<_> = row
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|atom| atom.as_str().unwrap().to_owned())
-                .collect();
-            atoms.sort();
-            atoms
-        })
-        .collect();
-    expected_models.sort();
-    assert_eq!(records(&output), expected_models, "{path}");
+    assert_eq!(records(&output), recorded_models(expected), "{path}");
     let expected_cost = expected["cost"].as_array().map(|cost| {
         cost.iter()
             .map(|value| value.as_i64().unwrap())

@@ -206,15 +206,15 @@ impl std::error::Error for Error {
 /// ([`Error::Irregular`]), a missing or inconsistent contract, an annotation
 /// in an included file, or exceeded limits.
 pub fn load(root: &Path, batch: &str, limits: Limits) -> Result<Corpus, Error> {
-    document::load(root, batch, limits)
+    document::load::<Contract>(root, batch, limits)
 }
 
-/// The contract the header of `text` states, for tests that build a case
-/// without a corpus.
+/// Load the batch `batch` as [`load`] does, without reading any contract: for
+/// a caller that reads each program's header itself. Included files must
+/// still carry no annotations.
 ///
 /// # Errors
-/// As a corpus program's header would be refused.
-#[cfg(test)]
-pub(crate) fn header_contract(text: &str) -> Result<Contract, Error> {
-    annotations::contract("synthetic.lp", text)
+/// As [`load`], except for the contract.
+pub fn load_sources(root: &Path, batch: &str, limits: Limits) -> Result<Corpus<()>, Error> {
+    document::load::<()>(root, batch, limits)
 }

@@ -2,80 +2,13 @@ use super::{Error, ViewOptions};
 use std::io;
 use zetesis_presentation::{Alignment, Column, Layout, Row, Table};
 use zetesis_validation::{
-    backend_check, corpus_comparison,
+    backend_check,
     performance::{Capture, matrix},
 };
 
 pub(super) fn json(value: &serde_json::Value, output: &mut impl io::Write) -> Result<(), Error> {
     serde_json::to_writer_pretty(&mut *output, value).map_err(Error::Json)?;
     writeln!(output).map_err(Error::Io)
-}
-
-pub(super) fn corpus(
-    report: &corpus_comparison::Report,
-    options: &ViewOptions,
-    layout: Layout,
-    output: &mut impl io::Write,
-) -> Result<(), Error> {
-    if options.json {
-        return json(&report.to_json().map_err(Error::Json)?, output);
-    }
-    let rows = report
-        .cases()
-        .iter()
-        .map(|case| {
-            Row::new([
-                case.path().to_owned(),
-                case.decision().label().to_owned(),
-                case.native_answers().map_or_else(
-                    || "unavailable".into(),
-                    |answer| answer.model_count().to_string(),
-                ),
-                case.decision().detail().unwrap_or("").to_owned(),
-            ])
-        })
-        .collect();
-    table(
-        "Corpus conformance — selected displays and costs",
-        &["Source", "Outcome", "Native models", "Detail"],
-        rows,
-    )?
-    .write(output, layout)
-    .map_err(Error::Io)?;
-    if options.stats {
-        let rows = report
-            .cases()
-            .iter()
-            .map(|case| {
-                Row::new([
-                    case.path().to_owned(),
-                    elapsed(case.native_elapsed_ms()),
-                    elapsed(case.reference_elapsed_ms()),
-                ])
-            })
-            .collect();
-        table(
-            "Captured process elapsed time — not a benchmark",
-            &["Source", "zetesis ms", "clingo ms"],
-            rows,
-        )?
-        .write(output, layout)
-        .map_err(Error::Io)?;
-    }
-    table(
-        "Corpus result",
-        &["Cases recorded", "Cases required", "All passed"],
-        vec![
-            Row::new([
-                report.cases().len().to_string(),
-                report.required_cases().to_string(),
-                report.passed().to_string(),
-            ])
-            .conclusion(),
-        ],
-    )?
-    .write(output, layout)
-    .map_err(Error::Io)
 }
 
 pub(super) fn backend(

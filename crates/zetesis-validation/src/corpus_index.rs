@@ -360,6 +360,25 @@ pub(crate) struct Read {
 /// # Errors
 /// The first refusal found, as an [`Error`] that names what to fix.
 pub fn check(root: &Path) -> Result<Summary, Error> {
+    check_with(root, &own_header)
+}
+
+/// How a program's header contract is judged: `Ok` when it reads, else why
+/// not. A reader above this crate supplies its own.
+pub type Header<'a> = &'a dyn Fn(&str) -> Result<(), String>;
+
+/// This crate's reader of a header contract, [`crate::examples::Contract`].
+fn own_header(text: &str) -> Result<(), String> {
+    annotations::contract("", text)
+        .map(drop)
+        .map_err(|error| error.to_string())
+}
+
+/// [`check`], with each program's header contract judged by `header`.
+///
+/// # Errors
+/// As [`check`].
+pub fn check_with(root: &Path, header: Header<'_>) -> Result<Summary, Error> {
     let root = Files::canonical(root)?;
     // Unlike `add`, `check` does not start from an empty registry.
     let index = parse(&read(&root, INDEX_PATH)?)?;
@@ -393,7 +412,9 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
     let includable: BTreeSet<&str> = tree.includable.iter().map(String::as_str).collect();
     let mut reached = BTreeSet::new();
     for entry in &index.entries {
-        let paths = closure(&entry.program, |path| checked(&root, &entry.program, path))?;
+        let paths = closure(&entry.program, |path| {
+            checked(&root, &entry.program, path, header)
+        })?;
         // Every included file must be one of the tree's domain or shared
         // files, so that it has an origin record; an included program or a
         // file of another kind has none.
@@ -428,7 +449,7 @@ pub fn check(root: &Path) -> Result<Summary, Error> {
 
 /// Refuse a program whose header contract is refused, or an included file
 /// that carries an annotation.
-fn well_formed(program: &str, file: &Read) -> Result<(), Error> {
+fn well_formed(program: &str, file: &Read, header: Header<'_>) -> Result<(), Error> {
     let refused = |detail: String| Error::Contract {
         path: file.path.clone(),
         detail,
@@ -437,7 +458,7 @@ fn well_formed(program: &str, file: &Read) -> Result<(), Error> {
         path: file.path.clone(),
     })?;
     if file.path == program {
-        annotations::contract(&file.path, text).map_err(|error| refused(error.to_string()))?;
+        header(text).map_err(refused)?;
     } else {
         annotations::none(&file.path, text).map_err(|error| refused(error.to_string()))?;
     }
@@ -570,6 +591,18 @@ fn batches(root: &Path, index: &Index) -> Result<(), Error> {
 /// [`Error::UnknownId`] for a replaced id that no entry has; a licence or
 /// taken digest that [`check`] would refuse; or a failed write.
 pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error> {
+    add_with(root, registrations, &own_header)
+}
+
+/// [`add`], with each program's header contract judged by `header`.
+///
+/// # Errors
+/// As [`add`].
+pub fn add_with(
+    root: &Path,
+    registrations: Vec<Registration>,
+    header: Header<'_>,
+) -> Result<Index, Error> {
     let root = Files::canonical(root)?;
     let mut index = committed(&root)?;
     let tree = collect::tree(&root)?;
@@ -600,7 +633,7 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
             return Err(refused());
         }
         closure(&registration.program, |path| {
-            checked(&root, &registration.program, path)
+            checked(&root, &registration.program, path, header)
         })?;
         let replaces = registration
             .replaces
@@ -871,8 +904,13 @@ pub(crate) fn targets(file: &Read) -> Vec<String> {
 
 /// Visit one file of `program`'s closure for [`check`] and [`add`]: read
 /// it, check that it is well formed, and keep nothing but its targets.
-fn checked(root: &Path, program: &str, path: &str) -> Result<Vec<String>, Error> {
+fn checked(
+    root: &Path,
+    program: &str,
+    path: &str,
+    header: Header<'_>,
+) -> Result<Vec<String>, Error> {
     let file = file(path.to_owned(), read(root, path)?)?;
-    well_formed(program, &file)?;
+    well_formed(program, &file, header)?;
     Ok(targets(&file))
 }

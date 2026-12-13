@@ -3,6 +3,8 @@
 % @cost { 8 }
 % @count optimal 2
 % @cautious optimal { assigned_to(a2,t3), assigned_cost(a2,t3,2) }
+% @optimal { assigned_cost(a1,t1,1), assigned_cost(a1,t2,5), assigned_cost(a2,t3,2), assigned_to(a1,t1), assigned_to(a1,t2), assigned_to(a2,t3) }
+% @optimal { assigned_cost(a2,t1,5), assigned_cost(a2,t2,1), assigned_cost(a2,t3,2), assigned_to(a2,t1), assigned_to(a2,t2), assigned_to(a2,t3) }
 %
 % t1 and t2 share group g1, so one agent takes both (best total 6, either agent).
 % t3 is ungrouped and free to take its own cheapest agent, a2 at cost 2. Total 8.

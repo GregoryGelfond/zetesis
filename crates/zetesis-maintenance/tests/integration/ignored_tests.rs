@@ -1,8 +1,9 @@
 //! Every ignored test names the one resource it requires, and the gate that
 //! supplies the resource selects it. A test is ignored only when a plain
 //! `cargo test` cannot assume what it needs: its reason begins
-//! `requires clingo:`, `requires Metal:` or `requires Vulkan:`, followed by
-//! what it establishes. `scripts/check.sh oracle` runs the clingo tests its
+//! `requires clingo:`, `requires elenctic:`, `requires Metal:` or
+//! `requires Vulkan:`, followed by what it establishes. `scripts/check.sh
+//! oracle` supplies both oracles and runs the clingo and elenctic tests its
 //! campaigns select by hand, each by test target and, within a crate's
 //! integration target, by module filter; the hardware gate runs each backend's
 //! reviewed selection by exact name. A test no gate selects is run by nothing.
@@ -22,6 +23,8 @@ use crate::support::{authored_sources, repository};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Resource {
     Clingo,
+    /// elenctic, the contract oracle, with the clingo it embeds.
+    Elenctic,
     Metal,
     Vulkan,
 }
@@ -33,11 +36,17 @@ impl Resource {
         let (prefix, statement) = reason.split_once(": ")?;
         let resource = match prefix {
             "requires clingo" => Self::Clingo,
+            "requires elenctic" => Self::Elenctic,
             "requires Metal" => Self::Metal,
             "requires Vulkan" => Self::Vulkan,
             _ => return None,
         };
         (!statement.trim().is_empty()).then_some(resource)
+    }
+
+    /// Whether the oracle gate supplies this resource.
+    fn is_oracle(self) -> bool {
+        matches!(self, Self::Clingo | Self::Elenctic)
     }
 }
 
@@ -60,11 +69,11 @@ fn unstated(found: &[Ignored]) -> Vec<&Ignored> {
         .collect()
 }
 
-/// The clingo tests no campaign runs.
+/// The oracle tests no campaign runs.
 fn unselected<'a>(found: &'a [Ignored], campaigns: &[Campaign]) -> Vec<&'a Ignored> {
     found
         .iter()
-        .filter(|test| Resource::named(&test.reason) == Some(Resource::Clingo))
+        .filter(|test| Resource::named(&test.reason).is_some_and(Resource::is_oracle))
         .filter(|test| !runs(campaigns, test))
         .collect()
 }
@@ -183,23 +192,23 @@ fn every_ignored_test_names_its_resource() {
 }
 
 #[test]
-fn the_oracle_gate_runs_every_clingo_comparison() {
+fn the_oracle_gate_runs_every_oracle_test() {
     let root = repository();
     let gate = oracle_gate(&root);
     let found = repository_tests(&root);
     let unrun = unselected(&found, &gate);
     assert!(
         unrun.is_empty(),
-        "clingo tests no oracle campaign runs:\n{}",
+        "oracle tests no oracle campaign runs:\n{}",
         listing(&unrun)
     );
 }
 
-/// The clingo tests among `found`, with the target that compiles each.
-fn clingo_tests(found: &[Ignored]) -> Vec<(&Ignored, &str)> {
+/// The oracle tests among `found`, with the target that compiles each.
+fn oracle_tests(found: &[Ignored]) -> Vec<(&Ignored, &str)> {
     found
         .iter()
-        .filter(|test| Resource::named(&test.reason) == Some(Resource::Clingo))
+        .filter(|test| Resource::named(&test.reason).is_some_and(Resource::is_oracle))
         .filter_map(|test| match &test.target {
             Some(Target::Test(target)) => Some((test, target.as_str())),
             _ => None,
@@ -208,11 +217,11 @@ fn clingo_tests(found: &[Ignored]) -> Vec<(&Ignored, &str)> {
 }
 
 #[test]
-fn every_target_the_oracle_gate_names_holds_a_clingo_comparison() {
+fn every_target_the_oracle_gate_names_holds_an_oracle_test() {
     let root = repository();
     let gate = oracle_gate(&root);
     let found = repository_tests(&root);
-    let tests = clingo_tests(&found);
+    let tests = oracle_tests(&found);
     // A target is named together with its campaign's filter: with one
     // integration target per crate, the filter is what selects the tests.
     let idle: Vec<String> = gate
@@ -242,20 +251,20 @@ fn every_target_the_oracle_gate_names_holds_a_clingo_comparison() {
         .collect();
     assert!(
         idle.is_empty(),
-        "oracle campaign targets holding no clingo test:\n{}",
+        "oracle campaign targets holding no oracle test:\n{}",
         idle.join("\n")
     );
 }
 
 #[test]
-fn every_filter_the_oracle_gate_names_selects_a_clingo_comparison() {
+fn every_filter_the_oracle_gate_names_selects_an_oracle_test() {
     // Within a crate's integration target a filter names a module the gate
     // runs, as a target once did; a filter left behind by a rename selects
     // nothing while its campaign's other filters keep the target busy.
     let root = repository();
     let gate = oracle_gate(&root);
     let found = repository_tests(&root);
-    let tests = clingo_tests(&found);
+    let tests = oracle_tests(&found);
     let idle: Vec<String> = gate
         .iter()
         .flat_map(|campaign| {
@@ -279,7 +288,7 @@ fn every_filter_the_oracle_gate_names_selects_a_clingo_comparison() {
         .collect();
     assert!(
         idle.is_empty(),
-        "oracle campaign filters selecting no clingo test:\n{}",
+        "oracle campaign filters selecting no oracle test:\n{}",
         idle.join("\n")
     );
 }
@@ -319,6 +328,10 @@ fn every_selection_entry_names_a_hardware_test() {
 fn a_reason_names_its_resource_by_the_vocabulary() {
     for (reason, resource) in [
         ("requires clingo: the answers agree", Some(Resource::Clingo)),
+        (
+            "requires elenctic: the contracts hold",
+            Some(Resource::Elenctic),
+        ),
         ("requires Metal: the answers agree", Some(Resource::Metal)),
         ("requires Vulkan: the answers agree", Some(Resource::Vulkan)),
         ("requires clingo:", None),

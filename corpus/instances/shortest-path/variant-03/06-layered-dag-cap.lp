@@ -3,6 +3,8 @@
 % @cost { 7 4 }
 % @count optimal 2
 % @cautious optimal { included(b2,c1,2,3), included(c1,t,1,5) }
+% @optimal { end(t), included(a1,b2,3,2), included(b2,c1,2,3), included(c1,t,1,5), included(s,a1,1,5), start(s) }
+% @optimal { end(t), included(a3,b2,2,3), included(b2,c1,2,3), included(c1,t,1,5), included(s,a3,2,3), start(s) }
 %
 % The 11-vertex, 24-edge layered DAG from variant-01, lifted to /4 edges.
 % Resource costs run inversely to weight, so the cheapest-by-weight path carries

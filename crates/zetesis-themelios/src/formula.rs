@@ -512,6 +512,16 @@ impl FormulaFailure {
         })
     }
 
+    /// Whether a configured, allocation or host-capacity ceiling refused this
+    /// operation, at any depth: the input may be supported and need more than
+    /// it was allowed, which says nothing of the program. The grounding
+    /// account's exhaustive classification decides it; cancellation, a
+    /// deadline and malformed input are not ceilings.
+    #[must_use]
+    pub fn is_resource_limit(&self) -> bool {
+        crate::formula_support::StopPrecedence::is_resource_refusal(self)
+    }
+
     /// Logical or parsed subject carried by this failure.
     #[must_use]
     pub fn site(&self) -> Option<ProgramSite> {

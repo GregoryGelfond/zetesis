@@ -3,10 +3,8 @@
 mod support;
 mod authored_examples;
 mod authored_workloads;
-mod batch_contracts;
-mod cli_contracts;
+mod registry_contracts;
 mod comparison_reports;
-mod corpus_comparison;
 mod example_corpus;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod matrix_schedule;

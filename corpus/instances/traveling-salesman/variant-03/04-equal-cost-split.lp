@@ -2,6 +2,8 @@
 % @expect sat
 % @cost { 4 }
 % @count optimal 2
+% @optimal { depot(s1,a), depot(s2,b), traversed_by(a,c,1,s1), traversed_by(b,d,1,s2), traversed_by(c,a,1,s1), traversed_by(d,b,1,s2) }
+% @optimal { depot(s1,a), depot(s2,b), traversed_by(a,d,1,s1), traversed_by(b,c,1,s2), traversed_by(c,b,1,s2), traversed_by(d,a,1,s1) }
 %
 % Each depot has a cost-1 edge (both directions) to each customer: a <-> c,
 % a <-> d, b <-> c, b <-> d. Either customer-to-salesman assignment costs the same

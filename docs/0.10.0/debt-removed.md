@@ -36,13 +36,23 @@ batches under `corpus/batches/` and each contract in its program's header.
 - The reconstructed Vaelii n-queens program (`queens12`), retired: a board of
   another size is a `#const` override of a kr-domains encoding.
 - The opt-in test `example_parity::`, which compared the originals with the
-  cleaned copies under clingo. `batch_contracts::` replaces its contract half:
-  every program of the correctness batch against its header contract, under
-  the batch's profile.
+  cleaned copies under clingo. `registry_contracts::` replaces its contract
+  half: elenctic 1.1.0 judges the header contract of every live program in the
+  registry, with named exclusions.
 - Three supplied programs (draw poker, family crossing, wide Mastermind), with
   their bundle manifests and tests. The README's measured rows for them stay,
   without links. Their ids are retired without a link. Rewrites in the house
   style are to be added with `zetesis-corpus add --replaces`.
+
+- The clingo comparison of the corpus (corpus runner, section 8):
+  `zetesis test corpus`, the `zetesis-validate` binary, `scripts/validate.sh`
+  and `zetesis_validation::corpus_comparison`, with its clingo run, its
+  answer-parity decision and its device-telemetry qualification.
+  `zetesis-corpus test BATCH` judges each program's elenctic contract with
+  zetesis; the `correctness_answers` test, bound to the batch and to every
+  file's digest, compares the release build with clingo 5.8.3's recorded
+  complete answers; the oracle gate runs elenctic itself. The
+  answer decoders in `zetesis_validation::answers` stay.
 
 ### Changed
 
@@ -62,6 +72,11 @@ batches under `corpus/batches/` and each contract in its program's header.
 - Case paths are repository-relative (`corpus/standalone/n-queens/variant-01.lp`).
   The roots of `zetesis test corpus`, `zetesis test scalability`,
   `zetesis-bench run` and `--examples` default to the repository root `.`.
+- Batch files are schema 2. The profile bounds a case of a library run,
+  `deadline_seconds` and `answer_bytes`, in place of schema 1's
+  `process_timeout_seconds` and `max_output_bytes`, which bounded a solver
+  process; a schema 1 batch is refused. The batch digests change, and with
+  them the identity of every batch workload.
 - `scripts/byte-identity.sh` reads a batch (`--batch NAME`, default
   `correctness`) and seals each file a case reads as it reads it. `--manifest` remains
   for its own self-test fixtures.

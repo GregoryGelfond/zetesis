@@ -313,7 +313,6 @@ fn record_gate_follows_actual_lean_commands() {
             let f = Fixture::new();
             f.tool("bin/maintenance", "maintenance");
             f.tool("scripts/coverage.sh", "coverage.sh");
-            f.tool("scripts/validate.sh", "validate.sh");
             let result = f
                 .command("scripts/check.sh")
                 .arg(mode)
@@ -963,4 +962,26 @@ fn a_failed_hardware_group_keeps_the_qualification_incomplete() {
             fields[0]
         );
     }
+}
+
+/// A gate that ran without checking elenctic's release would pass here.
+#[test]
+fn the_oracle_gate_refuses_an_elenctic_its_pin_file_does_not_name() {
+    let fixture = Fixture::new();
+    fixture.write("validation/elenctic-version", b"9.9.9");
+    let result = fixture
+        .command("scripts/check.sh")
+        .arg("oracle")
+        .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
+        .bounded_output();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&result.stderr)
+            .starts_with("Oracle checks require elenctic 9.9.9 with clingo "),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let trace = fs::read_to_string(fixture.root().join("trace")).unwrap_or_default();
+    assert!(!trace.contains("cargo test "), "{trace}");
+    assert!(!fixture.root().join("target/oracle-checks").exists());
 }

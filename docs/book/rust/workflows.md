@@ -9,7 +9,7 @@ to the same typed requests available to library callers.
 | --- | --- | --- |
 | Solve admitted input | `zetesis_solve::Session` | Verified answers and a separate semantic outcome |
 | Publish answers | `zetesis_cli::publish_prepared` | `AnswerView` callbacks and independent publication evidence |
-| Compare the corpus with clingo | `zetesis_validation::corpus_comparison::run_with_invocation` | A report with typed decisions for each source |
+| Judge a corpus batch's contracts | `zetesis_corpus::test::run` | A report with each case's outcome and complete families |
 | Check a backend through the CLI | `zetesis_validation::backend_check::run` | Bounded process evidence and complete-family checks |
 | Measure corpus workloads | `zetesis_validation::performance::command::run` | A matrix report with every planned position accounted for |
 | Compare saved measurements | `zetesis_validation::performance::series::read_compare` | A typed comparison after bounded decoding and identity checks |

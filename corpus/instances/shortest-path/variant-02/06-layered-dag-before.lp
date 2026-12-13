@@ -3,6 +3,8 @@
 % @cost { 7 4 }
 % @count optimal 2
 % @cautious optimal { included(b2,c1,2), included(c1,t,1) }
+% @optimal { end(t), included(a1,b2,3), included(b2,c1,2), included(c1,t,1), included(s,a1,1), start(s) }
+% @optimal { end(t), included(a3,b2,2), included(b2,c1,2), included(c1,t,1), included(s,a3,2), start(s) }
 %
 % The variant-01 layered DAG. Unconstrained, the shortest path is
 % s -> a1 -> b1 -> c1 -> t (weight 4). before(b2,t) requires the path to pass

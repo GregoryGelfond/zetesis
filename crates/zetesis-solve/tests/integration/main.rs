@@ -26,6 +26,8 @@ mod session_builder;
 mod session_resources_gpu;
 mod streaming_defaults;
 mod terminal_sessions;
+mod family_queries;
+mod shown_families;
 mod world_view_folds;
 mod world_views;
 #[cfg(feature = "gpu")]

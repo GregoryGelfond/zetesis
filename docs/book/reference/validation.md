@@ -95,6 +95,16 @@ export PATH="$(dirname "$CLINGO"):$PATH"
 ```
 
 The gate verifies the version and that both names identify the same executable.
+
+### elenctic
+
+The oracle gate also requires elenctic 1.1.0 on `PATH`, the release in
+`validation/elenctic-version`, built with the pinned clingo: elenctic defines
+what a corpus contract means, as clingo defines the answer sets. The gate
+refuses to start when `elenctic version` names another release of either.
+Its campaign judges the contract of every live program in the corpus registry
+except a named few, each listed with its reason in the test's output.
+
 Its 15 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`
 directory. A test failure does not skip later campaigns; setup or receipt-write
@@ -144,16 +154,27 @@ portable diagnostic contract.
 
 The maintained source collections provide broader regressions. `zetesis-corpus`
 is a developer tool and is not installed; build it with
-`cargo build --locked --release -p zetesis-validation` and run it from
+`cargo build --locked --release -p zetesis-corpus` and run it from
 `target/release`:
 
 ```sh
 zetesis-corpus check .
-zetesis test corpus --repo . --report target/corpus-parity.json
+zetesis-corpus test correctness --report target/corpus-correctness.json
 ```
 
+`test BATCH` runs zetesis on every program of a batch and judges each
+program's elenctic contract, one case at a time under the batch profile's
+deadline and answer budget. Each case is solved from the bytes the corpus
+read, whose digests the report records; a program that does not read every
+file the corpus resolved for it is an error, not a pass. It prints a table of
+outcomes, or the JSON report
+(schema `zetesis-corpus-test`, version 1) with `--json`; `--report PATH`
+writes the JSON report to a new file, checked before the run and published
+whole after it, so a refused run leaves no file. It exits 0 when every case passed, 1
+when the run did not pass, and 2 when it could not run or write its report.
+
 `check` requires the corpus registry and the tree to agree and every header
-contract to parse, without running a solver. The programs taken from clingo's
+contract to read as elenctic 1.1.0 reads it, without running a solver. The programs taken from clingo's
 own tests are ordinary corpus programs, the `curated` batch, with contracts in
 their headers; their origin records cite the tests they came from.
 

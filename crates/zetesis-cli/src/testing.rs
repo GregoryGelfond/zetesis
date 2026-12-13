@@ -7,13 +7,11 @@ pub use scalability::ScalabilityOptions;
 use clap::{Args, Subcommand};
 use std::{fmt, io, path::PathBuf, sync::atomic::AtomicBool, time::Duration};
 use zetesis_presentation::{ColorMode, Layout};
-use zetesis_validation::{backend_check, corpus_comparison};
+use zetesis_validation::backend_check;
 
 /// Conformance tasks, separate from benchmarking and developer qualification.
 #[derive(Debug, Subcommand)]
 pub enum TestCommand {
-    /// Compare every case of the correctness batch with external clingo.
-    Corpus(CorpusOptions),
     /// Check three fixed full answer families and actual CPU or Metal execution.
     Backend(BackendOptions),
     /// Qualify maintained workloads across CPU thread counts; requires --report.
@@ -42,11 +40,11 @@ pub struct ViewOptions {
 #[derive(Debug, Args)]
 pub struct ProcessOptions {
     /// Maximum elapsed seconds for each native or reference child [default:
-    /// the batch profile's for `corpus`, 30 otherwise].
+    /// 30].
     #[arg(long)]
     pub timeout_seconds: Option<u64>,
     /// Maximum combined stdout/stderr bytes captured from each child
-    /// [default: the batch profile's for `corpus`, 8 MiB otherwise].
+    /// [default: 8 MiB].
     #[arg(long)]
     pub capture_bytes: Option<usize>,
 }
@@ -63,30 +61,6 @@ impl ProcessOptions {
     pub fn capture(&self) -> usize {
         self.capture_bytes.unwrap_or(8 * 1024 * 1024)
     }
-}
-
-/// Local corpus comparison request; sources are verified and never downloaded.
-#[derive(Debug, Args)]
-pub struct CorpusOptions {
-    /// Checkout whose corpus/ holds the correctness batch and its index.
-    #[arg(long, default_value = ".")]
-    pub repo: PathBuf,
-    /// External clingo executable, resolved through PATH for a bare name.
-    #[arg(long, default_value = "clingo")]
-    pub clingo: PathBuf,
-    /// Modern zetesis executable; omitted uses the current executable's solve command.
-    #[arg(long)]
-    pub zetesis: Option<PathBuf>,
-    /// Execution backend: cpu (the default), gpu, metal or vulkan. GPU checks
-    /// use the general eager formula route.
-    #[arg(long, value_parser = zetesis_backend::BackendParser, default_value = "cpu")]
-    pub backend: backend_check::Backend,
-    /// Per-invocation capture limits.
-    #[command(flatten)]
-    pub process: ProcessOptions,
-    /// Human or structured report view.
-    #[command(flatten)]
-    pub view: ViewOptions,
 }
 
 /// Small installed-command checks, not the 59-test physical qualification suite.
@@ -121,8 +95,6 @@ pub enum Completion {
 pub enum Error {
     /// Source/executable resolution or a supplied writer failed.
     Io(io::Error),
-    /// Corpus preparation failed before per-case results existed.
-    Corpus(corpus_comparison::Error),
     /// Backend preparation failed before per-case results existed.
     Backend(backend_check::Error),
     /// Scalability workload admission or qualification preparation failed.
@@ -133,8 +105,6 @@ pub enum Error {
     Json(serde_json::Error),
     /// Human table shape was invalid.
     Table(zetesis_presentation::TableError),
-    /// The requested seconds cannot be represented as corpus milliseconds.
-    DurationOverflow,
     /// The primary command failure and a later failure-document write error.
     FailurePublication {
         /// Original command error.
@@ -147,14 +117,10 @@ impl fmt::Display for Error {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io(error) => error.fmt(formatter),
-            Self::Corpus(error) => error.fmt(formatter),
             Self::Backend(error) => error.fmt(formatter),
             Self::Scalability(error) | Self::ScalabilityPublication(error) => error.fmt(formatter),
             Self::Json(error) => error.fmt(formatter),
             Self::Table(error) => error.fmt(formatter),
-            Self::DurationOverflow => {
-                formatter.write_str("test timeout exceeds the supported millisecond range")
-            }
             Self::FailurePublication {
                 primary,
                 publication,
@@ -169,12 +135,10 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(error) => Some(error),
-            Self::Corpus(error) => Some(error),
             Self::Backend(error) => Some(error),
             Self::Scalability(error) | Self::ScalabilityPublication(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Table(error) => Some(error),
-            Self::DurationOverflow => None,
             Self::FailurePublication { primary, .. } => Some(primary.as_ref()),
         }
     }
@@ -193,7 +157,6 @@ impl TestCommand {
     }
     const fn view(&self) -> &ViewOptions {
         match self {
-            Self::Corpus(options) => &options.view,
             Self::Backend(options) => &options.view,
             Self::Scalability(options) => &options.view,
         }
@@ -248,15 +211,11 @@ pub fn execute_with_cancellation(
     };
     if command.json() && !tracked.write_attempted() {
         let task = match command {
-            TestCommand::Corpus(_) => "corpus",
             TestCommand::Backend(_) => "backend",
             TestCommand::Scalability(_) => "scalability",
         };
         let status = match error {
-            Error::Corpus(_)
-            | Error::Backend(_)
-            | Error::Scalability(_)
-            | Error::DurationOverflow => "preparation_failed",
+            Error::Backend(_) | Error::Scalability(_) => "preparation_failed",
             _ => "failed",
         };
         let failure = serde_json::json!({"schema":1,"format":"zetesis-test-failure","task":task,"status":status,"kind":error.code(),"detail":error.to_string()});
@@ -280,21 +239,6 @@ fn execute_inner(
     match command {
         TestCommand::Scalability(options) => {
             scalability::execute(options, layout, output, diagnostics, cancelled)
-        }
-        TestCommand::Corpus(options) => {
-            let report = corpus(options, cancelled)?;
-            retain(&options.view, |file| {
-                view::json(&report.to_json().map_err(Error::Json)?, file)
-            })?;
-            view::corpus(&report, &options.view, layout, output)?;
-            if !report.passed() {
-                writeln!(
-                    diagnostics,
-                    "Corpus comparison did not pass; inspect the reported case outcomes."
-                )
-                .map_err(Error::Io)?;
-            }
-            Ok(completion(report.passed()))
         }
         TestCommand::Backend(options) => {
             let report = backend(options, cancelled)?;
@@ -323,38 +267,6 @@ fn completion(passed: bool) -> Completion {
 fn executable(path: Option<&PathBuf>) -> Result<PathBuf, Error> {
     path.map_or_else(std::env::current_exe, std::path::absolute)
         .map_err(Error::Io)
-}
-
-fn corpus(
-    options: &CorpusOptions,
-    cancelled: &AtomicBool,
-) -> Result<corpus_comparison::Report, Error> {
-    let request = corpus_comparison::Request {
-        repo: options.repo.clone(),
-        clingo: options.clingo.clone(),
-        zetesis: executable(options.zetesis.as_ref())?,
-        native_backend: options.backend,
-        native_oracle: if options.backend.is_gpu() {
-            corpus_comparison::NativeOracle::Countermodel
-        } else {
-            corpus_comparison::NativeOracle::Auto
-        },
-        native_stats: options.view.stats,
-        timeout_ms: options
-            .process
-            .timeout_seconds
-            .map(|seconds| seconds.checked_mul(1000).ok_or(Error::DurationOverflow))
-            .transpose()?,
-        max_output_bytes: options.process.capture_bytes,
-        ..corpus_comparison::Request::default()
-    };
-    corpus_comparison::run_with_cancellation(
-        &request,
-        corpus_comparison::NativeInvocation::Solve,
-        cancelled,
-        |_| {},
-    )
-    .map_err(Error::Corpus)
 }
 
 fn backend(
@@ -398,13 +310,11 @@ impl Error {
     const fn code(&self) -> &'static str {
         match self {
             Self::Io(_) => "io",
-            Self::Corpus(_) => "corpus_preparation",
             Self::Backend(_) => "backend_preparation",
             Self::Scalability(_) => "scalability_preparation",
             Self::ScalabilityPublication(_) => "scalability_publication",
             Self::Json(_) => "json_publication",
             Self::Table(_) => "table_shape",
-            Self::DurationOverflow => "duration_overflow",
             Self::FailurePublication { .. } => "failure_publication",
         }
     }

@@ -53,12 +53,24 @@ The allocation lines with one blank line between them hash to
 
 ## Complete answers
 
-`complete-models.json` records clingo 5.8.2's complete answers for all 94
-correctness cases, run with `--opt-mode=optN --models=0`: every optimal shown
-model set, the full-model count and the cost vector, with each entry file's
-SHA-256. The CLI regression runs each case with its includes, requests every
-model and compares complete results and exhausted coverage without requiring
-clingo; the batch-publication tests compare the same answers through the
-batched and region routes. The examples' manifest records the witnesses and
-costs the corpus validator checks; these answers are complete. The fixture
-does not count excerpts, refusals or resource-limited runs as full passes.
+`complete-models.json` records clingo 5.8.3's complete answers for every
+case of the correctness batch: each distinct display, its symbols sorted with
+repetitions kept, with the number of answer sets that show it; the family's
+size; the cost; and the SHA-256 of every file each program reads. An optimum
+is first proved with `--opt-mode=opt`, then its answer sets are enumerated
+once each with `--opt-mode=enum,COST`; a program without an objective has
+every answer set recorded. The CLI regression runs each case with its
+includes, requests every model and compares the displays as multisets,
+the count, the cost and exhausted coverage without requiring clingo; the
+batch-publication tests compare the same answers through the batched and
+region routes. The fixture does not count excerpts, refusals or
+resource-limited runs as full passes.
+
+The fixture is bound to the corpus: a test fails when the batch's members or
+any file a program reads differ from what it records. Record it again with
+clingo 5.8.3 on the path:
+
+```sh
+cargo run -q -p zetesis-clingo-support --example record-correctness -- . \
+    > crates/zetesis-cli/tests/fixtures/correctness/complete-models.json
+```

@@ -229,6 +229,24 @@ impl Atom {
     pub fn values(&self) -> &[Value] {
         &self.values
     }
+    /// The value this atom is shown as in an answer set's display: its
+    /// predicate applied to its arguments, a negative constructor when the
+    /// predicate is classically negated, so `-q` and `-p(1)` are shown as
+    /// clingo shows them.
+    ///
+    /// # Errors
+    /// Refuses a value beyond `limits`.
+    pub fn shown_value(&self, limits: crate::ValueLimits) -> Result<Value, crate::ValueError> {
+        let mut nodes = vec![crate::ValueNode::Function {
+            name: self.predicate.name().to_owned(),
+            sign: self.predicate.sign,
+            arity: self.predicate.arity,
+        }];
+        for value in &self.values {
+            nodes.extend(value.preorder().iter().cloned());
+        }
+        Value::from_nodes(nodes, limits)
+    }
     /// The atom's strong contrary: the same tuple under the opposite classical
     /// sign, `-p(t)` for `p(t)` and `p(t)` for `-p(t)`. A literal is false in an
     /// interpretation that contains its contrary. The predicate name is shared,

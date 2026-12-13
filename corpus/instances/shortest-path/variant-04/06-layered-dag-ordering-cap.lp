@@ -3,6 +3,8 @@
 % @cost { 8 4 }
 % @count optimal 2
 % @cautious optimal { included(a3,b3,1,5), included(s,a3,2,3) }
+% @optimal { end(t), included(a3,b3,1,5), included(b3,c1,4,1), included(c1,t,1,5), included(s,a3,2,3), start(s) }
+% @optimal { end(t), included(a3,b3,1,5), included(b3,c2,2,3), included(c2,t,3,2), included(s,a3,2,3), start(s) }
 %
 % The variant-03 layered DAG, with both layers active: before(b3,t) forces the
 % path through b3, and maximum_cost(15) bounds the resource cost, restricting

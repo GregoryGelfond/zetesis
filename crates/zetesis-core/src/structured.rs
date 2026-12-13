@@ -187,6 +187,21 @@ pub(crate) fn ceiling(
 }
 
 impl Value {
+    /// This value's preorder nodes, the form [`Self::from_nodes`] accepts:
+    /// borrowed for a structured value, one owned node for a scalar.
+    #[must_use]
+    pub fn preorder(&self) -> std::borrow::Cow<'_, [ValueNode]> {
+        use std::borrow::Cow;
+        match self {
+            Self::Structured(structured) => Cow::Borrowed(structured.nodes()),
+            Self::Infimum => Cow::Owned(vec![ValueNode::Infimum]),
+            Self::Number(number) => Cow::Owned(vec![ValueNode::Number(*number)]),
+            Self::String(text) => Cow::Owned(vec![ValueNode::String(text.clone())]),
+            Self::Symbol(name) => Cow::Owned(vec![ValueNode::Symbol(name.clone())]),
+            Self::Supremum => Cow::Owned(vec![ValueNode::Supremum]),
+        }
+    }
+
     /// Validate one flat closed tree. Positive nullary functions normalize to symbols.
     /// Scalars retain their existing public variants; tuples never collapse to a scalar.
     ///
@@ -380,6 +395,19 @@ impl ValueNode {
 impl fmt::Display for StructuralValue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.rendered)
+    }
+}
+
+/// Canonical ASP spelling, as clingo prints the value: the one writer the
+/// catalog's [`crate::catalog::TermRef::write_with`] also uses.
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Self::Structured(structured) = self {
+            return structured.fmt(f);
+        }
+        let mut text = String::new();
+        render_nodes(&self.preorder(), &mut Vec::new(), &mut text)?;
+        f.write_str(&text)
     }
 }
 

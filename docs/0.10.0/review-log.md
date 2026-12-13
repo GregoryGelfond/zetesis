@@ -12,8 +12,8 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 149 |
-| Defects that slipped past it, found later | 1 |
+| Defects the review caught | 179 |
+| Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
 finds a defect in a change the review passed.
@@ -426,3 +426,143 @@ and not reviewed again. All eight are counted as caught.
 | 18 | P3 | The typed case result does not expose the included files | Fixed: `CaseResult::includes`, which the JSON view uses (test) |
 
 Review counts for this branch: 18 caught, 0 slipped so far.
+
+## 11. `perf/clingo6-lessons/wp-01-corpus-runner-spec`
+
+- Specifies the corpus runner, `zetesis-corpus test BATCH`
+  (`docs/0.10.0/corpus-runner.md`), before any code.
+- Head reviewed: `e81a56653`.
+- Verdict: the runner could attribute a verdict to bytes or an executable
+  that did not produce it, and a header-only check is weaker than the
+  comparison it replaces where a header lists no answers.
+- Disposition: the design was revised to a client of `zetesis-solve`
+  (owner's ruling), which removes findings 1, 2, 5 and 8 by construction;
+  contracts list complete answer sets where practical (owner's ruling).
+  Re-reviewed once, as findings 1 to 3 are must-fix. All eleven are counted
+  as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A child process reopens files, so a verdict may not concern the bytes sealed | Fixed: the runner solves the bundle built from the bytes the loader read |
+| 2 | P1 | An answer is accepted without a completed capture and a successful exit | Fixed: no child process; completeness comes from the typed outcome |
+| 3 | P1 | A header-only check misses wrong answers where a header names none | Fixed: contracts list complete answer sets where practical; `correctness_answers` keeps the exact comparison and the `full` stage runs it on the release build |
+| 4 | P2 | An exhausted unsatisfiable optimization program would be inconclusive | Fixed: an exhausted enumeration with no answer set is complete |
+| 5 | P2 | A GPU solve runs a binary whose identity is not recorded | Fixed: the runner is CPU only in 0.10.0 (open decision 1) |
+| 6 | P2 | A case that never started has no outcome | Fixed: `not-started` |
+| 7 | P2 | A failed report write is not distinguished from success | Fixed: exit 2; exit 0 requires every requested output written |
+| 8 | P2 | A child whose cleanup does not finish is not handled | Fixed: no child process |
+| 9 | P2 | The human-output reader has other users | Fixed: only the corpus adapter to it goes |
+| 10 | P2 | The oracle test checks the `correctness` contracts only | Fixed: extended to every batch |
+| 11 | P2 | The stated cost of the contract check is too low | Fixed: the check's actual cost is stated |
+
+### Re-review of `cbc35b01b`
+
+- Verdict: the revised design still checked the wrong family for
+  optimization programs, reopened files to build the bundle, weakened the
+  hard time limit, and left the exact comparison unbound to the batch.
+- Disposition: all fixed in the specification, without a further review,
+  as the rule requires. The owner's rulings of the same hour (the full
+  elenctic reader; claim evaluation in `zetesis-solve`, built to move to
+  themelios) were written in with the fixes and are reviewed with the code
+  branch. Twelve findings, all counted as caught. The specification wrongly
+  said that grounding ignores cancellation (finding 3).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | `collect` selects every answer set, not the optimal ones | Fixed: AS(P) and Opt(P) are separate searches, per claim range |
+| 2 | P1 | `SourceBundle` has only path constructors, which reopen files | Fixed: a sealed-bundle constructor; tested by changing an include on disk |
+| 3 | P1 | A polling deadline is not a hard limit; grounding does observe cancellation | Fixed: deadline plus a fixed grace on a worker thread; profile version 2 |
+| 4 | P1 | `correctness_answers` is not tied to the batch or the source closure | Fixed: the fixture records membership and closure digests, checked by the test |
+| 5 | P2 | The exact comparison drops display multiplicities | Fixed: multisets and occurrence counts; the multiplicity test ported |
+| 6 | P2 | A validation-to-solve dependency makes clingo comparisons compile the solver | Fixed: a crate `zetesis-corpus` above both (open decision 8) |
+| 7 | P2 | The oracle test covers the batch union, not the registry | Fixed: every live program, exclusions reported |
+| 8 | P2 | A per-case deadline token does not observe the run's cancellation | Fixed: a linked case token, tested through the caller's handle |
+| 9 | P2 | No typed adapter from solver answers to the checker | Fixed: the answer adapter, no rendering |
+| 10 | P2 | The output limit has no defined meaning in a library run | Fixed: an answer budget charging every occurrence's canonical display |
+| 11 | P2 | A completed unsatisfiable case loses its summary | Fixed: unsatisfiable, zero, no cost |
+| 12 | P3 | The construction cost omits repeated occurrences | Fixed: stated over all occurrences |
+
+## 12. `perf/clingo6-lessons/wp-01-corpus-runner`
+
+- Implements the corpus runner, `zetesis-corpus test BATCH`, as the
+  specification of section 11 describes; judges every live contract with
+  elenctic; removes the clingo comparison of the corpus (`zetesis test
+  corpus`, `zetesis-validate`), as the 0.10.0 break allows.
+- Head reviewed: `329791d8a`.
+- Verdict: the runner can judge a different family from elenctic, reject
+  valid witnesses, or pass a case after its deadline.
+- Disposition: all fixed, each with a test where one is honest; one
+  re-review, as findings 1 to 4 are must-fix. All nineteen are counted as
+  caught. The contract reader was also stricter than elenctic: it required
+  an `@expect` without assumptions (fixed with finding 1).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | Scenario assumptions are spelled into the program before `#const` replaces names | Fixed in `62c3facf9`: an assumption naming a program constant is decided, not spelled (no answer set holds it); `SourceBundle::constant_names` (tests) |
+| 2 | P1 | Claims are judged on every shown value, not on the shown literals | Fixed in `691682825`: `Shown` keeps classical literals only, as elenctic does (tests) |
+| 3 | P1 | Claim evaluation does not observe the case's deadline | Fixed in `ca31bbfd0`: queries poll the case token, and a verdict reached after a stop is inconclusive (test) |
+| 4 | P1 | A binding join has no memory bound | Fixed in `ca31bbfd0`: `BindingLimits` bounds the rows; excess is `QueryError::Rows`, inconclusive (test) |
+| 5 | P2 | A failed count is reported before a cost claim's missing objective | Fixed in `691682825`: every claim's precondition is checked first (test) |
+| 6 | P2 | `-f(1+1)` loses its sign | Fixed in `000c17e34`: the operand is evaluated before the sign applies (test) |
+| 7 | P2 | A malformed `@assign` or `where` is taken for a clingcon claim | Fixed in `c93f98764`: `term = integer` lists are read as elenctic reads them (tests) |
+| 8 | P2 | Included files recognize tags with a different rule | Fixed in `c93f98764`: one recognizer, `zetesis_validation::tags::tag_line` (tests) |
+| 9 | P2 | Admission and bundle ceilings read as unsupported or a fault | Fixed in `2fcb026fa`: `FormulaFailure::is_resource_limit`; both are inconclusive (test of the classifier) |
+| 10 | P2 | A stop or value limit while a display is evaluated is a solver fault | Fixed in `2fcb026fa`: inconclusive, by its typed cause |
+| 11 | P2 | Shown terms ignore the caller's value limits | Fixed in `2fcb026fa` (test) |
+| 12 | P2 | An interrupt in the watcher's last sleep is lost | Fixed in `825150f41`: the flag is read again after the run; no honest test of the race |
+| 13 | P2 | A deadline beyond the clock panics | Fixed in `825150f41`: refused before any case, and checked per case (test) |
+| 14 | P2 | The interrupt import does not compile off Linux and macOS | Fixed in `825150f41`: gated; elsewhere an interrupt ends the process. Not compiled for another target here |
+| 15 | P2 | The version-first batch parse accepts a repeated field | Fixed in `916fa65cc`: the strict reading is from the bytes again (test) |
+| 16 | P2 | Query variable numbers can overflow | Fixed in `ca31bbfd0`: refused as a shape error (test) |
+| 17 | P2 | The shown-set index is rebuilt for each claim | Fixed in `691682825`: built once per family |
+| 18 | P2 | The recorder runs clingo on the files, not the bytes hashed | Fixed in `651733a5e`: a snapshot of the hashed bytes; a new recording equals the fixture |
+| 19 | P2 | The elenctic test does not check the process's exit status | Fixed in `4c9caa5ac` |
+
+### Re-review of `73bfd7d17`
+
+- Verdict: the runner could accept a verdict after its deadline, misclassify
+  exhausted allowances, and disagree with elenctic on valid and malformed
+  contracts.
+- Disposition: ten fixed without a further review, as the rule requires;
+  one deferred to the owner (finding 27). All eleven are counted as caught.
+  Every live contract still reads (`zetesis-corpus check`).
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 20 | P1 | A poll samples the clock now and then, so a verdict can be accepted past the deadline | Fixed in `cd581f92f`: the verdict reads the clock against the case's absolute deadline (test) |
+| 21 | P1 | A repeated variable is copied into a query instance before its value limits are checked | Fixed in `50b14db5a`: nodes and text are charged before each copy; a value limit is inconclusive (test) |
+| 22 | P2 | The new ceiling classifier is partial; aggregate ceilings read as refusals | Fixed in `a2855e29d`: `is_resource_limit` is the grounding account's exhaustive classifier; the partial one is removed |
+| 23 | P2 | Each search has a fresh atom allowance, though every family is held to the end | Fixed in `9e451ecf7`: one allowance of display bytes and atoms for the case (test, which fails under the old rule) |
+| 24 | P2 | A cancelled query with no match returns an empty answer | Fixed in `50b14db5a`: the query polls before it scans and at each model (test) |
+| 25 | P2 | `where` hides a missing witness | Fixed in `2aef03827`: the witness is read first (test) |
+| 26 | P2 | A comment in a literal group swallows the terminator, and a `;` in a comment separates a query | Fixed in `2aef03827`: the terminator is on its own line; separators are read from tokens (tests) |
+| 27 | P2 | Contract terms are evaluated with checked arithmetic; elenctic wraps at 32 bits | Deferred to the owner, then done in `77e30c171` on his ruling: contract terms take elenctic's 32-bit wrapping arithmetic (a negative exponent gives 0); program admission stays checked, and refuses a negative exponent by design (`4b4c445b4`) (tests) |
+| 28 | P2 | The fixture's `path` is not checked against the case | Fixed in `c7b6afae6` (test, which fails on a swapped path) |
+| 29 | P2 | An interrupt while the report is written is swallowed | Fixed in `24eab4ddd`: each publication step reads the flag; an interrupt there exits 2. No honest test of the race |
+| 30 | P2 | Overflowing arities wrap in pattern validation | Fixed in `50b14db5a`: checked, a shape error (test) |
+
+### Milestone design review of `8993b7a1b`
+
+A design review at the end of the runner milestone, on the owner's word:
+the runner against its goals and against what a solid, elegant corpus
+runner is. It is a prompted, read-only `codex exec` review, not
+`codex review`; its findings are a list for the owner to rule on, and no
+review follows their fixes. The owner took all seven, in the order 1, 5,
+2, 3, 4, 6, 7.
+
+- Verdict: a solid replacement for the clingo comparison; keep the
+  milestone open until the seven are done.
+- Tally: findings 1 and 5 are defects in code both reviews above passed,
+  so they are counted as slips. Finding 5's exit status for a single
+  interrupt came from the fix for finding 29, which no review read. The
+  other five are design changes, not counted.
+
+| # | Weight | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | must | A malformed literal group passes once equal statements are merged: `@answer-set { a. :- a }` reads as `a` | Fixed in `8d956a161`: each group is parsed once and checked as written, before lowering; separators and variable order come from the same tree (test) |
+| 2 | must | Claims the runner cannot execute lose their meaning; finding 27 | Done in `77e30c171`: `@assign` and `where` claims are typed assignments, refused as clingcon claims; contract terms wrap as elenctic's (tests) |
+| 3 | must | The judge takes a family and an index built apart from it; the report conflates two counts | Done in `662c4f3fa`: the family derives its shown sets and answers witness, cautious and brave questions; the report names answer sets, displays and shown sets apart (tests) |
+| 4 | must | Twenty-two correctness cases with one or two optimal displays have no witness | Done in `574966a7a`: each display is witnessed, upheld by elenctic and by zetesis on the batch; the clingo fixture is recorded again, answers unchanged |
+| 5 | must | A single interrupt exits 2, not 1; the report file is created before the batch loads | Fixed in `33ce95f8b`: the path is checked first, the report is published whole from a synced temporary file, and only a second interrupt fails publication (tests) |
+| 6 | should | A sparse interpretation keeps its whole catalog alive under a small atom charge | Done in `8826e2d37`: one `ModelRetention` ledger for the case charges each catalog once and each selection (tests, one fails under a ledger per search) |
+| 7 | should | Progress names the previous case and repeats the table's rows | Done in `4d5f719f4`: `[position/total] id` as each case starts; outcomes once, in the table (test) |

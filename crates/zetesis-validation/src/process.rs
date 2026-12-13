@@ -251,13 +251,6 @@ impl Capture {
     pub fn stdout_text(&self) -> Result<&str, std::str::Utf8Error> {
         std::str::from_utf8(&self.stdout)
     }
-    /// Strict UTF-8 view of retained standard error.
-    ///
-    /// # Errors
-    /// Returns the first invalid UTF-8 sequence.
-    pub(crate) fn stderr_text(&self) -> Result<&str, std::str::Utf8Error> {
-        std::str::from_utf8(&self.stderr)
-    }
     /// Primary capture fault, without replacing a preceding limit/deadline stop.
     #[must_use]
     pub const fn failure(&self) -> Option<&Failure> {

@@ -800,3 +800,35 @@ fn depth_refusal_retains_encoding_work() {
     assert!(failure.statistics().work > 0);
     assert!(failure.statistics().buffered_bytes > 0);
 }
+
+#[test]
+fn shown_values_list_the_atoms_then_the_terms_as_occurrences() {
+    // `#show a.` shows the term `a` beside the shown atom `a`: two occurrences.
+    let fixture = ObservationFixture::with_directives(
+        Model::new([atom("a", vec![]), atom("p", vec![Value::Number(1)])]).unwrap(),
+        "a. p(1). #show a/0. #show a. #show (1,\"s\").",
+    );
+    let shown: Vec<String> = fixture
+        .view()
+        .shown_values(ValueLimits::default())
+        .unwrap()
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(shown, ["a", "a", "(1,\"s\")"]);
+}
+
+#[test]
+fn shown_terms_are_held_to_the_callers_value_limits() {
+    // `f(g(1))` is deeper than one level, as a term exactly as an atom would be.
+    let fixture = ObservationFixture::with_directives(
+        Model::new([atom("a", vec![])]).unwrap(),
+        "a. #show. #show f(g(1)).",
+    );
+    let shallow = ValueLimits {
+        max_depth: 1,
+        ..ValueLimits::default()
+    };
+    assert!(fixture.view().shown_values(ValueLimits::default()).is_ok());
+    assert!(fixture.view().shown_values(shallow).is_err());
+}

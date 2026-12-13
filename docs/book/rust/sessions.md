@@ -577,6 +577,62 @@ Run it from the checkout root with:
 cargo run --locked -p zetesis-solve --no-default-features --example book-world-view-questions
 ```
 
+## Questions over a complete family
+
+`zetesis_solve::query` answers questions over answer sets already
+enumerated, as elenctic 1.1.0 defines them: `answer` gives the three-valued
+answer to a conjunction of ground literals, and `bindings` lists a query's
+candidate bindings by their answer. A candidate binds every variable so that
+each part without `not` has an instance that some answer set holds, or whose
+contrary one holds; variables may occur at any depth of a term. The functions
+take only `zetesis-core` types and say nothing about how the family was
+produced: the caller establishes that it is complete, and of the range a
+claim reads, every answer set or the optimal ones. An empty family has no
+answer. `bindings` joins the parts' bindings, whose product can be far
+larger than the family: `BindingLimits::rows` bounds every set of bindings
+it holds, and it polls the caller's `Cancellation`; exceeding the allowance
+or being stopped is a `QueryError`, never a smaller answer.
+
+`zetesis_solve::shown_family::ShownFamily::collect` gathers such a family
+from one session together with what each answer set shows. A display is
+the sorted multiset of shown values, atoms as `Atom::shown_value` gives
+them and `#show` terms beside them, with the number of answer sets that
+show it. The family is complete exactly when the session's outcome counts
+as many answer sets as were collected, so an unretained tie, a model limit
+or a cancellation is an `Incomplete` error, never a smaller family. Every
+yielded display is charged its clingo text bytes against a budget, and
+every retained interpretation is charged to the caller's
+`zetesis_core::retention::ModelRetention` ledger: each distinct atom
+catalog once, hidden atoms included, and each selection, against
+`ShownLimits::retained_bytes`. Collections whose families are held
+together share one ledger, so that ceiling bounds them together.
+Optimal selection of a program without an objective covers every answer
+set, and the family says so.
+
+`zetesis_corpus::contract::read` reads the claims these questions answer: a
+corpus program's elenctic contract, from `% @tag` comment lines anywhere in
+the file, recognized as elenctic recognizes them
+(`zetesis_validation::tags::tag_line`). Each claim carries its range and its
+`assuming` scenario; literals
+are read as clingo reads a rule body, one parse per group, and ground terms
+take the value `zetesis_themelios::closed_value` gives them, except that
+integer arithmetic is elenctic's: on 32 bits, wrapping on overflow. A
+contract that elenctic would refuse as misread is refused. A claim about
+clingcon assignments is read whole and typed (`Reading::Assigns`, a
+witness's `assignment`); `Reading::assigns` names such a claim, which
+zetesis, computing no assignment, refuses to judge.
+
+`zetesis_corpus::check::judge` judges one claim against the complete family
+of its range, `Reading::range`, under its scenario; it takes the family
+alone. Shown claims read the family's own shown sets, which
+`ShownFamily::shown_sets` derives once from its displays: each display's
+classical literals, as a set. A count is of distinct shown sets
+(`ShownFamily::shows` for a witness, which must be shown exactly), and
+cautious and brave claims are entailed by `ShownFamily::cautious` or
+`ShownFamily::brave`, the intersection or the union. A cost is clingo's, a maximized level negated.
+An `optimal` or `@cost` claim about a program without an objective cannot
+be judged, as in elenctic.
+
 ## Reuse and identity
 
 ### Projected enumeration

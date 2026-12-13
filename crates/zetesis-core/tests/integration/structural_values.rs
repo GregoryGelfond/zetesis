@@ -288,3 +288,102 @@ fn spelling_cache_is_canonical_at_numeric_and_nullary_boundaries() {
         ));
     }
 }
+
+#[test]
+fn the_preorder_of_a_scalar_is_its_one_node() {
+    assert_eq!(Value::Number(7).preorder().as_ref(), [N::Number(7)]);
+}
+
+#[test]
+fn a_value_is_rebuilt_from_its_preorder() {
+    let nodes = vec![
+        N::Function {
+            name: "f".into(),
+            sign: Sign::Positive,
+            arity: 2,
+        },
+        N::Number(1),
+        N::Function {
+            name: "g".into(),
+            sign: Sign::Negative,
+            arity: 0,
+        },
+    ];
+    let built = Value::from_nodes(nodes, ValueLimits::default()).unwrap();
+    let rebuilt = Value::from_nodes(built.preorder().into_owned(), ValueLimits::default()).unwrap();
+    assert_eq!(rebuilt, built);
+}
+
+#[test]
+fn a_positive_constant_atom_is_shown_as_a_constant() {
+    let atom =
+        zetesis_core::Atom::new(zetesis_core::Predicate::new("q", 0).unwrap(), vec![]).unwrap();
+    assert_eq!(
+        atom.shown_value(ValueLimits::default()).unwrap(),
+        Value::Symbol("q".into())
+    );
+}
+
+#[test]
+fn a_classically_negated_atom_is_shown_as_a_negative_constructor() {
+    let atom = zetesis_core::Atom::new(
+        zetesis_core::Predicate::with_sign("p", 1, Sign::Negative).unwrap(),
+        vec![Value::Number(1)],
+    )
+    .unwrap();
+    let expected = Value::from_nodes(
+        vec![
+            N::Function {
+                name: "p".into(),
+                sign: Sign::Negative,
+                arity: 1,
+            },
+            N::Number(1),
+        ],
+        ValueLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(atom.shown_value(ValueLimits::default()).unwrap(), expected);
+}
+
+fn spelled(nodes: Vec<N>) -> String {
+    Value::from_nodes(nodes, ValueLimits::default())
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn scalars_are_spelled_as_clingo_spells_them() {
+    assert_eq!(Value::Number(-5).to_string(), "-5");
+    assert_eq!(Value::Symbol("a".into()).to_string(), "a");
+    assert_eq!(Value::Infimum.to_string(), "#inf");
+    assert_eq!(Value::Supremum.to_string(), "#sup");
+}
+
+#[test]
+fn a_string_is_spelled_quoted_with_its_escapes() {
+    assert_eq!(
+        Value::String("a\"b\\c\nd".into()).to_string(),
+        r#""a\"b\\c\nd""#
+    );
+}
+
+#[test]
+fn a_negative_constructor_is_spelled_with_a_minus() {
+    let text = spelled(vec![
+        N::Function {
+            name: "p".into(),
+            sign: Sign::Negative,
+            arity: 2,
+        },
+        N::Number(1),
+        N::String("x".into()),
+    ]);
+    assert_eq!(text, r#"-p(1,"x")"#);
+}
+
+#[test]
+fn a_one_element_tuple_keeps_its_comma() {
+    let text = spelled(vec![N::Tuple { arity: 1 }, N::Symbol("a".into())]);
+    assert_eq!(text, "(a,)");
+}

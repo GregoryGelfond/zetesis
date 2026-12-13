@@ -2,6 +2,7 @@
 % @expect sat
 % @cost { 6 }
 % @count optimal 1
+% @optimal { depot(m1,p), depot(m2,q), traversed_by(a,p,1,m1), traversed_by(b,c,1,m2), traversed_by(c,d,1,m2), traversed_by(d,q,1,m2), traversed_by(p,a,1,m1), traversed_by(q,b,1,m2) }
 %
 % m1 tours p -> a -> p from its depot and m2 tours q -> b -> c -> d -> q from its
 % own, for a total cost of 6. The arc d -> b carries a cost of -5, so the

@@ -34,6 +34,7 @@ pedantic = { level = "deny", priority = -1 }
 
 [workspace.dependencies]
 zetesis-bench = { path = "crates/zetesis-bench" }
+zetesis-corpus = { path = "crates/zetesis-corpus" }
 zetesis-presentation = { path = "crates/zetesis-presentation" }
 zetesis-validation = { path = "crates/zetesis-validation" }
 zetesis-solve = { path = "crates/zetesis-solve", default-features = false }

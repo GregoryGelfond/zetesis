@@ -289,6 +289,32 @@ impl ModelView<'_> {
         self.terms.symbols()
     }
 
+    /// The display as values: each shown atom, as [`zetesis_core::Atom::shown_value`]
+    /// gives it, in [`Self::shown_atoms`] order, then each shown term. Equal values
+    /// remain separate occurrences.
+    ///
+    /// Work and allocation are linear in the shown atoms' and terms' nodes.
+    ///
+    /// # Errors
+    /// Refuses a shown atom or term beyond `limits`, or a failed reservation;
+    /// no partial list is returned.
+    pub fn shown_values(
+        &self,
+        limits: zetesis_core::ValueLimits,
+    ) -> Result<Vec<zetesis_core::Value>, zetesis_core::catalog::Error> {
+        use zetesis_core::catalog::Error;
+        let atoms = self.shown_atoms().map(|shown| {
+            shown
+                .to_atom(limits)?
+                .shown_value(limits)
+                .map_err(Error::Value)
+        });
+        let terms = self.shown_terms().iter().map(|term| {
+            crate::structural_value::from_symbol_within(term, limits).map_err(Error::Value)
+        });
+        atoms.chain(terms).collect()
+    }
+
     /// The caller's already evaluated score; absence differs from an empty score.
     #[must_use]
     pub const fn score(&self) -> Option<&Score> {

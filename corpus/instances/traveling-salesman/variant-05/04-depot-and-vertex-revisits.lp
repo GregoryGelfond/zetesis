@@ -2,6 +2,7 @@
 % @expect sat
 % @cost { 3 }
 % @cautious optimal { traversed_by(a,b,1,s1), traversed_by(b,c,1,s1), traversed_by(c,a,1,s1), depot(s1,a) }
+% @optimal { depot(s1,a), tour_time(s1,6), traversed_by(a,b,1,s1), traversed_by(b,c,1,s1), traversed_by(c,a,1,s1), visit_time(a,s1,6), visit_time(b,s1,2), visit_time(c,s1,4) }
 %
 % The 3-cycle a -> b -> c -> a, tour_time 6, with a also s1's depot.
 % max_revisit_interval(a,8) bounds tour_time via the depot (visited_by(a,s1) holds

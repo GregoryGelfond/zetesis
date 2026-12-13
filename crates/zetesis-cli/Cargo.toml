@@ -31,6 +31,7 @@ zetesis-bench.workspace = true
 zetesis-test-support.workspace = true
 zetesis-clingo-support.workspace = true
 zetesis-reference-support.workspace = true
+zetesis-validation.workspace = true
 
 [lints]
 workspace = true

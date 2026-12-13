@@ -42,10 +42,15 @@ impl Fixture {
             fixture.write(&format!("scripts/{name}"), bytes);
             fixture.executable(&format!("scripts/{name}"));
         }
-        // The oracle gate reads the pinned clingo release from this file.
+        // The oracle gate reads the pinned clingo and elenctic releases from
+        // these files.
         fixture.write(
             "validation/clingo-version",
             include_bytes!("../../../../../validation/clingo-version").as_slice(),
+        );
+        fixture.write(
+            "validation/elenctic-version",
+            include_bytes!("../../../../../validation/elenctic-version").as_slice(),
         );
         // The reviewed selections the hardware gate reads from the source tree.
         fixture.write(
@@ -60,7 +65,9 @@ impl Fixture {
         fixture.write("target/coverage/status.txt", b"gate-passed\n");
         fixture.write("target/coverage/floors.tsv", b"workspace\t0\ncli-cpu\t0\n");
         fs::create_dir_all(fixture.root().join("proofs")).unwrap();
-        for role in ["cargo", "rustc", "rustup", "mdbook", "lake", "clingo"] {
+        for role in [
+            "cargo", "rustc", "rustup", "mdbook", "lake", "clingo", "elenctic",
+        ] {
             fixture.tool(&format!("bin/{role}"), role);
         }
         for name in ["llvm-cov", "llvm-profdata"] {

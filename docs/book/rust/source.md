@@ -85,6 +85,25 @@ it returns `Some` for single-source input and `None` for this door, even if a
 canonical carrier has parsed coordinates. Bundle input uses `bundle()`.
 Provenance does not supply the original bytes.
 
+`SourceBundle::load` reads a program and its includes from disk.
+`SourceBundle::load_sealed` builds the same bundle from `SealedSources`,
+bytes the caller has already read, and reads no file: the program prepared
+is then exactly the one whose bytes were recorded, whatever the files hold
+later. It resolves paths lexically against the sealed working directory,
+follows no symbolic link, and refuses a path with no sealed bytes as a
+`NotFound` failure to open it; its limits and refusals are otherwise the
+disk loader's.
+
+`closed_value` gives the value of a closed term read outside any program,
+such as a term in a contract claim, as admission evaluates one: arithmetic
+is folded as clingo folds it, and `-` before a function or constant gives it
+the opposite sign, once its arguments are evaluated (`-f(1+1)` is `-f(2)`).
+Program constants are not substituted. A variable, an external call, a pool
+or an interval has no closed value and is refused.
+`SourceBundle::constant_names` names the constants a bundle's `#const`
+statements define or its options bind, so that a reader of such a term can
+tell where a constant of the program would replace a name.
+
 For migration from the source-only APIs in `v0.2.0`, see
 [the migration notes](#migrating-from-source-only-apis) below.
 
@@ -168,6 +187,10 @@ to that token; moving between phases does not restart it or refresh resource
 allowances. Pass the same token into the subsequent `Session` so its deadline
 continues through enumeration. `FormulaFailure::interruption()` distinguishes
 cancellation and deadline expiry from malformed input or exhausted resources.
+`FormulaFailure::is_resource_limit()` names a configured, allocation or
+host-capacity ceiling at any depth, an input that may be supported but
+needed more than it was allowed. It is the grounding account's own
+exhaustive classification.
 Failure returns no
 partial admitted program and retains the original owner for diagnosis.
 

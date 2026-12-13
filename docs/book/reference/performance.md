@@ -215,8 +215,9 @@ zetesis-bench run --json --report run.json > summary.json
 Benchmarks always collect their required statistics. `solve --stats` is useful
 for investigating one run, but a single duration is not a repeatable comparison.
 See the [benchmark command options](benchmarking.md#run-the-suite) for limits,
-repetition counts and other suites. Use `zetesis test corpus` when you want to
-check answers without conducting a benchmark.
+repetition counts and other suites. Use `zetesis-corpus test BATCH` (see the
+[validation guide](validation.md)) when you want to check answers without
+conducting a benchmark.
 
 The maintained scalability selection is shared by testing and benchmarking:
 

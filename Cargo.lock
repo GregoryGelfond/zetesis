@@ -2006,6 +2006,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "zetesis-corpus"
+version = "0.9.0"
+dependencies = [
+ "clap",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "themelios-program",
+ "themelios-syntax",
+ "zetesis-algebra",
+ "zetesis-core",
+ "zetesis-reference-support",
+ "zetesis-solve",
+ "zetesis-test-support",
+ "zetesis-themelios",
+ "zetesis-validation",
+]
+
+[[package]]
 name = "zetesis-domain"
 version = "0.9.0"
 dependencies = [

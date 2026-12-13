@@ -2,6 +2,8 @@
 % @expect sat
 % @cost { 7 }
 % @count optimal 2
+% @optimal { start(a), traversed_by(a,b,1,s1), traversed_by(a,c,2,s2), traversed_by(b,a,1,s1), traversed_by(c,d,1,s2), traversed_by(d,e,1,s2), traversed_by(e,a,1,s2) }
+% @optimal { start(a), traversed_by(a,b,1,s2), traversed_by(a,c,2,s1), traversed_by(b,a,1,s2), traversed_by(c,d,1,s1), traversed_by(d,e,1,s1), traversed_by(e,a,1,s1) }
 %
 % Two cycles share only the start: a -> b -> a (cost 2) and a -> c -> d -> e -> a
 % (cost 5). A single salesman leaves the start once, so it can enter only one

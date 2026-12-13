@@ -16,12 +16,19 @@ Use the tables below to find a specific capability.
 | Construct canonical ASP and use upstream solve/query vocabulary | `zetesis::{Program, Symbol, program, syntax, analysis, solve, query, prelude}` | [Facade](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis/README.md) |
 | Solve and query a canonical knowledge base | `zetesis::{Solver, Config}`, `zetesis::solve::agent::Agent`, `zetesis::query::AgentReading` | [Programs, answers and queries](agent.md) |
 | Admit ASP source | `zetesis_themelios::{prepare_formula, admit_formula}` and bundle counterparts | [Source preparation](source.md) |
+| Build a bundle from bytes already read, reading no file | `zetesis_themelios::{SourceBundle::load_sealed, SealedSources}` | [Source preparation](source.md) |
+| Evaluate a closed term read outside a program, as admission does | `zetesis_themelios::{closed_value, ClosedTermError}` | [Source preparation](source.md) |
+| Name the constants a bundle defines or binds | `zetesis_themelios::SourceBundle::constant_names` | [Source preparation](source.md) |
 | Prepare or admit a logical formula program | `zetesis_themelios::{prepare_program_formula, admit_program_formula, ProgramAdmissionOptions, PreparedFormula, ProgramSite}` | [Typed formula preparation](source.md#prepare-a-logical-formula-program) |
 | Configure ordinary resource policy | `zetesis_solve::Resources` | [Sessions](sessions.md) |
 | Solve admitted input | `zetesis_solve::{PreparedInput, Session, SessionBuilder, SolveConfig}` | [Sessions](sessions.md) |
 | Count full answer sets or optimal ties | `zetesis_solve::{SessionBuilder::counting, SemanticOutcome::complete_answer_count}` | [Counting](outcomes.md#replace-answer-presentation) |
 | Collect a complete native family | `zetesis_solve::WorldView::collect`, `SessionBuilder::collect`, `WorldViewLimits` | [Completion and output](outcomes.md) |
 | Decide a world-view question without collecting the family | `SessionBuilder::{known, possible, cautious, brave, answer}`, `WorldViewDecision`, `WorldViewVerdict`, `QueryAnswer` | [Deciding questions over the world view](sessions.md#deciding-questions-over-the-world-view) |
+| Answer a ground query or list a query's bindings over a complete family of answer sets | `query::{answer, bindings, BindingLimits, Literal, Pattern, PatternNode, Part, Bindings, QueryError}` | [Questions over a complete family](sessions.md#questions-over-a-complete-family) |
+| Collect a complete family with each answer set's display, counted per display, with the optimum's cost | `shown_family::{ShownFamily, ShownLimits, ShownError}`, `ModelView::shown_values`, `Atom::shown_value` | [Questions over a complete family](sessions.md#questions-over-a-complete-family) |
+| Read a corpus program's contract and judge each claim as elenctic 1.1.0 does | `zetesis_corpus::contract::{read, Contract, Claim, Reading, ContractError}`, `zetesis_corpus::check::{judge, Judgement, CheckError}` | [Questions over a complete family](sessions.md#questions-over-a-complete-family) |
+| Run a corpus batch and judge every program's contract | `zetesis_corpus::test::{run, Request, Report, CaseResult, Outcome}`, `test::view::{table, json}`, `examples::load_sources` | [Validation](../reference/validation.md) |
 | Inspect an answer or interpretation | `AnswerSet`, `zetesis_core::{Interpretation, Model}`, `catalog::{AtomRef, TermRef}` | [Interpretations and atoms](models.md) |
 | Evaluate costs and source displays | `zetesis_objective`, admitted-owner observation APIs | [Costs and shown terms](costs-and-output.md) |
 | Observe execution without parsing statistics text | `ExecutionObserver`, `SolveMeasurements`, `SemanticOutcome` | [Observations and measurements](measurements.md) |
@@ -107,7 +114,6 @@ answer set a session returns is decided by zetesis's own reduct check.
 
 | Task | Public library entry points |
 | --- | --- |
-| Compare the pinned corpus with clingo | `zetesis_validation::corpus_comparison::{Request, run_with_invocation}` |
 | Check fixed backend examples through a command | `zetesis_validation::backend_check::{Request, run}` |
 | Capture a bounded child process | `zetesis_validation::process::{Invocation, Limits, invoke_with_cancellation}` |
 | Measure a bounded corpus schedule | `zetesis_validation::performance::{command::run, matrix::Request}` |

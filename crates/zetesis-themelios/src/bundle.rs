@@ -160,6 +160,37 @@ impl BundleSource {
     }
 }
 
+/// Source bytes already read, by path, from which
+/// [`SourceBundle::load_sealed`] builds a bundle without reading any file, so
+/// that the program solved is the one whose bytes the caller recorded.
+///
+/// Paths are resolved lexically against the working directory given here:
+/// `.` is dropped and `..` removes the preceding component. Unlike the disk
+/// loader, which canonicalizes physical paths, no symbolic link is followed.
+#[derive(Clone, Debug, Default)]
+pub struct SealedSources {
+    working_directory: PathBuf,
+    files: BTreeMap<PathBuf, Vec<u8>>,
+}
+impl SealedSources {
+    /// No sources yet, under `working_directory`, against which relative
+    /// roots, sealed paths and includes resolve first, as against a process's
+    /// working directory. It should be absolute; it need not exist.
+    #[must_use]
+    pub fn new(working_directory: impl AsRef<Path>) -> Self {
+        Self {
+            working_directory: lexical(working_directory.as_ref()),
+            files: BTreeMap::new(),
+        }
+    }
+    /// Seal `bytes` as the content of `path`, replacing any earlier bytes
+    /// sealed at the same resolved path.
+    pub fn insert(&mut self, path: impl AsRef<Path>, bytes: Vec<u8>) {
+        let path = lexical(&self.working_directory.join(path));
+        self.files.insert(path, bytes);
+    }
+}
+
 /// A faithfully parsed original include graph. Canonicalization deduplicates
 /// physical paths; a repeated include still has its own located edge. This
 /// graph records source structure, not the semantics of include evaluation,
@@ -191,6 +222,25 @@ impl SourceBundle {
         &self.constants
     }
 
+    /// Load ordered roots and their include closure from `sources`, reading no
+    /// file. Resolution, limits, parsing and refusals are
+    /// [`Self::load_many`]'s, with the sealed working directory in place of the
+    /// process's and lexical resolution in place of canonicalization. A root or
+    /// include that names no sealed source is refused as an
+    /// [`BundleIoOperation::Open`] failure of kind
+    /// [`io::ErrorKind::NotFound`].
+    ///
+    /// # Errors
+    /// Returns [`Self::load_many`]'s refusals. There is no successful partial
+    /// bundle.
+    pub fn load_sealed<P: AsRef<Path>>(
+        roots: impl IntoIterator<Item = P>,
+        sources: &SealedSources,
+        limits: BundleLimits,
+    ) -> Result<Self, BundleError> {
+        Loader::new(limits, Store::Sealed(sources))?.load_many(roots)
+    }
+
     /// Load one original file and its include closure. See [`Self::load_many`]
     /// for the captured-cwd lookup policy and globally shared resource bounds.
     ///
@@ -215,7 +265,7 @@ impl SourceBundle {
         paths: impl IntoIterator<Item = P>,
         limits: BundleLimits,
     ) -> Result<Self, BundleError> {
-        Loader::new(limits)?.load_many(paths)
+        Loader::new(limits, Store::Disk)?.load_many(paths)
     }
     /// Ordered explicit roots, including repeated occurrences of one source.
     #[must_use]
@@ -246,6 +296,26 @@ impl SourceBundle {
     #[must_use]
     pub fn total_bytes(&self) -> usize {
         self.total_bytes
+    }
+
+    /// The names a `#const` of any of the bundle's files defines, with the
+    /// names bound to it ([`Self::with_constants`]). Preparation replaces
+    /// each such name wherever the program spells it as a term, so no
+    /// answer set holds an atom with it among its arguments. Linear in the
+    /// bundle's statements; a `#const` without a name defines none.
+    #[must_use]
+    pub fn constant_names(&self) -> BTreeSet<String> {
+        let mut names: BTreeSet<String> = self.constants.names().map(str::to_owned).collect();
+        for source in &self.sources {
+            for statement in source.parsed().tree().statements() {
+                if let ast::Statement::Const(constant) = statement
+                    && let Some(name) = constant.name()
+                {
+                    names.insert(name.text().to_owned());
+                }
+            }
+        }
+        names
     }
 }
 
@@ -457,7 +527,15 @@ struct Frame {
     next: usize,
     depth: usize,
 }
-struct Loader {
+/// Where a loader finds source bytes: the filesystem, or bytes already sealed.
+#[derive(Clone, Copy)]
+enum Store<'s> {
+    Disk,
+    Sealed(&'s SealedSources),
+}
+
+struct Loader<'s> {
+    store: Store<'s>,
     limits: BundleLimits,
     bundle: SourceBundle,
     ids: BTreeMap<PathBuf, usize>,
@@ -466,15 +544,19 @@ struct Loader {
     heights: Vec<usize>,
 }
 
-impl Loader {
-    fn new(limits: BundleLimits) -> Result<Self, BundleError> {
-        let working_directory = std::env::current_dir().map_err(|error| BundleError::Io {
-            path: PathBuf::from("."),
-            operation: BundleIoOperation::CurrentDirectory,
-            error,
-            including: None,
-        })?;
+impl<'s> Loader<'s> {
+    fn new(limits: BundleLimits, store: Store<'s>) -> Result<Self, BundleError> {
+        let working_directory = match store {
+            Store::Disk => std::env::current_dir().map_err(|error| BundleError::Io {
+                path: PathBuf::from("."),
+                operation: BundleIoOperation::CurrentDirectory,
+                error,
+                including: None,
+            })?,
+            Store::Sealed(sources) => sources.working_directory.clone(),
+        };
         Ok(Self {
+            store,
             limits,
             bundle: SourceBundle {
                 roots: Vec::new(),
@@ -503,7 +585,7 @@ impl Loader {
                 requested,
                 None,
             )?;
-            let path = canonical(&self.bundle.working_directory.join(requested), None)?;
+            let path = self.canonical(&self.bundle.working_directory.join(requested))?;
             let (index, fresh) = if let Some(index) = self.ids.get(&path) {
                 (*index, false)
             } else {
@@ -610,7 +692,7 @@ impl Loader {
         location: Location,
     ) -> Result<(PathBuf, PathBuf, IncludeResolution), BundleError> {
         let spelling = Path::new(requested);
-        let direct = include_candidate(&self.bundle.working_directory.join(spelling), location);
+        let direct = self.candidate(&self.bundle.working_directory.join(spelling), location);
         match direct {
             Ok(path) => Ok((
                 path,
@@ -629,10 +711,59 @@ impl Loader {
                     .unwrap_or(Path::new(""))
                     .join(spelling);
                 let path =
-                    include_candidate(&self.bundle.working_directory.join(&fallback), location)?;
+                    self.candidate(&self.bundle.working_directory.join(&fallback), location)?;
                 Ok((path, fallback, IncludeResolution::IncludingDirectory))
             }
             Err(error) => Err(error),
+        }
+    }
+
+    /// A root's identity: its canonical physical path on disk, its lexical
+    /// path among sealed sources.
+    fn canonical(&self, path: &Path) -> Result<PathBuf, BundleError> {
+        match self.store {
+            Store::Disk => canonical(path, None),
+            Store::Sealed(_) => Ok(lexical(path)),
+        }
+    }
+
+    /// An include target's identity, if the store has a source there.
+    fn candidate(&self, path: &Path, location: Location) -> Result<PathBuf, BundleError> {
+        match self.store {
+            Store::Disk => include_candidate(path, location),
+            Store::Sealed(sources) => {
+                let path = lexical(path);
+                if sources.files.contains_key(&path) {
+                    Ok(path)
+                } else {
+                    Err(not_sealed(path, Some(location)))
+                }
+            }
+        }
+    }
+
+    /// The source at an identified path, within the byte limits.
+    fn read(
+        &self,
+        path: &Path,
+        id: SourceId,
+        including: Option<Location>,
+    ) -> Result<Source, BundleError> {
+        let used = self.bundle.total_bytes;
+        match self.store {
+            Store::Disk => read_source(path, id, self.limits, used, including),
+            Store::Sealed(sources) => {
+                let bytes = sources
+                    .files
+                    .get(path)
+                    .ok_or_else(|| not_sealed(path.to_path_buf(), including))?;
+                byte_limits(count(bytes.len()), self.limits, used, path, including)?;
+                Source::from_bytes(id, bytes.clone()).map_err(|error| BundleError::Source {
+                    path: path.to_path_buf(),
+                    error,
+                    including,
+                })
+            }
         }
     }
 
@@ -657,13 +788,7 @@ impl Loader {
             path: path.clone(),
             including,
         })?;
-        let source = read_source(
-            &path,
-            SourceId::new(id),
-            self.limits,
-            self.bundle.total_bytes,
-            including,
-        )?;
+        let source = self.read(&path, SourceId::new(id), including)?;
         let parsed = parse(&source, Dialect::Clingo);
         if !parsed.diagnostics().is_empty() {
             return Err(BundleError::Syntax {
@@ -689,6 +814,32 @@ impl Loader {
         self.heights.push(0);
         self.ids.insert(path, index);
         Ok(index)
+    }
+}
+
+/// `path` with `.` dropped and each `..` removing the component before it,
+/// never above the root.
+fn lexical(path: &Path) -> PathBuf {
+    let mut resolved = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                resolved.pop();
+            }
+            other => resolved.push(other),
+        }
+    }
+    resolved
+}
+
+/// The refusal of a path that names no sealed source, as a failure to open it.
+fn not_sealed(path: PathBuf, including: Option<Location>) -> BundleError {
+    BundleError::Io {
+        path,
+        operation: BundleIoOperation::Open,
+        error: io::Error::new(io::ErrorKind::NotFound, "no sealed source at this path"),
+        including,
     }
 }
 

@@ -23,6 +23,27 @@ once; later options and failures are additive.
 The first addition under this rule is `-c`/`--const NAME=VALUE`
 (`Options::constants`, `Options::constant_bindings`, `RunError::Constants`).
 
+### `zetesis test corpus` is removed
+
+Accepted by Gregory Gelfond on 2026-12-12, with the corpus runner
+([corpus-runner.md](corpus-runner.md), section 8): 0.10.0 is a clean break
+from 0.9.0, and no deprecation ships in 0.9.x.
+
+The command compared each correctness program's displays with clingo's. The
+corpus is now judged against each program's elenctic contract by
+`zetesis-corpus test BATCH`, a developer tool that is not installed, and the
+release build is checked against clingo's recorded complete answers by the
+`correctness_answers` test. Removed from `zetesis_cli::testing`:
+
+- `TestCommand::Corpus` and `CorpusOptions`;
+- `Error::Corpus` and `Error::DurationOverflow`, which only the corpus
+  command produced; the failure-document kinds `corpus_preparation` and
+  `duration_overflow` go with them.
+
+`zetesis_validation::corpus_comparison`, the `zetesis-validate` binary and
+`scripts/validate.sh` are removed too; they are outside the four crates of
+the recorded API, and are listed in [debt-removed.md](debt-removed.md).
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's
@@ -30,6 +51,15 @@ The first addition under this rule is `-c`/`--const NAME=VALUE`
   (non-exhaustive).
 - `ParsedSource::with_constants`, `ParsedSource::constants`,
   `SourceBundle::with_constants` and `SourceBundle::constants`.
+- For the corpus runner: `zetesis_solve::query` (`Literal`, `Pattern`,
+  `PatternNode`, `Part`, `Bindings`, `BindingLimits`, `QueryError`,
+  `answer`, `bindings`) and `zetesis_solve::shown_family` (`ShownFamily`,
+  `ShownLimits`, `ShownError`).
+- `zetesis_themelios::SealedSources`, `SourceBundle::load_sealed`,
+  `SourceBundle::constant_names`, `closed_value` and `ClosedTermError`,
+  `ModelView::shown_values` and `FormulaFailure::is_resource_limit`.
+- `zetesis_core::Value::preorder`, `Atom::shown_value` and
+  `zetesis_algebra::Cancellation::until`.
 
 ## Candidates, not yet accepted
 

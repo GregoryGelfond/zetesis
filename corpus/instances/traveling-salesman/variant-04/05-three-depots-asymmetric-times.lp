@@ -1,7 +1,8 @@
 % Scenario 05: Three depots, one customer each, asymmetric edge times and windows.
 % @expect sat
 % @cost { 6 }
-% @note  clingcon leaves the CSP visit-times free, so the optimal class is intractable to enumerate; only the optimal cost is asserted here
+% @note  clingcon leaves the CSP visit-times free, so there the optimal class is intractable to enumerate; under clingo it is the one display below
+% @optimal { depot(s1,a), depot(s2,b), depot(s3,c), tour_time(s1,3), tour_time(s2,4), tour_time(s3,5), traversed_by(a,p,1,s1), traversed_by(b,q,1,s2), traversed_by(c,r,1,s3), traversed_by(p,a,1,s1), traversed_by(q,b,1,s2), traversed_by(r,c,1,s3), visit_time(a,s1,3), visit_time(b,s2,4), visit_time(c,s3,5), visit_time(p,s1,2), visit_time(q,s2,1), visit_time(r,s3,3) }
 %
 % Three disjoint 2-cycles, one per depot-customer pair, with asymmetric out- and
 % back-times so a customer's visit time depends on the traversal direction. Each

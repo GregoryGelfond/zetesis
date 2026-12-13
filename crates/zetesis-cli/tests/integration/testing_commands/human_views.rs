@@ -6,7 +6,6 @@ use std::sync::atomic::AtomicBool;
 
 use zetesis_cli::testing::{self, Completion, Error};
 use zetesis_presentation::{ColorMode, Layout};
-use zetesis_test_support::repository;
 
 fn backend(stats: bool) -> testing::TestCommand {
     let mut arguments = vec![
@@ -132,52 +131,6 @@ fn unlaunched_backend_case_is_recorded_without_a_completed_case_claim() {
     assert!(text.contains("Selected ms:\nunavailable\n"), "{text}");
     assert!(!text.contains("Cases completed"));
     assert!(!diagnostics.is_empty());
-}
-
-#[test]
-fn corpus_report_distinguishes_captured_reference_time_from_unavailable_native_time() {
-    let repo = repository::root();
-    let directory = tempfile::tempdir().unwrap();
-    let report = directory.path().join("report.json");
-    // /usr/bin/false is a controlled refusal producer, not a reference solver.
-    // The reusable workflow still verifies its complete source roster and records
-    // every refused reference; no native execution can be qualified from it.
-    let command = super::command(&[
-        "zetesis",
-        "test",
-        "corpus",
-        "--repo",
-        repo.to_str().unwrap(),
-        "--clingo",
-        "/usr/bin/false",
-        "--stats",
-        "--report",
-        report.to_str().unwrap(),
-    ]);
-    let mut output = Vec::new();
-    let result =
-        testing::execute(&command, Layout::default(), &mut output, &mut Vec::new()).unwrap();
-    assert_eq!(result, Completion::NonPass);
-    let recorded: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(report).unwrap()).unwrap();
-    assert_eq!(recorded["case_count"], 94);
-    assert_eq!(recorded["status_counts"]["reference_error"], 94);
-    assert!(
-        recorded["cases"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|case| case["reference_process"]["elapsed_ms"].is_number()
-                && case.get("native_process").is_none())
-    );
-    let text = String::from_utf8(output).unwrap();
-    assert!(text.contains("Cases recorded"), "{text}");
-    assert!(text.contains("94"), "{text}");
-    assert!(text.contains("reference_error"), "{text}");
-    assert!(text.contains("unavailable"), "{text}");
-    assert!(text.contains("clingo ms"), "{text}");
-    assert!(text.contains("zetesis ms"), "{text}");
-    assert!(!text.contains('\u{1b}'));
 }
 
 #[test]

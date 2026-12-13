@@ -102,6 +102,8 @@ mod terminal_session;
 mod source_session;
 mod session;
 mod world_view;
+pub mod query;
+pub mod shown_family;
 mod projective;
 mod error;
 mod completion;
