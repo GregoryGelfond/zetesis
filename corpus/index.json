@@ -2722,6 +2722,14 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/draw-poker/variant-01/05-two-royal-flushes",
+      "program": "corpus/instances/draw-poker/variant-01/05-two-royal-flushes.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [

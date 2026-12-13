@@ -136,6 +136,18 @@ fn required_symbols_cannot_reclassify_ordinary_models() {
 }
 
 #[test]
+fn an_unscoped_cautious_claim_requires_its_symbols_of_every_answer() {
+    let contract = translate(&["% @expect sat", "% @count 1", "% @cautious { q, p }"]).unwrap();
+    assert_eq!(contract.family(), Family::All);
+    assert_eq!(contract.required_symbols(), ["p", "q"]);
+}
+
+#[test]
+fn an_unscoped_cautious_claim_cannot_join_an_optimal_one() {
+    assert!(translate(&["% @expect sat", "% @cost { 1 }", "% @cautious { p }"]).is_err());
+}
+
+#[test]
 fn satisfiable_annotations_cannot_require_no_models() {
     assert!(translate(&["% @expect sat", "% @count 0"]).is_err());
 }
