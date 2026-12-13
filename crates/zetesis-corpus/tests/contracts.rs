@@ -494,3 +494,10 @@ fn a_where_clause_without_a_witness_is_refused() {
     // elenctic 1.1.0 refuses it: the literal group is missing.
     assert!(clingcon_refuses("@answer-set where { x = 1 }"));
 }
+
+#[test]
+fn a_group_holding_a_second_statement_is_refused() {
+    // `:- a. :- a` is two equal constraints; themelios merges them when it
+    // raises the program, so the count must be read from the syntax.
+    assert!(refused("% @expect sat\n% @answer-set { a. :- a }\n"));
+}

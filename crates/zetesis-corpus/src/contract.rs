@@ -12,10 +12,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use themelios_program::program::Rule;
 use themelios_program::program::{
     Arguments, BodyElement, DefaultNegation, LiteralInner, Relation, Statement,
 };
-use themelios_program::raise::raise_str;
+use themelios_program::raise::raise;
 use themelios_program::term::UnaryOp;
 use themelios_program::{Sign as AtomSign, Term, Variable};
 use themelios_syntax::{Dialect, SyntaxKind, parse_str};
@@ -628,41 +629,38 @@ fn valuations(text: &str, line: usize) -> Result<(), ContractError> {
             "expected at least one `term = integer`, found `{ }`",
         ));
     }
-    let raised = raise_str(&format!(":- {text}\n."), Dialect::Clingo).map_err(|_| unreadable())?;
-    if raised.has_errors() {
-        return Err(unreadable());
-    }
-    let mut statements = raised.program().statements();
-    let (Some(statement), None) = (statements.next(), statements.next()) else {
-        return Err(unreadable());
-    };
-    let Statement::Rule(rule) = statement.get() else {
-        return Err(unreadable());
-    };
+    Group::parse(text)
+        .and_then(|group| group.lowered(|rule| assignments(rule, line)).flatten())
+        .ok_or_else(unreadable)?
+}
+
+/// The assignments of a lowered `term = integer, …` body; `None` when it is
+/// not one.
+fn assignments(rule: &Rule, line: usize) -> Option<Result<(), ContractError>> {
     let mut assigned = BTreeMap::new();
     for element in rule.body().get().elements() {
         let BodyElement::Literal(literal) = element.get() else {
-            return Err(unreadable());
+            return None;
         };
         let LiteralInner::Comparison(comparison) = &literal.inner else {
-            return Err(unreadable());
+            return None;
         };
         let comparison = comparison.get();
         let mut steps = comparison.steps();
         let (DefaultNegation::None, Some((Relation::Eq, right)), None) =
             (literal.negation, steps.next(), steps.next())
         else {
-            return Err(unreadable());
+            return None;
         };
-        let term = closed_value(comparison.first()).map_err(|_| unreadable())?;
+        let term = closed_value(comparison.first()).ok()?;
         let Ok(Value::Number(value)) = closed_value(right) else {
-            return Err(unreadable());
+            return None;
         };
         if *assigned.entry(term).or_insert(value) != value {
-            return Err(fault(line, "a term is assigned more than once"));
+            return Some(Err(fault(line, "a term is assigned more than once")));
         }
     }
-    Ok(())
+    Some(Ok(()))
 }
 
 fn consequences(mode: Mode, head: &[Element], line: usize) -> Result<Reading, ContractError> {
@@ -746,13 +744,19 @@ fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
             ));
         }
     };
-    if separated_by_semicolon(&group.text) {
+    let parsed = Group::parse(&group.text).ok_or_else(|| {
+        fault(
+            line,
+            format!("expected literals, found `{}`", group.text.trim()),
+        )
+    })?;
+    if parsed.separated_by_semicolon() {
         return Err(fault(
             line,
             "query uses a semicolon; separate literals with `,`",
         ));
     }
-    let items = items(&group.text, line)?;
+    let items = parsed.items(&group.text, line)?;
     if items.is_empty() {
         return Err(fault(line, "expected at least one atom, found `{ }`"));
     }
@@ -781,7 +785,7 @@ fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
         )),
         (false, None) => Err(fault(line, "query with variables states no bindings")),
         (false, Some(stated)) => {
-            let order = variable_order(&group.text, line)?;
+            let order = parsed.variable_order(line)?;
             let parts = parts(&items, &order, line)?;
             let bindings = read_bindings(&stated.text, order.len(), line)?;
             Ok(Reading::Bindings {
@@ -794,19 +798,48 @@ fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
     }
 }
 
-/// Whether `;` separates parts of `text`: a semicolon token outside
-/// parentheses, as clingo's lexer reads it, so one in a string or a comment
-/// separates nothing. Text that does not lex is left to the literal reader.
-fn separated_by_semicolon(text: &str) -> bool {
-    let Ok(parse) = parse_str(&format!(":- {text}\n."), Dialect::Clingo) else {
-        return false;
-    };
-    let mut depth = 0i64;
-    parse
-        .syntax()
-        .descendants_with_tokens()
-        .filter_map(themelios_syntax::tree::NodeOrToken::into_token)
-        .any(|token| {
+/// One braced group of a claim, parsed once as the body of a constraint:
+/// `:- text`, its terminator on a line of its own so that a trailing comment
+/// cannot swallow it. Its syntax must be exactly one statement, read before
+/// lowering, since lowering merges equal statements: `a. :- a` is two.
+struct Group {
+    parse: themelios_syntax::parse::Parse<themelios_syntax::ast::Program>,
+}
+
+impl Group {
+    /// The group of `text`; `None` when clingo would not read it as one body.
+    fn parse(text: &str) -> Option<Self> {
+        let parse = parse_str(&format!(":- {text}\n."), Dialect::Clingo).ok()?;
+        (!parse.has_errors() && parse.tree().statements().count() == 1).then_some(Self { parse })
+    }
+
+    /// `read` applied to the lowered rule; `None` when lowering refuses it.
+    fn lowered<T>(&self, read: impl FnOnce(&Rule) -> T) -> Option<T> {
+        let raised = raise(&self.parse);
+        if !raised.diagnostics().is_empty() {
+            return None;
+        }
+        let mut statements = raised.program().statements();
+        let (Some(statement), None) = (statements.next(), statements.next()) else {
+            return None;
+        };
+        let Statement::Rule(rule) = statement.get() else {
+            return None;
+        };
+        Some(read(rule))
+    }
+
+    /// The literals of the group, read as clingo reads a body.
+    fn items(&self, text: &str, line: usize) -> Result<Vec<Item>, ContractError> {
+        self.lowered(|rule| literals(rule, line))
+            .ok_or_else(|| fault(line, format!("expected literals, found `{}`", text.trim())))?
+    }
+
+    /// Whether `;` separates parts: a semicolon token outside parentheses, so
+    /// one in a string or a comment separates nothing.
+    fn separated_by_semicolon(&self) -> bool {
+        let mut depth = 0i64;
+        self.tokens().any(|token| {
             match token.kind() {
                 SyntaxKind::L_PAREN => depth += 1,
                 SyntaxKind::R_PAREN => depth -= 1,
@@ -815,6 +848,35 @@ fn separated_by_semicolon(text: &str) -> bool {
             }
             false
         })
+    }
+
+    /// The named variables in order of first occurrence; `_` is refused.
+    fn variable_order(&self, line: usize) -> Result<BTreeMap<String, usize>, ContractError> {
+        let mut order = BTreeMap::new();
+        for token in self.tokens() {
+            match token.kind() {
+                SyntaxKind::ANONYMOUS => {
+                    return Err(fault(
+                        line,
+                        "anonymous variable in a query: name the variable",
+                    ));
+                }
+                SyntaxKind::VARIABLE => {
+                    let next = order.len();
+                    order.entry(token.text().to_owned()).or_insert(next);
+                }
+                _ => {}
+            }
+        }
+        Ok(order)
+    }
+
+    fn tokens(&self) -> impl Iterator<Item = themelios_syntax::tree::SyntaxToken> {
+        self.parse
+            .syntax()
+            .descendants_with_tokens()
+            .filter_map(themelios_syntax::tree::NodeOrToken::into_token)
+    }
 }
 
 /// One literal of a group: `not` or none, the atom's sign, name and terms.
@@ -825,23 +887,19 @@ struct Item {
     arguments: Vec<Term>,
 }
 
-/// The literals of a comma-separated group, read as clingo reads a body.
+/// The literals of a comma-separated group, read as clingo reads a body;
+/// none for an empty group.
 fn items(text: &str, line: usize) -> Result<Vec<Item>, ContractError> {
     if text.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let unreadable = || fault(line, format!("expected literals, found `{}`", text.trim()));
-    let raised = raise_str(&format!(":- {text}\n."), Dialect::Clingo).map_err(|_| unreadable())?;
-    if raised.has_errors() {
-        return Err(unreadable());
-    }
-    let mut statements = raised.program().statements();
-    let (Some(statement), None) = (statements.next(), statements.next()) else {
-        return Err(unreadable());
-    };
-    let Statement::Rule(rule) = statement.get() else {
-        return Err(unreadable());
-    };
+    Group::parse(text)
+        .ok_or_else(|| fault(line, format!("expected literals, found `{}`", text.trim())))?
+        .items(text, line)
+}
+
+/// The literals of a lowered body.
+fn literals(rule: &Rule, line: usize) -> Result<Vec<Item>, ContractError> {
     rule.body()
         .get()
         .elements()
@@ -887,33 +945,6 @@ fn ground_atom(item: &Item, line: usize) -> Result<Atom, ContractError> {
         .map(|term| closed_value(term).map_err(|error| fault(line, error.to_string())))
         .collect::<Result<Vec<_>, _>>()?;
     Atom::new(predicate(item, line)?, values).map_err(|error| fault(line, format!("{error:?}")))
-}
-
-/// The named variables of a group in order of first occurrence; `_` is refused.
-fn variable_order(text: &str, line: usize) -> Result<BTreeMap<String, usize>, ContractError> {
-    let parse = parse_str(&format!(":- {text}\n."), Dialect::Clingo)
-        .map_err(|_| fault(line, "query too large"))?;
-    let mut order = BTreeMap::new();
-    for token in parse
-        .syntax()
-        .descendants_with_tokens()
-        .filter_map(themelios_syntax::tree::NodeOrToken::into_token)
-    {
-        match token.kind() {
-            SyntaxKind::ANONYMOUS => {
-                return Err(fault(
-                    line,
-                    "anonymous variable in a query: name the variable",
-                ));
-            }
-            SyntaxKind::VARIABLE => {
-                let next = order.len();
-                order.entry(token.text().to_owned()).or_insert(next);
-            }
-            _ => {}
-        }
-    }
-    Ok(order)
 }
 
 /// The parts of a query with variables, refusing a variable bound by no
