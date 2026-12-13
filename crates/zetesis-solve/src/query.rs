@@ -279,6 +279,59 @@ pub fn bindings(
     limits: BindingLimits,
     token: &Cancellation,
 ) -> Result<Option<Bindings>, QueryError> {
+    let count = variable_count(parts)?;
+    if family.is_empty() {
+        return Ok(None);
+    }
+    // A stopped query is never a complete empty result: poll before any
+    // scan, as well as at each admitted row and candidate.
+    token.poll().map_err(QueryError::Stopped)?;
+    let budget = Budget { limits, token };
+    let candidates = candidates(family, parts, count, &budget)?;
+    answered(family, parts, candidates, &budget).map(Some)
+}
+
+/// The join, on shared variables, of the bindings each part without `not`
+/// entertains.
+fn candidates(
+    family: &[Model],
+    parts: &[Part],
+    count: usize,
+    budget: &Budget<'_>,
+) -> Result<BTreeSet<Vec<Option<Value>>>, QueryError> {
+    let mut candidates = BTreeSet::from([vec![None; count]]);
+    for part in parts.iter().filter(|part| !part.negated) {
+        let entertained = entertained(family, &part.pattern, count, budget)?;
+        candidates = join(&candidates, &entertained, budget)?;
+    }
+    Ok(candidates)
+}
+
+/// Each candidate, by the answer of its ground query over `family`.
+fn answered(
+    family: &[Model],
+    parts: &[Part],
+    candidates: BTreeSet<Vec<Option<Value>>>,
+    budget: &Budget<'_>,
+) -> Result<Bindings, QueryError> {
+    let mut found = Bindings::default();
+    for candidate in candidates {
+        budget.token.poll().map_err(QueryError::Stopped)?;
+        let binding: Vec<Value> = candidate.into_iter().flatten().collect();
+        let query = ground_query(parts, &binding, budget.limits.values)?;
+        match answer(family, &query) {
+            Some(QueryAnswer::Yes) => found.yes.push(binding),
+            Some(QueryAnswer::No) => found.no.push(binding),
+            Some(QueryAnswer::Unknown) => found.unknown.push(binding),
+            None => {}
+        }
+    }
+    Ok(found)
+}
+
+/// The number of the query's variables, one past the greatest; each must
+/// occur in a part without `not`.
+fn variable_count(parts: &[Part]) -> Result<usize, QueryError> {
     let count = match parts.iter().flat_map(|part| part.pattern.variables()).max() {
         Some(last) => last.checked_add(1).ok_or(QueryError::Shape)?,
         None => 0,
@@ -288,45 +341,29 @@ pub fn bindings(
         .filter(|part| !part.negated)
         .flat_map(|part| part.pattern.variables())
         .collect();
-    if let Some(variable) = (0..count).find(|variable| !bound.contains(variable)) {
-        return Err(QueryError::Unbound { variable });
+    match (0..count).find(|variable| !bound.contains(variable)) {
+        Some(variable) => Err(QueryError::Unbound { variable }),
+        None => Ok(count),
     }
-    if family.is_empty() {
-        return Ok(None);
-    }
-    // A stopped query is never a complete empty result: poll before any
-    // scan, as well as at each admitted row and candidate.
-    token.poll().map_err(QueryError::Stopped)?;
-    let budget = Budget { limits, token };
-    let mut candidates = BTreeSet::from([vec![None; count]]);
-    for part in parts.iter().filter(|part| !part.negated) {
-        let entertained = entertained(family, &part.pattern, count, &budget)?;
-        candidates = join(&candidates, &entertained, &budget)?;
-    }
-    let limits = limits.values;
-    let mut found = Bindings::default();
-    for candidate in candidates {
-        token.poll().map_err(QueryError::Stopped)?;
-        let binding: Vec<Value> = candidate.into_iter().flatten().collect();
-        let query = parts
-            .iter()
-            .map(|part| {
-                let atom = instance(&part.pattern, &binding, limits)?;
-                Ok(if part.negated {
-                    Literal::not(atom)
-                } else {
-                    Literal::holds(atom)
-                })
+}
+
+/// The ground query of `parts` under `binding`.
+fn ground_query(
+    parts: &[Part],
+    binding: &[Value],
+    limits: ValueLimits,
+) -> Result<Vec<Literal>, QueryError> {
+    parts
+        .iter()
+        .map(|part| {
+            let atom = instance(&part.pattern, binding, limits)?;
+            Ok(if part.negated {
+                Literal::not(atom)
+            } else {
+                Literal::holds(atom)
             })
-            .collect::<Result<Vec<_>, QueryError>>()?;
-        match answer(family, &query) {
-            Some(QueryAnswer::Yes) => found.yes.push(binding),
-            Some(QueryAnswer::No) => found.no.push(binding),
-            Some(QueryAnswer::Unknown) => found.unknown.push(binding),
-            None => {}
-        }
-    }
-    Ok(Some(found))
+        })
+        .collect()
 }
 
 /// A truth value in one answer set, ordered so that a conjunction is the
@@ -385,6 +422,16 @@ impl Budget<'_> {
     }
 }
 
+/// The predicate of opposite sign, whose atoms are an atom's contraries.
+fn contrary(predicate: &Predicate) -> Result<Predicate, QueryError> {
+    let opposite = match predicate.sign() {
+        Sign::Positive => Sign::Negative,
+        Sign::Negative => Sign::Positive,
+    };
+    Predicate::with_sign(predicate.name(), predicate.arity(), opposite)
+        .map_err(QueryError::Construction)
+}
+
 /// The bindings of `pattern`'s variables under which some answer set holds
 /// its instance or the instance's contrary.
 fn entertained(
@@ -393,34 +440,39 @@ fn entertained(
     count: usize,
     budget: &Budget<'_>,
 ) -> Result<BTreeSet<Vec<Option<Value>>>, QueryError> {
-    let limits = budget.limits.values;
-    let opposite = match pattern.predicate.sign() {
-        Sign::Positive => Sign::Negative,
-        Sign::Negative => Sign::Positive,
-    };
-    let contrary = Predicate::with_sign(
-        pattern.predicate.name(),
-        pattern.predicate.arity(),
-        opposite,
-    )
-    .map_err(QueryError::Construction)?;
+    let contrary = contrary(&pattern.predicate)?;
     let mut found = BTreeSet::new();
     for model in family {
         budget.token.poll().map_err(QueryError::Stopped)?;
         for predicate in [&pattern.predicate, &contrary] {
-            for atom in model.atoms().of_predicate(predicate) {
-                let atom = atom
-                    .to_atom(limits)
-                    .map_err(|fault| QueryError::Model(ModelError::Catalog(fault)))?;
-                let mut binding = vec![None; count];
-                if unify_atom(pattern, &atom, &mut binding, limits)? && !found.contains(&binding) {
-                    budget.admit(found.len())?;
-                    found.insert(binding);
-                }
-            }
+            matches(model, predicate, pattern, count, budget, &mut found)?;
         }
     }
     Ok(found)
+}
+
+/// Add to `found` the bindings under which `pattern` unifies with an atom of
+/// `predicate` in `model`.
+fn matches(
+    model: &Model,
+    predicate: &Predicate,
+    pattern: &Pattern,
+    count: usize,
+    budget: &Budget<'_>,
+    found: &mut BTreeSet<Vec<Option<Value>>>,
+) -> Result<(), QueryError> {
+    let limits = budget.limits.values;
+    for atom in model.atoms().of_predicate(predicate) {
+        let atom = atom
+            .to_atom(limits)
+            .map_err(|fault| QueryError::Model(ModelError::Catalog(fault)))?;
+        let mut binding = vec![None; count];
+        if unify_atom(pattern, &atom, &mut binding, limits)? && !found.contains(&binding) {
+            budget.admit(found.len())?;
+            found.insert(binding);
+        }
+    }
+    Ok(())
 }
 
 fn unify_atom(
