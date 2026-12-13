@@ -1,6 +1,7 @@
 # zetesis-bench: a design proposal
 
-Status: proposed, for the owner's ruling; nothing here is built. Readers are
+Status: accepted by the owner on 2026-12-13, with every recommendation of
+section 12; nothing here is built yet. Readers are
 assumed to know ruling 0009 (the performance mandate), the corpus of ruling
 0018 and the [corpus runner](corpus-runner.md).
 
@@ -426,6 +427,8 @@ so no gate loses its measurement in between.
 - Linux and macOS, as the process layer requires.
 
 ## 12. Decisions for the owner
+
+Ruled on 2026-12-13: the owner accepted the recommendation in each item.
 
 1. **The configuration format.** TOML, one file per run, as sketched in
    section 4. *Recommended.*
