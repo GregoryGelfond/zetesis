@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 179 |
+| Defects the review caught | 181 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -566,3 +566,18 @@ review follows their fixes. The owner took all seven, in the order 1, 5,
 | 5 | must | A single interrupt exits 2, not 1; the report file is created before the batch loads | Fixed in `33ce95f8b`: the path is checked first, the report is published whole from a synced temporary file, and only a second interrupt fails publication (tests) |
 | 6 | should | A sparse interpretation keeps its whole catalog alive under a small atom charge | Done in `8826e2d37`: one `ModelRetention` ledger for the case charges each catalog once and each selection (tests, one fails under a ledger per search) |
 | 7 | should | Progress names the previous case and repeats the table's rows | Done in `4d5f719f4`: `[position/total] id` as each case starts; outcomes once, in the table (test) |
+
+## 13. `perf/clingo6-lessons/wp-01-older-crap`
+
+Long functions older than the runner, split to keep each under the
+measured complexity bound, with the tests mutation asked for.
+
+- Head reviewed: `4ad720682ea6b4f046fb0b3ada1748c3a66678fe`.
+- Verdict: the cache change makes acceptance of an annotated include depend
+  on batch order.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | A cached file is not checked again when a later case includes it; a hand-edited index can name an annotated domain file as a program | Fixed in `46741fe97`: the check on every use is restored; both orders are tested, and the earlier order fails under the mutant that survived |
+| 2 | P3 | The add refusal tests accept a panic's exit status | Fixed in `46741fe97`: both require exit 2 |
+
