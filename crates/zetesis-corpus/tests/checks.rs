@@ -183,3 +183,19 @@ fn a_shown_number_does_not_distinguish_shown_sets() {
     // literals; elenctic 1.1.0 counts 2.
     assert!(holds("{a;b}. #show a/0. #show 1 : b.", "@count 2"));
 }
+
+#[test]
+fn a_negated_function_pattern_binds_only_negated_instances() {
+    // elenctic 1.1.0 passes the first claim on this program.
+    let program = "p(-f(1)). p(f(2)).";
+    assert!(holds(program, "@query yes { p(-f(X)) } = { 1 }"));
+    assert!(!holds(program, "@query yes { p(-f(X)) } = { 1, 2 }"));
+}
+
+#[test]
+fn a_tuple_pattern_binds_its_variable_where_the_rest_matches() {
+    // elenctic 1.1.0 passes the first claim on this program.
+    let program = "q((a,b)). q((c,d)).";
+    assert!(holds(program, "@query yes { q((X, b)) } = { a }"));
+    assert!(!holds(program, "@query yes { q((X, b)) } = { a, c }"));
+}

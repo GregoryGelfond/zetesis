@@ -655,3 +655,9 @@ fn the_model_tag_is_refused_with_its_spelling() {
     let error = read("% @expect sat\n% @model { a }\n").unwrap_err();
     assert!(error.to_string().contains("`@answer-set`"), "{error}");
 }
+
+#[test]
+fn arithmetic_over_a_query_variable_is_refused() {
+    // elenctic 1.1.0: "arithmetic over a variable or undefined has no value".
+    assert!(refused("% @expect sat\n% @query yes { p(X+1) } = { 1 }\n"));
+}

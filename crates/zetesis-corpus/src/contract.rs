@@ -255,6 +255,26 @@ impl fmt::Display for ContractError {
 }
 impl std::error::Error for ContractError {}
 
+/// Each block's claim, in written order, and the declared solver, clingo
+/// when none is; notes are skipped.
+fn claims_and_solver(blocks: &[Block]) -> Result<(Vec<Claim>, Solver), ContractError> {
+    let mut claims = Vec::new();
+    let mut solver = None;
+    for block in blocks {
+        match block.tag.as_str() {
+            "note" => {}
+            "elenctic" => {
+                let declared = directive(block)?;
+                if solver.replace(declared).is_some() {
+                    return Err(fault(block.line, "solver declared more than once"));
+                }
+            }
+            _ => claims.push(claim(block)?),
+        }
+    }
+    Ok((claims, solver.unwrap_or_default()))
+}
+
 /// The contract of the program `text`; `None` when it has no contract tag,
 /// as elenctic reads a file without one as a library, not a case.
 ///
@@ -271,21 +291,7 @@ pub fn read(text: &str) -> Result<Option<Contract>, ContractError> {
     {
         return Ok(None);
     }
-    let mut claims = Vec::new();
-    let mut solver = None;
-    for block in &blocks {
-        match block.tag.as_str() {
-            "note" => {}
-            "elenctic" => {
-                let declared = directive(block)?;
-                if solver.replace(declared).is_some() {
-                    return Err(fault(block.line, "solver declared more than once"));
-                }
-            }
-            _ => claims.push(claim(block)?),
-        }
-    }
-    let solver = solver.unwrap_or_default();
+    let (claims, solver) = claims_and_solver(&blocks)?;
     if solver == Solver::Clingo
         && let Some(claim) = claims.iter().find(|claim| claim.reading.assigns())
     {
@@ -491,39 +497,66 @@ fn directive(block: &Block) -> Result<Solver, ContractError> {
 
 fn claim(block: &Block) -> Result<Claim, ContractError> {
     let line = block.line;
-    if !KNOWN.contains(&block.tag.as_str()) {
-        let hint = if block.tag == "model" {
-            "; the tag is spelled `@answer-set`"
-        } else {
-            ""
-        };
-        return Err(fault(line, format!("unknown tag `@{}`{hint}", block.tag)));
-    }
+    known_tag(&block.tag, line)?;
     let words = elements(&block.payload).ok_or_else(|| fault(line, "unclosed brace"))?;
-    let (head, assumed) = after(&words, "assuming", line)?;
+    let (head, scenario) = scenario(&words, line)?;
+    Ok(Claim {
+        reading: reading(&block.tag, head, line)?,
+        scenario,
+        line,
+    })
+}
+
+/// Refuse a tag elenctic does not know, before anything else of its line.
+fn known_tag(tag: &str, line: usize) -> Result<(), ContractError> {
+    if KNOWN.contains(&tag) {
+        return Ok(());
+    }
+    let hint = if tag == "model" {
+        "; the tag is spelled `@answer-set`"
+    } else {
+        ""
+    };
+    Err(fault(line, format!("unknown tag `@{tag}`{hint}")))
+}
+
+/// A claim's elements before `assuming`, and its scenario: the assumptions,
+/// sorted and without repetition.
+fn scenario(
+    words: &[Element],
+    line: usize,
+) -> Result<(&[Element], Vec<Assumption>), ContractError> {
+    let (head, assumed) = after(words, "assuming", line)?;
     let mut scenario = match assumed {
         Some(group) => assumptions(&group.text, line)?,
         None => Vec::new(),
     };
     scenario.sort();
     scenario.dedup();
-    let reading = match block.tag.as_str() {
-        "expect" => expect(head, line)?,
-        "count" => count(head, line)?,
-        "cost" => cost(head, line)?,
-        "answer-set" => witness(head, None, line)?,
-        "optimal" => witness(head, Some(Range::Optimal), line)?,
-        "cautious" => consequences(Mode::Cautious, head, line)?,
-        "brave" => consequences(Mode::Brave, head, line)?,
-        "query" => query(head, line)?,
-        "assign" => assign(head, line)?,
-        other => return Err(fault(line, format!("unknown tag `@{other}`"))),
-    };
-    Ok(Claim {
-        reading,
-        scenario,
-        line,
-    })
+    Ok((head, scenario))
+}
+
+/// The reading of a known tag's head.
+fn reading(tag: &str, head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    match tag {
+        "expect" => expect(head, line),
+        "count" => count(head, line),
+        "cost" => cost(head, line),
+        "query" => query(head, line),
+        "assign" => assign(head, line),
+        _ => shown_reading(tag, head, line),
+    }
+}
+
+/// The reading of a tag that names shown sets: a witness or consequences.
+fn shown_reading(tag: &str, head: &[Element], line: usize) -> Result<Reading, ContractError> {
+    match tag {
+        "answer-set" => witness(head, None, line),
+        "optimal" => witness(head, Some(Range::Optimal), line),
+        "cautious" => consequences(Mode::Cautious, head, line),
+        "brave" => consequences(Mode::Brave, head, line),
+        other => Err(fault(line, format!("unknown tag `@{other}`"))),
+    }
 }
 
 /// Split a trailing `word { … }` off a claim's elements.
@@ -738,71 +771,29 @@ fn assumptions(text: &str, line: usize) -> Result<Vec<Assumption>, ContractError
 
 fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
     let (range, rest) = range(head);
-    let rest = match rest {
-        [claim @ .., braced, stop] if braced.braced && stop.is(".") => &rest[..=claim.len()],
-        _ => rest,
-    };
-    let (word, group, bindings) = match rest {
-        [word, group] if !word.braced && group.braced => (word, group, None),
-        [word, group, equals, stated]
-            if !word.braced && group.braced && equals.is("=") && stated.braced =>
-        {
-            (word, group, Some(stated))
-        }
-        _ => {
-            return Err(fault(
-                line,
-                format!(
-                    "expected `ANSWER {{ query }}` or `ANSWER {{ query }} = {{ bindings }}`, found `{}`",
-                    shown(rest)
-                ),
-            ));
-        }
-    };
-    let answer = match word.text.as_str() {
-        "yes" => QueryAnswer::Yes,
-        "no" => QueryAnswer::No,
-        "unknown" => QueryAnswer::Unknown,
-        other => {
-            return Err(fault(
-                line,
-                format!("expected `yes`, `no`, or `unknown`, found `{other}`"),
-            ));
-        }
-    };
-    let parsed = Group::parse(&group.text).ok_or_else(|| {
-        fault(
-            line,
-            format!("expected literals, found `{}`", group.text.trim()),
-        )
-    })?;
-    if parsed.separated_by_semicolon() {
-        return Err(fault(
-            line,
-            "query uses a semicolon; separate literals with `,`",
-        ));
-    }
-    let items = parsed.items(&group.text, line)?;
-    if items.is_empty() {
-        return Err(fault(line, "expected at least one atom, found `{ }`"));
-    }
+    let (word, group, stated) = query_shape(without_stop(rest), line)?;
+    let answer = answer_word(&word.text, line)?;
+    let (parsed, items) = query_items(&group.text, line)?;
+    query_reading(answer, range, &parsed, &items, stated, line)
+}
+
+/// A ground query without bindings, or a query with variables and the
+/// bindings it states; any other pairing is refused.
+fn query_reading(
+    answer: QueryAnswer,
+    range: Range,
+    parsed: &Group,
+    items: &[Item],
+    stated: Option<&Element>,
+    line: usize,
+) -> Result<Reading, ContractError> {
     let ground = items
         .iter()
         .all(|item| item.arguments.iter().all(Term::is_ground));
-    match (ground, bindings) {
+    match (ground, stated) {
         (true, None) => Ok(Reading::Query {
             answer,
-            literals: items
-                .iter()
-                .map(|item| {
-                    let atom = ground_atom(item, line)?;
-                    Ok(if item.negated {
-                        Literal::not(atom)
-                    } else {
-                        Literal::holds(atom)
-                    })
-                })
-                .collect::<Result<_, ContractError>>()?,
+            literals: ground_literals(items, line)?,
             range,
         }),
         (true, Some(_)) => Err(fault(
@@ -812,16 +803,89 @@ fn query(head: &[Element], line: usize) -> Result<Reading, ContractError> {
         (false, None) => Err(fault(line, "query with variables states no bindings")),
         (false, Some(stated)) => {
             let order = parsed.variable_order(line)?;
-            let parts = parts(&items, &order, line)?;
-            let bindings = read_bindings(&stated.text, order.len(), line)?;
             Ok(Reading::Bindings {
                 answer,
-                parts,
-                bindings,
+                parts: parts(items, &order, line)?,
+                bindings: read_bindings(&stated.text, order.len(), line)?,
                 range,
             })
         }
     }
+}
+
+/// A query's elements without a final `.` after its last group.
+fn without_stop(rest: &[Element]) -> &[Element] {
+    match rest {
+        [claim @ .., braced, stop] if braced.braced && stop.is(".") => &rest[..=claim.len()],
+        _ => rest,
+    }
+}
+
+/// A query's answer word, its literal group and its stated bindings, if any:
+/// `ANSWER { query }` or `ANSWER { query } = { bindings }`.
+fn query_shape(
+    rest: &[Element],
+    line: usize,
+) -> Result<(&Element, &Element, Option<&Element>), ContractError> {
+    match rest {
+        [word, group] if !word.braced && group.braced => Ok((word, group, None)),
+        [word, group, equals, stated]
+            if !word.braced && group.braced && equals.is("=") && stated.braced =>
+        {
+            Ok((word, group, Some(stated)))
+        }
+        _ => Err(fault(
+            line,
+            format!(
+                "expected `ANSWER {{ query }}` or `ANSWER {{ query }} = {{ bindings }}`, found `{}`",
+                shown(rest)
+            ),
+        )),
+    }
+}
+
+fn answer_word(word: &str, line: usize) -> Result<QueryAnswer, ContractError> {
+    match word {
+        "yes" => Ok(QueryAnswer::Yes),
+        "no" => Ok(QueryAnswer::No),
+        "unknown" => Ok(QueryAnswer::Unknown),
+        other => Err(fault(
+            line,
+            format!("expected `yes`, `no`, or `unknown`, found `{other}`"),
+        )),
+    }
+}
+
+/// A query group read once: its syntax and its literals, at least one, with
+/// no `;` token.
+fn query_items(text: &str, line: usize) -> Result<(Group, Vec<Item>), ContractError> {
+    let parsed = Group::parse(text)
+        .ok_or_else(|| fault(line, format!("expected literals, found `{}`", text.trim())))?;
+    if parsed.separated_by_semicolon() {
+        return Err(fault(
+            line,
+            "query uses a semicolon; separate literals with `,`",
+        ));
+    }
+    let items = parsed.items(text, line)?;
+    if items.is_empty() {
+        return Err(fault(line, "expected at least one atom, found `{ }`"));
+    }
+    Ok((parsed, items))
+}
+
+fn ground_literals(items: &[Item], line: usize) -> Result<Vec<Literal>, ContractError> {
+    items
+        .iter()
+        .map(|item| {
+            let atom = ground_atom(item, line)?;
+            Ok(if item.negated {
+                Literal::not(atom)
+            } else {
+                Literal::holds(atom)
+            })
+        })
+        .collect()
 }
 
 /// One braced group of a claim, parsed once as the body of a constraint:
@@ -966,6 +1030,26 @@ fn ground_atom(item: &Item, line: usize) -> Result<Atom, ContractError> {
     Atom::new(predicate(item, line)?, values).map_err(|error| fault(line, format!("{error:?}")))
 }
 
+/// One literal of a query with variables, as a pattern part.
+fn part(item: &Item, order: &BTreeMap<String, usize>, line: usize) -> Result<Part, ContractError> {
+    let arguments = item
+        .arguments
+        .iter()
+        .map(|term| {
+            let mut nodes = Vec::new();
+            pattern_nodes(term, order, &mut nodes, line)?;
+            Ok(nodes)
+        })
+        .collect::<Result<Vec<_>, ContractError>>()?;
+    let pattern = Pattern::new(predicate(item, line)?, arguments)
+        .map_err(|error| fault(line, error.to_string()))?;
+    Ok(if item.negated {
+        Part::not(pattern)
+    } else {
+        Part::holds(pattern)
+    })
+}
+
 /// The parts of a query with variables, refusing a variable bound by no
 /// part without `not`.
 fn parts(
@@ -975,24 +1059,7 @@ fn parts(
 ) -> Result<Vec<Part>, ContractError> {
     let parts = items
         .iter()
-        .map(|item| {
-            let arguments = item
-                .arguments
-                .iter()
-                .map(|term| {
-                    let mut nodes = Vec::new();
-                    pattern_nodes(term, order, &mut nodes, line)?;
-                    Ok(nodes)
-                })
-                .collect::<Result<Vec<_>, ContractError>>()?;
-            let pattern = Pattern::new(predicate(item, line)?, arguments)
-                .map_err(|error| fault(line, error.to_string()))?;
-            Ok(if item.negated {
-                Part::not(pattern)
-            } else {
-                Part::holds(pattern)
-            })
-        })
+        .map(|item| part(item, order, line))
         .collect::<Result<Vec<_>, ContractError>>()?;
     let bound: BTreeSet<&String> = items
         .iter()
@@ -1015,6 +1082,14 @@ fn parts(
     Ok(parts)
 }
 
+/// The refusal of a non-ground term that is no function, tuple or variable.
+fn no_one_value(line: usize) -> ContractError {
+    fault(
+        line,
+        "arithmetic with a variable, a pool, an interval or an external call has no one value",
+    )
+}
+
 /// A term's preorder pattern nodes: ground subterms evaluated, variables
 /// numbered, functions and tuples kept. Recursion is bounded by the parser's
 /// nesting limit.
@@ -1029,47 +1104,41 @@ fn pattern_nodes(
         nodes.extend(value.preorder().iter().cloned().map(PatternNode::Value));
         return Ok(());
     }
-    let function = |name: String, sign: Sign, arguments: &[Term], nodes: &mut Vec<PatternNode>| {
-        nodes.push(PatternNode::Value(ValueNode::Function {
-            name,
-            sign,
-            arity: arguments.len(),
-        }));
-        arguments
-            .iter()
-            .try_for_each(|argument| pattern_nodes(argument, order, nodes, line))
-    };
-    match term {
+    let (head, arguments) = match term {
         Term::Variable(Variable::Named(name)) => {
             let number = order
                 .get(name.as_str())
                 .ok_or_else(|| fault(line, format!("unread variable `{}`", name.as_str())))?;
             nodes.push(PatternNode::Variable(*number));
-            Ok(())
+            return Ok(());
         }
-        Term::Function { name, arguments } => {
-            function(name.as_str().to_owned(), Sign::Positive, arguments, nodes)
-        }
+        Term::Tuple(items) => (ValueNode::Tuple { arity: items.len() }, items.as_slice()),
+        _ => function_head(term).ok_or_else(|| no_one_value(line))?,
+    };
+    nodes.push(PatternNode::Value(head));
+    arguments
+        .iter()
+        .try_for_each(|argument| pattern_nodes(argument, order, nodes, line))
+}
+
+/// The function node and arguments of a function, or of `-` before one.
+fn function_head(term: &Term) -> Option<(ValueNode, &[Term])> {
+    let (sign, function) = match term {
         Term::UnaryOperation {
             operator: UnaryOp::Negate,
             argument,
-        } if matches!(argument.as_ref(), Term::Function { .. }) => {
-            let Term::Function { name, arguments } = argument.as_ref() else {
-                return Err(fault(line, "expected a function"));
-            };
-            function(name.as_str().to_owned(), Sign::Negative, arguments, nodes)
-        }
-        Term::Tuple(items) => {
-            nodes.push(PatternNode::Value(ValueNode::Tuple { arity: items.len() }));
-            items
-                .iter()
-                .try_for_each(|item| pattern_nodes(item, order, nodes, line))
-        }
-        _ => Err(fault(
-            line,
-            "arithmetic with a variable, a pool, an interval or an external call has no one value",
-        )),
-    }
+        } => (Sign::Negative, argument.as_ref()),
+        _ => (Sign::Positive, term),
+    };
+    let Term::Function { name, arguments } = function else {
+        return None;
+    };
+    let head = ValueNode::Function {
+        name: name.as_str().to_owned(),
+        sign,
+        arity: arguments.len(),
+    };
+    Some((head, arguments.as_slice()))
 }
 
 /// `{ t, … }` for one variable, `{ (t1, t2), … }` for several.
@@ -1150,23 +1219,34 @@ fn extent(nodes: &[ValueNode]) -> Option<usize> {
 
 /// elenctic's preconditions on the claims together.
 fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
-    let expects: Vec<&Claim> = claims
-        .iter()
-        .filter(|claim| {
-            claim.scenario.is_empty() && matches!(claim.reading, Reading::Expect { .. })
-        })
-        .collect();
-    // elenctic requires some `@expect`, of any scenario, and at most one
-    // without assumptions.
-    if !claims
-        .iter()
-        .any(|claim| matches!(claim.reading, Reading::Expect { .. }))
-    {
+    one_expectation(claims)?;
+    let counts = consistent_claims(claims)?;
+    optimal_within_all(claims, &counts)
+}
+
+/// elenctic requires some `@expect`, of any scenario, and at most one
+/// without assumptions.
+fn one_expectation(claims: &[Claim]) -> Result<(), ContractError> {
+    let expects = |claim: &&Claim| matches!(claim.reading, Reading::Expect { .. });
+    if !claims.iter().any(|claim| expects(&claim)) {
         return Err(fault(0, "missing `@expect`"));
     }
-    if let [_, again, ..] = expects.as_slice() {
+    let unassumed: Vec<&Claim> = claims
+        .iter()
+        .filter(|claim| claim.scenario.is_empty())
+        .filter(expects)
+        .collect();
+    if let [_, again, ..] = unassumed.as_slice() {
         return Err(fault(again.line, "`@expect` given more than once"));
     }
+    Ok(())
+}
+
+/// Each claim agrees with its scenario's `@expect`, and each scenario and
+/// range has at most one `@count`; the counts, by scenario and range.
+fn consistent_claims(
+    claims: &[Claim],
+) -> Result<BTreeMap<(&[Assumption], Range), u64>, ContractError> {
     let expecting = |satisfiable: bool| -> BTreeSet<&[Assumption]> {
         claims
             .iter()
@@ -1175,23 +1255,38 @@ fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
             .collect()
     };
     let (unsat, sat) = (expecting(false), expecting(true));
-    let mut counts: BTreeMap<(&[Assumption], Range), u64> = BTreeMap::new();
+    let mut counts = BTreeMap::new();
     for claim in claims {
         let scenario = claim.scenario.as_slice();
-        let denies = matches!(claim.reading, Reading::Count { count: 0, .. });
-        let admitted = denies || matches!(claim.reading, Reading::Expect { .. });
-        if unsat.contains(scenario) && !admitted {
-            return Err(fault(claim.line, "answer-set claim under `@expect unsat`"));
-        }
-        if sat.contains(scenario) && denies {
-            return Err(fault(claim.line, "`@count 0` contradicts `@expect sat`"));
-        }
+        agrees_with_expectation(claim, unsat.contains(scenario), sat.contains(scenario))?;
         if let Reading::Count { count, range } = claim.reading
             && counts.insert((scenario, range), count).is_some()
         {
             return Err(fault(claim.line, "`@count` given more than once"));
         }
     }
+    Ok(counts)
+}
+
+/// Under `@expect unsat` only `@expect` and `@count 0` are admitted; under
+/// `@expect sat`, `@count 0` is refused.
+fn agrees_with_expectation(claim: &Claim, unsat: bool, sat: bool) -> Result<(), ContractError> {
+    let denies = matches!(claim.reading, Reading::Count { count: 0, .. });
+    let admitted = denies || matches!(claim.reading, Reading::Expect { .. });
+    if unsat && !admitted {
+        return Err(fault(claim.line, "answer-set claim under `@expect unsat`"));
+    }
+    if sat && denies {
+        return Err(fault(claim.line, "`@count 0` contradicts `@expect sat`"));
+    }
+    Ok(())
+}
+
+/// No `@count optimal` exceeds its scenario's `@count`.
+fn optimal_within_all(
+    claims: &[Claim],
+    counts: &BTreeMap<(&[Assumption], Range), u64>,
+) -> Result<(), ContractError> {
     for claim in claims {
         if let Reading::Count {
             count,
@@ -1217,35 +1312,45 @@ fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
 ///
 /// Work and space are linear in the term's nodes.
 fn contract_value(term: &Term) -> Result<Value, zetesis_themelios::ClosedTermError> {
-    let number = |term: &Term| match term {
-        Term::Symbolic(Symbol::Number(number)) => Some(*number),
-        _ => None,
-    };
     let folded = term.clone().fold(|parts| {
-        let value = match &parts {
-            TermParts::UnaryOperation { operator, argument } => {
-                number(argument).map(|operand| match operator {
-                    UnaryOp::Negate => operand.wrapping_neg(),
-                    UnaryOp::BitwiseNot => !operand,
-                })
-            }
-            TermParts::Absolute(inner) => number(inner).map(i32::wrapping_abs),
-            TermParts::BinaryOperation {
-                operator,
-                left,
-                right,
-            } => match (number(left), number(right)) {
-                (Some(left), Some(right)) => wrapping(*operator, left, right),
-                _ => None,
-            },
-            _ => None,
-        };
-        value.map_or_else(
+        wrapped(&parts).map_or_else(
             || Term::from(parts),
             |value| Term::Symbolic(Symbol::Number(value)),
         )
     });
     closed_value(&folded)
+}
+
+fn number(term: &Term) -> Option<i32> {
+    match term {
+        Term::Symbolic(Symbol::Number(number)) => Some(*number),
+        _ => None,
+    }
+}
+
+/// The number an operation on numbers folds to, with clingo's 32-bit
+/// arithmetic; `None` for any other part or an operation without a value.
+fn wrapped(parts: &TermParts<Term>) -> Option<i32> {
+    match parts {
+        TermParts::UnaryOperation { operator, argument } => {
+            number(argument).map(|operand| unary(*operator, operand))
+        }
+        TermParts::Absolute(inner) => number(inner).map(i32::wrapping_abs),
+        TermParts::BinaryOperation {
+            operator,
+            left,
+            right,
+        } => wrapping(*operator, number(left)?, number(right)?),
+        _ => None,
+    }
+}
+
+/// clingo's 32-bit result of a unary operation.
+fn unary(operator: UnaryOp, operand: i32) -> i32 {
+    match operator {
+        UnaryOp::Negate => operand.wrapping_neg(),
+        UnaryOp::BitwiseNot => !operand,
+    }
 }
 
 /// clingo's 32-bit result of an integer operation, `None` where it has none.
