@@ -39,6 +39,16 @@ mod tests {
     }
 
     #[test]
+    fn a_hyphen_before_no_word_ends_the_tag() {
+        assert_eq!(tag_line("% @answer- x"), Some(("answer", "- x")));
+    }
+
+    #[test]
+    fn a_hyphenated_tag_may_end_the_line() {
+        assert_eq!(tag_line("% @answer-set"), Some(("answer-set", "")));
+    }
+
+    #[test]
     fn an_at_sign_without_a_word_is_no_tag() {
         assert_eq!(tag_line("% @ count"), None);
     }
