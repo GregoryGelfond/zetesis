@@ -92,6 +92,13 @@ fn every_live_contract_holds_under_elenctic() {
     assert_eq!(judged, expected, "every live program is judged once");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     assert_eq!(report["exit_code"], 0);
+    // The process must agree with its report.
+    assert!(
+        output.status.success(),
+        "elenctic exited {}: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stderr)
+    );
     println!(
         "complete: {} live programs, {} excluded; every contract holds under elenctic",
         programs.len(),
