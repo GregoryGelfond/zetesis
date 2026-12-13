@@ -376,3 +376,75 @@ fn the_greatest_variable_number_is_refused() {
         Err(QueryError::Shape)
     ));
 }
+
+#[test]
+fn a_cancelled_query_with_no_match_stops_without_an_answer() {
+    // No atom matches `p(X)`, so no row is ever admitted.
+    let family = [model(vec![q(1)])];
+    let token = Cancellation::default();
+    token.cancel();
+    assert!(matches!(
+        bindings(
+            &family,
+            &[Part::holds(one("p"))],
+            BindingLimits::default(),
+            &token
+        ),
+        Err(QueryError::Stopped(Stop::Cancelled))
+    ));
+}
+
+#[test]
+fn a_pattern_whose_arities_overflow_is_refused() {
+    let function = |name: &str, arity| {
+        PatternNode::Value(ValueNode::Function {
+            name: name.into(),
+            sign: Sign::Positive,
+            arity,
+        })
+    };
+    let argument = vec![function("f", 2), function("g", usize::MAX)];
+    assert!(matches!(
+        Pattern::new(Predicate::new("p", 1).unwrap(), vec![argument]),
+        Err(QueryError::Shape)
+    ));
+}
+
+#[test]
+fn an_instance_beyond_the_value_limits_is_refused() {
+    // `p(X), q(f(X,X,X))`: the instance of `q`'s argument has four nodes.
+    let family = [model(vec![p(1)])];
+    let triple = Pattern::new(
+        Predicate::new("q", 1).unwrap(),
+        vec![vec![
+            PatternNode::Value(ValueNode::Function {
+                name: "f".into(),
+                sign: Sign::Positive,
+                arity: 3,
+            }),
+            PatternNode::Variable(0),
+            PatternNode::Variable(0),
+            PatternNode::Variable(0),
+        ]],
+    )
+    .unwrap();
+    let limits = BindingLimits {
+        values: ValueLimits {
+            max_nodes: 3,
+            ..ValueLimits::default()
+        },
+        ..BindingLimits::default()
+    };
+    assert!(matches!(
+        bindings(
+            &family,
+            &[Part::holds(one("p")), Part::not(triple)],
+            limits,
+            &Cancellation::default()
+        ),
+        Err(QueryError::Value(zetesis_core::ValueError::Limit {
+            resource: zetesis_core::ValueResource::Nodes,
+            ..
+        }))
+    ));
+}

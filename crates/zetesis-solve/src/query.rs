@@ -21,7 +21,7 @@ use std::fmt;
 
 use zetesis_core::{
     Atom, ConstructionError, Model, ModelError, Predicate, Sign, Value, ValueError, ValueLimits,
-    ValueNode,
+    ValueNode, ValueResource,
 };
 
 use zetesis_algebra::{Cancellation, Stop};
@@ -294,6 +294,9 @@ pub fn bindings(
     if family.is_empty() {
         return Ok(None);
     }
+    // A stopped query is never a complete empty result: poll before any
+    // scan, as well as at each admitted row and candidate.
+    token.poll().map_err(QueryError::Stopped)?;
     let budget = Budget { limits, token };
     let mut candidates = BTreeSet::from([vec![None; count]]);
     for part in parts.iter().filter(|part| !part.negated) {
@@ -403,6 +406,7 @@ fn entertained(
     .map_err(QueryError::Construction)?;
     let mut found = BTreeSet::new();
     for model in family {
+        budget.token.poll().map_err(QueryError::Stopped)?;
         for predicate in [&pattern.predicate, &contrary] {
             for atom in model.atoms().of_predicate(predicate) {
                 let atom = atom
@@ -505,14 +509,29 @@ fn instance(pattern: &Pattern, binding: &[Value], limits: ValueLimits) -> Result
         .arguments
         .iter()
         .map(|argument| {
+            // Nodes and their text are charged before each copy, so a
+            // repeated variable cannot allocate past the value limits.
             let mut ground = Vec::new();
+            let mut text = 0usize;
             for node in argument {
-                match node {
-                    PatternNode::Value(node) => ground.push(node.clone()),
-                    PatternNode::Variable(variable) => {
-                        ground.extend(binding[*variable].preorder().iter().cloned());
+                let copied: std::borrow::Cow<'_, [ValueNode]> = match node {
+                    PatternNode::Value(node) => {
+                        std::borrow::Cow::Borrowed(std::slice::from_ref(node))
                     }
+                    PatternNode::Variable(variable) => binding[*variable].preorder(),
+                };
+                let nodes = ground.len().saturating_add(copied.len());
+                if nodes > limits.max_nodes {
+                    return Err(beyond(ValueResource::Nodes, nodes, limits.max_nodes));
                 }
+                text = copied
+                    .iter()
+                    .map(text_bytes)
+                    .fold(text, usize::saturating_add);
+                if text > limits.max_bytes {
+                    return Err(beyond(ValueResource::Bytes, text, limits.max_bytes));
+                }
+                ground.extend(copied.iter().cloned());
             }
             Value::from_nodes(ground, limits).map_err(QueryError::Value)
         })
@@ -527,6 +546,23 @@ const fn value_arity(node: &ValueNode) -> usize {
     }
 }
 
+/// The text a node holds: a string, a symbol or a function's name.
+fn text_bytes(node: &ValueNode) -> usize {
+    match node {
+        ValueNode::String(text) | ValueNode::Symbol(text) => text.len(),
+        ValueNode::Function { name, .. } => name.len(),
+        _ => 0,
+    }
+}
+
+fn beyond(resource: ValueResource, observed: usize, limit: usize) -> QueryError {
+    QueryError::Value(ValueError::Limit {
+        resource,
+        observed: observed as u128,
+        limit,
+    })
+}
+
 const fn pattern_arity(node: &PatternNode) -> usize {
     match node {
         PatternNode::Value(node) => value_arity(node),
@@ -539,7 +575,7 @@ const fn pattern_arity(node: &PatternNode) -> usize {
 fn extent(arities: impl Iterator<Item = usize>) -> Option<usize> {
     let mut open = 1usize;
     for (index, arity) in arities.enumerate() {
-        open = open - 1 + arity;
+        open = (open - 1).checked_add(arity)?;
         if open == 0 {
             return Some(index + 1);
         }

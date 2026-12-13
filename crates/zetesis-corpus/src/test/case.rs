@@ -230,6 +230,16 @@ fn judgement(
                     claim.line()
                 )));
             }
+            Err(CheckError::Query(
+                error @ QueryError::Value(
+                    zetesis_core::ValueError::Limit { .. } | zetesis_core::ValueError::Allocation,
+                ),
+            )) => {
+                return Outcome::Inconclusive(Stop::Allowance(format!(
+                    "line {}: {error}",
+                    claim.line()
+                )));
+            }
             Err(CheckError::Query(QueryError::Stopped(_))) => {
                 return Outcome::Inconclusive(stopped(token, "a query".into()));
             }
