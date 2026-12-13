@@ -196,7 +196,11 @@ pub struct Summary {
     pub satisfiable: bool,
     /// Its answer sets.
     pub answer_sets: u64,
-    /// Its distinct shown sets, as `@count` counts them.
+    /// Its distinct displays: the shown values of an answer set, repetitions
+    /// kept, as clingo prints them.
+    pub displays: u64,
+    /// Its distinct shown sets, as `@count` counts them: each display's
+    /// classical literals, as a set.
     pub shown_sets: u64,
     /// The optimum's cost, for an optimal family with an objective.
     pub cost: Option<Vec<i64>>,

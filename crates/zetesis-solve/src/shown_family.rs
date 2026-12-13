@@ -8,7 +8,7 @@
 //! ([`SemanticOutcome::complete_answer_count`]), so an unretained tie, an
 //! interruption or a requested-count stop is never a complete family.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use zetesis_algebra::Cancellation;
@@ -86,6 +86,7 @@ pub struct ShownFamily {
     selection: AnswerSelection,
     answer_sets: Vec<Model>,
     displays: BTreeMap<Vec<Value>, u64>,
+    shown_sets: BTreeSet<BTreeSet<Value>>,
     cost: Option<Vec<i64>>,
     display_bytes: u64,
 }
@@ -134,10 +135,22 @@ impl ShownFamily {
                 .map(|best| best.score.costs().iter().map(|&(_, cost)| cost).collect()),
             AnswerSelection::All => None,
         };
+        let shown_sets = collected
+            .displays
+            .keys()
+            .map(|display| {
+                display
+                    .iter()
+                    .filter(|value| literal(value))
+                    .cloned()
+                    .collect()
+            })
+            .collect();
         Ok(Self {
             selection,
             answer_sets: collected.answer_sets,
             displays: collected.displays,
+            shown_sets,
             cost,
             display_bytes: collected.display_bytes,
         })
@@ -161,6 +174,38 @@ impl ShownFamily {
     #[must_use]
     pub const fn displays(&self) -> &BTreeMap<Vec<Value>, u64> {
         &self.displays
+    }
+
+    /// Each display's classical literals, as a set: the shown sets a contract
+    /// reads (elenctic's), which drop shown numbers, strings and tuples and
+    /// forget repetition. Built once, from this family's own displays.
+    #[must_use]
+    pub const fn shown_sets(&self) -> &BTreeSet<BTreeSet<Value>> {
+        &self.shown_sets
+    }
+
+    /// Whether some answer set shows exactly `set`. Logarithmic in the
+    /// shown sets.
+    #[must_use]
+    pub fn shows(&self, set: &BTreeSet<Value>) -> bool {
+        self.shown_sets.contains(set)
+    }
+
+    /// The literals every answer set shows; `None` without an answer set.
+    /// Linear in the shown sets' literals.
+    #[must_use]
+    pub fn cautious(&self) -> Option<BTreeSet<Value>> {
+        self.shown_sets
+            .iter()
+            .cloned()
+            .reduce(|every, set| every.intersection(&set).cloned().collect())
+    }
+
+    /// The literals some answer set shows; `None` without an answer set.
+    /// Linear in the shown sets' literals.
+    #[must_use]
+    pub fn brave(&self) -> Option<BTreeSet<Value>> {
+        (!self.shown_sets.is_empty()).then(|| self.shown_sets.iter().flatten().cloned().collect())
     }
 
     /// The display bytes charged to the answer sets the search yielded.
@@ -229,4 +274,13 @@ impl Collection {
 fn text_bytes(display: &[Value]) -> u64 {
     let text: usize = display.iter().map(|value| value.to_string().len()).sum();
     (text + display.len().max(1)) as u64
+}
+
+/// Whether `value` is a classical literal: a named constant or function, of
+/// either sign (elenctic's `Literal.of`).
+fn literal(value: &Value) -> bool {
+    matches!(
+        value.preorder().first(),
+        Some(zetesis_core::ValueNode::Symbol(_) | zetesis_core::ValueNode::Function { .. })
+    )
 }

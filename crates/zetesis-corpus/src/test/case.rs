@@ -21,7 +21,7 @@ use zetesis_themelios::{GroundingOptions, SealedSources, SourceBundle};
 use zetesis_validation::examples::{Case, Corpus};
 
 use super::{Fault, Mismatch, Outcome, Profile, Refusal, Stop, Summary};
-use crate::check::{CheckError, Judgement, Shown, judge};
+use crate::check::{CheckError, Judgement, judge};
 use crate::contract::{Assumption, Range, Solver, read};
 use zetesis_solve::query::QueryError;
 
@@ -80,8 +80,6 @@ struct Read {
     scenario: Vec<Assumption>,
     serves: Vec<Range>,
     family: ShownFamily,
-    /// The family's shown sets as contracts read them.
-    shown: Shown,
 }
 
 pub(super) fn run(
@@ -182,7 +180,6 @@ fn read_families(
         reads.push(Read {
             scenario: scenario.to_vec(),
             serves,
-            shown: Shown::of(&family),
             family,
         });
     }
@@ -244,7 +241,7 @@ fn judgement(
         judged.push((claim, read));
     }
     for (claim, read) in judged {
-        match judge(claim.reading(), &read.family, &read.shown, token) {
+        match judge(claim.reading(), &read.family, token) {
             Ok(Judgement::Holds) => {}
             Ok(Judgement::Fails { expected, found }) => {
                 return Outcome::Failed(Mismatch {
@@ -517,7 +514,8 @@ fn summaries(reads: &[Read]) -> Vec<Summary> {
                 optimal: family.selection() == AnswerSelection::Optimal,
                 satisfiable: !family.answer_sets().is_empty(),
                 answer_sets: family.answer_sets().len() as u64,
-                shown_sets: read.shown.len() as u64,
+                displays: family.displays().len() as u64,
+                shown_sets: family.shown_sets().len() as u64,
                 cost: family.cost().map(<[i64]>::to_vec),
             }
         })
@@ -588,7 +586,6 @@ mod tests {
         let reads = [Read {
             scenario: Vec::new(),
             serves: vec![Range::All],
-            shown: Shown::of(&family),
             family,
         }];
         let token = Cancellation::default();
@@ -648,7 +645,6 @@ mod tests {
         let reads = [Read {
             scenario: Vec::new(),
             serves: vec![Range::All],
-            shown: Shown::of(&family),
             family,
         }];
         assert_eq!(

@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use zetesis_algebra::Cancellation;
-use zetesis_core::{Value, ValueNode};
+use zetesis_core::Value;
 use zetesis_solve::query::{BindingLimits, QueryError, answer, bindings};
 use zetesis_solve::shown_family::ShownFamily;
 use zetesis_solve::{AnswerSelection, QueryAnswer};
@@ -59,60 +59,12 @@ impl fmt::Display for CheckError {
 
 impl std::error::Error for CheckError {}
 
-/// The shown sets of a family as contracts read them: each display's
-/// classical literals, as a set. Built once per family and shared by every
-/// claim that reads it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Shown {
-    sets: BTreeSet<BTreeSet<Value>>,
-}
-
-impl Shown {
-    /// The shown sets of `family`, in time linear in its displays' values.
-    #[must_use]
-    pub fn of(family: &ShownFamily) -> Self {
-        Self {
-            sets: family
-                .displays()
-                .keys()
-                .map(|display| {
-                    display
-                        .iter()
-                        .filter(|value| literal(value))
-                        .cloned()
-                        .collect()
-                })
-                .collect(),
-        }
-    }
-
-    /// The number of distinct shown sets.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.sets.len()
-    }
-
-    /// Whether the family shows no set: it has no answer set.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.sets.is_empty()
-    }
-}
-
-/// Whether `value` is a classical literal: a named constant or function, of
-/// either sign (elenctic's `Literal.of`).
-fn literal(value: &Value) -> bool {
-    matches!(
-        value.preorder().first(),
-        Some(ValueNode::Symbol(_) | ValueNode::Function { .. })
-    )
-}
-
 /// Judge `reading` against `family`, the complete family of its range under
-/// its scenario, whose shown sets are `shown`.
+/// its scenario. Shown claims read the family's own shown sets
+/// ([`ShownFamily::shown_sets`]).
 ///
-/// Work is a lookup in `shown` for a witness, linear in it for a count or
-/// consequences, plus [`answer`] or [`bindings`] for a query.
+/// Work is a lookup in the shown sets for a witness, linear in them for a
+/// count or consequences, plus [`answer`] or [`bindings`] for a query.
 ///
 /// A binding query holds its rows to [`BindingLimits::default`] and polls
 /// `token`.
@@ -124,7 +76,6 @@ fn literal(value: &Value) -> bool {
 pub fn judge(
     reading: &Reading,
     family: &ShownFamily,
-    shown: &Shown,
     token: &Cancellation,
 ) -> Result<Judgement, CheckError> {
     if reading.assigns() {
@@ -133,7 +84,6 @@ pub fn judge(
     if reading.range() == Range::Optimal && family.selection() == AnswerSelection::All {
         return Err(CheckError::NoObjective);
     }
-    let shown = &shown.sets;
     Ok(match reading {
         Reading::Assigns { .. } => return Err(CheckError::Clingcon),
         Reading::Expect { satisfiable } => compare(
@@ -145,13 +95,15 @@ pub fn judge(
             })
             .to_owned(),
         ),
-        Reading::Count { count, .. } => compare(count.to_string(), shown.len().to_string()),
+        Reading::Count { count, .. } => {
+            compare(count.to_string(), family.shown_sets().len().to_string())
+        }
         Reading::Cost(levels) => match family.cost() {
             Some(cost) => compare(spell(levels), spell(cost)),
             None => fails(spell(levels), "no answer set"),
         },
         Reading::Witness { display, .. } => {
-            if shown.contains(display) {
+            if family.shows(display) {
                 Judgement::Holds
             } else {
                 fails(values(display), "no answer set shows exactly this")
@@ -159,11 +111,8 @@ pub fn judge(
         }
         Reading::Consequences { mode, display, .. } => {
             let consequences = match mode {
-                Mode::Cautious => shown
-                    .iter()
-                    .cloned()
-                    .reduce(|every, set| every.intersection(&set).cloned().collect()),
-                Mode::Brave => Some(shown.iter().flatten().cloned().collect()),
+                Mode::Cautious => family.cautious(),
+                Mode::Brave => family.brave(),
             };
             match consequences {
                 Some(consequences) if display.is_subset(&consequences) => Judgement::Holds,

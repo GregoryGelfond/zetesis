@@ -312,3 +312,17 @@ fn one_interrupt_cancels_the_run_and_fails_it() {
     // lands before or after it starts; either way the run does not pass.
     assert_eq!(report["passed"], false);
 }
+
+#[test]
+fn the_report_counts_answer_sets_displays_and_shown_sets_apart() {
+    // Four answer sets, four displays (the shown 1 tells two apart), two
+    // shown sets (a shown number is no literal).
+    let program = "% @expect sat\n% @count 2\n{a;b}. #show a/0. #show 1 : b.\n";
+    let directory = repository_of(&[("a", program)]);
+    let (status, report) = test_batch(directory.path());
+    assert_eq!(status, Some(0));
+    let family = &report["cases"][0]["families"][0];
+    assert_eq!(family["answer_sets"], 4);
+    assert_eq!(family["displays"], 4);
+    assert_eq!(family["shown_sets"], 2);
+}

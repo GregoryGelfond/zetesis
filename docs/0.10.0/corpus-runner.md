@@ -116,8 +116,8 @@ One model, `Report`: the batch's name and digest, the index digest, the
 runner's version and the digest of its executable, the profile, the settings,
 and one `CaseResult` per batch member in batch order: id, path, the digest of
 each file read, the outcome with its detail, and the summary of every complete
-family (satisfiability, count of answer sets, count of distinct displays,
-cost); a completed unsatisfiable case reports unsatisfiable, zero and no cost.
+family (satisfiability, and three counts by name: answer sets, distinct
+displays and distinct shown sets, the last as `@count` counts; cost); a completed unsatisfiable case reports unsatisfiable, zero and no cost.
 A case with no complete family has no summary; absence is represented as
 absence. Views are functions of the model:
 

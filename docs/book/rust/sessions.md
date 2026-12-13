@@ -618,10 +618,13 @@ witness's `assignment`); `Reading::assigns` names such a claim, which
 zetesis, computing no assignment, refuses to judge.
 
 `zetesis_corpus::check::judge` judges one claim against the complete family
-of its range, `Reading::range`, under its scenario. Shown claims read each
-display as a set: a count is of distinct shown sets, a witness must be
-shown exactly, and cautious and brave claims are entailed by the
-intersection or the union. A cost is clingo's, a maximized level negated.
+of its range, `Reading::range`, under its scenario; it takes the family
+alone. Shown claims read the family's own shown sets, which
+`ShownFamily::shown_sets` derives once from its displays: each display's
+classical literals, as a set. A count is of distinct shown sets
+(`ShownFamily::shows` for a witness, which must be shown exactly), and
+cautious and brave claims are entailed by `ShownFamily::cautious` or
+`ShownFamily::brave`, the intersection or the union. A cost is clingo's, a maximized level negated.
 An `optimal` or `@cost` claim about a program without an objective cannot
 be judged, as in elenctic.
 

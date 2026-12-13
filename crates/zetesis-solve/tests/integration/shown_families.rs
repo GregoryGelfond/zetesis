@@ -208,3 +208,57 @@ fn cancellation_leaves_the_family_incomplete() {
     );
     assert!(matches!(result, Err(ShownError::Incomplete(_))));
 }
+
+/// Each shown set as its values' text.
+fn shown_sets(family: &ShownFamily) -> Vec<Vec<String>> {
+    family
+        .shown_sets()
+        .iter()
+        .map(|set| set.iter().map(ToString::to_string).collect())
+        .collect()
+}
+
+#[test]
+fn a_shown_set_keeps_only_classical_literals() {
+    // Four answer sets with four displays; the shown number is no literal,
+    // so two shown sets remain, as elenctic counts them.
+    let family = collect(
+        "{a;b}. #show a/0. #show 1 : b.",
+        AnswerSelection::All,
+        ShownLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(family.displays().len(), 4);
+    assert_eq!(shown_sets(&family), vec![text(&[]), text(&["a"])]);
+}
+
+#[test]
+fn consequences_are_the_intersection_and_union_of_shown_sets() {
+    let family = collect("a. {b}.", AnswerSelection::All, ShownLimits::default()).unwrap();
+    let names = |set: Option<std::collections::BTreeSet<zetesis_core::Value>>| {
+        set.map(|set| set.iter().map(ToString::to_string).collect::<Vec<_>>())
+    };
+    assert_eq!(names(family.cautious()), Some(text(&["a"])));
+    assert_eq!(names(family.brave()), Some(text(&["a", "b"])));
+}
+
+#[test]
+fn a_family_without_answer_sets_has_no_consequences() {
+    let family = collect("a. :- a.", AnswerSelection::All, ShownLimits::default()).unwrap();
+    assert_eq!(family.cautious(), None);
+    assert_eq!(family.brave(), None);
+}
+
+#[test]
+fn a_witness_is_shown_exactly_or_not_at_all() {
+    let family = collect("a. {b}.", AnswerSelection::All, ShownLimits::default()).unwrap();
+    let set = |names: &[&str]| {
+        names
+            .iter()
+            .map(|name| zetesis_core::Value::Symbol((*name).into()))
+            .collect()
+    };
+    assert!(family.shows(&set(&["a"])));
+    assert!(family.shows(&set(&["a", "b"])));
+    assert!(!family.shows(&set(&["b"])));
+}

@@ -52,6 +52,7 @@ fn family(summary: &Summary) -> Json {
         "optimal": summary.optimal,
         "satisfiable": summary.satisfiable,
         "answer_sets": summary.answer_sets,
+        "displays": summary.displays,
         "shown_sets": summary.shown_sets,
         "cost": summary.cost,
     })

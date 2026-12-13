@@ -6,7 +6,7 @@
 use std::num::NonZeroUsize;
 
 use zetesis_algebra::Cancellation;
-use zetesis_corpus::check::{CheckError, Judgement, Shown, judge};
+use zetesis_corpus::check::{CheckError, Judgement, judge};
 use zetesis_corpus::contract::{Range, Reading, read};
 use zetesis_reference_support::formula;
 use zetesis_solve::shown_family::{ShownFamily, ShownLimits};
@@ -43,12 +43,7 @@ fn judged(program: &str, tag: &str) -> Result<Judgement, CheckError> {
     let contract = read(&text).unwrap().unwrap();
     let reading = contract.claims()[1].reading();
     let family = family(program, reading.range());
-    judge(
-        reading,
-        &family,
-        &Shown::of(&family),
-        &Cancellation::default(),
-    )
+    judge(reading, &family, &Cancellation::default())
 }
 
 fn holds(program: &str, tag: &str) -> bool {
@@ -169,12 +164,7 @@ fn a_clingcon_claim_is_refused() {
     };
     let family = family("a.", Range::All);
     assert!(matches!(
-        judge(
-            &reading,
-            &family,
-            &Shown::of(&family),
-            &Cancellation::default()
-        ),
+        judge(&reading, &family, &Cancellation::default()),
         Err(CheckError::Clingcon)
     ));
 }
