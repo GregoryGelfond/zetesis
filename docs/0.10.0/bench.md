@@ -78,13 +78,14 @@ Five nouns carry the design.
 - An **observation** is one process: its case, system, round and role (a
   warmup or a measured round); its wall seconds, peak resident set size, exit
   and stop reason; and its verdict (section 5). Only measured rounds enter a
-  median, and a claim needs three of them, all qualified.
+  median. A case has a time for a system only when every measured round
+  scheduled for it is checked; a claim needs at least three.
 - A **report** is the run's record: every observation, and the identity of
   everything measured (section 6). It is the model. Tables and comparisons are
   views of reports and hold no measurement of their own.
 
 One rule removes most of today's machinery: **a timed process is also the
-qualified process.** Each system's command asks for the complete answers
+checked process.** Each system's command asks for the complete answers
 (every answer set, or every optimal tie of a program with an objective), as
 ruling 0009 defines the measured time (spawn, solve, output, reap), so the
 output of every timed process is there to be checked. There is no separate
@@ -105,14 +106,16 @@ claim = true                 # optional; see "Claim runs"
 [[system]]
 name = "zetesis-t1"
 command = ["zetesis", "solve", "{program}", "--threads", "1",
-           "--all", "--json"]
+           "--backend", "cpu", "--all", "--json"]
 reads = "zetesis-json"
+expect_version = "0.10.0"
 
 [[system]]
 name = "zetesis-t14"
 command = ["zetesis", "solve", "{program}", "--threads", "14",
-           "--all", "--json"]
+           "--backend", "cpu", "--all", "--json"]
 reads = "zetesis-json"
+expect_version = "0.10.0"
 
 [[system]]
 name = "clingo"
@@ -137,24 +140,33 @@ expect_version = "5.8.3"
   clingo's `--outf=2` JSON. A reader knows its system's exit codes (clingo
   ends a completed optimization with 30, zetesis with 0) and refuses a
   document that its exit status contradicts. It keeps each printed answer as
-  an occurrence, and does not count clingo's intermediate optimization
-  witnesses. Any system that speaks clingo's JSON and exit codes takes part
+  an occurrence. clingo's completion fields do not tell a proved optimum from
+  an enumeration of every tie (both end with `OPTIMUM FOUND` and exit 30), so
+  the clingo reader is today's `answers::clingo_json`, kept: it reconciles the
+  replay of the final incumbent with the document's `Optimal` count and
+  retains every occurrence after it. The zetesis reader checks the route the
+  document reports (backend, workers) against the one the command asked for:
+  right answers by another route are refused. A deadline that the solver
+  itself reports is read as a deadline, with the clock that stopped it, not
+  as a partial enumeration. Any system that speaks clingo's JSON and exit codes takes part
   with no code. Another output format needs a reader, which is code.
   `reads = "none"` times a system without checking it; such a time is marked
-  unqualified in every view and supports no claim.
+  unchecked in every view and supports no claim.
 - **Limits.** The deadline and the answer bytes come from the batch's
   profile. The answer bytes are charged to the decoded displays, per
   occurrence, as the runner charges them. The raw bytes a child may write are
   a different quantity (zetesis's JSON also carries the atoms `#show` hides);
   a capture allowance of the run file, with a stated default, bounds them.
-  The report says which limit stopped a process.
+  The report records the values in force (deadline, answer bytes, capture
+  allowance) and says which limit stopped a process.
 - **The file is the whole run.** `zetesis-bench run FILE` takes no option
   that changes what is measured, so a report and the file that made it always
   agree; the report holds the file's bytes and its SHA-256.
 
-**Claim runs.** With `claim = true` the run refuses to start unless every
-system states `expect_version` and reports it, and unless each zetesis build
-reports its source revision, toolchain, features and build profile. Today
+**Claim runs.** With `claim = true` the run refuses to start unless it names
+a reference that is read and is not a build of the system under test; unless
+every system states `expect_version` and reports it; and unless each zetesis
+build reports its source revision, toolchain, features and build profile. Today
 `zetesis --version` prints only the version, so this needs a build record in
 the executable (section 5, additions). A run without `claim` is exploratory:
 it measures what it finds, and its views say so.
@@ -165,12 +177,14 @@ which replace the compiled suites.
 
 ## 5. Verdicts: when a time counts
 
-Each observation gets one verdict, in this order.
+There are three levels, and each is recorded on its own.
 
-1. **Stopped.** The deadline, the capture allowance, a signal or a failed
-   start. Recorded with its reason; no time.
+**A process** gets one verdict, in this order.
+
+1. **Stopped.** The deadline (the bench's or the solver's own), the capture
+   allowance, a signal or a failed start. Recorded with its reason; no time.
 2. **Unread.** The reader refuses the output: malformed, an exit status that
-   contradicts it, or an interrupted or partial enumeration.
+   contradicts it, the wrong route, or an interrupted or partial enumeration.
 3. **Over the answer bytes.** The decoded displays exceed the profile:
    `unavailable`, never a win.
 4. **Contract.** The printed family is one family: Opt(P) for a program with
@@ -181,25 +195,31 @@ Each observation gets one verdict, in this order.
    Every other claim (another range, an `assuming` scenario, a `@query`, which
    reads atoms that `#show` hides) is recorded as unchecked, by name. The
    runner checks them all; the bench does not repeat its searches.
-5. **Agreement.** When the run names a reference, the family must equal the
-   reference's family of the same case and round: the same displays, each
-   with the same number of occurrences, and the same optimum. Equal distinct
-   sets or equal totals are not enough. This is ruling 0009's condition for a
-   time to count toward a claim.
 
-A time counts when the verdict is `qualified`. For a system and the reference
-on one case, ruling 0009 fixes what the pair is:
+A process that passes all four is `checked`, and its time is a time.
+
+**A pair** is a system's process and the reference's on the same case and
+round. Agreement means the same displays, each with the same number of
+occurrences, and the same optimum; equal distinct sets or equal totals are
+not enough. Ruling 0009 fixes what each pair is:
 
 | System | Reference | The pair is |
 | --- | --- | --- |
-| qualified | qualified, families agree | a ratio `S`, in the geometric means |
-| deadline | qualified | a loss, listed by name |
-| qualified | deadline | a win bounded below by deadline / system seconds, listed |
-| deadline | deadline | unresolved, listed |
-| any other | any other | unavailable, listed with its reason |
+| checked | checked, families agree | a ratio `S` |
+| checked | checked, families differ | a mismatch: no ratio, a failed run |
+| deadline | checked | a loss |
+| checked | deadline | a win bounded below by deadline / system seconds |
+| deadline | deadline | unresolved |
+| any other | any other | unavailable, with its reason |
 
-Only the first row enters a geometric mean. The completed side's time is kept
-in every row.
+A bounded win establishes no agreement and is never reported as one.
+
+**A case**, for a system, reduces its measured rounds. It has a ratio only
+when every scheduled pair is a ratio; the ratio is of the medians. Rounds of
+unlike kinds make the case `inconsistent`, listed with each round's kind; no
+round is dropped to reach three. Only cases with a ratio enter a geometric
+mean; losses, bounded wins, unresolved, unavailable and inconsistent cases
+are each listed by name.
 
 **Additions this needs elsewhere.**
 
@@ -216,13 +236,20 @@ One JSON document, versioned, written once and whole (as the runner
 publishes its report).
 
 - **Identities.** The host (machine model, processor, core count, memory,
-  operating system version); the tool's version and executable SHA-256; each
-  system's resolved executable, its SHA-256, the output of its `version`
-  command and, where it has one, its build record; the configuration's bytes
-  and SHA-256; the batch's and the index's SHA-256; the selected case ids,
-  each with its files and their SHA-256.
+  operating system version); the tool's version and executable SHA-256; for
+  each system the executable the command resolved to and the executable that
+  solved, each with its SHA-256 (the `zetesis` front may hand a solve to a
+  sibling executable; the solver's document names the one that ran, and the
+  version and build record are taken from that one); the configuration's
+  bytes and SHA-256; the batch's and the index's SHA-256 and the limits in
+  force; the selected case ids, each with its files and their SHA-256.
 - **Observations.** Every process, in the order run, with its role and its
   verdict. Raw output is not kept; its SHA-256 and byte count are.
+- **Families.** Each checked process's canonical family (displays with
+  occurrences, cost, range, and what showed completeness) is kept in a sealed
+  file beside the report, bounded by the answer bytes and named in the report
+  by its SHA-256, so that a recorded verdict can be verified without running
+  a solver again.
 - **Nothing derived.** Medians, speedups and class counts are computed by the
   views from the observations, by one library function each, so two views of
   one report cannot disagree.
@@ -287,18 +314,28 @@ view writes `booktabs` tables meant for inclusion in a paper.
   reference's time, clingo 5.8.3. A report whose reference is another system
   takes the classes from a 5.8.3 report of the same cases, given to `show`,
   or shows no classes.
-- **Milestones.** `show --milestones` scores M1 to M7. Each milestone states
-  what it needs: the primary reference, the whole batch, both worker counts,
-  a claim run, and for M7 the 0.9.0 memory record. A milestone whose evidence
-  is absent is `not evaluated`, never `met` or `not met`.
+- **Milestones.** `show --milestones` scores M1 to M7 only for the mandate's
+  own run: a claim run of the repository's mandate configuration, unchanged
+  (its SHA-256 is fixed in the tool's tests), which names the mandate batch,
+  clingo 5.8.3 single-threaded as reference, zetesis at one worker and at the
+  host's core count, and the release CPU build that ruling 0009 defines; M7
+  also needs the 0.9.0 memory record. For any other report every milestone is
+  `not evaluated`, never `met` or `not met`.
 - **`compare`** sets two reports side by side: what became faster, slower,
-  newly failing or newly passing. It compares a case only where both reports
-  hold the same case id with the same file digests, and a system only where
-  its command is the same apart from the executable; it lists everything it
-  left out and why. A difference of host is stated at the top of every view.
+  newly failing or newly passing. It gives such a verdict for a case only
+  where both reports hold the same case id with the same file digests and the
+  same limits in force, and for a system only where its command is the same
+  apart from the executable. Everything else is shown side by side without a
+  verdict, with the reason. A difference of host is stated at the top of
+  every view.
 - **One report has at most one reference**, so no aggregate can mix clingo
-  5.8.3 with clingo 6: the clingo 6 comparison is its own configuration over
-  the identical-syntax batch, and its own report.
+  5.8.3 with clingo 6. The clingo 6 comparison is its own configuration and
+  report. Ruling 0009 admits a program to it only if both pinned clingos
+  accept the unchanged text with the same answers; that configuration
+  therefore runs clingo 5.8.3 as a further checked system, and a case counts
+  only where the two clingos' families agree in that run, on the sealed
+  bytes. Membership is thus established by each run and cannot go stale
+  (decision 11).
 - A view of fewer than three measured rounds is labelled a screen and states
   no win, loss or regression.
 
@@ -309,13 +346,23 @@ view writes `booktabs` tables meant for inclusion in a paper.
   without a reference is simply a file that names none).
 - The `performance` matrix of `zetesis-validation`, and with it the older
   `Contract`, which closes section 8 of the runner specification. The matrix
-  has one consumer outside the bench: the CLI builds its `--stats` wire types
-  from `performance::matrix` (`output/handovers/samples.rs`). Those types move
-  to the CLI's own output model first; the matrix goes only after.
+  has consumers outside the bench, which move first: the CLI builds its
+  `--stats` wire types from it (`output/handovers/samples.rs`); a solver test
+  uses it as an independent receiver (`formula_queue/lookahead_tests`); and
+  the manual's `book-workload` example imports it. All three build and pass
+  before the matrix goes.
+- `zetesis-bench run --residual-evidence`: it validates each child's
+  artifact and pools GPU residual samples, and times nothing. It is evidence
+  for the device path, not a measurement, and neither the new bench nor
+  `solve --stats` replaces it. It is not removed by this proposal: it stays,
+  with the part of the matrix it needs, until the backend work of Phase 2
+  rules on it (decision 5). That part of the old code was not read line by
+  line for this proposal.
 - `zetesis test scalability`: it becomes a batch and a configuration whose
-  systems are zetesis at each worker count, with clingo as the reference, so
-  that every worker count is still checked against clingo's complete family
-  and a missing or failed comparison is no pass. `zetesis test backend`
+  systems are zetesis at each worker count on the CPU, with clingo as the
+  reference, so that every worker count is still checked against clingo's
+  complete family and, by the zetesis reader, for the route it asked for; a
+  missing or failed comparison is no pass. `zetesis test backend`
   checks a device against the CPU's answers and is not a measurement; it
   stays where it is until the backend work of Phase 2 (decision 5).
 - The 544-line manual page, rewritten for the new tool.
@@ -374,10 +421,10 @@ so no gate loses its measurement in between.
    sample", once the two methods are shown to agree. *Recommended.*
 4. **hyperfine is not the timing layer**; its statistics are taken as method
    and the experiment of section 7 is run. *Recommended.*
-5. **`zetesis test backend` stays** until Phase 2; `zetesis test scalability`
-   becomes a batch and a configuration with clingo as reference.
-   *Recommended.*
-6. **A system that cannot be read** may be timed as unqualified
+5. **`zetesis test backend` and the residual-evidence campaign stay** until
+   Phase 2; `zetesis test scalability` becomes a batch and a configuration
+   with clingo as reference. *Recommended.*
+6. **A system that cannot be read** may be timed as unchecked
    (`reads = "none"`). *Recommended*, since it lets an outside user start;
    the alternative is to refuse it.
 7. **Where the run files live**: `bench/` at the repository root.
@@ -389,5 +436,10 @@ so no gate loses its measurement in between.
    `--without-clingo`, `zetesis test scalability` and the public
    `performance` module. *Recommended*, by the owner's word of 2026-12-12; the
    alternative is a deprecation release first.
-10. **Claim runs** require stated versions and a zetesis build record
-    (section 4). *Recommended.*
+10. **Claim runs** require an independent, read reference, stated versions
+    and a zetesis build record (section 4). *Recommended.*
+11. **clingo 6 membership by the run itself**: both clingos run and must
+    agree, in place of a `references` field in the corpus index that a
+    checker regenerates (ruling 0009, "Second reference"). *Recommended*: it
+    cannot go stale and adds no index field; the cost is one more system in
+    that run.
