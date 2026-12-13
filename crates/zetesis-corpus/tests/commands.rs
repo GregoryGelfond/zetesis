@@ -362,3 +362,22 @@ fn a_report_path_without_a_directory_is_written_in_the_current_one() {
     assert_eq!(status.code(), Some(0));
     assert!(directory.path().join("report.json").is_file());
 }
+
+#[test]
+fn add_registers_a_program_and_reports_its_id() {
+    let directory = repository_of(&[]);
+    let program = "corpus/standalone/t/new.lp";
+    std::fs::write(directory.path().join(program), "% @expect sat\np.\n").unwrap();
+    let output = corpus_command()
+        .args(["add", program, "--kind", "authored", "--root"])
+        .arg(directory.path())
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["program"], program);
+    let id = report["id"].as_str().unwrap();
+    let index = std::fs::read_to_string(directory.path().join("corpus/index.json")).unwrap();
+    let index: Value = serde_json::from_str(&index).unwrap();
+    assert_eq!(index["entries"][0]["id"], id);
+}

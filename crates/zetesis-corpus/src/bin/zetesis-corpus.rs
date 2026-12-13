@@ -188,22 +188,69 @@ fn run(
     path: Option<&Path>,
 ) -> Result<ExitCode, Box<dyn std::error::Error>> {
     // Refuse a report path before any case runs; nothing is created yet.
-    let destination = path
-        .map(|path| {
-            test::report::Destination::check(path)
-                .map_err(|error| format!("{}: {error}", path.display()))
-        })
-        .transpose()?;
+    let destination = path.map(destination).transpose()?;
     let cancellation = Cancellation::default();
     let interrupted = Arc::new(AtomicBool::new(false));
     // Elsewhere no handler is installed: an interrupt ends the process, and
     // the run reports nothing and does not pass.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let _interrupts = Interrupts::install(&interrupted)?;
+    let report = watched(request, &interrupted, &cancellation)?;
+    let document = view::json(&report);
+    // The report is fixed from here. An interrupt that arrives while it is
+    // written is not the run's: it ends the command after the step that
+    // sees it, with exit 2, never success.
+    if let Some(destination) = destination {
+        publish(&destination, &document, &interrupted)?;
+    }
+    present(&report, &document, json)?;
+    not_interrupted(&interrupted)?;
+    Ok(if report.passed() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}
+
+/// Write the report's document to its destination.
+fn publish(
+    destination: &test::report::Destination,
+    document: &serde_json::Value,
+    interrupted: &AtomicBool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    destination
+        .publish(document)
+        .map_err(|error| format!("{}: {error}", destination.path().display()))?;
+    Ok(not_interrupted(interrupted)?)
+}
+
+/// Refuse to end a written report as success once an interrupt arrived.
+fn not_interrupted(interrupted: &AtomicBool) -> Result<(), &'static str> {
+    if interrupted.load(Ordering::Acquire) {
+        Err("interrupted while the report was written")
+    } else {
+        Ok(())
+    }
+}
+
+/// The report's destination, refused when its path cannot take one.
+fn destination(path: &Path) -> Result<test::report::Destination, String> {
+    test::report::Destination::check(path).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+/// Run the batch while a watcher turns an interrupt into `cancellation`.
+/// The run's interrupt is consumed here, also one that arrived during the
+/// watcher's last sleep and reached no case: the run was interrupted and
+/// does not pass.
+fn watched(
+    request: &test::Request,
+    interrupted: &Arc<AtomicBool>,
+    cancellation: &Cancellation,
+) -> Result<test::Report, Box<dyn std::error::Error>> {
     let finished = Arc::new(AtomicBool::new(false));
     let watcher = {
         let (interrupted, finished, cancellation) = (
-            Arc::clone(&interrupted),
+            Arc::clone(interrupted),
             Arc::clone(&finished),
             cancellation.clone(),
         );
@@ -217,48 +264,27 @@ fn run(
             }
         })?
     };
-    let report = test::run(request, &cancellation, |case| {
+    let report = test::run(request, cancellation, |case| {
         let _ = writeln!(io::stderr().lock(), "{}", view::started(case));
     });
     finished.store(true, Ordering::Release);
     let _ = watcher.join();
     let mut report = report?;
-    // The run's interrupt is consumed here, also one that arrived during the
-    // watcher's last sleep and reached no case: the run was interrupted and
-    // does not pass (exit 1).
     report.cancelled |= interrupted.swap(false, Ordering::AcqRel);
-    let document = view::json(&report);
-    // The report is fixed from here. An interrupt that arrives while it is
-    // written is not the run's: it ends the command after the step that
-    // sees it, with exit 2, never success.
-    let published = || {
-        if interrupted.load(Ordering::Acquire) {
-            Err("interrupted while the report was written")
-        } else {
-            Ok(())
-        }
-    };
-    if let Some(destination) = destination {
-        destination
-            .publish(&document)
-            .map_err(|error| format!("{}: {error}", destination.path().display()))?;
-        published()?;
-    }
+    Ok(report)
+}
+
+/// Write the report to standard output: its JSON document or its table.
+fn present(report: &test::Report, document: &serde_json::Value, json: bool) -> io::Result<()> {
     let stdout = io::stdout();
     let mut output = stdout.lock();
     if json {
-        serde_json::to_writer(&mut output, &document)?;
+        serde_json::to_writer(&mut output, document)?;
         output.write_all(b"\n")?;
     } else {
-        output.write_all(view::table(&report).as_bytes())?;
+        output.write_all(view::table(report).as_bytes())?;
     }
-    output.flush()?;
-    published()?;
-    Ok(if report.passed() {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::from(1)
-    })
+    output.flush()
 }
 
 /// This program's version and the digest of its executable.
