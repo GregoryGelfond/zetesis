@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 187 |
+| Defects the review caught | 190 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -601,4 +601,12 @@ measured complexity bound, with the tests mutation asked for.
 | 4 | P2 | The reachability witnesses are not in the old bench's manifest | Fixed in `aa23f194a`: copied from the headers; seal refreshed |
 | 5 | P2 | The Mastermind count does not pin the guess's order | Fixed in `aa23f194a`: a witness code that another order refuses |
 | 6 | P3 | The migration note still says the rewrites are pending | Fixed in `aa23f194a`: it names the three replacements |
+
+Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
+| 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
+| 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
 
