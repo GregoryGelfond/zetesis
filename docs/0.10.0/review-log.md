@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 197 |
+| Defects the review caught | 212 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -609,4 +609,24 @@ measured complexity bound, with the tests mutation asked for.
 | 14 | P2 | The CLI's statistics types live in the matrix to be removed | Revised in `df914506a`: they move first; the order of work says so |
 | 15 | P2 | The removals need a compatibility ruling, not only a changelog line | Revised in `df914506a`: put to the owner by name, decision 9 |
 | 16 | P2 | The hyperfine experiment compares different output handling | Revised in `df914506a`: both sides read a pipe; the stated limitation is corrected |
+
+Re-review of `97deb040e`; its findings are fixed and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A bounded win needs a qualified system, but qualification needs the timed-out reference | Revised in `9f911dfd3`: process, pair and case verdicts are separate levels |
+| 2 | P1 | clingo's completion fields do not show every tie was enumerated | Revised in `9f911dfd3`: the reader is today's `answers::clingo_json`, kept |
+| 3 | P1 | The scalability replacement loses the execution-route check | Revised in `9f911dfd3`: the zetesis reader checks the reported route |
+| 4 | P1 | `compare` could call a change of limits a regression | Revised in `9f911dfd3`: a verdict only under the same limits in force |
+| 5 | P1 | Milestones could be scored on another batch or build | Revised in `9f911dfd3`: scored only for the mandate's own configuration and build |
+| 6 | P1 | The launcher is attested, not the solver that ran | Revised in `9f911dfd3`: both executables are recorded; version and build come from the solver |
+| 7 | P2 | The report lacks the profile values | Revised in `9f911dfd3`: the limits in force are recorded |
+| 8 | P2 | A raw-output hash cannot support an audit of agreement | Revised in `9f911dfd3`: canonical families are kept in sealed files |
+| 9 | P2 | A solver-reported deadline reads as a partial enumeration | Revised in `9f911dfd3`: read as a deadline, with its clock |
+| 10 | P2 | Rounds that disagree have no case verdict | Revised in `9f911dfd3`: every scheduled pair must be a ratio; else `inconsistent` |
+| 11 | P2 | A claim run may lack an independent reference | Revised in `9f911dfd3`: required |
+| 12 | P2 | clingo 6 membership can go stale | Revised in `9f911dfd3`: both clingos run and must agree; decision 11 |
+| 13 | P2 | Two more consumers of the matrix | Revised in `9f911dfd3`: the solver test and the manual example move first |
+| 14 | P2 | The residual-evidence campaign has no replacement | Revised in `9f911dfd3`: it stays until Phase 2; decision 5 |
+| 15 | P2 | The example fails its own claim preflight | Revised in `9f911dfd3`: each system states its version |
 
