@@ -227,24 +227,10 @@ fn judgement(
     reads: &[Read],
     token: &Cancellation,
 ) -> Outcome {
-    let mut judged = Vec::new();
-    for claim in contract.claims() {
-        if claim.reading().assigns() {
-            return Outcome::Refused(Refusal::Clingcon);
-        }
-        let range = claim.reading().range();
-        let Some(read) = family(reads, claim.scenario(), range) else {
-            return Outcome::Error(Fault::Check("no family was collected for a claim".into()));
-        };
-        if range == Range::Optimal && read.family.selection() == AnswerSelection::All {
-            return Outcome::Error(Fault::Check(format!(
-                "line {}: {}",
-                claim.line(),
-                CheckError::NoObjective
-            )));
-        }
-        judged.push((claim, read));
-    }
+    let judged = match preconditions(contract, reads) {
+        Ok(judged) => judged,
+        Err(outcome) => return outcome,
+    };
     for (claim, read) in judged {
         match judge(claim.reading(), &read.family, token) {
             Ok(Judgement::Holds) => {}
@@ -255,32 +241,59 @@ fn judgement(
                     found,
                 });
             }
-            Err(CheckError::Clingcon) => return Outcome::Refused(Refusal::Clingcon),
-            Err(CheckError::Query(QueryError::Rows { limit })) => {
-                return Outcome::Inconclusive(Stop::Allowance(format!(
-                    "line {}: a query's bindings exceed {limit} rows",
-                    claim.line()
-                )));
-            }
-            Err(CheckError::Query(
-                error @ QueryError::Value(
-                    zetesis_core::ValueError::Limit { .. } | zetesis_core::ValueError::Allocation,
-                ),
-            )) => {
-                return Outcome::Inconclusive(Stop::Allowance(format!(
-                    "line {}: {error}",
-                    claim.line()
-                )));
-            }
-            Err(CheckError::Query(QueryError::Stopped(_))) => {
-                return Outcome::Inconclusive(stopped(token, "a query".into()));
-            }
-            Err(error) => {
-                return Outcome::Error(Fault::Check(format!("line {}: {error}", claim.line())));
-            }
+            Err(error) => return check_error(error, claim.line(), token),
         }
     }
     Outcome::Passed
+}
+
+/// Each claim with the family it is judged on, or the outcome of the first
+/// claim whose preconditions fail.
+fn preconditions<'a>(
+    contract: &'a crate::contract::Contract,
+    reads: &'a [Read],
+) -> Result<Vec<(&'a crate::contract::Claim, &'a Read)>, Outcome> {
+    let mut judged = Vec::new();
+    for claim in contract.claims() {
+        if claim.reading().assigns() {
+            return Err(Outcome::Refused(Refusal::Clingcon));
+        }
+        let range = claim.reading().range();
+        let Some(read) = family(reads, claim.scenario(), range) else {
+            return Err(Outcome::Error(Fault::Check(
+                "no family was collected for a claim".into(),
+            )));
+        };
+        if range == Range::Optimal && read.family.selection() == AnswerSelection::All {
+            return Err(Outcome::Error(Fault::Check(format!(
+                "line {}: {}",
+                claim.line(),
+                CheckError::NoObjective
+            ))));
+        }
+        judged.push((claim, read));
+    }
+    Ok(judged)
+}
+
+/// The outcome of a claim the judge could not decide: a refusal, an
+/// exhausted allowance, a stop, or a fault of the check.
+fn check_error(error: CheckError, line: usize, token: &Cancellation) -> Outcome {
+    match error {
+        CheckError::Clingcon => Outcome::Refused(Refusal::Clingcon),
+        CheckError::Query(QueryError::Rows { limit }) => Outcome::Inconclusive(Stop::Allowance(
+            format!("line {line}: a query's bindings exceed {limit} rows"),
+        )),
+        CheckError::Query(
+            error @ QueryError::Value(
+                zetesis_core::ValueError::Limit { .. } | zetesis_core::ValueError::Allocation,
+            ),
+        ) => Outcome::Inconclusive(Stop::Allowance(format!("line {line}: {error}"))),
+        CheckError::Query(QueryError::Stopped(_)) => {
+            Outcome::Inconclusive(stopped(token, "a query".into()))
+        }
+        error => Outcome::Error(Fault::Check(format!("line {line}: {error}"))),
+    }
 }
 
 /// Admit the program under `scenario` and collect the family of `selection`.
@@ -470,21 +483,30 @@ fn shown_error(error: &ShownError, token: &Cancellation) -> Outcome {
         {
             Outcome::Inconclusive(stopped(token, error.to_string()))
         }
-        ShownError::View(view) => match view.kind() {
-            zetesis_themelios::observation::ErrorKind::Limit { .. } => {
-                Outcome::Inconclusive(Stop::Allowance(error.to_string()))
-            }
-            zetesis_themelios::observation::ErrorKind::Stopped(_) => {
-                Outcome::Inconclusive(stopped(token, error.to_string()))
-            }
-            _ => Outcome::Error(Fault::Solver(error.to_string())),
-        },
+        ShownError::View(view) => view_error(view, error, token),
         ShownError::Value(value) if value.is_resource_refusal() => {
             Outcome::Inconclusive(Stop::Allowance(error.to_string()))
         }
         ShownError::Solve(_) | ShownError::Value(_) => {
             Outcome::Error(Fault::Solver(error.to_string()))
         }
+    }
+}
+
+/// Why a `#show` view was not evaluated, as the case's outcome.
+fn view_error(
+    view: &zetesis_themelios::observation::Error,
+    error: &ShownError,
+    token: &Cancellation,
+) -> Outcome {
+    match view.kind() {
+        zetesis_themelios::observation::ErrorKind::Limit { .. } => {
+            Outcome::Inconclusive(Stop::Allowance(error.to_string()))
+        }
+        zetesis_themelios::observation::ErrorKind::Stopped(_) => {
+            Outcome::Inconclusive(stopped(token, error.to_string()))
+        }
+        _ => Outcome::Error(Fault::Solver(error.to_string())),
     }
 }
 
@@ -604,6 +626,56 @@ mod tests {
             verdict(&contract, &reads, &token, later),
             Outcome::Inconclusive(Stop::Cancelled)
         );
+    }
+
+    /// The outcome of collecting the families of `program`'s one claim
+    /// under `limits`.
+    fn limited(program: &str, limits: ShownLimits) -> Outcome {
+        let root = tempfile::tempdir().unwrap();
+        let input = input(root.path(), &[("p.lp", program)]);
+        let searches: &[(&[Assumption], Range)] = &[(&[], Range::All)];
+        let Err((outcome, _)) = read_families(
+            &input,
+            searches,
+            NonZeroUsize::MIN,
+            limits,
+            &Cancellation::default(),
+        ) else {
+            panic!("the family exceeds its limits");
+        };
+        outcome
+    }
+
+    #[test]
+    fn a_shown_value_beyond_its_limits_is_an_exhausted_allowance() {
+        let limits = ShownLimits {
+            values: zetesis_core::ValueLimits {
+                max_nodes: 1,
+                ..zetesis_core::ValueLimits::default()
+            },
+            ..ShownLimits::default()
+        };
+        let outcome = limited("% @expect sat\np(f(1)).\n", limits);
+        let Outcome::Inconclusive(Stop::Allowance(detail)) = outcome else {
+            panic!("{outcome:?}");
+        };
+        assert!(detail.starts_with("shown value not built: "), "{detail}");
+    }
+
+    #[test]
+    fn a_view_beyond_its_limits_is_an_exhausted_allowance() {
+        let limits = ShownLimits {
+            observations: zetesis_themelios::observation::Limits {
+                max_output_bytes: 1,
+                ..zetesis_themelios::observation::Limits::default()
+            },
+            ..ShownLimits::default()
+        };
+        let outcome = limited("% @expect sat\np(1). p(2).\n#show q(X) : p(X).\n", limits);
+        let Outcome::Inconclusive(Stop::Allowance(detail)) = outcome else {
+            panic!("{outcome:?}");
+        };
+        assert!(detail.starts_with("display not evaluated: "), "{detail}");
     }
 
     #[test]
