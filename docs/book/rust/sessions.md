@@ -606,11 +606,13 @@ set, and the family says so.
 
 `zetesis_corpus::contract::read` reads the claims these questions answer: a
 corpus program's elenctic contract, from `% @tag` comment lines anywhere in
-the file. Each claim carries its range and its `assuming` scenario; literals
+the file, recognized as elenctic recognizes them
+(`zetesis_validation::tags::tag_line`). Each claim carries its range and its
+`assuming` scenario; literals
 are read as clingo reads a rule body, and ground terms take the value
 `zetesis_themelios::closed_value` gives them. A contract that elenctic would
-refuse as misread is refused, and a claim about clingcon assignments is
-marked as such, since zetesis does not compute them.
+refuse as misread is refused, and a well-formed claim about clingcon
+assignments is marked as such, since zetesis does not compute them.
 
 `zetesis_corpus::check::judge` judges one claim against the complete family
 of its range, `Reading::range`, under its scenario. Shown claims read each
