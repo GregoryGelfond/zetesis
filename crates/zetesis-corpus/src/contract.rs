@@ -861,19 +861,12 @@ impl Group {
             .ok_or_else(|| fault(line, format!("expected literals, found `{}`", text.trim())))?
     }
 
-    /// Whether `;` separates parts: a semicolon token outside parentheses, so
-    /// one in a string or a comment separates nothing.
+    /// Whether the group holds a `;` token. One in a string or a comment is
+    /// no token; one in parentheses is a pool, which no query admits either
+    /// (elenctic: "not one literal"), so every `;` token is refused here.
     fn separated_by_semicolon(&self) -> bool {
-        let mut depth = 0i64;
-        self.tokens().any(|token| {
-            match token.kind() {
-                SyntaxKind::L_PAREN => depth += 1,
-                SyntaxKind::R_PAREN => depth -= 1,
-                SyntaxKind::SEMICOLON => return depth == 0,
-                _ => {}
-            }
-            false
-        })
+        self.tokens()
+            .any(|token| token.kind() == SyntaxKind::SEMICOLON)
     }
 
     /// The named variables in order of first occurrence; `_` is refused.

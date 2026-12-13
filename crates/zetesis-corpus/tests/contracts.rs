@@ -562,3 +562,89 @@ fn a_contract_quotient_with_no_value_is_refused() {
     assert_eq!(cautious_value("(-2147483647-1)\\(-1)"), None);
     assert_eq!(cautious_value("1/0"), None);
 }
+
+#[test]
+fn a_bitwise_not_in_a_contract_term_complements_it() {
+    // elenctic upholds `@cautious { p(~1) }` over `p(-2)`.
+    assert_eq!(cautious_value("~1"), Some(p_of(-2)));
+}
+
+#[test]
+fn an_escaped_quote_does_not_end_a_string_in_a_group() {
+    // The `}` after `\"` is inside the string: the group holds one atom.
+    let text = format!("{SAT}% @answer-set {{ p(\"a\\\"}}\") }}\n");
+    assert_eq!(contract(&text).claims().len(), 2);
+}
+
+#[test]
+fn a_group_continues_over_several_comment_lines() {
+    let text = format!("{SAT}% @answer-set {{\n%   a,\n%   b }}\na. b.\n");
+    let Reading::Witness { display, .. } = &readings(&text)[1] else {
+        panic!("a witness");
+    };
+    assert_eq!(display.len(), 2);
+}
+
+#[test]
+fn an_optimal_count_may_equal_the_count() {
+    let text = format!("{SAT}% @count 2\n% @count optimal 2\n");
+    assert_eq!(contract(&text).claims().len(), 3);
+}
+
+#[test]
+fn a_cost_level_with_a_plus_sign_is_refused() {
+    assert!(refused(&format!("{SAT}% @cost {{ +5 }}\n")));
+}
+
+#[test]
+fn a_count_that_is_no_digit_word_is_refused() {
+    assert!(refused(&format!("{SAT}% @count {{1}}\n")));
+    assert!(refused(&format!("{SAT}% @count x\n")));
+}
+
+#[test]
+fn a_query_word_may_touch_its_group() {
+    assert_eq!(
+        contract(&format!("{SAT}% @query yes{{ a }}\n"))
+            .claims()
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn a_query_head_of_another_shape_is_refused() {
+    // Each is an error in elenctic 1.1.0.
+    for head in [
+        "yes { a } extra",
+        "{ yes } { a }",
+        "yes { a(X) } = x",
+        "yes { a(X) } x { X = 1 }",
+        "yes a(X) = { X = 1 }",
+    ] {
+        assert!(refused(&format!("{SAT}% @query {head}\n")), "{head}");
+    }
+}
+
+#[test]
+fn a_pool_in_a_query_is_refused() {
+    assert!(refused(&format!("{SAT}% @query yes {{ p((1;2)) }}\n")));
+}
+
+#[test]
+fn an_error_without_a_line_shows_only_its_message() {
+    let error = read("% @count 1\na.\n").unwrap_err();
+    assert_eq!(error.to_string(), "missing `@expect`");
+}
+
+#[test]
+fn an_error_on_a_line_is_shown_with_it() {
+    let error = read("% @expect sat\n% @count x\n").unwrap_err();
+    assert!(error.to_string().starts_with("line 2: "), "{error}");
+}
+
+#[test]
+fn the_model_tag_is_refused_with_its_spelling() {
+    let error = read("% @expect sat\n% @model { a }\n").unwrap_err();
+    assert!(error.to_string().contains("`@answer-set`"), "{error}");
+}
