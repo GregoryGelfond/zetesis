@@ -42,7 +42,7 @@ fn judged(program: &str, tag: &str) -> Result<Judgement, CheckError> {
     let text = format!("% @expect {expect}\n% {tag}\n");
     let contract = read(&text).unwrap().unwrap();
     let reading = contract.claims()[1].reading();
-    let family = family(program, reading.range().unwrap());
+    let family = family(program, reading.range());
     judge(
         reading,
         &family,
@@ -163,7 +163,10 @@ fn a_claim_about_an_inconsistent_family_fails() {
 
 #[test]
 fn a_clingcon_claim_is_refused() {
-    let reading = Reading::Clingcon;
+    let reading = Reading::Assigns {
+        assignment: [(zetesis_core::Value::Symbol("x".into()), 1)].into(),
+        range: Range::All,
+    };
     let family = family("a.", Range::All);
     assert!(matches!(
         judge(

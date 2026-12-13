@@ -127,12 +127,15 @@ pub fn judge(
     shown: &Shown,
     token: &Cancellation,
 ) -> Result<Judgement, CheckError> {
-    if reading.range() == Some(Range::Optimal) && family.selection() == AnswerSelection::All {
+    if reading.assigns() {
+        return Err(CheckError::Clingcon);
+    }
+    if reading.range() == Range::Optimal && family.selection() == AnswerSelection::All {
         return Err(CheckError::NoObjective);
     }
     let shown = &shown.sets;
     Ok(match reading {
-        Reading::Clingcon => return Err(CheckError::Clingcon),
+        Reading::Assigns { .. } => return Err(CheckError::Clingcon),
         Reading::Expect { satisfiable } => compare(
             (if *satisfiable { "sat" } else { "unsat" }).to_owned(),
             (if family.answer_sets().is_empty() {

@@ -102,7 +102,7 @@ pub(super) fn run(
     if contract
         .claims()
         .iter()
-        .any(|claim| claim.reading().range().is_none())
+        .any(|claim| claim.reading().assigns())
     {
         return Ran::outcome(Outcome::Refused(Refusal::Clingcon));
     }
@@ -111,7 +111,7 @@ pub(super) fn run(
     let mut searches: Vec<(&[Assumption], Range)> = contract
         .claims()
         .iter()
-        .filter_map(|claim| Some((claim.scenario(), claim.reading().range()?)))
+        .map(|claim| (claim.scenario(), claim.reading().range()))
         .collect();
     searches.sort_by_key(|(_, range)| *range != Range::Optimal);
     let allowance = ShownLimits {
@@ -227,9 +227,10 @@ fn judgement(
 ) -> Outcome {
     let mut judged = Vec::new();
     for claim in contract.claims() {
-        let Some(range) = claim.reading().range() else {
+        if claim.reading().assigns() {
             return Outcome::Refused(Refusal::Clingcon);
-        };
+        }
+        let range = claim.reading().range();
         let Some(read) = family(reads, claim.scenario(), range) else {
             return Outcome::Error(Fault::Check("no family was collected for a claim".into()));
         };
@@ -610,7 +611,7 @@ mod tests {
         let searches: Vec<(&[Assumption], Range)> = contract
             .claims()
             .iter()
-            .filter_map(|claim| Some((claim.scenario(), claim.reading().range()?)))
+            .map(|claim| (claim.scenario(), claim.reading().range()))
             .collect();
         let allowance = ShownLimits {
             atoms: 1,

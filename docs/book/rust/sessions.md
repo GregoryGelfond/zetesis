@@ -609,10 +609,13 @@ corpus program's elenctic contract, from `% @tag` comment lines anywhere in
 the file, recognized as elenctic recognizes them
 (`zetesis_validation::tags::tag_line`). Each claim carries its range and its
 `assuming` scenario; literals
-are read as clingo reads a rule body, and ground terms take the value
-`zetesis_themelios::closed_value` gives them. A contract that elenctic would
-refuse as misread is refused, and a well-formed claim about clingcon
-assignments is marked as such, since zetesis does not compute them.
+are read as clingo reads a rule body, one parse per group, and ground terms
+take the value `zetesis_themelios::closed_value` gives them, except that
+integer arithmetic is elenctic's: on 32 bits, wrapping on overflow. A
+contract that elenctic would refuse as misread is refused. A claim about
+clingcon assignments is read whole and typed (`Reading::Assigns`, a
+witness's `assignment`); `Reading::assigns` names such a claim, which
+zetesis, computing no assignment, refuses to judge.
 
 `zetesis_corpus::check::judge` judges one claim against the complete family
 of its range, `Reading::range`, under its scenario. Shown claims read each

@@ -17,7 +17,8 @@ use themelios_program::program::{
     Arguments, BodyElement, DefaultNegation, LiteralInner, Relation, Statement,
 };
 use themelios_program::raise::raise;
-use themelios_program::term::UnaryOp;
+use themelios_program::symbol::Symbol;
+use themelios_program::term::{BinaryOp, TermParts, UnaryOp};
 use themelios_program::{Sign as AtomSign, Term, Variable};
 use themelios_syntax::{Dialect, SyntaxKind, parse_str};
 use zetesis_core::{Atom, Predicate, Sign, Value, ValueLimits, ValueNode};
@@ -94,13 +95,16 @@ pub enum Reading {
     },
     /// `@cost { c1 c2 … }`: the optimum's cost, highest priority first.
     Cost(Vec<i64>),
-    /// `@answer-set [optimal] { L }` or `@optimal { L }`: some answer set of
-    /// the range shows exactly `L`.
+    /// `@answer-set [optimal] { L } [where { A }]` or `@optimal { L } [where
+    /// { A }]`: some answer set of the range shows exactly `L`, and assigns
+    /// as `A` says (clingcon).
     Witness {
         /// The shown values.
         display: BTreeSet<Value>,
         /// The answer sets one of which shows them.
         range: Range,
+        /// The `where` group; empty when there is none.
+        assignment: Assignment,
     },
     /// `@cautious [optimal] { L }` or `@brave [optimal] { L }`.
     Consequences {
@@ -133,27 +137,46 @@ pub enum Reading {
         /// The answer sets read.
         range: Range,
     },
-    /// `@assign`, or a witness with `where`: a claim about clingcon's
-    /// assignments, which zetesis does not compute. Read only under
-    /// `% @elenctic solver clingcon`; under clingo it is refused.
-    Clingcon,
+    /// `@assign [optimal] { A }`: some answer set of the range assigns as `A`
+    /// says (clingcon).
+    Assigns {
+        /// The assignment claimed.
+        assignment: Assignment,
+        /// The answer sets one of which assigns it.
+        range: Range,
+    },
 }
+
+/// A clingcon assignment, `{ term = integer, … }`: each term's integer. Read
+/// whole, though zetesis does not compute assignments.
+pub type Assignment = BTreeMap<Value, i32>;
 
 impl Reading {
     /// The answer sets the claim reads: AS(P) unless it says `optimal`, and
-    /// Opt(P) for `@cost`; `None` for a clingcon claim, which zetesis does not
-    /// judge.
+    /// Opt(P) for `@cost`.
     #[must_use]
-    pub const fn range(&self) -> Option<Range> {
+    pub const fn range(&self) -> Range {
         match self {
-            Self::Expect { .. } => Some(Range::All),
-            Self::Cost(_) => Some(Range::Optimal),
+            Self::Expect { .. } => Range::All,
+            Self::Cost(_) => Range::Optimal,
             Self::Count { range, .. }
             | Self::Witness { range, .. }
             | Self::Consequences { range, .. }
             | Self::Query { range, .. }
-            | Self::Bindings { range, .. } => Some(*range),
-            Self::Clingcon => None,
+            | Self::Bindings { range, .. }
+            | Self::Assigns { range, .. } => *range,
+        }
+    }
+
+    /// Whether the claim states clingcon assignments: `@assign`, or a
+    /// witness with `where`. Only `% @elenctic solver clingcon` admits one,
+    /// and zetesis, which computes no assignment, cannot judge it.
+    #[must_use]
+    pub fn assigns(&self) -> bool {
+        match self {
+            Self::Assigns { .. } => true,
+            Self::Witness { assignment, .. } => !assignment.is_empty(),
+            _ => false,
         }
     }
 }
@@ -264,9 +287,7 @@ pub fn read(text: &str) -> Result<Option<Contract>, ContractError> {
     }
     let solver = solver.unwrap_or_default();
     if solver == Solver::Clingo
-        && let Some(claim) = claims
-            .iter()
-            .find(|claim| claim.reading == Reading::Clingcon)
+        && let Some(claim) = claims.iter().find(|claim| claim.reading.assigns())
     {
         return Err(fault(
             claim.line,
@@ -590,20 +611,25 @@ fn witness(head: &[Element], fixed: Option<Range>, line: usize) -> Result<Readin
     let (range, rest) = fixed.map_or_else(|| range(head), |fixed| (fixed, head));
     // The witness is read first, so that `where` cannot hide a missing one.
     let display = ground_display(rest, line)?;
-    if let Some(group) = condition {
-        valuations(&group.text, line)?;
-        return Ok(Reading::Clingcon);
-    }
-    Ok(Reading::Witness { display, range })
+    let assignment = match condition {
+        Some(group) => valuations(&group.text, line)?,
+        None => Assignment::new(),
+    };
+    Ok(Reading::Witness {
+        display,
+        range,
+        assignment,
+    })
 }
 
 /// `@assign [optimal] { term = integer, … }`: checked, then left to clingcon.
 fn assign(head: &[Element], line: usize) -> Result<Reading, ContractError> {
-    match range(head).1 {
-        [group] if group.braced => {
-            valuations(&group.text, line)?;
-            Ok(Reading::Clingcon)
-        }
+    let (range, rest) = range(head);
+    match rest {
+        [group] if group.braced => Ok(Reading::Assigns {
+            assignment: valuations(&group.text, line)?,
+            range,
+        }),
         rest => Err(fault(
             line,
             format!(
@@ -616,7 +642,7 @@ fn assign(head: &[Element], line: usize) -> Result<Reading, ContractError> {
 
 /// Check `term = integer, …` as elenctic reads it: at least one, each side
 /// closed, the right side an integer, and no term given two integers.
-fn valuations(text: &str, line: usize) -> Result<(), ContractError> {
+fn valuations(text: &str, line: usize) -> Result<Assignment, ContractError> {
     let unreadable = || {
         fault(
             line,
@@ -636,7 +662,7 @@ fn valuations(text: &str, line: usize) -> Result<(), ContractError> {
 
 /// The assignments of a lowered `term = integer, …` body; `None` when it is
 /// not one.
-fn assignments(rule: &Rule, line: usize) -> Option<Result<(), ContractError>> {
+fn assignments(rule: &Rule, line: usize) -> Option<Result<Assignment, ContractError>> {
     let mut assigned = BTreeMap::new();
     for element in rule.body().get().elements() {
         let BodyElement::Literal(literal) = element.get() else {
@@ -652,15 +678,15 @@ fn assignments(rule: &Rule, line: usize) -> Option<Result<(), ContractError>> {
         else {
             return None;
         };
-        let term = closed_value(comparison.first()).ok()?;
-        let Ok(Value::Number(value)) = closed_value(right) else {
+        let term = contract_value(comparison.first()).ok()?;
+        let Ok(Value::Number(value)) = contract_value(right) else {
             return None;
         };
         if *assigned.entry(term).or_insert(value) != value {
             return Some(Err(fault(line, "a term is assigned more than once")));
         }
     }
-    Some(Ok(()))
+    Some(Ok(assigned))
 }
 
 fn consequences(mode: Mode, head: &[Element], line: usize) -> Result<Reading, ContractError> {
@@ -942,7 +968,7 @@ fn ground_atom(item: &Item, line: usize) -> Result<Atom, ContractError> {
     let values = item
         .arguments
         .iter()
-        .map(|term| closed_value(term).map_err(|error| fault(line, error.to_string())))
+        .map(|term| contract_value(term).map_err(|error| fault(line, error.to_string())))
         .collect::<Result<Vec<_>, _>>()?;
     Atom::new(predicate(item, line)?, values).map_err(|error| fault(line, format!("{error:?}")))
 }
@@ -1006,7 +1032,7 @@ fn pattern_nodes(
     line: usize,
 ) -> Result<(), ContractError> {
     if term.is_ground() {
-        let value = closed_value(term).map_err(|error| fault(line, error.to_string()))?;
+        let value = contract_value(term).map_err(|error| fault(line, error.to_string()))?;
         nodes.extend(value.preorder().iter().cloned().map(PatternNode::Value));
         return Ok(());
     }
@@ -1076,7 +1102,7 @@ fn read_bindings(
     let [term] = item.arguments.as_slice() else {
         return Err(unreadable());
     };
-    let tuple = closed_value(term).map_err(|_| unreadable())?;
+    let tuple = contract_value(term).map_err(|_| unreadable())?;
     children(&tuple)
         .ok_or_else(unreadable)?
         .into_iter()
@@ -1188,4 +1214,60 @@ fn wellformed(claims: &[Claim]) -> Result<(), ContractError> {
         }
     }
     Ok(())
+}
+
+/// The value of a closed contract term, as elenctic 1.1.0 reads one: integer
+/// arithmetic is clingo's, on 32 bits and wrapping on overflow, where program
+/// admission refuses overflow. A negative exponent gives 0; division or
+/// modulo by zero, or of the least integer by -1, has no value. Everything
+/// else is [`closed_value`]'s, which also refuses what this leaves unfolded.
+///
+/// Work and space are linear in the term's nodes.
+fn contract_value(term: &Term) -> Result<Value, zetesis_themelios::ClosedTermError> {
+    let number = |term: &Term| match term {
+        Term::Symbolic(Symbol::Number(number)) => Some(*number),
+        _ => None,
+    };
+    let folded = term.clone().fold(|parts| {
+        let value = match &parts {
+            TermParts::UnaryOperation { operator, argument } => {
+                number(argument).map(|operand| match operator {
+                    UnaryOp::Negate => operand.wrapping_neg(),
+                    UnaryOp::BitwiseNot => !operand,
+                })
+            }
+            TermParts::Absolute(inner) => number(inner).map(i32::wrapping_abs),
+            TermParts::BinaryOperation {
+                operator,
+                left,
+                right,
+            } => match (number(left), number(right)) {
+                (Some(left), Some(right)) => wrapping(*operator, left, right),
+                _ => None,
+            },
+            _ => None,
+        };
+        value.map_or_else(
+            || Term::from(parts),
+            |value| Term::Symbolic(Symbol::Number(value)),
+        )
+    });
+    closed_value(&folded)
+}
+
+/// clingo's 32-bit result of an integer operation, `None` where it has none.
+fn wrapping(operator: BinaryOp, left: i32, right: i32) -> Option<i32> {
+    match operator {
+        BinaryOp::Add => Some(left.wrapping_add(right)),
+        BinaryOp::Sub => Some(left.wrapping_sub(right)),
+        BinaryOp::Mul => Some(left.wrapping_mul(right)),
+        BinaryOp::Div => left.checked_div(right),
+        BinaryOp::Mod => left.checked_rem(right),
+        BinaryOp::Pow => {
+            Some(u32::try_from(right).map_or(0, |exponent| left.wrapping_pow(exponent)))
+        }
+        BinaryOp::BitAnd => Some(left & right),
+        BinaryOp::BitOr => Some(left | right),
+        BinaryOp::BitXor => Some(left ^ right),
+    }
 }

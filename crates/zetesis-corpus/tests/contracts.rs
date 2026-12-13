@@ -4,7 +4,9 @@
 use std::collections::BTreeSet;
 
 use zetesis_core::{Atom, Predicate, Sign, Value, ValueLimits, ValueNode};
-use zetesis_corpus::contract::{Assumption, Contract, Mode, Range, Reading, Solver, read};
+use zetesis_corpus::contract::{
+    Assignment, Assumption, Contract, Mode, Range, Reading, Solver, read,
+};
 use zetesis_solve::QueryAnswer;
 use zetesis_solve::query::{Literal, Part, Pattern, PatternNode};
 
@@ -76,7 +78,8 @@ fn a_brace_group_continues_over_comment_lines() {
         readings(&text)[1],
         Reading::Witness {
             display: display(vec![Value::Symbol("p".into()), Value::Symbol("q".into())]),
-            range: Range::All
+            range: Range::All,
+            assignment: Assignment::new(),
         }
     );
 }
@@ -92,7 +95,8 @@ fn a_brace_inside_a_string_does_not_open_a_group() {
                 Sign::Positive,
                 vec![ValueNode::String("{".into())]
             )]),
-            range: Range::All
+            range: Range::All,
+            assignment: Assignment::new(),
         }
     );
 }
@@ -138,7 +142,8 @@ fn a_witness_evaluates_its_terms_and_signs() {
                 function("p", Sign::Positive, vec![ValueNode::Number(2)]),
                 function("q", Sign::Negative, vec![]),
             ]),
-            range: Range::All
+            range: Range::All,
+            assignment: Assignment::new(),
         }
     );
 }
@@ -149,7 +154,8 @@ fn optimal_is_a_witness_over_the_optimal_range() {
         readings(&format!("{SAT}% @optimal {{ p }}\n"))[1],
         Reading::Witness {
             display: display(vec![Value::Symbol("p".into())]),
-            range: Range::Optimal
+            range: Range::Optimal,
+            assignment: Assignment::new(),
         }
     );
 }
@@ -263,8 +269,16 @@ fn a_where_group_is_a_clingcon_claim() {
         readings(&format!(
             "{SAT}% @elenctic solver clingcon\n% @answer-set {{ p }} where {{ x = 1 }}\n"
         ))[1],
-        Reading::Clingcon
+        Reading::Witness {
+            display: display(vec![Value::Symbol("p".into())]),
+            range: Range::All,
+            assignment: x_is_one(),
+        }
     );
+}
+
+fn x_is_one() -> Assignment {
+    [(Value::Symbol("x".into()), 1)].into()
 }
 
 #[test]
@@ -274,7 +288,10 @@ fn an_assign_claim_is_a_clingcon_claim() {
         readings(&format!(
             "{SAT}% @assign {{ x = 1 }}\n% @elenctic solver clingcon\n"
         ))[1],
-        Reading::Clingcon
+        Reading::Assigns {
+            assignment: x_is_one(),
+            range: Range::All,
+        }
     );
 }
 
@@ -500,4 +517,48 @@ fn a_group_holding_a_second_statement_is_refused() {
     // `:- a. :- a` is two equal constraints; themelios merges them when it
     // raises the program, so the count must be read from the syntax.
     assert!(refused("% @expect sat\n% @answer-set { a. :- a }\n"));
+}
+
+/// The value `p(TERM)` is read as in `@cautious { p(TERM) }`.
+fn cautious_value(term: &str) -> Option<BTreeSet<Value>> {
+    match read(&format!("{SAT}% @cautious {{ p({term}) }}\n")) {
+        Ok(Some(contract)) => match contract.claims()[1].reading() {
+            Reading::Consequences { display, .. } => Some(display.clone()),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn p_of(number: i32) -> BTreeSet<Value> {
+    display(vec![function(
+        "p",
+        Sign::Positive,
+        vec![ValueNode::Number(number)],
+    )])
+}
+
+#[test]
+fn contract_arithmetic_wraps_at_32_bits_as_elenctic_s() {
+    // elenctic 1.1.0 passes each of these for the program `p(V).`.
+    assert_eq!(cautious_value("2147483647+1"), Some(p_of(i32::MIN)));
+    assert_eq!(cautious_value("-2147483647-2"), Some(p_of(i32::MAX)));
+    assert_eq!(cautious_value("2147483647*2"), Some(p_of(-2)));
+    assert_eq!(cautious_value("2**31"), Some(p_of(i32::MIN)));
+    assert_eq!(cautious_value("-(-2147483647-1)"), Some(p_of(i32::MIN)));
+    assert_eq!(cautious_value("|-2147483647-1|"), Some(p_of(i32::MIN)));
+}
+
+#[test]
+fn a_negative_exponent_gives_zero_as_clingo_s() {
+    assert_eq!(cautious_value("2**(-1)"), Some(p_of(0)));
+    assert_eq!(cautious_value("1**(-1)"), Some(p_of(0)));
+}
+
+#[test]
+fn a_contract_quotient_with_no_value_is_refused() {
+    // elenctic 1.1.0: "arithmetic over a variable or undefined has no value".
+    assert_eq!(cautious_value("(-2147483647-1)/(-1)"), None);
+    assert_eq!(cautious_value("(-2147483647-1)\\(-1)"), None);
+    assert_eq!(cautious_value("1/0"), None);
 }

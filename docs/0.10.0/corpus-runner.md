@@ -39,7 +39,15 @@ restate.
 - **Preconditions.** A contract that elenctic would refuse as misread (its
   "Preconditions") is an `error` of its case, never a verdict.
 - **clingcon.** `@assign`, `where` and `% @elenctic solver clingcon` need a
-  solver that zetesis is not. A case using them is `refused` with that reason.
+  solver that zetesis is not. They are read whole, typed as elenctic types
+  them (`Reading::Assigns`, a witness's `assignment`), so that a native
+  elenctic needs no second reading; a case using them is `refused` with that
+  reason.
+- **Terms.** A contract term's integer arithmetic is elenctic's: clingo's, on
+  32 bits, wrapping on overflow, a negative exponent giving 0. Program
+  admission keeps its checked arithmetic; the contract language is not the
+  program's. Division or modulo by zero, or of the least integer by -1, has
+  no value and the contract is refused.
 
 - **Home.** The reader and the claim model are in `zetesis-corpus`. Every
   claim is parsed once, by themelios's parser through `zetesis-themelios`,
