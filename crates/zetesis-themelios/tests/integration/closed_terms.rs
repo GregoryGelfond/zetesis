@@ -104,3 +104,12 @@ fn a_sign_applies_to_a_function_after_its_arguments_are_evaluated() {
         structured(vec![function("f", Sign::Negative, 1), ValueNode::Number(2)])
     );
 }
+
+#[test]
+fn a_term_without_a_closed_value_says_so() {
+    let error = closed_value(&term("X + 1")).unwrap_err();
+    assert!(
+        error.to_string().starts_with("term has no closed value: "),
+        "{error}"
+    );
+}

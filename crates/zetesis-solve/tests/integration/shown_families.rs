@@ -320,3 +320,42 @@ fn a_byte_budget_of_exactly_the_payload_admits_the_family() {
     };
     assert!(collect(source, AnswerSelection::All, exact).is_ok());
 }
+
+#[test]
+fn each_collection_error_names_its_cause() {
+    let message = |source: &str, limits: ShownLimits| {
+        collect(source, AnswerSelection::All, limits)
+            .unwrap_err()
+            .to_string()
+    };
+    let display = ShownLimits {
+        display_bytes: 0,
+        ..ShownLimits::default()
+    };
+    assert_eq!(message("a.", display), "display byte budget exceeded");
+    let retained = ShownLimits {
+        retained_bytes: 0,
+        ..ShownLimits::default()
+    };
+    assert!(message("a.", retained).starts_with("retained interpretations: "));
+    let owner = formula("{a; b}.");
+    let limited = SolveConfig {
+        models: 1,
+        ..config()
+    };
+    let incomplete = ShownFamily::collect(
+        PreparedInput::formula(&owner),
+        owner.metadata(),
+        AnswerSelection::All,
+        limited,
+        ShownLimits::default(),
+        &mut ModelRetention::default(),
+        &Cancellation::default(),
+    );
+    assert!(
+        incomplete
+            .unwrap_err()
+            .to_string()
+            .starts_with("search not complete")
+    );
+}

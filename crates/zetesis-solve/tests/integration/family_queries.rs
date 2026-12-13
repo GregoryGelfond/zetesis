@@ -580,3 +580,41 @@ fn an_instance_of_exactly_the_node_limit_is_admitted() {
     };
     assert!(triple_within(limits).is_ok());
 }
+
+#[test]
+fn each_query_error_names_its_cause() {
+    let family = [model(vec![p(1)])];
+    let ask = |parts: &[Part], limits: BindingLimits, token: &Cancellation| {
+        bindings(&family, parts, limits, token)
+            .unwrap_err()
+            .to_string()
+    };
+    let wrong_arity = Pattern::new(Predicate::new("p", 1).unwrap(), vec![]);
+    assert_eq!(
+        wrong_arity.unwrap_err().to_string(),
+        "a pattern's arguments are not its predicate's terms"
+    );
+    let unbound = [Part::holds(one("p")), Part::not(variable("q", 1, 1))];
+    assert_eq!(
+        ask(&unbound, BindingLimits::default(), &Cancellation::default()),
+        "variable 1 occurs only under `not`"
+    );
+    let rows = BindingLimits {
+        rows: 0,
+        ..BindingLimits::default()
+    };
+    assert_eq!(
+        ask(&[Part::holds(one("p"))], rows, &Cancellation::default()),
+        "the query's bindings exceed 0 rows"
+    );
+    let cancelled = Cancellation::default();
+    cancelled.cancel();
+    assert!(
+        ask(
+            &[Part::holds(one("p"))],
+            BindingLimits::default(),
+            &cancelled
+        )
+        .starts_with("the query was stopped: ")
+    );
+}
