@@ -12,7 +12,9 @@
 //! symbols sorted with repetitions kept, with the number of answer sets that
 //! show it, the family's size and its cost. An optimum is first proved with
 //! `--opt-mode=opt`, then its answer sets are enumerated once each with
-//! `--opt-mode=enum,COST`, so no improving model is recorded.
+//! `--opt-mode=enum,COST`, so no improving model is recorded. clingo reads
+//! a snapshot of the case's files written from the bytes that were hashed,
+//! so the answer recorded is the answer of the digests recorded.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -39,6 +41,7 @@ fn main() {
         .cases()
         .iter()
         .map(|case| {
+            let snapshot = tempfile::tempdir().expect("a snapshot directory");
             let closure: Vec<Value> = case
                 .transitive_source_paths()
                 .iter()
@@ -48,6 +51,10 @@ fn main() {
                         .iter()
                         .find(|file| file.path() == path)
                         .expect("every file of a closure is loaded");
+                    let copy = snapshot.path().join(path);
+                    std::fs::create_dir_all(copy.parent().expect("a file's directory"))
+                        .and_then(|()| std::fs::write(&copy, file.source()))
+                        .unwrap_or_else(|error| panic!("{path}: {error}"));
                     json!({ "path": path, "sha256": file.source_sha256() })
                 })
                 .collect();
@@ -55,7 +62,7 @@ fn main() {
                 "id": case.id(),
                 "path": case.path(),
                 "closure": closure,
-                "answer": answer(corpus.root(), case.path(), limits),
+                "answer": answer(snapshot.path(), case.path(), limits),
             })
         })
         .collect();
