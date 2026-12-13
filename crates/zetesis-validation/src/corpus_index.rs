@@ -25,7 +25,7 @@ use crate::corpus_files::{self, Failure};
 use crate::examples::annotations;
 
 pub use batch::{BATCHES, Profile};
-pub(crate) use batch::{Refusal, parse as parse_batch, path as batch_path, valid_name};
+pub(crate) use batch::{Batch, Refusal, parse as parse_batch, path as batch_path, valid_name};
 pub use model::{Entry, Include, Included, Index, Origin, Retired, SCHEMA_VERSION, Source};
 
 /// The corpus tree, relative to the repository root.
@@ -374,15 +374,9 @@ fn own_header(text: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-/// [`check`], with each program's header contract judged by `header`.
-///
-/// # Errors
-/// As [`check`].
-pub fn check_with(root: &Path, header: Header<'_>) -> Result<Summary, Error> {
-    let root = Files::canonical(root)?;
-    // Unlike `add`, `check` does not start from an empty registry.
-    let index = parse(&read(&root, INDEX_PATH)?)?;
-    let tree = collect::tree(&root)?;
+/// Every entry's program is in the tree, and every program of the tree has
+/// an entry.
+fn registered_exactly(index: &Index, tree: &collect::Tree) -> Result<(), Error> {
     let runnable: BTreeSet<&str> = tree.runnable.iter().map(String::as_str).collect();
     if let Some(entry) = index
         .entries
@@ -404,20 +398,46 @@ pub fn check_with(root: &Path, header: Header<'_>) -> Result<Summary, Error> {
         .filter(|path| !registered.contains(path.as_str()))
         .cloned()
         .collect();
-    if !unregistered.is_empty() {
-        return Err(Error::Unregistered {
+    if unregistered.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::Unregistered {
             paths: unregistered,
-        });
+        })
     }
+}
+
+/// Every domain and shared file is reached by some entry's closure.
+fn no_orphans(tree: &collect::Tree, reached: &BTreeSet<String>) -> Result<(), Error> {
+    let orphans: Vec<String> = tree
+        .includable
+        .iter()
+        .filter(|path| !reached.contains(*path))
+        .cloned()
+        .collect();
+    if orphans.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::Orphan { paths: orphans })
+    }
+}
+
+/// Every file the entries' closures reach, each closure checked: every file
+/// it includes must be one of the tree's domain or shared files, so that it
+/// has an origin record; an included program or a file of another kind has
+/// none.
+fn reached(
+    root: &Path,
+    index: &Index,
+    tree: &collect::Tree,
+    header: Header<'_>,
+) -> Result<BTreeSet<String>, Error> {
     let includable: BTreeSet<&str> = tree.includable.iter().map(String::as_str).collect();
     let mut reached = BTreeSet::new();
     for entry in &index.entries {
         let paths = closure(&entry.program, |path| {
-            checked(&root, &entry.program, path, header)
+            checked(root, &entry.program, path, header)
         })?;
-        // Every included file must be one of the tree's domain or shared
-        // files, so that it has an origin record; an included program or a
-        // file of another kind has none.
         let unrecorded: Vec<String> = paths[1..]
             .iter()
             .filter(|path| !includable.contains(path.as_str()))
@@ -428,15 +448,21 @@ pub fn check_with(root: &Path, header: Header<'_>) -> Result<Summary, Error> {
         }
         reached.extend(paths);
     }
-    let orphans: Vec<String> = tree
-        .includable
-        .iter()
-        .filter(|path| !reached.contains(*path))
-        .cloned()
-        .collect();
-    if !orphans.is_empty() {
-        return Err(Error::Orphan { paths: orphans });
-    }
+    Ok(reached)
+}
+
+/// [`check`], with each program's header contract judged by `header`.
+///
+/// # Errors
+/// As [`check`].
+pub fn check_with(root: &Path, header: Header<'_>) -> Result<Summary, Error> {
+    let root = Files::canonical(root)?;
+    // Unlike `add`, `check` does not start from an empty registry.
+    let index = parse(&read(&root, INDEX_PATH)?)?;
+    let tree = collect::tree(&root)?;
+    registered_exactly(&index, &tree)?;
+    let reached = reached(&root, &index, &tree, header)?;
+    no_orphans(&tree, &reached)?;
     recorded(&index, &tree.includable)?;
     origins(&root, &index)?;
     batches(&root, &index)?;
@@ -594,6 +620,77 @@ pub fn add(root: &Path, registrations: Vec<Registration>) -> Result<Index, Error
     add_with(root, registrations, &own_header)
 }
 
+/// Apply each registration in order: a domain or shared file is included,
+/// a program of the tree registered; any other path is refused.
+fn apply(
+    root: &Path,
+    index: &mut Index,
+    tree: &collect::Tree,
+    registrations: Vec<Registration>,
+    header: Header<'_>,
+) -> Result<(), Error> {
+    for registration in registrations {
+        if tree.includable.contains(&registration.program) {
+            include(index, registration)?;
+        } else if tree.runnable.contains(&registration.program) {
+            register_program(root, index, registration, header)?;
+        } else {
+            return Err(Error::Registered {
+                path: registration.program,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Record the origin of a domain or shared file: it has no aliases, replaces
+/// nothing and is recorded once.
+fn include(index: &mut Index, registration: Registration) -> Result<(), Error> {
+    if !registration.aliases.is_empty()
+        || registration.replaces.is_some()
+        || index
+            .included
+            .iter()
+            .any(|record| record.path == registration.program)
+    {
+        return Err(Error::Registered {
+            path: registration.program,
+        });
+    }
+    index.included.push(Included {
+        path: registration.program,
+        origin: registration.origin,
+    });
+    index
+        .included
+        .sort_by(|left, right| left.path.cmp(&right.path));
+    Ok(())
+}
+
+/// Register a runnable program, its closure checked first.
+fn register_program(
+    root: &Path,
+    index: &mut Index,
+    registration: Registration,
+    header: Header<'_>,
+) -> Result<(), Error> {
+    closure(&registration.program, |path| {
+        checked(root, &registration.program, path, header)
+    })?;
+    let replaces = registration
+        .replaces
+        .as_ref()
+        .map(|(id, reason)| (id.as_str(), reason.as_str()));
+    registry::register(
+        index,
+        &registration.program,
+        registration.origin,
+        registration.aliases,
+        replaces,
+    )?;
+    Ok(())
+}
+
 /// [`add`], with each program's header contract judged by `header`.
 ///
 /// # Errors
@@ -606,47 +703,7 @@ pub fn add_with(
     let root = Files::canonical(root)?;
     let mut index = committed(&root)?;
     let tree = collect::tree(&root)?;
-    for registration in registrations {
-        let refused = || Error::Registered {
-            path: registration.program.clone(),
-        };
-        if tree.includable.contains(&registration.program) {
-            if !registration.aliases.is_empty()
-                || registration.replaces.is_some()
-                || index
-                    .included
-                    .iter()
-                    .any(|record| record.path == registration.program)
-            {
-                return Err(refused());
-            }
-            index.included.push(Included {
-                path: registration.program,
-                origin: registration.origin,
-            });
-            index
-                .included
-                .sort_by(|left, right| left.path.cmp(&right.path));
-            continue;
-        }
-        if !tree.runnable.contains(&registration.program) {
-            return Err(refused());
-        }
-        closure(&registration.program, |path| {
-            checked(&root, &registration.program, path, header)
-        })?;
-        let replaces = registration
-            .replaces
-            .as_ref()
-            .map(|(id, reason)| (id.as_str(), reason.as_str()));
-        registry::register(
-            &mut index,
-            &registration.program,
-            registration.origin,
-            registration.aliases,
-            replaces,
-        )?;
-    }
+    apply(&root, &mut index, &tree, registrations, header)?;
     origins(&root, &index)?;
     persist(&root, &index)?;
     Ok(index)
