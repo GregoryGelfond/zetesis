@@ -187,10 +187,10 @@ to that token; moving between phases does not restart it or refresh resource
 allowances. Pass the same token into the subsequent `Session` so its deadline
 continues through enumeration. `FormulaFailure::interruption()` distinguishes
 cancellation and deadline expiry from malformed input or exhausted resources.
-`FormulaFailure::is_resource_limit()` names a configured or allocation
-ceiling, an input that may be supported but needed more than it was allowed;
-a ceiling nested in a support, aggregate, objective or theory cause is not
-yet classified there.
+`FormulaFailure::is_resource_limit()` names a configured, allocation or
+host-capacity ceiling at any depth, an input that may be supported but
+needed more than it was allowed. It is the grounding account's own
+exhaustive classification.
 Failure returns no
 partial admitted program and retains the original owner for diagnosis.
 

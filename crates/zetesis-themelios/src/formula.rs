@@ -512,28 +512,14 @@ impl FormulaFailure {
         })
     }
 
-    /// Whether a configured or allocation ceiling refused this operation:
-    /// the input may be supported and need more than it was allowed, which
-    /// says nothing of the program. Covers this type's own ceilings, the
-    /// source and expansion ceilings, observation limits and an include's
-    /// bundle ceilings; a ceiling nested in a support, aggregate, objective
-    /// or theory cause is not yet classified and reads `false`.
+    /// Whether a configured, allocation or host-capacity ceiling refused this
+    /// operation, at any depth: the input may be supported and need more than
+    /// it was allowed, which says nothing of the program. The grounding
+    /// account's exhaustive classification decides it; cancellation, a
+    /// deadline and malformed input are not ceilings.
     #[must_use]
     pub fn is_resource_limit(&self) -> bool {
-        match self.cause() {
-            Self::Limit { .. } | Self::MetadataAllocation { .. } | Self::AtomAllocation { .. } => {
-                true
-            }
-            Self::Expansion(error) => error.is_resource_limit(),
-            Self::Include(error) => match error.as_ref() {
-                crate::BundleAdmissionError::Expansion(error) => error.is_resource_limit(),
-                _ => false,
-            },
-            Self::Observation { error } => {
-                matches!(error.kind(), crate::observation::ErrorKind::Limit { .. })
-            }
-            _ => false,
-        }
+        crate::formula_support::StopPrecedence::is_resource_refusal(self)
     }
 
     /// Logical or parsed subject carried by this failure.

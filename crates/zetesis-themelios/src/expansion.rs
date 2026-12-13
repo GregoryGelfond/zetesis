@@ -192,18 +192,6 @@ impl From<AdmissionFailure> for ExpansionFailure {
 }
 
 impl ExpansionFailure {
-    /// Whether a configured expansion or source ceiling, or an allocation,
-    /// refused expansion, rather than the program.
-    #[must_use]
-    pub fn is_resource_limit(&self) -> bool {
-        matches!(
-            self,
-            Self::Limit { .. }
-                | Self::Allocation { .. }
-                | Self::Admission(crate::AdmissionFailure::Limit { .. })
-        )
-    }
-
     /// The logical subject and optional real source evidence of this refusal.
     /// Duplicate definitions identify the repeated declaration here; both sites
     /// remain available in the typed variant.
