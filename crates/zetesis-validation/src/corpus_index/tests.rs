@@ -581,28 +581,35 @@ fn an_include_of_a_runnable_program_is_refused() {
     ));
 }
 
+/// A registered repository holding `batch` as the batch `example`.
+fn with_batch(batch: &str) -> tempfile::TempDir {
+    let directory = registered();
+    put(directory.path(), "corpus/batches/example.json", batch);
+    directory
+}
+
+/// The detail of the batch refusal `check` gives for `batch`.
+fn batch_refusal(batch: &str) -> String {
+    let directory = with_batch(batch);
+    match check(directory.path()) {
+        Err(Error::Batch { detail, .. }) => detail,
+        other => panic!("expected a batch refusal, got {other:?}"),
+    }
+}
+
 #[test]
 fn check_refuses_a_batch_that_lists_no_live_id() {
-    let directory = registered();
-    put(
-        directory.path(),
-        "corpus/batches/example.json",
+    let detail = batch_refusal(
         r#"{"schema_version": 2, "description": "d",
             "profile": {"deadline_seconds": 1, "answer_bytes": 1},
             "ids": ["standalone/parity/variant-01", "nowhere"]}"#,
     );
-    assert!(matches!(
-        check(directory.path()),
-        Err(Error::Batch { detail, .. }) if detail.contains("nowhere")
-    ));
+    assert!(detail.contains("nowhere"));
 }
 
 #[test]
 fn check_accepts_a_batch_of_live_ids() {
-    let directory = registered();
-    put(
-        directory.path(),
-        "corpus/batches/example.json",
+    let directory = with_batch(
         r#"{"schema_version": 2, "description": "d",
             "profile": {"deadline_seconds": 1, "answer_bytes": 1},
             "ids": ["standalone/parity/variant-01"]}"#,
@@ -614,36 +621,24 @@ fn check_accepts_a_batch_of_live_ids() {
 fn check_refuses_a_batch_of_the_process_profile() {
     // Version 1 bounded a solver process; the runner's library run has no
     // process, and reads a case deadline and an answer budget instead.
-    let directory = registered();
-    put(
-        directory.path(),
-        "corpus/batches/example.json",
+    let detail = batch_refusal(
         r#"{"schema_version": 1, "description": "d",
             "profile": {"process_timeout_seconds": 1, "max_output_bytes": 1},
             "ids": ["standalone/parity/variant-01"]}"#,
     );
-    assert!(matches!(
-        check(directory.path()),
-        Err(Error::Batch { detail, .. }) if detail.contains("schema 1")
-    ));
+    assert!(detail.contains("schema 1"));
 }
 
 #[test]
 fn check_refuses_a_batch_that_repeats_a_field() {
     // A repeated field would let two readers of one file see two profiles.
-    let directory = registered();
-    put(
-        directory.path(),
-        "corpus/batches/example.json",
+    let detail = batch_refusal(
         r#"{"schema_version": 2, "description": "d",
             "profile": {"deadline_seconds": 1, "answer_bytes": 1},
             "profile": {"deadline_seconds": 9, "answer_bytes": 9},
             "ids": ["standalone/parity/variant-01"]}"#,
     );
-    assert!(matches!(
-        check(directory.path()),
-        Err(Error::Batch { detail, .. }) if detail.contains("duplicate field")
-    ));
+    assert!(detail.contains("duplicate field"));
 }
 
 #[test]
