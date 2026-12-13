@@ -600,7 +600,12 @@ them and `#show` terms beside them, with the number of answer sets that
 show it. The family is complete exactly when the session's outcome counts
 as many answer sets as were collected, so an unretained tie, a model limit
 or a cancellation is an `Incomplete` error, never a smaller family. Every
-yielded display is charged its clingo text bytes against a budget.
+yielded display is charged its clingo text bytes against a budget, and
+every retained interpretation is charged to the caller's
+`zetesis_core::retention::ModelRetention` ledger: each distinct atom
+catalog once, hidden atoms included, and each selection, against
+`ShownLimits::retained_bytes`. Collections whose families are held
+together share one ledger, so that ceiling bounds them together.
 Optimal selection of a program without an objective covers every answer
 set, and the family says so.
 

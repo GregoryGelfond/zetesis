@@ -185,7 +185,11 @@ batch moves to it:
   space, one line). Exceeding the budget is `inconclusive`, never a
   truncated family that is then checked.
 - **Memory** is bounded by the solver's named allowances (`SolveConfig`),
-  not by resident size; exhausting one is `inconclusive`.
+  not by resident size; exhausting one is `inconclusive`. The families a
+  case holds until its claims are judged are charged to one retention
+  ledger (`ModelRetention`): each distinct atom catalog once, unselected
+  atoms included, and each answer set's selection, against one byte
+  ceiling for the whole case.
 - **Panics** are caught and are that case's `error`; the next case runs. An
   abort or a stack overflow ends the process: the run reports nothing and
   does not pass.

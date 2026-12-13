@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use zetesis_algebra::Cancellation;
+use zetesis_core::retention::{ModelRetention, RetentionError};
 use zetesis_core::{Model, Value, ValueLimits};
 use zetesis_themelios::SourceMetadata;
 use zetesis_themelios::observation;
@@ -25,8 +26,12 @@ pub struct ShownLimits {
     /// each display's clingo text, its values separated by single spaces and
     /// ended by a newline. Exceeding it stops the collection.
     pub display_bytes: u64,
-    /// Summed atoms of the retained full interpretations.
-    pub atoms: usize,
+    /// Bytes of the retained full interpretations, as a
+    /// [`ModelRetention`] ledger measures them: each distinct atom catalog
+    /// once, hidden and unselected atoms included, and each selection. The
+    /// ceiling is on the ledger's whole payload, so a ledger shared by
+    /// several collections bounds them together.
+    pub retained_bytes: usize,
     /// Bounds of evaluating each answer set's `#show` view.
     pub observations: observation::Limits,
     /// Bounds of each shown value.
@@ -37,7 +42,7 @@ impl Default for ShownLimits {
     fn default() -> Self {
         Self {
             display_bytes: 64 * 1024 * 1024,
-            atoms: 1_000_000,
+            retained_bytes: 64 * 1024 * 1024,
             observations: observation::Limits::default(),
             values: ValueLimits::default(),
         }
@@ -54,8 +59,10 @@ pub enum ShownError {
     Incomplete(Box<SemanticOutcome>),
     /// The yielded displays exceeded [`ShownLimits::display_bytes`].
     DisplayBytes,
-    /// The retained interpretations exceeded [`ShownLimits::atoms`].
-    Atoms,
+    /// The retained interpretations could not be charged: they exceeded
+    /// [`ShownLimits::retained_bytes`], or the charge overflowed or could
+    /// not be stored.
+    Retained(RetentionError),
     /// An answer set's `#show` view could not be evaluated.
     View(observation::Error),
     /// A shown value could not be built within [`ShownLimits::values`].
@@ -71,7 +78,7 @@ impl fmt::Display for ShownError {
                 None => f.write_str("search not complete"),
             },
             Self::DisplayBytes => f.write_str("display byte budget exceeded"),
-            Self::Atoms => f.write_str("retained atom budget exceeded"),
+            Self::Retained(error) => write!(f, "retained interpretations: {error}"),
             Self::View(error) => write!(f, "display not evaluated: {error}"),
             Self::Value(error) => write!(f, "shown value not built: {error:?}"),
         }
@@ -98,8 +105,11 @@ impl ShownFamily {
     /// answer sets.
     ///
     /// Work is the search plus one view evaluation per yielded answer set.
-    /// Retained space is the family's interpretations and displays within
-    /// `limits`.
+    /// Retained space is the family's interpretations, charged to
+    /// `retention`, and its displays, both within `limits`. Pass one ledger
+    /// to the collections whose families are held together, so that each
+    /// catalog is charged once and their sum is bounded. On an error the
+    /// ledger keeps the charges of the answer sets already admitted.
     ///
     /// # Errors
     /// [`ShownError`]: a solve failure, an incomplete search, an exceeded
@@ -110,6 +120,7 @@ impl ShownFamily {
         selection: AnswerSelection,
         config: SolveConfig,
         limits: ShownLimits,
+        retention: &mut ModelRetention,
         cancellation: &Cancellation,
     ) -> Result<Self, ShownError> {
         let mut session = Session::builder(input, config, cancellation.clone())
@@ -119,8 +130,7 @@ impl ShownFamily {
         let mut collected = Collection::default();
         for answer in &mut session {
             let answer = answer.map_err(|error| ShownError::Solve(Box::new(error)))?;
-            collected.admit(&answer, metadata, limits, cancellation)?;
-            collected.answer_sets.push(answer.into_interpretation());
+            collected.admit(answer, metadata, limits, retention, cancellation)?;
         }
         let outcome = session.stop();
         let complete = outcome
@@ -227,24 +237,24 @@ struct Collection {
     answer_sets: Vec<Model>,
     displays: BTreeMap<Vec<Value>, u64>,
     display_bytes: u64,
-    atoms: usize,
 }
 
 impl Collection {
-    /// Charge one yielded answer set and record its display.
+    /// Charge one yielded answer set to `retention`, record its display
+    /// and retain its interpretation. Every fallible step precedes the
+    /// ledger's commit, so a refused answer set is not charged.
     fn admit(
         &mut self,
-        answer: &crate::AnswerSet,
+        answer: crate::AnswerSet,
         metadata: &SourceMetadata,
         limits: ShownLimits,
+        retention: &mut ModelRetention,
         cancellation: &Cancellation,
     ) -> Result<(), ShownError> {
         let model = answer.interpretation();
-        self.atoms = self
-            .atoms
-            .checked_add(model.atoms().len())
-            .filter(|&atoms| atoms <= limits.atoms)
-            .ok_or(ShownError::Atoms)?;
+        let admission = retention
+            .admit(model, 0, limits.retained_bytes)
+            .map_err(ShownError::Retained)?;
         let view = metadata
             .observations()
             .view(
@@ -264,7 +274,12 @@ impl Collection {
             .filter(|&bytes| bytes <= limits.display_bytes)
             .ok_or(ShownError::DisplayBytes)?;
         display.sort_unstable();
+        self.answer_sets
+            .try_reserve(1)
+            .map_err(|_| ShownError::Retained(RetentionError::Allocation))?;
+        admission.commit();
         *self.displays.entry(display).or_default() += 1;
+        self.answer_sets.push(answer.into_interpretation());
         Ok(())
     }
 }

@@ -30,6 +30,7 @@ fn family(program: &str, range: Range) -> ShownFamily {
             ..Default::default()
         },
         ShownLimits::default(),
+        &mut zetesis_core::retention::ModelRetention::default(),
         &Cancellation::default(),
     )
     .unwrap()

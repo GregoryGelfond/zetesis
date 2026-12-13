@@ -4,6 +4,7 @@
 use std::num::NonZeroUsize;
 
 use zetesis_algebra::Cancellation;
+use zetesis_core::retention::{ModelRetention, RetentionError};
 use zetesis_reference_support::formula;
 use zetesis_solve::shown_family::{ShownError, ShownFamily, ShownLimits};
 use zetesis_solve::{AnswerSelection, Backend, PreparedInput, SolveConfig};
@@ -22,6 +23,16 @@ fn collect(
     selection: AnswerSelection,
     limits: ShownLimits,
 ) -> Result<ShownFamily, ShownError> {
+    collect_into(source, selection, limits, &mut ModelRetention::default())
+}
+
+/// Collect `source`'s family, charging what it retains to `retention`.
+fn collect_into(
+    source: &str,
+    selection: AnswerSelection,
+    limits: ShownLimits,
+    retention: &mut ModelRetention,
+) -> Result<ShownFamily, ShownError> {
     let owner = formula(source);
     ShownFamily::collect(
         PreparedInput::formula(&owner),
@@ -29,6 +40,7 @@ fn collect(
         selection,
         config(),
         limits,
+        retention,
         &Cancellation::default(),
     )
 }
@@ -164,15 +176,42 @@ fn a_display_is_charged_its_spaces_and_its_newline() {
 }
 
 #[test]
-fn the_atom_budget_bounds_the_retained_interpretations() {
+fn the_byte_budget_bounds_the_retained_interpretations() {
     let short = ShownLimits {
-        atoms: 1,
+        retained_bytes: 1,
         ..ShownLimits::default()
     };
     assert!(matches!(
         collect("a. b. #show.", AnswerSelection::All, short),
-        Err(ShownError::Atoms)
+        Err(ShownError::Retained(RetentionError::Bytes { .. }))
     ));
+}
+
+#[test]
+fn a_shared_ledger_charges_each_family_s_catalog() {
+    // Two families of distinct programs hold distinct catalogs; one ledger
+    // charges both, each with its whole catalog, hidden atoms included.
+    let mut alone = [ModelRetention::default(), ModelRetention::default()];
+    let mut shared = ModelRetention::default();
+    let sources = ["a. h1. h2. #show a/0.", "{b}. h3. #show b/0."];
+    let mut families = Vec::new();
+    for (source, ledger) in sources.iter().zip(&mut alone) {
+        collect_into(source, AnswerSelection::All, ShownLimits::default(), ledger).unwrap();
+        families.push(
+            collect_into(
+                source,
+                AnswerSelection::All,
+                ShownLimits::default(),
+                &mut shared,
+            )
+            .unwrap(),
+        );
+    }
+    assert_eq!(shared.payload().catalogs, 2);
+    assert_eq!(
+        shared.payload().bytes,
+        alone[0].payload().bytes + alone[1].payload().bytes
+    );
 }
 
 #[test]
@@ -188,6 +227,7 @@ fn a_model_limit_leaves_the_family_incomplete() {
         AnswerSelection::All,
         limited,
         ShownLimits::default(),
+        &mut ModelRetention::default(),
         &Cancellation::default(),
     );
     assert!(matches!(result, Err(ShownError::Incomplete(_))));
@@ -204,6 +244,7 @@ fn cancellation_leaves_the_family_incomplete() {
         AnswerSelection::All,
         config(),
         ShownLimits::default(),
+        &mut ModelRetention::default(),
         &cancellation,
     );
     assert!(matches!(result, Err(ShownError::Incomplete(_))));

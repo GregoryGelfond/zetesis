@@ -14,6 +14,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use zetesis_algebra::{Cancellation, Stop as Signal};
+use zetesis_core::retention::ModelRetention;
 use zetesis_core::{ValueLimits, ValueNode};
 use zetesis_solve::shown_family::{ShownError, ShownFamily, ShownLimits};
 use zetesis_solve::{AnswerSelection, Resources};
@@ -133,9 +134,10 @@ pub(super) fn run(
 }
 
 /// The family each search reads, in order, sharing one `allowance` for the
-/// whole case: display bytes and retained atoms spent by one search are not
-/// available to the next, since every family is held until the claims are
-/// judged. A search that does not complete ends the reading, with its
+/// whole case: display bytes spent by one search are not available to the
+/// next, and one retention ledger charges every family's interpretations,
+/// each distinct catalog once, against `allowance.retained_bytes`, since
+/// every family is held until the claims are judged. A search that does not complete ends the reading, with its
 /// outcome and the families already read.
 fn read_families(
     input: &Input,
@@ -145,7 +147,8 @@ fn read_families(
     token: &Cancellation,
 ) -> Result<Vec<Read>, (Outcome, Vec<Read>)> {
     let mut reads: Vec<Read> = Vec::new();
-    let (mut bytes, mut atoms) = (0, 0);
+    let mut bytes = 0;
+    let mut retention = ModelRetention::default();
     for &(scenario, range) in searches {
         if family(&reads, scenario, range).is_some() {
             continue;
@@ -156,19 +159,21 @@ fn read_families(
         };
         let limits = ShownLimits {
             display_bytes: allowance.display_bytes - bytes,
-            atoms: allowance.atoms - atoms,
             ..allowance
         };
-        let family = match collect(input, scenario, selection, threads, limits, token) {
+        let family = match collect(
+            input,
+            scenario,
+            selection,
+            threads,
+            limits,
+            &mut retention,
+            token,
+        ) {
             Ok(family) => family,
             Err(outcome) => return Err((outcome, reads)),
         };
         bytes += family.display_bytes();
-        atoms += family
-            .answer_sets()
-            .iter()
-            .map(|model| model.atoms().len())
-            .sum::<usize>();
         // An optimal search of a program without an objective covered every
         // answer set: it is the all-answer family too, and an optimal claim
         // reading it is refused by `judge`.
@@ -285,6 +290,7 @@ fn collect(
     selection: AnswerSelection,
     threads: NonZeroUsize,
     limits: ShownLimits,
+    retention: &mut ModelRetention,
     token: &Cancellation,
 ) -> Result<ShownFamily, Outcome> {
     let resources = Resources::new(Resources::REFERENCE_MEMORY, threads);
@@ -329,6 +335,7 @@ fn collect(
         selection,
         config,
         limits,
+        retention,
         token,
     )
     .map_err(|error| shown_error(&error, token))
@@ -454,7 +461,7 @@ fn shown_error(error: &ShownError, token: &Cancellation) -> Outcome {
     match error {
         ShownError::Incomplete(_) => Outcome::Inconclusive(stopped(token, error.to_string())),
         ShownError::DisplayBytes => Outcome::Inconclusive(Stop::AnswerBudget),
-        ShownError::Atoms => Outcome::Inconclusive(Stop::Allowance(error.to_string())),
+        ShownError::Retained(_) => Outcome::Inconclusive(Stop::Allowance(error.to_string())),
         ShownError::Solve(failure)
             if failure
                 .semantic()
@@ -580,6 +587,7 @@ mod tests {
             AnswerSelection::All,
             NonZeroUsize::MIN,
             ShownLimits::default(),
+            &mut ModelRetention::default(),
             &Cancellation::default(),
         )
         .unwrap();
@@ -599,8 +607,9 @@ mod tests {
     }
 
     #[test]
-    fn retained_atoms_are_charged_across_the_case_s_searches() {
-        // Each family holds one atom, `a`; the case may hold one in all.
+    fn retained_catalogs_are_charged_across_the_case_s_searches() {
+        // Each scenario prepares its own input, so each family holds its own
+        // catalog; the case may hold exactly the first family's payload.
         let root = tempfile::tempdir().unwrap();
         let program = "% @expect sat\n% @count 2\n% @count 1 assuming { a }\n{a}.\n";
         let input = input(root.path(), &[("p.lp", program)]);
@@ -610,8 +619,19 @@ mod tests {
             .iter()
             .map(|claim| (claim.scenario(), claim.reading().range()))
             .collect();
+        let mut first = ModelRetention::default();
+        collect(
+            &input,
+            &[],
+            AnswerSelection::All,
+            NonZeroUsize::MIN,
+            ShownLimits::default(),
+            &mut first,
+            &Cancellation::default(),
+        )
+        .unwrap();
         let allowance = ShownLimits {
-            atoms: 1,
+            retained_bytes: first.payload().bytes,
             ..ShownLimits::default()
         };
         let Err((outcome, reads)) = read_families(
@@ -639,6 +659,7 @@ mod tests {
             AnswerSelection::All,
             NonZeroUsize::MIN,
             ShownLimits::default(),
+            &mut ModelRetention::default(),
             &Cancellation::default(),
         )
         .unwrap();
