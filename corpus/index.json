@@ -2722,11 +2722,25 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/01-family-of-five",
+      "program": "corpus/instances/bridge-crossing/variant-01/01-family-of-five.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
     {
       "path": "corpus/domains/ancestor-count/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
+      "path": "corpus/domains/bridge-crossing/variant-01.lp",
       "origin": {
         "kind": "authored"
       }
@@ -3032,8 +3046,8 @@
         "examples/family-crossing/integrated.lp",
         "family-crossing/integrated.lp"
       ],
-      "replaced_by": null,
-      "reason": "supplied without a licence statement; to be rewritten in the corpus style (ruling 0018)"
+      "replaced_by": "instances/bridge-crossing/variant-01/01-family-of-five",
+      "reason": "rewritten in the corpus style and credited to the owner (ruling 0018)"
     },
     {
       "id": "scalability/poker/draw_poker_tests",
