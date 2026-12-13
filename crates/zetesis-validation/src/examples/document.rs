@@ -190,7 +190,8 @@ pub(super) fn load<C: Header>(root: &Path, name: &str, limits: Limits) -> Result
         Resource::ManifestBytes,
     )?;
     let index = corpus_index::parse(&index_bytes).map_err(Error::Index)?;
-    let (files, cases) = cases(&root, &batch.ids, &index, limits)?;
+    let mut files = BTreeMap::new();
+    let cases = cases(&root, &batch.ids, &index, &mut files, limits)?;
     Ok(Corpus {
         root,
         batch: name.to_owned(),
@@ -220,29 +221,29 @@ fn batch(root: &Path, name: &str, limits: Limits) -> Result<(Vec<u8>, corpus_ind
     Ok((bytes, batch))
 }
 
-/// The case of each id, in order, and every file they read, by path; an id
-/// that is no live entry of `index` is refused.
+/// The case of each id, in order, every file they read added to `files` by
+/// path; an id that is no live entry of `index` is refused.
 fn cases<C: Header>(
     root: &Path,
     ids: &[String],
     index: &corpus_index::Index,
+    files: &mut BTreeMap<String, Source>,
     limits: Limits,
-) -> Result<(BTreeMap<String, Source>, Vec<Case<C>>), Error> {
+) -> Result<Vec<Case<C>>, Error> {
     let entries: BTreeMap<&str, &corpus_index::Entry> = index
         .entries
         .iter()
         .map(|entry| (entry.id.as_str(), entry))
         .collect();
-    let mut files = BTreeMap::new();
     let mut cases = Vec::with_capacity(ids.len());
     let mut totals = Totals::default();
     for id in ids {
         let entry = entries
             .get(id.as_str())
             .ok_or_else(|| Error::Contract(format!("{id} is not a live corpus id")))?;
-        cases.push(case(root, entry, &mut files, &mut totals, limits)?);
+        cases.push(case(root, entry, files, &mut totals, limits)?);
     }
-    Ok((files, cases))
+    Ok(cases)
 }
 
 /// Running totals checked against [`Limits`].
