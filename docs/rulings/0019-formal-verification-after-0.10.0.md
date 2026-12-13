@@ -1,7 +1,7 @@
 # 0019 Formal verification after 0.10.0: from a certifying solver to a verified one
 
 **Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented. The owner
-directed this addendum and gave the three statements in the Decision. He has not yet read the text below them.
+directed this addendum and gave the five statements in the Decision. He has not yet read the text below them.
 
 **Date:** 2026-12-13
 
@@ -30,6 +30,30 @@ zetesis may import linden's Lean proofs cleanly, or rewrite them, where they app
 main push after 0.10.0 is to formally verify zetesis (Rulings 3 to 5). Third, that push starts only when the
 performance and the code quality and simplicity metrics are met (Ruling 7). The owner's "etc." is read as the
 repository's other standing gates. That reading is the drafter's, and the owner may override it.
+
+Card: none (typed)
+Asked: none (typed)
+Picked, 5:46 PM America/Chicago: "complexity and duplicate code should be "eliminated as much as feasible/reasonable" - that's part of the aim for version 0.10.0 in addition to the performance metrics. prior version accumulated too much tech debt and cruft so a broad "simplification" is in order (and is also covered for example in some regard by phase 2) but it is an aim - also it's why zetesis work has license to cleanup themelios as well"
+Meaning: operationalization by Zetesis Architect:
+1. For 0.10.0, reducing complexity and duplicate code is an aim alongside the performance metrics, pursued
+   as much as feasible and reasonable. CRAP below 10 for new or changed functions and the 0.8 duplicate-pair
+   rank are targets for 0.10.0, not hard gates (Ruling 7).
+2. A broad simplification is in scope for 0.10.0, and the packet's phase 2 already covers part of it. This
+   adds no new phase and no new work package. It sets the bar that phase 2 and the cleanup work aim at.
+3. For the gate after 0.10.0, the code quality and simplicity condition counts as met when the targets are
+   met, or when each remaining function above CRAP 10 and each duplicate pair at rank 0.8 or above is listed
+   with a one-line reason that removing it is infeasible or unreasonable (Ruling 7).
+4. zetesis work may clean up themelios as part of this simplification. This is a license, not a duty. A change
+   to themelios still goes through themelios's own repository process and gate (Ruling 7).
+5. This aim supplements the direction of [0012](0012-cleanup-and-optimization.md), "smaller and no slower".
+   0012 is not edited.
+
+Card: none (typed)
+Asked: none (typed)
+Picked, 5:46 PM America/Chicago: "the aim is again for zetesis to be a flagship next-gen ASP solver"
+Meaning: operationalization by Zetesis Architect: zetesis's overall aim is to be a flagship next-generation ASP
+solver. The performance metrics, the simplification aim for 0.10.0, and the formal-verification push after
+0.10.0 all serve that aim. It adds no new gate or work package.
 
 ## Context
 
@@ -254,18 +278,32 @@ does not open the gate.
 0.10.0's scope does not change. Nothing here adds work, a gate or a dependency to it. The proof obligations
 the 0.10.0 plan already schedules continue as they are, under their own terms.
 
+**Simplification as an aim (Decision, 5:46 PM).** For 0.10.0, reducing complexity and duplicate code is an aim
+alongside the performance metrics, pursued as much as feasible and reasonable. The overall aim that this
+serves, like the performance metrics and the verification push, is for zetesis to be a flagship
+next-generation ASP solver (Decision, second 5:46 PM record).
+
+- The aim supplements 0012's direction, "smaller and no slower" (0012 Ruling 1). 0012 is not edited, and it
+  still governs where this ruling does not speak.
+- It adds no phase and no work package. Phase 2 of the packet and the cleanup work aim at it.
+- For 0.10.0, CRAP below 10 for new or changed functions and the 0.8 duplicate-pair rank are targets, not hard
+  gates. The packet states both figures in its phase 1 plan, A3 and Part E item 5.
+- The license to clean up themelios is part of this simplification. A themelios change goes through
+  themelios's own repository process and gate.
+- The 0.10.0 packet should carry this aim. Chief of Staff handles that. This ruling does not edit the packet.
+
 | Metric | Threshold | Defined in | Status |
 | --- | --- | --- | --- |
 | Speed ratio `S` and memory ratio `R` against clingo 5.8.3 on the CPU path, at one and many workers | Milestones M1 to M7, the 5% band and the size classes of 0009 | [0009](0009-performance-mandate.md), Decision and Ruling, "Milestones" | Defined. Which milestone counts as met for this gate is not set. A later ruling must set it before the gate can pass. |
 | Nothing slower, no new timeout, loss or memory growth | No case slower beyond the 5% band; no memory growth beyond M7's 25% | [0012](0012-cleanup-and-optimization.md) Ruling 4 | Defined. It holds for every change and is a floor here. |
-| Smaller code | "Smaller and no slower"; a refactor that leaves a function's CRAP score no lower is not merged | [0012](0012-cleanup-and-optimization.md) Rulings 1 and 7 | Defined as a direction. The baseline is the Ruling 3 survey, which has not merged at drafting time. |
-| CRAP score | Below 10 for every new or changed function; no duplicate pair at or above rank 0.8 unless argued under 0010 | The 0.10.0 work packet, phase 1 plan A3 and Part E item 5. The packet is not in this repository. | Defined in the packet only. No ruling fixes an absolute figure. A later ruling must adopt one before the gate can pass. |
+| Smaller code | "Smaller and no slower"; a refactor that leaves a function's CRAP score no lower is not merged | [0012](0012-cleanup-and-optimization.md) Rulings 1 and 7 | Defined as a direction. The baseline is the Ruling 3 survey. It is in [pull request #57](https://github.com/GregoryGelfond/zetesis/pull/57), not yet merged, and its CRAP rows are not yet filled in. The 5:46 PM aim supplements this direction. |
+| CRAP score and duplicate pairs | Below 10 for every new or changed function; no duplicate pair at or above rank 0.8 unless argued under 0010 | The 0.10.0 work packet, phase 1 plan A3 and Part E item 5. The packet is not in this repository. Decision, 5:46 PM. | Target (owner aim, 5:46 PM). For 0.10.0 both figures are targets, not hard gates. For this gate, the condition counts as met when either (a) the targets are met, or (b) each remaining function above CRAP 10 and each duplicate pair at rank 0.8 or above is listed with a one-line reason that removing it is infeasible or unreasonable. The list is a judgement record, not a number. Where it lives is open item 8. |
 | Duplicates, unused dependencies, build size | Each surviving duplicate is argued; `cargo machete` is clean; `target/` growth over 10 percent needs a written reason | [0010](0010-standing-bar.md) Ruling 4; [0012](0012-cleanup-and-optimization.md) Rulings 6 and 8 | Defined. |
 | Coverage | Line coverage floors of 91, never lowered | [0007](0007-macos-coverage.md); [scripts/coverage-floor.txt](../../scripts/coverage-floor.txt); [scripts/coverage-ratchet.sh](../../scripts/coverage-ratchet.sh); `scripts/check.sh coverage` | Defined and enforced. |
 | Local gate | `scripts/check.sh full` green on macOS and Linux at the head, including `scripts/check.sh proofs` | [0000](0000-standing-rulings.md); [0012](0012-cleanup-and-optimization.md) Ruling 6; [CONTRIBUTING.md](../../CONTRIBUTING.md), "Verification and review" | Defined and enforced. The ub mode of [0004](0004-ub-mode.md) joins it when that mode lands. |
 | Mutation testing | None | [0012](0012-cleanup-and-optimization.md) lists no mutation gate. The packet treats mutation tooling as investigation only. | No threshold is defined. If the owner wants one in this gate, a later ruling must set it first. Otherwise it is outside the gate. |
 
-The owner's closing etc. is read as the table's last three rows, with the gap in each noted. Where the table
+The owner's closing etc. of 5:30 PM is read as the table's last three rows, with the gap in each noted. Where the table
 says a later ruling must set a threshold, that ruling is a precondition of the push. This ruling invents none
 of them.
 
@@ -289,8 +327,10 @@ The two programs share vocabulary, not implementation.
 
 - The plan for formal verification is on record, with its trusted base named at each stage. A reader of the
   README and the proof chapters can place every claim on it.
-- 0.10.0 does not change. The verification push depends on the gate in Ruling 7, and three of its metrics have
-  no threshold yet: the speed milestone, the absolute CRAP figure and mutation testing.
+- 0.10.0 keeps its scope. The 5:46 PM aim adds no phase and no work package to it.
+- The verification push depends on the gate in Ruling 7. Two questions about that gate are open: which
+  0009 milestone opens the push, and whether mutation testing gates.
+- The code quality and simplicity condition is a judgement record where the targets are not met, by Ruling 7.
 - The manual uses "verified" for its milestones and for the refinement packages. After acceptance, those words
   are aligned with Ruling 3, and no document claims more than a proof covers.
 - A proof that reuses linden's work carries its provenance, so a reader can trace it and the owner can
@@ -309,8 +349,8 @@ reviews, Chief of Staff merges, and the owner decides the open items. None of th
 ships.
 
 1. **Gate ruling.** After 0.10.0, measure the table of Ruling 7 at a named commit and record it. *Accept:* the
-   ruling sets the three missing thresholds, or excludes mutation testing, and names the milestone that opens
-   the push.
+   ruling names the milestone that opens the push, decides whether mutation testing gates, and names where the
+   judgement list of Ruling 7 lives if that is still open.
 2. **Stage B design ruling.** The checker for the first row, its certificate and reader, whether it runs
    interpreted or compiled, and the treatment of the grounder. *Accept:* the trusted base of Ruling 4 names
    its Lean version and, if compiled, the compiler and runtime. The checker runs in `scripts/check.sh proofs`
@@ -324,7 +364,7 @@ ships.
 ## Open items
 
 1. Which milestone of 0009 opens the push (Ruling 7).
-2. The absolute CRAP figure, and whether mutation testing gates (Ruling 7).
+2. Whether mutation testing gates (Ruling 7).
 3. The design of the Stage B certificates beyond the first row, and a proved algorithm for a practical
    `check_answer_set` (Ruling 4).
 4. Whether and how the grounder is certified, so that a certified result can be about the source program
@@ -333,3 +373,6 @@ ships.
 6. Lean toolchain skew: the library builds with 4.33.1 and the membership refinement with 4.31.0. A program
    that verifies the whole solver needs one answer.
 7. Alignment of the terms and names with iron's amendment (Rulings 3 and 4).
+8. Where the judgement list of Ruling 7 lives. The survey baseline of [pull request #57](https://github.com/GregoryGelfond/zetesis/pull/57)
+   is `docs/book/reference/observations/survey-0012.md`. It is a dated record of what the commands printed and
+   does not choose a cleanup, so the list needs a place of its own beside it. The gate ruling settles it.
