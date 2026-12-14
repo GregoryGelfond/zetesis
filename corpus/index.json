@@ -7725,6 +7725,174 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/01-a-tower-of-three-reversed",
+      "program": "corpus/instances/blocks-world/variant-01/01-a-tower-of-three-reversed.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/02-reversed-one-move-short-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/02-reversed-one-move-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/03-sussman-anomaly",
+      "program": "corpus/instances/blocks-world/variant-01/03-sussman-anomaly.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/04-sussman-anomaly-within-five-moves",
+      "program": "corpus/instances/blocks-world/variant-01/04-sussman-anomaly-within-five-moves.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/05-a-given-plan",
+      "program": "corpus/instances/blocks-world/variant-01/05-a-given-plan.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/06-a-given-plan-that-fails-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/06-a-given-plan-that-fails-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/07-a-tower-of-six-reversed",
+      "program": "corpus/instances/blocks-world/variant-01/07-a-tower-of-six-reversed.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/01-three-each-in-eleven-crossings",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/01-three-each-in-eleven-crossings.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/02-three-each-ten-crossings-unsat",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/02-three-each-ten-crossings-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/03-three-each-within-thirteen-crossings",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/03-three-each-within-thirteen-crossings.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/04-four-each-boat-for-two-unsat",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/04-four-each-boat-for-two-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/05-four-each-boat-for-three",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/05-four-each-boat-for-three.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/06-five-each-boat-for-three",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/06-five-each-boat-for-three.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/07-a-given-plan",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/07-a-given-plan.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/02-a-given-plan",
+      "program": "corpus/instances/bridge-crossing/variant-01/02-a-given-plan.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/03-a-given-plan-that-fails-unsat",
+      "program": "corpus/instances/bridge-crossing/variant-01/03-a-given-plan-that-fails-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/08-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/08-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/09-a-given-plan-that-goes-on-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/09-a-given-plan-that-goes-on-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/09-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/09-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/04-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/bridge-crossing/variant-01/04-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -7788,6 +7956,12 @@
           "taken_sha256": "3aa900822c25550710f8d8cbdba5e6772bff00bf06f07c6946775c074c413704",
           "edits": []
         }
+      }
+    },
+    {
+      "path": "corpus/domains/blocks-world/variant-01.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
@@ -8121,6 +8295,12 @@
           "taken_sha256": "2bb8aa4eda2aaf5c9bbc28a5f6cda6568bafae8aba811cd0026d66993c88a39c",
           "edits": []
         }
+      }
+    },
+    {
+      "path": "corpus/domains/missionaries-and-cannibals/variant-01.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
