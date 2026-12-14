@@ -1,7 +1,7 @@
 # 0019 Formal verification after 0.10.0: from a certifying solver to a verified one
 
 **Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented. The owner
-directed this addendum and gave the eight statements in the Decision. He has not yet read the text below them.
+directed this addendum and gave the ten statements in the Decision. He has not yet read the text below them.
 
 **Date:** 2026-12-13
 
@@ -73,8 +73,8 @@ Meaning: operationalization by Zetesis Architect: the formal-verification push, 
 Stage C, is the dedicated focus of zetesis 0.11.0. It opens at the release boundary, after 0.10.0 ships, and
 not at a milestone of 0009. This answers open item 1 as it stood before this record. The S and R ratios of 0009
 stay among the gate metrics, but they do not decide when the push opens. The 5:30 PM condition still holds:
-the push proceeds when 0.10.0's performance and simplicity aims are met, as Ruling 7 defines that, with the
-targets met or the judgement list for anything left. 0.10.0's scope is unchanged. This record does not
+the push proceeds when 0.10.0's performance and simplicity aims are met, as Ruling 7 defines that: the aims
+are met when Ruling 7's gates pass. 0.10.0's scope is unchanged. This record does not
 schedule Stage C or Stage D within 0.11.0.
 
 Card: none (typed)
@@ -84,6 +84,21 @@ Meaning: operationalization by Zetesis Architect: zetesis 0.10.0 is held to the 
 testing gates 0.10.0 under the team mutation rule: the survivors list holds only true survivors, every
 undecided mutant is re-run alone, and the gate fails on anything still undecided. The owner named no numeric
 kill-rate threshold, and none is set (Ruling 7). This reading is the drafter's, and the owner may override it.
+
+Card: "For zetesis 0.10.0, are CRAP under 10 and the 0.8 duplicate rank hard gates?", 2026-12-13 6:17 PM America/Chicago
+Asked: For zetesis 0.10.0, are CRAP under 10 and the 0.8 duplicate rank hard gates? Options: "Hard for new or changed code, target for untouched legacy (recommended)" / "Hard gates for all code" / "Targets only, as far as feasible"
+Picked: "Hard gates for all code"
+Meaning: operationalization by Zetesis Architect: CRAP < 10 for every function and no duplicate pair at rank
+0.8 or above are hard gates for zetesis 0.10.0, across all code, legacy included. This supersedes the "targets,
+not gates" reading of the 5:46 PM record and removes the one-line-reason escape. The 5:46 PM broad-simplification
+aim and the themelios license still stand.
+
+Card: none (typed)
+Asked: none (typed)
+Picked, 6:18 PM America/Chicago: "we are using hardgates for all code since this effort is intended to do cleanup of the existing codebase"
+Meaning: operationalization by Zetesis Architect: this is the owner's reason for the 6:17 PM pick. Legacy code
+is in scope because 0.10.0 is a cleanup of the existing codebase, so the hard gates apply to it. It adds no new
+rule.
 
 ## Context
 
@@ -324,8 +339,9 @@ next-generation ASP solver (Decision, second 5:46 PM record).
 - The aim supplements 0012's direction, "smaller and no slower" (0012 Ruling 1). 0012 is not edited, and it
   still governs where this ruling does not speak.
 - It adds no phase and no work package. Phase 2 of the packet and the cleanup work aim at it.
-- For 0.10.0, CRAP below 10 for new or changed functions and the 0.8 duplicate-pair rank are targets, not hard
-  gates. The packet states both figures in its phase 1 plan, A3 and Part E item 5.
+- For 0.10.0, CRAP below 10 for every function and no duplicate pair at rank 0.8 or above are hard gates,
+  across all code, legacy included (Decision, 6:17 PM card). The packet states both figures in its phase 1 plan,
+  A3 and Part E item 5.
 - The license to clean up themelios is part of this simplification. A themelios change goes through
   themelios's own repository process and gate.
 - The 0.10.0 packet should carry this aim. Chief of Staff handles that. This ruling does not edit the packet.
@@ -335,7 +351,7 @@ next-generation ASP solver (Decision, second 5:46 PM record).
 | Speed ratio `S` and memory ratio `R` against clingo 5.8.3 on the CPU path, at one and many workers | Milestones M1 to M7, the 5% band and the size classes of 0009 | [0009](0009-performance-mandate.md), Decision and Ruling, "Milestones" | Defined. These ratios stay among the gate metrics. They do not decide when the push opens: it opens after 0.10.0 ships, as the dedicated focus of 0.11.0 (Decision, 6:15 PM). |
 | Nothing slower, no new timeout, loss or memory growth | No case slower beyond the 5% band; no memory growth beyond M7's 25% | [0012](0012-cleanup-and-optimization.md) Ruling 4 | Defined. It holds for every change and is a floor here. |
 | Smaller code | "Smaller and no slower"; a refactor that leaves a function's CRAP score no lower is not merged | [0012](0012-cleanup-and-optimization.md) Rulings 1 and 7 | Defined as a direction. The baseline is the Ruling 3 survey. It is in [pull request #57](https://github.com/GregoryGelfond/zetesis/pull/57), not yet merged, and its CRAP rows are not yet filled in. The 5:46 PM aim supplements this direction. |
-| CRAP score and duplicate pairs | Below 10 for every new or changed function; no duplicate pair at or above rank 0.8 unless argued under 0010 | The 0.10.0 work packet, phase 1 plan A3 and Part E item 5. The packet is not in this repository. Decision, 5:46 PM. | Target (owner aim, 5:46 PM). For 0.10.0 both figures are targets, not hard gates. For this gate, the condition counts as met when either (a) the targets are met, or (b) each remaining function above CRAP 10 and each duplicate pair at rank 0.8 or above is listed with a one-line reason that removing it is infeasible or unreasonable. The list is a judgement record, not a number. Where it lives is open item 7. See also open item 8, a conflict with the 6:16 PM ub-mode standard. |
+| CRAP score and duplicate pairs | CRAP below 10 for every function; no duplicate pair at rank 0.8 or above | The 0.10.0 work packet, phase 1 plan A3 and Part E item 5. The packet is not in this repository. Decision, 6:17 PM card. | Hard gate for 0.10.0, all code (owner card, 6:17 PM). The post-0.10.0 simplicity condition is that these gates pass. |
 | Duplicates, unused dependencies, build size | Each surviving duplicate is argued; `cargo machete` is clean; `target/` growth over 10 percent needs a written reason | [0010](0010-standing-bar.md) Ruling 4; [0012](0012-cleanup-and-optimization.md) Rulings 6 and 8 | Defined. |
 | Coverage | Line coverage floors of 91, never lowered | [0007](0007-macos-coverage.md); [scripts/coverage-floor.txt](../../scripts/coverage-floor.txt); [scripts/coverage-ratchet.sh](../../scripts/coverage-ratchet.sh); `scripts/check.sh coverage` | Defined and enforced. |
 | Local gate | `scripts/check.sh full` green on macOS and Linux at the head, including `scripts/check.sh proofs` | [0000](0000-standing-rulings.md); [0012](0012-cleanup-and-optimization.md) Ruling 6; [CONTRIBUTING.md](../../CONTRIBUTING.md), "Verification and review" | Defined and enforced. The ub mode of [0004](0004-ub-mode.md) joins it when that mode lands. |
@@ -367,9 +383,9 @@ The two programs share vocabulary, not implementation.
   README and the proof chapters can place every claim on it.
 - 0.10.0 keeps its scope. The 5:46 PM aim adds no phase and no work package to it.
 - The verification push is the dedicated focus of 0.11.0 and depends on the gate in Ruling 7. Mutation
-  testing gates 0.10.0 under the team mutation rule (Decision, 6:16 PM). Whether CRAP below 10 and the 0.8
-  duplicate rank are targets or gates is open (open item 8).
-- The code quality and simplicity condition is a judgement record where the targets are not met, by Ruling 7.
+  testing gates 0.10.0 under the team mutation rule (Decision, 6:16 PM).
+- CRAP below 10 for every function and no duplicate pair at rank 0.8 or above are hard gates for 0.10.0, across
+  all code (Decision, 6:17 PM card). The post-0.10.0 simplicity condition is that these gates pass.
 - The manual uses "verified" for its milestones and for the refinement packages. After acceptance, those words
   are aligned with Ruling 3, and no document claims more than a proof covers.
 - A proof that reuses linden's work carries its provenance, so a reader can trace it and the owner can
@@ -388,8 +404,8 @@ reviews, Chief of Staff merges, and the owner decides the open items. None of th
 ships.
 
 1. **Gate ruling.** After 0.10.0, measure the table of Ruling 7 at a named commit and record it. *Accept:* the
-   ruling records the mutation results under the team mutation rule, applies the owner's resolution of open
-   item 8, and names where the judgement list of Ruling 7 lives if that is still open.
+   ruling records the mutation results under the team mutation rule and the CRAP and duplication results
+   against the hard gates of the 6:17 PM card.
 2. **Stage B design ruling.** The checker for the first row, its certificate and reader, whether it runs
    interpreted or compiled, and the treatment of the grounder. *Accept:* the trusted base of Ruling 4 names
    its Lean version and, if compiled, the compiler and runtime. The checker runs in `scripts/check.sh proofs`
@@ -412,10 +428,5 @@ ships.
 5. Lean toolchain skew: the library builds with 4.33.1 and the membership refinement with 4.31.0. A program
    that verifies the whole solver needs one answer.
 6. Alignment of the terms and names with iron's amendment (Rulings 3 and 4).
-7. Where the judgement list of Ruling 7 lives. The survey baseline of [pull request #57](https://github.com/GregoryGelfond/zetesis/pull/57)
-   is `docs/book/reference/observations/survey-0012.md`. It is a dated record of what the commands printed and
-   does not choose a cleanup, so the list needs a place of its own beside it. The gate ruling settles it.
-8. Conflict between the 5:46 PM aim and the 6:16 PM ub-mode standard on CRAP<10 and the 0.8 duplicate rank;
-   owner to resolve. The 5:46 PM record treats both as targets, pursued as much as feasible and reasonable.
-   ub-mode asks for each function under CRAP 10 and for duplicates at rank 0.8 or above to be eliminated.
-   This ruling does not pick a side, and the CRAP row keeps its wording until the owner decides.
+7. Closed. Conflict between the 5:46 PM aim and the 6:16 PM ub-mode standard on CRAP<10 and the 0.8 duplicate
+   rank: the owner resolved it by the 6:17 PM card. Both are hard gates for 0.10.0, across all code.
