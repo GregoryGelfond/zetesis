@@ -656,5 +656,3 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
 | 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
 | 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
-||||||| 18183ad42
-
