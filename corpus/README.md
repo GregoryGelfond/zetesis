@@ -107,13 +107,20 @@ note 3).
 `planning` holds the planning suite: the blocks world, missionaries and
 cannibals, the bridge crossing and the wolf, the goat and the cabbage. Its
 instances find a plan, show that none exists within a horizon, and verify a
-given plan, stated as facts.
+given plan, stated as facts. Three of its cases are in `large`.
 
-`linden` holds every program taken from linden's corpus: 266 cases over 41
-problems. linden's other 95 cases are its copies of the kr-domains programs
+`linden` holds the programs taken from linden's corpus, 266 cases over 41
+problems, but for the seven of them that are in `large`. linden's other 95
+cases are its copies of the kr-domains programs
 already here and were not taken twice. Its unweighted graphs were given the
 graph form above; each case's family of answer sets was compared with the
 original's under clingo 5.8.3.
+
+`large` holds the eight cases of those two suites that zetesis does not
+decide within the profile the batches share: it stops at the deadline or at
+a budget, and reports the case as inconclusive. None is refused and none has
+a wrong answer. They are kept apart so that every case of the other batches
+has a verdict, and they are held for measurement.
 
 A run of a batch reads only the batch's programs and their includes, and
 seals the bytes it reads.

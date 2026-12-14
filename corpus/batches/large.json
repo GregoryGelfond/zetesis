@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "description": "Cases that the solver does not decide within the profile of the other batches. A run reports each as inconclusive; none is refused and none has a wrong answer. They are held for measurement.",
+  "profile": {
+    "deadline_seconds": 60,
+    "answer_bytes": 8388608
+  },
+  "ids": [
+    "instances/bridge-crossing/variant-01/01-family-of-five",
+    "instances/graph-colouring/variant-03/03-grid",
+    "instances/graph-colouring/variant-03/04-petersen",
+    "instances/graph-colouring/variant-04/03-grid",
+    "instances/maximum-flow/variant-01/02-six-vertices",
+    "instances/satisfiability/variant-02/03-xor-chains",
+    "instances/wolf-goat-cabbage/variant-03/03-within-a-long-horizon",
+    "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit"
+  ]
+}
