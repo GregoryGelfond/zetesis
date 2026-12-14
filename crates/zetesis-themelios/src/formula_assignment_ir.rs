@@ -74,9 +74,13 @@ fn any_of_all<T>(
     Ok(found)
 }
 
-/// The slot that a comparison, scalar binding or range names as its target,
-/// and the two runs of expressions it reads, in the order they are read.
-/// Only [`Compiler::literal_uses`] calls this, with no other literal kind.
+/// The slot that `literal` names as a value target, and the two runs of
+/// expressions it reads as value operands, in the order they are read.
+///
+/// Only comparisons, scalar bindings and ranges have value operands. Every
+/// other kind has none: atoms read through their patterns or witnesses, a
+/// guard through its comparisons, and conditionals and aggregates through
+/// their local scopes, each by its own function.
 fn value_operands(literal: &LiteralIr) -> (Option<usize>, &[Expression], &[Expression]) {
     use std::slice::from_ref;
     match literal {
@@ -93,7 +97,13 @@ fn value_operands(literal: &LiteralIr) -> (Option<usize>, &[Expression], &[Expre
             upper,
             ..
         } => (Some(*target), from_ref(lower), from_ref(upper)),
-        _ => unreachable!("literal_uses dispatches every other literal kind"),
+        LiteralIr::Atom(..)
+        | LiteralIr::PatternAtom(_)
+        | LiteralIr::AnonymousAtom(..)
+        | LiteralIr::Guard(_)
+        | LiteralIr::HeadGuard(_)
+        | LiteralIr::Conditional(_)
+        | LiteralIr::Aggregate(_) => (None, &[], &[]),
     }
 }
 
@@ -116,21 +126,45 @@ fn value_operands(literal: &LiteralIr) -> (Option<usize>, &[Expression], &[Expre
 /// independently scoped local witnesses. Its comparison and default negation
 /// remain original formula operations; the guard neither generates values nor
 /// filters support.
+///
+/// Positive atoms and patterns keep their established restriction: they are
+/// refused if they read a proposal value.
 fn consumes_completed_values(literal: &LiteralIr) -> bool {
-    matches!(
-        literal,
+    match literal {
         LiteralIr::Atom(DefaultNegation::Not | DefaultNegation::NotNot, _)
-            | LiteralIr::AnonymousAtom(DefaultNegation::Not | DefaultNegation::NotNot, _)
-            | LiteralIr::Compare(..)
-            | LiteralIr::ArgumentCheck { .. }
-            | LiteralIr::TupleCompare(..)
-            | LiteralIr::Guard(_)
-            | LiteralIr::HeadGuard(_)
-            | LiteralIr::Bind { .. }
-            | LiteralIr::Range { .. }
-            | LiteralIr::Conditional(_)
-            | LiteralIr::Aggregate(_)
-    )
+        | LiteralIr::AnonymousAtom(DefaultNegation::Not | DefaultNegation::NotNot, _)
+        | LiteralIr::Compare(_)
+        | LiteralIr::ArgumentCheck(_)
+        | LiteralIr::TupleCompare(..)
+        | LiteralIr::Guard(_)
+        | LiteralIr::HeadGuard(_)
+        | LiteralIr::Bind { .. }
+        | LiteralIr::Range { .. }
+        | LiteralIr::Conditional(_)
+        | LiteralIr::Aggregate(_) => true,
+        LiteralIr::Atom(DefaultNegation::None, _)
+        | LiteralIr::AnonymousAtom(DefaultNegation::None, _)
+        | LiteralIr::PatternAtom(_) => false,
+    }
+}
+
+/// Whether `literal` is a positive witness pattern of the join: it matches
+/// rows rather than reading values from them.
+fn is_witness_pattern(literal: &LiteralIr) -> bool {
+    match literal {
+        LiteralIr::Atom(DefaultNegation::None, _) | LiteralIr::PatternAtom(_) => true,
+        LiteralIr::Atom(DefaultNegation::Not | DefaultNegation::NotNot, _)
+        | LiteralIr::AnonymousAtom(..)
+        | LiteralIr::Compare(_)
+        | LiteralIr::ArgumentCheck(_)
+        | LiteralIr::TupleCompare(..)
+        | LiteralIr::Guard(_)
+        | LiteralIr::HeadGuard(_)
+        | LiteralIr::Bind { .. }
+        | LiteralIr::Range { .. }
+        | LiteralIr::Conditional(_)
+        | LiteralIr::Aggregate(_) => false,
+    }
 }
 
 impl Compiler<'_> {
@@ -319,10 +353,15 @@ impl Compiler<'_> {
         target: usize,
     ) -> Result<bool, FormulaFailure> {
         self.scope_work(1)?;
-        match literal {
-            LiteralIr::Aggregate(own) if own.binding == Some(target) => Ok(false),
-            _ if consumes_completed_values(literal) => self.literal_uses(literal, target),
-            _ => self.refuse_read(literal, target),
+        if let LiteralIr::Aggregate(own) = literal
+            && own.binding == Some(target)
+        {
+            return Ok(false);
+        }
+        if consumes_completed_values(literal) {
+            self.literal_uses(literal, target)
+        } else {
+            self.refuse_read(literal, target)
         }
     }
 
@@ -395,10 +434,7 @@ impl Compiler<'_> {
         variable: usize,
     ) -> Result<bool, FormulaFailure> {
         self.scope_work(1)?;
-        if matches!(
-            literal,
-            LiteralIr::Atom(DefaultNegation::None, _) | LiteralIr::PatternAtom(_)
-        ) {
+        if is_witness_pattern(literal) {
             return Ok(false);
         }
         self.literal_uses(literal, variable)
@@ -622,13 +658,17 @@ impl Compiler<'_> {
             }
             LiteralIr::Conditional(conditional) => self.conditional_uses(conditional, variable),
             LiteralIr::Aggregate(aggregate) => self.aggregate_uses(aggregate, variable),
-            value => self.value_uses(value, variable),
+            LiteralIr::Compare(_)
+            | LiteralIr::ArgumentCheck(_)
+            | LiteralIr::TupleCompare(..)
+            | LiteralIr::Bind { .. }
+            | LiteralIr::Range { .. } => self.value_uses(literal, variable),
         }
     }
 
-    /// Whether a comparison, scalar binding or range names `variable` as its
-    /// target or reads it in an operand; operands are read in order up to the
-    /// first that reads it. Cost: that of [`Self::any_expression_uses`].
+    /// Whether `literal` names `variable` as its value target or reads it in
+    /// a value operand (see [`value_operands`]); operands are read in order
+    /// up to the first that reads it. Cost: that of [`Self::any_expression_uses`].
     fn value_uses(&mut self, literal: &LiteralIr, variable: usize) -> Result<bool, FormulaFailure> {
         let (target, first, second) = value_operands(literal);
         Ok(target == Some(variable)
