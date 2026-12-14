@@ -7893,6 +7893,30 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/07-two-vertices-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/07-two-vertices-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-02/07-two-vertices-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-02/07-two-vertices-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-03/07-two-vertices-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-03/07-two-vertices-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -8160,7 +8184,8 @@
           "license": "corpus/licenses/linden.LICENSE",
           "taken_sha256": "44c788941054293c459b1ceeec6bc7b9428d5a0a6eddd3be2c59d8c2344876ec",
           "edits": [
-            "graph form: edge(X,Y) written as edge(X,Y,W), with weight 1 in facts (ruling 0018, rule 4)"
+            "graph form: edge(X,Y) written as edge(X,Y,W), with weight 1 in facts (ruling 0018, rule 4)",
+            "a tour does not go from X to Y and back: two vertices and one edge have no tour"
           ]
         }
       }
@@ -8176,7 +8201,8 @@
           "license": "corpus/licenses/linden.LICENSE",
           "taken_sha256": "b4ddcaf18667fb56948810d0f6c6761678228eb24e0a3965c7718e82e452b93b",
           "edits": [
-            "graph form: edge(X,Y) written as edge(X,Y,W), with weight 1 in facts (ruling 0018, rule 4)"
+            "graph form: edge(X,Y) written as edge(X,Y,W), with weight 1 in facts (ruling 0018, rule 4)",
+            "a tour does not go from X to Y and back: two vertices and one edge have no tour"
           ]
         }
       }

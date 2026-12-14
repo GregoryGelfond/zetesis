@@ -27,6 +27,10 @@ joined(X, Y) :- edge(Y, X, _).
 1 { next(X,Y) : joined(X,Y) } 1 :- vertex(X).
 1 { next(X,Y) : joined(X,Y) } 1 :- vertex(Y).
 
+% A tour uses no edge twice: it does not go from X to Y and back. So two
+% vertices and the edge between them have no tour.
+:- next(X, Y), next(Y, X).
+
 % reached(V): the tour reaches V from the start.
 reached(V) :- start(V).
 reached(Y) :- reached(X), next(X, Y).
