@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 247 |
+| Defects the review caught | 250 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -730,3 +730,21 @@ Re-review of `d6c05e2a7f772e40079c0f99fa7295331cda68b9`; its findings are fixed 
 | 4 | P2 | The failing bridge plan is refused for being short, not for the torch | Fixed: the full plan with one crossing from the wrong end; without the torch law clingo accepts it |
 | 5 | P2 | The failing missionaries plan is refused for being short, not for the loss | Fixed: a plan whose every crossing is possible and that leaves two outnumbered; without the law clingo accepts it |
 | 6 | P3 | The reversal argument leaves out the lowest block | Fixed in both headers |
+
+## 19. `perf/clingo6-lessons/wp-01-corpus-rulings`
+
+- Carries out the owner's rulings of 2026-12-14 on the corpus: a batch of
+  the cases that are not decided, and no tour over one edge used twice.
+- Head reviewed: `e42157785162b789a3c0356f3df1d92cd3febcd8`.
+- Verdict: the contracts pass; the new cases are in no batch, and the large
+  batch claims more than its runs establish.
+- Not re-reviewed: no finding is must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | The three two-vertex cases are in no batch | Fixed: the batch `comprehensive` lists every registered program, and a test holds it to the registry. 53 programs were in no batch before it |
+| 2 | P2 | "None has a wrong answer" is more than an inconclusive run establishes | Fixed: the batch and the README say that each run stopped before a verdict |
+| 3 | P3 | The linden batch's description still claims every program | Fixed |
+
+A run of `comprehensive` passed 447 cases and left 12 inconclusive: the eight
+of `large` and four that no batch ran before, which join it.

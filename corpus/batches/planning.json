@@ -6,7 +6,6 @@
     "answer_bytes": 8388608
   },
   "ids": [
-    "instances/bridge-crossing/variant-01/01-family-of-five",
     "instances/wolf-goat-cabbage/variant-01/01-seven-crossings",
     "instances/wolf-goat-cabbage/variant-01/02-five-crossings-unsat",
     "instances/wolf-goat-cabbage/variant-01/03-six-crossings-unsat",
@@ -16,10 +15,8 @@
     "instances/wolf-goat-cabbage/variant-02/03-nine-crossings",
     "instances/wolf-goat-cabbage/variant-03/01-within-nine-crossings",
     "instances/wolf-goat-cabbage/variant-03/02-within-six-crossings-unsat",
-    "instances/wolf-goat-cabbage/variant-03/03-within-a-long-horizon",
     "instances/wolf-goat-cabbage/variant-04/01-up-to-nine-crossings",
     "instances/wolf-goat-cabbage/variant-04/02-up-to-six-crossings-unsat",
-    "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit",
     "instances/blocks-world/variant-01/01-a-tower-of-three-reversed",
     "instances/blocks-world/variant-01/02-reversed-one-move-short-unsat",
     "instances/blocks-world/variant-01/03-sussman-anomaly",

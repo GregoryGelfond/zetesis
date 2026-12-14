@@ -107,13 +107,25 @@ note 3).
 `planning` holds the planning suite: the blocks world, missionaries and
 cannibals, the bridge crossing and the wolf, the goat and the cabbage. Its
 instances find a plan, show that none exists within a horizon, and verify a
-given plan, stated as facts.
+given plan, stated as facts. Three of its cases are in `large`.
 
-`linden` holds every program taken from linden's corpus: 266 cases over 41
-problems. linden's other 95 cases are its copies of the kr-domains programs
+`linden` holds the programs taken from linden's corpus, 266 cases over 41
+problems, but for the seven of them that are in `large`. linden's other 95
+cases are its copies of the kr-domains programs
 already here and were not taken twice. Its unweighted graphs were given the
 graph form above; each case's family of answer sets was compared with the
 original's under clingo 5.8.3.
+
+`large` holds the twelve cases of the corpus that zetesis does not decide
+within the profile the batches share: a run of each stopped at the
+deadline or at a budget before a verdict, and reported it as inconclusive.
+That run establishes nothing about their answers. They are kept apart so
+that every case of `linden` and `planning` has a verdict, and they are held
+for measurement.
+
+`comprehensive` holds every program of the registry, those of `large`
+included. A test of the corpus tool holds it to the registry, so a program
+that is added without it fails that test.
 
 A run of a batch reads only the batch's programs and their includes, and
 seals the bytes it reads.
@@ -144,7 +156,8 @@ One reviewed change, in this order:
    or one moved to a new place, takes `--replaces <old id>` and `--reason`,
    which retires the old id with a link to the new one. A new domain or shared file is given to `add` the
    same way, with its own origin; it gets no id.
-6. Add its id to the batches that should run it.
+6. Add its id to `comprehensive`, and to the other batches that should run
+   it.
 7. Run `zetesis-corpus check .`, which must pass.
 
 An edited program needs no change to the registry. To remove a program,

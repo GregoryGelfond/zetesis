@@ -39,4 +39,8 @@ next(X, Y) :- last(N), at(N, X), at(1, Y).
 % The tour follows the edges of the graph.
 :- next(X, Y), not joined(X, Y).
 
+% A tour uses no edge twice: it does not go from X to Y and back. So two
+% vertices and the edge between them have no tour.
+:- next(X, Y), next(Y, X).
+
 #show next/2.
