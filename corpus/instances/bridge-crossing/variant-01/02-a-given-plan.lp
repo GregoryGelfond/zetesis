@@ -22,10 +22,10 @@ person(p1; p2; p3; p4; p5).
 crossing_time(p1,1; p2,6; p3,3; p4,8; p5,12).
 
 % The plan to verify.
-occurs_at(cross(p1,p2),0).
-occurs_at(cross(p1,p1),1).
-occurs_at(cross(p1,p3),2).
-occurs_at(cross(p3,p3),3).
-occurs_at(cross(p4,p5),4).
-occurs_at(cross(p1,p1),5).
-occurs_at(cross(p1,p3),6).
+plan(cross(p1,p2), 0).
+plan(cross(p1,p1), 1).
+plan(cross(p1,p3), 2).
+plan(cross(p3,p3), 3).
+plan(cross(p4,p5), 4).
+plan(cross(p1,p1), 5).
+plan(cross(p1,p3), 6).

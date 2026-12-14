@@ -20,10 +20,14 @@
 %   size(N)       "there are N missionaries and N cannibals."
 %   capacity(K)   "the boat carries at most K people."
 %   horizon(N)    "a plan has at most N crossings."
+%   plan(A,T)     "the plan to verify does action A after T crossings."
+%                 With no such fact a plan is found; with some, the program
+%                 has an answer set when they are a plan.
 
 #defined size/1.
 #defined capacity/1.
 #defined horizon/1.
+#defined plan/2.
 
 % Signature
 
@@ -73,6 +77,7 @@ holds_at(count(G,B1,N-K), T+1) :-
     aboard(G, A, K),
     holds_at(boat(B1), T),
     holds_at(count(G,B1,N), T),
+    number(N-K),
     step(T+1).
 
 % cross(M,C) causes count(G,B2,N+K) if boat(B1), opposite(B1,B2),
@@ -83,6 +88,7 @@ holds_at(count(G,B2,N+K), T+1) :-
     holds_at(boat(B1), T),
     opposite(B1, B2),
     holds_at(count(G,B2,N), T),
+    number(N+K),
     step(T+1).
 
 % cross(M,C) causes boat(B2) if boat(B1), opposite(B1,B2).
@@ -153,7 +159,21 @@ goal(T) :-
 success :- goal(T), step(T).
 :- not success.
 
-% One action occurs at every step until the goal is reached.
-1 { occurs_at(A,T) : action(A) } 1 :- step(T), not goal(T), step(T+1).
+% One action occurs at every step until the goal is reached, when no plan is
+% given.
+1 { occurs_at(A,T) : action(A) } 1 :- step(T), not goal(T), step(T+1), not given.
+
+% Plan verification
+
+% given: the instance states a plan to verify.
+given :- plan(_, _).
+
+% The actions of a given plan occur, and no others.
+occurs_at(A, T) :- plan(A, T).
+
+% A given plan has no action at the horizon, and none once the goal is
+% reached.
+:- plan(_, T), not step(T+1).
+:- plan(_, T), goal(T).
 
 #show occurs_at/2.

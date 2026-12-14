@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 237 |
+| Defects the review caught | 241 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -703,3 +703,19 @@ again.
 | 2 | P2 | The name is looked up before the negation check, and twice | Fixed: the negation and function checks come first; one lookup serves both uses |
 | 3 | P3 | The manual states the alias refusal as general, and it depends on the plan | Fixed: stated as a refusal the binding plan may give. The reviewer's example shows that the plan depends on the variables' names; listed for the owner |
 | 4 | P3 | Both pool alternatives name the variable | Fixed: only the second alternative names it |
+
+## 18. `perf/clingo6-lessons/wp-01-corpus-planning`
+
+- Adds the planning suite: the blocks world and missionaries and cannibals
+  in AL, plan verification for three domains, and the `planning` batch.
+- Head reviewed: `b07f31474623073b839c01917857472d0f7c130d`.
+- Verdict: the contracts pass, and the verification cases do not verify: a
+  given plan could be completed or continued by the solver.
+- Re-reviewed once, as finding 1 is must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A given plan that lacks a move is completed by the planning module | Fixed: the plan is the input `plan(A,T)`; with a plan given, its actions occur and no others. A case for each domain gives a prefix that stops short |
+| 2 | P2 | A given plan may go on after the goal is reached | Fixed: a given plan has no action at the horizon or once the goal holds; a case moves a block after the goal |
+| 3 | P2 | The bank counts leave their range during grounding | Fixed: both laws bound the new count by `number/1` |
+| 4 | P2 | The horizons are literal facts | Fixed: each instance sets its horizon with one `#const` |

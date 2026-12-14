@@ -12,7 +12,9 @@ size(3).
 
 capacity(2).
 
-horizon(11).
+#const crossings = 11.
+
+horizon(crossings).
 
 % The plan to verify.
-occurs_at(cross(1,0), 0).
+plan(cross(1,0), 0).

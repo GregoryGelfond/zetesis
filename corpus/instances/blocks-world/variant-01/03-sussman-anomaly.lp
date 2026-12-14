@@ -18,4 +18,6 @@ initially(on(c,a); on(a,table); on(b,table)).
 % One tower: a on b on c.
 finally(on(a,b); on(b,c)).
 
-horizon(3).
+#const moves = 3.
+
+horizon(moves).

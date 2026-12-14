@@ -16,8 +16,10 @@ initially(on(c,a); on(a,table); on(b,table)).
 % One tower: a on b on c.
 finally(on(a,b); on(b,c)).
 
-horizon(3).
+#const moves = 3.
+
+horizon(moves).
 
 % The plan to verify.
-occurs_at(move(b,c), 0).
-occurs_at(move(a,b), 1).
+plan(move(b,c), 0).
+plan(move(a,b), 1).

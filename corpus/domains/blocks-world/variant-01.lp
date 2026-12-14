@@ -21,11 +21,15 @@
 %                     location.
 %   finally(F)        "fluent F holds at the end."
 %   horizon(N)        "a plan has at most N moves."
+%   plan(A,T)         "the plan to verify does action A after T moves."
+%                     With no such fact a plan is found; with some, the
+%                     program has an answer set when they are a plan.
 
 #defined block/1.
 #defined initially/1.
 #defined finally/1.
 #defined horizon/1.
+#defined plan/2.
 
 % Signature
 
@@ -101,7 +105,21 @@ goal(T) :- step(T), not unmet(T).
 success :- goal(T), step(T).
 :- not success.
 
-% One action occurs at every step until the goal is reached.
-1 { occurs_at(A,T) : action(A) } 1 :- step(T), not goal(T), step(T+1).
+% One action occurs at every step until the goal is reached, when no plan is
+% given.
+1 { occurs_at(A,T) : action(A) } 1 :- step(T), not goal(T), step(T+1), not given.
+
+% Plan verification
+
+% given: the instance states a plan to verify.
+given :- plan(_, _).
+
+% The actions of a given plan occur, and no others.
+occurs_at(A, T) :- plan(A, T).
+
+% A given plan has no action at the horizon, and none once the goal is
+% reached.
+:- plan(_, T), not step(T+1).
+:- plan(_, T), goal(T).
 
 #show occurs_at/2.

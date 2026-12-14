@@ -7861,6 +7861,38 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/08-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/08-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/blocks-world/variant-01/09-a-given-plan-that-goes-on-unsat",
+      "program": "corpus/instances/blocks-world/variant-01/09-a-given-plan-that-goes-on-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/missionaries-and-cannibals/variant-01/09-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/missionaries-and-cannibals/variant-01/09-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/bridge-crossing/variant-01/04-a-given-plan-that-stops-short-unsat",
+      "program": "corpus/instances/bridge-crossing/variant-01/04-a-given-plan-that-stops-short-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [

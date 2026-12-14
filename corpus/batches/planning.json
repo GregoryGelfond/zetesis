@@ -36,6 +36,10 @@
     "instances/missionaries-and-cannibals/variant-01/07-a-given-plan",
     "instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat",
     "instances/bridge-crossing/variant-01/02-a-given-plan",
-    "instances/bridge-crossing/variant-01/03-a-given-plan-that-fails-unsat"
+    "instances/bridge-crossing/variant-01/03-a-given-plan-that-fails-unsat",
+    "instances/blocks-world/variant-01/08-a-given-plan-that-stops-short-unsat",
+    "instances/blocks-world/variant-01/09-a-given-plan-that-goes-on-unsat",
+    "instances/missionaries-and-cannibals/variant-01/09-a-given-plan-that-stops-short-unsat",
+    "instances/bridge-crossing/variant-01/04-a-given-plan-that-stops-short-unsat"
   ]
 }

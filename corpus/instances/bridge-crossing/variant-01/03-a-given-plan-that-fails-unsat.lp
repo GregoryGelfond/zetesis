@@ -16,5 +16,5 @@ person(p1; p2; p3; p4; p5).
 crossing_time(p1,1; p2,6; p3,3; p4,8; p5,12).
 
 % The plan to verify.
-occurs_at(cross(p1,p2), 0).
-occurs_at(cross(p3,p3), 1).
+plan(cross(p1,p2), 0).
+plan(cross(p3,p3), 1).

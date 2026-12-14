@@ -17,4 +17,6 @@ initially(on(a,b); on(b,c); on(c,table)).
 % The same tower upside down.
 finally(on(c,b); on(b,a)).
 
-horizon(3).
+#const moves = 3.
+
+horizon(moves).

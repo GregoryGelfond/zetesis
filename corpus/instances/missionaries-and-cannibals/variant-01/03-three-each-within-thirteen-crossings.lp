@@ -11,4 +11,6 @@ size(3).
 
 capacity(2).
 
-horizon(13).
+#const crossings = 13.
+
+horizon(crossings).
