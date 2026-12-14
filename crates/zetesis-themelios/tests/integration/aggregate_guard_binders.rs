@@ -113,7 +113,7 @@ fn an_element_reads_its_guard_wherever_the_variable_occurs() {
         ),
         (
             &["d(1,2)", "d(2,2)", "d(1,3)"],
-            "#count{D:d(D,N;D,N)}",
+            "#count{D:d(D,1;D,N)}",
             &["p(2)"],
         ),
         (

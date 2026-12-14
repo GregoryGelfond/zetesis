@@ -16,42 +16,59 @@ use crate::formula_ir::{
 };
 use crate::{ExpansionResource, FormulaFailure, ProfileFeature};
 
-/// Whether an element of `aggregate`, in its tuple or its condition, names
-/// the variable `name`.
-fn reads(aggregate: &FunctionAggregate, name: &str) -> bool {
-    aggregate.elements().any(|element| {
-        let element = element.get();
-        element.terms().any(|term| names(term, name))
-            || element
-                .condition()
-                .literals()
-                .any(|literal| literal_names(literal.get(), name))
-    })
-}
-
-fn literal_names(literal: &Literal, name: &str) -> bool {
+/// The terms of `literal`: an atom's arguments, of every pooled alternative,
+/// or a comparison's operands.
+fn literal_terms(literal: &Literal) -> Vec<&SourceTerm> {
     match &literal.inner {
         LiteralInner::Atom(atom) => match &atom.get().arguments {
-            Arguments::Single(terms) => terms.iter().any(|term| names(term, name)),
-            Arguments::Pooled(tuples) => tuples.iter().flatten().any(|term| names(term, name)),
+            Arguments::Single(terms) => terms.iter().collect(),
+            Arguments::Pooled(tuples) => tuples.iter().flatten().collect(),
         },
         LiteralInner::Comparison(comparison) => {
             let comparison = comparison.get();
-            names(comparison.first(), name) || comparison.steps().any(|(_, term)| names(term, name))
+            std::iter::once(comparison.first())
+                .chain(comparison.steps().map(|(_, term)| term))
+                .collect()
         }
-        LiteralInner::True | LiteralInner::False => false,
+        LiteralInner::True | LiteralInner::False => Vec::new(),
     }
 }
 
-fn names(term: &SourceTerm, name: &str) -> bool {
-    term.subterms().any(|subterm| {
-        matches!(subterm, SourceTerm::Variable(Variable::Named(named)) if named.as_str() == name)
-    })
-}
-
 impl Compiler<'_> {
+    /// Whether an element of `aggregate`, in its tuple or its condition,
+    /// names the variable `name`.
+    ///
+    /// Cost: one unit of term work for each subterm visited, charged before
+    /// it is read.
+    fn aggregate_reads(
+        &mut self,
+        aggregate: &FunctionAggregate,
+        name: &str,
+    ) -> Result<bool, FormulaFailure> {
+        for element in aggregate.elements() {
+            let element = element.get();
+            let condition = element
+                .condition()
+                .literals()
+                .flat_map(|literal| literal_terms(literal.get()));
+            for subterm in element
+                .terms()
+                .chain(condition)
+                .flat_map(SourceTerm::subterms)
+            {
+                self.budget
+                    .charge(ExpansionResource::TermWork, 1, self.location)?;
+                if matches!(subterm, SourceTerm::Variable(Variable::Named(named)) if named.as_str() == name)
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
     pub(super) fn assignment_targets(
-        &self,
+        &mut self,
         source: &Body,
         guards: &[Vec<AggregateGuard>],
         variables: &mut Variables,
@@ -74,20 +91,6 @@ impl Compiler<'_> {
                 result.push(None);
                 continue;
             }
-            // An aggregate cannot give a variable the value that its own
-            // elements read. Such an equality is a test, and another element
-            // of the body must bind the variable; which element is written
-            // first does not matter.
-            if let BodyElement::Aggregate {
-                aggregate: Aggregate::Function(aggregate),
-                ..
-            } = element.get()
-                && let Some(name) = variables.name_of(*target)
-                && reads(aggregate, name)
-            {
-                result.push(None);
-                continue;
-            }
             let BodyElement::Aggregate {
                 negation: DefaultNegation::None,
                 aggregate: Aggregate::Function(aggregate),
@@ -96,6 +99,7 @@ impl Compiler<'_> {
                 result.push(None);
                 continue;
             };
+            let name = variables.name_of(*target);
             if !matches!(
                 aggregate.function(),
                 AggregateFunction::Count
@@ -103,9 +107,19 @@ impl Compiler<'_> {
                     | AggregateFunction::SumPlus
                     | AggregateFunction::Min
                     | AggregateFunction::Max
-            ) || !variables.named.values().any(|variable| variable == target)
+            ) || name.is_none()
             {
                 return Err(unsupported(ProfileFeature::AggregateAssignment, self.location).into());
+            }
+            // An aggregate cannot give a variable the value that its own
+            // elements read. Such an equality is a test, and another element
+            // of the body must bind the variable; which element is written
+            // first does not matter.
+            if let Some(name) = name
+                && self.aggregate_reads(aggregate, name)?
+            {
+                result.push(None);
+                continue;
             }
             variables.safe.insert(*target);
             result.push(Some(*target));
