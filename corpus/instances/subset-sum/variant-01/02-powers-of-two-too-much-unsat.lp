@@ -2,7 +2,8 @@
 % @expect unsat
 %
 % Origin: constructed.
-% Scale:  n, the number of values. The expectation holds at every n.
+% Scale:  n, the number of values. The expectation holds for n from 1 to
+%         30, where 2 to the n is a 32-bit integer.
 % Known:  by argument and by the definition.
 %
 % All the values together sum to 2 to the n less one.

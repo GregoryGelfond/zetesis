@@ -5104,7 +5104,8 @@
           "taken_sha256": "ff1b2508ff54c4e70bb4949cb127ce6bb3d38ca5a96c94dcf548366ae68be862",
           "edits": [
             "include paths: encodings/ renamed domains/, inputs/ renamed shared/",
-            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)"
+            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)",
+            "scale line states the range of n the claim covers"
           ]
         }
       },
@@ -5427,7 +5428,8 @@
           "taken_sha256": "42f025c64c749801d12b52f243afbf586d6effcb2be66de1a028de1ce877d0dd",
           "edits": [
             "include paths: encodings/ renamed domains/, inputs/ renamed shared/",
-            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)"
+            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)",
+            "scale line states the range of n the claim covers"
           ]
         }
       },
@@ -5446,7 +5448,8 @@
           "taken_sha256": "d38abeedce3bcef9738c7e7f9e215f1eeb43259738ad8500c5c7019e0e9c64d0",
           "edits": [
             "include paths: encodings/ renamed domains/, inputs/ renamed shared/",
-            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)"
+            "size constant stated here, at the value the shared family gave it (ruling 0018, rule 2)",
+            "scale line states the range of n the claim covers"
           ]
         }
       },
@@ -7710,6 +7713,14 @@
     {
       "id": "instances/transitive-closure/variant-01/07-random-dag-10k",
       "program": "corpus/instances/transitive-closure/variant-01/07-random-dag-10k.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/equal-sum-partition/variant-01/04-a-value-and-its-negative",
+      "program": "corpus/instances/equal-sum-partition/variant-01/04-a-value-and-its-negative.lp",
       "origin": {
         "kind": "authored"
       },

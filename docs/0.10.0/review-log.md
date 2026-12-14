@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 227 |
+| Defects the review caught | 233 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -665,7 +665,7 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 - Verdict: the registry check passes under the corpus tool; the library's
   own check does not read every claim, one program is refused by zetesis,
   and three encodings are questioned.
-- Re-review pending, as findings 1 and 2 are must-fix.
+- Re-reviewed once, as findings 1 and 2 are must-fix.
 
 | # | Sev. | Finding | Disposition |
 | --- | --- | --- | --- |
@@ -675,3 +675,15 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 4 | P2 | An instance cannot set the size of a shared family | Fixed: each size constant moves into the instances that include the family (ruling 0018, rule 2); 22 families, 136 instances, each recorded as an edit |
 | 5 | P2 | The cheapest Hamiltonian path reads `cost/3`, not the edge weight | Not changed: the Petersen instance includes the shared unweighted graph and states its own costs, so the costs stay a relation of this problem |
 | 6 | P2 | Two vertices and one edge are accepted as a Hamiltonian cycle | Not changed: the reading of the two-vertex graph is the encoding's own; brought to the owner |
+
+Re-review of `a8af0568146463c76a26bd0525177dbb81d5385e`; its findings are answered and not reviewed
+again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The batch's perfect-number case needs the admission fix | Order of merging: `wp-01-interval-guard` is absorbed first, and the batch is run again after it |
+| 2 | P2 | A skipped duplicate states two optimal claims that the corpus copy lacks | Deferred: `task-allocation/variant-03/03`'s `@brave optimal` and `@query optimal` claims join the corpus copy when the old bench's seals of that file go, as ruling 0018's note 3 does for the Einstein riddle. Of the 95 pairs, these two are the only ones where linden claims more |
+| 3 | P2 | Six queens encodings exist as domain files and inside the standalone programs | Deferred: the standalone programs are sealed by the old bench and the `correctness` batch; they become instances of the domain files when those seals go |
+| 4 | P2 | No instance tells the corrected partition sum from the first | Fixed: an instance with a value and its negative, two splits |
+| 5 | P2 | The powers-of-two scale claim holds only while 2 to the n is representable | Fixed: the two headers state n from 1 to 30 |
+| 6 | P3 | With no variable the sign-pattern input states no clause | Fixed: the header states n of 1 or more |
