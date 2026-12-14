@@ -48,6 +48,8 @@ Meaning: operationalization by Zetesis Architect:
 5. This aim supplements the direction of [0012](0012-cleanup-and-optimization.md), "smaller and no slower".
    0012 is not edited.
 
+Superseded in part by the 6:17 PM card: CRAP below 10 and the 0.8 duplicate rank are hard gates for all code; the one-line-reason escape is withdrawn.
+
 Card: none (typed)
 Asked: none (typed)
 Picked, 5:46 PM America/Chicago: "the aim is again for zetesis to be a flagship next-gen ASP solver"
@@ -59,23 +61,23 @@ Card: none (typed)
 Asked: none (typed)
 Picked, 6:01 PM America/Chicago: "one thing to consider for the Lean work for both zetesis and iron - once both of the primary aims have been achieved, i intend to have dedicated "lean verification" pushes and cleanup of the proofs so that they can be seen as "from the BOOK""
 Meaning: operationalization by Zetesis Architect: the two primary aims are (1) the performance and
-simplification aims and (2) the formal-verification push, from Stage B (certifying solver) through Stage C
+simplification aims and (2) the formal-verification push, from the certifying stage (certifying solver) through the verified stage
 (verified implementation). Once both are achieved, a dedicated later stage follows: Lean verification pushes
 and proof cleanup, so that the proofs read as "from the BOOK" in the readability sense already recorded as an
-ideal (Ruling 8). That stage is not scheduled, and it adds no gate to 0.10.0 or to Stages B and C. iron records
+ideal (Ruling 8). That stage is not scheduled, and it adds no gate to 0.10.0 or to the certifying and verified stages. iron records
 the same stage, with matching terms. The reading of "both of the primary aims" as these two is the drafter's,
 and the owner may override it.
 
 Card: none (typed)
 Asked: none (typed)
 Picked, 6:15 PM America/Chicago: "the verification push is post version 0.10.0 - it will be a dedicated focus for version 0.11.0"
-Meaning: operationalization by Zetesis Architect: the formal-verification push, Stage B and then toward
-Stage C, is the dedicated focus of zetesis 0.11.0. It opens at the release boundary, after 0.10.0 ships, and
+Meaning: operationalization by Zetesis Architect: the formal-verification push, the certifying stage and then toward
+the verified stage, is the dedicated focus of zetesis 0.11.0. It opens at the release boundary, after 0.10.0 ships, and
 not at a milestone of 0009. This answers open item 1 as it stood before this record. The S and R ratios of 0009
 stay among the gate metrics, but they do not decide when the push opens. The 5:30 PM condition still holds:
 the push proceeds when 0.10.0's performance and simplicity aims are met, as Ruling 7 defines that: the aims
 are met when Ruling 7's gates pass. 0.10.0's scope is unchanged. This record does not
-schedule Stage C or Stage D within 0.11.0.
+schedule the verified stage or the proof-refinement stage within 0.11.0.
 
 Card: none (typed)
 Asked: none (typed)
@@ -155,14 +157,15 @@ separate amendment states iron's.
 The goal is the Decision's: a pair of formally verified solvers, iron and zetesis, with zetesis replaced by
 linden in the end. zetesis is built for that handoff.
 
-- What moves to linden is the specification layer, the checker's interface and the shared test corpus. The
+- What may carry over to linden is the specification layer and the checker's interface. The
   specification layer is the semantic definitions and laws about the program, the reduct and the answer sets.
   It does not mention zetesis's Rust types, so it can move.
 - The refinement layer is specific to zetesis's Rust. It is not expected to move. It ends
   with zetesis, and no semantic fact may live only there.
-- Every verification step must leave the interfaces stable and the corpus shareable. A step that makes the
-  migration harder needs its own ruling first. [0002](0002-corpus-consolidation.md) Ruling 3 still governs the
-  corpus.
+- Every verification step must leave the interfaces stable. Proofs and the corpus stay zetesis's own, and
+  linden is a read-only reference. [0002](0002-corpus-consolidation.md) Ruling 3, no shared corpus with linden,
+  governs any relationship between the corpora, as amended if a later amendment lands. A step that makes the
+  migration harder needs its own ruling first.
 - Nothing in this program changes, or asks for a change to, linden. Ruling 6 states the rules.
 
 ### 2. The fundamental objects and the questions
@@ -174,7 +177,7 @@ reduct is the only definition of membership.
 The questions are the same at every stage. What is proved about each object, and by whom? Who proves it is
 either a checker or the implementation itself.
 
-| Object | Question | Stage B: proved of the checker | Stage C: proved of the implementation |
+| Object | Question | Certifying stage: proved of the checker | Verified stage: proved of the implementation |
 | --- | --- | --- | --- |
 | A published answer `M` | Is `M` an answer set of `P`? | An accepted certificate implies it | Every published answer is one |
 | The retained family | Is it exactly the world view of `P`? | An accepted completeness certificate implies it | A completed enumeration retains exactly that family |
@@ -189,20 +192,25 @@ their statements. This ruling owns only the two stages.
 
 These words mean exactly this in zetesis's documents and rulings. Nothing weaker may use them.
 
+The stages of this ruling have semantic names. The certifying stage is the first stage, a certifying solver.
+The verified stage is the second, verification of the implementation. The proof-refinement stage is the later
+described after Ruling 5. The certifying and verified stages correspond to options (B) and (C) in iron's plan, with
+the same terms. These names avoid the release-stage names of 0008.
+
 - **Certificate.** Evidence that a solver emits with an output so that a checker can validate that output
   without rerunning the search.
 - **Certified result.** An output together with its certificate, accepted by a checker that is proved in Lean
   to accept only true claims. "Certified" says nothing about the solver that produced the result.
 - **Certifying solver.** A solver whose outputs come with certificates. It is not itself proved correct.
-- **Verified.** Reserved for Stage C. A component is verified when the implementation, as extracted from the
+- **Verified.** Reserved for the verified stage. A component is verified when the implementation, as extracted from the
   Rust source at a named revision, is proved in Lean to meet its specification within a stated boundary. The
-  Lean library's laws, tests, oracle comparisons and Stage B are not verification of the implementation, and
+  Lean library's laws, tests, oracle comparisons and the certifying stage are not verification of the implementation, and
   documents must not call them that.
 
 iron's amendment is drafted separately under the same terms. While this ruling is Proposed, its wording may
 be aligned to iron's. After acceptance a difference between the two is settled by a later ruling.
 
-### 4. Stage B: a certifying solver
+### 4. The certifying stage: a certifying solver
 
 Start here. zetesis stays an unverified search engine whose results are checked. The checker is Lean. None of
 the solver's Rust is part of what the checker trusts.
@@ -220,8 +228,8 @@ the solver's Rust is part of what the checker trusts.
   | `check_answer_set` | `Zetesis.FiniteMembership.check` ([FiniteMembership.lean](../../proofs/Zetesis/FiniteMembership.lean)) | The executable Lean checker. `check_iff_answer_set` proves that it returns true exactly when the candidate satisfies `Ferraris.Stable`. |
 
   The Rust `check_interpretation` ([checked.rs](../../crates/zetesis-ferraris/src/checked.rs)) is the Rust
-  counterpart of the checker. It is not part of Stage B's trusted base, and its refinement proof belongs to
-  Stage C. Whether the first Stage B change adds `IsStableModel` and `check_answer_set` as Lean abbreviations of
+  counterpart of the checker. It is not part of the certifying stage's trusted base, and its refinement proof belongs to
+  the verified stage. Whether the first change of the certifying stage adds `IsStableModel` and `check_answer_set` as Lean abbreviations of
   the declarations above is for that change to decide. It may add them. It may not rename or duplicate them.
 - **First deliverable.** A checker for the first row: a published `M` is an answer set of `P`. The existing
   `FiniteMembership.check` is the start, with a limit: its own documentation calls the reference algorithm
@@ -234,7 +242,7 @@ the solver's Rust is part of what the checker trusts.
 - **Later deliverables.** Certificates for the other rows need a design of their own, decided in a separate
   ruling. The coverage tree of [correctness.md](../book/lean/correctness.md), "A practical sequence of verified
   milestones", is the likely shape for completeness. This ruling does not fix a certificate format.
-- **Trusted base at Stage B.** Exactly these:
+- **Trusted base at the certifying stage.** Exactly these:
   1. The Lean definitions: `IsStableModel` (as mapped above), the formula and program types it ranges over,
      and the claim that they state the language semantics users mean. A proof cannot check that claim. The
      manual's semantic chapters carry it.
@@ -246,8 +254,8 @@ the solver's Rust is part of what the checker trusts.
   4. The operating system and the hardware.
 
   None of the Rust is in the trusted base: not the search, the learning, the parallel scheduler, the GPU
-  backends, the grounder, the command line, nor Charon and Aeneas. This is the point of Stage B.
-- **Lean layout and dependencies.** Stage B follows the library's existing layout. New modules go in
+  backends, the grounder, the command line, nor Charon and Aeneas. This is the point of the certifying stage.
+- **Lean layout and dependencies.** The certifying stage follows the library's existing layout. New modules go in
   [proofs/Zetesis](../../proofs/Zetesis) under the namespace `Zetesis.<Module>`, each with a module header
   that states its contract. They are imported by the umbrella [Zetesis.lean](../../proofs/Zetesis.lean),
   register their theorems in [theorems.json](../../proofs/theorems.json), and build under the pinned
@@ -260,9 +268,9 @@ the solver's Rust is part of what the checker trusts.
   - A compiled checker needs a Lake executable target, which the package does not have today. The design
     ruling for the first deliverable decides it.
 
-### 5. Stage C: verifying the implementation
+### 5. The verified stage: verifying the implementation
 
-Work toward it from Stage B. Stage C proves the solver itself.
+Work toward it from the certifying stage. The verified stage proves the solver itself.
 
 - **Order.** Follow the milestones of [correctness.md](../book/lean/correctness.md): the scalar checker, then
   optimized CPU checking and enumeration, then source compilation, then lazy execution and concurrency, then
@@ -271,10 +279,10 @@ Work toward it from Stage B. Stage C proves the solver itself.
 - **Route.** Reuse the Charon and Aeneas route where the code fits it: sequential Rust with bounded data, as in
   the two existing packages. Where it does not fit, as with concurrent scheduling and GPU kernels, the
   milestone states its own route and model before work starts. No component is called verified before then.
-- **GPU.** Device paths stay outside Stage C until a model of the device exists. Until then the residual
-  work on a device path gets exact CPU completion, as the manual already requires, and Stage B certifies the
+- **GPU.** Device paths stay outside the verified stage until a model of the device exists. Until then the residual
+  work on a device path gets exact CPU completion, as the manual already requires, and the certifying stage certifies the
   result.
-- **Trusted base at Stage C.** The Lean definitions, the Lean kernel and axioms (with compiler and runtime
+- **Trusted base at the verified stage.** The Lean definitions, the Lean kernel and axioms (with compiler and runtime
   when anything runs compiled), the pinned rustc, Charon and Aeneas with their library models of `Vec`, `Arc`
   and allocation, the operating system and the hardware, and every component not yet verified. The Rust of a
   verified component leaves the base. Each verified component's claim names its source revision. A claim does
@@ -285,11 +293,10 @@ Work toward it from Stage B. Stage C proves the solver itself.
 - **macOS.** macOS arm64 stays a first-class host. The retained extraction ran there. A Linux extraction
   needs the matching upstream release, and the design ruling records which hosts the proof gate runs on.
 
-**Stage D: proof refinement (Decision, 6:01 PM).** Once the two primary aims are achieved, the performance and
-simplification aims and the verification push through Stage C, a dedicated later stage follows. It holds Lean
-verification pushes and a cleanup of the proofs, so that the proofs read as "from the BOOK", in the
-readability sense of Ruling 8. The stage is not scheduled. It adds no gate to 0.10.0 and none to Stages B
-and C. iron records the same stage, with matching terms.
+**The proof-refinement stage (Decision, 6:01 PM).** Once the two primary aims are achieved, the performance and
+simplification aims and the verification push through the verified stage, a dedicated later stage follows. It holds Lean
+verification pushes and a cleanup of the proofs, so that the proofs meet the standard the owner set for them
+(Decision, 6:01 PM record), in the readability sense of Ruling 8. The stage is not scheduled. It adds no gate to 0.10.0 and none to the certifying and verified stages. iron records the same stage, with matching terms.
 
 ### 6. Importing and rewriting linden's proofs
 
@@ -328,8 +335,10 @@ and not at a milestone of 0009. The owner
 decides that they are met, by a later ruling that records the measured values at a named commit. This ruling
 does not open the gate.
 
-0.10.0's scope does not change. Nothing here adds work, a gate or a dependency to it. The proof obligations
-the 0.10.0 plan already schedules continue as they are, under their own terms.
+0.10.0's scope does not change. The formal-verification work adds nothing to 0.10.0: no work, no gate and no
+dependency. The owner's decisions of 6:16 PM and 6:17 PM do set 0.10.0 gates, mutation testing, CRAP below 10
+and the 0.8 duplicate rank, and this ruling records them. The proof obligations the 0.10.0 plan already
+schedules continue as they are, under their own terms.
 
 **Simplification as an aim (Decision, 5:46 PM).** For 0.10.0, reducing complexity and duplicate code is an aim
 alongside the performance metrics, pursued as much as feasible and reasonable. The overall aim that this
@@ -352,14 +361,14 @@ next-generation ASP solver (Decision, second 5:46 PM record).
 | Nothing slower, no new timeout, loss or memory growth | No case slower beyond the 5% band; no memory growth beyond M7's 25% | [0012](0012-cleanup-and-optimization.md) Ruling 4 | Defined. It holds for every change and is a floor here. |
 | Smaller code | "Smaller and no slower"; a refactor that leaves a function's CRAP score no lower is not merged | [0012](0012-cleanup-and-optimization.md) Rulings 1 and 7 | Defined as a direction. The baseline is the Ruling 3 survey. It is in [pull request #57](https://github.com/GregoryGelfond/zetesis/pull/57), not yet merged, and its CRAP rows are not yet filled in. The 5:46 PM aim supplements this direction. |
 | CRAP score and duplicate pairs | CRAP below 10 for every function; no duplicate pair at rank 0.8 or above | The 0.10.0 work packet, phase 1 plan A3 and Part E item 5. The packet is not in this repository. Decision, 6:17 PM card. | Hard gate for 0.10.0, all code (owner card, 6:17 PM). The post-0.10.0 simplicity condition is that these gates pass. |
-| Duplicates, unused dependencies, build size | Each surviving duplicate is argued; `cargo machete` is clean; `target/` growth over 10 percent needs a written reason | [0010](0010-standing-bar.md) Ruling 4; [0012](0012-cleanup-and-optimization.md) Rulings 6 and 8 | Defined. |
+| Duplicates, unused dependencies, build size | Duplicate pairs at rank 0.8 or above fall under the hard gate of the CRAP and duplicate row; `cargo machete` is clean; `target/` growth over 10 percent needs a written reason | [0010](0010-standing-bar.md) Ruling 4; [0012](0012-cleanup-and-optimization.md) Rulings 6 and 8 | Defined. |
 | Coverage | Line coverage floors of 91, never lowered | [0007](0007-macos-coverage.md); [scripts/coverage-floor.txt](../../scripts/coverage-floor.txt); [scripts/coverage-ratchet.sh](../../scripts/coverage-ratchet.sh); `scripts/check.sh coverage` | Defined and enforced. |
 | Local gate | `scripts/check.sh full` green on macOS and Linux at the head, including `scripts/check.sh proofs` | [0000](0000-standing-rulings.md); [0012](0012-cleanup-and-optimization.md) Ruling 6; [CONTRIBUTING.md](../../CONTRIBUTING.md), "Verification and review" | Defined and enforced. The ub mode of [0004](0004-ub-mode.md) joins it when that mode lands. |
 | Mutation testing | The team mutation rule: only true survivors are listed, undecided mutants are re-run alone, and anything still undecided fails. No numeric threshold | Decision, 6:16 PM. [0012](0012-cleanup-and-optimization.md) lists no mutation gate, and the packet treats mutation tooling as investigation only. | Gate for 0.10.0 (owner, 6:16 PM): team mutation rule, no numeric threshold. The post-0.10.0 gate inherits it. |
 
-The owner's closing etc. of 5:30 PM is read as the table's last three rows, with the gap in each noted. Where the table
-says a later ruling must set a threshold, that ruling is a precondition of the push. This ruling invents none
-of them.
+The owner's closing etc. of 5:30 PM is read as the table's last three rows. The later decisions of 6:16 PM and
+6:17 PM settle the mutation, CRAP and duplication rows. No row now waits for a threshold that a later ruling
+must set. This ruling invents none.
 
 ### 8. Readability
 
@@ -374,7 +383,7 @@ Readable proofs are an ideal. They are not a gate, and no check measures them.
 ### 9. Coordination with iron
 
 iron runs a parallel program under the terms of Ruling 3. The terms stay aligned: "certified result" and
-"certifying solver" for Stage B, "verified" for Stage C. This ruling describes none of iron's internals.
+"certifying solver" for the certifying stage, "verified" for the verified stage. This ruling describes none of iron's internals.
 The two programs share vocabulary, not implementation.
 
 ## Consequences
@@ -406,7 +415,7 @@ ships.
 1. **Gate ruling.** After 0.10.0, measure the table of Ruling 7 at a named commit and record it. *Accept:* the
    ruling records the mutation results under the team mutation rule and the CRAP and duplication results
    against the hard gates of the 6:17 PM card.
-2. **Stage B design ruling.** The checker for the first row, its certificate and reader, whether it runs
+2. **Certifying-stage design ruling.** The checker for the first row, its certificate and reader, whether it runs
    interpreted or compiled, and the treatment of the grounder. *Accept:* the trusted base of Ruling 4 names
    its Lean version and, if compiled, the compiler and runtime. The checker runs in `scripts/check.sh proofs`
    on macOS and Linux.
@@ -420,7 +429,7 @@ ships.
 
 1. Closed. Whether mutation testing gates (Ruling 7): it gates 0.10.0 under the team mutation rule, with no
    numeric threshold (Decision, 6:16 PM).
-2. The design of the Stage B certificates beyond the first row, and a proved algorithm for a practical
+2. The design of the certifying stage's certificates beyond the first row, and a proved algorithm for a practical
    `check_answer_set` (Ruling 4).
 3. Whether and how the grounder is certified, so that a certified result can be about the source program
    (Ruling 4).
