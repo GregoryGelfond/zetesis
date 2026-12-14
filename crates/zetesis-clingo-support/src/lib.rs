@@ -23,7 +23,15 @@ use zetesis_test_support::records::{Models, Records};
 use zetesis_validation::{answers, process};
 
 /// The clingo release the comparisons are recorded against.
-pub const VERSION: &str = "clingo version 5.8.2";
+///
+/// The release text is the repository file `validation/clingo-version`.
+pub const VERSION: &str = concat!(
+    "clingo version ",
+    include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../validation/clingo-version"
+    )),
+);
 
 /// The arguments of a complete enumeration: every answer set, optimal or
 /// not, as JSON, without warnings.

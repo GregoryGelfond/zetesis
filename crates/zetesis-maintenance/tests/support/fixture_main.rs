@@ -343,7 +343,13 @@ fn execute(role: &str, arguments: &[String]) -> Result<(), String> {
             }
             println!(
                 "clingo version {}",
-                variable("CHECK_TEST_CLINGO_VERSION", "5.8.2")
+                variable(
+                    "CHECK_TEST_CLINGO_VERSION",
+                    include_str!(concat!(
+                        env!("CARGO_MANIFEST_DIR"),
+                        "/../../validation/clingo-version"
+                    )),
+                )
             );
             Ok(())
         }

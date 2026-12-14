@@ -105,8 +105,12 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
         printf '%s\n' 'Cannot observe the clingo version; no oracle campaign started.' >&2
         exit 2
     }
-    if [ "$(printf '%s\n' "$oracle_version" | sed -n '1p')" != 'clingo version 5.8.2' ]; then
-        printf 'Oracle checks require clingo 5.8.2; found %s\n' "$oracle_version" >&2
+    pinned_clingo=$(cat -- "$repo_dir/validation/clingo-version") || {
+        printf '%s\n' 'Oracle checks cannot read validation/clingo-version.' >&2
+        exit 2
+    }
+    if [ "$(printf '%s\n' "$oracle_version" | sed -n '1p')" != "clingo version $pinned_clingo" ]; then
+        printf 'Oracle checks require clingo %s; found %s\n' "$pinned_clingo" "$oracle_version" >&2
         exit 2
     fi
     mkdir -p -- target/oracle-checks

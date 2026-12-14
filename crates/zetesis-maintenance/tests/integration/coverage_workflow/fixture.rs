@@ -42,6 +42,11 @@ impl Fixture {
             fixture.write(&format!("scripts/{name}"), bytes);
             fixture.executable(&format!("scripts/{name}"));
         }
+        // The oracle gate reads the pinned clingo release from this file.
+        fixture.write(
+            "validation/clingo-version",
+            include_bytes!("../../../../../validation/clingo-version").as_slice(),
+        );
         // The reviewed selections the hardware gate reads from the source tree.
         fixture.write(
             "crates/zetesis-maintenance/src/coverage/physical-selection.txt",

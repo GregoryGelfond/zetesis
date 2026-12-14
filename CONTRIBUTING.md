@@ -371,7 +371,8 @@ fails. `target/coverage/floors.tsv` retains each profile's exit status;
 Run `scripts/check.sh book` for the checked manual. It requires mdBook 0.5.4;
 Lean uses the toolchain pinned under `proofs`. External comparisons require
 clingo 5.8.2 on `PATH` and its absolute executable path in `CLINGO`, as described
-in the tool setup guide. Tests should exercise semantics and failure boundaries,
+in the tool setup guide. That release is the text of `validation/clingo-version`.
+Tests should exercise semantics and failure boundaries,
 including property and adversarial cases; do not mirror the implementation or
 weaken gates to accommodate a feature.
 
