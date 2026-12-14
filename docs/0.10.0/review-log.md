@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 221 |
+| Defects the review caught | 225 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -656,3 +656,19 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
 | 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
 | 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
+
+## 17. `perf/clingo6-lessons/wp-01-interval-guard`
+
+- Admits an aggregate equality whose elements read its variable, when
+  another body element binds the variable.
+- Head reviewed: `c83a7b260f65afc848f37aa35a82b2924e192ede`.
+- Verdict: the new tests pass and the example is answered; the new scan is
+  not charged and looks a name up too early.
+- No re-review: no finding is must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | The scan of the aggregate's elements is not charged to the work budget | Fixed: one unit of term work for each subterm visited, charged before it is read. No test isolates this charge from admission's other per-term charges |
+| 2 | P2 | The name is looked up before the negation check, and twice | Fixed: the negation and function checks come first; one lookup serves both uses |
+| 3 | P3 | The manual states the alias refusal as general, and it depends on the plan | Fixed: stated as a refusal the binding plan may give. The reviewer's example shows that the plan depends on the variables' names; listed for the owner |
+| 4 | P3 | Both pool alternatives name the variable | Fixed: only the second alternative names it |

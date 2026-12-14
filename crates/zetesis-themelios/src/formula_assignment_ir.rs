@@ -2,8 +2,10 @@
 
 use crate::formula_support::components::{Pattern as AtomPattern, Term};
 use themelios_program::program::{
-    Aggregate, AggregateFunction, Body, BodyElement, DefaultNegation, Relation,
+    Aggregate, AggregateFunction, Arguments, Body, BodyElement, DefaultNegation, FunctionAggregate,
+    Literal, LiteralInner, Relation,
 };
+use themelios_program::term::{Term as SourceTerm, Variable};
 use zetesis_core::TemplateTerm;
 
 use crate::diagnostic::unsupported;
@@ -14,9 +16,59 @@ use crate::formula_ir::{
 };
 use crate::{ExpansionResource, FormulaFailure, ProfileFeature};
 
+/// The terms of `literal`: an atom's arguments, of every pooled alternative,
+/// or a comparison's operands.
+fn literal_terms(literal: &Literal) -> Vec<&SourceTerm> {
+    match &literal.inner {
+        LiteralInner::Atom(atom) => match &atom.get().arguments {
+            Arguments::Single(terms) => terms.iter().collect(),
+            Arguments::Pooled(tuples) => tuples.iter().flatten().collect(),
+        },
+        LiteralInner::Comparison(comparison) => {
+            let comparison = comparison.get();
+            std::iter::once(comparison.first())
+                .chain(comparison.steps().map(|(_, term)| term))
+                .collect()
+        }
+        LiteralInner::True | LiteralInner::False => Vec::new(),
+    }
+}
+
 impl Compiler<'_> {
+    /// Whether an element of `aggregate`, in its tuple or its condition,
+    /// names the variable `name`.
+    ///
+    /// Cost: one unit of term work for each subterm visited, charged before
+    /// it is read.
+    fn aggregate_reads(
+        &mut self,
+        aggregate: &FunctionAggregate,
+        name: &str,
+    ) -> Result<bool, FormulaFailure> {
+        for element in aggregate.elements() {
+            let element = element.get();
+            let condition = element
+                .condition()
+                .literals()
+                .flat_map(|literal| literal_terms(literal.get()));
+            for subterm in element
+                .terms()
+                .chain(condition)
+                .flat_map(SourceTerm::subterms)
+            {
+                self.budget
+                    .charge(ExpansionResource::TermWork, 1, self.location)?;
+                if matches!(subterm, SourceTerm::Variable(Variable::Named(named)) if named.as_str() == name)
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
     pub(super) fn assignment_targets(
-        &self,
+        &mut self,
         source: &Body,
         guards: &[Vec<AggregateGuard>],
         variables: &mut Variables,
@@ -47,6 +99,7 @@ impl Compiler<'_> {
                 result.push(None);
                 continue;
             };
+            let name = variables.name_of(*target);
             if !matches!(
                 aggregate.function(),
                 AggregateFunction::Count
@@ -54,9 +107,19 @@ impl Compiler<'_> {
                     | AggregateFunction::SumPlus
                     | AggregateFunction::Min
                     | AggregateFunction::Max
-            ) || !variables.named.values().any(|variable| variable == target)
+            ) || name.is_none()
             {
                 return Err(unsupported(ProfileFeature::AggregateAssignment, self.location).into());
+            }
+            // An aggregate cannot give a variable the value that its own
+            // elements read. Such an equality is a test, and another element
+            // of the body must bind the variable; which element is written
+            // first does not matter.
+            if let Some(name) = name
+                && self.aggregate_reads(aggregate, name)?
+            {
+                result.push(None);
+                continue;
             }
             variables.safe.insert(*target);
             result.push(Some(*target));

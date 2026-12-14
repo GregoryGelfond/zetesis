@@ -10,6 +10,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   as clingo's `-c`: it replaces every `#const NAME` of the program and defines
   `NAME` when none does. Library callers use `ConstantBindings` with
   `ParsedSource::with_constants` or `SourceBundle::with_constants`.
+- An aggregate equality whose elements read its variable is a test, and
+  another body element binds the variable, wherever it is written: a rule
+  such as `perfect(N) :- N = 1..n, N = #sum{ D : divides(D,N) }.` is
+  admitted. It was refused as unsafe unless a positive atom bound the
+  variable.
 
 ### Compatibility and limits
 
