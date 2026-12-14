@@ -1,7 +1,7 @@
 # 0019 Formal verification after 0.10.0: from a certifying solver to a verified one
 
 **Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented. The owner
-directed this addendum and gave the five statements in the Decision. He has not yet read the text below them.
+directed this addendum and gave the six statements in the Decision. He has not yet read the text below them.
 
 **Date:** 2026-12-13
 
@@ -54,6 +54,17 @@ Picked, 5:46 PM America/Chicago: "the aim is again for zetesis to be a flagship 
 Meaning: operationalization by Zetesis Architect: zetesis's overall aim is to be a flagship next-generation ASP
 solver. The performance metrics, the simplification aim for 0.10.0, and the formal-verification push after
 0.10.0 all serve that aim. It adds no new gate or work package.
+
+Card: none (typed)
+Asked: none (typed)
+Picked, 6:01 PM America/Chicago: "one thing to consider for the Lean work for both zetesis and iron - once both of the primary aims have been achieved, i intend to have dedicated "lean verification" pushes and cleanup of the proofs so that they can be seen as "from the BOOK""
+Meaning: operationalization by Zetesis Architect: the two primary aims are (1) the performance and
+simplification aims and (2) the formal-verification push, from Stage B (certifying solver) through Stage C
+(verified implementation). Once both are achieved, a dedicated later stage follows: Lean verification pushes
+and proof cleanup, so that the proofs read as "from the BOOK" in the readability sense already recorded as an
+ideal (Ruling 8). That stage is not scheduled, and it adds no gate to 0.10.0 or to Stages B and C. iron records
+the same stage, with matching terms. The reading of "both of the primary aims" as these two is the drafter's,
+and the owner may override it.
 
 ## Context
 
@@ -239,6 +250,12 @@ Work toward it from Stage B. Stage C proves the solver itself.
   qualifies a change ([refinement/evaluation](../../refinement/evaluation/README.md) already says so).
 - **macOS.** macOS arm64 stays a first-class host. The retained extraction ran there. A Linux extraction
   needs the matching upstream release, and the design ruling records which hosts the proof gate runs on.
+
+**Stage D: proof refinement (Decision, 6:01 PM).** Once the two primary aims are achieved, the performance and
+simplification aims and the verification push through Stage C, a dedicated later stage follows. It holds Lean
+verification pushes and a cleanup of the proofs, so that the proofs read as "from the BOOK", in the
+readability sense of Ruling 8. The stage is not scheduled. It adds no gate to 0.10.0 and none to Stages B
+and C. iron records the same stage, with matching terms.
 
 ### 6. Importing and rewriting linden's proofs
 
