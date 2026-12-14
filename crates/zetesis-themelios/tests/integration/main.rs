@@ -3,6 +3,7 @@
 mod admission;
 mod admission_charges;
 mod affine_normalization;
+mod aggregate_assignment_reads;
 mod aggregate_assignments_multiple;
 mod aggregate_clingo;
 mod aggregate_consumers;
