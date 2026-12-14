@@ -13,4 +13,6 @@
 #include "../../../domains/hamiltonian-cycle/variant-03.lp".
 #include "../../../shared/graphs/grid.lp".
 
+#const n = 4.
+
 start((1,1)).

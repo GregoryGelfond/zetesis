@@ -15,5 +15,7 @@
 #include "../../../domains/tseitin/variant-02.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 odd(1).
 odd(3).

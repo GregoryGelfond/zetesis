@@ -11,4 +11,6 @@
 #include "../../../domains/dominating-set/variant-01.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 size((n+2)/3-1).

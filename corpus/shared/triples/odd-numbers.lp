@@ -7,8 +7,6 @@
 %   second(Y)   "Y is in the second list."
 %   third(Z)    "Z is in the third list."
 
-#const n = 5.
-
 first(2*K-1) :- K = 1 .. n.
 second(2*K-1) :- K = 1 .. n.
 third(2*K-1) :- K = 1 .. n.

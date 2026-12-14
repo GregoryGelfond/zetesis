@@ -15,3 +15,5 @@
 
 #include "../../../domains/vertex-cover/variant-02.lp".
 #include "../../../shared/graphs/cycle.lp".
+
+#const n = 5.

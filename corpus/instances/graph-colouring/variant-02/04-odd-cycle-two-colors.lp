@@ -11,4 +11,6 @@
 #include "../../../domains/graph-colouring/variant-02.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 color(1..2).

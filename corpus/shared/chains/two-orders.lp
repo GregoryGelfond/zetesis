@@ -10,8 +10,6 @@
 %   chain(H)       "H is a chain."
 %   reads(H,K,I)   "chain H reads input I at its step K."
 
-#const n = 7.
-
 chain(1; 2).
 
 reads(1, K, K) :- K = 1 .. n.

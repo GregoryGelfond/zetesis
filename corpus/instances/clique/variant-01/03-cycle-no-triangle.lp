@@ -11,4 +11,6 @@
 #include "../../../domains/clique/variant-01.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 size(3).

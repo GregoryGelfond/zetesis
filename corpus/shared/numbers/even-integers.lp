@@ -5,6 +5,4 @@
 % Provides:
 %   value(V)   "V is one of the values."
 
-#const n = 6.
-
 value(2*K) :- K = 1 .. n.

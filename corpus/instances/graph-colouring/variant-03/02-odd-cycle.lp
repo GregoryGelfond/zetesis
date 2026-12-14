@@ -24,3 +24,5 @@
 
 #include "../../../domains/graph-colouring/variant-03.lp".
 #include "../../../shared/graphs/cycle.lp".
+
+#const n = 5.

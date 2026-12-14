@@ -10,4 +10,6 @@
 #include "../../../domains/subset-sum/variant-01.lp".
 #include "../../../shared/numbers/even-integers.lp".
 
+#const n = 6.
+
 target(2*n+1).

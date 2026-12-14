@@ -12,3 +12,5 @@
 
 #include "../../../domains/dominating-set/variant-02.lp".
 #include "../../../shared/graphs/complete.lp".
+
+#const n = 6.

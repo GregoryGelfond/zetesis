@@ -15,3 +15,5 @@
 
 #include "../../../domains/xor-chain/variant-02.lp".
 #include "../../../shared/chains/one-input-short.lp".
+
+#const n = 5.

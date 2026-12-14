@@ -15,7 +15,8 @@
 % in(V,P): value V is in part P. Every value is in one of the two parts.
 1 { in(V,a); in(V,b) } 1 :- value(V).
 
-% The two parts have the same sum.
-:- #sum{ V : in(V,a); -V : in(V,b) } != 0.
+% The two parts have the same sum. Each term carries its value, so a value in
+% one part and its negative in the other are both counted.
+:- #sum{ V, V : in(V,a); -V, V : in(V,b) } != 0.
 
 #show in/2.

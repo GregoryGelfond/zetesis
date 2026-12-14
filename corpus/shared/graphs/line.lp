@@ -8,8 +8,6 @@
 %   edge(X,Y,W) "an edge joins X and Y."
 %               Every weight W is 1.
 
-#const n = 5.
-
 vertex(1..n).
 
 edge(V, V+1, 1) :- vertex(V), V < n.

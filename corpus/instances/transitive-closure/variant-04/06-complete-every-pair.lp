@@ -18,4 +18,6 @@
 #include "../../../domains/transitive-closure/variant-04.lp".
 #include "../../../shared/graphs/complete.lp".
 
+#const n = 6.
+
 wanted(X, Y) :- edge(X, Y, _).

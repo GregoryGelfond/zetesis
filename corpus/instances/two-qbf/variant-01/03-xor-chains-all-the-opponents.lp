@@ -15,3 +15,5 @@
 
 #include "../../../domains/two-qbf/variant-01.lp".
 #include "../../../shared/formulas/xor-chains.lp".
+
+#const n = 7.

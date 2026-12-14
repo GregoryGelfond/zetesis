@@ -15,3 +15,5 @@
 
 #include "../../../domains/graph-colouring/variant-03.lp".
 #include "../../../shared/graphs/complete.lp".
+
+#const n = 6.

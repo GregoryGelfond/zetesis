@@ -11,3 +11,5 @@
 
 #include "../../../domains/xor-chain/variant-03.lp".
 #include "../../../shared/chains/two-orders.lp".
+
+#const n = 7.

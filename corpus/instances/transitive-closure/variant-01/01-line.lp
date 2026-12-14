@@ -20,3 +20,5 @@
 
 #include "../../../domains/transitive-closure/variant-01.lp".
 #include "../../../shared/graphs/line.lp".
+
+#const n = 5.

@@ -14,3 +14,5 @@
 
 #include "../../../domains/maximum-flow/variant-01.lp".
 #include "../../../shared/networks/two-step-paths.lp".
+
+#const n = 5.

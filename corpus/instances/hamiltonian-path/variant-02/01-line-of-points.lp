@@ -17,6 +17,8 @@
 #include "../../../domains/hamiltonian-path/variant-02.lp".
 #include "../../../shared/graphs/complete.lp".
 
+#const n = 6.
+
 cost(X, Y, Y-X) :- edge(X, Y, _).
 
 start(1).

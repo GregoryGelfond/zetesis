@@ -7,8 +7,6 @@
 % Provides:
 %   clause(C,L)   "clause C has the literal L."
 
-#const n = 6.
-
 clause(0, 1).
 clause(I, -I) :- I = 1 .. n - 1.
 clause(I, I+1) :- I = 1 .. n - 1.

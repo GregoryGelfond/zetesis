@@ -27,5 +27,7 @@
 #include "../../../domains/hamiltonian-path/variant-01.lp".
 #include "../../../shared/graphs/odd-grid.lp".
 
+#const k = 1.
+
 start((1,1)).
 end((2*k+1,2*k+1)).

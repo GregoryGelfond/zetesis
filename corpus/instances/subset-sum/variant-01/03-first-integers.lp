@@ -13,4 +13,6 @@
 #include "../../../domains/subset-sum/variant-01.lp".
 #include "../../../shared/numbers/first-integers.lp".
 
+#const n = 7.
+
 target(n).

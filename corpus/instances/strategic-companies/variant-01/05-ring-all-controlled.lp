@@ -17,3 +17,5 @@
 
 #include "../../../domains/strategic-companies/variant-01.lp".
 #include "../../../shared/holdings/ring-controlled.lp".
+
+#const n = 5.

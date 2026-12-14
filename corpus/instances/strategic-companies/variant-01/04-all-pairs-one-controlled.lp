@@ -16,5 +16,7 @@
 #include "../../../domains/strategic-companies/variant-01.lp".
 #include "../../../shared/holdings/all-pairs.lp".
 
+#const n = 5.
+
 controls(2, 1).
 controls(3, 1).

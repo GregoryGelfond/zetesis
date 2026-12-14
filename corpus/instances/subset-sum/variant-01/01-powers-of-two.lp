@@ -12,4 +12,6 @@
 #include "../../../domains/subset-sum/variant-01.lp".
 #include "../../../shared/numbers/powers-of-two.lp".
 
+#const n = 6.
+
 target(2**n-2).

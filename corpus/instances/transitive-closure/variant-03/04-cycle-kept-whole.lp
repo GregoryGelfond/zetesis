@@ -19,4 +19,6 @@
 #include "../../../domains/transitive-closure/variant-03.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 wanted(1, 1).

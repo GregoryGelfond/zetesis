@@ -6,7 +6,5 @@
 %   item(I)        "I is an item."
 %   size_of(I,S)   "item I has size S."
 
-#const n = 5.
-
 item(1..n).
 size_of(I, 3) :- item(I).

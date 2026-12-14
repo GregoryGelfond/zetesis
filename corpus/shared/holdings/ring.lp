@@ -7,7 +7,5 @@
 % Provides:
 %   produces(C,G)   "company C makes good G."
 
-#const n = 5.
-
 produces(I, I) :- I = 1 .. n.
 produces(I\n+1, I) :- I = 1 .. n.

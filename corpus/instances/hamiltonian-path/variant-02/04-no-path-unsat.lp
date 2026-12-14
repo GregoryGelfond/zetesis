@@ -12,6 +12,8 @@
 #include "../../../domains/hamiltonian-path/variant-02.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 cost(X, Y, 1) :- edge(X, Y, _).
 
 start(1).

@@ -16,4 +16,6 @@
 #include "../../../domains/knapsack/variant-01.lp".
 #include "../../../shared/items/worth-their-weight.lp".
 
+#const n = 7.
+
 capacity(n).

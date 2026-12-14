@@ -13,4 +13,6 @@
 #include "../../../domains/numerical-three-dimensional-matching/variant-01.lp".
 #include "../../../shared/triples/decimal-digits.lp".
 
+#const n = 5.
+
 target(11*n+1).

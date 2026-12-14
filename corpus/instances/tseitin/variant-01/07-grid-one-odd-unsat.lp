@@ -13,4 +13,6 @@
 #include "../../../domains/tseitin/variant-01.lp".
 #include "../../../shared/graphs/grid.lp".
 
+#const n = 4.
+
 odd((1,1)).

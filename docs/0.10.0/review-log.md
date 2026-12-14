@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 221 |
+| Defects the review caught | 227 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -656,5 +656,22 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
 | 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
 | 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
-||||||| 18183ad42
 
+## 16. `perf/clingo6-lessons/wp-01-corpus-linden`
+
+- Takes linden's corpus: 266 cases over 41 problems, with their encodings
+  and shared inputs.
+- Head reviewed: `a2e7f93ef7d8299cd938f9748186ba714a9f6a52`.
+- Verdict: the registry check passes under the corpus tool; the library's
+  own check does not read every claim, one program is refused by zetesis,
+  and three encodings are questioned.
+- Re-review pending, as findings 1 and 2 are must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The registry test no longer reads headers through the library's check | Answered: the owner confirmed that the corpus tool's check judges the headers; the library's `check` now states that its older reader does not read every claim. The older reader leaves with the old bench |
+| 2 | P1 | zetesis refuses the perfect-number rule as unsafe | Not changed here, by the owner's word: the rule is safe, and admission is corrected on `wp-01-interval-guard` |
+| 3 | P2 | A value and its negative in opposite parts are counted once | Fixed: each term of the sum carries its value; recorded as an edit |
+| 4 | P2 | An instance cannot set the size of a shared family | Fixed: each size constant moves into the instances that include the family (ruling 0018, rule 2); 22 families, 136 instances, each recorded as an edit |
+| 5 | P2 | The cheapest Hamiltonian path reads `cost/3`, not the edge weight | Not changed: the Petersen instance includes the shared unweighted graph and states its own costs, so the costs stay a relation of this problem |
+| 6 | P2 | Two vertices and one edge are accepted as a Hamiltonian cycle | Not changed: the reading of the two-vertex graph is the encoding's own; brought to the owner |

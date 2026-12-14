@@ -14,5 +14,7 @@
 #include "../../../domains/hamiltonian-path/variant-01.lp".
 #include "../../../shared/graphs/grid.lp".
 
+#const n = 4.
+
 start((1,1)).
 end((n,n)).

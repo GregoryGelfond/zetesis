@@ -22,8 +22,6 @@
 % It also defines reads/3, after/3 and gate/5, from which the clauses are
 % made.
 
-#const n = 7.
-
 % reads(H,K,I): chain H reads input I at its step K.
 reads(1, K, K) :- K = 1 .. n.
 reads(2, K, (5*K-1)\n+1) :- K = 1 .. n.

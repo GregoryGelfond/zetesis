@@ -12,5 +12,7 @@
 #include "../../../domains/hamiltonian-path/variant-01.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 start(1).
 end(3).

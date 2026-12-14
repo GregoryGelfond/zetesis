@@ -10,8 +10,6 @@
 %   source(V)     "V is the source."
 %   sink(V)       "V is the sink."
 
-#const n = 5.
-
 vertex(s; t).
 vertex(1..n).
 

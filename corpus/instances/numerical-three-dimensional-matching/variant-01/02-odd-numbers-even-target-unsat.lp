@@ -10,4 +10,6 @@
 #include "../../../domains/numerical-three-dimensional-matching/variant-01.lp".
 #include "../../../shared/triples/odd-numbers.lp".
 
+#const n = 5.
+
 target(2*n).

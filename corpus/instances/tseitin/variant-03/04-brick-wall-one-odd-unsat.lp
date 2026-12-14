@@ -12,4 +12,6 @@
 #include "../../../domains/tseitin/variant-03.lp".
 #include "../../../shared/graphs/brick-wall.lp".
 
+#const n = 4.
+
 odd((0,0)).

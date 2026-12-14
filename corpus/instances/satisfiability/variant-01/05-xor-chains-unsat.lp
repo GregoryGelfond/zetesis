@@ -12,3 +12,5 @@
 
 #include "../../../domains/satisfiability/variant-01.lp".
 #include "../../../shared/formulas/xor-chains.lp".
+
+#const n = 7.

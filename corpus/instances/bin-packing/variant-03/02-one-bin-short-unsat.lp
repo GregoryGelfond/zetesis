@@ -12,5 +12,7 @@
 #include "../../../domains/bin-packing/variant-03.lp".
 #include "../../../shared/items/equal-sizes.lp".
 
+#const n = 5.
+
 capacity(5).
 bins(n-1).

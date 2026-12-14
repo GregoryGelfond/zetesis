@@ -17,3 +17,5 @@
 
 #include "../../../domains/equal-sum-partition/variant-01.lp".
 #include "../../../shared/numbers/first-integers.lp".
+
+#const n = 7.

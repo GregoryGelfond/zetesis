@@ -20,6 +20,8 @@
 #include "../../../domains/two-qbf/variant-01.lp".
 #include "../../../shared/formulas/xor-chains.lp".
 
+#const n = 7.
+
 clause(apart(1), -(3*n-1)).
 clause(apart(2), -(3*n)).
 

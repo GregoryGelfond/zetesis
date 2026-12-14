@@ -15,4 +15,6 @@
 #include "../../../domains/bin-packing/variant-04.lp".
 #include "../../../shared/items/equal-sizes.lp".
 
+#const n = 5.
+
 capacity(7).

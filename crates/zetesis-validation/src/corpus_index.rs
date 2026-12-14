@@ -355,6 +355,11 @@ pub(crate) struct Read {
 /// carries an annotation; that every taken item's licence is a file under
 /// [`LICENSES`]; and that every batch names live ids.
 ///
+/// Headers are judged by this crate's older reader, which does not read every
+/// claim a corpus program may state (`@brave` and `@query` among them). The
+/// committed corpus is judged by [`check_with`] under the corpus reader, as
+/// `zetesis-corpus check` does.
+///
 /// Cost: one bounded read and parse of each file per program that reaches it.
 ///
 /// # Errors

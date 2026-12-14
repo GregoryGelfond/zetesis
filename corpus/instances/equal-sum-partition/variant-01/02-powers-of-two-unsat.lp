@@ -10,3 +10,5 @@
 
 #include "../../../domains/equal-sum-partition/variant-01.lp".
 #include "../../../shared/numbers/powers-of-two.lp".
+
+#const n = 6.

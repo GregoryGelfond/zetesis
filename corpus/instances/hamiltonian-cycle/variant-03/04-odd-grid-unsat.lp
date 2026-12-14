@@ -12,4 +12,6 @@
 #include "../../../domains/hamiltonian-cycle/variant-03.lp".
 #include "../../../shared/graphs/odd-grid.lp".
 
+#const k = 1.
+
 start((1,1)).

@@ -26,7 +26,7 @@ corpus/
   contract. Every file in `instances/` runs.
 - **Shared data** (`shared/`) is data that several instances include, such
   as a graph: plain facts, or the rules of a family whose size is a constant
-  (`#const n`) that an instance may set. It includes nothing, carries no
+  that each including instance sets with `#const`. It includes nothing, carries no
   contract and never runs alone.
 - A **standalone** program (`standalone/`) is self-contained: the encoding is
   the problem, and the contract is in the file.

@@ -10,3 +10,5 @@
 
 #include "../../../domains/two-qbf/variant-01.lp".
 #include "../../../shared/formulas/implication-chain.lp".
+
+#const n = 6.

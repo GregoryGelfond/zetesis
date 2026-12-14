@@ -12,8 +12,6 @@
 %   edge(X,Y,W) "an edge joins X and Y."
 %               Every weight W is 1.
 
-#const n = 4.
-
 vertex((R,C)) :- R = 0 .. n - 1, C = 0 .. n - 1.
 
 % Along the rows.

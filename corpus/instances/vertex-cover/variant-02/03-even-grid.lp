@@ -19,3 +19,5 @@
 
 #include "../../../domains/vertex-cover/variant-02.lp".
 #include "../../../shared/graphs/grid.lp".
+
+#const n = 4.

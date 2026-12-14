@@ -10,3 +10,5 @@
 
 #include "../../../domains/satisfiability/variant-01.lp".
 #include "../../../shared/formulas/sign-patterns.lp".
+
+#const n = 3.

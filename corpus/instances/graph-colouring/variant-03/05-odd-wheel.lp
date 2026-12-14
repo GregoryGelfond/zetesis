@@ -18,6 +18,8 @@
 #include "../../../domains/graph-colouring/variant-03.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 vertex(hub).
 
 edge(hub, V, 1) :- V = 1 .. n.

@@ -6,7 +6,5 @@
 % Provides:
 %   clause(C,L)   "clause C has the literal L."
 
-#const n = 3.
-
 clause(P, V) :- P = 0 .. 2 ** n - 1, V = 1 .. n, P / 2 ** (V-1) \ 2 = 0.
 clause(P, -V) :- P = 0 .. 2 ** n - 1, V = 1 .. n, P / 2 ** (V-1) \ 2 = 1.

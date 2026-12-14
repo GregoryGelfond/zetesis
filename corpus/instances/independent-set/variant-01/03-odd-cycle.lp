@@ -15,4 +15,6 @@
 #include "../../../domains/independent-set/variant-01.lp".
 #include "../../../shared/graphs/cycle.lp".
 
+#const n = 5.
+
 size((n-1)/2).
