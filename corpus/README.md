@@ -39,7 +39,7 @@ test a language feature rather than a problem are filed under the feature:
 | Routing and scheduling | `equality-generalized-tsp`, `shortest-path`, `task-allocation`, `traveling-salesman` |
 | Graphs | `ancestor-count`, `clique`, `dominating-set`, `graceful-graphs`, `graph-colouring`, `hamiltonian-cycle`, `hamiltonian-path`, `independent-set`, `labelled-edge-join`, `maximum-flow`, `ramsey-graphs`, `reachability`, `same-generation`, `stratified-reachability`, `transitive-closure`, `unreachability`, `vertex-cover` |
 | Puzzles | `draw-poker`, `einstein-riddle`, `mastermind`, `n-queens`, `send-money`, `sudoku` |
-| Planning | `bridge-crossing`, `wolf-goat-cabbage` |
+| Planning | `blocks-world`, `bridge-crossing`, `missionaries-and-cannibals`, `wolf-goat-cabbage` |
 | Small models | `boarding`, `company-control`, `dark-rooms`, `deposits`, `exact-payment`, `offers-and-bids`, `one-lamp-off`, `own-grandpa`, `packing`, `weight-limit` |
 | Combinatorics and arithmetic | `bin-packing`, `equal-sum-partition`, `knapsack`, `numerical-three-dimensional-matching`, `parity`, `perfect-numbers`, `permutation-pattern-matching`, `pigeonhole`, `prime-sieve`, `subset-sum` |
 | Quantified and hard classes | `satisfiability`, `strategic-companies`, `tseitin`, `two-qbf`, `xor-chain` |
@@ -103,6 +103,11 @@ taken from kr-domains except `einstein-riddle`: its `@query` claim is
 written as an equal `@answer-set` claim until zetesis reads `@query`, and it
 joins the batch in its kr-domains form then (ruling 0018, implementation
 note 3).
+
+`planning` holds the planning suite: the blocks world, missionaries and
+cannibals, the bridge crossing and the wolf, the goat and the cabbage. Its
+instances find a plan, show that none exists within a horizon, and verify a
+given plan, stated as facts.
 
 `linden` holds every program taken from linden's corpus: 266 cases over 41
 problems. linden's other 95 cases are its copies of the kr-domains programs

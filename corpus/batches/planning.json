@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "description": "The planning suite: plan finding, plan existence within a horizon and plan verification, in the action language AL and beside it.",
+  "profile": {
+    "deadline_seconds": 60,
+    "answer_bytes": 8388608
+  },
+  "ids": [
+    "instances/bridge-crossing/variant-01/01-family-of-five",
+    "instances/wolf-goat-cabbage/variant-01/01-seven-crossings",
+    "instances/wolf-goat-cabbage/variant-01/02-five-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-01/03-six-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-01/04-three-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-02/01-seven-crossings",
+    "instances/wolf-goat-cabbage/variant-02/02-six-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-02/03-nine-crossings",
+    "instances/wolf-goat-cabbage/variant-03/01-within-nine-crossings",
+    "instances/wolf-goat-cabbage/variant-03/02-within-six-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-03/03-within-a-long-horizon",
+    "instances/wolf-goat-cabbage/variant-04/01-up-to-nine-crossings",
+    "instances/wolf-goat-cabbage/variant-04/02-up-to-six-crossings-unsat",
+    "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit",
+    "instances/blocks-world/variant-01/01-a-tower-of-three-reversed",
+    "instances/blocks-world/variant-01/02-reversed-one-move-short-unsat",
+    "instances/blocks-world/variant-01/03-sussman-anomaly",
+    "instances/blocks-world/variant-01/04-sussman-anomaly-within-five-moves",
+    "instances/blocks-world/variant-01/05-a-given-plan",
+    "instances/blocks-world/variant-01/06-a-given-plan-that-fails-unsat",
+    "instances/blocks-world/variant-01/07-a-tower-of-six-reversed",
+    "instances/missionaries-and-cannibals/variant-01/01-three-each-in-eleven-crossings",
+    "instances/missionaries-and-cannibals/variant-01/02-three-each-ten-crossings-unsat",
+    "instances/missionaries-and-cannibals/variant-01/03-three-each-within-thirteen-crossings",
+    "instances/missionaries-and-cannibals/variant-01/04-four-each-boat-for-two-unsat",
+    "instances/missionaries-and-cannibals/variant-01/05-four-each-boat-for-three",
+    "instances/missionaries-and-cannibals/variant-01/06-five-each-boat-for-three",
+    "instances/missionaries-and-cannibals/variant-01/07-a-given-plan",
+    "instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat",
+    "instances/bridge-crossing/variant-01/02-a-given-plan",
+    "instances/bridge-crossing/variant-01/03-a-given-plan-that-fails-unsat"
+  ]
+}
