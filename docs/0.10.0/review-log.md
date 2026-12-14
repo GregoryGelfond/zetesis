@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 225 |
+| Defects the review caught | 237 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -656,6 +656,37 @@ Re-review of `20ad1106a`; its findings are fixed and not reviewed again.
 | 1 | P2 | A graph instance passes with the other graph | Fixed in `7a9beecd7`: cautious claims that the other graph refuses, where one exists; the 1k answers of three problems are a subset of the 10k ones, and say so |
 | 2 | P2 | No contract detects the loss of the single-deck rule | Fixed in `7a9beecd7`: a two-player instance, 12 deals |
 | 3 | P2 | One Mastermind witness does not pin the guess's order | Fixed in `7a9beecd7`: five witnesses; every other order refuses one |
+
+## 16. `perf/clingo6-lessons/wp-01-corpus-linden`
+
+- Takes linden's corpus: 266 cases over 41 problems, with their encodings
+  and shared inputs.
+- Head reviewed: `a2e7f93ef7d8299cd938f9748186ba714a9f6a52`.
+- Verdict: the registry check passes under the corpus tool; the library's
+  own check does not read every claim, one program is refused by zetesis,
+  and three encodings are questioned.
+- Re-reviewed once, as findings 1 and 2 are must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The registry test no longer reads headers through the library's check | Answered: the owner confirmed that the corpus tool's check judges the headers; the library's `check` now states that its older reader does not read every claim. The older reader leaves with the old bench |
+| 2 | P1 | zetesis refuses the perfect-number rule as unsafe | Not changed here, by the owner's word: the rule is safe, and admission is corrected on `wp-01-interval-guard` |
+| 3 | P2 | A value and its negative in opposite parts are counted once | Fixed: each term of the sum carries its value; recorded as an edit |
+| 4 | P2 | An instance cannot set the size of a shared family | Fixed: each size constant moves into the instances that include the family (ruling 0018, rule 2); 22 families, 136 instances, each recorded as an edit |
+| 5 | P2 | The cheapest Hamiltonian path reads `cost/3`, not the edge weight | Not changed: the Petersen instance includes the shared unweighted graph and states its own costs, so the costs stay a relation of this problem |
+| 6 | P2 | Two vertices and one edge are accepted as a Hamiltonian cycle | Not changed: the reading of the two-vertex graph is the encoding's own; brought to the owner |
+
+Re-review of `a8af0568146463c76a26bd0525177dbb81d5385e`; its findings are answered and not reviewed
+again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | The batch's perfect-number case needs the admission fix | Order of merging: `wp-01-interval-guard` is absorbed first, and the batch is run again after it |
+| 2 | P2 | A skipped duplicate states two optimal claims that the corpus copy lacks | Deferred: `task-allocation/variant-03/03`'s `@brave optimal` and `@query optimal` claims join the corpus copy when the old bench's seals of that file go, as ruling 0018's note 3 does for the Einstein riddle. Of the 95 pairs, these two are the only ones where linden claims more |
+| 3 | P2 | Six queens encodings exist as domain files and inside the standalone programs | Deferred: the standalone programs are sealed by the old bench and the `correctness` batch; they become instances of the domain files when those seals go |
+| 4 | P2 | No instance tells the corrected partition sum from the first | Fixed: an instance with a value and its negative, two splits |
+| 5 | P2 | The powers-of-two scale claim holds only while 2 to the n is representable | Fixed: the two headers state n from 1 to 30 |
+| 6 | P3 | With no variable the sign-pattern input states no clause | Fixed: the header states n of 1 or more |
 
 ## 17. `perf/clingo6-lessons/wp-01-interval-guard`
 
