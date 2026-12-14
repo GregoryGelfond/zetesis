@@ -6,13 +6,19 @@ use super::*;
 /// `work` applied to a fresh compiler and the one rule of `text`, parsed and
 /// raised without diagnostics.
 fn with_rule<R>(text: &str, work: impl FnOnce(&mut Compiler<'_>, &Rule) -> R) -> R {
-    let source = Source::new(SourceId::new(113), text.into()).unwrap();
+    let source = Source::new(SourceId::new(113), text.into()).expect("a short test source");
     let parsed =
         themelios_syntax::parse::parse(&source, themelios_syntax::dialect::Dialect::Clingo);
     assert!(parsed.diagnostics().is_empty(), "{text}");
     let raised = themelios_program::raise::raise(&parsed);
     assert!(raised.diagnostics().is_empty(), "{text}");
-    let Statement::Rule(rule) = raised.program().statements().next().unwrap().get() else {
+    let Statement::Rule(rule) = raised
+        .program()
+        .statements()
+        .next()
+        .expect("one statement")
+        .get()
+    else {
         unreachable!("{text} is one rule")
     };
     with_compiler(ExpansionLimits::default(), |compiler| work(compiler, rule))
@@ -23,7 +29,7 @@ fn continuation_inputs(text: &str) -> Vec<usize> {
     with_rule(text, |compiler, rule| {
         compiler
             .rule(rule, Vec::new(), None)
-            .unwrap()
+            .expect("the rule compiles")
             .bindings
             .expect("a binding aggregate plans the rule")
             .continuation_inputs
@@ -36,7 +42,7 @@ fn consumers(text: &str) -> bool {
     with_rule(text, |compiler, rule| {
         compiler
             .rule(rule, Vec::new(), None)
-            .unwrap()
+            .expect("the rule compiles")
             .bindings
             .expect("a binding aggregate plans the rule")
             .consumers
@@ -99,6 +105,15 @@ fn a_conditional_reads_the_outer_slots_of_its_condition() {
 }
 
 #[test]
+fn a_pooled_consequent_comparison_reads_its_slots() {
+    // The pool makes one guard alternative per value: X < 1 and X < 2.
+    assert_eq!(
+        continuation_inputs("h :- N=#count{}, s(Z), s(X), X < (1;2) : t(Y), s(Y)."),
+        [0]
+    );
+}
+
+#[test]
 fn a_range_test_reads_its_bound_target() {
     // X is bound by s(X), so the interval is a membership test of X.
     assert_eq!(
@@ -126,17 +141,17 @@ fn assignment_target_work(text: &str) -> usize {
         let mut body = Vec::new();
         compiler
             .body_literals(rule.body().get(), &mut variables, &mut body)
-            .unwrap();
+            .expect("the body compiles");
         compiler
             .head_globals(rule.head().get(), &mut variables)
-            .unwrap();
+            .expect("the head declares its names");
         let guards = compiler
             .body_guards(rule.body().get(), &mut variables, &mut body)
-            .unwrap();
+            .expect("the guards compile");
         let before = compiler.budget.usage().term_work;
         compiler
             .assignment_targets(rule.body().get(), &guards, &mut variables)
-            .unwrap();
+            .expect("the default budget suffices");
         compiler.budget.usage().term_work - before
     })
 }
@@ -174,7 +189,9 @@ fn family_inputs_charge_two_scans_of_every_slot() {
             required: true,
         });
         let before = compiler.budget.usage();
-        let inputs = compiler.assignment_family_inputs(&aggregate, 2).unwrap();
+        let inputs = compiler
+            .assignment_family_inputs(&aggregate, 2)
+            .expect("the default budget suffices");
         let after = compiler.budget.usage();
         assert_eq!(inputs, [0]);
         // Each scan charges each of the two slots one unit, one for the
@@ -205,10 +222,18 @@ fn continuation_inputs_charge_each_scanned_literal() {
             LiteralIr::Atom(DefaultNegation::None, witness),
             aggregate(2),
         ];
-        let plan = compiler.assignment_plan(&body, 3, 3, &[]).unwrap().unwrap();
+        let plan = compiler
+            .assignment_plan(&body, 3, 3, &[])
+            .expect("the body plans")
+            .expect("a binding aggregate plans the body");
         let before = compiler.budget.usage().term_work;
         let inputs = compiler.continuation_inputs(&body, &head, 3, &plan);
-        assert_eq!(inputs.unwrap().unwrap(), [0]);
+        assert_eq!(
+            inputs
+                .expect("the default budget suffices")
+                .expect("a normal head is summarized"),
+            [0]
+        );
         // Per scan, each slot charges the plan's one step. Slot 0 is found
         // in the two head terms (2). Slot 1 reads the head (2), then one
         // unit per body literal, and the aggregate's read of it costs one
