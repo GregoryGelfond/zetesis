@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 241 |
+| Defects the review caught | 247 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -719,3 +719,14 @@ again.
 | 2 | P2 | A given plan may go on after the goal is reached | Fixed: a given plan has no action at the horizon or once the goal holds; a case moves a block after the goal |
 | 3 | P2 | The bank counts leave their range during grounding | Fixed: both laws bound the new count by `number/1` |
 | 4 | P2 | The horizons are literal facts | Fixed: each instance sets its horizon with one `#const` |
+
+Re-review of `d6c05e2a7f772e40079c0f99fa7295331cda68b9`; its findings are fixed and not reviewed again.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P1 | A given plan may name an action outside the signature | Fixed: a given action must be an action of the domain; checked with the reviewer's example |
+| 2 | P2 | A given plan may skip a step before the goal | Fixed: a given plan has an action at every step until the goal holds |
+| 3 | P2 | A given action may have a time before the start, or a symbolic one | Fixed: its time and the next are both steps |
+| 4 | P2 | The failing bridge plan is refused for being short, not for the torch | Fixed: the full plan with one crossing from the wrong end; without the torch law clingo accepts it |
+| 5 | P2 | The failing missionaries plan is refused for being short, not for the loss | Fixed: a plan whose every crossing is possible and that leaves two outnumbered; without the law clingo accepts it |
+| 6 | P3 | The reversal argument leaves out the lowest block | Fixed in both headers |

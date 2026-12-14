@@ -143,9 +143,17 @@ given :- plan(_, _).
 % The actions of a given plan occur, and no others.
 occurs_at(A, T) :- plan(A, T).
 
-% A given plan has no action at the horizon, and none once the goal is
-% reached.
+% acted(T): the given plan has an action after T steps.
+acted(T) :- plan(_, T).
+
+% A given plan names actions of the domain, at steps before the horizon.
+:- plan(A, _), not action(A).
+:- plan(_, T), not step(T).
 :- plan(_, T), not step(T+1).
+
+% A given plan has an action at every step until the goal is reached, and
+% none after.
+:- given, step(T), step(T+1), not goal(T), not acted(T).
 :- plan(_, T), goal(T).
 
 % Solver directives

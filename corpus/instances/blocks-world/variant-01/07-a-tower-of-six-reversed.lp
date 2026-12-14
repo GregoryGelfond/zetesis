@@ -5,8 +5,8 @@
 %               occurs_at(move(c,b),2), occurs_at(move(d,c),3),
 %               occurs_at(move(e,d),4), occurs_at(move(f,e),5) }
 %
-% As instance 01 at twice the height: every block but the lowest is moved
-% once, from the top down, and the order is forced.
+% As instance 01 at twice the height: each of the six blocks is moved once,
+% from the top down, and the order is forced.
 
 #include "../../../domains/blocks-world/variant-01.lp".
 

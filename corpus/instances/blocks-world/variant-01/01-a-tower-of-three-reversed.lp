@@ -4,8 +4,8 @@
 % @answer-set { occurs_at(move(a,table),0), occurs_at(move(b,a),1),
 %               occurs_at(move(c,b),2) }
 %
-% Each block but the lowest must be moved once, so three moves are needed, and
-% their order is forced: a to the table, b onto a, c onto b.
+% Every block ends on another location than it starts on, so each of the three
+% is moved, and the order is forced: a to the table, b onto a, c onto b.
 
 #include "../../../domains/blocks-world/variant-01.lp".
 
