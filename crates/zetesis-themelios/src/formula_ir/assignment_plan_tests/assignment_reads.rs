@@ -105,11 +105,12 @@ fn a_conditional_reads_the_outer_slots_of_its_condition() {
 }
 
 #[test]
-fn a_pooled_consequent_comparison_reads_its_slots() {
-    // The pool makes one guard alternative per value: X < 1 and X < 2.
+fn every_pooled_consequent_alternative_is_read() {
+    // The pool makes one guard alternative per value: X < 1 and X < Z.
+    // Only the second reads Z (slot 1 here, with no Y in the rule).
     assert_eq!(
-        continuation_inputs("h :- N=#count{}, s(Z), s(X), X < (1;2) : t(Y), s(Y)."),
-        [0]
+        continuation_inputs("h :- N=#count{}, s(Z), s(X), X < (1;Z) : t."),
+        [0, 1]
     );
 }
 
@@ -178,14 +179,16 @@ fn the_target_scan_stops_at_the_first_read() {
 #[test]
 fn family_inputs_charge_two_scans_of_every_slot() {
     with_compiler(ExpansionLimits::default(), |compiler| {
-        let LiteralIr::Aggregate(mut aggregate) = aggregate(2) else {
+        // As in rule compilation, the frame holds the assignment target,
+        // slot 1, and the inherited slot 0 that the key reads.
+        let LiteralIr::Aggregate(mut aggregate) = aggregate(1) else {
             unreachable!()
         };
         aggregate.elements.push(AggregateElementIr {
             family: crate::formula_ir::LocalFamily(0),
             key: AggregateKey::Tuple(vec![CoreTerm::Variable(0)]),
             condition: Vec::new(),
-            variables: 3,
+            variables: 2,
             required: true,
         });
         let before = compiler.budget.usage();
