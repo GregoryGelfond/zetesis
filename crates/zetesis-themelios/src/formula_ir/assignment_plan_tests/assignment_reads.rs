@@ -245,3 +245,31 @@ fn continuation_inputs_charge_each_scanned_literal() {
         assert_eq!(compiler.budget.usage().term_work - before, 22);
     });
 }
+
+#[test]
+fn a_positive_atom_may_not_read_a_proposal_value() {
+    // Rule compilation never builds this body: a positive atom binds the
+    // slots it reads, so none of them holds a proposal value. The consumer
+    // check still refuses the read rather than counting it as consumed.
+    with_compiler(ExpansionLimits::default(), |compiler| {
+        let body = [LiteralIr::Atom(
+            DefaultNegation::None,
+            atom(compiler, "p", &[CoreTerm::Variable(0)]),
+        )];
+        let failure = compiler
+            .assignment_context(&body, &[], &[true])
+            .expect_err("the read is refused");
+        assert!(
+            matches!(
+                failure,
+                FormulaFailure::Expansion(ExpansionFailure::Admission(
+                    crate::AdmissionFailure::Profile {
+                        feature: crate::ProfileFeature::AggregateAssignment,
+                        ..
+                    }
+                ))
+            ),
+            "{failure}"
+        );
+    });
+}
