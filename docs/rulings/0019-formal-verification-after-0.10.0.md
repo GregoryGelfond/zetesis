@@ -164,7 +164,7 @@ linden in the end. zetesis is built for that handoff.
   with zetesis, and no semantic fact may live only there.
 - Every verification step must leave the interfaces stable. Proofs and the corpus stay zetesis's own, and
   linden is a read-only reference. [0002](0002-corpus-consolidation.md) Ruling 3, no shared corpus with linden,
-  governs any relationship between the corpora, as amended if a later amendment lands. A step that makes the
+  governs any relationship between the corpora, as amended by ruling 0017 if it is accepted. A step that makes the
   migration harder needs its own ruling first.
 - Nothing in this program changes, or asks for a change to, linden. Ruling 6 states the rules.
 
@@ -193,7 +193,7 @@ their statements. This ruling owns only the two stages.
 These words mean exactly this in zetesis's documents and rulings. Nothing weaker may use them.
 
 The stages of this ruling have semantic names. The certifying stage is the first stage, a certifying solver.
-The verified stage is the second, verification of the implementation. The proof-refinement stage is the later
+The verified stage is the second, verification of the implementation. The proof-refinement stage is the later stage
 described after Ruling 5. The certifying and verified stages correspond to options (B) and (C) in iron's plan, with
 the same terms. These names avoid the release-stage names of 0008.
 
