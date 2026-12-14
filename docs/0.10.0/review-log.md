@@ -748,3 +748,33 @@ Re-review of `d6c05e2a7f772e40079c0f99fa7295331cda68b9`; its findings are fixed 
 
 A run of `comprehensive` passed 447 cases and left 12 inconclusive: the eight
 of `large` and four that no batch ran before, which join it.
+
+## 20. `perf/clingo6-lessons/wp-01-assignment-uses`
+
+- First element of the quality pass: the reads of an aggregate assignment's
+  outer slots. Its behaviour is pinned by tests, then each literal kind gets
+  its own read. No function of the file has a CRAP score over 9, each of its
+  44 mutation sites is killed, and it has no duplicate at 0.8.
+- Head reviewed: `4c92b99728cfde46bea065c6e2fed6a57507ad1e`, before the branch was rebased on the
+  integration branch.
+- Verdict: behaviour is kept; the new dispatch gives up the compiler's
+  check of exhaustiveness, and two tests do not detect what they claim.
+- Not re-reviewed: no finding is must-fix. All three are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | The dispatch over literal kinds ends in a catch-all, and its helper in `unreachable!` | Fixed: every match over a compiled literal names each kind. A kind added for trial is refused by the compiler at all four matches |
+| 2 | P2 | The fixture of the family charge leaves the assignment target out of the frame | Fixed: the frame holds the target, as rule compilation builds it; the charge is unchanged at 12 units |
+| 3 | P2 | The pooled-consequent test passes when only the first alternative is read | Fixed: the second alternative alone reads a slot; a scan of the first alternative only fails the test |
+
+The total match of finding 1 added one mutation site, a positive atom that
+reads a proposal value. Rule compilation builds no such literal, so a test
+calls the classification directly and pins the refusal.
+
+The `zetesis-meter-charge-changed` cue marks two functions, `inputs_where`
+and `pattern_atom_uses`. Both hold charges that the file made before: the
+first is the count, storage charge and collection that the continuation and
+family summaries each wrote out, and the second is the node charge of a
+structural pattern, moved out of the literal dispatch. Tests pin the amounts
+of both. The same cue on `aggregate_reads`, from the branch of section 17,
+is answered by that section's finding 1: the charge is new and intended.
