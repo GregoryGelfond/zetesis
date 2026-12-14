@@ -70,6 +70,7 @@
   - [Prepared grounding: CPU and Metal](reference/prepared-metal.md)
   - [Earlier grounding measurements](reference/grounding-measurements.md)
 - [Validating an implementation change](reference/validation.md)
+  - [Code survey for ruling 0012](reference/observations/survey-0012.md)
   - [Measurement protocols](reference/measurement-protocols.md)
   - [Source revision identities](reference/source-revisions.md)
   - [Version 0.8.0 coverage and Metal qualification](reference/coverage-0.8.0.md)
