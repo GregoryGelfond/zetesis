@@ -990,6 +990,12 @@ impl Variables {
             index
         }
     }
+    /// The source name of the slot `variable`, when it has one.
+    pub(super) fn name_of(&self, variable: usize) -> Option<&str> {
+        self.named
+            .iter()
+            .find_map(|(name, slot)| (*slot == variable).then_some(name.as_str()))
+    }
     pub(super) fn safety(&self, location: ProgramSite) -> Result<(), FormulaFailure> {
         for variable in 0..self.count {
             if !self.safe.contains(&variable) {

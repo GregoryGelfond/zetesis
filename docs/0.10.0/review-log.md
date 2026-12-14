@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 233 |
+| Defects the review caught | 237 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -687,3 +687,19 @@ again.
 | 4 | P2 | No instance tells the corrected partition sum from the first | Fixed: an instance with a value and its negative, two splits |
 | 5 | P2 | The powers-of-two scale claim holds only while 2 to the n is representable | Fixed: the two headers state n from 1 to 30 |
 | 6 | P3 | With no variable the sign-pattern input states no clause | Fixed: the header states n of 1 or more |
+
+## 17. `perf/clingo6-lessons/wp-01-interval-guard`
+
+- Admits an aggregate equality whose elements read its variable, when
+  another body element binds the variable.
+- Head reviewed: `c83a7b260f65afc848f37aa35a82b2924e192ede`.
+- Verdict: the new tests pass and the example is answered; the new scan is
+  not charged and looks a name up too early.
+- No re-review: no finding is must-fix.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | The scan of the aggregate's elements is not charged to the work budget | Fixed: one unit of term work for each subterm visited, charged before it is read. No test isolates this charge from admission's other per-term charges |
+| 2 | P2 | The name is looked up before the negation check, and twice | Fixed: the negation and function checks come first; one lookup serves both uses |
+| 3 | P3 | The manual states the alias refusal as general, and it depends on the plan | Fixed: stated as a refusal the binding plan may give. The reviewer's example shows that the plan depends on the variables' names; listed for the owner |
+| 4 | P3 | Both pool alternatives name the variable | Fixed: only the second alternative names it |
