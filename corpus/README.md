@@ -24,9 +24,10 @@ corpus/
 - An **instance** (`instances/`) is one situation of a problem. It includes
   its domain model and any shared data, states its own facts and carries the
   contract. Every file in `instances/` runs.
-- **Shared data** (`shared/`) is plain facts that several instances include,
-  such as a graph. It includes nothing, carries no contract and never runs
-  alone.
+- **Shared data** (`shared/`) is data that several instances include, such
+  as a graph: plain facts, or the rules of a family whose size is a constant
+  (`#const n`) that an instance may set. It includes nothing, carries no
+  contract and never runs alone.
 - A **standalone** program (`standalone/`) is self-contained: the encoding is
   the problem, and the contract is in the file.
 
@@ -36,12 +37,13 @@ test a language feature rather than a problem are filed under the feature:
 | Group | Problems |
 | --- | --- |
 | Routing and scheduling | `equality-generalized-tsp`, `shortest-path`, `task-allocation`, `traveling-salesman` |
-| Graphs | `ancestor-count`, `graceful-graphs`, `graph-colouring`, `labelled-edge-join`, `reachability`, `same-generation`, `stratified-reachability`, `transitive-closure`, `unreachability`, `vertex-cover` |
+| Graphs | `ancestor-count`, `clique`, `dominating-set`, `graceful-graphs`, `graph-colouring`, `hamiltonian-cycle`, `hamiltonian-path`, `independent-set`, `labelled-edge-join`, `maximum-flow`, `ramsey-graphs`, `reachability`, `same-generation`, `stratified-reachability`, `transitive-closure`, `unreachability`, `vertex-cover` |
 | Puzzles | `draw-poker`, `einstein-riddle`, `mastermind`, `n-queens`, `send-money`, `sudoku` |
-| Planning | `bridge-crossing` |
-| Combinatorics and arithmetic | `parity`, `permutation-pattern-matching`, `pigeonhole`, `prime-sieve`, `subset-sum` |
-| Quantified and hard classes | `strategic-companies`, `two-qbf` |
-| Language features | `aggregates`, `assignment-aggregates`, `choice-rules`, `conditional-literals`, `disjunction`, `facts`, `head-aggregates`, `integrity-constraints`, `interval-solving`, `optimization`, `pooling`, `projection`, `weight-constraints` |
+| Planning | `bridge-crossing`, `wolf-goat-cabbage` |
+| Small models | `boarding`, `company-control`, `dark-rooms`, `deposits`, `exact-payment`, `offers-and-bids`, `one-lamp-off`, `own-grandpa`, `packing`, `weight-limit` |
+| Combinatorics and arithmetic | `bin-packing`, `equal-sum-partition`, `knapsack`, `numerical-three-dimensional-matching`, `parity`, `perfect-numbers`, `permutation-pattern-matching`, `pigeonhole`, `prime-sieve`, `subset-sum` |
+| Quantified and hard classes | `satisfiability`, `strategic-companies`, `tseitin`, `two-qbf`, `xor-chain` |
+| Language features | `aggregates`, `assignment-aggregates`, `choice-rules`, `conditional-literals`, `constant-literals`, `disjunction`, `facts`, `free-atom`, `head-aggregates`, `integrity-constraints`, `interval-solving`, `optimization`, `pooling`, `projection`, `self-defeating-rule`, `unsupported-atom`, `vacuous-rule`, `weight-constraints` |
 
 A graph is `vertex/1` and `edge(X,Y,W)`, directed, with weight `W` (1 when
 the source is unweighted); a distinguished vertex is `start/1`. Node labels
@@ -101,6 +103,12 @@ taken from kr-domains except `einstein-riddle`: its `@query` claim is
 written as an equal `@answer-set` claim until zetesis reads `@query`, and it
 joins the batch in its kr-domains form then (ruling 0018, implementation
 note 3).
+
+`linden` holds every program taken from linden's corpus: 266 cases over 41
+problems. linden's other 95 cases are its copies of the kr-domains programs
+already here and were not taken twice. Its unweighted graphs were given the
+graph form above; each case's family of answer sets was compared with the
+original's under clingo 5.8.3.
 
 A run of a batch reads only the batch's programs and their includes, and
 seals the bytes it reads.

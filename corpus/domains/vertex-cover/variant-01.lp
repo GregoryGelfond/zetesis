@@ -1,30 +1,26 @@
-% Minimum-cost vertex cover.
+% Vertex cover.
 %
-% Choose a set of vertices that touches every edge, at the least total cost.
+% Choose a given number of vertices so that every edge has an end among them.
+%
+% Source: a problem of the Guerin repository. The encoding is written anew.
 %
 % Assumed inputs (supplied by a separate instance file):
-%   vertex(V)     "V is a vertex."
-%   edge(X,Y,W)   "an edge from X to Y with weight W."
-%   cost(V,C)     "choosing vertex V costs C."
+%   vertex(V)   "V is a vertex."
+%   edge(X,Y,W) "an edge joins X and Y." Each edge is given once, in either
+%               direction.
+%               The weight W is not read.
+%   size(K)     "K vertices are to be chosen."
 
 #defined vertex/1.
 #defined edge/3.
-#defined cost/2.
+#defined size/1.
 
 % Domain encoding
 
-% chosen(V): vertex V is in the cover.
-{ chosen(V) : vertex(V) }.
+% chosen(V): vertex V is chosen. Exactly K vertices are chosen.
+K { chosen(V) : vertex(V) } K :- size(K).
 
-% Every edge has an end in the cover. The direction and the weight of an edge
-% do not matter.
-:- edge(X,Y,_),
-   not chosen(X),
-   not chosen(Y).
-
-% Solver directives
-
-% Minimize the total cost of the chosen vertices.
-#minimize{ C,V : chosen(V), cost(V,C) }.
+% Every edge has an end among the chosen vertices.
+:- edge(X, Y, _), not chosen(X), not chosen(Y).
 
 #show chosen/1.
