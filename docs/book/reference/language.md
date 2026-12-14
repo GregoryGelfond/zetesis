@@ -377,6 +377,16 @@ tuple whose value is that extremum still retains its own activity and permission
 The [ordered-head laws](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/OrderedHeadActivity.lean)
 separate these concerns and state the required order and carrier assumptions.
 
+An aggregate equality cannot assign a variable that the aggregate's own
+elements read. Such an equality is a test, and another element of the body
+must bind the variable. A body is a set of literals, so this does not depend
+on the order in which it is written: in
+`perfect(N) :- N = 1..n, N = #sum{ D : divides(D,N) }.` the interval binds
+`N`. When no other element binds the variable, it is unsafe. An assigned
+variable that is equated with a variable its aggregate reads, as in
+`N = 1..n, M = N, M = #sum{ D : divides(D,N) }`, is refused as a cyclic value
+dependency.
+
 Within each rule, aggregate assignments may depend on earlier assignments
 through scalar and range values. The binding plan needs a finite dependency
 order. Recursive dependencies between producer rules are admitted when their

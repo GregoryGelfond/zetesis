@@ -7,6 +7,7 @@ mod aggregate_assignments_multiple;
 mod aggregate_clingo;
 mod aggregate_consumers;
 mod aggregate_dependencies;
+mod aggregate_guard_binders;
 mod aggregate_objective_observers;
 mod aggregate_prefixes;
 mod aggregates;

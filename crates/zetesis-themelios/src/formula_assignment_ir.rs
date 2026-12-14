@@ -2,8 +2,10 @@
 
 use crate::formula_support::components::{Pattern as AtomPattern, Term};
 use themelios_program::program::{
-    Aggregate, AggregateFunction, Body, BodyElement, DefaultNegation, Relation,
+    Aggregate, AggregateFunction, Arguments, Body, BodyElement, DefaultNegation, FunctionAggregate,
+    Literal, LiteralInner, Relation,
 };
+use themelios_program::term::{Term as SourceTerm, Variable};
 use zetesis_core::TemplateTerm;
 
 use crate::diagnostic::unsupported;
@@ -13,6 +15,39 @@ use crate::formula_ir::{
     Expression, LiteralIr, Operation, Variables,
 };
 use crate::{ExpansionResource, FormulaFailure, ProfileFeature};
+
+/// Whether an element of `aggregate`, in its tuple or its condition, names
+/// the variable `name`.
+fn reads(aggregate: &FunctionAggregate, name: &str) -> bool {
+    aggregate.elements().any(|element| {
+        let element = element.get();
+        element.terms().any(|term| names(term, name))
+            || element
+                .condition()
+                .literals()
+                .any(|literal| literal_names(literal.get(), name))
+    })
+}
+
+fn literal_names(literal: &Literal, name: &str) -> bool {
+    match &literal.inner {
+        LiteralInner::Atom(atom) => match &atom.get().arguments {
+            Arguments::Single(terms) => terms.iter().any(|term| names(term, name)),
+            Arguments::Pooled(tuples) => tuples.iter().flatten().any(|term| names(term, name)),
+        },
+        LiteralInner::Comparison(comparison) => {
+            let comparison = comparison.get();
+            names(comparison.first(), name) || comparison.steps().any(|(_, term)| names(term, name))
+        }
+        LiteralInner::True | LiteralInner::False => false,
+    }
+}
+
+fn names(term: &SourceTerm, name: &str) -> bool {
+    term.subterms().any(|subterm| {
+        matches!(subterm, SourceTerm::Variable(Variable::Named(named)) if named.as_str() == name)
+    })
+}
 
 impl Compiler<'_> {
     pub(super) fn assignment_targets(
@@ -36,6 +71,20 @@ impl Compiler<'_> {
                 continue;
             };
             if guard.relation != Relation::Eq || variables.safe.contains(target) {
+                result.push(None);
+                continue;
+            }
+            // An aggregate cannot give a variable the value that its own
+            // elements read. Such an equality is a test, and another element
+            // of the body must bind the variable; which element is written
+            // first does not matter.
+            if let BodyElement::Aggregate {
+                aggregate: Aggregate::Function(aggregate),
+                ..
+            } = element.get()
+                && let Some(name) = variables.name_of(*target)
+                && reads(aggregate, name)
+            {
                 result.push(None);
                 continue;
             }
