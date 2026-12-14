@@ -29,6 +29,36 @@ fn corpus_check_reports_what_it_verified() {
     assert_eq!(report["retired"], 114);
 }
 
+/// The ids, sorted, that `file` under the committed corpus lists at `field`.
+fn committed_ids(file: &str, field: &str, key: Option<&str>) -> Vec<String> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../corpus")
+        .join(file);
+    let document: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let mut ids: Vec<String> = document[field]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| {
+            key.map_or(item, |key| &item[key])
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
+        .collect();
+    ids.sort();
+    ids
+}
+
+// A program in no batch is judged by elenctic and never run by zetesis.
+#[test]
+fn the_comprehensive_batch_lists_every_registered_program() {
+    assert_eq!(
+        committed_ids("batches/comprehensive.json", "ids", None),
+        committed_ids("index.json", "entries", Some("id")),
+    );
+}
+
 #[test]
 fn a_refused_corpus_emits_no_verified_report() {
     let directory = tempfile::tempdir().unwrap();

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "description": "Every program taken from linden's corpus, each checked against the contract in its file.",
+  "description": "The programs taken from linden's corpus, but for the seven that are in the batch large, each checked against the contract in its file.",
   "profile": {
     "deadline_seconds": 60,
     "answer_bytes": 8388608

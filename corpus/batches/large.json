@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "description": "Cases that the solver does not decide within the profile of the other batches. A run reports each as inconclusive; none is refused and none has a wrong answer. They are held for measurement.",
+  "description": "Cases that zetesis does not decide within the profile the other batches share: a run of each stopped at the deadline or at a budget before a verdict, and reported it as inconclusive. That run establishes nothing about their answers. They are held for measurement.",
   "profile": {
     "deadline_seconds": 60,
     "answer_bytes": 8388608
@@ -12,7 +12,11 @@
     "instances/graph-colouring/variant-04/03-grid",
     "instances/maximum-flow/variant-01/02-six-vertices",
     "instances/satisfiability/variant-02/03-xor-chains",
+    "instances/vertex-cover/variant-03/01-sparse-60",
     "instances/wolf-goat-cabbage/variant-03/03-within-a-long-horizon",
-    "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit"
+    "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit",
+    "vaelii-exact/cover60",
+    "vaelii-exact/cover90",
+    "vaelii-exact/pigeonhole13"
   ]
 }
