@@ -149,7 +149,9 @@ expect_version = "5.8.3"
   document reports (backend, workers) against the one the command asked for:
   right answers by another route are refused. A deadline that the solver
   itself reports is read as a deadline, with the clock that stopped it, not
-  as a partial enumeration. Any system that speaks clingo's JSON and exit codes takes part
+  as a partial enumeration. When the publication of checked answers stopped
+  after the search did, the publication's stop is the one that ended the
+  run. Any system that speaks clingo's JSON and exit codes takes part
   with no code. Another output format needs a reader, which is code.
   `reads = "none"` times a system without checking it; such a time is marked
   unchecked in every view and supports no claim.
@@ -252,7 +254,9 @@ publishes its report).
   names it, and as unknown when the output names none (zetesis names it only
   with `--stats`; clingo does not).
 - **Observations.** Every process, in the order run, with its role and its
-  verdict. Raw output is not kept; its SHA-256 and byte count are.
+  verdict. Raw output is not kept; its SHA-256 and byte count are. A process
+  that could not be started is counted apart from the processes run, and the
+  run does not pass.
 - **Families.** Each checked process's canonical family (displays with
   occurrences, cost, range, and what showed completeness) is kept in a sealed
   file beside the report, bounded by the answer bytes and named in the report

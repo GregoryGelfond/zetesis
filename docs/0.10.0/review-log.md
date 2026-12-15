@@ -821,3 +821,52 @@ is answered by that section's finding 1: the charge is new and intended.
 
 Review counts for this branch: 271 caught, 3 slipped so far.
 
+
+## 24. `perf/clingo6-lessons/wp-01-bench-model`
+
+- Step 1 of the bench: `zetesis-bench measure FILE` runs a run file's
+  systems over a corpus batch and writes one report.
+- One review, of `7168d9a01`: 2 must-fix, 11 P2, 2 P3.
+- P1, a zetesis document of exit 0 with a publication stop was read as
+  complete, and on exit 3 a deadline code was read without the document's
+  schema or status: fixed; `answers::native_json::stopped` checks a stopped
+  run's whole outcome, `parse` refuses a publication stop, and the reader
+  refuses either incoherent document. The matrix's footer check is private to
+  the matrix, which step 5 removes, so it was not reused.
+- P1, the schedule was collected, and its observations reserved, before the
+  first check for cancellation: fixed; the plan makes each process as it is
+  run, and a run whose number of processes is not a `usize` is refused.
+- P2, an executable that changed during the run went unnoticed: fixed; each
+  is sealed again when the run ends, and a change makes the system's
+  measurements unavailable and the run not pass.
+- P2, the executable that solved was not recorded apart from the one
+  launched: fixed; each process records the one its zetesis document names,
+  sealed once per system, or records it as unknown. The version is still
+  asked of the launched executable; the build record is step 2's.
+- P2, a case's directory could be read by other users: fixed; every
+  directory a run makes has mode 0700.
+- P2, cancellation waited for a version command to end: fixed; a version
+  command runs under the run's flag, and a run cancelled then is refused
+  with nothing measured and exits 1.
+- P2, an executable was hashed whatever its kind and size: fixed; it is
+  sealed by the validation crate's bounded read, a regular file of at most
+  256 MiB, one ceiling for every caller.
+- P2, a process that could not start was counted as run, and the run exited
+  0: fixed; it is counted apart, and the run does not pass.
+- P2, a publication deadline was lost behind a search interruption: fixed;
+  the publication's stop ends the run and is read first.
+- P2, the host's tests asserted the live machine's values: fixed; the
+  probes' outputs are read without effects, and fixtures of known and
+  missing outputs test the reading on every platform.
+- P2, a path that is not UTF-8 failed only when the report was written:
+  fixed; the seal before the run refuses an executable's, and the case paths
+  come from the corpus index, which is JSON.
+- P2, a run of three or more rounds was not labelled exploratory: fixed;
+  every run is, since no contract is checked yet.
+- P2, the summary scanned every observation for each cell: fixed; it groups
+  the observations once.
+- P3, the cancellation test set its flag on a timer: fixed; it waits, for
+  at most 10 s, for the child's start signal.
+- P3, the real-clingo test could not tell its two cases apart: fixed; the
+  second is unsatisfiable only when its include is loaded.
+- The fifteen findings are counted as caught.
