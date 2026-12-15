@@ -185,6 +185,17 @@ fn stop_refusals() -> Vec<Refusal> {
     let code = publication_stop("work_limit");
     let kind = json!({"kind": "nap", "code": "c", "detail": "d"});
     let no_detail = json!({"kind": "oracle", "code": "c"});
+    // Neither the search nor the publication reports a stop, and nothing
+    // says the search completed.
+    let unstopped = outcome_with(
+        outcome_with(
+            stopped_with("interruption", Json::Null),
+            "completion",
+            Json::Null,
+        ),
+        "coverage",
+        json!("unavailable"),
+    );
     vec![
         (
             "a publication stop of an unknown phase",
@@ -232,10 +243,11 @@ fn stop_refusals() -> Vec<Refusal> {
             MalformedField,
         ),
         (
-            "no stop at all",
+            "an interrupted completion without its interruption",
             stopped_with("interruption", Json::Null),
             Contradiction,
         ),
+        ("no stop at all", unstopped, Contradiction),
     ]
 }
 

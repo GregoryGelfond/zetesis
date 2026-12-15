@@ -38,14 +38,7 @@ pub fn entry() -> ExitCode {
     );
     let columns = std::env::var("COLUMNS").ok();
     let layout = Layout::new(terminal_width(columns.as_deref()), streams.output);
-    let mut output = BufWriter::with_capacity(
-        if output_terminal {
-            0
-        } else {
-            OUTPUT_BUFFER_BYTES
-        },
-        output,
-    );
+    let mut output = BufWriter::with_capacity(output_buffer_bytes(output_terminal), output);
     let cancelled = Arc::new(AtomicBool::new(false));
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let _interrupts = match interrupts(&command, &cancelled) {
@@ -79,6 +72,12 @@ pub fn entry() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+/// The output's buffer: none on a terminal, which shows each line as it is
+/// written, and [`OUTPUT_BUFFER_BYTES`] elsewhere.
+const fn output_buffer_bytes(terminal: bool) -> usize {
+    if terminal { 0 } else { OUTPUT_BUFFER_BYTES }
 }
 
 /// The command line, or the exit status of a parse that ends the process:
