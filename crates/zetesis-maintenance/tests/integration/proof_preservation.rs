@@ -59,20 +59,29 @@ fn earlier() -> Files {
         ("Zetesis.A.extensional", &["propext"]),
     ])
 }
-/// Compare `later` with [`earlier`] under a rename map and an exception list.
-fn compare(
+/// Compare two records under a rename map and an exception list.
+fn compare_records(
+    earlier: &Files,
     later: &Files,
     renames: &Value,
     exceptions: &Value,
 ) -> Result<Verdict, zetesis_maintenance::Error> {
     preserved(
-        earlier().record(),
+        earlier.record(),
         later.record(),
         Allowances {
             renames: renames.to_string().as_bytes(),
             exceptions: exceptions.to_string().as_bytes(),
         },
     )
+}
+/// Compare `later` with [`earlier`] under a rename map and an exception list.
+fn compare(
+    later: &Files,
+    renames: &Value,
+    exceptions: &Value,
+) -> Result<Verdict, zetesis_maintenance::Error> {
+    compare_records(&earlier(), later, renames, exceptions)
 }
 /// Compare with an empty rename map and an empty exception list.
 fn compare_plainly(later: &Files) -> Result<Verdict, zetesis_maintenance::Error> {
@@ -319,6 +328,63 @@ fn an_indexed_theorem_without_an_audit_entry_is_refused() {
     assert_eq!(
         refusal(compare_plainly(&later)),
         "later record: index and audit name different theorems"
+    );
+}
+#[test]
+fn a_theorem_audited_twice_in_the_later_record_is_refused() {
+    // The two entries disagree; keeping the last would hide the axiom.
+    let mut later = earlier();
+    later.audit = b"'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
+        'Zetesis.A.plain' does not depend on any axioms\n\
+        'Zetesis.A.extensional' depends on axioms: [propext]\n"
+        .to_vec();
+    assert_eq!(
+        refusal(compare_plainly(&later)),
+        "later record: repeated theorem in the audit: Zetesis.A.plain"
+    );
+}
+#[test]
+fn a_theorem_audited_twice_in_the_earlier_record_is_refused() {
+    // The two entries disagree; keeping the last would admit the later axiom.
+    let mut before = earlier();
+    before.audit = b"'Zetesis.A.plain' does not depend on any axioms\n\
+        'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
+        'Zetesis.A.extensional' depends on axioms: [propext]\n"
+        .to_vec();
+    let later = Files::of(&[
+        ("Zetesis.A.plain", &["Classical.choice"]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    assert_eq!(
+        refusal(compare_records(&before, &later, &json!({}), &json!([]))),
+        "earlier record: repeated theorem in the audit: Zetesis.A.plain"
+    );
+}
+#[test]
+fn a_theorem_indexed_twice_is_refused_by_name() {
+    let mut later = earlier();
+    let plain = json!({"name": "Zetesis.A.plain", "file": "Zetesis/A.lean", "line": 1});
+    let extensional = json!({"name": "Zetesis.A.extensional", "file": "Zetesis/A.lean", "line": 1});
+    later.index = serde_json::to_vec(&json!([plain, plain, extensional])).unwrap();
+    assert_eq!(
+        refusal(compare_plainly(&later)),
+        "later record: repeated theorem in the index: Zetesis.A.plain"
+    );
+}
+#[test]
+fn a_retired_name_renamed_twice_is_refused() {
+    let refused = refusal(preserved(
+        earlier().record(),
+        earlier().record(),
+        Allowances {
+            renames:
+                br#"{"Zetesis.A.plain": "Zetesis.A.simple", "Zetesis.A.plain": "Zetesis.A.direct"}"#,
+            exceptions: b"[]",
+        },
+    ));
+    assert!(
+        refused.starts_with("duplicate JSON key: Zetesis.A.plain"),
+        "{refused}"
     );
 }
 #[test]

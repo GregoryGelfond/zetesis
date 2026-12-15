@@ -132,9 +132,10 @@ enum Standing {
 /// absent name, one rename walk of at most the map's length.
 ///
 /// # Errors
-/// Refuses malformed input, a record whose index and audit name different
-/// theorems, and an exception that is repeated, has a blank reason, lists no
-/// axiom or names a theorem the later record lacks.
+/// Refuses malformed input, a record that names a theorem twice in its index
+/// or in its audit, a record whose index and audit name different theorems,
+/// and an exception that is repeated, has a blank reason, lists no axiom or
+/// names a theorem the later record lacks.
 pub fn preserved(
     earlier: Record<'_>,
     later: Record<'_>,
@@ -210,19 +211,36 @@ fn standing(
     }
 }
 
-/// One record's theorems, on which its index and its audit must agree.
+/// One record's theorems, which its index and its audit must each name once
+/// and on which the two must agree.
 fn theorems(record: Record<'_>, label: &str) -> Result<Theorems, Error> {
     let indexed: Vec<RecordedDeclaration> =
         serde_json::from_value(json::parse(record.index)?).map_err(Error::Json)?;
-    let names: BTreeSet<&str> = indexed.iter().map(|entry| entry.name.as_str()).collect();
     let audit = std::str::from_utf8(record.audit)
         .map_err(|_| Error::Invalid(format!("{label} record: audit is not UTF-8")))?;
-    let theorems: Theorems = audit::entries(audit)?.into_iter().collect();
+    let audited = audit::entries(audit)?;
+    let indexed = distinct(indexed.iter().map(|entry| entry.name.as_str()), |name| {
+        format!("{label} record: repeated theorem in the index: {name}")
+    })?;
+    let named = distinct(audited.iter().map(|(name, _)| name.as_str()), |name| {
+        format!("{label} record: repeated theorem in the audit: {name}")
+    })?;
     require(
-        names.len() == indexed.len() && theorems.keys().map(String::as_str).eq(names),
+        named == indexed,
         format!("{label} record: index and audit name different theorems"),
     )?;
-    Ok(theorems)
+    Ok(audited.into_iter().collect())
+}
+
+/// `names` as a set, when no name comes twice; otherwise the refusal that
+/// `refusal` words for the first name that repeats an earlier one.
+fn distinct<'a>(
+    names: impl IntoIterator<Item = &'a str>,
+    refusal: impl FnOnce(&str) -> String,
+) -> Result<BTreeSet<&'a str>, Error> {
+    let mut seen = BTreeSet::new();
+    let repeated = names.into_iter().find(|name| !seen.insert(*name));
+    repeated.map_or(Ok(seen), |name| Err(Error::Invalid(refusal(name))))
 }
 
 /// The admitted axiom additions by theorem, each for a theorem of `later`.
