@@ -231,6 +231,18 @@ impl SmallPolicy {
         }
     }
 
+    /// Whether `theory` has more formula nodes per atom than `density`
+    /// admits; reads only the theory's sizes.
+    fn too_dense(&self, theory: &Theory) -> bool {
+        self.density > 0
+            && theory.view().len() > self.density.saturating_mul(theory.atom_count().max(1))
+    }
+
+    /// Whether at-most-one atoms are at least `matching` percent of `atoms`.
+    const fn matching_shaped(&self, atoms: usize, amo_atoms: usize) -> bool {
+        self.matching > 0 && amo_atoms.saturating_mul(100) >= self.matching.saturating_mul(atoms)
+    }
+
     /// The policy named by `ZETESIS_SMALL_REGIONS`, e.g.
     /// `enumerate=10,learn=256,conflicts=4000`; [`Self::measured`] when
     /// unset, and off when `off`.
@@ -1420,40 +1432,56 @@ impl SmallScratch {
         let exhausted = self.statistics.learned_exhausted;
         let verdict = self.learn(region, policy.learn_conflicts, cancellation, work);
         self.statistics.learned_nanos += saturate(started.elapsed().as_nanos());
-        let probed = (|| {
-            if verdict.is_ok()
-                && self.steering()
-                && self.statistics.learned_exhausted > exhausted
-                && u64::from(self.yield_score) * 100
-                    < u64::from(YIELD_ONE) * policy.steer_yield as u64
-                && !self.jump
-                && !self.cached(region, work)?
-            {
-                let growth = 1_u64 << (self.statistics.root_probes / 2).min(6);
-                self.probe_root(
-                    policy.learn_conflicts.saturating_mul(growth),
-                    cancellation,
-                    work,
-                )?;
-            }
-            Ok::<(), Failure<Q::Error>>(())
-        })();
+        let spent = verdict.is_ok() && self.statistics.learned_exhausted > exhausted;
+        let probed = self.probe_after_spent(spent, region, policy, cancellation, work);
         if let Ok(verdict) = &verdict {
             self.record_yield(matches!(verdict, SmallNarrowing::Refuted(_)));
         }
         probed?;
-        if policy.adapt_from > 0 {
-            match verdict {
-                Ok(SmallNarrowing::Refuted(_)) => {
-                    self.cutoff = self.cutoff.max(open.saturating_mul(3) / 2);
-                }
-                Ok(_) => {
-                    self.cutoff = (self.cutoff / 10 * 7 + self.cutoff % 10 * 7 / 10).max(1);
-                }
-                Err(_) => {}
-            }
+        if policy.adapt_from > 0
+            && let Ok(verdict) = verdict
+        {
+            self.adapt_cutoff(verdict, open);
         }
         verdict
+    }
+
+    /// Under steering, probe the root after a learned search that `spent`
+    /// its allowance, while the yield is below `steer_yield`, no jump is on
+    /// and no remembered completion lies in `region`. Every second probe
+    /// doubles the allowance, up to 64 times the search's.
+    fn probe_after_spent<Q: Quota + ?Sized>(
+        &mut self,
+        spent: bool,
+        region: &Region,
+        policy: &SmallPolicy,
+        cancellation: &Cancellation,
+        work: &mut Meter<'_, Q>,
+    ) -> Result<(), Failure<Q::Error>> {
+        if spent
+            && self.steering()
+            && u64::from(self.yield_score) * 100 < u64::from(YIELD_ONE) * policy.steer_yield as u64
+            && !self.jump
+            && !self.cached(region, work)?
+        {
+            let growth = 1_u64 << (self.statistics.root_probes / 2).min(6);
+            self.probe_root(
+                policy.learn_conflicts.saturating_mul(growth),
+                cancellation,
+                work,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Adapt the learned search's size (`adapt_from`) to the verdict on a
+    /// region of `open` atoms.
+    fn adapt_cutoff(&mut self, verdict: SmallNarrowing, open: usize) {
+        self.cutoff = if let SmallNarrowing::Refuted(_) = verdict {
+            self.cutoff.max(open.saturating_mul(3) / 2)
+        } else {
+            (self.cutoff / 10 * 7 + self.cutoff % 10 * 7 / 10).max(1)
+        };
     }
 
     /// Whether the learned search may read the next offered region: past
@@ -1466,21 +1494,15 @@ impl SmallScratch {
         policy: &SmallPolicy,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
-        if policy.main_only
-            && !*self
-                .designated
-                .get_or_insert_with(|| std::thread::current().name() == Some("main"))
-        {
+        if !self.runs_learned_search(policy) {
             return Ok(false);
         }
         self.offered += 1;
         if self.offered <= u64::try_from(policy.learn_after).unwrap_or(u64::MAX) {
             return Ok(false);
         }
-        // The density reads only the theory's sizes: a dense theory is
-        // declined before its shape is read.
-        let nodes = theory.view().len();
-        if policy.density > 0 && nodes > policy.density.saturating_mul(theory.atom_count().max(1)) {
+        // A dense theory is declined before its shape is read.
+        if policy.too_dense(theory) {
             self.statistics.shape_declined += 1;
             return Ok(false);
         }
@@ -1494,8 +1516,8 @@ impl SmallScratch {
         let (atoms, amo) = (shape.atoms, shape.amo_atoms);
         self.statistics.atoms = u64::try_from(atoms).unwrap_or(u64::MAX);
         self.statistics.amo_atoms = u64::try_from(amo).unwrap_or(u64::MAX);
-        self.statistics.nodes = u64::try_from(nodes).unwrap_or(u64::MAX);
-        if policy.matching > 0 && amo.saturating_mul(100) >= policy.matching.saturating_mul(atoms) {
+        self.statistics.nodes = u64::try_from(theory.view().len()).unwrap_or(u64::MAX);
+        if policy.matching_shaped(atoms, amo) {
             self.statistics.shape_declined += 1;
             return Ok(false);
         }
@@ -1517,22 +1539,22 @@ impl SmallScratch {
         policy: &SmallPolicy,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
-        if policy.main_only
-            && !*self
-                .designated
-                .get_or_insert_with(|| std::thread::current().name() == Some("main"))
-        {
-            return Ok(false);
-        }
-        let nodes = theory.view().len();
-        if policy.density > 0 && nodes > policy.density.saturating_mul(theory.atom_count().max(1)) {
+        if !self.runs_learned_search(policy) || policy.too_dense(theory) {
             return Ok(false);
         }
         let Some(shape) = self.shape(theory, producers, work)? else {
             return Ok(false);
         };
-        Ok(policy.matching == 0
-            || shape.amo_atoms.saturating_mul(100) < policy.matching.saturating_mul(shape.atoms))
+        Ok(!policy.matching_shaped(shape.atoms, shape.amo_atoms))
+    }
+
+    /// Whether this walker runs the learned search: any walker, or under
+    /// `main_only` the designated one.
+    fn runs_learned_search(&mut self, policy: &SmallPolicy) -> bool {
+        !policy.main_only
+            || *self
+                .designated
+                .get_or_insert_with(|| std::thread::current().name() == Some("main"))
     }
 
     /// Whether the yield gate lets the learned search read this region.

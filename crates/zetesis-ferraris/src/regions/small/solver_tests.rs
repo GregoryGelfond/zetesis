@@ -264,3 +264,36 @@ fn a_spent_learned_search_is_followed_by_a_root_probe() {
     assert_eq!(scratch.statistics.learned_exhausted, 1);
     assert_eq!(scratch.statistics.root_probes, 1);
 }
+
+/// One narrowing of the all-open region of `theory` under `policy`.
+fn narrow_once(theory: &crate::Theory, policy: &str) -> super::SmallScratch {
+    let mut scratch = super::SmallScratch::default();
+    scratch.set_policy(SmallPolicy::parse(policy));
+    let attempt = scratch.narrow(
+        theory,
+        None,
+        &[],
+        &crate::Region::all_open(theory.atom_count()),
+        &Cancellation::default(),
+        &mut Meter::local(u64::MAX),
+    );
+    assert!(attempt.result.is_ok());
+    scratch
+}
+
+#[test]
+fn an_eager_policy_probes_the_root_before_any_search() {
+    let scratch = narrow_once(&pigeonhole(4), "learn=inf,from=1000,steer=1,eager=1");
+    assert_eq!(scratch.statistics.learned, 0);
+    assert_eq!(scratch.statistics.root_probes, 1);
+}
+
+#[test]
+fn an_eager_policy_does_not_probe_a_dense_theory() {
+    // Pigeonhole has more formula nodes than atoms.
+    let scratch = narrow_once(
+        &pigeonhole(4),
+        "learn=inf,from=1000,steer=1,eager=1,density=1",
+    );
+    assert_eq!(scratch.statistics.root_probes, 0);
+}
