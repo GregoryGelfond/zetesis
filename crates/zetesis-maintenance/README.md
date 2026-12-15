@@ -171,7 +171,9 @@ name to its successor. There the theorem may depend only on its earlier axioms
 and on those that
 [proofs/axiom-exceptions.json](../../proofs/axiom-exceptions.json) admits for
 it: an array of `{"name", "axioms", "reason"}` entries, each naming a theorem of
-the later index with a reason that is not blank. Added theorems, moved
+the later index with a reason that is not blank. A later theorem stands for
+one earlier theorem only: a renamed theorem is lost when another earlier
+theorem has, or by rename reaches, the same later name. Added theorems, moved
 declarations and dropped axioms lose nothing. A refusal counts the losses and
 names each lost theorem. A record that names a theorem twice, in its index or
 in its audit, is refused as malformed input.

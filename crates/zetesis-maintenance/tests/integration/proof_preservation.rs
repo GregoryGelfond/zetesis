@@ -104,15 +104,21 @@ fn absent(theorem: &str, last: Option<&str>) -> Loss {
         last: last.map(str::to_owned),
     }
 }
+fn names(names: &[&str]) -> BTreeSet<String> {
+    names.iter().copied().map(str::to_owned).collect()
+}
+fn shared(theorem: &str, present: &str, others: &[&str]) -> Loss {
+    Loss::Shared {
+        theorem: theorem.into(),
+        present: present.into(),
+        others: names(others),
+    }
+}
 fn gained(theorem: &str, present: &str, axioms: &[&str]) -> Loss {
     Loss::Axioms {
         theorem: theorem.into(),
         present: present.into(),
-        gained: axioms
-            .iter()
-            .copied()
-            .map(str::to_owned)
-            .collect::<BTreeSet<_>>(),
+        gained: names(axioms),
     }
 }
 
@@ -195,6 +201,74 @@ fn renames_that_return_to_a_lost_name_are_a_loss() {
     assert_eq!(
         compare(&later, &renames, &json!([])).unwrap(),
         Verdict::Lost(vec![absent("Zetesis.A.plain", Some("Zetesis.A.plain"))])
+    );
+}
+#[test]
+fn a_rename_onto_a_kept_theorem_is_a_loss() {
+    // The later record holds one theorem; two earlier theorems would be it.
+    let later = Files::of(&[("Zetesis.A.plain", &[])]);
+    let renames = json!({"Zetesis.A.extensional": "Zetesis.A.plain"});
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![shared(
+            "Zetesis.A.extensional",
+            "Zetesis.A.plain",
+            &["Zetesis.A.plain"]
+        )])
+    );
+}
+#[test]
+fn two_renames_to_one_name_lose_both_theorems() {
+    // The records do not say which of the two the one later theorem is.
+    let later = Files::of(&[("Zetesis.A.merged", &[])]);
+    let renames = json!({
+        "Zetesis.A.plain": "Zetesis.A.merged",
+        "Zetesis.A.extensional": "Zetesis.A.merged"
+    });
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![
+            shared(
+                "Zetesis.A.extensional",
+                "Zetesis.A.merged",
+                &["Zetesis.A.plain"]
+            ),
+            shared(
+                "Zetesis.A.plain",
+                "Zetesis.A.merged",
+                &["Zetesis.A.extensional"]
+            ),
+        ])
+    );
+}
+#[test]
+fn a_shared_name_is_the_loss_whatever_its_axioms() {
+    // As `extensional`, `plain` would also gain `propext`: one loss is named.
+    let later = Files::of(&[("Zetesis.A.extensional", &["propext"])]);
+    let renames = json!({"Zetesis.A.plain": "Zetesis.A.extensional"});
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![shared(
+            "Zetesis.A.plain",
+            "Zetesis.A.extensional",
+            &["Zetesis.A.extensional"]
+        )])
+    );
+}
+#[test]
+fn a_rename_of_no_earlier_theorem_takes_no_name() {
+    let renames = json!({"Zetesis.A.older": "Zetesis.A.plain"});
+    assert_eq!(
+        compare(&earlier(), &renames, &json!([])).unwrap(),
+        kept(2, 0, 0)
+    );
+}
+#[test]
+fn an_unused_rename_of_a_present_theorem_takes_no_name() {
+    let renames = json!({"Zetesis.A.plain": "Zetesis.A.extensional"});
+    assert_eq!(
+        compare(&earlier(), &renames, &json!([])).unwrap(),
+        kept(2, 0, 0)
     );
 }
 #[test]
@@ -409,6 +483,19 @@ fn a_renamed_absent_theorem_reads_with_its_last_name() {
     assert_eq!(
         absent("Zetesis.A.plain", Some("Zetesis.A.simple")).to_string(),
         "Zetesis.A.plain: renamed to Zetesis.A.simple, which is absent"
+    );
+}
+#[test]
+fn a_shared_name_reads_with_the_theorems_that_share_it() {
+    assert_eq!(
+        shared(
+            "Zetesis.A.plain",
+            "Zetesis.A.merged",
+            &["Zetesis.A.simple", "Zetesis.A.extensional"]
+        )
+        .to_string(),
+        "Zetesis.A.plain: renamed to Zetesis.A.merged, \
+         which is also the later name of Zetesis.A.extensional, Zetesis.A.simple"
     );
 }
 #[test]

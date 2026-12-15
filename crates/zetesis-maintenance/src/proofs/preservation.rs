@@ -2,8 +2,9 @@
 //!
 //! A record here is one commit's theorem index and axiom audit. The later
 //! record preserves the earlier one when each earlier theorem is present under
-//! its own name or its renamed one, and depends on no axiom it did not depend
-//! on before. The comparison reads file contents only; obtaining an earlier
+//! its own name or its renamed one, no two earlier theorems are present as
+//! one later theorem, and none depends on an axiom it did not depend on
+//! before. The comparison reads file contents only; obtaining an earlier
 //! commit's files is the caller's operation. It neither runs Lean nor compares
 //! statements: a theorem restated under its old name is outside this check.
 use super::{RecordedDeclaration, audit};
@@ -54,6 +55,18 @@ pub enum Loss {
         /// The name its renames end at; `None` when it has no rename.
         last: Option<String>,
     },
+    /// The theorem's renames reach a later name that another earlier theorem
+    /// has or reaches, so the later theorem of that name is not shown to be
+    /// this one.
+    Shared {
+        /// The theorem's earlier name.
+        theorem: String,
+        /// The later name its renames reach.
+        present: String,
+        /// The other earlier theorems at `present`: the one of that name and
+        /// those whose renames reach it; never empty.
+        others: BTreeSet<String>,
+    },
     /// The theorem depends on axioms that no exception admits.
     Axioms {
         /// The theorem's earlier name.
@@ -75,6 +88,15 @@ impl fmt::Display for Loss {
                 theorem,
                 last: Some(last),
             } => write!(f, "{theorem}: renamed to {last}, which is absent"),
+            Self::Shared {
+                theorem,
+                present,
+                others,
+            } => write!(
+                f,
+                "{theorem}: renamed to {present}, which is also the later name of {}",
+                listed(others)
+            ),
             Self::Axioms {
                 theorem,
                 present,
@@ -84,11 +106,16 @@ impl fmt::Display for Loss {
                 if present != theorem {
                     write!(f, "as {present}, ")?;
                 }
-                let gained: Vec<&str> = gained.iter().map(String::as_str).collect();
-                write!(f, "gains axioms {}", gained.join(", "))
+                write!(f, "gains axioms {}", listed(gained))
             }
         }
     }
+}
+
+/// `names` in order, separated by commas.
+fn listed(names: &BTreeSet<String>) -> String {
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    names.join(", ")
 }
 
 /// The comparison's answer.
@@ -103,6 +130,10 @@ pub enum Verdict {
 
 /// The axioms of each theorem of one record, by qualified name.
 type Theorems = BTreeMap<String, BTreeSet<String>>;
+/// Each retired qualified theorem name with its successor.
+type Renames = BTreeMap<String, String>;
+/// The earlier theorems that claim each name, by that name.
+type Claimants<'a> = BTreeMap<&'a str, BTreeSet<&'a str>>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -110,6 +141,19 @@ struct Exception {
     name: String,
     axioms: BTreeSet<String>,
     reason: String,
+}
+
+/// One earlier theorem with the name it claims: the name at which the later
+/// record may hold it.
+#[derive(Clone, Copy)]
+struct Claim<'a> {
+    /// The theorem's earlier name.
+    theorem: &'a str,
+    /// The axioms it depended on.
+    axioms: &'a BTreeSet<String>,
+    /// The first name the later record holds on its rename chain, or the
+    /// chain's last name when it holds none.
+    present: &'a str,
 }
 
 /// How one earlier theorem stands in the later record.
@@ -127,9 +171,15 @@ enum Standing {
 /// An earlier theorem is kept when the later record holds it, under its own
 /// name or the first present name its renames reach, with no axiom beyond its
 /// earlier ones and those its exception lists. A name the later record holds
-/// is never renamed. An exception is counted only where it is needed.
-/// Work is linear in the inputs, apart from ordered-map indexing and, for each
-/// absent name, one rename walk of at most the map's length.
+/// is never renamed. A later name keeps one earlier theorem at most: the
+/// theorem of that name, or else the only theorem whose renames reach it.
+/// Every other theorem that reaches the name is lost. So when renames alone
+/// bring several theorems to one name, each of them is lost: the records do
+/// not say which of them the later theorem is. An exception is counted only
+/// where it is needed.
+/// Work is linear in the inputs and in the losses reported, apart from
+/// ordered-map indexing and, for each absent name, one rename walk of at most
+/// the map's length.
 ///
 /// # Errors
 /// Refuses malformed input, a record that names a theorem twice in its index
@@ -143,12 +193,29 @@ pub fn preserved(
 ) -> Result<Verdict, Error> {
     let earlier = theorems(earlier, "earlier")?;
     let later = theorems(later, "later")?;
-    let renames: BTreeMap<String, String> =
+    let renames: Renames =
         serde_json::from_value(json::parse(allowances.renames)?).map_err(Error::Json)?;
     let exceptions = exceptions(allowances.exceptions, &later)?;
-    let standings: Vec<Standing> = earlier
+    let claims: Vec<Claim<'_>> = earlier
         .iter()
-        .map(|(name, axioms)| standing(name, axioms, &later, &renames, &exceptions))
+        .map(|(theorem, axioms)| Claim {
+            theorem,
+            axioms,
+            present: successor(theorem, &renames, &later),
+        })
+        .collect();
+    let claimants = claims
+        .iter()
+        .fold(Claimants::new(), |mut claimants, claim| {
+            claimants
+                .entry(claim.present)
+                .or_default()
+                .insert(claim.theorem);
+            claimants
+        });
+    let standings: Vec<Standing> = claims
+        .iter()
+        .map(|claim| standing(*claim, &claimants, &later, &renames, &exceptions))
         .collect();
     let count = |counted: fn(&Standing) -> bool| standings.iter().filter(|s| counted(s)).count();
     let kept = Preserved {
@@ -175,15 +242,20 @@ pub fn preserved(
     })
 }
 
-/// The standing in `later` of the earlier theorem `name` with `axioms`.
+/// The standing in `later` of the earlier theorem of `claim`, where
+/// `claimants` holds the theorems of every claim.
 fn standing(
-    name: &str,
-    axioms: &BTreeSet<String>,
+    claim: Claim<'_>,
+    claimants: &Claimants<'_>,
     later: &Theorems,
-    renames: &BTreeMap<String, String>,
+    renames: &Renames,
     exceptions: &Theorems,
 ) -> Standing {
-    let present = successor(name, renames, later);
+    let Claim {
+        theorem: name,
+        axioms,
+        present,
+    } = claim;
     let Some(now) = later.get(present) else {
         return Standing::Lost(Loss::Absent {
             theorem: name.into(),
@@ -191,6 +263,22 @@ fn standing(
         });
     };
     let moved = present != name;
+    if moved {
+        let others: BTreeSet<String> = claimants
+            .get(present)
+            .into_iter()
+            .flatten()
+            .filter(|other| **other != name)
+            .map(|other| (*other).to_owned())
+            .collect();
+        if !others.is_empty() {
+            return Standing::Lost(Loss::Shared {
+                theorem: name.into(),
+                present: present.into(),
+                others,
+            });
+        }
+    }
     let admitted = exceptions.get(present);
     let gained: BTreeSet<&String> = now.difference(axioms).collect();
     let refused: BTreeSet<String> = gained
@@ -278,11 +366,7 @@ fn exceptions(bytes: &[u8], later: &Theorems) -> Result<Theorems, Error> {
 ///
 /// The chain is cut after one step for each entry of the map, so renames that
 /// return to an earlier name end at an absent name.
-fn successor<'a>(
-    name: &'a str,
-    renames: &'a BTreeMap<String, String>,
-    later: &Theorems,
-) -> &'a str {
+fn successor<'a>(name: &'a str, renames: &'a Renames, later: &Theorems) -> &'a str {
     std::iter::successors(Some(name), |reached| {
         if later.contains_key(*reached) {
             None
