@@ -17,6 +17,11 @@
     "instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit",
     "vaelii-exact/cover60",
     "vaelii-exact/cover90",
-    "vaelii-exact/pigeonhole13"
+    "vaelii-exact/pigeonhole13",
+    "instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat",
+    "instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat",
+    "instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat",
+    "instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat",
+    "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat"
   ]
 }

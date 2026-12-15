@@ -8,10 +8,20 @@ use zetesis_test_support::repository;
 use zetesis_validation::corpus_index;
 
 /// Programs elenctic does not judge here, each with the reason.
-const EXCLUDED: &[(&str, &str)] = &[(
-    "corpus/standalone/pigeonhole/ground-13.lp",
-    "refuting 13 pigeons is exponential for clingo's search: elenctic's search is cut at its time limit, leaving `@expect unsat` undecided",
-)];
+const EXCLUDED: &[(&str, &str)] = &[
+    (
+        "corpus/standalone/pigeonhole/ground-13.lp",
+        "refuting 13 pigeons is exponential for clingo's search: elenctic's search is cut at its time limit, leaving `@expect unsat` undecided",
+    ),
+    (
+        "corpus/instances/pigeonhole/variant-01/04-twelve-pigeons-unsat.lp",
+        "refuting 12 pigeons is past the time limit for clingo's search, as 13 is; the case's header gives the argument for `@expect unsat`",
+    ),
+    (
+        "corpus/instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat.lp",
+        "clingo's search does not refute the parity formula on 9 vertices within the time limit; the case's header gives the argument for `@expect unsat`",
+    ),
+];
 
 /// Seconds elenctic may spend on one search: the batches' case deadline.
 const SECONDS: &str = "60";

@@ -8037,6 +8037,134 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/pigeonhole/variant-01/03-eleven-pigeons-unsat",
+      "program": "corpus/instances/pigeonhole/variant-01/03-eleven-pigeons-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/pigeonhole/variant-01/04-twelve-pigeons-unsat",
+      "program": "corpus/instances/pigeonhole/variant-01/04-twelve-pigeons-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-03/05-brick-wall-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/05-brick-wall-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [

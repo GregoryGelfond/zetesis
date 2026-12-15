@@ -121,12 +121,18 @@ already here and were not taken twice. Its unweighted graphs were given the
 graph form above; each case's family of answer sets was compared with the
 original's under clingo 5.8.3.
 
-`large` holds the twelve cases of the corpus that zetesis does not decide
+`large` holds the seventeen cases of the corpus that zetesis does not decide
 within the profile the batches share: a run of each stopped at the
 deadline or at a budget before a verdict, and reported it as inconclusive.
 That run establishes nothing about their answers. They are kept apart so
 that every case of `linden` and `planning` has a verdict, and they are held
 for measurement.
+
+`panel` holds unsatisfiable cases for timing, of families whose size is a
+constant: two sizes of each, fixed by measurement with zetesis 0.9.0. How
+they were chosen, and the measurements, are in
+[the panel's note](../docs/0.10.0/panel-sizes.md). Five of its cases are in
+`large`.
 
 `comprehensive` holds every program of the registry, those of `large`
 included. A test of the corpus tool holds it to the registry, so a program
