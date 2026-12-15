@@ -14,6 +14,9 @@
 
 mod compare;
 pub mod config;
+pub mod host;
+pub mod reader;
+pub mod report;
 mod process;
 mod run;
 mod view;

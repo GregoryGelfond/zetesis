@@ -1,0 +1,46 @@
+{
+  "Solver": "clingo version 5.8.3",
+  "Input": [
+    "program.lp"
+  ],
+  "Call": [
+    {
+      "Start": 0.0,
+      "Witnesses": [
+        {
+          "Time": 0.0,
+          "Value": [],
+          "Costs": [
+            0
+          ]
+        },
+        {
+          "Time": 0.0,
+          "Value": [],
+          "Costs": [
+            0
+          ]
+        }
+      ],
+      "Stop": 0.0
+    }
+  ],
+  "Result": "OPTIMUM FOUND",
+  "Models": {
+    "Number": 2,
+    "More": "no",
+    "Optimum": "yes",
+    "Optimal": 1,
+    "Costs": [
+      0
+    ]
+  },
+  "Calls": 1,
+  "Time": {
+    "Total": 0.0,
+    "Solve": 0.0,
+    "Model": 0.0,
+    "Unsat": 0.0,
+    "CPU": 0.0
+  }
+}
