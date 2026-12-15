@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "description": "Unsatisfiable cases of families whose size is a constant, at sizes fixed by measurement, for timing: pigeonhole, Tseitin's parity formula on three graphs, the chain of exclusive ors in three encodings, and the tours of an odd rectangle in an encoding that is not tight and in one that is. Each family has two sizes: the smallest that zetesis 0.9.0 decided in 1 to 10 seconds, or the largest it decided faster where no size fell there, and the next size above. Seven of the cases are not decided within this profile with one solver worker thread and are also in the batch `large`.",
+  "profile": {
+    "deadline_seconds": 60,
+    "answer_bytes": 8388608
+  },
+  "ids": [
+    "instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat",
+    "instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat",
+    "instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat",
+    "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat",
+    "instances/pigeonhole/variant-01/03-eleven-pigeons-unsat",
+    "instances/pigeonhole/variant-01/04-twelve-pigeons-unsat",
+    "instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat",
+    "instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat",
+    "instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat",
+    "instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat",
+    "instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat",
+    "instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat",
+    "instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat",
+    "instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat",
+    "instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat",
+    "instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat",
+    "instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat",
+    "instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat",
+    "instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat",
+    "instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat"
+  ]
+}

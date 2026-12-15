@@ -7917,6 +7917,270 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/01-triangle",
+      "program": "corpus/instances/graceful-graphs/variant-01/01-triangle.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/02-cycle-of-four",
+      "program": "corpus/instances/graceful-graphs/variant-01/02-cycle-of-four.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/03-cycle-of-five-unsat",
+      "program": "corpus/instances/graceful-graphs/variant-01/03-cycle-of-five-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/04-cycle-of-seven",
+      "program": "corpus/instances/graceful-graphs/variant-01/04-cycle-of-seven.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/05-complete-of-four",
+      "program": "corpus/instances/graceful-graphs/variant-01/05-complete-of-four.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/06-complete-of-five-unsat",
+      "program": "corpus/instances/graceful-graphs/variant-01/06-complete-of-five-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/07-line-of-five",
+      "program": "corpus/instances/graceful-graphs/variant-01/07-line-of-five.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/08-petersen",
+      "program": "corpus/instances/graceful-graphs/variant-01/08-petersen.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graph-colouring/variant-05/01-triangle-three-colors",
+      "program": "corpus/instances/graph-colouring/variant-05/01-triangle-three-colors.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graph-colouring/variant-05/02-petersen-three-colors",
+      "program": "corpus/instances/graph-colouring/variant-05/02-petersen-three-colors.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graph-colouring/variant-05/03-odd-cycle-two-colors-unsat",
+      "program": "corpus/instances/graph-colouring/variant-05/03-odd-cycle-two-colors-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/pigeonhole/variant-01/03-eleven-pigeons-unsat",
+      "program": "corpus/instances/pigeonhole/variant-01/03-eleven-pigeons-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/pigeonhole/variant-01/04-twelve-pigeons-unsat",
+      "program": "corpus/instances/pigeonhole/variant-01/04-twelve-pigeons-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat",
+      "program": "corpus/instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/09-loop-unsat",
+      "program": "corpus/instances/graceful-graphs/variant-01/09-loop-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/10-rectangle-2-by-3",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/10-rectangle-2-by-3.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -8109,6 +8373,12 @@
       }
     },
     {
+      "path": "corpus/domains/graceful-graphs/variant-01.lp",
+      "origin": {
+        "kind": "authored"
+      }
+    },
+    {
       "path": "corpus/domains/graph-colouring/variant-01.lp",
       "origin": {
         "kind": "taken",
@@ -8169,6 +8439,23 @@
           "taken_sha256": "e6c3c20a4bddeefe1b46c7babafd83f697af9dde35c3800c1894c24059ee33d0",
           "edits": [
             "problem folder: graph-coloring renamed graph-colouring"
+          ]
+        }
+      }
+    },
+    {
+      "path": "corpus/domains/graph-colouring/variant-05.lp",
+      "origin": {
+        "kind": "taken",
+        "source": {
+          "upstream": "https://github.com/potassco/clingo",
+          "revision": "a99ffb2a58293c68b28fcc283a1d1c9ccad900fe",
+          "path": "libgringo/tests/output/aspcomp13.cc, section aspcomp2013_27, assertion 1",
+          "license": "corpus/licenses/clingo.LICENSE.md",
+          "taken_sha256": "af3fe34f497c8987b69fa1f8fb674f1943c91964058394d64684adf93d6fb0fc",
+          "edits": [
+            "the instance's facts removed; the graph read in the graph form, each edge once (ruling 0018, rule 4)",
+            "predicates renamed to those of the other variants; comments written anew"
           ]
         }
       }
@@ -9288,6 +9575,12 @@
       "origin": {
         "kind": "generated",
         "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/rectangle.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
