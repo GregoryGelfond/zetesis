@@ -129,20 +129,20 @@ impl CommandLine {
     /// arguments and never in its executable.
     fn new(system: &str, words: Vec<String>) -> Result<Self, Error> {
         let Some((executable, arguments)) = words.split_first() else {
-            return Err(Error::EmptyCommand(system.to_owned()));
+            return Err(Error::system(system, CommandProblem::Empty));
         };
         if executable.contains(PROGRAM) {
-            return Err(Error::ProgramInExecutable(system.to_owned()));
+            return Err(Error::system(system, CommandProblem::ProgramInExecutable));
         }
         let occurrences = arguments
             .iter()
             .map(|word| word.matches(PROGRAM).count())
             .sum();
         if occurrences != 1 {
-            return Err(Error::ProgramPlaceholder {
-                system: system.to_owned(),
-                occurrences,
-            });
+            return Err(Error::system(
+                system,
+                CommandProblem::ProgramPlaceholder(occurrences),
+            ));
         }
         Ok(Self { words })
     }
@@ -227,23 +227,15 @@ impl Configuration {
         let text = std::str::from_utf8(bytes).map_err(Error::Utf8)?;
         let raw: RawFile = toml::from_str(text).map_err(|error| Error::Toml(Box::new(error)))?;
         if raw.claim {
-            return Err(Error::ClaimUnsupported);
+            return Err(Error::Value(ValueProblem::ClaimUnsupported));
         }
-        let rounds = NonZeroU32::new(raw.rounds).ok_or(Error::NoRounds)?;
-        let capture_bytes = match raw.capture_bytes {
-            None => DEFAULT_CAPTURE_BYTES,
-            Some(0) => return Err(Error::NoCapture),
-            Some(bytes) => bytes,
-        };
+        let rounds =
+            NonZeroU32::new(raw.rounds).ok_or(Error::Value(ValueProblem::Zero("rounds")))?;
+        let capture_bytes = capture_bytes(raw.capture_bytes)?;
         let systems = systems(raw.system)?;
         let reference = raw
             .reference
-            .map(|name| {
-                systems
-                    .iter()
-                    .position(|system| system.name == name)
-                    .ok_or(Error::UnknownReference(name))
-            })
+            .map(|name| position(&systems, name))
             .transpose()?;
         Ok(Self {
             file: RunFile::new(text.to_owned()),
@@ -306,34 +298,47 @@ pub enum Error {
     Utf8(std::str::Utf8Error),
     /// The file is not TOML of the run file's form.
     Toml(Box<toml::de::Error>),
+    /// A value of the file is illegal.
+    Value(ValueProblem),
+    /// A system's command cannot be run.
+    System {
+        /// The system.
+        system: String,
+        /// What is wrong with its command.
+        problem: CommandProblem,
+    },
+}
+
+/// What is wrong with a value of the run file, apart from a command.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ValueProblem {
     /// `claim = true`, which needs the build record of the `zetesis`
     /// executable.
     ClaimUnsupported,
-    /// `rounds = 0`.
-    NoRounds,
-    /// `capture_bytes = 0`.
-    NoCapture,
+    /// This count is zero, and must be at least 1: `rounds` or
+    /// `capture_bytes`.
+    Zero(&'static str),
     /// No `[[system]]`.
     NoSystem,
     /// A system with an empty name.
     EmptyName,
     /// Two systems share this name.
     RepeatedSystem(String),
-    /// This system's command is empty.
-    EmptyCommand(String),
-    /// This system's executable holds [`PROGRAM`].
-    ProgramInExecutable(String),
-    /// This system's arguments hold [`PROGRAM`] other than once.
-    ProgramPlaceholder {
-        /// The system.
-        system: String,
-        /// How many times its arguments hold the placeholder.
-        occurrences: usize,
-    },
-    /// This system's version command is empty or names the program.
-    VersionCommand(String),
     /// The reference names no system.
     UnknownReference(String),
+}
+
+/// What is wrong with a system's command.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CommandProblem {
+    /// The command is empty.
+    Empty,
+    /// The executable holds [`PROGRAM`].
+    ProgramInExecutable,
+    /// The arguments hold [`PROGRAM`] this many times, not once.
+    ProgramPlaceholder(usize),
+    /// The version command is empty or holds [`PROGRAM`].
+    VersionCommand,
 }
 
 impl fmt::Display for Error {
@@ -341,33 +346,51 @@ impl fmt::Display for Error {
         match self {
             Self::Utf8(error) => write!(formatter, "the run file is not UTF-8: {error}"),
             Self::Toml(error) => write!(formatter, "the run file: {error}"),
+            Self::Value(problem) => problem.fmt(formatter),
+            Self::System { system, problem } => write!(formatter, "system {system}: {problem}"),
+        }
+    }
+}
+
+impl fmt::Display for ValueProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
             Self::ClaimUnsupported => formatter.write_str(
                 "claim = true needs the build record of the zetesis executable, \
                  which this version does not have; leave claim out",
             ),
-            Self::NoRounds => formatter.write_str("rounds must be at least 1"),
-            Self::NoCapture => formatter.write_str("capture_bytes must be at least 1"),
+            Self::Zero(key) => write!(formatter, "{key} must be at least 1"),
             Self::NoSystem => formatter.write_str("the run file names no [[system]]"),
             Self::EmptyName => formatter.write_str("a system's name is empty"),
             Self::RepeatedSystem(name) => write!(formatter, "two systems are named {name}"),
-            Self::EmptyCommand(name) => write!(formatter, "system {name}: the command is empty"),
-            Self::ProgramInExecutable(name) => {
-                write!(formatter, "system {name}: the executable holds {PROGRAM}")
-            }
-            Self::ProgramPlaceholder {
-                system,
-                occurrences,
-            } => write!(
-                formatter,
-                "system {system}: the arguments hold {PROGRAM} {occurrences} times, not once"
-            ),
-            Self::VersionCommand(name) => write!(
-                formatter,
-                "system {name}: the version command is empty or names {PROGRAM}"
-            ),
             Self::UnknownReference(name) => {
                 write!(formatter, "the reference {name} names no system")
             }
+        }
+    }
+}
+
+impl fmt::Display for CommandProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Empty => formatter.write_str("the command is empty"),
+            Self::ProgramInExecutable => write!(formatter, "the executable holds {PROGRAM}"),
+            Self::ProgramPlaceholder(occurrences) => write!(
+                formatter,
+                "the arguments hold {PROGRAM} {occurrences} times, not once"
+            ),
+            Self::VersionCommand => {
+                write!(formatter, "the version command is empty or holds {PROGRAM}")
+            }
+        }
+    }
+}
+
+impl Error {
+    fn system(system: &str, problem: CommandProblem) -> Self {
+        Self::System {
+            system: system.to_owned(),
+            problem,
         }
     }
 }
@@ -408,17 +431,34 @@ struct RawSystem {
     expect_version: Option<String>,
 }
 
+/// The capture allowance the file states, or the default.
+fn capture_bytes(stated: Option<usize>) -> Result<usize, Error> {
+    match stated {
+        None => Ok(DEFAULT_CAPTURE_BYTES),
+        Some(0) => Err(Error::Value(ValueProblem::Zero("capture_bytes"))),
+        Some(bytes) => Ok(bytes),
+    }
+}
+
+/// The position of the system named `name`.
+fn position(systems: &[System], name: String) -> Result<usize, Error> {
+    systems
+        .iter()
+        .position(|system| system.name == name)
+        .ok_or(Error::Value(ValueProblem::UnknownReference(name)))
+}
+
 /// Check every system and that their names are unique.
 fn systems(raw: Vec<RawSystem>) -> Result<Vec<System>, Error> {
     if raw.is_empty() {
-        return Err(Error::NoSystem);
+        return Err(Error::Value(ValueProblem::NoSystem));
     }
     let mut names = BTreeSet::new();
     let mut systems = Vec::with_capacity(raw.len());
     for system in raw {
         let system = System::new(system)?;
         if !names.insert(system.name.clone()) {
-            return Err(Error::RepeatedSystem(system.name));
+            return Err(Error::Value(ValueProblem::RepeatedSystem(system.name)));
         }
         systems.push(system);
     }
@@ -428,7 +468,7 @@ fn systems(raw: Vec<RawSystem>) -> Result<Vec<System>, Error> {
 impl System {
     fn new(raw: RawSystem) -> Result<Self, Error> {
         if raw.name.is_empty() {
-            return Err(Error::EmptyName);
+            return Err(Error::Value(ValueProblem::EmptyName));
         }
         let command = CommandLine::new(&raw.name, raw.command)?;
         let version = VersionCheck::new(&raw.name, &command, raw.version, raw.expect_version)?;
@@ -456,11 +496,8 @@ impl VersionCheck {
             (Some(command), _) => command,
         };
         if command.is_empty() || command.iter().any(|word| word.contains(PROGRAM)) {
-            return Err(Error::VersionCommand(system.to_owned()));
+            return Err(Error::system(system, CommandProblem::VersionCommand));
         }
         Ok(Some(Self { command, expected }))
     }
 }
-
-#[cfg(test)]
-mod tests;

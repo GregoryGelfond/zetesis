@@ -176,6 +176,3 @@ fn memory_total(text: &str) -> Option<u64> {
     let kibibytes: u64 = line.trim().strip_suffix("kB")?.trim().parse().ok()?;
     kibibytes.checked_mul(1024)
 }
-
-#[cfg(test)]
-mod tests;

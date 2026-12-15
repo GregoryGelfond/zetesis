@@ -8,10 +8,18 @@ mod matrix_campaign;
 mod measure_clingo;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_command;
+mod measure_config;
+mod measure_errors;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod measure_host;
+mod measure_plan;
+mod measure_reader;
+mod measure_report;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_runs;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_support;
+mod measure_summary;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod performance_campaign;
 #[cfg(any(target_os = "linux", target_os = "macos"))]

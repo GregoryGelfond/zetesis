@@ -14,7 +14,7 @@ use zetesis_corpus::test::report::Destination;
 use crate::config::Configuration;
 use crate::host::Host;
 use crate::measure::{self, Environment, measure};
-use crate::report::RunStatus;
+use crate::report::{Report, RunStatus};
 use crate::{Completion, Error, ViewOptions, summary};
 
 /// Measure the systems of a run file on its batch.
@@ -39,39 +39,81 @@ pub(crate) fn execute(
     output: &mut impl io::Write,
     cancelled: &AtomicBool,
 ) -> Result<Completion, Error> {
-    let bytes = std::fs::read(&options.file).map_err(|error| at(&options.file, &error))?;
-    let configuration = Configuration::parse(&bytes).map_err(Error::Configuration)?;
-    let destination = options
-        .report
-        .as_deref()
-        .map(|path| Destination::check(path).map_err(|error| at(path, &error)))
-        .transpose()?;
-    let environment = Environment {
-        root: std::env::current_dir().map_err(Error::Io)?,
-        search_path: std::env::var_os("PATH"),
-        tool: measure::tool().map_err(Error::Io)?,
-        host: Host::read(),
-    };
-    let report = measure(&configuration, environment, cancelled).map_err(Error::Measure)?;
+    let configuration = configuration(&options.file)?;
+    let destination = options.report.as_deref().map(destination).transpose()?;
+    let report = measure(&configuration, environment()?, cancelled).map_err(Error::Measure)?;
+    publish(&report, destination.as_ref(), &options.view, output)?;
+    Ok(completion(report.status()))
+}
+
+/// Write the report to its new file, when there is one, then its view to
+/// `output`: the JSON report with `--json`, the terminal summary otherwise.
+fn publish(
+    report: &Report,
+    destination: Option<&Destination>,
+    view: &ViewOptions,
+    output: &mut impl io::Write,
+) -> Result<(), Error> {
     let document = report.to_json().map_err(Error::Json)?;
-    if let Some(destination) = &destination {
+    if let Some(destination) = destination {
         destination
             .publish(&document)
             .map_err(|error| at(destination.path(), &error))?;
     }
-    if options.view.json {
-        serde_json::to_writer_pretty(&mut *output, &document).map_err(Error::Json)?;
-        writeln!(output).map_err(Error::Io)?;
+    if view.json {
+        write_json(&document, output)
     } else {
-        summary::write(&report, output).map_err(Error::Io)?;
-        if let Some(destination) = &destination {
-            writeln!(output, "\nreport: {}", destination.path().display()).map_err(Error::Io)?;
-        }
+        write_summary(report, destination, output).map_err(Error::Io)
     }
-    Ok(match report.status() {
+}
+
+/// The terminal summary, and the report's path when one was written.
+fn write_summary(
+    report: &Report,
+    destination: Option<&Destination>,
+    output: &mut impl io::Write,
+) -> io::Result<()> {
+    summary::write(report, output)?;
+    match destination {
+        Some(destination) => writeln!(output, "\nreport: {}", destination.path().display()),
+        None => Ok(()),
+    }
+}
+
+/// The run file at `path`, read and checked.
+fn configuration(path: &Path) -> Result<Configuration, Error> {
+    let bytes = std::fs::read(path).map_err(|error| at(path, &error))?;
+    Configuration::parse(&bytes).map_err(Error::Configuration)
+}
+
+/// The report's new file, checked before the run.
+fn destination(path: &Path) -> Result<Destination, Error> {
+    Destination::check(path).map_err(|error| at(path, &error))
+}
+
+/// The command line's environment: the current directory as the repository
+/// root, `PATH`, this executable and this host.
+fn environment() -> Result<Environment, Error> {
+    Ok(Environment {
+        root: std::env::current_dir().map_err(Error::Io)?,
+        search_path: std::env::var_os("PATH"),
+        tool: measure::tool().map_err(Error::Io)?,
+        host: Host::read(),
+    })
+}
+
+fn write_json(document: &serde_json::Value, output: &mut impl io::Write) -> Result<(), Error> {
+    serde_json::to_writer_pretty(&mut *output, document).map_err(Error::Json)?;
+    writeln!(output).map_err(Error::Io)
+}
+
+/// A run that ran every process it planned passes; one stopped early does
+/// not.
+const fn completion(status: RunStatus) -> Completion {
+    match status {
         RunStatus::Complete => Completion::Passed,
         RunStatus::Cancelled | RunStatus::ChildNotReaped { .. } => Completion::NonPass,
-    })
+    }
 }
 
 /// `error`, with the path it concerns.

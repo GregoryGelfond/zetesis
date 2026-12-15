@@ -28,7 +28,9 @@ fn the_panel_run_names_clingo_as_its_reference() {
     let bytes = std::fs::read(repository::root().join("bench/panel.toml")).unwrap();
     let configuration = Configuration::parse(&bytes).unwrap();
     assert_eq!(
-        configuration.reference().map(|system| system.name()),
+        configuration
+            .reference()
+            .map(zetesis_bench::config::System::name),
         Some("clingo")
     );
 }

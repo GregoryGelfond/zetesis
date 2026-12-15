@@ -1,6 +1,15 @@
-use super::*;
-use crate::config::Configuration;
+//! A report serializes as one versioned JSON document of its observations.
+
+use std::time::Duration;
+
 use serde_json::json;
+use zetesis_bench::config::Configuration;
+use zetesis_bench::host::Host;
+use zetesis_bench::report::{
+    BatchIdentity, DocumentIssue, Family, Identities, Limits, Observation, Output, PeakMemory,
+    Report, Role, Route, RunStatus, SCHEMA, StopReason, Tool, Unread, VERSION, Verdict,
+};
+use zetesis_validation::process::{Exit, Stop};
 
 fn identities() -> Identities {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\

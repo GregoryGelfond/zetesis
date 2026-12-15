@@ -143,6 +143,3 @@ fn cell(rounds: &[&Observation], scheduled: u32) -> String {
         ),
     }
 }
-
-#[cfg(test)]
-mod tests;

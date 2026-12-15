@@ -1,10 +1,14 @@
-use super::*;
-use crate::config::{Configuration, Reads};
-use crate::host::Host;
-use crate::report::{
-    BatchIdentity, CaseIdentity, Executable, Family, Identities, Limits, Output, PeakMemory, Route,
-    StopReason, SystemIdentity, Tool,
+//! The terminal summary is a view of a report, with its one median.
+
+use std::time::Duration;
+
+use zetesis_bench::config::{Configuration, Reads};
+use zetesis_bench::host::Host;
+use zetesis_bench::report::{
+    BatchIdentity, CaseIdentity, Executable, Family, Identities, Limits, Observation, Output,
+    PeakMemory, Report, Role, Route, RunStatus, StopReason, SystemIdentity, Tool, Verdict,
 };
+use zetesis_bench::summary::{median, text, write};
 
 fn ms(milliseconds: u64) -> Duration {
     Duration::from_millis(milliseconds)

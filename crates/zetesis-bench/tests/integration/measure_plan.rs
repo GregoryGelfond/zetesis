@@ -1,6 +1,10 @@
-use std::collections::BTreeSet;
+//! The plan orders every process of a run, warmups first, systems turning.
 
-use super::*;
+use std::collections::BTreeSet;
+use std::num::NonZeroU32;
+
+use zetesis_bench::measure::plan;
+use zetesis_bench::report::Role;
 
 /// Every shape of run up to these sizes, so that each proposition below is
 /// checked exhaustively over them.

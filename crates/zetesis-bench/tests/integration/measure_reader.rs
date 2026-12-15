@@ -1,12 +1,17 @@
-use super::*;
+//! Each reader turns a process's end, exit status and output into a verdict.
 
-const CLINGO_TWO: &[u8] = include_bytes!("../../tests/fixtures/bench/clingo-two-answers.json");
-const CLINGO_UNSAT: &[u8] = include_bytes!("../../tests/fixtures/bench/clingo-unsatisfiable.json");
-const CLINGO_OPTIMUM: &[u8] = include_bytes!("../../tests/fixtures/bench/clingo-optimum.json");
-const ZETESIS_TWO: &[u8] = include_bytes!("../../tests/fixtures/bench/zetesis-two-answers.json");
-const ZETESIS_UNSAT: &[u8] =
-    include_bytes!("../../tests/fixtures/bench/zetesis-unsatisfiable.json");
-const ZETESIS_DEADLINE: &[u8] = include_bytes!("../../tests/fixtures/bench/zetesis-deadline.json");
+use zetesis_bench::config::Reads;
+use zetesis_bench::reader::{Ending, ReadLimits, display_bytes, verdict};
+use zetesis_bench::report::{DocumentIssue, Family, Route, StopReason, Unread, Verdict};
+use zetesis_validation::answers;
+use zetesis_validation::process::{Exit, Stop};
+
+const CLINGO_TWO: &[u8] = include_bytes!("../fixtures/bench/clingo-two-answers.json");
+const CLINGO_UNSAT: &[u8] = include_bytes!("../fixtures/bench/clingo-unsatisfiable.json");
+const CLINGO_OPTIMUM: &[u8] = include_bytes!("../fixtures/bench/clingo-optimum.json");
+const ZETESIS_TWO: &[u8] = include_bytes!("../fixtures/bench/zetesis-two-answers.json");
+const ZETESIS_UNSAT: &[u8] = include_bytes!("../fixtures/bench/zetesis-unsatisfiable.json");
+const ZETESIS_DEADLINE: &[u8] = include_bytes!("../fixtures/bench/zetesis-deadline.json");
 
 const LIMITS: ReadLimits = ReadLimits {
     capture_bytes: 1 << 20,
@@ -396,4 +401,62 @@ fn a_display_is_charged_one_space_between_symbols() {
     let reported = answers::clingo_json(text.as_bytes(), answers::Limits::default()).unwrap();
     // "a(2) b\n" and "a(1)\n".
     assert_eq!(display_bytes(&reported), Some(12));
+}
+
+fn document_issue(reads: Reads, code: i32, stdout: &[u8]) -> DocumentIssue {
+    match reason(read(reads, code, stdout)) {
+        Unread::Document { issue, .. } => issue,
+        other => panic!("expected a refused document, got {other:?}"),
+    }
+}
+
+#[test]
+fn output_that_is_not_utf8_is_refused_as_such() {
+    assert_eq!(
+        document_issue(Reads::ClingoJson, 30, &[0xff]),
+        DocumentIssue::Utf8
+    );
+}
+
+#[test]
+fn a_clingo_document_without_its_result_misses_a_field() {
+    assert_eq!(
+        document_issue(Reads::ClingoJson, 30, b"{}"),
+        DocumentIssue::MissingField
+    );
+}
+
+#[test]
+fn a_document_of_another_schema_is_malformed() {
+    let text = std::str::from_utf8(ZETESIS_TWO)
+        .unwrap()
+        .replace("\"schema\":3", "\"schema\":9");
+    assert_eq!(
+        document_issue(Reads::ZetesisJson, 0, text.as_bytes()),
+        DocumentIssue::MalformedField
+    );
+}
+
+#[test]
+fn a_document_whose_counts_disagree_is_a_contradiction() {
+    let text = std::str::from_utf8(CLINGO_TWO)
+        .unwrap()
+        .replace("\"Number\": 2", "\"Number\": 3");
+    assert_eq!(
+        document_issue(Reads::ClingoJson, 30, text.as_bytes()),
+        DocumentIssue::Contradiction
+    );
+}
+
+#[test]
+fn a_malformed_atom_is_a_value_refusal() {
+    let text = std::str::from_utf8(ZETESIS_TWO).unwrap().replacen(
+        "\"predicate\":\"a\"",
+        "\"predicate\":\"A\"",
+        1,
+    );
+    assert_eq!(
+        document_issue(Reads::ZetesisJson, 0, text.as_bytes()),
+        DocumentIssue::Value
+    );
 }

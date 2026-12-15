@@ -256,20 +256,13 @@ const fn unread(reason: Unread) -> Verdict {
 
 fn unread_document(error: &answers::Error) -> Verdict {
     let issue = match error {
+        answers::Error::Invalid { issue, .. } => invalid(*issue),
         answers::Error::Utf8(_) => DocumentIssue::Utf8,
         answers::Error::Json(_) => DocumentIssue::Json,
-        answers::Error::Value(_) => DocumentIssue::Value,
-        answers::Error::Atom(_) => DocumentIssue::Atom,
-        answers::Error::Identifier(_) => DocumentIssue::Identifier,
-        answers::Error::Allocation => DocumentIssue::Allocation,
-        answers::Error::Limit { .. } => DocumentIssue::Limit,
-        answers::Error::Invalid { issue, .. } => match issue {
-            Issue::MissingField => DocumentIssue::MissingField,
-            Issue::MalformedField => DocumentIssue::MalformedField,
-            Issue::Incomplete => DocumentIssue::Incomplete,
-            Issue::Contradiction => DocumentIssue::Contradiction,
-            Issue::CountOverflow => DocumentIssue::CountOverflow,
-        },
+        answers::Error::Value(_) | answers::Error::Atom(_) | answers::Error::Identifier(_) => {
+            DocumentIssue::Value
+        }
+        answers::Error::Limit { .. } | answers::Error::Allocation => DocumentIssue::Limit,
     };
     unread(Unread::Document {
         issue,
@@ -277,5 +270,13 @@ fn unread_document(error: &answers::Error) -> Verdict {
     })
 }
 
-#[cfg(test)]
-mod tests;
+/// The class of a document a reader found inconsistent.
+const fn invalid(issue: Issue) -> DocumentIssue {
+    match issue {
+        Issue::MissingField => DocumentIssue::MissingField,
+        Issue::MalformedField => DocumentIssue::MalformedField,
+        Issue::Incomplete => DocumentIssue::Incomplete,
+        Issue::Contradiction => DocumentIssue::Contradiction,
+        Issue::CountOverflow => DocumentIssue::CountOverflow,
+    }
+}

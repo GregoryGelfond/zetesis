@@ -1,4 +1,9 @@
-use super::*;
+//! A run file is read into a checked configuration, or refused.
+
+use sha2::Digest as _;
+use zetesis_bench::config::{
+    CommandProblem, Configuration, DEFAULT_CAPTURE_BYTES, Error, Reads, System, ValueProblem,
+};
 
 const CLINGO: &str = r#"
 [[system]]
@@ -54,13 +59,19 @@ fn a_stated_capture_allowance_is_kept() {
 #[test]
 fn a_zero_capture_allowance_is_refused() {
     let text = with_head("batch = \"b\"\nrounds = 1\ncapture_bytes = 0");
-    assert!(matches!(refusal(&text), Error::NoCapture));
+    assert!(matches!(
+        refusal(&text),
+        Error::Value(ValueProblem::Zero("capture_bytes"))
+    ));
 }
 
 #[test]
 fn zero_rounds_are_refused() {
     let text = with_head("batch = \"b\"\nrounds = 0");
-    assert!(matches!(refusal(&text), Error::NoRounds));
+    assert!(matches!(
+        refusal(&text),
+        Error::Value(ValueProblem::Zero("rounds"))
+    ));
 }
 
 #[test]
@@ -94,7 +105,10 @@ fn a_file_that_is_not_utf8_is_refused() {
 #[test]
 fn a_claim_run_is_refused_in_this_version() {
     let text = with_head("batch = \"b\"\nrounds = 3\nclaim = true");
-    assert!(matches!(refusal(&text), Error::ClaimUnsupported));
+    assert!(matches!(
+        refusal(&text),
+        Error::Value(ValueProblem::ClaimUnsupported)
+    ));
 }
 
 #[test]
@@ -107,7 +121,7 @@ fn an_exploratory_claim_flag_is_accepted() {
 fn a_file_without_a_system_is_refused() {
     assert!(matches!(
         refusal("batch = \"b\"\nrounds = 1\nsystem = []"),
-        Error::NoSystem
+        Error::Value(ValueProblem::NoSystem)
     ));
 }
 
@@ -122,21 +136,29 @@ fn a_file_that_omits_the_systems_is_refused() {
 #[test]
 fn a_repeated_system_name_is_refused() {
     let text = format!("batch = \"b\"\nrounds = 1\n{CLINGO}{CLINGO}");
-    assert!(matches!(refusal(&text), Error::RepeatedSystem(name) if name == "clingo"));
+    assert!(
+        matches!(refusal(&text), Error::Value(ValueProblem::RepeatedSystem(name)) if name == "clingo")
+    );
 }
 
 #[test]
 fn an_empty_system_name_is_refused() {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"\"\n\
                 command = [\"s\", \"{program}\"]\nreads = \"none\"\n";
-    assert!(matches!(refusal(text), Error::EmptyName));
+    assert!(matches!(
+        refusal(text),
+        Error::Value(ValueProblem::EmptyName)
+    ));
 }
 
 #[test]
 fn an_empty_command_is_refused() {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
                 command = []\nreads = \"none\"\n";
-    assert!(matches!(refusal(text), Error::EmptyCommand(name) if name == "s"));
+    assert!(matches!(
+        refusal(text),
+        Error::System { system, problem: CommandProblem::Empty } if system == "s"
+    ));
 }
 
 fn placeholder_refusal(command: &str) -> Error {
@@ -151,7 +173,10 @@ fn placeholder_refusal(command: &str) -> Error {
 fn a_command_without_the_program_is_refused() {
     assert!(matches!(
         placeholder_refusal("[\"s\", \"x.lp\"]"),
-        Error::ProgramPlaceholder { occurrences: 0, .. }
+        Error::System {
+            problem: CommandProblem::ProgramPlaceholder(0),
+            ..
+        }
     ));
 }
 
@@ -159,7 +184,10 @@ fn a_command_without_the_program_is_refused() {
 fn a_command_naming_the_program_twice_is_refused() {
     assert!(matches!(
         placeholder_refusal("[\"s\", \"{program}\", \"{program}\"]"),
-        Error::ProgramPlaceholder { occurrences: 2, .. }
+        Error::System {
+            problem: CommandProblem::ProgramPlaceholder(2),
+            ..
+        }
     ));
 }
 
@@ -167,7 +195,10 @@ fn a_command_naming_the_program_twice_is_refused() {
 fn one_argument_holding_the_program_twice_is_refused() {
     assert!(matches!(
         placeholder_refusal("[\"s\", \"{program}{program}\"]"),
-        Error::ProgramPlaceholder { occurrences: 2, .. }
+        Error::System {
+            problem: CommandProblem::ProgramPlaceholder(2),
+            ..
+        }
     ));
 }
 
@@ -175,7 +206,10 @@ fn one_argument_holding_the_program_twice_is_refused() {
 fn the_program_in_the_executable_is_refused() {
     assert!(matches!(
         placeholder_refusal("[\"{program}\", \"x\"]"),
-        Error::ProgramInExecutable(_)
+        Error::System {
+            problem: CommandProblem::ProgramInExecutable,
+            ..
+        }
     ));
 }
 
@@ -209,7 +243,9 @@ fn a_reference_names_a_system() {
 #[test]
 fn a_reference_that_names_no_system_is_refused() {
     let text = with_head("batch = \"b\"\nrounds = 1\nreference = \"gringo\"");
-    assert!(matches!(refusal(&text), Error::UnknownReference(name) if name == "gringo"));
+    assert!(
+        matches!(refusal(&text), Error::Value(ValueProblem::UnknownReference(name)) if name == "gringo")
+    );
 }
 
 #[test]
@@ -227,14 +263,20 @@ fn a_version_command_with_the_program_is_refused() {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"z\"\n\
                 command = [\"z\", \"{program}\"]\nreads = \"none\"\n\
                 version = [\"z\", \"{program}\"]\n";
-    assert!(matches!(refusal(text), Error::VersionCommand(name) if name == "z"));
+    assert!(matches!(
+        refusal(text),
+        Error::System { system, problem: CommandProblem::VersionCommand } if system == "z"
+    ));
 }
 
 #[test]
 fn an_empty_version_command_is_refused() {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"z\"\n\
                 command = [\"z\", \"{program}\"]\nreads = \"none\"\nversion = []\n";
-    assert!(matches!(refusal(text), Error::VersionCommand(name) if name == "z"));
+    assert!(matches!(
+        refusal(text),
+        Error::System { system, problem: CommandProblem::VersionCommand } if system == "z"
+    ));
 }
 
 #[test]
@@ -252,9 +294,9 @@ fn the_file_keeps_its_bytes() {
 
 #[test]
 fn the_file_keeps_its_digest() {
-    // SHA-256 of the three bytes "abc", FIPS 180-2 appendix B.1.
-    let digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-    assert_eq!(RunFile::new("abc".to_owned()).sha256(), digest);
+    let text = with_head("batch = \"b\"\nrounds = 1");
+    let digest = format!("{:x}", sha2::Sha256::digest(text.as_bytes()));
+    assert_eq!(parse(&text).unwrap().file().sha256(), digest);
 }
 
 #[test]
@@ -270,5 +312,61 @@ fn each_reader_is_spelled_as_the_file_spells_it() {
 
 #[test]
 fn a_claim_refusal_names_the_missing_build_record() {
-    assert!(Error::ClaimUnsupported.to_string().contains("build record"));
+    assert!(
+        Error::Value(ValueProblem::ClaimUnsupported)
+            .to_string()
+            .contains("build record")
+    );
+}
+
+#[test]
+fn a_command_refusal_names_its_system() {
+    let error = placeholder_refusal("[\"s\", \"x.lp\"]");
+    assert!(error.to_string().starts_with("system s: "), "{error}");
+}
+
+fn system_error(problem: CommandProblem) -> Error {
+    Error::System {
+        system: "s".into(),
+        problem,
+    }
+}
+
+#[test]
+fn each_refusal_has_its_own_message() {
+    let refusals = [
+        refusal("batch = 1"),
+        Configuration::parse(&[0xff]).unwrap_err(),
+        Error::Value(ValueProblem::ClaimUnsupported),
+        Error::Value(ValueProblem::Zero("rounds")),
+        Error::Value(ValueProblem::NoSystem),
+        Error::Value(ValueProblem::EmptyName),
+        Error::Value(ValueProblem::RepeatedSystem("s".into())),
+        Error::Value(ValueProblem::UnknownReference("s".into())),
+        system_error(CommandProblem::Empty),
+        system_error(CommandProblem::ProgramInExecutable),
+        system_error(CommandProblem::ProgramPlaceholder(0)),
+        system_error(CommandProblem::VersionCommand),
+    ];
+    let messages: std::collections::BTreeSet<String> =
+        refusals.iter().map(ToString::to_string).collect();
+    assert_eq!(messages.len(), refusals.len());
+}
+
+#[test]
+fn a_reading_refusal_keeps_its_cause() {
+    use std::error::Error as _;
+    assert!(refusal("batch = 1").source().is_some());
+    assert!(
+        Configuration::parse(&[0xff])
+            .unwrap_err()
+            .source()
+            .is_some()
+    );
+}
+
+#[test]
+fn a_value_refusal_has_no_cause() {
+    use std::error::Error as _;
+    assert!(Error::Value(ValueProblem::NoSystem).source().is_none());
 }

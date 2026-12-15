@@ -47,6 +47,3 @@ pub fn plan(warmups: u32, rounds: NonZeroU32, cases: usize, systems: usize) -> V
         })
         .collect()
 }
-
-#[cfg(test)]
-mod tests;

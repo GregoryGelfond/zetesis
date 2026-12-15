@@ -190,6 +190,22 @@ pub enum StopReason {
     },
 }
 
+impl StopReason {
+    /// A short label of the reason.
+    #[must_use]
+    pub const fn label(&self) -> &'static str {
+        match self {
+            Self::BenchDeadline => "deadline",
+            Self::SolverDeadline => "solver deadline",
+            Self::CaptureAllowance => "capture allowance",
+            Self::Signal { .. } => "signal",
+            Self::FailedStart { .. } => "failed start",
+            Self::Cancelled => "cancelled",
+            Self::CaptureFailure { .. } => "capture failure",
+        }
+    }
+}
+
 /// Why a reader refused a document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -198,15 +214,11 @@ pub enum DocumentIssue {
     Utf8,
     /// The output is not JSON.
     Json,
-    /// A value of the document is malformed.
+    /// A value or an atom of the document is malformed, or a name cannot
+    /// be spelled as an ASP identifier.
     Value,
-    /// An atom of the document is malformed.
-    Atom,
-    /// A name cannot be spelled as an ASP identifier.
-    Identifier,
-    /// Storage for the document could not be reserved.
-    Allocation,
-    /// The document exceeds a reading limit.
+    /// The document exceeds a reading limit, or storage for it could not be
+    /// reserved.
     Limit,
     /// A required field is absent.
     MissingField,
@@ -316,15 +328,7 @@ impl Verdict {
     #[must_use]
     pub const fn label(&self) -> &'static str {
         match self {
-            Self::Stopped { reason } => match reason {
-                StopReason::BenchDeadline => "deadline",
-                StopReason::SolverDeadline => "solver deadline",
-                StopReason::CaptureAllowance => "capture allowance",
-                StopReason::Signal { .. } => "signal",
-                StopReason::FailedStart { .. } => "failed start",
-                StopReason::Cancelled => "cancelled",
-                StopReason::CaptureFailure { .. } => "capture failure",
-            },
+            Self::Stopped { reason } => reason.label(),
             Self::Unread { .. } => "unread",
             Self::OverAnswerBytes { .. } => "over answer bytes",
             Self::Read { .. } => "read",
@@ -501,6 +505,3 @@ impl Report {
         serde_json::to_value(self)
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -372,6 +372,3 @@ fn seal(stdout: &[u8]) -> Output {
         sha256: format!("{:x}", Sha256::digest(stdout)),
     }
 }
-
-#[cfg(test)]
-mod tests;
