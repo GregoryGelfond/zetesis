@@ -471,8 +471,6 @@ pub(crate) struct SmallScratch {
     /// Whether this walker runs the learned search under `main_only`: set by
     /// its walk, or read once from the thread's name.
     designated: Option<bool>,
-    /// When this walker first offered a region to the learned search.
-    first_offer: Option<Instant>,
     /// Idle peers of a parallel walker, when its walk shares the count.
     idle: Option<std::sync::Arc<std::sync::atomic::AtomicUsize>>,
     /// Completions recently found to pass, as held-atom words.
@@ -1430,7 +1428,6 @@ impl SmallScratch {
                     < u64::from(YIELD_ONE) * policy.steer_yield as u64
                 && !self.jump
                 && !self.cached(region, work)?
-                && self.probe_affordable()
             {
                 let growth = 1_u64 << (self.statistics.root_probes / 2).min(6);
                 self.probe_root(
@@ -1491,7 +1488,6 @@ impl SmallScratch {
             self.statistics.yielded += 1;
             return Ok(false);
         }
-        self.first_offer.get_or_insert_with(Instant::now);
         let Some(shape) = self.shape(theory, producers, work)? else {
             return Ok(false);
         };
@@ -1532,7 +1528,6 @@ impl SmallScratch {
         if policy.density > 0 && nodes > policy.density.saturating_mul(theory.atom_count().max(1)) {
             return Ok(false);
         }
-        self.first_offer.get_or_insert_with(Instant::now);
         let Some(shape) = self.shape(theory, producers, work)? else {
             return Ok(false);
         };
@@ -1851,20 +1846,6 @@ impl SmallScratch {
             self.statistics.steer_successes += 1;
         }
         Ok(())
-    }
-
-    /// Whether root probes have so far taken at most a quarter of the time
-    /// since the walk first offered a region: probing stays a bounded share
-    /// of the walk however large the allowances grow.
-    fn probe_affordable(&self) -> bool {
-        let elapsed = self
-            .first_offer
-            .map_or(0, |started| saturate(started.elapsed().as_nanos()));
-        self.probe_affordable_after(elapsed)
-    }
-
-    fn probe_affordable_after(&self, elapsed: u64) -> bool {
-        self.statistics.root_nanos.saturating_mul(4) <= elapsed
     }
 
     /// Search the conditions under the restriction guards alone, not the

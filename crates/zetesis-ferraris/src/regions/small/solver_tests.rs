@@ -196,23 +196,6 @@ fn every_refinement_together_agrees_with_enumeration() {
 }
 
 #[test]
-fn root_probes_stay_within_a_quarter_of_the_walk() {
-    let mut scratch = super::SmallScratch::default();
-    assert!(scratch.probe_affordable(), "nothing spent yet");
-    let started = std::time::Instant::now()
-        .checked_sub(std::time::Duration::from_secs(1))
-        .expect("a second ago");
-    scratch.first_offer = Some(started);
-    scratch.statistics.root_nanos = 200_000_000;
-    assert!(scratch.probe_affordable(), "a fifth of the walk");
-    scratch.statistics.root_nanos = 300_000_000;
-    assert!(
-        !scratch.probe_affordable(),
-        "more than a quarter of the walk"
-    );
-}
-
-#[test]
 fn steering_leaves_an_optimizing_walk_alone_unless_asked() {
     let steered = SmallPolicy {
         refinements: Refinements::MEASURED,
@@ -230,16 +213,54 @@ fn steering_leaves_an_optimizing_walk_alone_unless_asked() {
     assert!(scratch.steering(), "steer_objective=1: steering on");
 }
 
+/// Pigeonhole: `holes + 1` pigeons each in one of `holes` holes, no two in
+/// one hole. Unsatisfiable, and no short search refutes it.
+fn pigeonhole(holes: usize) -> crate::Theory {
+    let pigeons = holes + 1;
+    let atom = |pigeon: usize, hole: usize| pigeon * holes + hole;
+    let mut nodes: Vec<crate::Node> = (0..pigeons * holes).map(crate::Node::atom).collect();
+    let falsum = nodes.len();
+    nodes.push(crate::Node::falsum());
+    // A node's index is its position, so nodes are pushed in order.
+    let mut roots = Vec::new();
+    for pigeon in 0..pigeons {
+        let placed = (1..holes).fold(atom(pigeon, 0), |left, hole| {
+            nodes.push(crate::Node::or_pair([left, atom(pigeon, hole)]));
+            nodes.len() - 1
+        });
+        roots.push(placed);
+    }
+    for hole in 0..holes {
+        for first in 0..pigeons {
+            for second in first + 1..pigeons {
+                nodes.push(crate::Node::and_pair([
+                    atom(first, hole),
+                    atom(second, hole),
+                ]));
+                nodes.push(crate::Node::implies(nodes.len() - 1, falsum));
+                roots.push(nodes.len() - 1);
+            }
+        }
+    }
+    crate::test_support::theory(pigeons * holes, nodes, roots)
+}
+
 #[test]
-fn elapsed_time_alone_changes_root_probe_affordability() {
+fn a_spent_learned_search_is_followed_by_a_root_probe() {
+    let theory = pigeonhole(4);
     let mut scratch = super::SmallScratch::default();
-    assert!(scratch.probe_affordable_after(0));
-    scratch.statistics.root_nanos = 25;
-    assert!(!scratch.probe_affordable_after(99));
-    assert!(scratch.probe_affordable_after(100));
-    assert!(scratch.probe_affordable_after(101));
-    // Duplicated learned-time attribution is not an input to this policy.
-    scratch.statistics.learned_nanos = u64::MAX;
-    assert!(!scratch.probe_affordable_after(99));
-    assert!(scratch.probe_affordable_after(100));
+    scratch.set_policy(SmallPolicy::parse("learn=inf,conflicts=1,steer=1"));
+    // Probe time is a statistic, not an input: any amount admits a probe.
+    scratch.statistics.root_nanos = u64::MAX / 2;
+    let attempt = scratch.narrow(
+        &theory,
+        None,
+        &[],
+        &crate::Region::all_open(theory.atom_count()),
+        &Cancellation::default(),
+        &mut Meter::local(u64::MAX),
+    );
+    assert!(attempt.result.is_ok());
+    assert_eq!(scratch.statistics.learned_exhausted, 1);
+    assert_eq!(scratch.statistics.root_probes, 1);
 }
