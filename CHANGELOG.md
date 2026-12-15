@@ -36,6 +36,12 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Fixed
 
+- At one worker thread, the number of candidate regions a walk visits no
+  longer depends on machine speed or load. The size-specialized learned
+  search reads the first region offered to it, and under steering a root
+  probe follows each search that spends its allowance; both decisions read
+  the clock before. `SmallPolicy::amortize`, its `amortize` key in
+  `ZETESIS_SMALL_REGIONS`, and `SmallStatistics::deferred` are removed.
 - An interrupted optimization run now prints its incumbent model.
 
 ## 0.9.0 — 2026-11-30
