@@ -855,8 +855,8 @@ Review counts for this branch: 276 caught, 3 slipped so far.
   by a probe, and `SmallStatistics::yielded` counts the yield.
 - P2, `docs/0.10.0/api-changes.md` records neither the acceptance nor the
   migration for the removed `SmallPolicy::amortize` and
-  `SmallStatistics::deferred` (ruling 0016): waits for the owner's acceptance
-  in the API record.
+  `SmallStatistics::deferred` (ruling 0016): fixed; the owner accepted the
+  removal and the record states it with the migration.
 - P3, the test of the adapted size gave it a region that narrowing never
   sends to the learned search: fixed; a test through the public narrowing
   refutes an admitted region, sees a wider one read, and fails when the
@@ -865,3 +865,5 @@ Review counts for this branch: 276 caught, 3 slipped so far.
   states that elapsed time no longer holds back an otherwise eligible probe,
   and names what still does.
 - The four findings are counted as caught.
+
+Review counts for this branch: 280 caught, 3 slipped so far.
