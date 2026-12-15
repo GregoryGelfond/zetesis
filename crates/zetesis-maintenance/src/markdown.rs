@@ -1,6 +1,6 @@
 //! Markdown documents as the documentation checks read them: each line, and
 //! whether it lies outside every fenced code block or inside one, with the
-//! block's info string.
+//! block's info string; and the parts of a line outside inline code.
 //!
 //! A fence is a line whose text after its indentation begins with three or
 //! more backticks or three or more tildes; the rest of the line is its info
@@ -81,6 +81,15 @@ pub(crate) fn lines(text: &str) -> impl Iterator<Item = (usize, Line<'_>)> {
         };
         (index + 1, kind)
     })
+}
+
+/// The parts of a line of prose that lie outside inline code, in order.
+///
+/// Backticks alternate between prose and code spans. Each backtick opens or
+/// closes a span: a span fenced by a longer run of backticks is not read as
+/// one, and an unpaired backtick makes the rest of its line code.
+pub(crate) fn outside_code(line: &str) -> impl Iterator<Item = &str> {
+    line.split('`').step_by(2)
 }
 
 #[cfg(test)]

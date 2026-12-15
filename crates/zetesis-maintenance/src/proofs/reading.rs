@@ -1,9 +1,16 @@
 //! The guide page that orders the proof library's modules into chapters.
 //!
 //! The page is the one record of that order. A chapter is a level-three
-//! heading; its modules are the links to `../Zetesis/….lean` between that
+//! heading; its modules are the links `[text](../Zetesis/….lean)` between that
 //! heading and the next heading of any level. A name in inline code that
-//! begins with `Zetesis.` cites a theorem. Fenced code is not read.
+//! begins with `Zetesis.` cites a theorem.
+//!
+//! The page is read by line, not parsed as Markdown. A module's link is an
+//! opening bracket, a text of one character or more that holds no bracket,
+//! and the target in parentheses, all on one line and outside inline code.
+//! Fenced code is not read. Nothing else of Markdown is known: an escaped
+//! bracket counts as a bracket, and a link in an image or in a comment counts
+//! as a link.
 use super::source::NAME;
 use crate::markdown::{self, Line};
 use regex::Regex;
@@ -13,8 +20,10 @@ use std::{
     sync::LazyLock,
 };
 
+/// A link to a module, with its text; the capture is the module's path.
 static MODULE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\]\(\.\./(Zetesis/[A-Za-z0-9_/]+\.lean)\)").expect("the pattern is a valid regex")
+    Regex::new(r"\[[^\[\]]+\]\(\.\./(Zetesis/[A-Za-z0-9_/]+\.lean)\)")
+        .expect("the pattern is a valid regex")
 });
 static THEOREM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(r"`(Zetesis\.{NAME})`")).expect("the pattern is a valid regex")
@@ -78,9 +87,11 @@ pub fn path(page: &str) -> Path {
         } else if line.starts_with('#') {
             open = false;
         } else if let Some(chapter) = chapters.last_mut().filter(|_| open) {
-            chapter
-                .modules
-                .extend(MODULE.captures_iter(line).map(|link| link[1].to_owned()));
+            chapter.modules.extend(
+                markdown::outside_code(line)
+                    .flat_map(|prose| MODULE.captures_iter(prose))
+                    .map(|link| link[1].to_owned()),
+            );
         }
     }
     Path {

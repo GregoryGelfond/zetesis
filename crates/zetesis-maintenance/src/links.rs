@@ -81,8 +81,7 @@ fn links(text: &str) -> Vec<(usize, &str)> {
         let Line::Prose(line) = line else {
             continue;
         };
-        // Backticks alternate between prose and code spans.
-        for (segment, prose) in line.split('`').step_by(2).enumerate() {
+        for (segment, prose) in markdown::outside_code(line).enumerate() {
             let definition = if segment == 0 {
                 reference_definition(prose.trim_start())
             } else {

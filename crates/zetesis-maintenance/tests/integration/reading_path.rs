@@ -49,6 +49,17 @@ fn faults(page: &str) -> Vec<Fault> {
     )
 }
 
+/// The faults of [`PAGE`] when `link` stands where chapter 1 links `Core`.
+fn faults_with_core_linked_as(link: &str) -> Vec<Fault> {
+    faults(&PAGE.replace(
+        "[Core](../Zetesis/Core.lean) defines",
+        &format!("{link} defines"),
+    ))
+}
+fn unplaced(module: &str) -> Fault {
+    Fault::Unplaced(module.into())
+}
+
 #[test]
 fn a_chapter_holds_the_modules_linked_under_its_heading() {
     assert_eq!(
@@ -78,9 +89,34 @@ fn a_qualified_name_in_code_is_a_cited_theorem() {
 #[test]
 fn a_module_in_no_chapter_is_a_fault() {
     let page = PAGE.replace(", [Choices](../Zetesis/Examples/Choices.lean)", "");
+    assert_eq!(faults(&page), [unplaced("Zetesis/Examples/Choices.lean")]);
+}
+#[test]
+fn a_link_without_its_opening_bracket_places_no_module() {
     assert_eq!(
-        faults(&page),
-        [Fault::Unplaced("Zetesis/Examples/Choices.lean".into())]
+        faults_with_core_linked_as("Core](../Zetesis/Core.lean)"),
+        [unplaced("Zetesis/Core.lean")]
+    );
+}
+#[test]
+fn a_link_without_a_text_places_no_module() {
+    assert_eq!(
+        faults_with_core_linked_as("[](../Zetesis/Core.lean)"),
+        [unplaced("Zetesis/Core.lean")]
+    );
+}
+#[test]
+fn a_link_inside_inline_code_places_no_module() {
+    assert_eq!(
+        faults_with_core_linked_as("`[Core](../Zetesis/Core.lean)`"),
+        [unplaced("Zetesis/Core.lean")]
+    );
+}
+#[test]
+fn a_link_after_inline_code_places_its_module() {
+    assert_eq!(
+        faults_with_core_linked_as("`Core` is [Core](../Zetesis/Core.lean), which"),
+        []
     );
 }
 #[test]
