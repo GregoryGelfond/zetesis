@@ -6,6 +6,8 @@ use zetesis_bench::report::{DocumentIssue, Family, Route, StopReason, Unread, Ve
 use zetesis_validation::answers;
 use zetesis_validation::process::{Exit, Stop};
 
+use crate::support::table::assert_rows;
+
 const CLINGO_TWO: &[u8] = include_bytes!("../fixtures/bench/clingo-two-answers.json");
 const CLINGO_UNSAT: &[u8] = include_bytes!("../fixtures/bench/clingo-unsatisfiable.json");
 const CLINGO_OPTIMUM: &[u8] = include_bytes!("../fixtures/bench/clingo-optimum.json");
@@ -258,67 +260,123 @@ fn different_families_have_different_digests() {
     assert_ne!(family(&two).sha256, family(&none).sha256);
 }
 
+/// `fixture` with its outcome's fields set as `fields` gives them.
+fn with_outcome(fixture: &[u8], fields: &serde_json::Value) -> Vec<u8> {
+    let mut document: serde_json::Value = serde_json::from_slice(fixture).unwrap();
+    for (key, value) in fields.as_object().unwrap() {
+        document["outcome"][key] = value.clone();
+    }
+    serde_json::to_vec(&document).unwrap()
+}
+
+/// The deadline fixture, its outcome's fields set as `fields` gives them.
+fn stop_document(fields: &serde_json::Value) -> Vec<u8> {
+    with_outcome(ZETESIS_DEADLINE, fields)
+}
+
+/// A search stopped for `code`.
+fn interruption(code: &str) -> serde_json::Value {
+    serde_json::json!({"kind": "constraint", "code": code, "detail": "d"})
+}
+
+// zetesis ends a run its own clock or another limit stopped with exit 3.
+// The stop that ended it is the publication's when publication stopped,
+// since checked answers drain after the search stops.
 #[test]
-fn a_zetesis_deadline_is_the_solver_s_stop() {
-    assert_eq!(
-        stop(read(Reads::ZetesisJson, 3, ZETESIS_DEADLINE)),
-        StopReason::SolverDeadline
+fn zetesis_stops_are_read_as_tabled() {
+    let deadline = Verdict::Stopped {
+        reason: StopReason::SolverDeadline,
+    };
+    let drained = stop_document(&serde_json::json!({
+        "interruption": interruption("work_limit"),
+        "publication_stop": {"phase": "encoding", "code": "deadline"},
+        "completion": null, "coverage": "unavailable"
+    }));
+    let rows = [
+        (
+            "a search deadline",
+            ZETESIS_DEADLINE.to_vec(),
+            deadline.clone(),
+        ),
+        (
+            "another search stop",
+            stop_document(&serde_json::json!({"interruption": interruption("work_limit")})),
+            Verdict::Unread {
+                reason: Unread::Interrupted {
+                    code: "work_limit".into(),
+                },
+            },
+        ),
+        (
+            "a publication deadline after a work limit",
+            drained,
+            deadline,
+        ),
+    ];
+    assert_rows(
+        rows.into_iter()
+            .map(|(row, stdout, expected)| (row, read(Reads::ZetesisJson, 3, &stdout), expected)),
     );
 }
 
 #[test]
-fn a_zetesis_stop_for_another_reason_is_an_interruption() {
-    let text = std::str::from_utf8(ZETESIS_DEADLINE)
-        .unwrap()
-        .replace("\"deadline\"", "\"work_limit\"");
-    assert_eq!(
-        reason(read(Reads::ZetesisJson, 3, text.as_bytes())),
-        Unread::Interrupted {
-            code: "work_limit".into()
-        }
-    );
+fn stopped_zetesis_documents_that_are_not_coherent_are_unread_as_tabled() {
+    let rows = [
+        ("not JSON", b"stopped".to_vec(), DocumentIssue::Json),
+        (
+            "another schema",
+            std::str::from_utf8(ZETESIS_DEADLINE)
+                .unwrap()
+                .replace("\"schema\":3", "\"schema\":9")
+                .into_bytes(),
+            DocumentIssue::MalformedField,
+        ),
+        (
+            "a complete document",
+            ZETESIS_TWO.to_vec(),
+            DocumentIssue::Contradiction,
+        ),
+        (
+            "a reported error",
+            stop_document(&serde_json::json!({"error": {"kind": "io"}})),
+            DocumentIssue::Contradiction,
+        ),
+    ];
+    assert_rows(rows.into_iter().map(|(row, stdout, expected)| {
+        (
+            row,
+            document_issue(Reads::ZetesisJson, 3, &stdout),
+            expected,
+        )
+    }));
 }
 
 #[test]
-fn a_zetesis_publication_stop_names_its_code() {
-    let document = serde_json::json!({"outcome": {
-        "interruption": null, "publication_stop": {"phase": "encoding", "code": "deadline"}
-    }});
-    let bytes = serde_json::to_vec(&document).unwrap();
-    assert_eq!(
-        stop(read(Reads::ZetesisJson, 3, &bytes)),
-        StopReason::SolverDeadline
-    );
-}
-
-#[test]
-fn a_zetesis_stop_without_a_reason_contradicts_its_exit() {
-    assert!(matches!(
-        reason(read(Reads::ZetesisJson, 3, ZETESIS_TWO)),
-        Unread::ExitContradicts { code: 3, .. }
-    ));
-}
-
-#[test]
-fn a_zetesis_stop_that_is_not_json_is_unread() {
-    assert!(matches!(
-        reason(read(Reads::ZetesisJson, 3, b"stopped")),
-        Unread::Document {
-            issue: DocumentIssue::Json,
-            ..
-        }
-    ));
-}
-
-#[test]
-fn a_complete_zetesis_exit_with_a_stopped_document_is_unread() {
-    assert!(matches!(
-        reason(read(Reads::ZetesisJson, 0, ZETESIS_DEADLINE)),
-        Unread::Document {
-            issue: DocumentIssue::Incomplete,
-            ..
-        }
-    ));
+fn complete_zetesis_exits_refuse_unfinished_documents_as_tabled() {
+    let rows = [
+        (
+            "a stopped document",
+            ZETESIS_DEADLINE.to_vec(),
+            DocumentIssue::Incomplete,
+        ),
+        (
+            "a publication stop",
+            with_outcome(
+                ZETESIS_TWO,
+                &serde_json::json!({
+                    "publication_stop": {"phase": "encoding", "code": "deadline"}
+                }),
+            ),
+            DocumentIssue::Incomplete,
+        ),
+    ];
+    assert_rows(rows.into_iter().map(|(row, stdout, expected)| {
+        (
+            row,
+            document_issue(Reads::ZetesisJson, 0, &stdout),
+            expected,
+        )
+    }));
 }
 
 #[test]

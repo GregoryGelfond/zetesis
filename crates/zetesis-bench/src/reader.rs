@@ -7,11 +7,13 @@
 //! system's reader takes the exit status and the document together:
 //!
 //! - `zetesis-json`: exit 0 must carry a complete document, read by
-//!   [`native_json::parse`]. Exit 3 is a stopped run: when the document's
-//!   `outcome.interruption.code` (or `outcome.publication_stop.code`) is
-//!   `deadline`, the solver stopped at its own deadline, a stop and not an
-//!   unread document; any other code is an interrupted enumeration. Every
-//!   other exit status is refused.
+//!   [`native_json::parse`]. Exit 3 is a stopped run, whose document
+//!   [`native_json::stopped`] checks and reads for the stop that ended the
+//!   run: the publication's when publication stopped, since checked answers
+//!   drain after the search stops, and the search's otherwise. A `deadline`
+//!   is the solver's own deadline, a stop and not an unread document; any
+//!   other code is an interrupted enumeration; an incoherent document is
+//!   unread. Every other exit status is refused.
 //!   The route the document reports is not checked: zetesis's JSON does not
 //!   yet print its backend and workers, so every family it reads records
 //!   [`Route::NotVerified`].
@@ -111,7 +113,7 @@ fn exit_code(ending: &Ending<'_>) -> Result<i32, StopReason> {
 fn zetesis(code: i32, stdout: &[u8], limits: ReadLimits) -> Verdict {
     match code {
         ZETESIS_COMPLETE => zetesis_family(stdout, limits),
-        ZETESIS_STOPPED => zetesis_stop(stdout),
+        ZETESIS_STOPPED => zetesis_stop(stdout, limits),
         code => unread(Unread::ExitStatus { code }),
     }
 }
@@ -139,31 +141,13 @@ fn zetesis_family(stdout: &[u8], limits: ReadLimits) -> Verdict {
 }
 
 /// The verdict on a zetesis document of a stopped run.
-fn zetesis_stop(stdout: &[u8]) -> Verdict {
-    let document: serde_json::Value = match serde_json::from_slice(stdout) {
-        Ok(document) => document,
-        Err(error) => {
-            return unread(Unread::Document {
-                issue: DocumentIssue::Json,
-                detail: error.to_string(),
-            });
-        }
-    };
-    let outcome = &document["outcome"];
-    let code = outcome["interruption"]["code"]
-        .as_str()
-        .or_else(|| outcome["publication_stop"]["code"].as_str());
-    match code {
-        Some("deadline") => Verdict::Stopped {
+fn zetesis_stop(stdout: &[u8], limits: ReadLimits) -> Verdict {
+    match native_json::stopped(stdout, answers::Limits::for_bytes(limits.capture_bytes)) {
+        Ok(native_json::Stopped::Deadline) => Verdict::Stopped {
             reason: StopReason::SolverDeadline,
         },
-        Some(code) => unread(Unread::Interrupted {
-            code: code.to_owned(),
-        }),
-        None => unread(Unread::ExitContradicts {
-            code: ZETESIS_STOPPED,
-            detail: "the document reports no interruption".to_owned(),
-        }),
+        Ok(native_json::Stopped::Interrupted { code }) => unread(Unread::Interrupted { code }),
+        Err(error) => unread_document(&error),
     }
 }
 

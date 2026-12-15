@@ -25,6 +25,7 @@ pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> 
         )
         || outcome.get("error") != Some(&Json::Null)
         || outcome.get("interruption") != Some(&Json::Null)
+        || !outcome["publication_stop"].is_null()
     {
         return Err(invalid(
             Issue::Incomplete,

@@ -10,6 +10,7 @@ mod example_corpus;
 mod matrix_schedule;
 mod native_invocation;
 mod native_json_answers;
+mod native_json_stops;
 mod performance_families;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod process_capture;
