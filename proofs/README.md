@@ -6,6 +6,11 @@ to zetesis's grounding, reduct checking and complete search. The library is
 independently usable without the Rust solver. The package uses **Lean 4.33.1**
 and its standard library, with no external package dependencies.
 
+To read the library in order, follow the [reading order](guide/reading-order.md).
+It states the definition of an answer set, lists the theorems that give the
+definition's equal forms, and assigns every module to a chapter, from sets and
+operators up to the solver's stored data.
+
 Start with [Part III of the manual](../docs/book/lean/foundations.md) for the
 semantic foundations and their relationship to the solver. The [reading guide](guide/README.md)
 organizes results by logic-programming questions. [STYLE.md](STYLE.md) describes
@@ -170,6 +175,15 @@ complete audit output. The record checker validates inventories, source
 locations, counts, hashes and allowed axioms. It does not rerun Lean or establish
 that a command was executed; kernel checking and record consistency are separate
 requirements. `scripts/check.sh proofs` runs both.
+
+To compare the records with those of an earlier commit, run
+`scripts/proofs-preserved.sh <earlier-commit>` from the repository root. It
+fails when a theorem of the earlier index is absent and
+[renames.json](renames.json) gives it no present name, or when a theorem
+depends on an axiom it did not depend on before and
+[axiom-exceptions.json](axiom-exceptions.json) does not admit the addition. The
+[maintenance guide](../crates/zetesis-maintenance/README.md#compare-with-an-earlier-proof-record)
+states both file formats and the limits of the comparison.
 
 After changing proof sources, regenerate the theorem index and Audit with the
 [inventory command](../crates/zetesis-maintenance/README.md#prepare-proof-library-views),
