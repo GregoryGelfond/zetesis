@@ -57,7 +57,7 @@ impl FileSeal {
 }
 
 /// One after-run input check, retaining failure instead of inventing an identity.
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Change {
     path: PathBuf,
     unchanged: bool,
@@ -93,7 +93,16 @@ pub(crate) fn absolute(path: &Path) -> Result<PathBuf, Error> {
     Ok(path)
 }
 
-pub(crate) fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
+/// Seal the regular file at `path`: its absolute and canonical paths, its
+/// device and inode where the platform has them, and the SHA-256 of at most
+/// `limit` bytes, read in a stream whose length must agree with the file's
+/// before and after the read.
+///
+/// # Errors
+/// Refuses a path whose absolute or canonical form is not UTF-8, a file
+/// that is not a regular file or is longer than `limit` bytes, a read that
+/// fails, and a length that changes while it is read.
+pub fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
     let requested = absolute(path)?;
     let canonical = std::fs::canonicalize(&requested).map_err(|source| io(&requested, source))?;
     if canonical.to_str().is_none() {
@@ -196,7 +205,10 @@ fn content_seal<R: Read>(
     Ok((bytes, spelled(&digest.finalize())))
 }
 
-pub(crate) fn recheck(before: &FileSeal) -> Change {
+/// Seal the file of `before` again, within the same limit, and say whether
+/// it is unchanged; a failure to seal it is a change, its error retained.
+#[must_use]
+pub fn recheck(before: &FileSeal) -> Change {
     match seal(&before.requested, before.limit) {
         Ok(after) => Change {
             path: before.requested.clone(),
@@ -215,7 +227,7 @@ pub(crate) fn recheck(before: &FileSeal) -> Change {
 
 /// What a native run's report says about the executable that did its work.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Named {
+pub enum Named {
     /// The report carries no statistics object, so the rule has no
     /// `executable` key to read.
     NoStatistics,
@@ -235,7 +247,8 @@ pub(crate) enum Named {
 /// `statistics` value: absent or not an object, the report carries no
 /// statistics. A relative path is unresolved: it would resolve against this
 /// process's working directory, not the run's.
-pub(crate) fn named(statistics: &serde_json::Value) -> Named {
+#[must_use]
+pub fn named(statistics: &serde_json::Value) -> Named {
     let Some(statistics) = statistics.as_object() else {
         return Named::NoStatistics;
     };
