@@ -4,8 +4,8 @@
 //! [`measure`] loads the run file's batch, resolves each system's executable
 //! once and seals it by its SHA-256, runs each version command and refuses
 //! the run, before any process is measured, when a system does not report
-//! the version the file expects. It then runs the processes of [`plan`] one
-//! at a time. For each, the case's closure (the program and every file it
+//! the version the file expects. It then runs the processes of its [`Plan`]
+//! one at a time. For each, the case's closure (the program and every file it
 //! includes, relative paths kept) is written into a fresh private directory,
 //! and the system's command runs there with `{program}` replaced by the
 //! program's relative path, under the batch profile's deadline and the run
@@ -40,7 +40,7 @@ use crate::report::{
     Report, RunStatus, StopReason, SystemIdentity, Tool, Verdict,
 };
 
-pub use plan::{Planned, plan};
+pub use plan::{Plan, Planned};
 pub use systems::reports_version;
 
 /// The interval given to a stopped child's process group to end and be
@@ -89,6 +89,9 @@ pub enum Error {
         /// The line the system reported.
         reported: String,
     },
+    /// The run's number of processes, `(warmups + rounds) × cases ×
+    /// systems`, is not a `usize`.
+    TooManyProcesses,
     /// A case's private directory could not be written.
     Workspace(io::Error),
 }
@@ -111,6 +114,8 @@ impl fmt::Display for Error {
                 formatter,
                 "system {system}: expected version {expected}, reported {reported:?}"
             ),
+            Self::TooManyProcesses => formatter
+                .write_str("(warmups + rounds) × cases × systems processes are too many to count"),
             Self::Workspace(error) => write!(formatter, "a case's private directory: {error}"),
         }
     }
@@ -121,7 +126,7 @@ impl std::error::Error for Error {
         match self {
             Self::Corpus(error) => Some(error),
             Self::Executable { error, .. } | Self::Workspace(error) => Some(error),
-            Self::Version { .. } | Self::VersionMismatch { .. } => None,
+            Self::Version { .. } | Self::VersionMismatch { .. } | Self::TooManyProcesses => None,
         }
     }
 }
@@ -135,9 +140,9 @@ impl std::error::Error for Error {
 ///
 /// # Errors
 /// Refuses, before any process is measured, a batch that cannot be loaded,
-/// an executable that cannot be resolved or read, and a version check that
-/// fails. Fails during the run only when a case's private directory cannot
-/// be written.
+/// a plan whose number of processes cannot be counted, an executable that
+/// cannot be resolved or read, and a version check that fails. Fails during
+/// the run only when a case's private directory cannot be written.
 pub fn measure(
     configuration: &Configuration,
     environment: Environment,
@@ -149,18 +154,20 @@ pub fn measure(
         examples::Limits::default(),
     )
     .map_err(Error::Corpus)?;
+    let plan = Plan::new(
+        configuration.warmups(),
+        configuration.rounds(),
+        corpus.cases().len(),
+        configuration.systems().len(),
+    )
+    .ok_or(Error::TooManyProcesses)?;
+    let planned_processes = plan.len();
     let systems = systems::identify(configuration, environment.search_path.as_deref())?;
     let limits = Limits {
         deadline_seconds: corpus.profile().deadline_seconds,
         answer_bytes: corpus.profile().answer_bytes,
         capture_bytes: configuration.capture_bytes(),
     };
-    let planned = plan(
-        configuration.warmups(),
-        configuration.rounds(),
-        corpus.cases().len(),
-        systems.len(),
-    );
     let run = Run {
         configuration,
         corpus: &corpus,
@@ -173,7 +180,7 @@ pub fn measure(
         limits,
         cancelled,
     };
-    let (status, observations) = run.all(&planned)?;
+    let (status, observations) = run.all(plan)?;
     let identities = Identities {
         tool: environment.tool,
         host: environment.host,
@@ -196,7 +203,12 @@ pub fn measure(
             .collect(),
         systems,
     };
-    Ok(Report::new(identities, status, planned.len(), observations))
+    Ok(Report::new(
+        identities,
+        status,
+        planned_processes,
+        observations,
+    ))
 }
 
 /// The tool that runs: this executable, sealed by its SHA-256.
@@ -258,9 +270,10 @@ enum Ran {
 }
 
 impl Run<'_> {
-    fn all(&self, planned: &[Planned]) -> Result<(RunStatus, Vec<Observation>), Error> {
-        let mut observations = Vec::with_capacity(planned.len());
-        for &process in planned {
+    /// Run `plan`'s processes in order; the observations grow as they run.
+    fn all(&self, plan: Plan) -> Result<(RunStatus, Vec<Observation>), Error> {
+        let mut observations = Vec::new();
+        for process in plan {
             if self.cancelled.load(Ordering::Relaxed) {
                 return Ok((RunStatus::Cancelled, observations));
             }

@@ -291,6 +291,31 @@ fn a_run_cancelled_before_it_starts_runs_nothing() {
     );
 }
 
+// A run follows its plan one process at a time and never holds it whole,
+// so a run file of the most rounds it can state is cancelled before its
+// first process at once. The run has its own thread: a plan held whole
+// fails this test by the time it takes, not by the memory it would take
+// if the test waited.
+#[test]
+fn a_run_of_the_most_rounds_is_cancelled_at_once() {
+    let repository = Repository::standard();
+    repository.system("s", "exit 0");
+    let file = run_file(&format!("rounds = {}", u32::MAX), &[("s", "none")]);
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let report = repository.measure_with(&file, &AtomicBool::new(true));
+        let _ = sender.send(report.map(|report| {
+            let planned = report.planned_processes();
+            (report.status(), report.observations().len(), planned)
+        }));
+    });
+    let ran = receiver
+        .recv_timeout(Duration::from_secs(2))
+        .expect("the cancelled run returns at once");
+    let planned = 2 * usize::try_from(u32::MAX).unwrap();
+    assert_eq!(ran.unwrap(), (RunStatus::Cancelled, 0, planned));
+}
+
 #[test]
 fn a_cancelled_run_records_the_process_it_stopped() {
     let repository = Repository::standard();
