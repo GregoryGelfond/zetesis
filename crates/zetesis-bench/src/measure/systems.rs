@@ -5,10 +5,11 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zetesis_validation::process::{self, Invocation, Stop};
+use zetesis_validation::process::{self, Invocation};
 
 use super::{Error, file_sha256};
 use crate::config::{Configuration, System, VersionCheck};
+use crate::host::exited_zero;
 use crate::report::{Executable, SystemIdentity, VersionRecord};
 
 /// Bounds of a version command: it answers at once, in a few lines.
@@ -103,9 +104,7 @@ fn version(
             child.abandon()
         )));
     }
-    let ended = capture.stop() == Stop::Completed
-        && capture.exit().is_some_and(|exit| exit.code == Some(0));
-    if !ended {
+    if !exited_zero(&capture) {
         return Err(refused(
             "the command did not end with exit status 0".to_owned(),
         ));

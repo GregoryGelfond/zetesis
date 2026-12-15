@@ -15,7 +15,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use serde::Serialize;
-use zetesis_validation::process::{self, Invocation, Stop};
+use zetesis_validation::process::{self, Capture, Invocation, Stop};
 
 /// Where the host's own tools are looked up.
 pub const SYSTEM_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
@@ -123,9 +123,14 @@ fn probe(program: &str, arguments: &[&str]) -> Option<String> {
         }
         return None;
     }
-    let succeeded = capture.stop() == Stop::Completed
-        && capture.exit().is_some_and(|exit| exit.code == Some(0));
-    succeeded.then(|| first_line(capture.stdout())).flatten()
+    exited_zero(&capture)
+        .then(|| first_line(capture.stdout()))
+        .flatten()
+}
+
+/// Whether a bounded command ran to its end with exit status 0.
+pub(crate) fn exited_zero(capture: &Capture) -> bool {
+    capture.stop() == Stop::Completed && capture.exit().is_some_and(|exit| exit.code == Some(0))
 }
 
 /// The first line of `bytes`, trimmed, when it is UTF-8 and not empty.

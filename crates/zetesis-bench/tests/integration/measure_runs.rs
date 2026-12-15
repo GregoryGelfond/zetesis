@@ -376,6 +376,16 @@ fn a_failing_version_command_refuses_the_run() {
 }
 
 #[test]
+fn a_version_command_that_fails_refuses_the_run_whatever_it_prints() {
+    let repository = Repository::standard();
+    repository.system("s", "echo \"s 1.2.3\"\nexit 1");
+    assert!(matches!(
+        repository.measure(&versioned("1.2.3")),
+        Err(measure::Error::Version { .. })
+    ));
+}
+
+#[test]
 fn a_silent_version_command_refuses_the_run() {
     let repository = Repository::standard();
     repository.system("s", "exit 0");
