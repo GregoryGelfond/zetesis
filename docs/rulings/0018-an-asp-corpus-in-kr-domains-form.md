@@ -118,8 +118,8 @@ corpus is not yet what these messages ask:
    zetesis. Annotations are never stripped. elenctic counts distinct shown answer sets; where a
    recorded count is of models whose displays coincide (optimal ties with one display), that
    multiplicity stays a native check beside the annotation, and the README says which count each
-   states. A program without a completed verdict (a reference that timed out) is `unqualified`: it
-   keeps its id and evidence, has no contract and is in no qualified batch until a check completes. A per-file check runs elenctic
+   states. Every registered program has a contract, and there is no status for a program without
+   one (rule 10); a check that is cut at a time limit is undecided, never passed. A per-file check runs elenctic
    with `--root corpus`, since an instance includes files from `domains/` and `shared/`.
 6. **Items taken from other sources are the corpus's copies.** Programs taken from kr-domains, clingo's
    tests, Vaelii's examples or any source added later are placed in the tree like any other and may be edited as the corpus
@@ -205,10 +205,12 @@ corpus is not yet what these messages ask:
   programs' other old places leave the tree; their paths stay in the index as aliases.
 - The generated and reconstructed programs become a few short domain models with instances over
   shared graphs.
-- Ids: workloads whose bytes change retire to their named replacements; workloads without ids are
-  registered with their historical panel positions; the 0.9.0 report names resolve.
-- The solver work of 0.10.0 starts after the corpus is complete: every workload has an id, and every
-  workload the fresh baseline needs is runnable or has the owner's recorded exception.
+- Ids: workloads whose bytes change retire to their named replacements; an old path or name
+  resolves through the registry where it has one; a record published before 0.10.0 stays as
+  published (rule 10).
+- The solver work of 0.10.0 starts after the corpus is complete under rule 10: every runnable
+  program has an id and every live id is in `comprehensive`. A 0.9.0 workload without a counterpart
+  is named in the checkpoint report and blocks nothing.
 
 ## 0.9.0 compatibility
 
@@ -241,3 +243,6 @@ the CLI's solving behaviour are not affected.
    answer set; a program that has one states it through `@count` and a comment. The campaign manifests
    under `examples/` still repeat the contracts now in the headers, and seal the bytes, until batches
    replace them (rule 8).
+4. Rule 10 asks a run to name its commit. The report of `zetesis-corpus test --json` names the
+   executable, the index and each file by digest, and no commit yet; it gains that field with the
+   bench's build record, before 0.10.0.

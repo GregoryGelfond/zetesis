@@ -821,3 +821,23 @@ is answered by that section's finding 1: the charge is new and intended.
 
 Review counts for this branch: 271 caught, 3 slipped so far.
 
+
+## 23. `perf/clingo6-lessons/wp-01-corpus-rule-10`
+
+- Rule 10 of ruling 0018 as ruled, and `zetesis-corpus check` holding the
+  batch `comprehensive` to the live ids.
+- One review, of `2262d197e`: 3 P2, 2 P3. No must-fix, so no re-review.
+- P2, the ruling's consequences still asked for historical panel positions
+  and for an owner's exception: fixed; they now state rule 10.
+- P2, rule 5 still named an `unqualified` status that rule 10 removes:
+  fixed.
+- P2, rule 10 asks a run to name its commit and the report of
+  `zetesis-corpus test --json` names none: recorded as implementation note 4
+  of the ruling; the field comes with the bench's build record.
+- P3, the refusal said "it lists every live id" of a batch that does not:
+  fixed to "it must list every live id".
+- P3, the test of the ten named ids accepted a wrong list and a wrong count:
+  fixed; it compares the whole line.
+- The five findings are counted as caught.
+
+Review counts for this branch: 276 caught, 3 slipped so far.

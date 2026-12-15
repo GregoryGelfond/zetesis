@@ -307,7 +307,7 @@ impl fmt::Display for Error {
             ),
             Self::Unbatched { ids } => write!(
                 formatter,
-                "{} does not list {}; it lists every live id",
+                "{} does not list {}; it must list every live id",
                 batch_path(COMPREHENSIVE),
                 bounded(ids)
             ),
@@ -654,7 +654,7 @@ fn complete(live: &BTreeSet<&str>, comprehensive: Option<&[String]>) -> Result<(
     let Some(listed) = comprehensive else {
         return Err(Error::Batch {
             path: batch_path(COMPREHENSIVE),
-            detail: "absent; this batch lists every live id".to_owned(),
+            detail: "absent; it must list every live id".to_owned(),
         });
     };
     let listed: BTreeSet<&str> = listed.iter().map(String::as_str).collect();

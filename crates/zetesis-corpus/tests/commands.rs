@@ -64,7 +64,7 @@ fn check_refuses_and_names_a_live_id_missing_from_comprehensive() {
     assert_eq!(
         stderr,
         "zetesis-corpus: corpus/batches/comprehensive.json does not list t/b; \
-         it lists every live id\n"
+         it must list every live id\n"
     );
 }
 
@@ -75,6 +75,7 @@ fn check_refuses_a_corpus_without_the_comprehensive_batch() {
     let (status, stderr) = refusal(directory.path());
     assert_eq!(status, Some(2));
     assert!(stderr.contains(COMPREHENSIVE), "{stderr}");
+    assert!(stderr.contains("absent; it must list"), "{stderr}");
 }
 
 #[test]
@@ -88,9 +89,15 @@ fn check_names_ten_missing_ids_and_counts_the_rest() {
     list_in_comprehensive(directory.path(), &[]);
     let (status, stderr) = refusal(directory.path());
     assert_eq!(status, Some(2));
-    assert!(stderr.contains("t/p09"), "{stderr}");
-    assert!(!stderr.contains("t/p10"), "{stderr}");
-    assert!(stderr.contains("2 more"), "{stderr}");
+    let first_ten: Vec<String> = names[..10].iter().map(|name| format!("t/{name}")).collect();
+    assert_eq!(
+        stderr,
+        format!(
+            "zetesis-corpus: {COMPREHENSIVE} does not list {} and 2 more; \
+             it must list every live id\n",
+            first_ten.join(", ")
+        )
+    );
 }
 
 #[test]
