@@ -1,0 +1,128 @@
+//! `zetesis-bench measure FILE` maps a run file to a run and its views.
+
+use std::process::{Command, Output};
+
+use crate::measure_support::{Repository, run_file};
+
+/// Run `zetesis-bench measure` with `arguments` at the repository's root,
+/// its fake systems first on `PATH`, after writing `run` to `run.toml`.
+fn measure(repository: &Repository, run: &str, arguments: &[&str]) -> Output {
+    std::fs::write(repository.root().join("run.toml"), run).unwrap();
+    let path = format!("{}:/usr/bin:/bin", repository.root().join("bin").display());
+    Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
+        .args(["measure", "run.toml"])
+        .args(arguments)
+        .current_dir(repository.root())
+        .env("PATH", path)
+        .output()
+        .unwrap()
+}
+
+fn unchecked_run(repository: &Repository) -> String {
+    let body = repository.logging("s", "exit 0");
+    repository.system("s", &body);
+    run_file("rounds = 1", &[("s", "none")])
+}
+
+#[test]
+fn a_complete_run_exits_zero() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(0));
+}
+
+#[test]
+fn the_summary_labels_one_round_a_screen() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    let output = measure(&repository, &run, &[]);
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.starts_with("1 measured round: a screen"), "{text}");
+}
+
+#[test]
+fn json_prints_the_report() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    let output = measure(&repository, &run, &["--json"]);
+    let document: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(document["schema"], "zetesis-bench-report");
+}
+
+#[test]
+fn a_report_is_written_to_its_new_file() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    measure(&repository, &run, &["--report", "report.json"]);
+    let bytes = std::fs::read(repository.root().join("report.json")).unwrap();
+    let document: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(document["observations"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn the_summary_names_the_written_report() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    let output = measure(&repository, &run, &["--report", "report.json"]);
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.ends_with("report: report.json\n"), "{text}");
+}
+
+#[test]
+fn an_existing_report_is_refused_before_any_process_runs() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    std::fs::write(repository.root().join("report.json"), "kept").unwrap();
+    let output = measure(&repository, &run, &["--report", "report.json"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(repository.log().is_empty());
+}
+
+#[test]
+fn an_existing_report_is_kept() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = unchecked_run(&repository);
+    std::fs::write(repository.root().join("report.json"), "kept").unwrap();
+    measure(&repository, &run, &["--report", "report.json"]);
+    let kept = std::fs::read_to_string(repository.root().join("report.json")).unwrap();
+    assert_eq!(kept, "kept");
+}
+
+#[test]
+fn a_claim_run_is_refused_with_its_reason() {
+    let repository = Repository::new(60, 1 << 20);
+    let run = run_file("rounds = 3\nclaim = true", &[("s", "none")]);
+    let output = measure(&repository, &run, &[]);
+    let diagnostics = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(diagnostics.contains("build record"), "{diagnostics}");
+}
+
+#[test]
+fn a_refused_run_file_in_json_prints_a_failure_document() {
+    let repository = Repository::new(60, 1 << 20);
+    let output = measure(&repository, "rounds = 1", &["--json"]);
+    let document: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(document["error"]["kind"], "configuration");
+}
+
+#[test]
+fn a_missing_run_file_exits_two() {
+    let repository = Repository::new(60, 1 << 20);
+    let output = Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
+        .args(["measure", "absent.toml"])
+        .current_dir(repository.root())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+}
+
+#[test]
+fn the_help_says_measure_replaces_run() {
+    let output = Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
+        .args(["measure", "--help"])
+        .output()
+        .unwrap();
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("replaces `run`"), "{help}");
+}

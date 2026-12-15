@@ -1,0 +1,23 @@
+# The panel batch, at its measured sizes: zetesis at one worker beside
+# clingo 5.8.3, the reference. Run it from the repository root:
+#   zetesis-bench measure bench/panel.toml --report REPORT.json
+
+batch = "panel"
+rounds = 3
+warmups = 0
+reference = "clingo"
+
+[[system]]
+name = "zetesis-t1"
+command = ["zetesis", "solve", "{program}", "--threads", "1",
+           "--backend", "cpu", "--all", "--json"]
+reads = "zetesis-json"
+version = ["zetesis", "--version"]
+
+[[system]]
+name = "clingo"
+command = ["clingo", "{program}", "--models=0", "--opt-mode=optN",
+           "--outf=2"]
+reads = "clingo-json"
+version = ["clingo", "--version"]
+expect_version = "5.8.3"

@@ -1,7 +1,7 @@
 [package]
 name = "zetesis-bench"
 version.workspace = true
-description = "Measure zetesis on its benchmark suite, beside clingo when there is one, and compare saved runs."
+description = "Measure ASP systems on a corpus batch, or zetesis on its benchmark suite, and compare saved runs."
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
