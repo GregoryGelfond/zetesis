@@ -28,31 +28,30 @@ const INTERRUPTION_KINDS: [&str; 8] = [
 
 pub(super) fn stopped(text: &str) -> Result<Stopped, Error> {
     let document: Json = serde_json::from_str(text).map_err(Error::Json)?;
-    if !super::is_native_document(&document) {
-        return Err(invalid(
-            Issue::MalformedField,
-            "unsupported native JSON schema",
-        ));
-    }
-    let outcome = &document["outcome"];
+    Ok(match ending_stop(&document)? {
+        "deadline" => Stopped::Deadline,
+        code => Stopped::Interrupted { code: code.into() },
+    })
+}
+
+/// The code of the stop that ended the run `document` reports, when the
+/// document is a coherent record of a stopped run.
+fn ending_stop(document: &Json) -> Result<&str, Error> {
+    let outcome = super::native_outcome(document)?;
     status(outcome)?;
     let publication = publication_stop(outcome)?;
     let completion = completion(outcome)?;
     let search = interruption(outcome, completion, publication.is_some())?;
-    counts(&document)?;
+    counts(document)?;
     optimization(outcome, completion)?;
-    statistics(&document)?;
+    statistics(document)?;
     // Publication drains checked answers after the search stops, so a
     // publication stop is the one that ended the run.
-    let code = publication.or(search).ok_or_else(|| {
+    publication.or(search).ok_or_else(|| {
         invalid(
             Issue::Contradiction,
             "incomplete native outcome reports no stop",
         )
-    })?;
-    Ok(match code {
-        "deadline" => Stopped::Deadline,
-        code => Stopped::Interrupted { code: code.into() },
     })
 }
 

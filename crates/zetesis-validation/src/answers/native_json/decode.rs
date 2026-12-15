@@ -9,14 +9,25 @@ use crate::answers::{Error, Issue, Resource, check, invalid};
 
 pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> {
     let document: Json = serde_json::from_str(text).map_err(Error::Json)?;
-    let schema = document["schema"].as_u64();
-    if !super::is_native_document(&document) {
-        return Err(invalid(
-            Issue::MalformedField,
-            "unsupported native JSON schema",
-        ));
-    }
-    let outcome = &document["outcome"];
+    let outcome = complete_outcome(&document)?;
+    let raw = values::array(&document["models"], "native model records")?;
+    check(Resource::Witnesses, limits.report.max_witnesses, raw.len())?;
+    let (published, verified_models, checked) = reconciled_counts(outcome, raw)?;
+    let costs = optimum(outcome, published, verified_models, limits)?;
+    let records = decoded_records(raw, document["schema"].as_u64(), costs.as_deref(), limits)?;
+    Ok(NativeAnswers {
+        records,
+        verified_models,
+        checked,
+        costs,
+    })
+}
+
+/// The outcome of a native document of a supported schema whose search and
+/// publication both completed: exhausted, decided, with no error, no
+/// interruption and no publication stop.
+fn complete_outcome(document: &Json) -> Result<&Json, Error> {
+    let outcome = super::native_outcome(document)?;
     if outcome["completion"] != "exhausted"
         || outcome["coverage"] != "exhausted"
         || !matches!(
@@ -32,14 +43,20 @@ pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> 
             "native outcome did not complete publication and enumeration",
         ));
     }
-    let raw = values::array(&document["models"], "native model records")?;
-    check(Resource::Witnesses, limits.report.max_witnesses, raw.len())?;
+    Ok(outcome)
+}
+
+/// The outcome's published, verified and checked counts, when they agree
+/// with the `raw` records and with the status: one record per published
+/// model, every published model verified and every verified one checked,
+/// and records exactly when the outcome is satisfiable.
+fn reconciled_counts(outcome: &Json, raw: &[Json]) -> Result<(u64, u64, u64), Error> {
     let published = values::unsigned(&outcome["published_models"], "native published models")?;
-    let verified_models = values::unsigned(&outcome["verified_models"], "native verified models")?;
+    let verified = values::unsigned(&outcome["verified_models"], "native verified models")?;
     let checked = values::unsigned(&outcome["checked"], "native checked candidates")?;
     if usize::try_from(published).ok() != Some(raw.len())
-        || checked < verified_models
-        || verified_models < published
+        || checked < verified
+        || verified < published
         || (outcome["status"] == "satisfiable") == raw.is_empty()
     {
         return Err(invalid(
@@ -47,7 +64,17 @@ pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> 
             "native model/status/publication counts",
         ));
     }
-    let costs = optimum(outcome, published, verified_models, limits)?;
+    Ok((published, verified, checked))
+}
+
+/// The `raw` records decoded in order: each numbered by its place, read in
+/// its schema's form, and scored with the document's final `costs`.
+fn decoded_records(
+    raw: &[Json],
+    schema: Option<u64>,
+    costs: Option<&[(i32, i64)]>,
+    limits: Limits,
+) -> Result<Vec<ModelRecord>, Error> {
     let mut records = Vec::new();
     records
         .try_reserve_exact(raw.len())
@@ -67,7 +94,7 @@ pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> 
         } else {
             spelled_record(&raw["model"], limits, &mut count)?
         };
-        if record.costs != costs {
+        if record.costs.as_deref() != costs {
             return Err(invalid(
                 Issue::Contradiction,
                 "native record differs from its final optimum",
@@ -75,12 +102,7 @@ pub(super) fn parse(text: &str, limits: Limits) -> Result<NativeAnswers, Error> 
         }
         records.push(record);
     }
-    Ok(NativeAnswers {
-        records,
-        verified_models,
-        checked,
-        costs,
-    })
+    Ok(records)
 }
 
 fn optimum(

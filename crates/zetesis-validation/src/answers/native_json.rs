@@ -212,6 +212,18 @@ pub(crate) fn is_native_document(document: &serde_json::Value) -> bool {
     matches!(document["schema"].as_u64(), Some(1..=3)) && document["format"] == "zetesis"
 }
 
+/// The outcome of `document`, when it is a native document of a supported
+/// schema ([`is_native_document`]).
+fn native_outcome(document: &serde_json::Value) -> Result<&serde_json::Value, Error> {
+    if !is_native_document(document) {
+        return Err(invalid(
+            Issue::MalformedField,
+            "unsupported native JSON schema",
+        ));
+    }
+    Ok(&document["outcome"])
+}
+
 /// Decode native JSON schema 3 or 2, whose records agree, or schema 1 as the
 /// executables before them wrote it, with exhausted coverage, no publication
 /// stop and a successful outcome; the older form is
