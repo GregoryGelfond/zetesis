@@ -1,28 +1,220 @@
-//! The host's identity is read through `std` and bounded system tools.
+//! A host's identity is read from what its own tools and files say. The
+//! reading is checked on fixtures of known and missing outputs, so that it
+//! does not depend on the machine the tests run on.
 
-use zetesis_bench::host::Host;
+use zetesis_bench::host::{Host, LinuxProbes, MacosProbes};
 
-#[test]
-fn the_host_names_its_kernel_release() {
-    assert!(Host::read().kernel_release.is_some());
+use crate::support::table::assert_rows;
+
+/// What a Mac's tools print, each line with its newline.
+fn mac() -> MacosProbes {
+    MacosProbes {
+        uname_release: Some("25.2.0\n".into()),
+        product_name: Some("macOS\n".into()),
+        product_version: Some("26.2\n".into()),
+        hw_model: Some("Mac16,8\n".into()),
+        cpu_brand_string: Some("Apple M4 Pro\n".into()),
+        hw_logicalcpu: Some("14\n".into()),
+        hw_memsize: Some("51539607552\n".into()),
+    }
+}
+
+/// The host that [`mac`]'s outputs identify.
+fn mac_host() -> Host {
+    Host {
+        operating_system: Some("macOS".into()),
+        operating_system_version: Some("26.2".into()),
+        kernel_release: Some("25.2.0".into()),
+        machine_model: Some("Mac16,8".into()),
+        processor: Some("Apple M4 Pro".into()),
+        logical_cores: Some(14),
+        memory_bytes: Some(51_539_607_552),
+    }
+}
+
+/// What a Linux host's files and `uname -r` say: two processors whose
+/// `/proc/cpuinfo` names them, and an `os-release` with quoted values.
+fn linux() -> LinuxProbes {
+    LinuxProbes {
+        uname_release: Some("6.12.48-1-amd64\n".into()),
+        os_release: Some(
+            "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n\
+             NAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nID=debian\n"
+                .into(),
+        ),
+        dmi_product_name: Some("Example Model 1\n".into()),
+        cpuinfo: Some(
+            "processor\t: 0\nmodel name\t: Example CPU @ 3.00GHz\n\n\
+             processor\t: 1\nmodel name\t: Example CPU @ 3.00GHz\n"
+                .into(),
+        ),
+        meminfo: Some("MemTotal:       32507112 kB\nMemFree:         1048576 kB\n".into()),
+    }
+}
+
+/// The host that [`linux`]'s outputs identify.
+fn linux_host() -> Host {
+    Host {
+        operating_system: Some("Debian GNU/Linux".into()),
+        operating_system_version: Some("13".into()),
+        kernel_release: Some("6.12.48-1-amd64".into()),
+        machine_model: Some("Example Model 1".into()),
+        processor: Some("Example CPU @ 3.00GHz".into()),
+        logical_cores: Some(2),
+        memory_bytes: Some(32_507_112 * 1024),
+    }
+}
+
+/// `fixture` once `change` is made to it.
+fn with<Fixture>(mut fixture: Fixture, change: impl FnOnce(&mut Fixture)) -> Fixture {
+    change(&mut fixture);
+    fixture
 }
 
 #[test]
-fn the_host_names_its_memory() {
-    assert!(Host::read().memory_bytes.is_some_and(|bytes| bytes > 0));
+fn a_mac_is_identified_by_what_its_tools_print() {
+    assert_eq!(mac().host(), mac_host());
+}
+
+// A tool that could not be run, or whose first line is empty or not the
+// number expected, leaves its field absent and no other.
+#[test]
+fn each_mac_output_that_cannot_be_read_is_absent_as_tabled() {
+    let rows = [
+        (
+            "no uname -r",
+            with(mac(), |p| p.uname_release = None),
+            with(mac_host(), |h| h.kernel_release = None),
+        ),
+        (
+            "no product name",
+            with(mac(), |p| p.product_name = None),
+            with(mac_host(), |h| h.operating_system = None),
+        ),
+        (
+            "a blank product name",
+            with(mac(), |p| p.product_name = Some("\n".into())),
+            with(mac_host(), |h| h.operating_system = None),
+        ),
+        (
+            "no product version",
+            with(mac(), |p| p.product_version = None),
+            with(mac_host(), |h| h.operating_system_version = None),
+        ),
+        (
+            "no hw.model",
+            with(mac(), |p| p.hw_model = None),
+            with(mac_host(), |h| h.machine_model = None),
+        ),
+        (
+            "no brand string",
+            with(mac(), |p| p.cpu_brand_string = None),
+            with(mac_host(), |h| h.processor = None),
+        ),
+        (
+            "no hw.logicalcpu",
+            with(mac(), |p| p.hw_logicalcpu = None),
+            with(mac_host(), |h| h.logical_cores = None),
+        ),
+        (
+            "a count that is not a number",
+            with(mac(), |p| p.hw_logicalcpu = Some("fourteen\n".into())),
+            with(mac_host(), |h| h.logical_cores = None),
+        ),
+        (
+            "no hw.memsize",
+            with(mac(), |p| p.hw_memsize = None),
+            with(mac_host(), |h| h.memory_bytes = None),
+        ),
+        (
+            "an empty hw.memsize",
+            with(mac(), |p| p.hw_memsize = Some(String::new())),
+            with(mac_host(), |h| h.memory_bytes = None),
+        ),
+    ];
+    assert_rows(rows.map(|(row, probes, expected)| (row, probes.host(), expected)));
 }
 
 #[test]
-fn the_host_names_its_operating_system() {
-    assert!(Host::read().operating_system.is_some());
+fn a_linux_host_is_identified_by_what_its_files_say() {
+    assert_eq!(linux().host(), linux_host());
 }
 
+// A file that could not be read, or that lacks the value or holds one that
+// cannot be read, leaves absent the fields read from it and no other.
 #[test]
-fn the_host_counts_its_logical_cores() {
-    assert!(Host::read().logical_cores.is_some_and(|cores| cores > 0));
+fn each_linux_output_that_cannot_be_read_is_absent_as_tabled() {
+    let unnamed_system = "NAME=\"\"\nID=debian\n";
+    let unnamed_processor = "processor\t: 0\nBogoMIPS\t: 50.00\n";
+    let uncounted_processor = "model name\t: Example CPU @ 3.00GHz\n";
+    let overflowing_total = format!("MemTotal: {} kB\n", u64::MAX);
+    let no_system = |h: &mut Host| (h.operating_system, h.operating_system_version) = (None, None);
+    let no_processor = |h: &mut Host| (h.processor, h.logical_cores) = (None, None);
+    let one_unnamed = |h: &mut Host| (h.processor, h.logical_cores) = (None, Some(1));
+    let rows = [
+        (
+            "no uname -r",
+            with(linux(), |p| p.uname_release = None),
+            with(linux_host(), |h| h.kernel_release = None),
+        ),
+        (
+            "no os-release",
+            with(linux(), |p| p.os_release = None),
+            with(linux_host(), no_system),
+        ),
+        (
+            "an os-release with an empty name and no version",
+            with(linux(), |p| p.os_release = Some(unnamed_system.into())),
+            with(linux_host(), no_system),
+        ),
+        (
+            "no product name",
+            with(linux(), |p| p.dmi_product_name = None),
+            with(linux_host(), |h| h.machine_model = None),
+        ),
+        (
+            "a blank product name",
+            with(linux(), |p| p.dmi_product_name = Some(" \n".into())),
+            with(linux_host(), |h| h.machine_model = None),
+        ),
+        (
+            "no cpuinfo",
+            with(linux(), |p| p.cpuinfo = None),
+            with(linux_host(), no_processor),
+        ),
+        (
+            "a cpuinfo that names no processor model",
+            with(linux(), |p| p.cpuinfo = Some(unnamed_processor.into())),
+            with(linux_host(), one_unnamed),
+        ),
+        (
+            "a cpuinfo that lists no processor",
+            with(linux(), |p| p.cpuinfo = Some(uncounted_processor.into())),
+            with(linux_host(), |h| h.logical_cores = None),
+        ),
+        (
+            "no meminfo",
+            with(linux(), |p| p.meminfo = None),
+            with(linux_host(), |h| h.memory_bytes = None),
+        ),
+        (
+            "a total without its unit",
+            with(linux(), |p| p.meminfo = Some("MemTotal: 32507112\n".into())),
+            with(linux_host(), |h| h.memory_bytes = None),
+        ),
+        (
+            "a total whose bytes are not a u64",
+            with(linux(), |p| p.meminfo = Some(overflowing_total)),
+            with(linux_host(), |h| h.memory_bytes = None),
+        ),
+    ];
+    assert_rows(rows.map(|(row, probes, expected)| (row, probes.host(), expected)));
 }
 
+// What the probes print differs from machine to machine; that the host's
+// own probes are run and read is what holds on every supported host.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
-fn the_host_names_its_processor() {
-    assert!(Host::read().processor.is_some());
+fn this_host_is_read_through_its_own_probes() {
+    assert!(Host::read().memory_bytes.is_some());
 }

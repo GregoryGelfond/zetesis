@@ -10,7 +10,6 @@ mod measure_clingo;
 mod measure_command;
 mod measure_config;
 mod measure_errors;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_host;
 mod measure_plan;
 mod measure_reader;
