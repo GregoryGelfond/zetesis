@@ -56,6 +56,15 @@ fn faults_with_core_linked_as(link: &str) -> Vec<Fault> {
         &format!("{link} defines"),
     ))
 }
+/// Require that `link`, where chapter 1 links `Core`, places no module: the
+/// one fault is that `Core` is in no chapter.
+#[track_caller]
+fn assert_places_no_module(link: &str) {
+    assert_eq!(
+        faults_with_core_linked_as(link),
+        [unplaced("Zetesis/Core.lean")]
+    );
+}
 fn unplaced(module: &str) -> Fault {
     Fault::Unplaced(module.into())
 }
@@ -104,24 +113,15 @@ fn a_heading_without_a_number_opens_no_chapter() {
 }
 #[test]
 fn a_link_without_its_opening_bracket_places_no_module() {
-    assert_eq!(
-        faults_with_core_linked_as("Core](../Zetesis/Core.lean)"),
-        [unplaced("Zetesis/Core.lean")]
-    );
+    assert_places_no_module("Core](../Zetesis/Core.lean)");
 }
 #[test]
 fn a_link_without_a_text_places_no_module() {
-    assert_eq!(
-        faults_with_core_linked_as("[](../Zetesis/Core.lean)"),
-        [unplaced("Zetesis/Core.lean")]
-    );
+    assert_places_no_module("[](../Zetesis/Core.lean)");
 }
 #[test]
 fn a_link_inside_inline_code_places_no_module() {
-    assert_eq!(
-        faults_with_core_linked_as("`[Core](../Zetesis/Core.lean)`"),
-        [unplaced("Zetesis/Core.lean")]
-    );
+    assert_places_no_module("`[Core](../Zetesis/Core.lean)`");
 }
 #[test]
 fn a_link_after_inline_code_places_its_module() {

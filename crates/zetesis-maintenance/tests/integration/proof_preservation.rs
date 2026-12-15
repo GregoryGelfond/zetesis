@@ -84,6 +84,17 @@ fn compare(
     compare_records(&earlier(), later, renames, exceptions)
 }
 /// Compare with an empty rename map and an empty exception list.
+/// The refusal of a later record that is [`earlier`] with `audit` for its
+/// audit.
+fn refusal_with_later_audit(audit: &str) -> String {
+    let mut later = earlier();
+    later.audit = audit.as_bytes().to_vec();
+    refusal(compare_plainly(&later))
+}
+/// Compare [`earlier`] with itself under a rename map.
+fn compare_unchanged(renames: &Value) -> Verdict {
+    compare(&earlier(), renames, &json!([])).unwrap()
+}
 fn compare_plainly(later: &Files) -> Result<Verdict, zetesis_maintenance::Error> {
     compare(later, &json!({}), &json!([]))
 }
@@ -258,18 +269,12 @@ fn a_shared_name_is_the_loss_whatever_its_axioms() {
 #[test]
 fn a_rename_of_no_earlier_theorem_takes_no_name() {
     let renames = json!({"Zetesis.A.older": "Zetesis.A.plain"});
-    assert_eq!(
-        compare(&earlier(), &renames, &json!([])).unwrap(),
-        kept(2, 0, 0)
-    );
+    assert_eq!(compare_unchanged(&renames), kept(2, 0, 0));
 }
 #[test]
 fn an_unused_rename_of_a_present_theorem_takes_no_name() {
     let renames = json!({"Zetesis.A.plain": "Zetesis.A.extensional"});
-    assert_eq!(
-        compare(&earlier(), &renames, &json!([])).unwrap(),
-        kept(2, 0, 0)
-    );
+    assert_eq!(compare_unchanged(&renames), kept(2, 0, 0));
 }
 #[test]
 fn a_dropped_axiom_preserves_the_theorem() {
@@ -397,23 +402,19 @@ fn every_loss_is_reported_in_one_verdict() {
 }
 #[test]
 fn an_indexed_theorem_without_an_audit_entry_is_refused() {
-    let mut later = earlier();
-    later.audit = b"'Zetesis.A.plain' does not depend on any axioms\n".to_vec();
     assert_eq!(
-        refusal(compare_plainly(&later)),
+        refusal_with_later_audit("'Zetesis.A.plain' does not depend on any axioms\n"),
         "later record: index and audit name different theorems"
     );
 }
 #[test]
 fn a_theorem_audited_twice_in_the_later_record_is_refused() {
     // The two entries disagree; keeping the last would hide the axiom.
-    let mut later = earlier();
-    later.audit = b"'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
+    let audit = "'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
         'Zetesis.A.plain' does not depend on any axioms\n\
-        'Zetesis.A.extensional' depends on axioms: [propext]\n"
-        .to_vec();
+        'Zetesis.A.extensional' depends on axioms: [propext]\n";
     assert_eq!(
-        refusal(compare_plainly(&later)),
+        refusal_with_later_audit(audit),
         "later record: repeated theorem in the audit: Zetesis.A.plain"
     );
 }
