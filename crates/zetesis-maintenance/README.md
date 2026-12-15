@@ -161,6 +161,32 @@ read bytes; executable reads admit 256 MiB each. These bounds do not describe RS
 Synthetic producer controls exercise real bounded child ownership and publication
 failure paths with declared stand-ins, and make no claim of Lean acceptance.
 
+## Compare with an earlier proof record
+
+`proofs::preservation::preserved` decides whether a later theorem index and
+axiom audit keep every theorem of an earlier pair. Each earlier qualified name
+must be in the later index, or reach one through
+[proofs/renames.json](../../proofs/renames.json), an object from each retired
+name to its successor. There the theorem may depend only on its earlier axioms
+and on those that
+[proofs/axiom-exceptions.json](../../proofs/axiom-exceptions.json) admits for
+it: an array of `{"name", "axioms", "reason"}` entries, each naming a theorem of
+the later index with a reason that is not blank. Added theorems, moved
+declarations and dropped axioms lose nothing. A refusal counts the losses and
+names each lost theorem.
+
+```sh
+scripts/proofs-preserved.sh <earlier-commit>
+```
+
+The script reads the earlier commit's two files with `git show` and compares
+them with the working tree's records, rename map and exception list through the
+`proof-preserved` command. The operation is a pure function of six file
+contents. It does not run Lean, and it does not compare statements: a theorem
+restated under its old name passes. `scripts/check.sh proofs` does not run it,
+because that gate checks one commit and names no earlier one; run it on a proof
+branch against the commit the branch started from.
+
 ## Current manual libraries
 
 `book::select` reads one bounded Cargo JSON stream, requires successful completion
