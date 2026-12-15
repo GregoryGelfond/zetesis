@@ -252,6 +252,11 @@ fn proof_preserved(files: &Comparison) -> Result<Vec<u8>, Error> {
             exceptions: &read(&files.exceptions)?,
         },
     )?;
+    preservation_report(verdict)
+}
+/// What the comparison prints for `verdict`: the counts of what is kept, or
+/// the losses as its failure.
+fn preservation_report(verdict: Verdict) -> Result<Vec<u8>, Error> {
     match verdict {
         Verdict::Preserved(kept) => Ok(format!(
             "Proof preservation: PASS: {} theorems kept; {} by rename; {} by axiom exception\n",
