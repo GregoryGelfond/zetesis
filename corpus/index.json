@@ -7917,6 +7917,38 @@
         "kind": "authored"
       },
       "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat",
+      "program": "corpus/instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
     }
   ],
   "included": [
@@ -9288,6 +9320,12 @@
       "origin": {
         "kind": "generated",
         "generator": "examples/vaelii-reconstructed/gen.py at 830f3c61f, seed 20261117: graphs shaped like the Vaelii comparison rows, not Vaelii artifacts; recast once as vertex/1, edge/3 with weight 1 and label/2"
+      }
+    },
+    {
+      "path": "corpus/shared/graphs/rectangle.lp",
+      "origin": {
+        "kind": "authored"
       }
     },
     {
