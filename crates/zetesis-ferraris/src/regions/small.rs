@@ -95,12 +95,6 @@ pub struct SmallPolicy {
     /// build and search their own encoding, multiplying its memory by the
     /// worker count and repeating its work.
     pub main_only: bool,
-    /// Nanoseconds per formula node the walker must have walked since its
-    /// first region offered to the learned search before it reads the shape
-    /// and builds the clausal encoding (0: at once). Both cost about linear
-    /// time in the theory's nodes, so a walk that ends sooner never pays
-    /// for them, and one that runs on spends at most about as long again.
-    pub amortize: usize,
     /// The learned search yields to idle parallel peers: it starts no
     /// search while one waits, and a running search ends as spent when one
     /// starts waiting, so the walker splits its region for them.
@@ -195,10 +189,6 @@ impl Refinements {
     }
 }
 
-/// The measured shape-and-encoding cost per formula node, in nanoseconds,
-/// that [`SmallPolicy::measured`] amortizes.
-const AMORTIZE_NANOS_PER_NODE: usize = 1500;
-
 /// No enumeration reads more than `2^22` completions.
 pub(crate) const ENUMERATION_CEILING: usize = 22;
 
@@ -234,7 +224,6 @@ impl SmallPolicy {
             learn_after: 0,
             density: 32,
             main_only: true,
-            amortize: AMORTIZE_NANOS_PER_NODE,
             yield_idle: true,
             refinements: Refinements::MEASURED,
             steer_yield: 100,
@@ -286,7 +275,6 @@ impl SmallPolicy {
                 "after" => policy.learn_after = parsed,
                 "density" => policy.density = parsed,
                 "main" => policy.main_only = parsed > 0,
-                "amortize" => policy.amortize = parsed,
                 "idle" => policy.yield_idle = parsed > 0,
                 "minimize" => {
                     policy.refinements = policy.refinements.with(Refinements::MINIMIZE, parsed > 0);
@@ -414,9 +402,6 @@ pub struct SmallStatistics {
     /// Regions the theory's shape (matching or density) kept from the
     /// learned search.
     pub shape_declined: u64,
-    /// Regions offered before the walk had run long enough to amortize the
-    /// shape and encoding.
-    pub deferred: u64,
     /// Regions not searched, and searches ended, because a parallel peer
     /// was idle.
     pub yielded: u64,
@@ -516,12 +501,7 @@ pub(crate) struct SmallScratch {
 impl Drop for SmallScratch {
     fn drop(&mut self) {
         let s = &self.statistics;
-        if (s.enumerated > 0
-            || s.learned > 0
-            || s.cached > 0
-            || s.shape_declined > 0
-            || s.deferred > 0)
-            && reports()
+        if (s.enumerated > 0 || s.learned > 0 || s.cached > 0 || s.shape_declined > 0) && reports()
         {
             eprintln!("zetesis-small-regions {s:?}");
         }
@@ -1480,29 +1460,14 @@ impl SmallScratch {
     }
 
     /// Whether the learned search may read the next offered region: past
-    /// the deferral, outside dense and matching-shaped theories, and through
-    /// the yield gate.
+    /// `learn_after` offers, outside dense and matching-shaped theories, and
+    /// through the yield gate.
     fn learn_admits<Q: Quota + ?Sized>(
         &mut self,
         theory: &Theory,
         producers: Option<&Producers>,
         policy: &SmallPolicy,
         work: &mut Meter<'_, Q>,
-    ) -> Result<bool, Failure<Q::Error>> {
-        self.learn_admits_with_elapsed(theory, producers, policy, work, |started| {
-            saturate(started.elapsed().as_nanos())
-        })
-    }
-
-    /// Keep clock acquisition at the admission boundary; tests supply elapsed
-    /// time without sleeping or changing the measured policy.
-    fn learn_admits_with_elapsed<Q: Quota + ?Sized>(
-        &mut self,
-        theory: &Theory,
-        producers: Option<&Producers>,
-        policy: &SmallPolicy,
-        work: &mut Meter<'_, Q>,
-        elapsed: impl FnOnce(Instant) -> u64,
     ) -> Result<bool, Failure<Q::Error>> {
         if policy.main_only
             && !*self
@@ -1526,21 +1491,7 @@ impl SmallScratch {
             self.statistics.yielded += 1;
             return Ok(false);
         }
-        let first_offer = *self.first_offer.get_or_insert_with(Instant::now);
-        if policy.amortize > 0
-            && self
-                .shape
-                .as_ref()
-                .is_none_or(|shape| !shape.theory.same_instance(theory))
-        {
-            let cost = u64::try_from(nodes)
-                .unwrap_or(u64::MAX)
-                .saturating_mul(policy.amortize as u64);
-            if elapsed(first_offer) < cost {
-                self.statistics.deferred += 1;
-                return Ok(false);
-            }
-        }
+        self.first_offer.get_or_insert_with(Instant::now);
         let Some(shape) = self.shape(theory, producers, work)? else {
             return Ok(false);
         };
@@ -1561,8 +1512,8 @@ impl SmallScratch {
 
     /// Whether the walker may run its one eager root probe now: the walker
     /// the learned search belongs to, outside dense and matching-shaped
-    /// theories, past the encoding's amortization. Idle peers do not hold
-    /// it back: the completion it finds is what they will walk toward.
+    /// theories. Idle peers do not hold it back: the completion it finds is
+    /// what they will walk toward.
     fn probe_admits<Q: Quota + ?Sized>(
         &mut self,
         theory: &Theory,
@@ -1581,20 +1532,7 @@ impl SmallScratch {
         if policy.density > 0 && nodes > policy.density.saturating_mul(theory.atom_count().max(1)) {
             return Ok(false);
         }
-        let first_offer = *self.first_offer.get_or_insert_with(Instant::now);
-        if policy.amortize > 0
-            && self
-                .shape
-                .as_ref()
-                .is_none_or(|shape| !shape.theory.same_instance(theory))
-        {
-            let cost = u64::try_from(nodes)
-                .unwrap_or(u64::MAX)
-                .saturating_mul(policy.amortize as u64);
-            if saturate(first_offer.elapsed().as_nanos()) < cost {
-                return Ok(false);
-            }
-        }
+        self.first_offer.get_or_insert_with(Instant::now);
         let Some(shape) = self.shape(theory, producers, work)? else {
             return Ok(false);
         };

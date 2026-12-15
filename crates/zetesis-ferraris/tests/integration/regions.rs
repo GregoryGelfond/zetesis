@@ -958,6 +958,31 @@ fn specialized_cores_do_not_cross_theory_instances() {
     assert!(!matches!(reused, SmallNarrowing::Refuted(_)));
 }
 
+/// A theory of `atoms` unconstrained atoms: with no producers and no roots,
+/// the all-open region is closed by general narrowing.
+fn unconstrained(atoms: usize) -> Theory {
+    theory(atoms, (0..atoms).map(Node::atom).collect(), vec![])
+}
+
+#[test]
+fn learned_search_reads_the_first_region_offered() {
+    use zetesis_ferraris::{NarrowingScratch, OriginalSubject, SmallPolicy};
+    let policy = SmallPolicy::measured();
+    let subject = unconstrained(policy.learn_from);
+    let mut scratch = NarrowingScratch::default();
+    scratch.set_small_policy(policy);
+    scratch.designate_small_walker(true);
+    let attempt = OriginalSubject::new(&subject, None).narrow_small(
+        &Region::all_open(subject.atom_count()),
+        &mut scratch,
+        &[],
+        RegionLimits::default(),
+        &Cancellation::default(),
+    );
+    assert!(attempt.result.is_ok());
+    assert_eq!(scratch.small_statistics().learned, 1);
+}
+
 /// Four binary clauses have no joint completion, but their closure is not unit.
 fn small_unsatisfiable_subject() -> (Theory, Region) {
     let theory = theory(
