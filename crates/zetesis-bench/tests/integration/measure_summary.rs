@@ -53,6 +53,14 @@ fn deadline() -> Verdict {
     }
 }
 
+fn failed_start() -> Verdict {
+    Verdict::Stopped {
+        reason: StopReason::FailedStart {
+            detail: "denied".into(),
+        },
+    }
+}
+
 fn observation(system: &str, role: Role, wall: u64, verdict: Verdict) -> Observation {
     Observation {
         case: "t/a".into(),
@@ -160,6 +168,18 @@ fn the_status_counts_the_processes_run() {
     let observations = vec![observation("zetesis", Role::Measured, 10, read())];
     let text = text(&report(1, RunStatus::Cancelled, observations));
     assert!(text.contains("cancelled: 1 of 6 processes run"), "{text}");
+}
+
+#[test]
+fn the_status_counts_the_processes_that_could_not_start_apart() {
+    let mut failed = observation("zetesis", Role::Measured, 0, failed_start());
+    failed.stop = None;
+    let ran = observation("clingo", Role::Measured, 10, read());
+    let text = text(&report(1, RunStatus::Complete, vec![failed, ran]));
+    assert!(
+        text.contains("complete: 1 of 6 processes run, 1 could not start"),
+        "{text}"
+    );
 }
 
 #[test]

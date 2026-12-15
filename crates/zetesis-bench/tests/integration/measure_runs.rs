@@ -10,7 +10,8 @@ use zetesis_bench::report::{
 };
 
 use crate::support::measure::{
-    Repository, SHARED, appears, one_round, print_fixture, run_file, verdicts, versioned,
+    Repository, SHARED, appears, one_round, print_fixture, run_file, unstartable, verdicts,
+    versioned,
 };
 
 /// A fake clingo that prints a fixture of two answer sets and ends as
@@ -261,20 +262,27 @@ fn a_signal_stops_a_process() {
 #[test]
 fn a_process_that_cannot_start_is_a_failed_start() {
     let repository = Repository::standard();
-    let path = repository.system("s", "exit 0");
-    std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
-    let run = format!(
-        "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
-         command = ['{}', \"{{program}}\"]\nreads = \"none\"\n",
-        path.display()
-    );
-    let report = repository.measure(&run).unwrap();
+    let report = repository.measure(&unstartable(&repository)).unwrap();
     assert!(matches!(
         verdicts(&report)[0],
         Verdict::Stopped {
             reason: StopReason::FailedStart { .. }
         }
     ));
+}
+
+#[test]
+fn a_process_that_cannot_start_did_not_run() {
+    let repository = Repository::standard();
+    let report = repository.measure(&unstartable(&repository)).unwrap();
+    assert_eq!(report.processes_run(), 0);
+}
+
+#[test]
+fn a_run_with_a_process_that_could_not_start_does_not_pass() {
+    let repository = Repository::standard();
+    let report = repository.measure(&unstartable(&repository)).unwrap();
+    assert!(!report.passes());
 }
 
 #[test]

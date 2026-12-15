@@ -151,6 +151,19 @@ pub(crate) fn run_file(head: &str, systems: &[(&str, &str)]) -> String {
     text
 }
 
+/// A run file of one round over the batch `b` and a system `s` that cannot
+/// start: its command names, by its path, a file that may not be executed.
+pub(crate) fn unstartable(repository: &Repository) -> String {
+    use std::os::unix::fs::PermissionsExt as _;
+    let path = repository.system("s", "exit 0");
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    format!(
+        "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
+         command = ['{}', \"{{program}}\"]\nreads = \"none\"\n",
+        path.display()
+    )
+}
+
 /// A run file of one round over the batch `b` and the one system `s`,
 /// whose version command is `s --version` and must report `expected`.
 pub(crate) fn versioned(expected: &str) -> String {

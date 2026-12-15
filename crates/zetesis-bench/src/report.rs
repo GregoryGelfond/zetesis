@@ -24,11 +24,12 @@ pub const SCHEMA: &str = "zetesis-bench-report";
 /// The `version` field of reports of this form.
 pub const VERSION: u32 = 1;
 
-/// Whether the run ran every process it planned.
+/// Whether the run went through every process it planned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum RunStatus {
-    /// Every planned process ran.
+    /// Every planned process was started, or could not be started and is
+    /// recorded so; see [`Report::processes_run`].
     Complete,
     /// SIGINT or SIGTERM ended the run; later processes did not run.
     Cancelled,
@@ -418,6 +419,20 @@ pub struct Observation {
     pub verdict: Verdict,
 }
 
+impl Observation {
+    /// Whether the process was started: every process is, but one whose
+    /// verdict is a failed start.
+    #[must_use]
+    pub const fn started(&self) -> bool {
+        !matches!(
+            self.verdict,
+            Verdict::Stopped {
+                reason: StopReason::FailedStart { .. }
+            }
+        )
+    }
+}
+
 fn seconds<S: Serializer>(duration: &Duration, serializer: S) -> Result<S::Ok, S::Error> {
     serializer.serialize_f64(duration.as_secs_f64())
 }
@@ -514,11 +529,24 @@ impl Report {
         self.status
     }
 
-    /// Whether the run passes: it ran every process it planned, and every
-    /// executable was as sealed when it ended ([`SystemIdentity::held`]).
+    /// Processes that ran: every observation but those that could not be
+    /// started ([`Observation::started`]).
+    #[must_use]
+    pub fn processes_run(&self) -> usize {
+        self.observations
+            .iter()
+            .filter(|observation| observation.started())
+            .count()
+    }
+
+    /// Whether the run passes: it ran every process it planned, each of
+    /// them started, and every executable was as sealed when the run ended
+    /// ([`SystemIdentity::held`]).
     #[must_use]
     pub fn passes(&self) -> bool {
-        self.status == RunStatus::Complete && self.systems.iter().all(SystemIdentity::held)
+        self.status == RunStatus::Complete
+            && self.observations.iter().all(Observation::started)
+            && self.systems.iter().all(SystemIdentity::held)
     }
 
     /// Measured rounds.

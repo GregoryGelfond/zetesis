@@ -3,7 +3,7 @@
 use std::process::{Command, Output, Stdio};
 use std::time::Duration;
 
-use crate::support::measure::{Repository, appears, run_file, versioned};
+use crate::support::measure::{Repository, appears, run_file, unstartable, versioned};
 
 /// `zetesis-bench measure` with `arguments` at the repository's root, its
 /// fake systems first on `PATH`, after writing `run` to `run.toml`.
@@ -64,6 +64,13 @@ fn a_run_cancelled_during_a_version_command_exits_one() {
         .unwrap();
     assert!(interrupt.success());
     assert_eq!(child.wait().unwrap().code(), Some(1));
+}
+
+#[test]
+fn a_run_with_a_process_that_could_not_start_exits_one() {
+    let repository = Repository::standard();
+    let run = unstartable(&repository);
+    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(1));
 }
 
 #[test]

@@ -98,12 +98,18 @@ fn header(report: &Report, text: &mut String) {
         RunStatus::Cancelled => "cancelled".to_owned(),
         RunStatus::ChildNotReaped { child } => format!("stopped: process {child} not reaped"),
     };
-    let _ = writeln!(
+    let run = report.processes_run();
+    let _ = write!(
         text,
-        "{status}: {} of {} processes run\n",
-        report.observations().len(),
+        "{status}: {run} of {} processes run",
         report.planned_processes()
     );
+    match report.observations().len() - run {
+        0 => text.push_str("\n\n"),
+        failed => {
+            let _ = write!(text, ", {failed} could not start\n\n");
+        }
+    }
 }
 
 /// The measured observations of `system`, on `case` or on every case.
