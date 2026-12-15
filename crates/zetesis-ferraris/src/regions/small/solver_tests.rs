@@ -245,49 +245,21 @@ fn pigeonhole(holes: usize) -> crate::Theory {
     crate::test_support::theory(pigeons * holes, nodes, roots)
 }
 
-#[test]
-fn a_spent_learned_search_is_followed_by_a_root_probe() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(steered(1));
-    // Probe time is a statistic, not an input: any amount admits a probe.
-    scratch.statistics.root_nanos = u64::MAX / 2;
-    narrow_with(&mut scratch, &pigeonhole(4));
-    assert_eq!(scratch.statistics.learned_exhausted, 1);
-    assert_eq!(scratch.statistics.root_probes, 1);
-}
-
-/// One narrowing of the all-open region of `theory` under `policy`.
-fn narrow_once(theory: &crate::Theory, policy: &str) -> super::SmallScratch {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(SmallPolicy::parse(policy));
-    narrow_with(&mut scratch, theory);
-    scratch
-}
-
-#[test]
-fn an_eager_policy_probes_the_root_before_any_search() {
-    let scratch = narrow_once(&pigeonhole(4), "learn=inf,from=1000,steer=1,eager=1");
-    assert_eq!(scratch.statistics.learned, 0);
-    assert_eq!(scratch.statistics.root_probes, 1);
-}
-
-#[test]
-fn an_eager_policy_does_not_probe_a_dense_theory() {
-    // Pigeonhole has more formula nodes than atoms.
-    let scratch = narrow_once(
-        &pigeonhole(4),
-        "learn=inf,from=1000,steer=1,eager=1,density=1",
-    );
-    assert_eq!(scratch.statistics.root_probes, 0);
-}
-
 /// The policy of a steered learned search allowed `conflicts` conflicts.
 fn steered(conflicts: u64) -> SmallPolicy {
     SmallPolicy::parse(&format!("learn=inf,conflicts={conflicts},steer=1"))
 }
 
-/// One narrowing of the all-open region of `theory` by `scratch`.
-fn narrow_with(scratch: &mut super::SmallScratch, theory: &crate::Theory) {
+/// A walker under `policy`, set up by `prepare`, after one narrowing of the
+/// all-open region of `theory`.
+fn narrowed(
+    policy: SmallPolicy,
+    theory: &crate::Theory,
+    prepare: impl FnOnce(&mut super::SmallScratch),
+) -> super::SmallScratch {
+    let mut scratch = super::SmallScratch::default();
+    scratch.set_policy(policy);
+    prepare(&mut scratch);
     let attempt = scratch.narrow(
         theory,
         None,
@@ -297,47 +269,100 @@ fn narrow_with(scratch: &mut super::SmallScratch, theory: &crate::Theory) {
         &mut Meter::local(u64::MAX),
     );
     assert!(attempt.result.is_ok());
+    scratch
+}
+
+/// Root probes after one learned search that spends its one-conflict
+/// allowance, by a walker that `prepare` sets up.
+fn probes_after_a_spent_search(
+    policy: SmallPolicy,
+    prepare: impl FnOnce(&mut super::SmallScratch),
+) -> u64 {
+    let scratch = narrowed(policy, &pigeonhole(4), prepare);
+    assert_eq!(scratch.statistics.learned_exhausted, 1);
+    scratch.statistics.root_probes
+}
+
+#[test]
+fn a_spent_learned_search_is_followed_by_a_root_probe() {
+    // Probe time is a statistic, not an input: any amount admits a probe.
+    let probes = probes_after_a_spent_search(steered(1), |scratch| {
+        scratch.statistics.root_nanos = u64::MAX / 2;
+    });
+    assert_eq!(probes, 1);
 }
 
 #[test]
 fn a_refuting_learned_search_is_not_followed_by_a_root_probe() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(steered(1000));
-    narrow_with(&mut scratch, &pigeonhole(2));
+    let scratch = narrowed(steered(1000), &pigeonhole(2), |_| {});
     assert_eq!(scratch.statistics.learned_refuted, 1);
     assert_eq!(scratch.statistics.root_probes, 0);
 }
 
 #[test]
 fn a_spent_search_is_not_probed_while_a_jump_is_on() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(steered(1));
-    scratch.jump = true;
-    narrow_with(&mut scratch, &pigeonhole(4));
-    assert_eq!(scratch.statistics.learned_exhausted, 1);
-    assert_eq!(scratch.statistics.root_probes, 0);
+    let probes = probes_after_a_spent_search(steered(1), |scratch| scratch.jump = true);
+    assert_eq!(probes, 0);
+}
+
+#[test]
+fn a_spent_search_is_not_probed_while_the_yield_is_full() {
+    let probes = probes_after_a_spent_search(steered(1), |scratch| {
+        scratch.yield_score = super::YIELD_ONE;
+    });
+    assert_eq!(probes, 0);
 }
 
 #[test]
 fn a_spent_search_is_not_probed_at_a_steering_yield_of_zero() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(SmallPolicy {
+    let policy = SmallPolicy {
         steer_yield: 0,
         ..steered(1)
-    });
-    narrow_with(&mut scratch, &pigeonhole(4));
-    assert_eq!(scratch.statistics.learned_exhausted, 1);
-    assert_eq!(scratch.statistics.root_probes, 0);
+    };
+    assert_eq!(probes_after_a_spent_search(policy, |_| {}), 0);
+}
+
+#[test]
+fn every_second_root_probe_doubles_its_conflict_allowance() {
+    let conflicts_after = |earlier_probes| {
+        let scratch = narrowed(steered(1), &pigeonhole(4), |scratch| {
+            scratch.statistics.root_probes = earlier_probes;
+        });
+        assert_eq!(scratch.statistics.root_probes, earlier_probes + 1);
+        scratch.statistics.conflicts
+    };
+    // One conflict spends the search's allowance; the probe spends its own.
+    assert_eq!(conflicts_after(1), 1 + 1);
+    assert_eq!(conflicts_after(2), 1 + 2);
+    assert_eq!(conflicts_after(4), 1 + 4);
+}
+
+/// Learned searches and root probes after one narrowing of pigeonhole by
+/// an eager policy whose learned search reads no region, with `extra` keys.
+fn eager(extra: &str) -> (u64, u64) {
+    let policy = SmallPolicy::parse(&format!("learn=inf,from=1000,steer=1,eager=1{extra}"));
+    let statistics = narrowed(policy, &pigeonhole(4), |_| {}).statistics;
+    (statistics.learned, statistics.root_probes)
+}
+
+#[test]
+fn an_eager_policy_probes_the_root_before_any_search() {
+    assert_eq!(eager(""), (0, 1));
+}
+
+#[test]
+fn an_eager_policy_does_not_probe_a_dense_theory() {
+    // Pigeonhole has more formula nodes than atoms.
+    assert_eq!(eager(",density=1"), (0, 0));
 }
 
 #[test]
 fn an_undesignated_walker_off_the_main_thread_does_not_learn() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(SmallPolicy {
+    let policy = SmallPolicy {
         main_only: true,
         ..steered(1000)
-    });
-    narrow_with(&mut scratch, &pigeonhole(2));
+    };
+    let scratch = narrowed(policy, &pigeonhole(2), |_| {});
     assert_eq!(scratch.statistics.learned, 0);
 }
 
@@ -361,17 +386,27 @@ fn a_region_left_open_lowers_the_adapted_size_to_seven_tenths() {
     assert_eq!(scratch.cutoff, 1);
 }
 
-#[test]
-fn a_theory_at_the_density_bound_is_not_too_dense() {
-    // Pigeonhole(2) has 6 atoms.
-    let theory = pigeonhole(2);
-    let nodes = theory.view().len();
-    let at = |density| SmallPolicy {
+/// The policy that bounds formula nodes per atom by `density` alone.
+fn dense_above(density: usize) -> SmallPolicy {
+    SmallPolicy {
         density,
         ..SmallPolicy::default()
-    };
-    assert!(!at(nodes.div_ceil(6)).too_dense(&theory));
-    assert!(at(nodes / 6).too_dense(&theory));
+    }
+}
+
+#[test]
+fn a_theory_at_the_density_bound_is_not_too_dense() {
+    let atoms = 4;
+    let theory =
+        crate::test_support::theory(atoms, (0..atoms).map(crate::Node::atom).collect(), vec![]);
+    assert!(!dense_above(1).too_dense(&theory));
+    assert!(dense_above(1).too_dense(&pigeonhole(2)));
+}
+
+#[test]
+fn a_theory_without_atoms_is_bounded_as_if_it_had_one() {
+    let empty = crate::test_support::theory(0, vec![crate::Node::falsum()], vec![]);
+    assert!(!dense_above(1).too_dense(&empty));
 }
 
 #[test]
@@ -384,45 +419,4 @@ fn at_most_one_atoms_at_the_matching_share_are_matching_shaped() {
     assert!(!at(50).matching_shaped(10, 4));
     assert!(at(1).matching_shaped(100, 1));
     assert!(!at(0).matching_shaped(10, 10));
-}
-
-#[test]
-fn a_spent_search_is_not_probed_while_the_yield_is_full() {
-    let mut scratch = super::SmallScratch::default();
-    scratch.set_policy(steered(1));
-    scratch.yield_score = super::YIELD_ONE;
-    narrow_with(&mut scratch, &pigeonhole(4));
-    assert_eq!(scratch.statistics.learned_exhausted, 1);
-    assert_eq!(scratch.statistics.root_probes, 0);
-}
-
-#[test]
-fn every_second_root_probe_doubles_its_conflict_allowance() {
-    let conflicts_after = |earlier_probes| {
-        let mut scratch = super::SmallScratch::default();
-        scratch.set_policy(steered(1));
-        scratch.statistics.root_probes = earlier_probes;
-        narrow_with(&mut scratch, &pigeonhole(4));
-        assert_eq!(scratch.statistics.root_probes, earlier_probes + 1);
-        scratch.statistics.conflicts
-    };
-    // One conflict spends the search's allowance; the probe spends its own.
-    assert_eq!(conflicts_after(1), 1 + 1);
-    assert_eq!(conflicts_after(2), 1 + 2);
-    assert_eq!(conflicts_after(4), 1 + 4);
-}
-
-#[test]
-fn a_theory_with_as_many_nodes_as_atoms_is_not_too_dense_at_one() {
-    let policy = SmallPolicy {
-        density: 1,
-        ..SmallPolicy::default()
-    };
-    let atoms = 4;
-    let theory =
-        crate::test_support::theory(atoms, (0..atoms).map(crate::Node::atom).collect(), vec![]);
-    assert!(!policy.too_dense(&theory));
-    // With no atoms, the bound is read as if there were one.
-    let empty = crate::test_support::theory(0, vec![crate::Node::falsum()], vec![]);
-    assert!(!policy.too_dense(&empty));
 }
