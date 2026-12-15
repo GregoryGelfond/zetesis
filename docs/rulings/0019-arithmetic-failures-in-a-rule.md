@@ -13,7 +13,9 @@ Picked, 2026-12-14, before 5:35 PM America/Chicago: "Is there another principled
 Asked: Shall I write this as a ruling proposal for the record, or do you want to rule on it now?
 Picked, 2026-12-14, before 5:35 PM America/Chicago: "yes please"
 Picked, 2026-12-14, before 6:03 PM America/Chicago, on reading the draft (the two rules were typed as a code block): "I'm inclined to think that for: `h(2000000000*Y) :- p(Y), N=#count{1}, Y=N.` `h(2000000000*Y) :- p(Y), Y=#count{1}.` the behavior should be identical. The inclusion of the equality test in the first rule shouldn't change the semantics from the perspective of zetesis"
-Meaning: operationalization by the 0.10.0 implementer. The owner asked for a principled answer and named two options; he has not chosen between the options below. The implementer answered that the question holds two different failures, that (a) is the standard meaning for one and unsound for the other, and that two further options exist, (c) and (d) under Ruling. The owner asked for that answer as a ruling proposal. The rule below is the implementer's recommendation: it states as a decision what the manual already describes as behavior, adds the requirement that the answer not depend on the route of evaluation, and names one case where the code does not yet meet it. The last answer agrees with rules 3 and 4 for the two rules of the Context table; the implementer reads "identical" as: both admitted, with the answer clingo gives.
+Picked, 2026-12-14, before 6:11 PM America/Chicago: "unbounded integers are not in scope for zetesis 0.10.0 - we are expressly targetting clingo 5.8.3 as our input language. clingo-6 has unbounded integers and that work will be part of a successor project to zetesis"
+Picked, 2026-12-14, before 6:11 PM America/Chicago: "you can continue - I was going to reconsider but changed my mind - for zetesis we are dealing with clingo 5.8.3 - in future version I think we will add the clingo-6 dialect, but not now"
+Meaning: operationalization by the 0.10.0 implementer. The owner asked for a principled answer and named two options; he has not chosen between the options below. The implementer answered that the question holds two different failures, that (a) is the standard meaning for one and unsound for the other, and that two further options exist, (c) and (d) under Ruling. The owner asked for that answer as a ruling proposal. The rule below is the implementer's recommendation: it states as a decision what the manual already describes as behavior, adds the requirement that the answer not depend on the route of evaluation, and names one case where the code does not yet meet it. The two answers on unbounded integers decide option (c); the second replaces the first where they differ on where that work will be done. The answer on the two rules agrees with rules 3 and 4 for the two rules of the Context table; the implementer reads "identical" as: both admitted, with the answer clingo gives.
 
 ## Context
 
@@ -71,9 +73,10 @@ variables decided between an answer and a refusal.
 6. **Options not taken.**
    - (a) for every failure: omitting an instance whose value exists loses an atom of an answer set
      without a refusal.
-   - (c) integers without a bound: it removes the second kind of failure entirely and is the most
-     principled answer. It needs a wider value representation in the grounder and in the device
-     kernels. It is recorded as the long-term direction and is not part of 0.10.0.
+   - (c) integers without a bound: it would remove the second kind of failure entirely. The owner
+     ruled it out of scope for now: the input language of zetesis is that of clingo 5.8.3, whose
+     integers are bounded. A later version may add the clingo 6 dialect, which has unbounded
+     integers.
    - (d) refusal at use: keep a failing instance marked and end the run only if a candidate satisfies
      its body. It is sound and refuses fewer programs, but a refusal then depends on how far the
      search went, and a run that stops after its first answers may not meet it.
@@ -87,7 +90,7 @@ variables decided between an answer and a refusal.
 - Rule 4 is a property that tests state directly: one program, its renamings, its body permutations
   and its equalities reversed, with one expected result.
 - zetesis keeps a deliberate difference from clingo: clingo wraps where zetesis refuses.
-- The limit of rule 5 stays until (c) is taken up.
+- The limit of rule 5 stays while the input language is that of clingo 5.8.3.
 
 ## 0.9.0 compatibility
 
