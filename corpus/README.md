@@ -137,8 +137,8 @@ they were chosen, and the measurements, are in
 `large`.
 
 `comprehensive` holds every program of the registry, those of `large`
-included. A test of the corpus tool holds it to the registry, so a program
-that is added without it fails that test.
+included. `zetesis-corpus check` holds it to the registry, so a program that
+is added without it fails the check.
 
 A run of a batch reads only the batch's programs and their includes, and
 seals the bytes it reads.
@@ -192,8 +192,10 @@ zetesis-corpus check .    # the registry and the tree agree; writes nothing
   file;
 - a taken item whose licence file is missing under `licenses/`, or whose
   recorded taken digest is not a SHA-256;
-- a batch that lists an id that is not live, and a registry that does not
-  parse.
+- a batch that lists an id that is not live, an absent batch
+  `comprehensive`, and a live id that `comprehensive` does not list (it
+  names ten and counts the rest);
+- a registry that does not parse.
 
 A program that is gone is retired with `retire`, or registered at its new
 place with `add --replaces`.

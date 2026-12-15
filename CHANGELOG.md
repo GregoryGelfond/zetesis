@@ -27,6 +27,9 @@ Notable changes by release. Versions follow Semantic Versioning.
   developer tool, judges each corpus program's contract. Its types leave
   `zetesis_cli::testing`, a break accepted for 0.10.0; see
   `docs/0.10.0/api-changes.md`.
+- `zetesis-corpus check`, a developer tool, refuses a corpus whose batch
+  `comprehensive` is absent or does not list every live id (ruling 0018,
+  rule 10). A test of the corpus tool held this rule before.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.
