@@ -238,7 +238,7 @@ pub enum Named {
     /// absolute: the run did not name its executable's resolved path.
     Unresolved,
     /// The absolute path a run names as its executable. A zetesis build writes
-    /// it resolved through links; [`Executables::settle`] resolves it again,
+    /// it resolved through links; sealing it with [`seal`] resolves it again,
     /// so a path through a link names the executable the link leads to.
     Path(PathBuf),
 }
