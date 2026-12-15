@@ -40,8 +40,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   longer depends on machine speed or load. The size-specialized learned
   search reads the first region offered to it, and under steering a root
   probe follows each search that spends its allowance; both decisions read
-  the clock before. `SmallPolicy::amortize`, its `amortize` key in
-  `ZETESIS_SMALL_REGIONS`, and `SmallStatistics::deferred` are removed.
+  the clock before. A search that stops for an idle parallel peer is not
+  followed by a root probe, and `SmallStatistics::yielded`, not
+  `learned_exhausted`, counts it. `SmallPolicy::amortize`, its `amortize`
+  key in `ZETESIS_SMALL_REGIONS`, and `SmallStatistics::deferred` are
+  removed.
 - An interrupted optimization run now prints its incumbent model.
 
 ## 0.9.0 — 2026-11-30

@@ -1132,3 +1132,102 @@ fn specialized_owned_storage_is_visible_in_scratch_retention() {
         assert!(scratch.retained_bytes() > before, "{policy}");
     }
 }
+
+/// A caller's account granting one read at a time; from the grant after its
+/// first `quiet` on, a parallel peer is idle.
+struct PeerIdleAfter {
+    quiet: u64,
+    granted: u64,
+    idle: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+}
+
+impl PeerIdleAfter {
+    fn new(quiet: u64) -> Self {
+        Self {
+            quiet,
+            granted: 0,
+            idle: std::sync::Arc::default(),
+        }
+    }
+}
+
+impl zetesis_algebra::Quota for PeerIdleAfter {
+    type Error = Stop;
+
+    fn reserve(&mut self, _wanted: u64) -> Result<u64, Stop> {
+        self.granted += 1;
+        if self.granted > self.quiet {
+            self.idle.store(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        Ok(1)
+    }
+
+    fn refund(&mut self, _unspent: u64) {}
+}
+
+/// The statistics of one narrowing of `region` by a fresh walker under
+/// `policy` that yields to the peer `account` makes idle.
+fn narrowed_yielding(
+    theory: &Theory,
+    region: &Region,
+    policy: zetesis_ferraris::SmallPolicy,
+    account: &mut PeerIdleAfter,
+) -> zetesis_ferraris::SmallStatistics {
+    let mut scratch = zetesis_ferraris::NarrowingScratch::default();
+    scratch.set_small_policy(policy);
+    scratch.yield_small_search_to(std::sync::Arc::clone(&account.idle));
+    let attempt = zetesis_ferraris::OriginalSubject::new(theory, None).narrow_small_reserved(
+        region,
+        &mut scratch,
+        &[],
+        &Cancellation::default(),
+        &mut zetesis_algebra::Meter::reserved(account),
+    );
+    assert!(attempt.result.is_ok());
+    scratch.small_statistics()
+}
+
+/// The statistics of a steered learned search of the small unsatisfiable
+/// subject, allowed `conflicts`, during which a parallel peer goes idle
+/// right after the search is admitted.
+fn searched_as_a_peer_goes_idle(conflicts: u64) -> zetesis_ferraris::SmallStatistics {
+    let (theory, region) = small_unsatisfiable_subject();
+    let policy = zetesis_ferraris::SmallPolicy::parse(&format!(
+        "learn=3,conflicts={conflicts},steer=1,idle=1"
+    ));
+    // A walker that finds the peer idle from its first read yields at
+    // admission, so its grants are exactly the reads before admission.
+    let mut early = PeerIdleAfter::new(0);
+    let declined = narrowed_yielding(&theory, &region, policy, &mut early);
+    assert_eq!((declined.learned, declined.yielded), (0, 1));
+    let mut late = PeerIdleAfter::new(early.granted);
+    let statistics = narrowed_yielding(&theory, &region, policy, &mut late);
+    assert_eq!(statistics.learned, 1, "the search was admitted");
+    statistics
+}
+
+#[test]
+fn a_yielding_learned_search_is_not_followed_by_a_root_probe() {
+    assert_eq!(searched_as_a_peer_goes_idle(1000).root_probes, 0);
+}
+
+#[test]
+fn a_yielding_learned_search_counts_as_yielded_not_spent() {
+    let statistics = searched_as_a_peer_goes_idle(1000);
+    assert_eq!((statistics.yielded, statistics.learned_exhausted), (1, 0));
+}
+
+#[test]
+fn a_search_spent_as_a_peer_goes_idle_is_not_followed_by_a_root_probe() {
+    // The search's one allowed conflict also finds the peer idle.
+    assert_eq!(searched_as_a_peer_goes_idle(1).root_probes, 0);
+}
+
+#[test]
+fn a_learned_search_runs_on_while_no_peer_is_idle() {
+    let (theory, region) = small_unsatisfiable_subject();
+    let policy = zetesis_ferraris::SmallPolicy::parse("learn=3,conflicts=1000,idle=1");
+    let mut busy = PeerIdleAfter::new(u64::MAX);
+    let statistics = narrowed_yielding(&theory, &region, policy, &mut busy);
+    assert_eq!(statistics.learned_refuted, 1);
+}

@@ -96,15 +96,17 @@ pub struct SmallPolicy {
     /// worker count and repeating its work.
     pub main_only: bool,
     /// The learned search yields to idle parallel peers: it starts no
-    /// search while one waits, and a running search ends as spent when one
-    /// starts waiting, so the walker splits its region for them.
+    /// search while one waits, and a running search ends when one starts
+    /// waiting, its allowance unspent and no root probe after it, so the
+    /// walker splits its region for them.
     pub yield_idle: bool,
     /// Refinements of the learned search and of how it steers the walk.
     pub refinements: Refinements,
     /// Under steering, a search that spends its allowance probes the root
     /// only while the learned search refutes fewer than this percentage of
     /// the regions it reads (its yield): a search that mostly refutes is
-    /// proving, not looking for a completion. 100 always probes.
+    /// proving, not looking for a completion. At 100 only a full yield, as
+    /// at the yield gate's optimistic start, holds the probe back.
     pub steer_yield: usize,
     /// Under [`Refinements::LOCAL`], the longest restriction-free clause
     /// kept, whole, once its search ends.
@@ -124,9 +126,11 @@ impl Refinements {
     pub const LUBY: Self = Self(2);
     /// Let a completion the learned search finds steer the walk: a search
     /// that spends its allowance is followed by one under the restriction
-    /// guards alone, the walk defers regions until it reaches one holding
-    /// the completion found, and splits there on an atom it holds. Orders
-    /// the walk only; refutes and decides nothing.
+    /// guards alone, unless the yield has reached
+    /// [`SmallPolicy::steer_yield`] or a completion found is still ahead of
+    /// the walk or in the region; the walk defers regions until it reaches
+    /// one holding the completion found, and splits there on an atom it
+    /// holds. Orders the walk only; refutes and decides nothing.
     pub const STEER: Self = Self(4);
     /// Under steering, probe the root once before the walk's first learned
     /// search, even while peers wait: in a parallel walk their regions are
@@ -352,8 +356,9 @@ pub enum Variant {
 pub enum SmallNarrowing {
     /// No specialization is eligible under the policy or packed shape.
     Declined,
-    /// Some necessary-condition completion passes, or the local search/probe
-    /// allowance was spent: the region stays as general narrowing closed it.
+    /// Some necessary-condition completion passes, the local search/probe
+    /// allowance was spent, or the search stopped for an idle parallel peer:
+    /// the region stays as general narrowing closed it.
     /// This does not certify an answer set; global refusal is returned as an error.
     Open(Variant),
     /// No completion of the region satisfies the necessary conditions.
@@ -376,7 +381,8 @@ pub struct SmallStatistics {
     pub learned: u64,
     /// Of those, regions refuted.
     pub learned_refuted: u64,
-    /// Learned searches that spent their conflict allowance.
+    /// Learned searches that spent their conflict allowance with no peer
+    /// waiting (see [`Self::yielded`]).
     pub learned_exhausted: u64,
     /// Learned searches answered by a cached completion.
     pub cached: u64,
@@ -417,8 +423,9 @@ pub struct SmallStatistics {
     /// Regions not searched, and searches ended, because a parallel peer
     /// was idle.
     pub yielded: u64,
-    /// Searches under the restriction guards alone, after a learned search
-    /// spent its allowance, and those that found a completion.
+    /// Searches under the restriction guards alone, the eager one and those
+    /// after a learned search spent its allowance, and those that found a
+    /// completion.
     pub root_probes: u64,
     /// See [`Self::root_probes`].
     pub root_completions: u64,
@@ -1429,11 +1436,11 @@ impl SmallScratch {
         work: &mut Meter<'_, Q>,
     ) -> Result<SmallNarrowing, Failure<Q::Error>> {
         let started = Instant::now();
-        let exhausted = self.statistics.learned_exhausted;
-        let verdict = self.learn(region, policy.learn_conflicts, cancellation, work);
+        let outcome = self.learn(region, policy.learn_conflicts, cancellation, work);
         self.statistics.learned_nanos += saturate(started.elapsed().as_nanos());
-        let spent = verdict.is_ok() && self.statistics.learned_exhausted > exhausted;
+        let spent = matches!(outcome, Ok(Some(Outcome::Spent)));
         let probed = self.probe_after_spent(spent, region, policy, cancellation, work);
+        let verdict = outcome.map(learned_verdict);
         if let Ok(verdict) = &verdict {
             self.record_yield(matches!(verdict, SmallNarrowing::Refuted(_)));
         }
@@ -2161,15 +2168,18 @@ impl SmallScratch {
         })
     }
 
+    /// Search `region`'s completions under the encoding, built on first
+    /// use, with `conflicts` allowed: how the search ended, or `None` when no
+    /// shape was read.
     fn learn<Q: Quota + ?Sized>(
         &mut self,
         region: &Region,
         conflicts: u64,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
-    ) -> Result<SmallNarrowing, Failure<Q::Error>> {
+    ) -> Result<Option<Outcome>, Failure<Q::Error>> {
         let Some(shape) = self.shape.as_ref() else {
-            return Ok(SmallNarrowing::Declined);
+            return Ok(None);
         };
         if self.solver.is_none() {
             let solver = Solver::encode(shape, self.policy.unwrap_or_default(), work)?;
@@ -2225,13 +2235,13 @@ impl SmallScratch {
         self.statistics.conflicts += after.conflicts - before.conflicts;
         self.statistics.propagations += after.propagations - before.propagations;
         self.statistics.learned_clauses += after.learned - before.learned;
-        Ok(match outcome? {
+        let outcome = outcome?;
+        match outcome {
             Outcome::Unsatisfiable(core) => {
                 self.statistics.learned_refuted += 1;
                 self.statistics.core_width += core as u64;
                 solver.keep_core(work)?;
                 self.remember_core(work)?;
-                SmallNarrowing::Refuted(Variant::Learned)
             }
             Outcome::Satisfiable => {
                 let words = shape.atoms.div_ceil(64);
@@ -2246,13 +2256,11 @@ impl SmallScratch {
                     self.models.remove(0);
                 }
                 try_push(&mut self.models, model)?;
-                SmallNarrowing::Open(Variant::Learned)
             }
-            Outcome::Unknown => {
-                self.statistics.learned_exhausted += 1;
-                SmallNarrowing::Open(Variant::Learned)
-            }
-        })
+            Outcome::Spent => self.statistics.learned_exhausted += 1,
+            Outcome::Yielded => self.statistics.yielded += 1,
+        }
+        Ok(Some(outcome))
     }
 }
 
@@ -2662,11 +2670,47 @@ struct Counts {
     learned: u64,
 }
 
+/// How a search, or a failed-literal probe, of the encoding ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Outcome {
     Satisfiable,
     /// Refuted using this many assumptions.
     Unsatisfiable(usize),
-    Unknown,
+    /// Undecided: the search's conflict allowance, or the probe's budget or
+    /// candidates, ran out.
+    Spent,
+    /// Undecided, with conflicts left: the search stopped because a
+    /// parallel peer waits for work.
+    Yielded,
+}
+
+impl Outcome {
+    /// How a search ends after a conflict, with `conflicts` of its
+    /// `allowance` spent, if it ends: a peer waiting on `idle` comes first,
+    /// since the walker owes it a split region.
+    fn after_conflict(
+        idle: Option<&std::sync::atomic::AtomicUsize>,
+        conflicts: u64,
+        allowance: u64,
+    ) -> Option<Self> {
+        if idle.is_some_and(|idle| idle.load(std::sync::atomic::Ordering::Relaxed) > 0) {
+            Some(Self::Yielded)
+        } else {
+            (conflicts >= allowance).then_some(Self::Spent)
+        }
+    }
+}
+
+/// The learned search's verdict on a region whose search ended in
+/// `outcome` (`None`: no shape was read, so nothing was searched).
+fn learned_verdict(outcome: Option<Outcome>) -> SmallNarrowing {
+    match outcome {
+        None => SmallNarrowing::Declined,
+        Some(Outcome::Unsatisfiable(_)) => SmallNarrowing::Refuted(Variant::Learned),
+        Some(Outcome::Satisfiable | Outcome::Spent | Outcome::Yielded) => {
+            SmallNarrowing::Open(Variant::Learned)
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4664,7 +4708,9 @@ impl Solver {
     }
 
     /// Search under `assumptions`. `Unsatisfiable(n)` refutes using `n` of
-    /// them.
+    /// them; after each conflict the search may end, as
+    /// [`Outcome::after_conflict`] says, for a peer waiting on `idle` or
+    /// with `allowance` conflicts spent.
     fn solve<Q: Quota + ?Sized>(
         &mut self,
         assumptions: &[u32],
@@ -4719,11 +4765,13 @@ impl Solver {
                 if self.counts.conflicts.trailing_zeros() >= 8 {
                     cancellation.poll()?;
                 }
-                if self.counts.conflicts - start_conflicts >= allowance
-                    || idle.is_some_and(|idle| idle.load(std::sync::atomic::Ordering::Relaxed) > 0)
-                {
+                if let Some(outcome) = Outcome::after_conflict(
+                    idle,
+                    self.counts.conflicts - start_conflicts,
+                    allowance,
+                ) {
                     self.cancel_until(0, work)?;
-                    return Ok(Outcome::Unknown);
+                    return Ok(outcome);
                 }
                 continue;
             }
@@ -4855,7 +4903,7 @@ impl Solver {
             }
         }
         self.cancel_until(0, work)?;
-        Ok(Outcome::Unknown)
+        Ok(Outcome::Spent)
     }
 
     /// Open level 1 and assume, propagating as we go; a refutation of the

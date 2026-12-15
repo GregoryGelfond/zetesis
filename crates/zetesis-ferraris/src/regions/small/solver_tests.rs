@@ -162,7 +162,7 @@ fn check(refinements: Refinements, local_keep: usize) {
                         "a core that refutes nothing: round {round}, assumed {assumed:?}, core {core:?}"
                     );
                 }
-                Outcome::Unknown => panic!("an unbounded search gave up"),
+                Outcome::Spent | Outcome::Yielded => panic!("an unbounded search gave up"),
             }
         }
     }
