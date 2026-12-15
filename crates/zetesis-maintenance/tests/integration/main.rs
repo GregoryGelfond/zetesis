@@ -17,5 +17,6 @@ mod process_capture;
 mod proof_capture;
 mod proof_preservation;
 mod proof_records;
+mod reading_path;
 mod source_inventory;
 mod thread_boundary;

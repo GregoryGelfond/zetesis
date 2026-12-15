@@ -1,0 +1,123 @@
+//! The reading path's page against the proof library it orders.
+
+use std::collections::BTreeSet;
+use zetesis_maintenance::proofs::{
+    self, Limits,
+    reading::{self, Chapter, Fault},
+};
+
+use crate::support::repository;
+
+/// A page of two chapters over three modules that cites one theorem.
+const PAGE: &str = "\
+# Reading order
+
+See [the index](../theorems.json) and [Core](../Zetesis/Core.lean) first.
+
+## Chapters
+
+### 1. Sets
+
+[Core](../Zetesis/Core.lean) defines sets.
+
+### 2. The definition
+
+- [Ferraris](../Zetesis/Ferraris.lean), [Choices](../Zetesis/Examples/Choices.lean)
+
+## Forms
+
+`Zetesis.Ferraris.stable_iff_minimal_reduct` restates `Ferraris.Stable`.
+
+```lean
+#check Zetesis.Ferraris.not_cited
+[Hidden](../Zetesis/Hidden.lean)
+```
+";
+
+fn names(names: &[&str]) -> BTreeSet<String> {
+    names.iter().copied().map(str::to_owned).collect()
+}
+/// The faults of `page` over the three modules and the one theorem of [`PAGE`].
+fn faults(page: &str) -> Vec<Fault> {
+    reading::path(page).faults(
+        &names(&[
+            "Zetesis/Core.lean",
+            "Zetesis/Examples/Choices.lean",
+            "Zetesis/Ferraris.lean",
+        ]),
+        &names(&["Zetesis.Ferraris.stable_iff_minimal_reduct"]),
+    )
+}
+
+#[test]
+fn a_chapter_holds_the_modules_linked_under_its_heading() {
+    assert_eq!(
+        reading::path(PAGE).chapters,
+        [
+            Chapter {
+                title: "1. Sets".into(),
+                modules: vec!["Zetesis/Core.lean".into()],
+            },
+            Chapter {
+                title: "2. The definition".into(),
+                modules: vec![
+                    "Zetesis/Ferraris.lean".into(),
+                    "Zetesis/Examples/Choices.lean".into(),
+                ],
+            },
+        ]
+    );
+}
+#[test]
+fn a_qualified_name_in_code_is_a_cited_theorem() {
+    assert_eq!(
+        reading::path(PAGE).theorems,
+        names(&["Zetesis.Ferraris.stable_iff_minimal_reduct"])
+    );
+}
+#[test]
+fn a_module_in_no_chapter_is_a_fault() {
+    let page = PAGE.replace(", [Choices](../Zetesis/Examples/Choices.lean)", "");
+    assert_eq!(
+        faults(&page),
+        [Fault::Unplaced("Zetesis/Examples/Choices.lean".into())]
+    );
+}
+#[test]
+fn a_module_in_two_chapters_is_a_fault() {
+    let page = PAGE.replace("- [Ferraris]", "- [Core](../Zetesis/Core.lean), [Ferraris]");
+    assert_eq!(faults(&page), [Fault::Repeated("Zetesis/Core.lean".into())]);
+}
+#[test]
+fn a_placed_module_the_library_lacks_is_a_fault() {
+    let page = PAGE.replace("- [Ferraris]", "- [Gone](../Zetesis/Gone.lean), [Ferraris]");
+    assert_eq!(faults(&page), [Fault::NoModule("Zetesis/Gone.lean".into())]);
+}
+#[test]
+fn a_cited_theorem_the_index_lacks_is_a_fault() {
+    let page = PAGE.replace("stable_iff_minimal_reduct", "stable_iff_least");
+    assert_eq!(
+        faults(&page),
+        [Fault::NoTheorem("Zetesis.Ferraris.stable_iff_least".into())]
+    );
+}
+#[test]
+fn the_guide_orders_every_module_and_cites_only_theorems() {
+    let proofs_dir = repository().join("proofs");
+    let page = std::fs::read_to_string(proofs_dir.join(reading::PAGE)).unwrap();
+    let inventory = proofs::inventory(&proofs_dir, Limits::default()).unwrap();
+    let path = reading::path(&page);
+    // A page read as empty would cite nothing and so cite no unknown theorem.
+    assert!(path.theorems.len() >= 10);
+    assert_eq!(
+        path.faults(
+            inventory.modules(),
+            &inventory
+                .declarations()
+                .iter()
+                .map(|declaration| declaration.name().to_owned())
+                .collect(),
+        ),
+        []
+    );
+}
