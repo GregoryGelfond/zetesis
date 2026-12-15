@@ -9,7 +9,7 @@ use zetesis_bench::report::{
     DocumentIssue, PeakMemory, Role, RunStatus, StopReason, Unread, Verdict,
 };
 
-use crate::measure_support::{Repository, SHARED, print_fixture, run_file, verdicts};
+use crate::support::measure::{Repository, SHARED, one_round, print_fixture, run_file, verdicts};
 
 /// A fake clingo that prints a fixture of two answer sets and ends as
 /// clingo ends a complete satisfiable search.
@@ -20,7 +20,7 @@ fn clingo_two(repository: &Repository) {
 
 #[test]
 fn a_run_observes_every_planned_process() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     let report = repository
         .measure(&run_file("rounds = 2\nwarmups = 1", &[("s", "none")]))
@@ -30,17 +30,13 @@ fn a_run_observes_every_planned_process() {
 
 #[test]
 fn a_complete_run_says_so() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "exit 0");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "exit 0", "none");
     assert_eq!(report.status(), RunStatus::Complete);
 }
 
 #[test]
 fn warmups_are_observed_before_measured_rounds() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     let report = repository
         .measure(&run_file("rounds = 1\nwarmups = 1", &[("s", "none")]))
@@ -54,7 +50,7 @@ fn warmups_are_observed_before_measured_rounds() {
 
 #[test]
 fn the_systems_alternate_from_round_to_round() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let first = repository.logging("first", "exit 0");
     let second = repository.logging("second", "exit 0");
     repository.system("first", &first);
@@ -78,12 +74,10 @@ fn the_systems_alternate_from_round_to_round() {
 
 #[test]
 fn the_program_is_passed_by_its_relative_path() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let body = repository.logging("s", "exit 0");
     repository.system("s", &body);
-    repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    repository.run_once("s", "none");
     assert_eq!(
         repository.log(),
         ["s corpus/standalone/t/a.lp", "s corpus/standalone/t/b.lp"]
@@ -94,14 +88,12 @@ fn the_program_is_passed_by_its_relative_path() {
 fn a_process_reads_the_included_file_beside_its_program() {
     // The system exits 0 only when the program and its included file are
     // in its working directory at their relative paths.
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system(
         "s",
         &format!("test -f \"$1\" && test -f {SHARED} && exit 0\nexit 1"),
     );
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = repository.run_once("s", "none");
     let codes: Vec<_> = report
         .observations()
         .iter()
@@ -112,35 +104,27 @@ fn a_process_reads_the_included_file_beside_its_program() {
 
 #[test]
 fn a_process_reads_the_sealed_bytes_of_its_program() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "cat \"$1\"");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "cat \"$1\"", "none");
     let program = &report.cases()[0].files[0];
     assert_eq!(report.observations()[0].output.sha256, program.sha256);
 }
 
 #[test]
 fn each_process_runs_in_its_own_directory() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let log = zetesis_test_support::scripts::quote(&repository.root().join("log"));
     repository.system("s", &format!("pwd >> {log}"));
-    repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    repository.run_once("s", "none");
     let directories = repository.log();
     assert_ne!(directories[0], directories[1]);
 }
 
 #[test]
 fn a_process_directory_is_removed_after_its_process() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let log = zetesis_test_support::scripts::quote(&repository.root().join("log"));
     repository.system("s", &format!("pwd >> {log}"));
-    repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    repository.run_once("s", "none");
     assert!(
         repository
             .log()
@@ -151,11 +135,9 @@ fn a_process_directory_is_removed_after_its_process() {
 
 #[test]
 fn a_read_family_is_recorded() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     clingo_two(&repository);
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("clingo", "clingo-json")]))
-        .unwrap();
+    let report = repository.run_once("clingo", "clingo-json");
     assert!(
         verdicts(&report)
             .iter()
@@ -165,32 +147,26 @@ fn a_read_family_is_recorded() {
 
 #[test]
 fn a_zetesis_family_is_read() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("zetesis", &print_fixture("zetesis-two-answers.json"));
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("zetesis", "zetesis-json")]))
-        .unwrap();
+    let report = one_round(
+        "zetesis",
+        &print_fixture("zetesis-two-answers.json"),
+        "zetesis-json",
+    );
     assert!(matches!(verdicts(&report)[0], Verdict::Read { .. }));
 }
 
 #[test]
 fn an_unread_system_is_unchecked() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "exit 7");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "exit 7", "none");
     assert_eq!(verdicts(&report)[0], &Verdict::Unchecked);
 }
 
 #[test]
 fn a_contradicting_exit_status_is_unread() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let body = format!("{}\nexit 20", print_fixture("clingo-two-answers.json"));
     repository.system("clingo", &body);
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("clingo", "clingo-json")]))
-        .unwrap();
+    let report = repository.run_once("clingo", "clingo-json");
     assert!(matches!(
         verdicts(&report)[0],
         Verdict::Unread {
@@ -201,11 +177,7 @@ fn a_contradicting_exit_status_is_unread() {
 
 #[test]
 fn a_malformed_document_is_unread() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("clingo", "echo SATISFIABLE\nexit 30");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("clingo", "clingo-json")]))
-        .unwrap();
+    let report = one_round("clingo", "echo SATISFIABLE\nexit 30", "clingo-json");
     assert!(matches!(
         verdicts(&report)[0],
         Verdict::Unread {
@@ -221,9 +193,7 @@ fn a_malformed_document_is_unread() {
 fn displays_over_the_answer_bytes_are_unavailable() {
     let repository = Repository::new(60, 4);
     clingo_two(&repository);
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("clingo", "clingo-json")]))
-        .unwrap();
+    let report = repository.run_once("clingo", "clingo-json");
     assert_eq!(
         verdicts(&report)[0],
         &Verdict::OverAnswerBytes { answer_bytes: 4 }
@@ -232,12 +202,10 @@ fn displays_over_the_answer_bytes_are_unavailable() {
 
 #[test]
 fn the_solver_s_own_deadline_is_a_stop() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let body = format!("{}\nexit 3", print_fixture("zetesis-deadline.json"));
     repository.system("zetesis", &body);
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("zetesis", "zetesis-json")]))
-        .unwrap();
+    let report = repository.run_once("zetesis", "zetesis-json");
     assert_eq!(
         verdicts(&report)[0],
         &Verdict::Stopped {
@@ -250,9 +218,7 @@ fn the_solver_s_own_deadline_is_a_stop() {
 fn the_bench_deadline_stops_a_slow_process() {
     let repository = Repository::new(1, 1 << 20);
     repository.system("s", "exec sleep 30");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = repository.run_once("s", "none");
     assert_eq!(
         verdicts(&report)[0],
         &Verdict::Stopped {
@@ -263,7 +229,7 @@ fn the_bench_deadline_stops_a_slow_process() {
 
 #[test]
 fn the_capture_allowance_stops_a_verbose_process() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "head -c 100000 /dev/zero");
     let report = repository
         .measure(&run_file(
@@ -281,11 +247,7 @@ fn the_capture_allowance_stops_a_verbose_process() {
 
 #[test]
 fn a_signal_stops_a_process() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "kill -KILL $$");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "kill -KILL $$", "none");
     assert_eq!(
         verdicts(&report)[0],
         &Verdict::Stopped {
@@ -296,7 +258,7 @@ fn a_signal_stops_a_process() {
 
 #[test]
 fn a_process_that_cannot_start_is_a_failed_start() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let path = repository.system("s", "exit 0");
     std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
     let run = format!(
@@ -315,7 +277,7 @@ fn a_process_that_cannot_start_is_a_failed_start() {
 
 #[test]
 fn a_run_cancelled_before_it_starts_runs_nothing() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     let report = repository
         .measure_with(
@@ -331,7 +293,7 @@ fn a_run_cancelled_before_it_starts_runs_nothing() {
 
 #[test]
 fn a_cancelled_run_records_the_process_it_stopped() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exec sleep 30");
     let cancelled = AtomicBool::new(false);
     let report = std::thread::scope(|scope| {
@@ -354,11 +316,7 @@ fn a_cancelled_run_records_the_process_it_stopped() {
 
 #[test]
 fn peak_memory_is_recorded_as_not_measured() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "exit 0");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "exit 0", "none");
     assert_eq!(
         report.observations()[0].peak_memory,
         PeakMemory::NotMeasured
@@ -367,11 +325,9 @@ fn peak_memory_is_recorded_as_not_measured() {
 
 #[test]
 fn a_system_s_executable_is_sealed() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let path = repository.system("s", "exit 0");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = repository.run_once("s", "none");
     let executable = &report.systems()[0].executable;
     let bytes = std::fs::read(&path).unwrap();
     let digest = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(bytes));
@@ -388,7 +344,7 @@ fn versioned(expected: &str) -> String {
 
 #[test]
 fn the_reported_version_is_recorded() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "echo \"s 1.2.3\"");
     let report = repository.measure(&versioned("1.2.3")).unwrap();
     let version = report.systems()[0].version.as_ref().unwrap();
@@ -397,7 +353,7 @@ fn the_reported_version_is_recorded() {
 
 #[test]
 fn another_version_refuses_the_run_before_measuring() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let body = repository.logging("s", "echo \"s 1.2.4\"");
     repository.system("s", &body);
     let refusal = repository.measure(&versioned("1.2.3"));
@@ -411,7 +367,7 @@ fn another_version_refuses_the_run_before_measuring() {
 
 #[test]
 fn a_failing_version_command_refuses_the_run() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 1");
     assert!(matches!(
         repository.measure(&versioned("1.2.3")),
@@ -421,7 +377,7 @@ fn a_failing_version_command_refuses_the_run() {
 
 #[test]
 fn a_silent_version_command_refuses_the_run() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     assert!(matches!(
         repository.measure(&versioned("1.2.3")),
@@ -431,7 +387,7 @@ fn a_silent_version_command_refuses_the_run() {
 
 #[test]
 fn a_missing_executable_refuses_the_run() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     assert!(matches!(
         repository.measure(&run_file("rounds = 1", &[("absent", "none")])),
         Err(measure::Error::Executable { .. })
@@ -440,7 +396,7 @@ fn a_missing_executable_refuses_the_run() {
 
 #[test]
 fn an_unknown_batch_refuses_the_run() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     let run = run_file("rounds = 1", &[("s", "none")]).replace("\"b\"", "\"c\"");
     assert!(matches!(
@@ -468,11 +424,7 @@ fn the_report_records_the_limits_in_force() {
 
 #[test]
 fn the_report_seals_each_case_s_files() {
-    let repository = Repository::new(60, 1 << 20);
-    repository.system("s", "exit 0");
-    let report = repository
-        .measure(&run_file("rounds = 1", &[("s", "none")]))
-        .unwrap();
+    let report = one_round("s", "exit 0", "none");
     let paths: Vec<&str> = report.cases()[1]
         .files
         .iter()
@@ -483,7 +435,7 @@ fn the_report_seals_each_case_s_files() {
 
 #[test]
 fn the_report_names_its_reference() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     repository.system("s", "exit 0");
     let report = repository
         .measure(&run_file("rounds = 1\nreference = \"s\"", &[("s", "none")]))

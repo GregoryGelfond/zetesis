@@ -2,7 +2,7 @@
 
 use std::process::{Command, Output};
 
-use crate::measure_support::{Repository, run_file};
+use crate::support::measure::{Repository, run_file};
 
 /// Run `zetesis-bench measure` with `arguments` at the repository's root,
 /// its fake systems first on `PATH`, after writing `run` to `run.toml`.
@@ -26,14 +26,14 @@ fn unchecked_run(repository: &Repository) -> String {
 
 #[test]
 fn a_complete_run_exits_zero() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     assert_eq!(measure(&repository, &run, &[]).status.code(), Some(0));
 }
 
 #[test]
 fn the_summary_labels_one_round_a_screen() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     let output = measure(&repository, &run, &[]);
     let text = String::from_utf8(output.stdout).unwrap();
@@ -42,7 +42,7 @@ fn the_summary_labels_one_round_a_screen() {
 
 #[test]
 fn json_prints_the_report() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     let output = measure(&repository, &run, &["--json"]);
     let document: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -51,7 +51,7 @@ fn json_prints_the_report() {
 
 #[test]
 fn a_report_is_written_to_its_new_file() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     measure(&repository, &run, &["--report", "report.json"]);
     let bytes = std::fs::read(repository.root().join("report.json")).unwrap();
@@ -61,7 +61,7 @@ fn a_report_is_written_to_its_new_file() {
 
 #[test]
 fn the_summary_names_the_written_report() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     let output = measure(&repository, &run, &["--report", "report.json"]);
     let text = String::from_utf8(output.stdout).unwrap();
@@ -70,7 +70,7 @@ fn the_summary_names_the_written_report() {
 
 #[test]
 fn an_existing_report_is_refused_before_any_process_runs() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     std::fs::write(repository.root().join("report.json"), "kept").unwrap();
     let output = measure(&repository, &run, &["--report", "report.json"]);
@@ -80,7 +80,7 @@ fn an_existing_report_is_refused_before_any_process_runs() {
 
 #[test]
 fn an_existing_report_is_kept() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = unchecked_run(&repository);
     std::fs::write(repository.root().join("report.json"), "kept").unwrap();
     measure(&repository, &run, &["--report", "report.json"]);
@@ -90,7 +90,7 @@ fn an_existing_report_is_kept() {
 
 #[test]
 fn a_claim_run_is_refused_with_its_reason() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let run = run_file("rounds = 3\nclaim = true", &[("s", "none")]);
     let output = measure(&repository, &run, &[]);
     let diagnostics = String::from_utf8(output.stderr).unwrap();
@@ -100,7 +100,7 @@ fn a_claim_run_is_refused_with_its_reason() {
 
 #[test]
 fn a_refused_run_file_in_json_prints_a_failure_document() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let output = measure(&repository, "rounds = 1", &["--json"]);
     let document: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(document["error"]["kind"], "configuration");
@@ -108,7 +108,7 @@ fn a_refused_run_file_in_json_prints_a_failure_document() {
 
 #[test]
 fn a_missing_run_file_exits_two() {
-    let repository = Repository::new(60, 1 << 20);
+    let repository = Repository::standard();
     let output = Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
         .args(["measure", "absent.toml"])
         .current_dir(repository.root())

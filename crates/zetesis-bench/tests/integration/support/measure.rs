@@ -60,6 +60,12 @@ impl Repository {
         Self { directory }
     }
 
+    /// A repository of a 60-second deadline and a 1 MiB answer allowance,
+    /// limits no test reaches unless it means to.
+    pub(crate) fn standard() -> Self {
+        Self::new(60, 1 << 20)
+    }
+
     pub(crate) fn root(&self) -> &Path {
         self.directory.path()
     }
@@ -104,6 +110,12 @@ impl Repository {
         self.measure_with(run_file, &AtomicBool::new(false))
     }
 
+    /// The report of one round of the one system `name`, read by `reads`.
+    pub(crate) fn run_once(&self, name: &str, reads: &str) -> Report {
+        self.measure(&run_file("rounds = 1", &[(name, reads)]))
+            .unwrap()
+    }
+
     pub(crate) fn measure_with(
         &self,
         run_file: &str,
@@ -144,4 +156,12 @@ pub(crate) fn verdicts(report: &Report) -> Vec<&Verdict> {
         .iter()
         .map(|observation| &observation.verdict)
         .collect()
+}
+
+/// The report of one round of a system `name` of `body`, read by `reads`,
+/// in a [`Repository::standard`].
+pub(crate) fn one_round(name: &str, body: &str, reads: &str) -> Report {
+    let repository = Repository::standard();
+    repository.system(name, body);
+    repository.run_once(name, reads)
 }

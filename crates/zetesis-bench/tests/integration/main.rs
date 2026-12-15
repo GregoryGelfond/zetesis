@@ -17,8 +17,6 @@ mod measure_reader;
 mod measure_report;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_runs;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-mod measure_support;
 mod measure_summary;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod performance_campaign;
@@ -26,3 +24,4 @@ mod performance_campaign;
 mod process_memory;
 mod run_files;
 mod scalability_commands;
+mod support;
