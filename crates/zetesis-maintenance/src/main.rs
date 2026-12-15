@@ -1,5 +1,5 @@
 //! Thin command views of repository assurance libraries.
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::{
     io::{self, Write},
     path::PathBuf,
@@ -9,7 +9,11 @@ use zetesis_backend::GpuApi;
 use zetesis_maintenance::{
     Error, book,
     coverage::{self, Floor, Metadata, Mode, Observation, Physical, Tool},
-    ignored, inventory, proofs,
+    ignored, inventory,
+    proofs::{
+        self,
+        preservation::{self, Allowances, Loss, Record, Verdict},
+    },
 };
 
 #[derive(Parser)]
@@ -36,6 +40,26 @@ enum InventoryView {
     Inventory,
     Index,
     Audit,
+}
+/// The files of one comparison of two commits' proof records.
+#[derive(Args)]
+struct Comparison {
+    /// The earlier commit's `theorems.json`.
+    #[arg(long)]
+    earlier_index: PathBuf,
+    /// The earlier commit's `axiom-audit.txt`.
+    #[arg(long)]
+    earlier_audit: PathBuf,
+    #[arg(long, default_value = "proofs/theorems.json")]
+    later_index: PathBuf,
+    #[arg(long, default_value = "proofs/axiom-audit.txt")]
+    later_audit: PathBuf,
+    /// Each retired theorem name with its successor.
+    #[arg(long, default_value = "proofs/renames.json")]
+    renames: PathBuf,
+    /// Each admitted axiom addition with its reason.
+    #[arg(long, default_value = "proofs/axiom-exceptions.json")]
+    exceptions: PathBuf,
 }
 #[derive(Subcommand)]
 enum Action {
@@ -81,6 +105,8 @@ enum Action {
         #[arg(long)]
         live_audit: Option<PathBuf>,
     },
+    /// Refuse a later proof record that loses an earlier record's theorem.
+    ProofPreserved(Comparison),
     /// Validate a committed coverage floor.
     CoverageFloor {
         #[arg(long)]
@@ -179,6 +205,17 @@ fn text(path: &std::path::Path) -> Result<String, Error> {
     String::from_utf8(inventory::read(path, 16_777_216)?)
         .map_err(|_| Error::Invalid(format!("invalid UTF-8: {}", path.display())))
 }
+/// Render one view of the proof sources observed under `directory`.
+fn proof_inventory(directory: &std::path::Path, view: InventoryView) -> Result<Vec<u8>, Error> {
+    let inventory = proofs::inventory(directory, proofs::Limits::default())?;
+    match view {
+        InventoryView::Inventory => {
+            coverage::render(&serde_json::to_value(&inventory).map_err(Error::Json)?)
+        }
+        InventoryView::Index => inventory.theorem_index(),
+        InventoryView::Audit => Ok(inventory.audit_source().into_bytes()),
+    }
+}
 fn proof_record(
     directory: &std::path::Path,
     record: &str,
@@ -196,6 +233,47 @@ fn proof_record(
         result.theorems, result.semantic_modules, result.source_files
     )
     .into_bytes())
+}
+/// Compare two commits' proof records under the reviewed allowances.
+fn proof_preserved(files: &Comparison) -> Result<Vec<u8>, Error> {
+    let limit = proofs::Limits::default().file_bytes;
+    let read = |path: &PathBuf| inventory::read(path, limit);
+    let verdict = preservation::preserved(
+        Record {
+            index: &read(&files.earlier_index)?,
+            audit: &read(&files.earlier_audit)?,
+        },
+        Record {
+            index: &read(&files.later_index)?,
+            audit: &read(&files.later_audit)?,
+        },
+        Allowances {
+            renames: &read(&files.renames)?,
+            exceptions: &read(&files.exceptions)?,
+        },
+    )?;
+    match verdict {
+        Verdict::Preserved(kept) => Ok(format!(
+            "Proof preservation: PASS: {} theorems kept; {} by rename; {} by axiom exception\n",
+            kept.theorems, kept.renamed, kept.excepted
+        )
+        .into_bytes()),
+        Verdict::Lost(losses) => Err(Error::Invalid(lost(&losses))),
+    }
+}
+/// The failure text for `losses`: their count, then one line for each.
+fn lost(losses: &[Loss]) -> String {
+    let noun = if losses.len() == 1 {
+        "theorem"
+    } else {
+        "theorems"
+    };
+    let lines: Vec<String> = losses.iter().map(Loss::to_string).collect();
+    format!(
+        "proof record loses {} {noun}\n{}",
+        losses.len(),
+        lines.join("\n")
+    )
 }
 fn book_libraries(
     messages: &std::path::Path,
@@ -253,16 +331,7 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             destination,
             required_crates,
         } => book_libraries(&messages, &build_directory, &destination, &required_crates)?,
-        Action::ProofInventory { proofs_dir, view } => {
-            let inventory = proofs::inventory(&proofs_dir, proofs::Limits::default())?;
-            match view {
-                InventoryView::Inventory => {
-                    coverage::render(&serde_json::to_value(&inventory).map_err(Error::Json)?)?
-                }
-                InventoryView::Index => inventory.theorem_index()?,
-                InventoryView::Audit => inventory.audit_source().into_bytes(),
-            }
-        }
+        Action::ProofInventory { proofs_dir, view } => proof_inventory(&proofs_dir, view)?,
         Action::ProofCapture {
             repository,
             evidence,
@@ -274,6 +343,7 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             record,
             live_audit,
         } => proof_record(&proofs_dir, &record, live_audit.as_deref())?,
+        Action::ProofPreserved(files) => proof_preserved(&files)?,
         Action::CoverageFloor { mode, path } => {
             let source = text(&path)?;
             Floor::parse(&source)?.admit(Mode::parse(&mode)?)?;

@@ -1,0 +1,411 @@
+//! Synthetic record pairs for the comparison of two commits' proof records.
+//!
+//! Each case states the two records as theorem names with their axioms, so a
+//! reader sees what the later record keeps or loses. No Lean runs here.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use crate::support::process::Command;
+use serde_json::{Value, json};
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+use zetesis_maintenance::proofs::preservation::{
+    Allowances, Loss, Preserved, Record, Verdict, preserved,
+};
+
+/// One commit's two record files, rendered from theorem names and axioms.
+struct Files {
+    index: Vec<u8>,
+    audit: Vec<u8>,
+}
+impl Files {
+    /// An index and an audit that agree on `theorems`, each at source line `line`.
+    fn at_line(theorems: &[(&str, &[&str])], line: usize) -> Self {
+        let entries: Vec<Value> = theorems
+            .iter()
+            .map(|(name, _)| json!({"name": name, "file": "Zetesis/A.lean", "line": line}))
+            .collect();
+        let mut audit = String::new();
+        for (name, axioms) in theorems {
+            if axioms.is_empty() {
+                writeln!(audit, "'{name}' does not depend on any axioms").unwrap();
+            } else {
+                writeln!(
+                    audit,
+                    "'{name}' depends on axioms: [{}]",
+                    axioms.join(",\n ")
+                )
+                .unwrap();
+            }
+        }
+        Self {
+            index: serde_json::to_vec(&entries).unwrap(),
+            audit: audit.into_bytes(),
+        }
+    }
+    fn of(theorems: &[(&str, &[&str])]) -> Self {
+        Self::at_line(theorems, 1)
+    }
+    fn record(&self) -> Record<'_> {
+        Record {
+            index: &self.index,
+            audit: &self.audit,
+        }
+    }
+}
+
+/// The earlier record of every case: one theorem without axioms, one with one.
+fn earlier() -> Files {
+    Files::of(&[
+        ("Zetesis.A.plain", &[]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ])
+}
+/// Compare `later` with [`earlier`] under a rename map and an exception list.
+fn compare(
+    later: &Files,
+    renames: &Value,
+    exceptions: &Value,
+) -> Result<Verdict, zetesis_maintenance::Error> {
+    preserved(
+        earlier().record(),
+        later.record(),
+        Allowances {
+            renames: renames.to_string().as_bytes(),
+            exceptions: exceptions.to_string().as_bytes(),
+        },
+    )
+}
+/// Compare with an empty rename map and an empty exception list.
+fn compare_plainly(later: &Files) -> Result<Verdict, zetesis_maintenance::Error> {
+    compare(later, &json!({}), &json!([]))
+}
+/// The refusal of malformed input, as text.
+fn refusal(result: Result<Verdict, zetesis_maintenance::Error>) -> String {
+    result.unwrap_err().to_string()
+}
+fn kept(theorems: usize, renamed: usize, excepted: usize) -> Verdict {
+    Verdict::Preserved(Preserved {
+        theorems,
+        renamed,
+        excepted,
+    })
+}
+fn absent(theorem: &str, last: Option<&str>) -> Loss {
+    Loss::Absent {
+        theorem: theorem.into(),
+        last: last.map(str::to_owned),
+    }
+}
+fn gained(theorem: &str, present: &str, axioms: &[&str]) -> Loss {
+    Loss::Axioms {
+        theorem: theorem.into(),
+        present: present.into(),
+        gained: axioms
+            .iter()
+            .copied()
+            .map(str::to_owned)
+            .collect::<BTreeSet<_>>(),
+    }
+}
+
+#[test]
+fn an_identical_record_preserves_every_theorem() {
+    assert_eq!(compare_plainly(&earlier()).unwrap(), kept(2, 0, 0));
+}
+#[test]
+fn an_added_theorem_loses_nothing() {
+    let later = Files::of(&[
+        ("Zetesis.A.plain", &[]),
+        ("Zetesis.A.extensional", &["propext"]),
+        ("Zetesis.B.new", &["Classical.choice"]),
+    ]);
+    assert_eq!(compare_plainly(&later).unwrap(), kept(2, 0, 0));
+}
+#[test]
+fn a_moved_declaration_loses_nothing() {
+    let later = Files::at_line(
+        &[
+            ("Zetesis.A.plain", &[]),
+            ("Zetesis.A.extensional", &["propext"]),
+        ],
+        40,
+    );
+    assert_eq!(compare_plainly(&later).unwrap(), kept(2, 0, 0));
+}
+#[test]
+fn a_removed_theorem_is_lost_by_name() {
+    let later = Files::of(&[("Zetesis.A.extensional", &["propext"])]);
+    assert_eq!(
+        compare_plainly(&later).unwrap(),
+        Verdict::Lost(vec![absent("Zetesis.A.plain", None)])
+    );
+}
+#[test]
+fn a_mapped_rename_preserves_the_theorem() {
+    let later = Files::of(&[
+        ("Zetesis.A.simple", &[]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    let renames = json!({"Zetesis.A.plain": "Zetesis.A.simple"});
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        kept(2, 1, 0)
+    );
+}
+#[test]
+fn successive_renames_reach_the_present_name() {
+    let later = Files::of(&[
+        ("Zetesis.A.direct", &[]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    let renames = json!({
+        "Zetesis.A.plain": "Zetesis.A.simple",
+        "Zetesis.A.simple": "Zetesis.A.direct"
+    });
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        kept(2, 1, 0)
+    );
+}
+#[test]
+fn a_rename_to_an_absent_name_is_a_loss() {
+    let later = Files::of(&[("Zetesis.A.extensional", &["propext"])]);
+    let renames = json!({"Zetesis.A.plain": "Zetesis.A.simple"});
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![absent("Zetesis.A.plain", Some("Zetesis.A.simple"))])
+    );
+}
+#[test]
+fn renames_that_return_to_a_lost_name_are_a_loss() {
+    let later = Files::of(&[("Zetesis.A.extensional", &["propext"])]);
+    let renames = json!({
+        "Zetesis.A.plain": "Zetesis.A.simple",
+        "Zetesis.A.simple": "Zetesis.A.plain"
+    });
+    // The walk is bounded by the map's length and ends where it began.
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![absent("Zetesis.A.plain", Some("Zetesis.A.plain"))])
+    );
+}
+#[test]
+fn a_dropped_axiom_preserves_the_theorem() {
+    let later = Files::of(&[("Zetesis.A.plain", &[]), ("Zetesis.A.extensional", &[])]);
+    assert_eq!(compare_plainly(&later).unwrap(), kept(2, 0, 0));
+}
+#[test]
+fn an_added_axiom_is_a_loss_of_its_theorem() {
+    let later = Files::of(&[
+        ("Zetesis.A.plain", &["Quot.sound", "propext"]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    assert_eq!(
+        compare_plainly(&later).unwrap(),
+        Verdict::Lost(vec![gained(
+            "Zetesis.A.plain",
+            "Zetesis.A.plain",
+            &["Quot.sound", "propext"]
+        )])
+    );
+}
+#[test]
+fn a_renamed_theorem_keeps_its_axiom_bound() {
+    let later = Files::of(&[
+        ("Zetesis.A.simple", &["propext"]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    let renames = json!({"Zetesis.A.plain": "Zetesis.A.simple"});
+    assert_eq!(
+        compare(&later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![gained(
+            "Zetesis.A.plain",
+            "Zetesis.A.simple",
+            &["propext"]
+        )])
+    );
+}
+#[test]
+fn a_reasoned_exception_admits_its_axioms() {
+    let later = Files::of(&[
+        ("Zetesis.A.plain", &["propext"]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    let exceptions = json!([{
+        "name": "Zetesis.A.plain",
+        "axioms": ["propext"],
+        "reason": "Now an instance of the general closure law."
+    }]);
+    assert_eq!(
+        compare(&later, &json!({}), &exceptions).unwrap(),
+        kept(2, 0, 1)
+    );
+}
+#[test]
+fn an_exception_admits_no_further_axiom() {
+    let later = Files::of(&[
+        ("Zetesis.A.plain", &["Classical.choice", "propext"]),
+        ("Zetesis.A.extensional", &["propext"]),
+    ]);
+    let exceptions = json!([{
+        "name": "Zetesis.A.plain",
+        "axioms": ["propext"],
+        "reason": "Now an instance of the general closure law."
+    }]);
+    assert_eq!(
+        compare(&later, &json!({}), &exceptions).unwrap(),
+        Verdict::Lost(vec![gained(
+            "Zetesis.A.plain",
+            "Zetesis.A.plain",
+            &["Classical.choice"]
+        )])
+    );
+}
+#[test]
+fn an_unused_exception_is_not_counted() {
+    let exceptions = json!([{
+        "name": "Zetesis.A.plain",
+        "axioms": ["propext"],
+        "reason": "Admitted against an older record."
+    }]);
+    assert_eq!(
+        compare(&earlier(), &json!({}), &exceptions).unwrap(),
+        kept(2, 0, 0)
+    );
+}
+#[test]
+fn an_exception_without_a_reason_is_refused() {
+    let exceptions = json!([{"name": "Zetesis.A.plain", "axioms": ["propext"], "reason": " "}]);
+    assert_eq!(
+        refusal(compare(&earlier(), &json!({}), &exceptions)),
+        "axiom exception without a reason: Zetesis.A.plain"
+    );
+}
+#[test]
+fn an_exception_for_an_absent_theorem_is_refused() {
+    let exceptions = json!([{"name": "Zetesis.A.gone", "axioms": ["propext"], "reason": "Old."}]);
+    assert_eq!(
+        refusal(compare(&earlier(), &json!({}), &exceptions)),
+        "axiom exception for a theorem the later record lacks: Zetesis.A.gone"
+    );
+}
+#[test]
+fn a_second_exception_for_one_theorem_is_refused() {
+    let exception = json!({"name": "Zetesis.A.plain", "axioms": ["propext"], "reason": "Once."});
+    let exceptions = json!([exception, exception]);
+    assert_eq!(
+        refusal(compare(&earlier(), &json!({}), &exceptions)),
+        "repeated axiom exception: Zetesis.A.plain"
+    );
+}
+#[test]
+fn every_loss_is_reported_in_one_verdict() {
+    let later = Files::of(&[("Zetesis.A.extensional", &["Quot.sound", "propext"])]);
+    assert_eq!(
+        compare_plainly(&later).unwrap(),
+        Verdict::Lost(vec![
+            gained(
+                "Zetesis.A.extensional",
+                "Zetesis.A.extensional",
+                &["Quot.sound"]
+            ),
+            absent("Zetesis.A.plain", None),
+        ])
+    );
+}
+#[test]
+fn an_indexed_theorem_without_an_audit_entry_is_refused() {
+    let mut later = earlier();
+    later.audit = b"'Zetesis.A.plain' does not depend on any axioms\n".to_vec();
+    assert_eq!(
+        refusal(compare_plainly(&later)),
+        "later record: index and audit name different theorems"
+    );
+}
+#[test]
+fn unexpected_audit_text_is_refused() {
+    let mut later = earlier();
+    later.audit.extend_from_slice(b"error: unknown constant\n");
+    assert_eq!(
+        refusal(compare_plainly(&later)),
+        "unexpected trailing axiom audit output"
+    );
+}
+
+#[test]
+fn an_absent_theorem_reads_as_having_no_rename() {
+    assert_eq!(
+        absent("Zetesis.A.plain", None).to_string(),
+        "Zetesis.A.plain: absent, with no rename"
+    );
+}
+#[test]
+fn a_renamed_absent_theorem_reads_with_its_last_name() {
+    assert_eq!(
+        absent("Zetesis.A.plain", Some("Zetesis.A.simple")).to_string(),
+        "Zetesis.A.plain: renamed to Zetesis.A.simple, which is absent"
+    );
+}
+#[test]
+fn gained_axioms_read_in_order_after_the_theorem() {
+    assert_eq!(
+        gained(
+            "Zetesis.A.plain",
+            "Zetesis.A.plain",
+            &["propext", "Quot.sound"]
+        )
+        .to_string(),
+        "Zetesis.A.plain: gains axioms Quot.sound, propext"
+    );
+}
+#[test]
+fn a_renamed_theorem_with_gained_axioms_reads_with_both_names() {
+    assert_eq!(
+        gained("Zetesis.A.plain", "Zetesis.A.simple", &["propext"]).to_string(),
+        "Zetesis.A.plain: as Zetesis.A.simple, gains axioms propext"
+    );
+}
+
+/// Write the six inputs of one comparison and run the command on them.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn run_command(later: &Files) -> crate::support::process::Output {
+    let directory = tempfile::tempdir().unwrap();
+    let earlier = earlier();
+    let inputs: [(&str, &[u8]); 6] = [
+        ("earlier-index", &earlier.index),
+        ("earlier-audit", &earlier.audit),
+        ("later-index", &later.index),
+        ("later-audit", &later.audit),
+        ("renames", b"{}"),
+        ("exceptions", b"[]"),
+    ];
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zetesis-maintenance"));
+    command.arg("proof-preserved");
+    for (name, bytes) in inputs {
+        let path = directory.path().join(name);
+        std::fs::write(&path, bytes).unwrap();
+        command.arg(format!("--{name}")).arg(path);
+    }
+    command.bounded_output()
+}
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn the_command_prints_the_preserved_count() {
+    let result = run_command(&earlier());
+    assert!(result.status.success());
+    assert_eq!(
+        String::from_utf8(result.stdout).unwrap(),
+        "Proof preservation: PASS: 2 theorems kept; 0 by rename; 0 by axiom exception\n"
+    );
+}
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn the_command_fails_on_a_loss() {
+    let result = run_command(&Files::of(&[("Zetesis.A.extensional", &["propext"])]));
+    assert_eq!(result.status.code(), Some(1));
+    assert!(result.stdout.is_empty());
+    assert!(
+        String::from_utf8(result.stderr)
+            .unwrap()
+            .contains("loses 1 theorem\nZetesis.A.plain: absent, with no rename")
+    );
+}

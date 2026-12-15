@@ -15,6 +15,7 @@ mod installer;
 mod process_capture;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod proof_capture;
+mod proof_preservation;
 mod proof_records;
 mod source_inventory;
 mod thread_boundary;

@@ -8,6 +8,7 @@
 mod audit;
 pub mod capture;
 mod inventory;
+pub mod preservation;
 mod source;
 
 pub use inventory::{Inventory, inventory};

@@ -26,16 +26,14 @@ static ENTRY: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-pub(super) fn check(
-    tree: &mut Tree,
-    indexed: &BTreeSet<String>,
-) -> Result<BTreeSet<String>, Error> {
-    let requests = requests(&tree.text("Audit.lean")?, indexed)?;
-    let output = tree.text("axiom-audit.txt")?;
-    let mut names = Vec::new();
-    let mut used = BTreeSet::new();
+/// Each printed theorem with its axioms, in output order.
+///
+/// Refuses text between or after entries and an axiom printed twice for one
+/// theorem. Whether an axiom is admitted is the caller's question.
+pub(super) fn entries(output: &str) -> Result<Vec<(String, BTreeSet<String>)>, Error> {
+    let mut entries = Vec::new();
     let mut position = 0;
-    for entry in ENTRY.captures_iter(&output) {
+    for entry in ENTRY.captures_iter(output) {
         let whole = entry.get(0).expect("whole match");
         require(
             output[position..whole.start()].trim().is_empty(),
@@ -47,19 +45,35 @@ pub(super) fn check(
             .map_or_else(Vec::new, |value| {
                 value.as_str().split(',').map(str::trim).collect()
             });
-        let unique: BTreeSet<&str> = values.iter().copied().collect();
+        let unique: BTreeSet<String> = values.iter().copied().map(str::to_owned).collect();
         require(
-            unique.len() == values.len() && unique.iter().all(|value| ALLOWED.contains(value)),
-            format!("disallowed or duplicate axiom for {}", &entry[1]),
+            unique.len() == values.len(),
+            format!("duplicate axiom for {}", &entry[1]),
         )?;
-        used.extend(unique.into_iter().map(str::to_owned));
-        names.push(entry[1].to_owned());
+        entries.push((entry[1].to_owned(), unique));
         position = whole.end();
     }
     require(
         output[position..].trim().is_empty(),
         "unexpected trailing axiom audit output",
     )?;
+    Ok(entries)
+}
+pub(super) fn check(
+    tree: &mut Tree,
+    indexed: &BTreeSet<String>,
+) -> Result<BTreeSet<String>, Error> {
+    let requests = requests(&tree.text("Audit.lean")?, indexed)?;
+    let mut names = Vec::new();
+    let mut used = BTreeSet::new();
+    for (name, axioms) in entries(&tree.text("axiom-audit.txt")?)? {
+        require(
+            axioms.iter().all(|axiom| ALLOWED.contains(&axiom.as_str())),
+            format!("disallowed axiom for {name}"),
+        )?;
+        used.extend(axioms);
+        names.push(name);
+    }
     require(
         names == requests,
         "axiom output names/order differ from Audit.lean",
