@@ -5,6 +5,10 @@ mod benchmark_comparison;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod matrix_campaign;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod measure_runs;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod measure_support;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod performance_campaign;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod process_memory;

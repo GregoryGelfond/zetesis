@@ -1,0 +1,147 @@
+//! A repository, fake systems and a run file for the tests of `measure`.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+
+use zetesis_bench::config::Configuration;
+use zetesis_bench::host::Host;
+use zetesis_bench::measure::{self, Environment};
+use zetesis_bench::report::{Report, Tool, Verdict};
+use zetesis_test_support::scripts;
+
+/// The shared file the program `t/b` includes.
+pub(crate) const SHARED: &str = "corpus/shared/t/facts.lp";
+
+/// A temporary repository whose corpus holds the authored programs `t/a`
+/// and `t/b`, the second including [`SHARED`], both in the batch `b`, with
+/// a profile of `deadline_seconds` and `answer_bytes`; and a directory of
+/// fake systems.
+pub(crate) struct Repository {
+    directory: tempfile::TempDir,
+}
+
+impl Repository {
+    pub(crate) fn new(deadline_seconds: u64, answer_bytes: u64) -> Self {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        for folder in [
+            "corpus/standalone/t",
+            "corpus/shared/t",
+            "corpus/batches",
+            "bin",
+        ] {
+            std::fs::create_dir_all(root.join(folder)).unwrap();
+        }
+        std::fs::write(root.join("corpus/standalone/t/a.lp"), "a.\n").unwrap();
+        std::fs::write(
+            root.join("corpus/standalone/t/b.lp"),
+            "#include \"../../shared/t/facts.lp\".\nb :- f.\n",
+        )
+        .unwrap();
+        std::fs::write(root.join(SHARED), "f.\n").unwrap();
+        let entry = |id: &str| {
+            serde_json::json!({
+                "id": format!("t/{id}"), "program": format!("corpus/standalone/t/{id}.lp"),
+                "origin": {"kind": "authored"}, "aliases": []
+            })
+        };
+        let index = serde_json::json!({
+            "schema_version": 5, "entries": [entry("a"), entry("b")],
+            "included": [{"path": SHARED, "origin": {"kind": "authored"}}], "retired": []
+        });
+        std::fs::write(root.join("corpus/index.json"), index.to_string()).unwrap();
+        let batch = serde_json::json!({
+            "schema_version": 2, "description": "a test batch",
+            "profile": {"deadline_seconds": deadline_seconds, "answer_bytes": answer_bytes},
+            "ids": ["t/a", "t/b"]
+        });
+        std::fs::write(root.join("corpus/batches/b.json"), batch.to_string()).unwrap();
+        Self { directory }
+    }
+
+    pub(crate) fn root(&self) -> &Path {
+        self.directory.path()
+    }
+
+    /// A fake system named `name`: a shell script of `body`, in `bin/`.
+    pub(crate) fn system(&self, name: &str, body: &str) -> PathBuf {
+        let path = self.root().join("bin").join(name);
+        scripts::executable(&path, body);
+        path
+    }
+
+    /// A script body that appends a line to `log`: the system's name and
+    /// its first argument, so that a test reads the order of the processes.
+    pub(crate) fn logging(&self, name: &str, then: &str) -> String {
+        let log = scripts::quote(&self.root().join("log"));
+        format!("echo \"{name} $1\" >> {log}\n{then}")
+    }
+
+    pub(crate) fn log(&self) -> Vec<String> {
+        std::fs::read_to_string(self.root().join("log"))
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub(crate) fn environment(&self) -> Environment {
+        Environment {
+            root: self.root().to_owned(),
+            search_path: Some(self.root().join("bin").into_os_string()),
+            tool: Tool {
+                name: "zetesis-bench".into(),
+                version: "0.0.0".into(),
+                executable: "/bin/zetesis-bench".into(),
+                sha256: String::new(),
+            },
+            host: Host::default(),
+        }
+    }
+
+    pub(crate) fn measure(&self, run_file: &str) -> Result<Report, measure::Error> {
+        self.measure_with(run_file, &AtomicBool::new(false))
+    }
+
+    pub(crate) fn measure_with(
+        &self,
+        run_file: &str,
+        cancelled: &AtomicBool,
+    ) -> Result<Report, measure::Error> {
+        let configuration = Configuration::parse(run_file.as_bytes()).unwrap();
+        measure::measure(&configuration, self.environment(), cancelled)
+    }
+}
+
+/// The text of a fixture of `tests/fixtures/bench`, as a shell command
+/// that prints it.
+pub(crate) fn print_fixture(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/bench")
+        .join(name);
+    format!("cat {}", scripts::quote(&path))
+}
+
+/// A run file of one round over the batch `b` and `systems`, each
+/// `(name, reads)`, whose command is `name {program}`.
+pub(crate) fn run_file(head: &str, systems: &[(&str, &str)]) -> String {
+    let mut text = format!("batch = \"b\"\n{head}\n");
+    for (name, reads) in systems {
+        let _ = write!(
+            text,
+            "[[system]]\nname = \"{name}\"\ncommand = [\"{name}\", \"{{program}}\"]\n\
+             reads = \"{reads}\"\n"
+        );
+    }
+    text
+}
+
+/// The verdicts of a report, in the order run.
+pub(crate) fn verdicts(report: &Report) -> Vec<&Verdict> {
+    report
+        .observations()
+        .iter()
+        .map(|observation| &observation.verdict)
+        .collect()
+}

@@ -58,7 +58,7 @@ pub fn entry() -> ExitCode {
     );
     let cancelled = Arc::new(AtomicBool::new(false));
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let _interrupts = if matches!(command, crate::Command::Run(_)) {
+    let _interrupts = if matches!(command, crate::Command::Run(_) | crate::Command::Measure(_)) {
         match zetesis_validation::process::interrupts::Interrupts::install(&cancelled) {
             Ok(interrupts) => Some(interrupts),
             Err(error) => {

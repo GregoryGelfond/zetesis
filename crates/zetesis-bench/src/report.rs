@@ -3,7 +3,7 @@
 //!
 //! A [`Report`] holds observations, never figures derived from them: medians,
 //! ratios and counts are computed by the views, each by one library function
-//!, so two views of one report cannot disagree. Raw
+//! (see [`crate::summary`]), so two views of one report cannot disagree. Raw
 //! output is not kept; its byte count and SHA-256 are.
 //!
 //! The report serializes as one JSON document whose `schema` is

@@ -1,11 +1,16 @@
-//! Measure installed zetesis executables: the benchmark suite, beside clingo
-//! when there is one and alone when there is not, and comparisons of saved
-//! reports.
+//! Measure ASP systems as child processes on a corpus batch, and compare
+//! saved reports.
 //!
-//! zetesis-bench measures the `zetesis` it is given, the installed one by
-//! default, as a child process, and links no solver or GPU crate. Reports
-//! record the identity of every executable they measure and the tool that
-//! produced them. Campaigns always
+//! `measure` runs a run file (`docs/0.10.0/bench.md`): its library is
+//! [`config`], [`measure`], [`reader`], [`report`], [`host`] and
+//! [`summary`]. It replaces `run`, whose suites, campaigns and options stay
+//! until a later version removes them.
+//!
+//! Every timed system is an external process; the tool times no solver in
+//! process. It links `zetesis-corpus`, and through it the solver crates, for
+//! the corpus runner's report publication and, later, its contract judge.
+//! Reports record the identity of every executable they measure and the
+//! tool that produced them. `run` campaigns always
 //! capture machine answers and statistics; human tables and structured views
 //! consume typed observations independently of the solver's answer renderer.
 //! The library holds the commands and their orchestration; the binary only
@@ -15,8 +20,11 @@
 mod compare;
 pub mod config;
 pub mod host;
+pub mod measure;
+mod measure_command;
 pub mod reader;
 pub mod report;
+pub mod summary;
 mod process;
 mod run;
 mod view;
@@ -26,6 +34,7 @@ use std::{fmt, io, sync::atomic::AtomicBool};
 use zetesis_presentation::{ColorMode, Layout, TrackedWriter};
 
 pub use compare::{CompareOptions, compare};
+pub use measure_command::MeasureOptions;
 pub use process::entry;
 pub use run::{ConflictCore, FormulaJoins, Grounder, NativeInterface, Oracle, RunOptions, Suite};
 
@@ -34,7 +43,7 @@ pub use run::{ConflictCore, FormulaJoins, Grounder, NativeInterface, Oracle, Run
 #[command(
     name = "zetesis-bench",
     version,
-    about = "Measure zetesis on its benchmark suite, beside clingo when there is one, and compare saved runs",
+    about = "Measure ASP systems on a corpus batch, or zetesis on its benchmark suite, and compare saved runs",
     subcommand_required = true
 )]
 pub struct Cli {
@@ -51,6 +60,11 @@ pub enum Command {
     Run(Box<RunOptions>),
     /// Compare saved reports as tables, JSON or Markdown.
     Compare(CompareOptions),
+    /// Measure the systems of a run file on its batch, each process checked
+    /// by its reader; replaces `run`. Run it from the repository root.
+    /// Exits 0 when every planned process ran, 1 when the run was cancelled
+    /// or stopped early, 2 when it could not be made or written.
+    Measure(MeasureOptions),
 }
 
 /// View policy, separate from measurement configuration.
@@ -88,6 +102,10 @@ pub enum Error {
     Usage(&'static str),
     /// Human table construction failed.
     Table(zetesis_presentation::TableError),
+    /// A run file cannot be run.
+    Configuration(config::Error),
+    /// A run could not be made.
+    Measure(measure::Error),
     /// Structured output failed.
     Json(serde_json::Error),
     /// The primary operation failed, followed by another reporting failure.
@@ -109,6 +127,8 @@ impl fmt::Display for Error {
             }
             Self::Usage(reason) => formatter.write_str(reason),
             Self::Table(error) => error.fmt(formatter),
+            Self::Configuration(error) => error.fmt(formatter),
+            Self::Measure(error) => error.fmt(formatter),
             Self::Json(error) => error.fmt(formatter),
             Self::Reporting { primary, secondary } => write!(
                 formatter,
@@ -124,6 +144,8 @@ impl std::error::Error for Error {
             Self::Campaign(error) => Some(error),
             Self::Comparison(error) => Some(error),
             Self::Table(error) => Some(error),
+            Self::Configuration(error) => Some(error),
+            Self::Measure(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Reporting { primary, .. } => Some(primary.as_ref()),
             Self::ReportArgument(_) | Self::Usage(_) => None,
@@ -148,6 +170,7 @@ impl Command {
         match self {
             Self::Run(options) => &options.view,
             Self::Compare(options) => &options.view,
+            Self::Measure(options) => &options.view,
         }
     }
 
@@ -155,6 +178,7 @@ impl Command {
         match self {
             Self::Run(_) => "run",
             Self::Compare(_) => "compare",
+            Self::Measure(_) => "measure",
         }
     }
 }
@@ -239,6 +263,8 @@ impl Error {
             Self::ReportArgument(_) => "report_argument",
             Self::Usage(_) => "usage",
             Self::Table(_) => "table_shape",
+            Self::Configuration(_) => "configuration",
+            Self::Measure(_) => "measurement",
             Self::Json(_) => "json_publication",
             Self::Reporting { .. } => "reporting",
         }
@@ -255,6 +281,7 @@ fn execute_inner(
     match command {
         Command::Run(options) => run::execute(options, layout, output, diagnostics, cancelled),
         Command::Compare(options) => compare::execute(options, layout, output),
+        Command::Measure(options) => measure_command::execute(options, output, cancelled),
     }
 }
 
