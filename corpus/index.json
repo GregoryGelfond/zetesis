@@ -8103,16 +8103,16 @@
       "aliases": []
     },
     {
-      "id": "instances/tseitin/variant-03/05-brick-wall-of-side-6-one-odd-unsat",
-      "program": "corpus/instances/tseitin/variant-03/05-brick-wall-of-side-6-one-odd-unsat.lp",
+      "id": "instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat.lp",
       "origin": {
         "kind": "authored"
       },
       "aliases": []
     },
     {
-      "id": "instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat",
-      "program": "corpus/instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat.lp",
+      "id": "instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat",
+      "program": "corpus/instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat.lp",
       "origin": {
         "kind": "authored"
       },
@@ -8161,6 +8161,22 @@
     {
       "id": "instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat",
       "program": "corpus/instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/graceful-graphs/variant-01/09-loop-unsat",
+      "program": "corpus/instances/graceful-graphs/variant-01/09-loop-unsat.lp",
+      "origin": {
+        "kind": "authored"
+      },
+      "aliases": []
+    },
+    {
+      "id": "instances/hamiltonian-cycle/variant-01/10-rectangle-2-by-3",
+      "program": "corpus/instances/hamiltonian-cycle/variant-01/10-rectangle-2-by-3.lp",
       "origin": {
         "kind": "authored"
       },

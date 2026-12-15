@@ -39,14 +39,23 @@ in use during part of the run, and the bench takes its baselines fresh.
   walls go from under half a second to over 20 seconds in one step, and the
   wall's side is even. The batch takes the largest size under the window
   and the next above.
-- For five families the size above is past 60 seconds for 0.9.0. Those five
-  cases are also in the batch `large`.
+- For five families the size above is past 60 seconds for 0.9.0 at 14
+  threads.
 - Two pigeonhole encodings (variants 02 and 03) take 0.02 seconds or less at
   every size up to 15, the largest tried. They are not in the batch.
 - The mixture of parity and ordinary clauses (`standalone/parity` variant
   02) is satisfiable and its time does not grow steadily with its size
   (p=17: 1.36; p=23: 36.65). It is a standalone program with one size, so it
   is not in the batch.
+
+## The batch `large` is another measurement
+
+Membership of `large` is not taken from the figures above. It is decided by
+the corpus runner on the current code at its default of one solver worker
+thread, with the batch's deadline of 60 seconds. On 2026-12-14 that run left
+seven cases of this batch without a verdict: the five above, 12 pigeons, and
+Tseitin on the grid of side 6. With four worker threads the runner decided
+the last two.
 
 ## What clingo does on the same cases
 

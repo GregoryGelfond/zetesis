@@ -112,7 +112,7 @@ note 3).
 `planning` holds the planning suite: the blocks world, missionaries and
 cannibals, the bridge crossing and the wolf, the goat and the cabbage. Its
 instances find a plan, show that none exists within a horizon, and verify a
-given plan, stated as facts. Three of its cases are in `large`.
+given plan, stated as facts. Four of its cases are in `large`.
 
 `linden` holds the programs taken from linden's corpus, 266 cases over 41
 problems, but for the seven of them that are in `large`. linden's other 95
@@ -121,9 +121,11 @@ already here and were not taken twice. Its unweighted graphs were given the
 graph form above; each case's family of answer sets was compared with the
 original's under clingo 5.8.3.
 
-`large` holds the seventeen cases of the corpus that zetesis does not decide
-within the profile the batches share: a run of each stopped at the
-deadline or at a budget before a verdict, and reported it as inconclusive.
+`large` holds the 21 cases of the corpus that zetesis does not decide
+within the profile the batches share, with one solver worker thread, which
+is the runner's default: a run of each stopped at the deadline or at a
+budget before a verdict, and reported it as inconclusive. With more worker
+threads some of them are decided.
 That run establishes nothing about their answers. They are kept apart so
 that every case of `linden` and `planning` has a verdict, and they are held
 for measurement.
@@ -131,7 +133,7 @@ for measurement.
 `panel` holds unsatisfiable cases for timing, of families whose size is a
 constant: two sizes of each, fixed by measurement with zetesis 0.9.0. How
 they were chosen, and the measurements, are in
-[the panel's note](../docs/0.10.0/panel-sizes.md). Five of its cases are in
+[the panel's note](../docs/0.10.0/panel-sizes.md). Seven of its cases are in
 `large`.
 
 `comprehensive` holds every program of the registry, those of `large`

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "description": "Cases that zetesis does not decide within the profile the other batches share: a run of each stopped at the deadline or at a budget before a verdict, and reported it as inconclusive. That run establishes nothing about their answers. They are held for measurement.",
+  "description": "Cases that zetesis does not decide within the profile the other batches share, with one solver worker thread: a run of each stopped at the deadline or at a budget before a verdict, and reported it as inconclusive. That run establishes nothing about their answers. They are held for measurement.",
   "profile": {
     "deadline_seconds": 60,
     "answer_bytes": 8388608
@@ -20,8 +20,12 @@
     "vaelii-exact/pigeonhole13",
     "instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat",
     "instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat",
-    "instances/tseitin/variant-03/06-brick-wall-of-side-8-one-odd-unsat",
+    "instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat",
     "instances/hamiltonian-cycle/variant-01/09-rectangle-7-by-11-unsat",
-    "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat"
+    "instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat",
+    "instances/graceful-graphs/variant-01/08-petersen",
+    "instances/missionaries-and-cannibals/variant-01/04-four-each-boat-for-two-unsat",
+    "instances/pigeonhole/variant-01/04-twelve-pigeons-unsat",
+    "instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat"
   ]
 }

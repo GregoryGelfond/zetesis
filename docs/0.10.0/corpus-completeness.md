@@ -36,29 +36,39 @@ to ids, to mark a workload whose bytes were not in the tree `external` or
 ## 4. The state, measured
 
 The 0.9.0 case record (`docs/book/reference/cpu-0.9.0-cases.json`) has 1,676
-rows in 20 panels, with 365 case names, counted within each panel. Matched by
-name against the
-registry of this branch (ids, program paths and aliases, live or retired):
+rows in 21 panels. A row is one measurement; the rows are 419 panel
+positions, each measured four times (two modes, at one worker and at 14). An
+occurrence in the sense of rule 10 is a position, so the record holds 419 of
+them, beside the release's unscheduled entries, which this note did not count.
 
-| Panels | Case names | In the registry by name |
+The positions name 365 cases, counted within each panel. A case name is
+counted as known to the registry when it equals an id, a program path or an
+alias of a live or retired entry, with or without its `.lp`:
+
+| Panels | Case names | Known to the registry |
 | --- | --- | --- |
 | corpus95, public supplement, scalability21, Vaelii exact | 129 | 129 |
-| typed65, root6, series22 | 49 | 21 |
-| The other 13 | 187 | 0 |
-| All | 365 | 150 |
+| typed65, root6, series22 | 49 | 20 |
+| The other 14 | 187 | 0 |
+| All | 365 | 149 |
 
-The match is by name only. It does not say that a matched program has the
+The match is by name only. It does not say that a known program has the
 bytes that ran, and it does not find a program that was written again under
-another name. Of the 215 unmatched names, the families of these panels are in
-the corpus as new problems: the horizon panel (the batch `planning`), the two
-family-crossing panels and the five-crosser cases (`bridge-crossing`), the
-Vaelii-shaped panel (the graph problems), and the pigeonhole, Tseitin and
-parity cases of the remaining panels (the problems `pigeonhole`, `tseitin`,
-`xor-chain` and `parity`). The generated cells of `series22` and `typed65`
-and the arithmetic schedule panels were not examined for this note.
+another name. Of the 216 names that are not known, the families of these
+panels are in the corpus as new problems: the horizon panel (the batch
+`planning`), the two family-crossing panels and the five-crosser cases
+(`bridge-crossing`), the Vaelii-shaped panel (the graph problems), and the
+pigeonhole, Tseitin and parity cases of the remaining panels (the problems
+`pigeonhole`, `tseitin`, `xor-chain` and `parity`). The generated cells of
+`series22` and `typed65` and the arithmetic schedule panels were not examined
+for this note.
 
-Under rule 10 as written, each of the 1,676 rows would need an occurrence
-entry, and most would end as `unresolved`.
+Of those 216 names, 8 end the path of a file in the tag `v0.9.0`. The others
+were inputs outside the repository, such as the supplied Vaelii artifacts,
+or were built when the panel ran.
+
+Under rule 10 as written, each of the 419 positions would need an occurrence
+entry, and most would end as `external` or `unresolved`.
 
 ## 5. The proposal
 
@@ -87,9 +97,13 @@ Replace the open part of rule 10 with these six statements.
 
 ## 6. What it costs
 
-- A row of a 0.9.0 table can no longer be followed to a program by a tool.
-  A reader follows it by hand: through an alias where there is one, through
-  the old tag `v0.9.0` otherwise.
+- A position of a 0.9.0 table can no longer be followed to a program by a
+  tool. A reader follows it by hand: through an alias where the registry has
+  one, or to a file of the tag `v0.9.0` where the tag holds it. For most of
+  the 216 names above neither exists: the input was never in the repository,
+  and it can be recovered only from the artifact it came from, if that is
+  kept. Rule 10 as written would record that fact for each one; this
+  proposal records it once, here.
 - A comparison of 0.10.0 with a published 0.9.0 figure is not supported by
   the corpus. The bench runs the 0.9.0 binary on today's corpus when such a
   comparison is wanted, which compares like with like.

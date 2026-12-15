@@ -29,6 +29,10 @@ number(0 .. M) :- M = #count{ X,Y : edge(X, Y, _) }.
 difference((X,Y), M - N) :- edge(X, Y, _), value(X, M), value(Y, N), N < M.
 difference((X,Y), N - M) :- edge(X, Y, _), value(X, M), value(Y, N), M < N.
 
+% No edge joins a vertex to itself: its difference would be 0, which is not
+% one of the numbers from 1 to m.
+:- edge(X, X, _).
+
 % No two vertices have the same number.
 :- value(X, N), value(Y, N), X < Y.
 

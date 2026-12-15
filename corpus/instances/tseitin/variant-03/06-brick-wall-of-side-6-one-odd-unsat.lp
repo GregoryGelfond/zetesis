@@ -1,4 +1,4 @@
-% Scenario 06: One odd vertex on the wall of bricks of side 8.
+% Scenario 06: One odd vertex on the wall of bricks of side 6.
 % @expect unsat
 %
 % Origin: constructed.
@@ -9,11 +9,11 @@
 %
 % The case of scenario 09 of variant-01.
 %
-% The case of scenario 04 at n = 8, a size fixed for the batch `panel`.
+% The case of scenario 04 at n = 6, a size fixed for the batch `panel`.
 
 #include "../../../domains/tseitin/variant-03.lp".
 #include "../../../shared/graphs/brick-wall.lp".
 
-#const n = 8.
+#const n = 6.
 
 odd((0,0)).

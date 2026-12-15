@@ -778,3 +778,46 @@ family summaries each wrote out, and the second is the node charge of a
 structural pattern, moved out of the literal dispatch. Tests pin the amounts
 of both. The same cue on `aggregate_reads`, from the branch of section 17,
 is answered by that section's finding 1: the charge is new and intended.
+
+## 21. `perf/clingo6-lessons/wp-01-corpus-panel`
+
+- Closes the corpus's list: a family that is not tight, with a tight control;
+  graceful graphs and a disjunctive colouring in the graph form; the batch
+  `panel` at measured sizes; and a proposal for rule 10 of ruling 0018.
+- Head reviewed: `d2d9ab8f212dfd2a9d50c67cca28bec97157944d`.
+- Verdict: the registry and the new contracts pass; the checks miss a wrong
+  encoding on a loop, a batch membership that depends on the worker count, and
+  wrong counts in the proposal.
+- Not re-reviewed: no finding is must-fix. All nine are counted as caught.
+
+| # | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | P2 | `large` was classified from runs at 14 and at 4 worker threads; the runner's default is one | Fixed: membership is decided by the runner at one worker thread, and the batch and the README say so. A run of every program at one thread left 21 without a verdict; four of them join `large` |
+| 2 | P2 | The graceful-labelling encoding accepts a vertex joined to itself | Fixed: a constraint refuses a loop; a case with one vertex and one loop is unsatisfiable |
+| 3 | P2 | The proposal counts measurement rows as occurrences | Fixed: 419 positions, each measured four times |
+| 4 | P2 | The coverage table has wrong counts | Fixed: 21 panels; 149 of 365 names known by the exact rule the note now states |
+| 5 | P2 | The oracle gate skips an excluded program entirely | Fixed: each is run, and passes only if every claim passes or is cut at the time limit. 12 pigeons with 12 holes fails the gate |
+| 6 | P2 | No satisfiable case reads the shared rectangle | Fixed: the 2 by 3 rectangle, with its two tours stated |
+| 7 | P2 | The triangle cases do not pin their shown answers | Fixed: both state every answer set |
+| 8 | P3 | The tag `v0.9.0` is not a fallback for every unmatched name | Fixed: 8 of the 216 names end a path of the tag; the note says that the others were never in the repository |
+| 9 | P3 | Two new Tseitin cases reuse scenario number 05 | Fixed: renumbered 06 and 07 before any report named them |
+
+## 22. `perf/clingo6-lessons/wp-01-binding-plan` (not merged)
+
+- Second element of the quality pass: the binding plan's dependence on the
+  names of variables. The branch is held and is not part of the integration
+  branch; its reviews are logged here so that the tally is complete.
+- First review, of `c81a9d9c7`: 1 must-fix, 2 P2, 2 P3. The patch admitted the
+  four reported forms and refused two programs that 0.9.0 answers.
+- Re-review, of `1b1db147e`: 2 must-fix, 2 P2. Three more programs follow the
+  names of variables or the order of a tuple, and a scan of rival aggregates
+  is quadratic.
+- Disposition of all nine: open. Two rounds of fixes failed the same check,
+  so no third was started. The choice of the literal that binds a variable is
+  visible only because a head is evaluated for a value that a decided
+  aggregate guard excludes (proposed ruling 0019, rule 3). That is to be fixed
+  first; the binding plan then needs only that its choice makes no cycle.
+- The nine findings are counted as caught.
+
+Review counts for this branch: 271 caught, 3 slipped so far.
+
