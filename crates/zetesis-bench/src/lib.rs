@@ -13,6 +13,7 @@
 #![forbid(unsafe_code)]
 
 mod compare;
+pub mod config;
 mod process;
 mod run;
 mod view;

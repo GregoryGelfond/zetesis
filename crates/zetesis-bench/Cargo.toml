@@ -10,12 +10,16 @@ publish = false
 [dependencies]
 zetesis-backend = { workspace = true, features = ["clap"] }
 zetesis-presentation = { workspace = true, features = ["clap"] }
+zetesis-corpus.workspace = true
 zetesis-validation.workspace = true
 clap.workspace = true
+serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+toml = { workspace = true, features = ["std", "serde", "parse"] }
 
 [dev-dependencies]
-tempfile.workspace = true
 zetesis-test-support.workspace = true
 
 [[bin]]
