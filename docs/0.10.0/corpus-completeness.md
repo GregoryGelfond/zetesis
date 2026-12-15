@@ -110,6 +110,10 @@ Replace the open part of rule 10 with these six statements.
 
 ## 7. For the owner to decide
 
+Ruled on 2026-12-15: the owner accepted the recommendation in each item.
+Rule 10 of [ruling 0018](../rulings/0018-an-asp-corpus-in-kr-domains-form.md)
+now states the six statements of section 5.
+
 1. Whether the occurrence table, `external`, `unresolved` and qualified
    status are dropped (statements 5 and 6). Recommended: yes.
 2. Whether `check` takes over the test of `comprehensive` (statement 2).

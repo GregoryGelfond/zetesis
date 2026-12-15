@@ -1,6 +1,6 @@
 # 0018 An ASP corpus, filed by problem, complete before the 0.10.0 solver work
 
-**Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented.
+**Status:** Confirmed. The owner approved its parts from 2026-12-11 to 2026-12-15 and confirmed the ruling as a whole on 2026-12-15. Its implementation notes state what is not yet carried out.
 
 **Date:** 2026-12-11
 
@@ -38,6 +38,10 @@ Picked, 2026-12-12, 10:03 AM America/Chicago: "i approve the cleanup"
 Picked, 2026-12-12, before 10:14 AM America/Chicago: "for prime-sieve if the two variants are different we should have both since the differences could make for competing performance"
 Picked, 2026-12-12, before 10:14 AM America/Chicago: "for n-queens we already decided not to use the Vaelli encoding since we added a means of overriding a constant value to zetesis"
 Picked, 2026-12-12, before 10:19 AM America/Chicago: "I agree we shuold add the rest of the annotations so that we eliminate special cases. When it comes to the implementation we should check the zetesis API since I believe it provides a lot of what we'd use."
+Asked, 2026-12-15: the three decisions of `docs/0.10.0/corpus-completeness.md`, section 7, each recommended "yes", listed with other open items as "the three points of the rule 10 proposal".
+Picked, 2026-12-15, about 10:40 AM America/Chicago: "I approve"
+Asked, 2026-12-15: Shall I set ruling 0018 to Confirmed as well?
+Picked, 2026-12-15, about 10:49 AM America/Chicago: "and to answer your question on ruling 0018 - yes"
 Meaning: operationalization by the 0.10.0 implementer, of messages typed on 2026-12-11 in answer to the implementer's survey of the corpus and its questions: an ASP corpus with no run-time generators; programs filed by problem in one flat level under a top-level `corpus/`, with domain models, instances, shared plain data and standalone programs; contracts in standalone programs and in instances; named batches read by the runner; the language common to clingo and zetesis; elenctic contracts in current syntax; items taken from kr-domains, clingo, Vaelii or any later source kept as the corpus's own edited copies; a stated procedure for adding items; one source for each fact, which the commands respect; the version 2 manifest forms removed in 0.10.0 without a deprecation release (the third question, "(3)"); and completeness before the solver work. The answer of 3:38 PM superseded one of 3:37 PM that allowed a second copy of kr-domains. The names `domains/` and `standalone/`, the sibling placement of `shared/`, and the rules below on what a contract contains and what `zetesis-corpus check` refuses are the implementer's drafting. The two answers of 2026-12-12 accept the implementer's proposed command surface for `zetesis-corpus` (`check`, `index`, `add`, `retire` and `test BATCH`, in place of `verify`, `verify-batch`, `compare`, `zetesis test corpus` and `zetesis-validate`), and amend rule 6: a source's own expectation, such as a clingo test assertion, is used once, when the item is taken, to write the copy's contract, and the index's origin record is the citation; nothing else of the source is kept. The answer of 9:54 AM first had `check` tie each copy to a retained excerpt; the later answers replaced that. The answer of 10:03 AM approves the implementer's cleanup: the index is the registry only (ids, program paths, origins, aliases and retirements), with no digests or include closures; the `index` command goes, leaving `check`, `add`, `retire` and `test BATCH`; an edited program keeps its id; runs seal the bytes they read; `check` requires the registry and the tree to agree, includes to reach only `domains/` and `shared/` and each such file to be used, licences to exist, batches to name live ids and every header contract to parse; and rule 10's panel, occurrence, `external`, `unresolved` and qualified-status items are to be revisited separately. The answers before 10:14 AM keep two competing prime sieves and retire the Vaelii n-queens program, whose board size is a `#const` override of a kr-domains encoding. The answer before 10:19 AM has zetesis's header reader read every claim elenctic defines, including `@query`, built on what zetesis and themelios already provide.
 
 ## Context
@@ -114,8 +118,8 @@ corpus is not yet what these messages ask:
    zetesis. Annotations are never stripped. elenctic counts distinct shown answer sets; where a
    recorded count is of models whose displays coincide (optimal ties with one display), that
    multiplicity stays a native check beside the annotation, and the README says which count each
-   states. A program without a completed verdict (a reference that timed out) is `unqualified`: it
-   keeps its id and evidence, has no contract and is in no qualified batch until a check completes. A per-file check runs elenctic
+   states. Every registered program has a contract, and there is no status for a program without
+   one (rule 10); a check that is cut at a time limit is undecided, never passed. A per-file check runs elenctic
    with `--root corpus`, since an instance includes files from `domains/` and `shared/`.
 6. **Items taken from other sources are the corpus's copies.** Programs taken from kr-domains, clingo's
    tests, Vaelii's examples or any source added later are placed in the tree like any other and may be edited as the corpus
@@ -130,8 +134,7 @@ corpus is not yet what these messages ask:
 7. **Adding an item.** An item is added in one reviewed change, by one procedure, written in the
    corpus README:
    1. confirm that the source's licence permits redistribution and editing and is compatible with
-      zetesis's MIT licence ([0003](0003-license-mit.md)); if not, the item is an `external` entry and
-      is not copied;
+      zetesis's MIT licence ([0003](0003-license-mit.md)); if not, the item is not added;
    2. place its files under rule 3, in the problem's folder (a new problem gets a new folder), in the
       graph form of rule 4 where it is a graph;
    3. for a taken item, keep its source's licence and copyright notice in `licenses/`, one file per
@@ -168,32 +171,25 @@ corpus is not yet what these messages ask:
    the code. Each command writes only the facts it owns: `add` and `retire` write the registry;
    `check` writes nothing. `add`, `check` and the batch loader find a program's files through one
    definition of its include closure, so no fact is computed two ways.
-10. **Complete, and kept complete.** *Open: the owner's answer of 2026-12-12, 10:03 AM, leaves this
-   rule's panels, occurrences, `external`, `unresolved` and qualified status to be revisited
-   separately; what `check` refuses today is stated at the end of this rule.* Every workload a
-   campaign, batch or release record names has an
-   id. A recorded panel position is an occurrence, keyed by its release record, panel and position, not by
-   case name, so that two records of one panel (0.8.0 and 0.9.0 `reported-default-120s`) stay apart:
-   one case name can name several workloads (the 0.9.0 `series22` rows 17 and 18 both name
-   `standalone/n-queens/variant-01.lp`, at different sizes), and several occurrences can be one
-   workload (the release's five recorded aliases). The index maps each occurrence to the id of the
-   workload it ran, many to one, merging occurrences only where the evidence shows the same bytes, and
-   agrees with the release's aliases; case names and old paths are
-   search aliases. The release's `unscheduled` entries resolve to ids with their evidence. A workload
-   whose bytes are not in the tree is `external` (0002 Ruling 4) when a hash of its program is
-   recorded and evidence ties that hash to the run; otherwise it is `unresolved`, not runnable. A
-   workload with no id is registered first; only an existing id is retired, and a retirement names
-   its replacement explicitly where the path and the bytes both change, which the index verifies.
-   Catalog completeness (every workload has an id) and runnable completeness (its program is in the
-   checkout, or fetched and verified) are reported separately. A workload of a 0.9.0 panel that
-   [0009](0009-performance-mandate.md) needs for the fresh baseline and that is `unresolved` blocks that
-   baseline unless the owner records an exception for it.
+10. **Complete, and kept complete.** Every runnable program under `corpus/` has one id and every id
+   names one program. Every live id is in the batch `comprehensive`, and a batch names live ids only.
+   A corpus run or a benchmark report made from 0.10.0 on names its batch, its commit, each case's
+   id and the SHA-256 of the bytes read; nothing else identifies a workload. A record published
+   before 0.10.0 stays as published: the index does not map its panel positions, and an old path or
+   name resolves through `aliases` and `retired` where the registry has one. There is no occurrence
+   table, no `external` or `unresolved` state and no qualified status. The fresh baseline of
+   [0009](0009-performance-mandate.md) is taken on corpus ids; a 0.9.0 workload without a
+   counterpart in the corpus is a sentence in the checkpoint report, not a state of the index, and
+   blocks nothing. The 0.10.0 release notes name, for each 0.9.0 panel, the corpus problem or batch
+   that took its place, or say that none did. The measurements and the cost of this rule are in
+   [`docs/0.10.0/corpus-completeness.md`](../0.10.0/corpus-completeness.md).
    `zetesis-corpus check` writes nothing, runs no solver and refuses: a runnable program in `corpus/`
    that no id names, and an id that names no program; an include of anything but a file under
    `domains/` or `shared/`, a domain or shared file no program includes, and one with no origin
    record; a header contract that does not parse, and an annotation in an included file; a taken item
    whose licence is not a file under `licenses/` or whose recorded taken digest is not a SHA-256; a
-   batch that names an id that is not live; and a registry that does not parse. The README, index,
+   batch that names an id that is not live; a batch `comprehensive` that does not hold exactly the
+   live ids; and a registry that does not parse. The README, index,
    batches and licences are validated as metadata, not as programs.
 11. **Amended.** This ruling replaces 0002's Stage B layout with rule 3 and its Ruling 4 with rule 6
    for corpus programs, replaces its Ruling 5's panels in the index with rule 8's batches, gives each corpus fact one source under rule 9, moves
@@ -209,10 +205,12 @@ corpus is not yet what these messages ask:
   programs' other old places leave the tree; their paths stay in the index as aliases.
 - The generated and reconstructed programs become a few short domain models with instances over
   shared graphs.
-- Ids: workloads whose bytes change retire to their named replacements; workloads without ids are
-  registered with their historical panel positions; the 0.9.0 report names resolve.
-- The solver work of 0.10.0 starts after the corpus is complete: every workload has an id, and every
-  workload the fresh baseline needs is runnable or has the owner's recorded exception.
+- Ids: workloads whose bytes change retire to their named replacements; an old path or name
+  resolves through the registry where it has one; a record published before 0.10.0 stays as
+  published (rule 10).
+- The solver work of 0.10.0 starts after the corpus is complete under rule 10: every runnable
+  program has an id and every live id is in `comprehensive`. A 0.9.0 workload without a counterpart
+  is named in the checkpoint report and blocks nothing.
 
 ## 0.9.0 compatibility
 
@@ -233,13 +231,11 @@ the CLI's solving behaviour are not affected.
    harness, the curated loader, the campaign manifests), so that no gate reads a stale path or is
    weakened in between: the tree, its README and the move of every program into it
    (ids kept where bytes are kept); the kr-domains items with current annotations; the graph problems
-   and shared graphs; the generated programs; the third-party items with contracts; the external,
-   unresolved and unqualified entries with the recorded occurrences and the completeness checks;
+   and shared graphs; the generated programs; the third-party items with contracts; the completeness checks;
    batches in place of panels and campaign manifests.
-2. `scripts/check.sh oracle` runs elenctic over the instances and standalone programs whose files are
-   in the checkout and reports every other id (unqualified, unresolved, external not fetched)
-   separately, never as passed; a timeout is undecided. Fetched external inputs are checked on a
-   prepared host, as 0002 requires. The portable gate runs `zetesis-corpus check`.
+2. `scripts/check.sh oracle` runs elenctic over the instances and standalone programs and reports a
+   program it could not judge separately, never as passed; a timeout is undecided. The portable gate
+   runs `zetesis-corpus check`.
 3. Until zetesis's header reader reads every elenctic claim: a taken item's `@query` claim is written
    as the equal `@answer-set` claim and recorded as an edit (einstein-riddle, which stays out of the
    `correctness` batch until it takes its kr-domains form), and an item whose claim has no such equal
@@ -247,3 +243,6 @@ the CLI's solving behaviour are not affected.
    answer set; a program that has one states it through `@count` and a comment. The campaign manifests
    under `examples/` still repeat the contracts now in the headers, and seal the bytes, until batches
    replace them (rule 8).
+4. Rule 10 asks a run to name its commit. The report of `zetesis-corpus test --json` names the
+   executable, the index and each file by digest, and no commit yet; it gains that field with the
+   bench's build record, before 0.10.0.

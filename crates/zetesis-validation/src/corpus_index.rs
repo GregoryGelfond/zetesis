@@ -24,6 +24,7 @@ use themelios_syntax::{dialect::Dialect, parse::parse_str};
 use crate::corpus_files::{self, Failure};
 use crate::examples::annotations;
 
+use batch::COMPREHENSIVE;
 pub use batch::{BATCHES, Profile};
 pub(crate) use batch::{Batch, Refusal, parse as parse_batch, path as batch_path, valid_name};
 pub use model::{Entry, Include, Included, Index, Origin, Retired, SCHEMA_VERSION, Source};
@@ -42,6 +43,9 @@ pub const LICENSES: &str = "corpus/licenses";
 /// models and shared data, never a runnable program or a file outside the
 /// corpus.
 const INCLUDABLE: [&str; 2] = ["corpus/domains/", "corpus/shared/"];
+
+/// Most ids a refusal names; it counts the rest.
+const NAMED_IDS: usize = 10;
 
 /// Largest file the index reads or writes, in bytes.
 pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
@@ -171,7 +175,13 @@ pub enum Error {
         /// The path it names.
         path: String,
     },
-    /// A batch file is refused, or lists an id that is no live entry.
+    /// Live ids that the batch `comprehensive` does not list.
+    Unbatched {
+        /// The ids, sorted.
+        ids: Vec<String>,
+    },
+    /// A batch file is refused, lists an id that is no live entry, or is the
+    /// batch `comprehensive` and is absent.
     Batch {
         /// Repository-relative path of the batch file.
         path: String,
@@ -295,7 +305,22 @@ impl fmt::Display for Error {
                 formatter,
                 "`{id}` records the licence {path}, which is no file under {LICENSES}/"
             ),
+            Self::Unbatched { ids } => write!(
+                formatter,
+                "{} does not list {}; it must list every live id",
+                batch_path(COMPREHENSIVE),
+                bounded(ids)
+            ),
         }
+    }
+}
+
+/// `ids` joined, the first [`NAMED_IDS`] named and the rest counted.
+fn bounded(ids: &[String]) -> String {
+    let named = ids[..ids.len().min(NAMED_IDS)].join(", ");
+    match ids.len().saturating_sub(NAMED_IDS) {
+        0 => named,
+        rest => format!("{named} and {rest} more"),
     }
 }
 
@@ -353,7 +378,8 @@ pub(crate) struct Read {
 /// file, and every such file is included by some program and has one origin
 /// record; that every program's header contract parses and no included file
 /// carries an annotation; that every taken item's licence is a file under
-/// [`LICENSES`]; and that every batch names live ids.
+/// [`LICENSES`]; that every batch names live ids; and that the batch
+/// `comprehensive` exists and lists every live id.
 ///
 /// Headers are judged by this crate's older reader, which does not read every
 /// claim a corpus program may state (`@brave` and `@query` among them). The
@@ -567,16 +593,39 @@ fn origins(root: &Path, index: &Index) -> Result<(), Error> {
 }
 
 /// Refuse a batch file of [`BATCHES`] that cannot be read, or that lists an
-/// id no live entry of `index` has. A tree without the folder has no batch.
+/// id no live entry of `index` has; then refuse a batch `comprehensive` that
+/// is absent or does not list every live id (ruling 0018, rule 10).
 fn batches(root: &Path, index: &Index) -> Result<(), Error> {
-    if !root.join(BATCHES).exists() {
-        return Ok(());
-    }
     let live: BTreeSet<&str> = index
         .entries
         .iter()
         .map(|entry| entry.id.as_str())
         .collect();
+    let mut comprehensive = None;
+    for path in batch_files(root)? {
+        let refused = |detail: String| Error::Batch {
+            path: path.clone(),
+            detail,
+        };
+        let batch = parse_batch(&read(root, &path)?).map_err(|refusal| match refusal {
+            Refusal::Json(error) => refused(error.to_string()),
+            Refusal::Contract(detail) => refused(detail),
+        })?;
+        if let Some(id) = batch.ids.iter().find(|id| !live.contains(id.as_str())) {
+            return Err(refused(format!("{id} is not a live corpus id")));
+        }
+        if path == batch_path(COMPREHENSIVE) {
+            comprehensive = Some(batch.ids);
+        }
+    }
+    complete(&live, comprehensive.as_deref())
+}
+
+/// The batch files of [`BATCHES`], sorted; none when the folder is absent.
+fn batch_files(root: &Path) -> Result<Vec<String>, Error> {
+    if !root.join(BATCHES).exists() {
+        return Ok(Vec::new());
+    }
     let full = Files::confined(root, BATCHES).map_err(|error| error.at(BATCHES))?;
     let io = |error| Error::Io {
         path: BATCHES.to_owned(),
@@ -595,20 +644,30 @@ fn batches(root: &Path, index: &Index) -> Result<(), Error> {
         paths.push(path);
     }
     paths.sort();
-    for path in paths {
-        let refused = |detail: String| Error::Batch {
-            path: path.clone(),
-            detail,
-        };
-        let batch = parse_batch(&read(root, &path)?).map_err(|refusal| match refusal {
-            Refusal::Json(error) => refused(error.to_string()),
-            Refusal::Contract(detail) => refused(detail),
-        })?;
-        if let Some(id) = batch.ids.iter().find(|id| !live.contains(id.as_str())) {
-            return Err(refused(format!("{id} is not a live corpus id")));
-        }
+    Ok(paths)
+}
+
+/// Refuse an absent batch `comprehensive` ([`Error::Batch`]), and live ids
+/// it does not list ([`Error::Unbatched`]). An id it lists that is not live
+/// is refused with the other batches.
+fn complete(live: &BTreeSet<&str>, comprehensive: Option<&[String]>) -> Result<(), Error> {
+    let Some(listed) = comprehensive else {
+        return Err(Error::Batch {
+            path: batch_path(COMPREHENSIVE),
+            detail: "absent; it must list every live id".to_owned(),
+        });
+    };
+    let listed: BTreeSet<&str> = listed.iter().map(String::as_str).collect();
+    let ids: Vec<String> = live
+        .iter()
+        .filter(|id| !listed.contains(*id))
+        .map(|id| (*id).to_owned())
+        .collect();
+    if ids.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::Unbatched { ids })
     }
-    Ok(())
 }
 
 /// Register each of `registrations` (`zetesis-corpus add`), and write the
