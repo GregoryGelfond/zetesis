@@ -369,9 +369,10 @@ fn an_undesignated_walker_off_the_main_thread_does_not_learn() {
 #[test]
 fn a_refutation_raises_the_adapted_size_to_half_again_the_region() {
     let mut scratch = super::SmallScratch::default();
+    // A region of 8 open atoms is within the size of 10 it was read under.
     scratch.cutoff = 10;
-    scratch.adapt_cutoff(super::SmallNarrowing::Refuted(super::Variant::Learned), 20);
-    assert_eq!(scratch.cutoff, 30);
+    scratch.adapt_cutoff(super::SmallNarrowing::Refuted(super::Variant::Learned), 8);
+    assert_eq!(scratch.cutoff, 12);
 }
 
 #[test]
@@ -382,7 +383,7 @@ fn a_region_left_open_lowers_the_adapted_size_to_seven_tenths() {
     // 25 * 7 / 10, computed without overflow as 2 * 7 + 5 * 7 / 10.
     assert_eq!(scratch.cutoff, 17);
     scratch.cutoff = 1;
-    scratch.adapt_cutoff(super::SmallNarrowing::Open(super::Variant::Learned), 20);
+    scratch.adapt_cutoff(super::SmallNarrowing::Open(super::Variant::Learned), 1);
     assert_eq!(scratch.cutoff, 1);
 }
 

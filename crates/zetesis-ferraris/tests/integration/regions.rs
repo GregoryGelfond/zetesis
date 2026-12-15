@@ -1133,6 +1133,48 @@ fn specialized_owned_storage_is_visible_in_scratch_retention() {
     }
 }
 
+#[test]
+fn a_refutation_lets_the_learned_search_read_a_wider_region() {
+    use zetesis_ferraris::{
+        NarrowingScratch, OriginalSubject, SmallNarrowing, SmallPolicy, SmallVariant,
+    };
+    let (theory, refuted) = small_unsatisfiable_subject();
+    let mut wider = Region::all_open(theory.atom_count());
+    assert!(matches!(
+        narrow_fresh(
+            &theory,
+            None,
+            &mut wider,
+            RegionLimits::default(),
+            &Cancellation::default()
+        )
+        .unwrap()
+        .0,
+        Narrowing::Fixed { .. }
+    ));
+    let mut scratch = NarrowingScratch::default();
+    // The adapted size starts at the refuted region's two open atoms.
+    scratch.set_small_policy(SmallPolicy::parse("adapt=2,conflicts=1000"));
+    let mut narrow = |region: &Region| {
+        OriginalSubject::new(&theory, None)
+            .narrow_small(
+                region,
+                &mut scratch,
+                &[],
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
+    assert_eq!(narrow(&wider), SmallNarrowing::Declined);
+    assert_eq!(
+        narrow(&refuted),
+        SmallNarrowing::Refuted(SmallVariant::Learned)
+    );
+    assert_eq!(narrow(&wider), SmallNarrowing::Open(SmallVariant::Learned));
+}
+
 /// A caller's account granting one read at a time; from the grant after its
 /// first `quiet` on, a parallel peer is idle.
 struct PeerIdleAfter {
