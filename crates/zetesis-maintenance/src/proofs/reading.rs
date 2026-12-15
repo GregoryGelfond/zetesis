@@ -1,9 +1,11 @@
 //! The guide page that orders the proof library's modules into chapters.
 //!
 //! The page is the one record of that order. A chapter is a level-three
-//! heading; its modules are the links `[text](../Zetesis/….lean)` between that
-//! heading and the next heading of any level. A name in inline code that
-//! begins with `Zetesis.` cites a theorem.
+//! heading that begins with the chapter's number, as in `### 3. Programs of
+//! rules`. Its modules are the links `[text](../Zetesis/….lean)` between that
+//! heading and the next heading of any level. A level-three heading without
+//! a number opens no chapter, so no section takes modules outside the order.
+//! A name in inline code that begins with `Zetesis.` cites a theorem.
 //!
 //! The page is read by line, not parsed as Markdown. A module's link is an
 //! opening bracket, a text of one character or more that holds no bracket,
@@ -20,6 +22,9 @@ use std::{
     sync::LazyLock,
 };
 
+/// A chapter's heading; the capture is its title, which begins with its number.
+static CHAPTER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^### +(\d+\. +\S.*)$").expect("the pattern is a valid regex"));
 /// A link to a module, with its text; the capture is the module's path.
 static MODULE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\[[^\[\]]+\]\(\.\./(Zetesis/[A-Za-z0-9_/]+\.lean)\)")
@@ -28,8 +33,6 @@ static MODULE: LazyLock<Regex> = LazyLock::new(|| {
 static THEOREM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(r"`(Zetesis\.{NAME})`")).expect("the pattern is a valid regex")
 });
-/// The heading marker that opens a chapter.
-const CHAPTER: &str = "### ";
 
 /// The page, relative to the proof library's root.
 pub const PAGE: &str = "guide/reading-order.md";
@@ -37,7 +40,7 @@ pub const PAGE: &str = "guide/reading-order.md";
 /// One chapter of the path.
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Chapter {
-    /// The heading's text.
+    /// The heading's text, which begins with the chapter's number.
     pub title: String,
     /// Module paths relative to the proof library's root, in page order.
     pub modules: Vec<String>,
@@ -78,9 +81,9 @@ pub fn path(page: &str) -> Path {
     let mut open = false;
     // Whether a chapter is open is carried from one line to the next.
     for line in prose() {
-        if let Some(title) = line.strip_prefix(CHAPTER) {
+        if let Some(heading) = CHAPTER.captures(line) {
             chapters.push(Chapter {
-                title: title.trim().into(),
+                title: heading[1].trim_end().into(),
                 modules: Vec::new(),
             });
             open = true;

@@ -46,9 +46,9 @@ holds under the premises its theorem states.
 ## The chapters
 
 Read the chapters in order. Each chapter says what it adds and lists its
-modules; every module of the library is in one chapter or under the last
-heading. A module may import a module of a later chapter: the order is the
-order of the subject, not of the imports.
+modules; every module of the library is in exactly one chapter. A module may
+import a module of a later chapter: the order is the order of the subject, not
+of the imports.
 
 ### 1. Sets and operators
 
@@ -298,7 +298,27 @@ a grounder may simplify because an atom is in every answer set or in none.
 [KeyedConstraints](../Zetesis/KeyedConstraints.lean),
 [FixedWitnessConstraints](../Zetesis/FixedWitnessConstraints.lean).
 
-### 9. Stored data and the correspondence with the solver
+### 9. What is shown of an answer set
+
+What is shown of an answer set does not replace it: a record keeps the answer
+set beside its display, so a complete family stays complete and two answer sets
+with one display stay two records. The values of a shown term are those of its
+bindings that the answer set enables; they are exactly the intended values when
+the list of bindings holds exactly the valid bindings and each binding's list
+holds exactly its values, and a binding solved from `value + offset = target`
+has the one candidate `target - offset`, which is kept only inside its interval
+and under its whole guard. Under a projection, answer sets with equal keys form
+one class: the representatives kept, one for each new key, are members of the
+selected family and carry exactly its keys, so each keeps what was established
+for the members of that family, though they need not be the whole family; a
+projection made before the optimal answer sets are selected can lose the
+optimum.
+
+[Observations](../Zetesis/Observations.lean),
+[ObservationBindings](../Zetesis/ObservationBindings.lean),
+[ProjectedAnswers](../Zetesis/ProjectedAnswers.lean).
+
+### 10. Stored data and the correspondence with the solver
 
 The forms in which the solver stores what the earlier chapters define, each with
 the law that joins it to its meaning: formulas as a table of nodes, the finite
@@ -362,13 +382,3 @@ relations as catalogs and columns, and the accounts of work and storage.
 [NativeSortChunks](../Zetesis/NativeSortChunks.lean),
 [NativeSortSchedule](../Zetesis/NativeSortSchedule.lean),
 [NativeSortWordSpec](../Zetesis/NativeSortWordSpec.lean).
-
-### Not placed
-
-These modules state what is read from a world view for display: the values of
-shown terms and the answer sets that represent a projection. No chapter above
-has that subject.
-
-[Observations](../Zetesis/Observations.lean),
-[ObservationBindings](../Zetesis/ObservationBindings.lean),
-[ProjectedAnswers](../Zetesis/ProjectedAnswers.lean).

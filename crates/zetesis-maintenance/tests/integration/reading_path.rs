@@ -92,6 +92,17 @@ fn a_module_in_no_chapter_is_a_fault() {
     assert_eq!(faults(&page), [unplaced("Zetesis/Examples/Choices.lean")]);
 }
 #[test]
+fn a_heading_without_a_number_opens_no_chapter() {
+    let page = PAGE.replace("### 2. The definition", "### Not placed");
+    assert_eq!(
+        faults(&page),
+        [
+            unplaced("Zetesis/Examples/Choices.lean"),
+            unplaced("Zetesis/Ferraris.lean"),
+        ]
+    );
+}
+#[test]
 fn a_link_without_its_opening_bracket_places_no_module() {
     assert_eq!(
         faults_with_core_linked_as("Core](../Zetesis/Core.lean)"),
