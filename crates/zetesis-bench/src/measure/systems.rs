@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use zetesis_validation::process::{self, Invocation, StartError, Stop};
+use zetesis_validation::process::{self, Capture, Invocation, StartError, Stop};
 use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
 use super::Error;
@@ -90,59 +90,20 @@ fn resolve(
     })
 }
 
-/// Run a version command and check the line it reports; a cancelled run
-/// does not start it, and stops it when it runs.
+/// Run a version command and check the first line it prints.
 fn version(
     system: &System,
     check: &VersionCheck,
     search_path: Option<&OsStr>,
     cancelled: &AtomicBool,
 ) -> Result<VersionRecord, Error> {
-    let refused = |detail: String| Error::Version {
-        system: system.name().to_owned(),
-        detail,
-    };
-    let (executable, arguments) = check
-        .command()
-        .split_first()
-        .expect("a version command is never empty: the configuration checks it");
-    let executable = resolve(system, executable, search_path)?;
-    let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
-    let directory = super::workspace::private().map_err(|error| refused(error.to_string()))?;
-    let invocation = Invocation {
-        executable: &executable,
-        arguments: &arguments,
-        directory: directory.path(),
-    };
-    let (capture, pending) =
-        process::invoke_with_cancellation(invocation, VERSION_LIMITS, cancelled)
-            .map_err(|error| match error {
-                StartError::Cancelled => Error::Cancelled,
-                error => refused(error.to_string()),
-            })?
-            .into_parts();
-    if let Some(child) =
-        pending.and_then(|child| child.retry(VERSION_LIMITS.cleanup_timeout).pending)
-    {
-        return Err(refused(format!(
-            "its process {} could not be reaped",
-            child.abandon()
-        )));
-    }
-    if capture.stop() == Stop::Cancelled {
-        return Err(Error::Cancelled);
-    }
-    if !exited_zero(&capture) {
-        return Err(refused(
-            "the command did not end with exit status 0".to_owned(),
-        ));
-    }
+    let capture = version_output(system, check, search_path, cancelled)?;
     let reported = std::str::from_utf8(capture.stdout())
         .ok()
         .and_then(|text| text.lines().next())
         .map(str::trim)
         .filter(|line| !line.is_empty())
-        .ok_or_else(|| refused("the command printed no line".to_owned()))?
+        .ok_or_else(|| refused(system, "the command printed no line".to_owned()))?
         .to_owned();
     if let Some(expected) = check.expected()
         && !reports_version(&reported, expected)
@@ -158,4 +119,60 @@ fn version(
         reported,
         expected: check.expected().map(str::to_owned),
     })
+}
+
+/// A version check of `system` refused for `detail`.
+fn refused(system: &System, detail: String) -> Error {
+    Error::Version {
+        system: system.name().to_owned(),
+        detail,
+    }
+}
+
+/// What a system's version command printed, run in a private directory,
+/// when it ended with exit status 0 and its process was reaped. A cancelled
+/// run does not start it, and stops it when it runs.
+fn version_output(
+    system: &System,
+    check: &VersionCheck,
+    search_path: Option<&OsStr>,
+    cancelled: &AtomicBool,
+) -> Result<Capture, Error> {
+    let refuse = |detail: String| refused(system, detail);
+    let (executable, arguments) = check
+        .command()
+        .split_first()
+        .expect("a version command is never empty: the configuration checks it");
+    let executable = resolve(system, executable, search_path)?;
+    let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+    let directory = super::workspace::private().map_err(|error| refuse(error.to_string()))?;
+    let invocation = Invocation {
+        executable: &executable,
+        arguments: &arguments,
+        directory: directory.path(),
+    };
+    let (capture, pending) =
+        process::invoke_with_cancellation(invocation, VERSION_LIMITS, cancelled)
+            .map_err(|error| match error {
+                StartError::Cancelled => Error::Cancelled,
+                error => refuse(error.to_string()),
+            })?
+            .into_parts();
+    if let Some(child) =
+        pending.and_then(|child| child.retry(VERSION_LIMITS.cleanup_timeout).pending)
+    {
+        return Err(refuse(format!(
+            "its process {} could not be reaped",
+            child.abandon()
+        )));
+    }
+    if capture.stop() == Stop::Cancelled {
+        return Err(Error::Cancelled);
+    }
+    if !exited_zero(&capture) {
+        return Err(refuse(
+            "the command did not end with exit status 0".to_owned(),
+        ));
+    }
+    Ok(capture)
 }
