@@ -62,9 +62,16 @@ the last two.
 clingo 5.8.3 was run once on each case of the batch, to confirm
 `UNSATISFIABLE`, with a limit of 300 seconds. It confirmed 18 of the 20. It did
 not finish 12 pigeons or Tseitin on 9 vertices; both are unsatisfiable by the
-argument in their headers, and the oracle gate lists them as not judged.
+argument in their headers, and the oracle gate accepts for them a search
+that is cut at its time limit.
 clingo took 16 seconds for 11 pigeons, 22 seconds for Tseitin on 8
 vertices and 15 seconds for the 5 by 9 rectangle of the tight encoding, and
 under 2 seconds for every other case. The 7 by 11 rectangle of the encoding
 that is not tight, which 0.9.0 does not decide in 60 seconds, took clingo
 0.04 seconds.
+
+The family that is not tight does not measure the learning of loops. On
+the 7 by 9 rectangle 0.9.0 visits about seven million regions and starts no
+reduct query, by its own statistics, and clingo records no loop lemma. The
+case is hard before any candidate is built. A family whose difficulty is in
+its loops is not in this batch.
