@@ -841,3 +841,44 @@ Review counts for this branch: 271 caught, 3 slipped so far.
 - The five findings are counted as caught.
 
 Review counts for this branch: 276 caught, 3 slipped so far.
+
+
+## 24. `perf/clingo6-lessons/proofs-01-readers-path`
+
+- A comparison of the proof records of two commits that refuses a lost
+  theorem, and a page that gives the proof library one order of reading.
+- One review, of `b490af7fb`: 1 must-fix, 7 P2.
+- P1, two earlier theorems could resolve to one later theorem and both count
+  as kept: fixed in `34ea84dac`; the resolution is one to one, and a renamed
+  theorem whose later name another earlier theorem has or reaches is a named
+  loss.
+- P2, a theorem name repeated in an axiom audit was collapsed to its last
+  entry: fixed in `14dc42d2e`; a name repeated in the index or in the audit
+  of either record is refused.
+- P2, `scripts/proofs-preserved.sh` with an empty argument read the staging
+  index, so a missing baseline could pass: fixed in `5d5750115`; the script
+  resolves its argument once to a commit, and its paths are tested in a
+  scratch repository.
+- P2, a link without its opening bracket and a link inside inline code each
+  placed a module in a chapter: fixed in `1ebfaeac9`; a module is placed by a
+  complete link outside inline code.
+- P2, for arbitrary constraints form 5 cited
+  `ConstrainedPositive.stable_iff_frozen_least`, a theorem about one candidate
+  and a positive presentation of its frozen reduct: fixed in `d3072f181`; the
+  row cites `ConstrainedPositive.positive_stable_iff`, which states its claim
+  for constraints `¬F` of any formulas `F`.
+- P2, form 6 did not say that its theorem has no head that is a disjunction:
+  fixed in `d3072f181`; the row gives the grammar of the theorem's producers.
+- P2, form 9 did not say that its definitions are one layer over base atoms:
+  fixed in `d3072f181`.
+- P2, the chapter on the search said that a complete search establishes the
+  world view: fixed in `d3072f181`; a complete walk establishes the members
+  of its class, and the world view needs candidates that hold every answer
+  set.
+- With the fixes, every other row and chapter paragraph of the page was
+  compared with the statements of its theorems; forms 4, 7 and 10 and the
+  chapters on classes of programs, kept consequences, constructs, grounding
+  and stored data were restated (`d3072f181`). The three modules that the
+  page kept under "Not placed" form chapter 9, and a heading without a
+  number takes no modules (`11a070f8f`).
+- The eight findings are counted as caught.
