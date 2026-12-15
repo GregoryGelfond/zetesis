@@ -3,7 +3,9 @@
 use std::process::{Command, Output, Stdio};
 use std::time::Duration;
 
-use crate::support::measure::{Repository, appears, run_file, unstartable, versioned};
+use crate::support::measure::{
+    Repository, Stage, appears, run_file, signalling, unstartable, versioned,
+};
 
 /// `zetesis-bench measure` with `arguments` at the repository's root, its
 /// fake systems first on `PATH`, after writing `run` to `run.toml`.
@@ -48,10 +50,7 @@ fn a_run_whose_executable_changed_exits_one() {
 #[test]
 fn a_run_cancelled_during_a_version_command_exits_one() {
     let repository = Repository::standard();
-    let started = repository.root().join("started");
-    let quoted = zetesis_test_support::scripts::quote(&started);
-    let body = format!("if [ \"$1\" = --version ]; then touch {quoted}; exec sleep 30; fi");
-    repository.system("s", &body);
+    let started = signalling(&repository, Stage::Version);
     let mut child = command(&repository, &versioned("1.2.3"), &[])
         .stdout(Stdio::null())
         .stderr(Stdio::null())

@@ -10,8 +10,8 @@ use zetesis_bench::report::{
 };
 
 use crate::support::measure::{
-    Repository, SHARED, appears, one_round, print_fixture, run_file, unstartable, verdicts,
-    versioned,
+    Repository, SHARED, Stage, appears, one_round, print_fixture, run_file, signalling,
+    unstartable, verdicts, versioned,
 };
 
 /// A fake clingo that prints a fixture of two answer sets and ends as
@@ -326,20 +326,10 @@ fn a_run_of_the_most_rounds_is_cancelled_at_once() {
     assert_eq!(ran.unwrap(), (RunStatus::Cancelled, 0, planned));
 }
 
-/// A system `s` whose version command gives its start signal by creating
-/// `started`, then waits longer than any test.
-fn slow_version(repository: &Repository) -> std::path::PathBuf {
-    let started = repository.root().join("started");
-    let quoted = zetesis_test_support::scripts::quote(&started);
-    let body = format!("if [ \"$1\" = --version ]; then touch {quoted}; exec sleep 30; fi");
-    repository.system("s", &body);
-    started
-}
-
 #[test]
 fn a_run_cancelled_during_a_version_command_is_refused_as_cancelled() {
     let repository = Repository::standard();
-    let started = slow_version(&repository);
+    let started = signalling(&repository, Stage::Version);
     let cancelled = AtomicBool::new(false);
     let refused = std::thread::scope(|scope| {
         scope.spawn(|| {
@@ -357,11 +347,11 @@ fn a_run_cancelled_during_a_version_command_is_refused_as_cancelled() {
 #[test]
 fn a_cancelled_run_records_the_process_it_stopped() {
     let repository = Repository::standard();
-    repository.system("s", "exec sleep 30");
+    let started = signalling(&repository, Stage::Run);
     let cancelled = AtomicBool::new(false);
     let report = std::thread::scope(|scope| {
         scope.spawn(|| {
-            std::thread::sleep(Duration::from_millis(300));
+            assert!(appears(&started, Duration::from_secs(10)));
             cancelled.store(true, Ordering::Relaxed);
         });
         repository

@@ -174,6 +174,29 @@ pub(crate) fn versioned(expected: &str) -> String {
     )
 }
 
+/// A system `s` that gives its start signal by creating the returned
+/// file, when `stage` is `run` or when it is asked its version (`version`),
+/// then waits longer than any test.
+pub(crate) fn signalling(repository: &Repository, stage: Stage) -> PathBuf {
+    let started = repository.root().join("started");
+    let touch = format!("touch {}; exec sleep 30", scripts::quote(&started));
+    let body = match stage {
+        Stage::Run => touch,
+        Stage::Version => format!("if [ \"$1\" = --version ]; then {touch}; fi"),
+    };
+    repository.system("s", &body);
+    started
+}
+
+/// Where a fake system of [`signalling`] gives its start signal.
+#[derive(Clone, Copy)]
+pub(crate) enum Stage {
+    /// When it is run on a case.
+    Run,
+    /// When its version command runs.
+    Version,
+}
+
 /// Whether `path` exists within `within`, looked for every 10 ms: the start
 /// signal a fake system gives by creating it.
 pub(crate) fn appears(path: &Path, within: Duration) -> bool {
