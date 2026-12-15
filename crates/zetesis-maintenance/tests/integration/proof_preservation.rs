@@ -52,6 +52,12 @@ impl Files {
     }
 }
 
+/// An audit of [`earlier`]'s theorems that prints `Zetesis.A.plain` twice, with
+/// different axioms.
+const AUDITED_TWICE: &str = "'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
+    'Zetesis.A.plain' does not depend on any axioms\n\
+    'Zetesis.A.extensional' depends on axioms: [propext]\n";
+
 /// The earlier record of every case: one theorem without axioms, one with one.
 fn earlier() -> Files {
     Files::of(&[
@@ -83,18 +89,23 @@ fn compare(
 ) -> Result<Verdict, zetesis_maintenance::Error> {
     compare_records(&earlier(), later, renames, exceptions)
 }
-/// Compare with an empty rename map and an empty exception list.
+/// [`earlier`] with `audit` for its audit.
+fn earlier_with_audit(audit: &str) -> Files {
+    Files {
+        audit: audit.as_bytes().to_vec(),
+        ..earlier()
+    }
+}
 /// The refusal of a later record that is [`earlier`] with `audit` for its
 /// audit.
 fn refusal_with_later_audit(audit: &str) -> String {
-    let mut later = earlier();
-    later.audit = audit.as_bytes().to_vec();
-    refusal(compare_plainly(&later))
+    refusal(compare_plainly(&earlier_with_audit(audit)))
 }
 /// Compare [`earlier`] with itself under a rename map.
 fn compare_unchanged(renames: &Value) -> Verdict {
     compare(&earlier(), renames, &json!([])).unwrap()
 }
+/// Compare with an empty rename map and an empty exception list.
 fn compare_plainly(later: &Files) -> Result<Verdict, zetesis_maintenance::Error> {
     compare(later, &json!({}), &json!([]))
 }
@@ -369,6 +380,14 @@ fn an_exception_without_a_reason_is_refused() {
     );
 }
 #[test]
+fn an_exception_without_an_axiom_is_refused() {
+    let exceptions = json!([{"name": "Zetesis.A.plain", "axioms": [], "reason": "Old."}]);
+    assert_eq!(
+        refusal(compare(&earlier(), &json!({}), &exceptions)),
+        "axiom exception without an axiom: Zetesis.A.plain"
+    );
+}
+#[test]
 fn an_exception_for_an_absent_theorem_is_refused() {
     let exceptions = json!([{"name": "Zetesis.A.gone", "axioms": ["propext"], "reason": "Old."}]);
     assert_eq!(
@@ -410,22 +429,19 @@ fn an_indexed_theorem_without_an_audit_entry_is_refused() {
 #[test]
 fn a_theorem_audited_twice_in_the_later_record_is_refused() {
     // The two entries disagree; keeping the last would hide the axiom.
-    let audit = "'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
-        'Zetesis.A.plain' does not depend on any axioms\n\
-        'Zetesis.A.extensional' depends on axioms: [propext]\n";
     assert_eq!(
-        refusal_with_later_audit(audit),
+        refusal_with_later_audit(AUDITED_TWICE),
         "later record: repeated theorem in the audit: Zetesis.A.plain"
     );
 }
 #[test]
 fn a_theorem_audited_twice_in_the_earlier_record_is_refused() {
     // The two entries disagree; keeping the last would admit the later axiom.
-    let mut before = earlier();
-    before.audit = b"'Zetesis.A.plain' does not depend on any axioms\n\
-        'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
-        'Zetesis.A.extensional' depends on axioms: [propext]\n"
-        .to_vec();
+    let before = earlier_with_audit(
+        "'Zetesis.A.plain' does not depend on any axioms\n\
+         'Zetesis.A.plain' depends on axioms: [Classical.choice]\n\
+         'Zetesis.A.extensional' depends on axioms: [propext]\n",
+    );
     let later = Files::of(&[
         ("Zetesis.A.plain", &["Classical.choice"]),
         ("Zetesis.A.extensional", &["propext"]),
@@ -551,15 +567,41 @@ fn the_command_prints_the_preserved_count() {
         "Proof preservation: PASS: 2 theorems kept; 0 by rename; 0 by axiom exception\n"
     );
 }
+/// What a run prints to standard error when it fails with status 1 and
+/// prints nothing to standard output.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[track_caller]
+fn failure(result: crate::support::process::Output) -> String {
+    assert_eq!(result.status.code(), Some(1));
+    assert!(result.stdout.is_empty());
+    String::from_utf8(result.stderr).unwrap()
+}
 #[test]
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn the_command_fails_on_a_loss() {
-    let result = run_command(&Files::of(&[("Zetesis.A.extensional", &["propext"])]));
-    assert_eq!(result.status.code(), Some(1));
-    assert!(result.stdout.is_empty());
-    assert!(
-        String::from_utf8(result.stderr)
-            .unwrap()
-            .contains("loses 1 theorem\nZetesis.A.plain: absent, with no rename")
+    let later = Files::of(&[("Zetesis.A.extensional", &["propext"])]);
+    assert_eq!(
+        failure(run_command(&later)),
+        "Maintenance: FAIL: proof record loses 1 theorem\n\
+         Zetesis.A.plain: absent, with no rename\n"
+    );
+}
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn the_command_counts_several_losses_in_the_plural() {
+    let later = Files::of(&[("Zetesis.A.other", &[])]);
+    assert_eq!(
+        failure(run_command(&later)),
+        "Maintenance: FAIL: proof record loses 2 theorems\n\
+         Zetesis.A.extensional: absent, with no rename\n\
+         Zetesis.A.plain: absent, with no rename\n"
+    );
+}
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn the_command_refuses_a_theorem_audited_twice() {
+    assert_eq!(
+        failure(run_command(&earlier_with_audit(AUDITED_TWICE))),
+        "Maintenance: FAIL: later record: repeated theorem in the audit: Zetesis.A.plain\n"
     );
 }
