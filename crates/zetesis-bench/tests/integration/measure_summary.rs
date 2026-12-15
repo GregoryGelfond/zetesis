@@ -11,6 +11,7 @@ use zetesis_bench::report::{
 use zetesis_bench::summary::{median, text, write};
 
 use crate::support::seals::{changed, file_seal, held};
+use crate::support::table::assert_rows;
 
 fn ms(milliseconds: u64) -> Duration {
     Duration::from_millis(milliseconds)
@@ -97,10 +98,29 @@ fn report(rounds: u32, status: RunStatus, observations: Vec<Observation>) -> Rep
     report_of(rounds, status, systems, observations)
 }
 
+/// A report of `systems` on the one case `t/a`.
 fn report_of(
     rounds: u32,
     status: RunStatus,
     systems: Vec<SystemIdentity>,
+    observations: Vec<Observation>,
+) -> Report {
+    built(rounds, status, systems, vec![case("t/a")], observations)
+}
+
+fn case(id: &str) -> CaseIdentity {
+    CaseIdentity {
+        id: id.into(),
+        program: format!("corpus/{id}.lp"),
+        files: Vec::new(),
+    }
+}
+
+fn built(
+    rounds: u32,
+    status: RunStatus,
+    systems: Vec<SystemIdentity>,
+    cases: Vec<CaseIdentity>,
     observations: Vec<Observation>,
 ) -> Report {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
@@ -130,11 +150,7 @@ fn report_of(
         warmups: 0,
         reference: None,
         systems,
-        cases: vec![CaseIdentity {
-            id: "t/a".into(),
-            program: "corpus/a.lp".into(),
-            files: Vec::new(),
-        }],
+        cases,
     };
     Report::new(identities, status, 6, observations)
 }
@@ -145,22 +161,55 @@ fn line_of<'text>(text: &'text str, start: &str) -> &'text str {
         .unwrap_or_else(|| panic!("no line starts with {start}:\n{text}"))
 }
 
+// A run checks no contract in this version, so every run is exploratory;
+// one of fewer than three measured rounds is a screen besides.
 #[test]
-fn fewer_than_three_rounds_are_a_screen() {
-    let text = text(&report(2, RunStatus::Complete, Vec::new()));
-    assert!(text.starts_with("2 measured rounds: a screen"), "{text}");
+fn the_first_line_labels_a_run_by_its_rounds_as_tabled() {
+    let first = |rounds| {
+        let text = text(&report(rounds, RunStatus::Complete, Vec::new()));
+        text.lines().next().unwrap_or_default().to_owned()
+    };
+    assert_rows(
+        [
+            (
+                "one round",
+                first(1),
+                "1 measured round: a screen, exploratory",
+            ),
+            (
+                "two rounds",
+                first(2),
+                "2 measured rounds: a screen, exploratory",
+            ),
+            ("three rounds", first(3), "3 measured rounds: exploratory"),
+        ]
+        .map(|(row, found, expected)| (row, found, expected.to_owned())),
+    );
 }
 
+// The summary groups a report's observations once, so its cost grows with
+// the observations, not with their number times the cells.
 #[test]
-fn three_rounds_are_not_a_screen() {
-    let text = text(&report(3, RunStatus::Complete, Vec::new()));
-    assert!(!text.contains("screen"), "{text}");
-}
-
-#[test]
-fn one_round_is_named_in_the_singular() {
-    let text = text(&report(1, RunStatus::Complete, Vec::new()));
-    assert!(text.starts_with("1 measured round: a screen"), "{text}");
+fn a_summary_of_many_cases_is_written_at_once() {
+    let cases: Vec<String> = (0..40_000).map(|case| format!("t/{case}")).collect();
+    let observations = cases
+        .iter()
+        .map(|case| Observation {
+            case: case.clone(),
+            ..observation("zetesis", Role::Measured, 10, read())
+        })
+        .collect();
+    let systems = vec![system("zetesis", held())];
+    let identities = cases.iter().map(|id| case(id)).collect();
+    let report = built(1, RunStatus::Complete, systems, identities, observations);
+    let started = std::time::Instant::now();
+    let text = text(&report);
+    assert!(
+        started.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        started.elapsed()
+    );
+    assert_eq!(text.matches("0.010 s").count(), cases.len());
 }
 
 #[test]

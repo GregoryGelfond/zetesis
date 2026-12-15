@@ -5,8 +5,13 @@
 //! case and system it gives the [`median`] wall time of the measured rounds
 //! when every round scheduled was read (or, for a system whose output is not
 //! read, every round is unchecked, and says so); otherwise the verdicts.
-//! A run of fewer than [`CLAIM_ROUNDS`] measured rounds is labelled a
-//! screen. A system whose executable changed during the run
+//! The measured observations are grouped once, by case and system, so the
+//! cost grows with the observations and the cells, not their product.
+//!
+//! Every run is labelled exploratory: this version checks no contract, so
+//! no run supports a claim (`docs/0.10.0/bench.md`, section 4). A run of
+//! fewer than [`CLAIM_ROUNDS`] measured rounds is also labelled a screen.
+//! A system whose executable changed during the run
 //! ([`crate::report::SystemIdentity::held`]) has every measurement
 //! unavailable. Lines stay short: names come first, one per line.
 
@@ -49,6 +54,7 @@ pub fn write(report: &Report, output: &mut impl io::Write) -> io::Result<()> {
 pub fn text(report: &Report) -> String {
     let mut text = String::new();
     header(report, &mut text);
+    let measured = Measured::of(report);
     let width = report
         .systems()
         .iter()
@@ -57,7 +63,7 @@ pub fn text(report: &Report) -> String {
         .unwrap_or(0);
     for system in report.systems() {
         let line = if system.held() {
-            counts(measured(report, None, &system.name))
+            counts(measured.system(&system.name))
         } else {
             CHANGED.to_owned()
         };
@@ -66,9 +72,8 @@ pub fn text(report: &Report) -> String {
     for case in report.cases() {
         let _ = writeln!(text, "\n{}", case.id);
         for system in report.systems() {
-            let rounds = measured(report, Some(&case.id), &system.name);
             let cell = if system.held() {
-                cell(&rounds, report.rounds())
+                cell(measured.cell(&case.id, &system.name), report.rounds())
             } else {
                 UNAVAILABLE.to_owned()
             };
@@ -77,6 +82,9 @@ pub fn text(report: &Report) -> String {
     }
     text
 }
+
+/// The label of a run that checks no contract.
+const EXPLORATORY: &str = "exploratory";
 
 /// The cell of a system whose executable changed during the run.
 const UNAVAILABLE: &str = "unavailable";
@@ -88,11 +96,14 @@ fn header(report: &Report, text: &mut String) {
     let rounds = report.rounds();
     let plural = if rounds == 1 { "" } else { "s" };
     let screen = if rounds < CLAIM_ROUNDS {
-        ": a screen"
+        "a screen, "
     } else {
         ""
     };
-    let _ = writeln!(text, "{rounds} measured round{plural}{screen}");
+    let _ = writeln!(
+        text,
+        "{rounds} measured round{plural}: {screen}{EXPLORATORY}"
+    );
     let status = match report.status() {
         RunStatus::Complete => "complete".to_owned(),
         RunStatus::Cancelled => "cancelled".to_owned(),
@@ -112,25 +123,49 @@ fn header(report: &Report, text: &mut String) {
     }
 }
 
-/// The measured observations of `system`, on `case` or on every case.
-fn measured<'report>(
-    report: &'report Report,
-    case: Option<&str>,
-    system: &str,
-) -> Vec<&'report Observation> {
-    report
-        .observations()
-        .iter()
-        .filter(|observation| {
-            observation.role == Role::Measured
-                && observation.system == system
-                && case.is_none_or(|case| observation.case == case)
-        })
-        .collect()
+/// A report's measured observations, grouped in one pass: by case and
+/// system, and by system.
+struct Measured<'report> {
+    cells: BTreeMap<(&'report str, &'report str), Vec<&'report Observation>>,
+    systems: BTreeMap<&'report str, Vec<&'report Observation>>,
+}
+
+impl<'report> Measured<'report> {
+    fn of(report: &'report Report) -> Self {
+        let mut measured = Self {
+            cells: BTreeMap::new(),
+            systems: BTreeMap::new(),
+        };
+        let observations = report.observations().iter();
+        for observation in observations.filter(|observation| observation.role == Role::Measured) {
+            let (case, system) = (observation.case.as_str(), observation.system.as_str());
+            measured
+                .cells
+                .entry((case, system))
+                .or_default()
+                .push(observation);
+            measured
+                .systems
+                .entry(system)
+                .or_default()
+                .push(observation);
+        }
+        measured
+    }
+
+    /// The measured observations of `system`, on every case.
+    fn system(&self, system: &str) -> &[&'report Observation] {
+        self.systems.get(system).map_or(&[], Vec::as_slice)
+    }
+
+    /// The measured observations of `system` on `case`.
+    fn cell(&self, case: &'report str, system: &'report str) -> &[&'report Observation] {
+        self.cells.get(&(case, system)).map_or(&[], Vec::as_slice)
+    }
 }
 
 /// Each verdict's label with its count, in the labels' order.
-fn counts(observations: Vec<&Observation>) -> String {
+fn counts(observations: &[&Observation]) -> String {
     let mut counts = BTreeMap::<&str, usize>::new();
     for observation in observations {
         *counts.entry(observation.verdict.label()).or_default() += 1;
@@ -157,10 +192,10 @@ fn cell(rounds: &[&Observation], scheduled: u32) -> String {
         Some(time) if complete && all(|verdict| matches!(verdict, Verdict::Unchecked)) => {
             format!("{time} unchecked")
         }
-        _ if complete => counts(rounds.to_vec()),
+        _ if complete => counts(rounds),
         _ => format!(
             "{} ({} of {scheduled} rounds run)",
-            counts(rounds.to_vec()),
+            counts(rounds),
             rounds.len()
         ),
     }
