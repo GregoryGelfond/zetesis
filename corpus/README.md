@@ -78,6 +78,11 @@ assertions, and confirmed with clingo 5.8.3, elenctic and zetesis; the origin
 record of each cites the test it came from. Three of them have an empty
 answer set, which no `@answer-set` claim can write; their `@count` includes
 it and a comment says so.
+Two of them, `standalone/graceful-graphs` and `standalone/graph-colouring`,
+state a graph in clingo's own predicates. They are kept as clingo wrote
+them, as tests of the language, and are the one exception to the graph form.
+The same two problems are in the graph form under `domains/`: graceful
+graphs, and graph colouring as variant 05.
 
 ## Ids and the index
 

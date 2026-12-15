@@ -87,7 +87,7 @@ fn ids(root: &Path) -> Vec<String> {
 #[test]
 fn the_committed_registry_passes_check() {
     let summary = check_with(&repository(), &|_| Ok(())).expect("the committed registry passes");
-    assert_eq!(summary.entries, 463);
+    assert_eq!(summary.entries, 474);
     assert_eq!(summary.retired, 114);
 }
 
