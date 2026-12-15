@@ -14,13 +14,18 @@ fn corpus_command() -> Command {
     Command::new(env!("CARGO_BIN_EXE_zetesis-corpus"))
 }
 
+/// Run `zetesis-corpus check` on `directory`.
+fn checked(directory: &std::path::Path) -> std::process::Output {
+    corpus_command()
+        .arg("check")
+        .arg(directory)
+        .output()
+        .unwrap()
+}
+
 #[test]
 fn corpus_check_reports_what_it_verified() {
-    let output = corpus_command()
-        .arg("check")
-        .arg(repository())
-        .output()
-        .unwrap();
+    let output = checked(&repository());
     assert!(output.status.success());
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["integrity"], "verified");
@@ -29,34 +34,63 @@ fn corpus_check_reports_what_it_verified() {
     assert_eq!(report["retired"], 114);
 }
 
-/// The ids, sorted, that `file` under the committed corpus lists at `field`.
-fn committed_ids(file: &str, field: &str, key: Option<&str>) -> Vec<String> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../corpus")
-        .join(file);
-    let document: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-    let mut ids: Vec<String> = document[field]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|item| {
-            key.map_or(item, |key| &item[key])
-                .as_str()
-                .unwrap()
-                .to_owned()
-        })
-        .collect();
-    ids.sort();
-    ids
+const COMPREHENSIVE: &str = "corpus/batches/comprehensive.json";
+
+/// Rewrite the batch `comprehensive` of `directory` to list only `ids`.
+fn list_in_comprehensive(directory: &std::path::Path, ids: &[&str]) {
+    let path = directory.join(COMPREHENSIVE);
+    let mut batch: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    batch["ids"] = serde_json::json!(ids);
+    std::fs::write(path, batch.to_string()).unwrap();
 }
 
-// A program in no batch is judged by elenctic and never run by zetesis.
+/// The exit status and standard error of a `check` that writes no report.
+fn refusal(directory: &std::path::Path) -> (Option<i32>, String) {
+    let output = checked(directory);
+    assert!(output.stdout.is_empty());
+    (
+        output.status.code(),
+        String::from_utf8(output.stderr).unwrap(),
+    )
+}
+
 #[test]
-fn the_comprehensive_batch_lists_every_registered_program() {
+fn check_refuses_and_names_a_live_id_missing_from_comprehensive() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n"), ("b", "% @expect sat\nq.\n")]);
+    list_in_comprehensive(directory.path(), &["t/a"]);
+    let (status, stderr) = refusal(directory.path());
+    assert_eq!(status, Some(2));
+    // Only the id at fault is named, and nothing is counted beyond it.
     assert_eq!(
-        committed_ids("batches/comprehensive.json", "ids", None),
-        committed_ids("index.json", "entries", Some("id")),
+        stderr,
+        "zetesis-corpus: corpus/batches/comprehensive.json does not list t/b; \
+         it lists every live id\n"
     );
+}
+
+#[test]
+fn check_refuses_a_corpus_without_the_comprehensive_batch() {
+    let directory = repository_of(&[("a", "% @expect sat\np.\n")]);
+    std::fs::remove_file(directory.path().join(COMPREHENSIVE)).unwrap();
+    let (status, stderr) = refusal(directory.path());
+    assert_eq!(status, Some(2));
+    assert!(stderr.contains(COMPREHENSIVE), "{stderr}");
+}
+
+#[test]
+fn check_names_ten_missing_ids_and_counts_the_rest() {
+    let names: Vec<String> = (0..12).map(|n| format!("p{n:02}")).collect();
+    let programs: Vec<(&str, &str)> = names
+        .iter()
+        .map(|name| (name.as_str(), "% @expect sat\np.\n"))
+        .collect();
+    let directory = repository_of(&programs);
+    list_in_comprehensive(directory.path(), &[]);
+    let (status, stderr) = refusal(directory.path());
+    assert_eq!(status, Some(2));
+    assert!(stderr.contains("t/p09"), "{stderr}");
+    assert!(!stderr.contains("t/p10"), "{stderr}");
+    assert!(stderr.contains("2 more"), "{stderr}");
 }
 
 #[test]
@@ -69,11 +103,7 @@ fn a_refused_corpus_emits_no_verified_report() {
     // An empty registry, so that the unregistered program is what is refused.
     let index = r#"{"schema_version": 5, "entries": [], "included": [], "retired": []}"#;
     std::fs::write(directory.path().join("corpus/index.json"), index).unwrap();
-    let output = corpus_command()
-        .arg("check")
-        .arg(directory.path())
-        .output()
-        .unwrap();
+    let output = checked(directory.path());
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8(output.stderr).unwrap().contains(program));
@@ -208,13 +238,7 @@ fn a_program_zetesis_refuses_is_refused() {
 
 /// Run `zetesis-corpus check` on `directory`: its exit status.
 fn check(directory: &std::path::Path) -> Option<i32> {
-    corpus_command()
-        .arg("check")
-        .arg(directory)
-        .output()
-        .unwrap()
-        .status
-        .code()
+    checked(directory).status.code()
 }
 
 #[test]
