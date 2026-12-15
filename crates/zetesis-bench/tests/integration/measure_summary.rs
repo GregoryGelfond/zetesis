@@ -5,10 +5,12 @@ use std::time::Duration;
 use zetesis_bench::config::{Configuration, Reads};
 use zetesis_bench::host::Host;
 use zetesis_bench::report::{
-    BatchIdentity, CaseIdentity, Executable, Family, Identities, Limits, Observation, Output,
-    PeakMemory, Report, Role, Route, RunStatus, StopReason, SystemIdentity, Tool, Verdict,
+    BatchIdentity, CaseIdentity, Family, Identities, Limits, Observation, Output, PeakMemory,
+    Report, Role, Route, RunStatus, Sealed, Solver, StopReason, SystemIdentity, Tool, Verdict,
 };
 use zetesis_bench::summary::{median, text, write};
+
+use crate::support::seals::{changed, file_seal, held};
 
 fn ms(milliseconds: u64) -> Duration {
     Duration::from_millis(milliseconds)
@@ -65,32 +67,41 @@ fn observation(system: &str, role: Role, wall: u64, verdict: Verdict) -> Observa
             bytes: 0,
             sha256: String::new(),
         },
+        solver: Solver::Unknown,
         verdict,
     }
 }
 
-fn system(name: &str) -> SystemIdentity {
+fn system(name: &str, executable: Sealed) -> SystemIdentity {
     SystemIdentity {
         name: name.into(),
         command: Vec::new(),
         reads: Reads::None,
-        executable: Executable {
-            path: "/bin/true".into(),
-            sha256: String::new(),
-        },
+        executable,
+        solvers: Vec::new(),
         version: None,
     }
 }
 
+/// A report of the systems `zetesis` and `clingo`, whose executables held.
 fn report(rounds: u32, status: RunStatus, observations: Vec<Observation>) -> Report {
+    let systems = vec![system("zetesis", held()), system("clingo", held())];
+    report_of(rounds, status, systems, observations)
+}
+
+fn report_of(
+    rounds: u32,
+    status: RunStatus,
+    systems: Vec<SystemIdentity>,
+    observations: Vec<Observation>,
+) -> Report {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
                 command = [\"s\", \"{program}\"]\nreads = \"none\"\n";
     let identities = Identities {
         tool: Tool {
             name: String::new(),
             version: String::new(),
-            executable: "/bin/true".into(),
-            sha256: String::new(),
+            executable: file_seal(),
         },
         host: Host::default(),
         configuration: Configuration::parse(text.as_bytes())
@@ -110,7 +121,7 @@ fn report(rounds: u32, status: RunStatus, observations: Vec<Observation>) -> Rep
         rounds,
         warmups: 0,
         reference: None,
-        systems: vec![system("zetesis"), system("clingo")],
+        systems,
         cases: vec![CaseIdentity {
             id: "t/a".into(),
             program: "corpus/a.lp".into(),
@@ -223,6 +234,21 @@ fn a_case_missing_rounds_shows_how_many_ran() {
     assert_eq!(
         line_of(case, "zetesis"),
         "  zetesis  read 1 (1 of 3 rounds run)"
+    );
+}
+
+#[test]
+fn a_system_whose_executable_changed_is_unavailable_in_every_line() {
+    let observations = vec![observation("clingo", Role::Measured, 100, read())];
+    let systems = vec![system("zetesis", held()), system("clingo", changed())];
+    let text = text(&report_of(1, RunStatus::Complete, systems, observations));
+    let case = text.split("t/a\n").nth(1).unwrap();
+    assert_eq!(
+        (line_of(&text, "clingo"), line_of(case, "clingo")),
+        (
+            "clingo   unavailable: an executable changed during the run",
+            "  clingo   unavailable"
+        )
     );
 }
 

@@ -6,7 +6,9 @@
 //! when every round scheduled was read (or, for a system whose output is not
 //! read, every round is unchecked, and says so); otherwise the verdicts.
 //! A run of fewer than [`CLAIM_ROUNDS`] measured rounds is labelled a
-//! screen. Lines stay short: names come first, one per line.
+//! screen. A system whose executable changed during the run
+//! ([`crate::report::SystemIdentity::held`]) has every measurement
+//! unavailable. Lines stay short: names come first, one per line.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -54,19 +56,33 @@ pub fn text(report: &Report) -> String {
         .max()
         .unwrap_or(0);
     for system in report.systems() {
-        let line = counts(measured(report, None, &system.name));
+        let line = if system.held() {
+            counts(measured(report, None, &system.name))
+        } else {
+            CHANGED.to_owned()
+        };
         let _ = writeln!(text, "{:width$}  {line}", system.name);
     }
     for case in report.cases() {
         let _ = writeln!(text, "\n{}", case.id);
         for system in report.systems() {
             let rounds = measured(report, Some(&case.id), &system.name);
-            let cell = cell(&rounds, report.rounds());
+            let cell = if system.held() {
+                cell(&rounds, report.rounds())
+            } else {
+                UNAVAILABLE.to_owned()
+            };
             let _ = writeln!(text, "  {:width$}  {cell}", system.name);
         }
     }
     text
 }
+
+/// The cell of a system whose executable changed during the run.
+const UNAVAILABLE: &str = "unavailable";
+
+/// The line of a system whose executable changed during the run.
+const CHANGED: &str = "unavailable: an executable changed during the run";
 
 fn header(report: &Report, text: &mut String) {
     let rounds = report.rounds();

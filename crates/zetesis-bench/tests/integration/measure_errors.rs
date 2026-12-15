@@ -1,10 +1,14 @@
 //! The run's own pieces: version matching, the tool's seal and the
 //! refusals of a run that cannot be made.
 
+use std::collections::BTreeSet;
 use std::io;
 
 use sha2::Digest as _;
 use zetesis_bench::measure::{Error, reports_version, tool};
+use zetesis_validation::selected;
+
+use crate::support::table::assert_rows;
 
 #[test]
 fn a_version_line_reports_a_whole_word() {
@@ -29,54 +33,60 @@ fn the_tool_names_itself() {
 #[test]
 fn the_tool_seals_the_running_executable() {
     let tool = tool().unwrap();
-    let bytes = std::fs::read(&tool.executable).unwrap();
-    assert_eq!(tool.sha256, format!("{:x}", sha2::Sha256::digest(bytes)));
+    let bytes = std::fs::read(tool.executable.requested()).unwrap();
+    let digest = format!("{:x}", sha2::Sha256::digest(bytes));
+    assert_eq!(tool.executable.sha256(), digest);
 }
 
-fn errors() -> Vec<Error> {
+/// Each refusal of a run, by name, with whether its message names the
+/// system `s` and whether it keeps a cause.
+fn refusals() -> Vec<(&'static str, Error, bool, bool)> {
     let io = || io::Error::other("e");
+    let unsealed = || selected::Error::Io {
+        path: "s".into(),
+        source: io(),
+    };
+    let executable = Error::Executable {
+        system: "s".into(),
+        error: unsealed(),
+    };
+    let version = Error::Version {
+        system: "s".into(),
+        detail: "d".into(),
+    };
+    let mismatch = Error::VersionMismatch {
+        system: "s".into(),
+        expected: "1".into(),
+        reported: "2".into(),
+    };
     vec![
-        Error::Executable {
-            system: "s".into(),
-            error: io(),
-        },
-        Error::Version {
-            system: "s".into(),
-            detail: "d".into(),
-        },
-        Error::VersionMismatch {
-            system: "s".into(),
-            expected: "1".into(),
-            reported: "2".into(),
-        },
-        Error::Workspace(io()),
+        ("an executable", executable, true, true),
+        ("the tool", Error::Tool(unsealed()), false, true),
+        ("a version", version, true, false),
+        ("a version mismatch", mismatch, true, false),
+        ("too many processes", Error::TooManyProcesses, false, false),
+        ("a workspace", Error::Workspace(io()), false, true),
     ]
 }
 
 #[test]
 fn each_run_refusal_has_its_own_message() {
-    let messages: std::collections::BTreeSet<String> =
-        errors().iter().map(ToString::to_string).collect();
-    assert_eq!(messages.len(), errors().len());
+    let messages: BTreeSet<String> = refusals()
+        .iter()
+        .map(|(_, error, ..)| error.to_string())
+        .collect();
+    assert_eq!(messages.len(), refusals().len());
 }
 
+// Whether a refusal names its system and keeps its cause, by refusal.
 #[test]
-fn a_system_s_refusal_names_the_system() {
-    for error in &errors()[..3] {
-        assert!(error.to_string().starts_with("system s: "), "{error}");
-    }
-}
-
-#[test]
-fn an_input_output_refusal_keeps_its_cause() {
+fn run_refusals_name_their_system_and_keep_their_cause_as_tabled() {
     use std::error::Error as _;
-    let errors = errors();
-    assert!(errors[0].source().is_some() && errors[3].source().is_some());
-}
-
-#[test]
-fn a_version_refusal_has_no_cause() {
-    use std::error::Error as _;
-    let errors = errors();
-    assert!(errors[1].source().is_none() && errors[2].source().is_none());
+    assert_rows(refusals().into_iter().map(|(row, error, system, cause)| {
+        let found = (
+            error.to_string().starts_with("system s: "),
+            error.source().is_some(),
+        );
+        (row, found, (system, cause))
+    }));
 }

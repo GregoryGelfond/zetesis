@@ -353,10 +353,11 @@ fn a_system_s_executable_is_sealed() {
     let repository = Repository::standard();
     let path = repository.system("s", "exit 0");
     let report = repository.run_once("s", "none");
-    let executable = &report.systems()[0].executable;
+    let executable = &report.systems()[0].executable.seal;
     let bytes = std::fs::read(&path).unwrap();
     let digest = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(bytes));
-    assert_eq!((&executable.path, &executable.sha256), (&path, &digest));
+    let sealed = (executable.requested(), executable.sha256());
+    assert_eq!(sealed, (path.as_path(), digest.as_str()));
 }
 
 fn versioned(expected: &str) -> String {

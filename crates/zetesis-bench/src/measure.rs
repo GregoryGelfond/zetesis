@@ -24,21 +24,23 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fmt;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use sha2::{Digest as _, Sha256};
 use zetesis_validation::examples::{self, Case, Corpus, Source};
 use zetesis_validation::process::{self, Capture, Invocation, PendingChild, StartError};
+use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
-use crate::config::Configuration;
+use crate::config::{Configuration, Reads};
 use crate::host::Host;
 use crate::reader::{self, Ending, ReadLimits};
 use crate::report::{
     BatchIdentity, CaseIdentity, FileIdentity, Identities, Limits, Observation, Output, PeakMemory,
-    Report, RunStatus, StopReason, SystemIdentity, Tool, Verdict,
+    Report, RunStatus, Sealed, Solver, StopReason, SystemIdentity, Tool, Verdict,
 };
+use systems::Launched;
 
 pub use plan::{Plan, Planned};
 pub use systems::reports_version;
@@ -66,13 +68,17 @@ pub struct Environment {
 pub enum Error {
     /// The batch could not be loaded.
     Corpus(examples::Error),
-    /// A system's executable could not be resolved or read.
+    /// A system's executable could not be resolved or sealed: it is not
+    /// found, not a regular file, longer than [`MAX_EXECUTABLE_BYTES`], or
+    /// its path is not UTF-8, which the report could not record.
     Executable {
         /// The system.
         system: String,
         /// The error.
-        error: io::Error,
+        error: selected::Error,
     },
+    /// The tool's own executable could not be found or sealed.
+    Tool(selected::Error),
     /// A system's version command did not report a version.
     Version {
         /// The system.
@@ -103,6 +109,7 @@ impl fmt::Display for Error {
             Self::Executable { system, error } => {
                 write!(formatter, "system {system}: its executable: {error}")
             }
+            Self::Tool(error) => write!(formatter, "the tool's executable: {error}"),
             Self::Version { system, detail } => {
                 write!(formatter, "system {system}: its version: {detail}")
             }
@@ -125,7 +132,8 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Corpus(error) => Some(error),
-            Self::Executable { error, .. } | Self::Workspace(error) => Some(error),
+            Self::Executable { error, .. } | Self::Tool(error) => Some(error),
+            Self::Workspace(error) => Some(error),
             Self::Version { .. } | Self::VersionMismatch { .. } | Self::TooManyProcesses => None,
         }
     }
@@ -162,16 +170,16 @@ pub fn measure(
     )
     .ok_or(Error::TooManyProcesses)?;
     let planned_processes = plan.len();
-    let systems = systems::identify(configuration, environment.search_path.as_deref())?;
+    let launched = systems::identify(configuration, environment.search_path.as_deref())?;
     let limits = Limits {
         deadline_seconds: corpus.profile().deadline_seconds,
         answer_bytes: corpus.profile().answer_bytes,
         capture_bytes: configuration.capture_bytes(),
     };
-    let run = Run {
+    let mut run = Run {
         configuration,
         corpus: &corpus,
-        systems: &systems,
+        launched: &launched,
         sources: corpus
             .files()
             .iter()
@@ -179,8 +187,24 @@ pub fn measure(
             .collect(),
         limits,
         cancelled,
+        solvers: vec![Vec::new(); launched.len()],
     };
     let (status, observations) = run.all(plan)?;
+    let named = run.solvers;
+    let systems = configuration
+        .systems()
+        .iter()
+        .zip(launched)
+        .zip(named)
+        .map(|((system, launched), named)| SystemIdentity {
+            name: system.name().to_owned(),
+            command: system.command().words().to_vec(),
+            reads: system.reads(),
+            executable: closing(launched.executable),
+            solvers: named.into_iter().map(closing).collect(),
+            version: launched.version,
+        })
+        .collect();
     let identities = Identities {
         tool: environment.tool,
         host: environment.host,
@@ -211,25 +235,31 @@ pub fn measure(
     ))
 }
 
-/// The tool that runs: this executable, sealed by its SHA-256.
+/// The tool that runs: this executable, sealed as a system's is.
 ///
 /// # Errors
-/// The error of finding or reading the running executable.
-pub fn tool() -> io::Result<Tool> {
-    let executable = std::env::current_exe()?;
+/// [`Error::Tool`] when the running executable cannot be found or sealed.
+pub fn tool() -> Result<Tool, Error> {
+    let name = env!("CARGO_PKG_NAME");
+    let executable = std::env::current_exe().map_err(|source| {
+        Error::Tool(selected::Error::Io {
+            path: PathBuf::from(name),
+            source,
+        })
+    })?;
     Ok(Tool {
-        name: env!("CARGO_PKG_NAME").to_owned(),
+        name: name.to_owned(),
         version: env!("CARGO_PKG_VERSION").to_owned(),
-        sha256: file_sha256(&executable)?,
-        executable,
+        executable: selected::seal(&executable, MAX_EXECUTABLE_BYTES).map_err(Error::Tool)?,
     })
 }
 
-/// SHA-256 of a file's bytes, read in a stream.
-fn file_sha256(path: &Path) -> io::Result<String> {
-    let mut hasher = Sha256::new();
-    io::copy(&mut std::fs::File::open(path)?, &mut hasher)?;
-    Ok(format!("{:x}", hasher.finalize()))
+/// `seal`, and its file sealed again now, as the run ends.
+fn closing(seal: FileSeal) -> Sealed {
+    Sealed {
+        after: selected::recheck(&seal),
+        seal,
+    }
 }
 
 fn case_identity(corpus: &Corpus<()>, case: &Case<()>) -> CaseIdentity {
@@ -253,10 +283,13 @@ fn case_identity(corpus: &Corpus<()>, case: &Case<()>) -> CaseIdentity {
 struct Run<'run> {
     configuration: &'run Configuration,
     corpus: &'run Corpus<()>,
-    systems: &'run [SystemIdentity],
+    launched: &'run [Launched],
     sources: BTreeMap<&'run str, &'run Source>,
     limits: Limits,
     cancelled: &'run AtomicBool,
+    /// For each system, the other executables its outputs named as the
+    /// ones that solved, each sealed when first named.
+    solvers: Vec<Vec<FileSeal>>,
 }
 
 /// What one process left behind.
@@ -271,7 +304,7 @@ enum Ran {
 
 impl Run<'_> {
     /// Run `plan`'s processes in order; the observations grow as they run.
-    fn all(&self, plan: Plan) -> Result<(RunStatus, Vec<Observation>), Error> {
+    fn all(&mut self, plan: Plan) -> Result<(RunStatus, Vec<Observation>), Error> {
         let mut observations = Vec::new();
         for process in plan {
             if self.cancelled.load(Ordering::Relaxed) {
@@ -294,13 +327,14 @@ impl Run<'_> {
         Ok((status, observations))
     }
 
-    fn one(&self, process: Planned) -> Result<Ran, Error> {
-        let case = &self.corpus.cases()[process.case];
-        let system = &self.configuration.systems()[process.system];
+    fn one(&mut self, process: Planned) -> Result<Ran, Error> {
+        let (corpus, configuration) = (self.corpus, self.configuration);
+        let case = &corpus.cases()[process.case];
+        let system = &configuration.systems()[process.system];
         let directory = workspace::write(case, &self.sources).map_err(Error::Workspace)?;
         let arguments = system.command().arguments(case.path());
         let invocation = Invocation {
-            executable: &self.systems[process.system].executable.path,
+            executable: self.launched[process.system].executable.requested(),
             arguments: &arguments,
             directory: directory.path(),
         };
@@ -309,7 +343,7 @@ impl Run<'_> {
             max_output_bytes: self.limits.capture_bytes,
             cleanup_timeout: CLEANUP_TIMEOUT,
         };
-        let observe = |wall, exit, stop, output, verdict| Observation {
+        let observe = |wall, exit, stop, output, solver, verdict| Observation {
             case: case.id().to_owned(),
             system: system.name().to_owned(),
             round: process.round,
@@ -319,6 +353,7 @@ impl Run<'_> {
             exit,
             stop,
             output,
+            solver,
             verdict,
         };
         let outcome = match process::invoke_with_cancellation(invocation, limits, self.cancelled) {
@@ -334,17 +369,20 @@ impl Run<'_> {
                     None,
                     None,
                     seal(b""),
+                    Solver::Unknown,
                     verdict,
                 )));
             }
         };
         let (capture, pending) = outcome.into_parts();
         let verdict = self.read(system.reads(), &capture);
+        let solver = self.solver(process.system, system.reads(), capture.stdout());
         let observation = observe(
             capture.elapsed(),
             capture.exit(),
             Some(capture.stop()),
             seal(capture.stdout()),
+            solver,
             verdict,
         );
         Ok(
@@ -368,6 +406,38 @@ impl Run<'_> {
             answer_bytes: self.limits.answer_bytes,
         };
         reader::verdict(reads, &ending, limits)
+    }
+
+    /// The executable a process's output names as the one that solved.
+    fn solver(&mut self, system: usize, reads: Reads, stdout: &[u8]) -> Solver {
+        let Some(named) = reader::named_executable(reads, stdout) else {
+            return Solver::Unknown;
+        };
+        match self.sealed_solver(system, &named) {
+            Ok(canonical) => Solver::Named {
+                path: canonical.to_string_lossy().into_owned(),
+            },
+            Err(error) => Solver::Unsealed {
+                path: named.to_string_lossy().into_owned(),
+                detail: error.to_string(),
+            },
+        }
+    }
+
+    /// The canonical path of the executable `named`, which is the one
+    /// `system` launched or is sealed for it when first named. Every path
+    /// sealed is UTF-8, so its text is lossless.
+    fn sealed_solver(&mut self, system: usize, named: &Path) -> Result<PathBuf, selected::Error> {
+        let canonical = std::fs::canonicalize(named).map_err(|source| selected::Error::Io {
+            path: named.to_owned(),
+            source,
+        })?;
+        let launched = self.launched[system].executable.canonical();
+        let sealed = &mut self.solvers[system];
+        if canonical != launched && !sealed.iter().any(|seal| seal.canonical() == canonical) {
+            sealed.push(selected::seal(named, MAX_EXECUTABLE_BYTES)?);
+        }
+        Ok(canonical)
     }
 }
 

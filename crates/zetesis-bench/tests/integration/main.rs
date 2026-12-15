@@ -17,6 +17,8 @@ mod measure_reader;
 mod measure_report;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod measure_runs;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod measure_seals;
 mod measure_summary;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod performance_campaign;

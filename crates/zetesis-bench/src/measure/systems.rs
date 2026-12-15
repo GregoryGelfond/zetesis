@@ -6,11 +6,12 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use zetesis_validation::process::{self, Invocation};
+use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
-use super::{Error, file_sha256};
+use super::Error;
 use crate::config::{Configuration, System, VersionCheck};
 use crate::host::exited_zero;
-use crate::report::{Executable, SystemIdentity, VersionRecord};
+use crate::report::VersionRecord;
 
 /// Bounds of a version command: it answers at once, in a few lines.
 const VERSION_LIMITS: process::Limits = process::Limits {
@@ -27,11 +28,21 @@ pub fn reports_version(line: &str, expected: &str) -> bool {
     line.split_whitespace().any(|word| word == expected)
 }
 
-/// The identity of every system of `configuration`, in its order.
+/// What a run establishes about a system before it measures anything.
+pub(super) struct Launched {
+    /// The executable its command resolved to, sealed: a regular file of
+    /// at most [`MAX_EXECUTABLE_BYTES`], whose paths are UTF-8.
+    pub(super) executable: FileSeal,
+    /// What its version command printed, when the run file asks for one.
+    pub(super) version: Option<VersionRecord>,
+}
+
+/// What a run establishes about each system of `configuration`, in its
+/// order.
 pub(super) fn identify(
     configuration: &Configuration,
     search_path: Option<&OsStr>,
-) -> Result<Vec<SystemIdentity>, Error> {
+) -> Result<Vec<Launched>, Error> {
     configuration
         .systems()
         .iter()
@@ -39,21 +50,19 @@ pub(super) fn identify(
         .collect()
 }
 
-fn identity(system: &System, search_path: Option<&OsStr>) -> Result<SystemIdentity, Error> {
+fn identity(system: &System, search_path: Option<&OsStr>) -> Result<Launched, Error> {
     let path = resolve(system, system.command().executable(), search_path)?;
-    let sha256 = file_sha256(&path).map_err(|error| Error::Executable {
-        system: system.name().to_owned(),
-        error,
-    })?;
+    let executable =
+        selected::seal(&path, MAX_EXECUTABLE_BYTES).map_err(|error| Error::Executable {
+            system: system.name().to_owned(),
+            error,
+        })?;
     let version = system
         .version()
         .map(|check| version(system, check, search_path))
         .transpose()?;
-    Ok(SystemIdentity {
-        name: system.name().to_owned(),
-        command: system.command().words().to_vec(),
-        reads: system.reads(),
-        executable: Executable { path, sha256 },
+    Ok(Launched {
+        executable,
         version,
     })
 }
@@ -63,10 +72,13 @@ fn resolve(
     executable: &str,
     search_path: Option<&OsStr>,
 ) -> Result<PathBuf, Error> {
-    process::resolve_executable(Path::new(executable), search_path).map_err(|error| {
+    process::resolve_executable(Path::new(executable), search_path).map_err(|source| {
         Error::Executable {
             system: system.name().to_owned(),
-            error,
+            error: selected::Error::Io {
+                path: PathBuf::from(executable),
+                source,
+            },
         }
     })
 }

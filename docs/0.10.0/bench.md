@@ -244,6 +244,13 @@ publishes its report).
   version and build record are taken from that one); the configuration's
   bytes and SHA-256; the batch's and the index's SHA-256 and the limits in
   force; the selected case ids, each with its files and their SHA-256.
+- **Seals.** Each executable is sealed before the run relies on it: a
+  regular file of at most 256 MiB whose paths are UTF-8, so that the report
+  can record them. Each is sealed again when the run ends; a system whose
+  executable changed has every measurement unavailable, and the run does not
+  pass. The executable that solved is recorded for each process as its output
+  names it, and as unknown when the output names none (zetesis names it only
+  with `--stats`; clingo does not).
 - **Observations.** Every process, in the order run, with its role and its
   verdict. Raw output is not kept; its SHA-256 and byte count are.
 - **Families.** Each checked process's canonical family (displays with

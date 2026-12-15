@@ -62,8 +62,9 @@ pub enum Command {
     Compare(CompareOptions),
     /// Measure the systems of a run file on its batch, each process checked
     /// by its reader; replaces `run`. Run it from the repository root.
-    /// Exits 0 when every planned process ran, 1 when the run was cancelled
-    /// or stopped early, 2 when it could not be made or written.
+    /// Exits 0 when every planned process ran and every executable was
+    /// unchanged at the end, 1 when the run was cancelled or stopped early
+    /// or an executable changed, 2 when it could not be made or written.
     Measure(MeasureOptions),
 }
 

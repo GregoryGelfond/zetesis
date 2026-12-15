@@ -7,9 +7,11 @@ use zetesis_bench::config::Configuration;
 use zetesis_bench::host::Host;
 use zetesis_bench::report::{
     BatchIdentity, DocumentIssue, Family, Identities, Limits, Observation, Output, PeakMemory,
-    Report, Role, Route, RunStatus, SCHEMA, StopReason, Tool, Unread, VERSION, Verdict,
+    Report, Role, Route, RunStatus, SCHEMA, Solver, StopReason, Tool, Unread, VERSION, Verdict,
 };
 use zetesis_validation::process::{Exit, Stop};
+
+use crate::support::seals::file_seal;
 
 fn identities() -> Identities {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
@@ -19,8 +21,7 @@ fn identities() -> Identities {
         tool: Tool {
             name: "zetesis-bench".into(),
             version: "0.0.0".into(),
-            executable: "/bin/zetesis-bench".into(),
-            sha256: "00".into(),
+            executable: file_seal(),
         },
         host: Host::default(),
         configuration: configuration.file().clone(),
@@ -59,6 +60,7 @@ fn observation(verdict: Verdict) -> Observation {
             bytes: 3,
             sha256: "33".into(),
         },
+        solver: Solver::Unknown,
         verdict,
     }
 }

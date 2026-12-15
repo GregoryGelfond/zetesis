@@ -28,12 +28,15 @@
 //! as the corpus runner charges it, by [`display_bytes`], and sealed by
 //! [`family_sha256`].
 
-use serde::Serialize;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use zetesis_validation::answers::{
     self, CLINGO_DECIDED_EXITS, Issue, ReportedAnswers, Resource, native_json,
 };
 use zetesis_validation::process::{Exit, Stop};
+use zetesis_validation::selected::{self, Named};
 
 use crate::config::Reads;
 use crate::report::{DocumentIssue, Family, Route, StopReason, Unread, Verdict};
@@ -148,6 +151,27 @@ fn zetesis_stop(stdout: &[u8], limits: ReadLimits) -> Verdict {
         },
         Ok(native_json::Stopped::Interrupted { code }) => unread(Unread::Interrupted { code }),
         Err(error) => unread_document(&error),
+    }
+}
+
+/// The absolute path a zetesis document's statistics name as the
+/// executable that solved, by [`selected::named`]'s rule; `None` for every
+/// other reader, for output that is not such a document, and for one that
+/// names no absolute path. Only the `statistics` field is decoded; the rest
+/// of the document is skipped.
+pub(crate) fn named_executable(reads: Reads, stdout: &[u8]) -> Option<PathBuf> {
+    #[derive(Deserialize)]
+    struct Document {
+        #[serde(default)]
+        statistics: serde_json::Value,
+    }
+    if reads != Reads::ZetesisJson {
+        return None;
+    }
+    let document: Document = serde_json::from_slice(stdout).ok()?;
+    match selected::named(&document.statistics) {
+        Named::Path(path) => Some(path),
+        Named::NoStatistics | Named::Omitted | Named::Unresolved => None,
     }
 }
 

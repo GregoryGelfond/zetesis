@@ -14,7 +14,7 @@ use zetesis_corpus::test::report::Destination;
 use crate::config::Configuration;
 use crate::host::Host;
 use crate::measure::{self, Environment, measure};
-use crate::report::{Report, RunStatus};
+use crate::report::Report;
 use crate::{Completion, Error, ViewOptions, summary};
 
 /// Measure the systems of a run file on its batch.
@@ -43,7 +43,11 @@ pub(crate) fn execute(
     let destination = options.report.as_deref().map(destination).transpose()?;
     let report = measure(&configuration, environment()?, cancelled).map_err(Error::Measure)?;
     publish(&report, destination.as_ref(), &options.view, output)?;
-    Ok(completion(report.status()))
+    Ok(if report.passes() {
+        Completion::Passed
+    } else {
+        Completion::NonPass
+    })
 }
 
 /// Write the report to its new file, when there is one, then its view to
@@ -97,7 +101,7 @@ fn environment() -> Result<Environment, Error> {
     Ok(Environment {
         root: std::env::current_dir().map_err(Error::Io)?,
         search_path: std::env::var_os("PATH"),
-        tool: measure::tool().map_err(Error::Io)?,
+        tool: measure::tool().map_err(Error::Measure)?,
         host: Host::read(),
     })
 }
@@ -105,15 +109,6 @@ fn environment() -> Result<Environment, Error> {
 fn write_json(document: &serde_json::Value, output: &mut impl io::Write) -> Result<(), Error> {
     serde_json::to_writer_pretty(&mut *output, document).map_err(Error::Json)?;
     writeln!(output).map_err(Error::Io)
-}
-
-/// A run that ran every process it planned passes; one stopped early does
-/// not.
-const fn completion(status: RunStatus) -> Completion {
-    match status {
-        RunStatus::Complete => Completion::Passed,
-        RunStatus::Cancelled | RunStatus::ChildNotReaped { .. } => Completion::NonPass,
-    }
 }
 
 /// `error`, with the path it concerns.

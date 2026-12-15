@@ -9,11 +9,11 @@
 //! The report serializes as one JSON document whose `schema` is
 //! [`SCHEMA`] and whose `version` is [`VERSION`].
 
-use std::path::PathBuf;
 use std::time::Duration;
 
 use serde::{Serialize, Serializer};
 use zetesis_validation::process::{Exit, Stop};
+use zetesis_validation::selected::{Change, FileSeal};
 
 use crate::config::{Reads, RunFile};
 use crate::host::Host;
@@ -47,19 +47,27 @@ pub struct Tool {
     pub name: String,
     /// The tool's package version.
     pub version: String,
-    /// The executable's absolute path.
-    pub executable: PathBuf,
-    /// SHA-256 of the executable's bytes.
-    pub sha256: String,
+    /// The executable, sealed when the run started.
+    pub executable: FileSeal,
 }
 
-/// An executable a command resolved to, with the SHA-256 of its bytes.
+/// An executable sealed before a run relied on it, and sealed again when
+/// the run ended.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct Executable {
-    /// The absolute path the command's executable resolved to.
-    pub path: PathBuf,
-    /// SHA-256 of its bytes when the run started.
-    pub sha256: String,
+pub struct Sealed {
+    /// Its seal: before the run for the executable a command resolved to,
+    /// when an output first named it for one that solved.
+    pub seal: FileSeal,
+    /// The same file sealed again when the run ended.
+    pub after: Change,
+}
+
+impl Sealed {
+    /// Whether the file is as it was sealed when the run ended.
+    #[must_use]
+    pub const fn held(&self) -> bool {
+        self.after.unchanged()
+    }
 }
 
 /// What a system's version command printed.
@@ -74,7 +82,8 @@ pub struct VersionRecord {
     pub expected: Option<String>,
 }
 
-/// A system of the run and what its command resolved to.
+/// A system of the run, the executable its command resolved to and the
+/// executables its outputs named as the ones that solved.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SystemIdentity {
     /// The system's name.
@@ -83,10 +92,47 @@ pub struct SystemIdentity {
     pub command: Vec<String>,
     /// How its output is read.
     pub reads: Reads,
-    /// The executable its command resolved to.
-    pub executable: Executable,
+    /// The executable its command resolved to: the one launched.
+    pub executable: Sealed,
+    /// Every other executable its outputs named as the one that solved
+    /// (see [`Solver`]), in the order first named.
+    pub solvers: Vec<Sealed>,
     /// What its version command printed, when the run file asks for one.
     pub version: Option<VersionRecord>,
+}
+
+impl SystemIdentity {
+    /// Whether every executable of the system was as sealed when the run
+    /// ended. When one was not, the system's measurements are unavailable:
+    /// which bytes ran is not known.
+    #[must_use]
+    pub fn held(&self) -> bool {
+        self.executable.held() && self.solvers.iter().all(Sealed::held)
+    }
+}
+
+/// The executable that solved, as a process's output names it. zetesis's
+/// front can hand a solve to a sibling executable, so the one launched need
+/// not be the one that solved.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Solver {
+    /// The output names none: its reader reads no executable's name, or
+    /// the document gives none (zetesis's names it only with `--stats`).
+    Unknown,
+    /// The executable the output names, by its canonical path: the one
+    /// launched, or one of the system's [`SystemIdentity::solvers`].
+    Named {
+        /// Its canonical path.
+        path: String,
+    },
+    /// The output names an executable that could not be sealed.
+    Unsealed {
+        /// The path the output gives.
+        path: String,
+        /// Why it could not be sealed.
+        detail: String,
+    },
 }
 
 /// A file a case reads, with the SHA-256 of its bytes.
@@ -366,6 +412,8 @@ pub struct Observation {
     pub stop: Option<Stop>,
     /// The sealed standard output.
     pub output: Output,
+    /// The executable that solved, as the output names it.
+    pub solver: Solver,
     /// What the process established.
     pub verdict: Verdict,
 }
@@ -464,6 +512,13 @@ impl Report {
     #[must_use]
     pub const fn status(&self) -> RunStatus {
         self.status
+    }
+
+    /// Whether the run passes: it ran every process it planned, and every
+    /// executable was as sealed when it ended ([`SystemIdentity::held`]).
+    #[must_use]
+    pub fn passes(&self) -> bool {
+        self.status == RunStatus::Complete && self.systems.iter().all(SystemIdentity::held)
     }
 
     /// Measured rounds.

@@ -10,6 +10,8 @@ use zetesis_bench::measure::{self, Environment};
 use zetesis_bench::report::{Report, Tool, Verdict};
 use zetesis_test_support::scripts;
 
+use crate::support::seals::file_seal;
+
 /// The shared file the program `t/b` includes.
 pub(crate) const SHARED: &str = "corpus/shared/t/facts.lp";
 
@@ -99,8 +101,7 @@ impl Repository {
             tool: Tool {
                 name: "zetesis-bench".into(),
                 version: "0.0.0".into(),
-                executable: "/bin/zetesis-bench".into(),
-                sha256: String::new(),
+                executable: file_seal(),
             },
             host: Host::default(),
         }

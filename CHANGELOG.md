@@ -22,8 +22,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   directory holding the case's files; its output is read with the system's
   exit statuses after the child is reaped, and one versioned JSON report
   (`zetesis-bench-report`, version 1) records every process and the identity
-  of the host, the tool, each executable and each file. It replaces
-  `zetesis-bench run` in a later version; see `docs/0.10.0/bench.md`.
+  of the host, the tool, each executable and each file. Each executable is
+  sealed before the run and again when it ends; a system whose executable
+  changed has its measurements unavailable. It replaces `zetesis-bench run`
+  in a later version; see `docs/0.10.0/bench.md`.
 
 ### Compatibility and limits
 
@@ -39,7 +41,9 @@ Notable changes by release. Versions follow Semantic Versioning.
 - `zetesis-bench measure` does not yet measure peak memory, judge contracts,
   pair a system with its reference or accept `claim = true`, and it does not
   check the route a zetesis document reports, which zetesis's JSON does not
-  yet print; each process's report says so.
+  yet print; each process's report says so. It knows the executable that
+  solved only when zetesis's document names it (`--stats`), and runs a
+  system's version command on the executable its command launches.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.

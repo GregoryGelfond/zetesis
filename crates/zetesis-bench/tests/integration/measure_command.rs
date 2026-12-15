@@ -32,6 +32,14 @@ fn a_complete_run_exits_zero() {
 }
 
 #[test]
+fn a_run_whose_executable_changed_exits_one() {
+    let repository = Repository::standard();
+    repository.system("s", "echo '# ran' >> \"$0\"");
+    let run = run_file("rounds = 1", &[("s", "none")]);
+    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(1));
+}
+
+#[test]
 fn the_summary_labels_one_round_a_screen() {
     let repository = Repository::standard();
     let run = unchecked_run(&repository);
