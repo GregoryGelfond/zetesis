@@ -1,9 +1,9 @@
 # Reading order: from the definition up
 
-This page gives one order in which to read the proof library, and the forms in
-which the library states that an interpretation is an answer set. It assumes a
-reader who knows answer set programming and the reduct; it explains no Lean.
-The [reading guide](README.md) answers single questions, and
+This page gives one order in which to read the proof library, and the main
+forms in which the library states that an interpretation is an answer set. It
+assumes a reader who knows answer set programming and the reduct; it explains
+no Lean. The [reading guide](README.md) answers single questions, and
 [theorems.json](../theorems.json) lists every theorem with its file and line.
 
 ## The definition
@@ -28,20 +28,23 @@ agree.
 
 Each form is a theorem that states an equivalence: with the definition, or
 for a program of rules with `Semantics.Stable`. A form for a class of programs
-holds under the premises its theorem states.
+holds under the premises its theorem states, and the column "For" gives them.
+In that column `F` is any formula, a body `B` is as its row says, and `a` is an
+atom. The table has the main forms. The index holds further equivalences, such
+as `Zetesis.Ferraris.stable_iff_masked_minimality`.
 
 | | An answer set is | For | Theorem | Source |
 | --- | --- | --- | --- | --- |
 | 1 | a minimal model of the reduct | every theory | `Zetesis.Ferraris.stable_iff_minimal_reduct` | Ferraris (2005) |
 | 2 | a minimal set that is closed under the rules of the reduct and satisfies its constraints | programs of rules | `Zetesis.NormalFerraris.answer_set_iff` | Gelfond and Lifschitz, *The Stable Model Semantics for Logic Programming* (1988) |
 | 3 | the least set closed under the rules of the reduct, when it satisfies the constraints | programs of rules | `Zetesis.Semantics.stable_iff_gamma`; from the definition for formulas, `Zetesis.NormalFerraris.ferraris_answer_set_iff_closure` | Gelfond and Lifschitz (1988) |
-| 4 | the least set closed under the rules of the reduct relative to a seed, when the seed is that set restricted to the atoms under `not` and the constraints hold | programs of rules | `Zetesis.Semantics.stable_iff_exists_seed`; as a finite test, `Zetesis.FiniteClosure.stable_iff_accepted_seed` | |
-| 5 | the least set closed under the producers, when it satisfies the constraints | positive theories with atomic heads | `Zetesis.PositiveTheory.stable_iff_least_constraints`; with arbitrary constraints, `Zetesis.ConstrainedPositive.stable_iff_frozen_least` | van Emden and Kowalski, *The Semantics of Predicate Logic as a Programming Language* (1976) |
-| 6 | a model in which every atom has a rule with that head and a true body | programs with a rank that every positive dependency lowers | `Zetesis.TightPlans.stable_iff_ranked_support` | Fages, *Consistency of Clark's Completion and Existence of Stable Models* (1994) |
-| 7 | the result of evaluating the strata in order, when it satisfies the constraints | stratified programs; with one pass for each rank, programs whose every dependency lowers the rank | `Zetesis.StratifiedEvaluation.answer_set_iff`; `Zetesis.AcyclicEvaluation.answer_set_iff` | Apt, Blair and Walker, *Towards a Theory of Declarative Knowledge* (1988) |
+| 4 | the least set closed under the rules of the reduct relative to a seed, when the seed is the part of that set within the atoms under `not`, or within any larger set of atoms, and the constraints hold | programs of rules | `Zetesis.Semantics.stable_iff_exists_seed`; as a finite test, `Zetesis.FiniteClosure.stable_iff_accepted_seed` | |
+| 5 | the least set closed under the facts and rules, when it satisfies the constraints | theories whose every formula is a fact `a`, a rule `B → a`, a constraint `B → ⊥` or `⊥`, where a body `B` is built from atoms, `⊥`, `⊤`, `∧` and `∨`; also with constraints `¬F` | `Zetesis.PositiveTheory.stable_iff_least_constraints`; with the constraints `¬F`, `Zetesis.ConstrainedPositive.positive_stable_iff` | van Emden and Kowalski, *The Semantics of Predicate Logic as a Programming Language* (1976) |
+| 6 | a model in which every atom is the head of a fact, rule or choice whose body is true | theories whose every formula is a fact `a`, a rule `B → a`, a choice `a ∨ ¬a` or `B → a ∨ ¬a`, a negated formula `¬F` or `⊥`, where a body `B` is built from atoms, `⊥`, `∧`, `∨` and negated formulas, with a rank on atoms that is lower for each atom of a body outside negation than for the head. No head is a disjunction of atoms | `Zetesis.TightPlans.stable_iff_ranked_support` | Fages, *Consistency of Clark's Completion and Existence of Stable Models* (1994) |
+| 7 | stage `n` of a sequence of stages, for an `n` above every rank, when it satisfies the constraints: stage 0 is empty, and each next stage is the least set closed under the rules of the reduct relative to the stage before | programs of rules with a rank on atoms, below a finite bound, in which no atom of a positive body is above the head and every atom under `not` is below it; with one pass over the rules for each rank in place of each stage, programs whose every dependency lowers the rank; both also with constraints `¬F` | `Zetesis.StratifiedEvaluation.answer_set_iff`; `Zetesis.AcyclicEvaluation.answer_set_iff` | Apt, Blair and Walker, *Towards a Theory of Declarative Knowledge* (1988) |
 | 8 | a model for which a complete search of its proper subsets finds no model of the reduct | every theory | `Zetesis.ReductRegions.stable_iff_no_countermodel` | |
-| 9 | an answer set of the base theory, extended by the consequences of the added definitions | a theory extended by positive definitions of new atoms | `Zetesis.TerminalDefinitions.stable_iff` | |
-| 10 | a candidate that a finite check accepts | theories stored as a finite table of formulas | `Zetesis.FiniteMembership.check_iff_answer_set` | |
+| 9 | an answer set of the base theory, extended by the heads of the definitions whose bodies hold in it | a theory extended by one layer of definitions of new atoms: the body of a definition is a conjunction of atoms of the base theory, so no definition reads a defined atom | `Zetesis.TerminalDefinitions.stable_iff` | |
+| 10 | a finite list of atoms that a finite check accepts | a theory given as a table of formula nodes and a list of the nodes it asserts | `Zetesis.FiniteMembership.check_iff_answer_set` | |
 
 ## The chapters
 
@@ -87,9 +90,16 @@ for each atom.
 
 ### 4. Equal forms for classes of programs
 
-Programs for which a cheaper test decides membership: a rank on positive
-dependencies, strata, and definitions added to a theory; and the exact check
-that completes the test of support where it fails.
+Classes of programs for which a cheaper test decides membership. Form 6 has
+the theories with a rank that is lower for each atom of a body outside negation
+than for the head; these modules add the recognizer of such bodies and the test
+of support as a computation over a table of formulas. Form 7 has the stratified
+programs, and form 9 the theories extended by one layer of definitions. For
+heads that are disjunctions of atoms, a model of the theory is an answer set
+when the rank holds and each of its atoms has a rule or a choice whose body is
+true and in whose head it is the only true atom; chapter 6 has the converse.
+Where the test of support does not establish membership, an exact check
+completes the verdict, and an interrupted check gives none.
 
 [TightPlans](../Zetesis/TightPlans.lean),
 [TightBodyRecognition](../Zetesis/TightBodyRecognition.lean),
@@ -102,12 +112,21 @@ that completes the test of support where it fails.
 
 ### 5. The search
 
-A region is a set of candidates between a lower and an upper bound. A coverage
-tree splits a region until each leaf is decided, so a complete tree gives
-exactly the answer sets of its root; the same tree over the subsets of a
-candidate decides its membership. Narrowing removes from a region only
-candidates that are not answer sets. The algebra states narrowing as the closure
-of a family of subjects. A complete search establishes the world view.
+A region is the set of interpretations between a lower and an upper bound. A
+walk enumerates the members of a class: the answer sets sought, which are the
+answer sets of the theory that satisfy the walk's restrictions, or the
+countermodels of a candidate, which are its proper subsets that satisfy the
+reduct. A coverage tree records a finished walk. Each node splits its region on
+an atom or narrows it, and each leaf is refuted or holds one accepted
+interpretation, so the accepted leaves are exactly the members of the class in
+the root's region. A model of the theory is an answer set exactly when a tree
+for its countermodels accepts no leaf (form 8). Narrowing keeps every member of
+the walk's class, and the algebra states the narrowing of a family of subjects
+as a closure operator on regions. A complete walk establishes the members of
+its class in its root's region, and no more. The world view, the family of
+every answer set of the theory, is established when the candidates hold every
+answer set of the theory, each candidate is classified exactly and each
+accepted candidate is kept.
 
 [Search](../Zetesis/Search.lean), [Frontier](../Zetesis/Frontier.lean),
 [Bounds](../Zetesis/Bounds.lean), [RegionBounds](../Zetesis/RegionBounds.lean),
@@ -136,11 +155,21 @@ of a family of subjects. A complete search establishes the world view.
 
 ### 6. Consequences that are kept
 
-What holds in every answer set of a region and may be kept for later regions: an
-atom of an answer set has a supporting rule; a set closed under the possible
-producers contains every answer set; a row states that its outputs hold where
-its conditions hold; a refutation has the decisions it used as its reason; a
-model of the reduct found for one candidate may refute another.
+Necessary conditions on the members of a class. Candidate generation may use
+them in any region, and they establish no membership. Each atom of an answer
+set is the only true atom in the head of a rule whose body is true, or the atom
+of a choice whose body is true, when every formula of the theory is a rule with
+a disjunction of atoms for its head, a choice of one atom, a negated formula or
+falsum. A set closed under every producer whose body may be true contains every
+answer set that lies within its permitted atoms. A row states that every member
+of its class that satisfies the row's conditions satisfies its outputs, in
+whatever region the row was found. The decisions that a derived contradiction
+used refute every region that makes all of them. A proper subset that models
+the reduct relative to a candidate gives a restriction that excludes exactly
+the candidates it refutes, and so no answer set. Where the theory keeps such a
+subset as a countermodel when the candidate grows, as rules with positive heads
+and bodies of positive formulas and negated atoms do, a subset found at a model
+of the theory refutes every superset of that model.
 
 [DisjunctiveSupport](../Zetesis/DisjunctiveSupport.lean),
 [ExternalSupport](../Zetesis/ExternalSupport.lean),
@@ -171,11 +200,13 @@ model of the reduct found for one candidate may refute another.
 
 ### 7. Aggregates, choices and optimization
 
-The constructs beyond the rule of chapter 3, each as a formula with its reduct:
-heads with negation, conditions and disjunction; conditional literals in bodies;
-choices and their bounds; aggregates in bodies and in heads; weighted
-thresholds; minima and maxima; and the order that an objective puts on answer
-sets.
+The constructs beyond the rule of chapter 3. Each is given as a formula, with
+laws for its truth in an interpretation and under the reduct: heads with
+negation, conditions and disjunction; conditional literals in bodies; choices
+and their bounds; aggregates in bodies and in heads; weighted thresholds;
+minima and maxima. An objective is no formula. It is a cost on interpretations,
+and an optimal answer set is an answer set whose cost no answer set of the
+theory undercuts.
 
 [NegativeHeads](../Zetesis/NegativeHeads.lean),
 [SingletonHeads](../Zetesis/SingletonHeads.lean),
@@ -248,11 +279,19 @@ sets.
 
 ### 8. Variables and grounding
 
-A rule with variables stands for its ground instances. These modules state when
-a set of instances found by joins over the atoms derived so far is enough:
-rounds that use only new atoms, work divided among workers, bindings and the
-domains of variables, the values of terms and arithmetic, and the instances that
-a grounder may simplify because an atom is in every answer set or in none.
+A rule with variables stands for its ground instances: the program is exactly
+the instances of its rules. A selection of instances may depend on the set of
+atoms it is given. It is enough when, for every set of atoms, it holds each
+instance whose positive body is in that set, whose filter holds and which the
+candidate enables: the least set closed under the heads it yields is then
+`Gamma`. These modules state how such a selection is found: rounds that use
+only new atoms, work divided among workers, bindings and the domains of
+variables, the values of terms and arithmetic. They also state two
+simplifications that change no answer set. An atom derived from facts by rules
+with one atom for a head and a body of such atoms may be read as true, when the
+emitted theory keeps those derivations. An atom that the theory mentions only
+inside antecedents of implications, where a rule has its body, may be read as
+false.
 
 [Lifted](../Zetesis/Lifted.lean), [LiftedBridge](../Zetesis/LiftedBridge.lean),
 [RowSteps](../Zetesis/RowSteps.lean), [LazyRounds](../Zetesis/LazyRounds.lean),
@@ -318,12 +357,16 @@ optimum.
 [ObservationBindings](../Zetesis/ObservationBindings.lean),
 [ProjectedAnswers](../Zetesis/ProjectedAnswers.lean).
 
-### 10. Stored data and the correspondence with the solver
+### 10. Stored data
 
-The forms in which the solver stores what the earlier chapters define, each with
-the law that joins it to its meaning: formulas as a table of nodes, the finite
-membership check over that table, interpretations as machine words, atoms and
-relations as catalogs and columns, and the accounts of work and storage.
+Finite representations of what the earlier chapters define, as models in Lean,
+each with the law that joins it to its meaning: formulas as a table of nodes,
+the finite membership check over that table, interpretations as machine words,
+and atoms and relations as catalogs and columns; and the accounts of work and
+storage, with the laws of their sums and bounds. That the solver's code agrees
+with a model is a separate obligation. The manual records it under
+[Connecting proofs to implementations](../../docs/book/lean/correspondence.md),
+and some of these models have no counterpart in the present solver.
 
 [DagSharing](../Zetesis/DagSharing.lean),
 [ReductEvaluation](../Zetesis/ReductEvaluation.lean),
