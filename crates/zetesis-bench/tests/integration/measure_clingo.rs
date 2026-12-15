@@ -33,8 +33,19 @@ fn answer_sets(observation: &Observation) -> Option<u64> {
 #[ignore = "requires clingo: the pinned clingo's output and exit status are read as one family per case"]
 fn the_pinned_clingo_is_read_on_every_case() {
     let repository = Repository::standard();
+    // `t/b` is unsatisfiable only when its include, whose one fact is `f.`,
+    // is loaded: the counts tell the cases apart and show that the include
+    // reached clingo.
+    std::fs::write(
+        repository.root().join("corpus/standalone/t/b.lp"),
+        "#include \"../../shared/t/facts.lp\".\n:- f.\n",
+    )
+    .unwrap();
     let report = repository.measure(&clingo_run()).unwrap();
-    let answer_sets: Vec<Option<u64>> = report.observations().iter().map(answer_sets).collect();
-    // `a.` and the program that includes `f.` each have one answer set.
-    assert_eq!(answer_sets, [Some(1), Some(1)]);
+    let answer_sets: Vec<(&str, Option<u64>)> = report
+        .observations()
+        .iter()
+        .map(|observation| (observation.case.as_str(), answer_sets(observation)))
+        .collect();
+    assert_eq!(answer_sets, [("t/a", Some(1)), ("t/b", Some(0))]);
 }
