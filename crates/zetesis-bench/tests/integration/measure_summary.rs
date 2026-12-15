@@ -17,24 +17,21 @@ fn ms(milliseconds: u64) -> Duration {
     Duration::from_millis(milliseconds)
 }
 
+// No value has no median; an odd count's is the middle value; an even
+// count's is the mean of the middle two, which does not overflow.
 #[test]
-fn no_value_has_no_median() {
-    assert_eq!(median(&[]), None);
-}
-
-#[test]
-fn the_median_of_an_odd_count_is_the_middle_value() {
-    assert_eq!(median(&[ms(9), ms(1), ms(5)]), Some(ms(5)));
-}
-
-#[test]
-fn the_median_of_an_even_count_is_the_mean_of_the_middle_values() {
-    assert_eq!(median(&[ms(8), ms(1), ms(4), ms(100)]), Some(ms(6)));
-}
-
-#[test]
-fn the_median_of_two_maximal_values_does_not_overflow() {
-    assert_eq!(median(&[Duration::MAX, Duration::MAX]), Some(Duration::MAX));
+fn medians_are_as_tabled() {
+    let maximal = [Duration::MAX, Duration::MAX];
+    assert_rows([
+        ("no value", median(&[]), None),
+        ("an odd count", median(&[ms(9), ms(1), ms(5)]), Some(ms(5))),
+        (
+            "an even count",
+            median(&[ms(8), ms(1), ms(4), ms(100)]),
+            Some(ms(6)),
+        ),
+        ("two maximal values", median(&maximal), Some(Duration::MAX)),
+    ]);
 }
 
 fn read() -> Verdict {
@@ -212,33 +209,40 @@ fn a_summary_of_many_cases_is_written_at_once() {
     assert_eq!(text.matches("0.010 s").count(), cases.len());
 }
 
-#[test]
-fn the_status_counts_the_processes_run() {
-    let observations = vec![observation("zetesis", Role::Measured, 10, read())];
-    let text = text(&report(1, RunStatus::Cancelled, observations));
-    assert!(text.contains("cancelled: 1 of 6 processes run"), "{text}");
+/// The status line of a summary: the second.
+fn status(report: &Report) -> String {
+    let text = text(report);
+    text.lines().nth(1).unwrap_or_default().to_owned()
 }
 
+// The status names how the run ended and counts the processes run among
+// those planned, and apart from them those that could not start.
 #[test]
-fn the_status_counts_the_processes_that_could_not_start_apart() {
-    let mut failed = observation("zetesis", Role::Measured, 0, failed_start());
-    failed.stop = None;
-    let ran = observation("clingo", Role::Measured, 10, read());
-    let text = text(&report(1, RunStatus::Complete, vec![failed, ran]));
-    assert!(
-        text.contains("complete: 1 of 6 processes run, 1 could not start"),
-        "{text}"
-    );
-}
-
-#[test]
-fn an_unreaped_child_is_named_in_the_status() {
-    let text = text(&report(
-        1,
-        RunStatus::ChildNotReaped { child: 42 },
-        Vec::new(),
-    ));
-    assert!(text.contains("process 42 not reaped"), "{text}");
+fn the_status_line_is_as_tabled() {
+    let ran = || observation("zetesis", Role::Measured, 10, read());
+    let unstarted = Observation {
+        stop: None,
+        ..observation("clingo", Role::Measured, 0, failed_start())
+    };
+    let unreaped = RunStatus::ChildNotReaped { child: 42 };
+    let rows = [
+        (
+            "cancelled",
+            report(1, RunStatus::Cancelled, vec![ran()]),
+            "cancelled: 1 of 6 processes run",
+        ),
+        (
+            "a process could not start",
+            report(1, RunStatus::Complete, vec![ran(), unstarted]),
+            "complete: 1 of 6 processes run, 1 could not start",
+        ),
+        (
+            "an unreaped child",
+            report(1, unreaped, Vec::new()),
+            "stopped: process 42 not reaped: 0 of 6 processes run",
+        ),
+    ];
+    assert_rows(rows.map(|(row, report, expected)| (row, status(&report), expected.to_owned())));
 }
 
 #[test]
@@ -259,51 +263,59 @@ fn a_system_without_a_measured_round_is_not_run() {
     assert_eq!(line_of(&text, "clingo"), "clingo   not run");
 }
 
+/// The line of `zetesis` under the case `t/a` in the summary of `report`.
+fn cell(report: &Report) -> String {
+    let text = text(report);
+    let case = text.split("t/a\n").nth(1).unwrap_or_default();
+    line_of(case, "zetesis").to_owned()
+}
+
+// A case read in every round shows its median, of the measured rounds
+// alone; an unchecked one says so beside it; one with a round stopped shows
+// its verdicts; one missing rounds shows how many ran.
 #[test]
-fn a_case_read_in_every_round_shows_its_median() {
-    let observations = vec![
-        observation("zetesis", Role::Measured, 300, read()),
-        observation("zetesis", Role::Measured, 100, read()),
-        observation("zetesis", Role::Measured, 200, read()),
-        observation("zetesis", Role::Warmup, 900, read()),
+fn a_case_s_line_is_as_tabled() {
+    let measured = |wall, verdict| observation("zetesis", Role::Measured, wall, verdict);
+    let rows = [
+        (
+            "read in every round",
+            report(
+                3,
+                RunStatus::Complete,
+                vec![
+                    measured(300, read()),
+                    measured(100, read()),
+                    measured(200, read()),
+                    observation("zetesis", Role::Warmup, 900, read()),
+                ],
+            ),
+            "  zetesis  0.200 s",
+        ),
+        (
+            "unchecked",
+            report(
+                1,
+                RunStatus::Complete,
+                vec![measured(1500, Verdict::Unchecked)],
+            ),
+            "  zetesis  1.500 s unchecked",
+        ),
+        (
+            "a stopped round",
+            report(
+                2,
+                RunStatus::Complete,
+                vec![measured(100, read()), measured(100, deadline())],
+            ),
+            "  zetesis  deadline 1, read 1",
+        ),
+        (
+            "missing rounds",
+            report(3, RunStatus::Cancelled, vec![measured(100, read())]),
+            "  zetesis  read 1 (1 of 3 rounds run)",
+        ),
     ];
-    let text = text(&report(3, RunStatus::Complete, observations));
-    let case = text.split("t/a\n").nth(1).unwrap();
-    assert_eq!(line_of(case, "zetesis"), "  zetesis  0.200 s");
-}
-
-#[test]
-fn an_unchecked_case_says_so_beside_its_median() {
-    let observations = vec![observation(
-        "zetesis",
-        Role::Measured,
-        1500,
-        Verdict::Unchecked,
-    )];
-    let text = text(&report(1, RunStatus::Complete, observations));
-    assert!(text.contains("  zetesis  1.500 s unchecked"), "{text}");
-}
-
-#[test]
-fn a_case_with_a_stopped_round_shows_its_verdicts() {
-    let observations = vec![
-        observation("zetesis", Role::Measured, 100, read()),
-        observation("zetesis", Role::Measured, 100, deadline()),
-    ];
-    let text = text(&report(2, RunStatus::Complete, observations));
-    let case = text.split("t/a\n").nth(1).unwrap();
-    assert_eq!(line_of(case, "zetesis"), "  zetesis  deadline 1, read 1");
-}
-
-#[test]
-fn a_case_missing_rounds_shows_how_many_ran() {
-    let observations = vec![observation("zetesis", Role::Measured, 100, read())];
-    let text = text(&report(3, RunStatus::Cancelled, observations));
-    let case = text.split("t/a\n").nth(1).unwrap();
-    assert_eq!(
-        line_of(case, "zetesis"),
-        "  zetesis  read 1 (1 of 3 rounds run)"
-    );
+    assert_rows(rows.map(|(row, report, expected)| (row, cell(&report), expected.to_owned())));
 }
 
 #[test]

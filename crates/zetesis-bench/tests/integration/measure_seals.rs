@@ -12,7 +12,8 @@ use zetesis_bench::measure::{self, Error};
 use zetesis_bench::report::{Report, Solver};
 use zetesis_validation::selected::{self, MAX_EXECUTABLE_BYTES};
 
-use crate::support::measure::{Repository, run_file};
+use crate::support::measure::{CHANGES_ITSELF, Repository, run_file};
+use crate::support::table::assert_rows;
 
 /// The two-answer zetesis fixture, whose statistics name `executable`.
 fn naming(repository: &Repository, executable: &serde_json::Value) -> String {
@@ -110,34 +111,18 @@ fn an_executable_whose_path_is_not_utf8_is_refused_before_the_run() {
     );
 }
 
+// An executable is held when it is as sealed at the end of the run.
 #[test]
-fn an_executable_that_changes_during_the_run_is_not_held() {
-    let repository = Repository::standard();
-    repository.system("s", "echo '# ran' >> \"$0\"");
-    let report = repository.run_once("s", "none");
-    assert!(!report.systems()[0].held());
-}
-
-#[test]
-fn a_run_whose_executable_changed_does_not_pass() {
-    let repository = Repository::standard();
-    repository.system("s", "echo '# ran' >> \"$0\"");
-    assert!(!repository.run_once("s", "none").passes());
-}
-
-#[test]
-fn a_complete_run_whose_executables_held_passes() {
-    let repository = Repository::standard();
-    repository.system("s", "exit 0");
-    assert!(repository.run_once("s", "none").passes());
-}
-
-#[test]
-fn an_executable_that_does_not_change_is_held() {
-    let repository = Repository::standard();
-    repository.system("s", "exit 0");
-    let report = repository.run_once("s", "none");
-    assert!(report.systems()[0].held());
+fn whether_an_executable_held_is_as_tabled() {
+    let held = |body| {
+        let repository = Repository::standard();
+        repository.system("s", body);
+        repository.run_once("s", "none").systems()[0].held()
+    };
+    assert_rows([
+        ("unchanged", held("exit 0"), true),
+        ("changed during the run", held(CHANGES_ITSELF), false),
+    ]);
 }
 
 #[test]

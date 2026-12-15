@@ -4,8 +4,9 @@ use std::process::{Command, Output, Stdio};
 use std::time::Duration;
 
 use crate::support::measure::{
-    Repository, Stage, appears, run_file, signalling, unstartable, versioned,
+    CHANGES_ITSELF, Repository, Stage, appears, run_file, signalling, unstartable, versioned,
 };
+use crate::support::table::assert_rows;
 
 /// `zetesis-bench measure` with `arguments` at the repository's root, its
 /// fake systems first on `PATH`, after writing `run` to `run.toml`.
@@ -26,29 +27,24 @@ fn measure(repository: &Repository, run: &str, arguments: &[&str]) -> Output {
     command(repository, run, arguments).output().unwrap()
 }
 
-fn unchecked_run(repository: &Repository) -> String {
-    let body = repository.logging("s", "exit 0");
-    repository.system("s", &body);
-    run_file("rounds = 1", &[("s", "none")])
-}
-
-#[test]
-fn a_complete_run_exits_zero() {
+/// The exit status of a run of one round of the system `s` of `body`.
+fn exit_of(body: &str) -> Option<i32> {
     let repository = Repository::standard();
-    let run = unchecked_run(&repository);
-    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(0));
-}
-
-#[test]
-fn a_run_whose_executable_changed_exits_one() {
-    let repository = Repository::standard();
-    repository.system("s", "echo '# ran' >> \"$0\"");
+    repository.system("s", body);
     let run = run_file("rounds = 1", &[("s", "none")]);
-    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(1));
+    measure(&repository, &run, &[]).status.code()
 }
 
-#[test]
-fn a_run_cancelled_during_a_version_command_exits_one() {
+/// The exit status of a run whose one process could not start.
+fn unstartable_exit() -> Option<i32> {
+    let repository = Repository::standard();
+    let run = unstartable(&repository);
+    measure(&repository, &run, &[]).status.code()
+}
+
+/// The exit status of a run interrupted by SIGINT once its version command
+/// has signalled its start.
+fn interrupted_exit() -> Option<i32> {
     let repository = Repository::standard();
     let started = signalling(&repository, Stage::Version);
     let mut child = command(&repository, &versioned("1.2.3"), &[])
@@ -62,14 +58,50 @@ fn a_run_cancelled_during_a_version_command_exits_one() {
         .status()
         .unwrap();
     assert!(interrupt.success());
-    assert_eq!(child.wait().unwrap().code(), Some(1));
+    child.wait().unwrap().code()
 }
 
-#[test]
-fn a_run_with_a_process_that_could_not_start_exits_one() {
+/// The exit status of a run whose file does not exist.
+fn missing_file_exit() -> Option<i32> {
     let repository = Repository::standard();
-    let run = unstartable(&repository);
-    assert_eq!(measure(&repository, &run, &[]).status.code(), Some(1));
+    Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
+        .args(["measure", "absent.toml"])
+        .current_dir(repository.root())
+        .output()
+        .unwrap()
+        .status
+        .code()
+}
+
+// 0: the run passes; 1: it ran and does not pass, or it was cancelled;
+// 2: it could not be made.
+#[test]
+fn each_way_a_run_ends_has_its_exit_status_as_tabled() {
+    assert_rows([
+        ("a complete run", exit_of("exit 0"), Some(0)),
+        (
+            "an executable that changed",
+            exit_of(CHANGES_ITSELF),
+            Some(1),
+        ),
+        (
+            "a process that could not start",
+            unstartable_exit(),
+            Some(1),
+        ),
+        (
+            "a cancellation during a version command",
+            interrupted_exit(),
+            Some(1),
+        ),
+        ("a missing run file", missing_file_exit(), Some(2)),
+    ]);
+}
+
+fn unchecked_run(repository: &Repository) -> String {
+    let body = repository.logging("s", "exit 0");
+    repository.system("s", &body);
+    run_file("rounds = 1", &[("s", "none")])
 }
 
 #[test]
@@ -145,17 +177,6 @@ fn a_refused_run_file_in_json_prints_a_failure_document() {
     let output = measure(&repository, "rounds = 1", &["--json"]);
     let document: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(document["error"]["kind"], "configuration");
-}
-
-#[test]
-fn a_missing_run_file_exits_two() {
-    let repository = Repository::standard();
-    let output = Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
-        .args(["measure", "absent.toml"])
-        .current_dir(repository.root())
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]

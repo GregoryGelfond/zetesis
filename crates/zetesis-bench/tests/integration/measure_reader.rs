@@ -43,76 +43,81 @@ fn family(verdict: &Verdict) -> &Family {
     }
 }
 
-fn reason(verdict: Verdict) -> Unread {
+/// The family `verdict` read, or the verdict when it read none.
+fn read_family(verdict: Verdict) -> Result<Family, Verdict> {
     match verdict {
-        Verdict::Unread { reason } => reason,
-        other => panic!("expected an unread document, got {other:?}"),
+        Verdict::Read { family } => Ok(family),
+        other => Err(other),
     }
 }
 
-fn stop(verdict: Verdict) -> StopReason {
+/// The issue of the document `verdict` refused, or the verdict when it
+/// refused no document.
+fn issue(verdict: Verdict) -> Result<DocumentIssue, Verdict> {
     match verdict {
-        Verdict::Stopped { reason } => reason,
-        other => panic!("expected a stop, got {other:?}"),
+        Verdict::Unread {
+            reason: Unread::Document { issue, .. },
+        } => Ok(issue),
+        other => Err(other),
     }
 }
 
-fn stopped_by(stop_kind: Stop, exit: Option<Exit>) -> StopReason {
+/// The verdict on a process that ended by `stop_kind` with `exit`, its
+/// capture having failed as `ReadStdout: broken`.
+fn stopped_by(stop_kind: Stop, exit: Option<Exit>) -> Verdict {
     let ending = Ending {
         stop: stop_kind,
         exit,
         failure: Some("ReadStdout: broken"),
         stdout: b"",
     };
-    stop(verdict(Reads::None, &ending, LIMITS))
+    verdict(Reads::None, &ending, LIMITS)
 }
 
 #[test]
-fn the_bench_deadline_is_a_stop() {
-    assert_eq!(stopped_by(Stop::Deadline, None), StopReason::BenchDeadline);
-}
-
-#[test]
-fn cancellation_is_a_stop() {
-    assert_eq!(stopped_by(Stop::Cancelled, None), StopReason::Cancelled);
-}
-
-#[test]
-fn the_capture_allowance_is_a_stop() {
-    assert_eq!(
-        stopped_by(Stop::OutputLimit, None),
-        StopReason::CaptureAllowance
-    );
-}
-
-#[test]
-fn a_capture_failure_keeps_its_description() {
-    assert_eq!(
-        stopped_by(Stop::Failure, None),
-        StopReason::CaptureFailure {
-            detail: "ReadStdout: broken".into()
-        }
-    );
-}
-
-#[test]
-fn a_signal_is_a_stop() {
-    let exit = Exit {
+fn each_way_a_process_stops_is_read_as_tabled() {
+    let killed = Exit {
         code: None,
         signal: Some(9),
     };
-    assert_eq!(
-        stopped_by(Stop::Completed, Some(exit)),
-        StopReason::Signal { signal: 9 }
-    );
-}
-
-#[test]
-fn a_completed_process_without_an_exit_is_a_capture_failure() {
-    assert!(matches!(
-        stopped_by(Stop::Completed, None),
-        StopReason::CaptureFailure { .. }
-    ));
+    let stopped = |reason| Verdict::Stopped { reason };
+    let rows = [
+        (
+            "the bench deadline",
+            stopped_by(Stop::Deadline, None),
+            stopped(StopReason::BenchDeadline),
+        ),
+        (
+            "cancellation",
+            stopped_by(Stop::Cancelled, None),
+            stopped(StopReason::Cancelled),
+        ),
+        (
+            "the capture allowance",
+            stopped_by(Stop::OutputLimit, None),
+            stopped(StopReason::CaptureAllowance),
+        ),
+        (
+            "a capture failure, with its description",
+            stopped_by(Stop::Failure, None),
+            stopped(StopReason::CaptureFailure {
+                detail: "ReadStdout: broken".into(),
+            }),
+        ),
+        (
+            "a signal",
+            stopped_by(Stop::Completed, Some(killed)),
+            stopped(StopReason::Signal { signal: 9 }),
+        ),
+        (
+            "an end without an exit status",
+            stopped_by(Stop::Completed, None),
+            stopped(StopReason::CaptureFailure {
+                detail: "the process ended without an exit status".into(),
+            }),
+        ),
+    ];
+    assert_rows(rows);
 }
 
 #[test]
@@ -125,8 +130,10 @@ fn a_stop_precedes_the_reader() {
         stdout: CLINGO_TWO,
     };
     assert_eq!(
-        stop(verdict(Reads::ClingoJson, &ending, LIMITS)),
-        StopReason::BenchDeadline
+        verdict(Reads::ClingoJson, &ending, LIMITS),
+        Verdict::Stopped {
+            reason: StopReason::BenchDeadline
+        }
     );
 }
 
@@ -136,11 +143,39 @@ fn an_unread_system_is_unchecked_whatever_its_exit() {
 }
 
 #[test]
-fn clingo_reads_every_answer_set() {
-    assert_eq!(
-        family(&read(Reads::ClingoJson, 30, CLINGO_TWO)).answer_sets,
-        2
-    );
+fn each_read_document_counts_its_answer_sets_as_tabled() {
+    let rows = [
+        (
+            "clingo, two answer sets",
+            read(Reads::ClingoJson, 30, CLINGO_TWO),
+            2,
+        ),
+        (
+            "clingo, unsatisfiable",
+            read(Reads::ClingoJson, 20, CLINGO_UNSAT),
+            0,
+        ),
+        // optN prints the final incumbent once more before the optimal ones.
+        (
+            "clingo, the optimal answer sets alone",
+            read(Reads::ClingoJson, 30, CLINGO_OPTIMUM),
+            1,
+        ),
+        (
+            "zetesis, two answer sets",
+            read(Reads::ZetesisJson, 0, ZETESIS_TWO),
+            2,
+        ),
+        (
+            "zetesis, unsatisfiable",
+            read(Reads::ZetesisJson, 0, ZETESIS_UNSAT),
+            0,
+        ),
+    ];
+    assert_rows(rows.map(|(row, verdict, expected)| {
+        let found = read_family(verdict).map(|family| family.answer_sets);
+        (row, found, Ok(expected))
+    }));
 }
 
 #[test]
@@ -149,100 +184,66 @@ fn clingo_counts_distinct_displays() {
     assert_eq!(family(&verdict).distinct_displays, 2);
 }
 
+// clingo has no route to check; zetesis's route is recorded unverified.
 #[test]
-fn clingo_has_no_route_to_check() {
-    let verdict = read(Reads::ClingoJson, 30, CLINGO_TWO);
-    assert_eq!(family(&verdict).route, Route::NotApplicable);
+fn each_reader_records_its_route_as_tabled() {
+    let rows = [
+        (
+            "clingo",
+            read(Reads::ClingoJson, 30, CLINGO_TWO),
+            Route::NotApplicable,
+        ),
+        (
+            "zetesis",
+            read(Reads::ZetesisJson, 0, ZETESIS_TWO),
+            Route::NotVerified,
+        ),
+    ];
+    assert_rows(rows.map(|(row, verdict, expected)| {
+        (
+            row,
+            read_family(verdict).map(|family| family.route),
+            Ok(expected),
+        )
+    }));
 }
 
+// An exit outside a reader's codes is unread for its status; a clingo exit
+// that contradicts its complete document is unread for the contradiction.
 #[test]
-fn clingo_reads_an_unsatisfiable_program() {
-    let verdict = read(Reads::ClingoJson, 20, CLINGO_UNSAT);
-    assert_eq!(family(&verdict).answer_sets, 0);
-}
-
-#[test]
-fn clingo_reads_the_optimal_answer_sets_alone() {
-    // optN prints the final incumbent once more before the optimal ones.
-    let verdict = read(Reads::ClingoJson, 30, CLINGO_OPTIMUM);
-    assert_eq!(family(&verdict).answer_sets, 1);
-}
-
-#[test]
-fn a_clingo_exit_outside_a_decided_search_is_unread() {
-    assert_eq!(
-        reason(read(Reads::ClingoJson, 65, CLINGO_TWO)),
-        Unread::ExitStatus { code: 65 }
-    );
-}
-
-#[test]
-fn an_unsatisfiable_exit_contradicts_answer_sets() {
-    assert!(matches!(
-        reason(read(Reads::ClingoJson, 20, CLINGO_TWO)),
-        Unread::ExitContradicts { code: 20, .. }
-    ));
-}
-
-#[test]
-fn a_satisfiable_exit_contradicts_no_answer_set() {
-    assert!(matches!(
-        reason(read(Reads::ClingoJson, 30, CLINGO_UNSAT)),
-        Unread::ExitContradicts { code: 30, .. }
-    ));
-}
-
-#[test]
-fn an_unexhausted_clingo_exit_contradicts_a_complete_document() {
-    assert!(matches!(
-        reason(read(Reads::ClingoJson, 10, CLINGO_TWO)),
-        Unread::ExitContradicts { code: 10, .. }
-    ));
-}
-
-#[test]
-fn a_clingo_document_that_is_not_json_is_unread() {
-    assert!(matches!(
-        reason(read(Reads::ClingoJson, 30, b"SATISFIABLE")),
-        Unread::Document {
-            issue: DocumentIssue::Json,
-            ..
-        }
-    ));
-}
-
-#[test]
-fn an_incomplete_clingo_enumeration_is_unread() {
-    let text = std::str::from_utf8(CLINGO_TWO)
-        .unwrap()
-        .replace("\"More\": \"no\"", "\"More\": \"yes\"");
-    assert!(matches!(
-        reason(read(Reads::ClingoJson, 30, text.as_bytes())),
-        Unread::Document {
-            issue: DocumentIssue::Incomplete,
-            ..
-        }
-    ));
-}
-
-#[test]
-fn zetesis_reads_every_answer_set() {
-    assert_eq!(
-        family(&read(Reads::ZetesisJson, 0, ZETESIS_TWO)).answer_sets,
-        2
-    );
-}
-
-#[test]
-fn zetesis_reads_an_unsatisfiable_program() {
-    let verdict = read(Reads::ZetesisJson, 0, ZETESIS_UNSAT);
-    assert_eq!(family(&verdict).answer_sets, 0);
-}
-
-#[test]
-fn a_zetesis_route_is_recorded_as_not_verified() {
-    let verdict = read(Reads::ZetesisJson, 0, ZETESIS_TWO);
-    assert_eq!(family(&verdict).route, Route::NotVerified);
+fn each_exit_a_reader_refuses_is_unread_as_tabled() {
+    let contradicts = |code, status: &str| Unread::ExitContradicts {
+        code,
+        detail: format!("the document reports a complete {status} search"),
+    };
+    let rows = [
+        (
+            "clingo, outside a decided search",
+            read(Reads::ClingoJson, 65, CLINGO_TWO),
+            Unread::ExitStatus { code: 65 },
+        ),
+        (
+            "clingo, unsatisfiable over answer sets",
+            read(Reads::ClingoJson, 20, CLINGO_TWO),
+            contradicts(20, "satisfiable"),
+        ),
+        (
+            "clingo, satisfiable over no answer set",
+            read(Reads::ClingoJson, 30, CLINGO_UNSAT),
+            contradicts(30, "unsatisfiable"),
+        ),
+        (
+            "clingo, unexhausted over a complete document",
+            read(Reads::ClingoJson, 10, CLINGO_TWO),
+            contradicts(10, "satisfiable"),
+        ),
+        (
+            "zetesis, an error",
+            read(Reads::ZetesisJson, 2, ZETESIS_TWO),
+            Unread::ExitStatus { code: 2 },
+        ),
+    ];
+    assert_rows(rows.map(|(row, found, reason)| (row, found, Verdict::Unread { reason })));
 }
 
 #[test]
@@ -342,65 +343,104 @@ fn stopped_zetesis_documents_that_are_not_coherent_are_unread_as_tabled() {
             DocumentIssue::Contradiction,
         ),
     ];
-    assert_rows(rows.into_iter().map(|(row, stdout, expected)| {
-        (
-            row,
-            document_issue(Reads::ZetesisJson, 3, &stdout),
-            expected,
-        )
+    assert_rows(rows.map(|(row, stdout, expected)| {
+        let found = issue(read(Reads::ZetesisJson, 3, &stdout));
+        (row, found, Ok(expected))
     }));
 }
 
+/// `fixture` with the first `from` replaced by `to`.
+fn edited(fixture: &[u8], from: &str, to: &str) -> Vec<u8> {
+    let text = std::str::from_utf8(fixture).unwrap();
+    assert!(text.contains(from), "the fixture holds {from}");
+    text.replacen(from, to, 1).into_bytes()
+}
+
+// A complete run's document is refused, with the issue that refuses it,
+// when it is not a coherent record of a complete search; a zetesis document
+// of a stopped run is unfinished under exit 0.
 #[test]
-fn complete_zetesis_exits_refuse_unfinished_documents_as_tabled() {
+fn documents_of_complete_runs_are_refused_as_tabled() {
+    let small = ReadLimits {
+        capture_bytes: 16,
+        answer_bytes: 1 << 20,
+    };
+    let published = serde_json::json!({
+        "publication_stop": {"phase": "encoding", "code": "deadline"}
+    });
     let rows = [
         (
-            "a stopped document",
-            ZETESIS_DEADLINE.to_vec(),
+            "clingo, not UTF-8",
+            read(Reads::ClingoJson, 30, &[0xff]),
+            DocumentIssue::Utf8,
+        ),
+        (
+            "clingo, not JSON",
+            read(Reads::ClingoJson, 30, b"SATISFIABLE"),
+            DocumentIssue::Json,
+        ),
+        (
+            "clingo, without its result",
+            read(Reads::ClingoJson, 30, b"{}"),
+            DocumentIssue::MissingField,
+        ),
+        (
+            "clingo, an incomplete enumeration",
+            read(
+                Reads::ClingoJson,
+                30,
+                &edited(CLINGO_TWO, "\"More\": \"no\"", "\"More\": \"yes\""),
+            ),
             DocumentIssue::Incomplete,
         ),
         (
-            "a publication stop",
-            with_outcome(
-                ZETESIS_TWO,
-                &serde_json::json!({
-                    "publication_stop": {"phase": "encoding", "code": "deadline"}
-                }),
+            "clingo, counts that disagree",
+            read(
+                Reads::ClingoJson,
+                30,
+                &edited(CLINGO_TWO, "\"Number\": 2", "\"Number\": 3"),
+            ),
+            DocumentIssue::Contradiction,
+        ),
+        (
+            "zetesis, another schema",
+            read(
+                Reads::ZetesisJson,
+                0,
+                &edited(ZETESIS_TWO, "\"schema\":3", "\"schema\":9"),
+            ),
+            DocumentIssue::MalformedField,
+        ),
+        (
+            "zetesis, a malformed atom",
+            read(
+                Reads::ZetesisJson,
+                0,
+                &edited(ZETESIS_TWO, "\"predicate\":\"a\"", "\"predicate\":\"A\""),
+            ),
+            DocumentIssue::Value,
+        ),
+        (
+            "zetesis, over the capture bounds",
+            verdict(Reads::ZetesisJson, &ended(0, ZETESIS_TWO), small),
+            DocumentIssue::Limit,
+        ),
+        (
+            "zetesis, a stopped document",
+            read(Reads::ZetesisJson, 0, ZETESIS_DEADLINE),
+            DocumentIssue::Incomplete,
+        ),
+        (
+            "zetesis, a publication stop",
+            read(
+                Reads::ZetesisJson,
+                0,
+                &with_outcome(ZETESIS_TWO, &published),
             ),
             DocumentIssue::Incomplete,
         ),
     ];
-    assert_rows(rows.into_iter().map(|(row, stdout, expected)| {
-        (
-            row,
-            document_issue(Reads::ZetesisJson, 0, &stdout),
-            expected,
-        )
-    }));
-}
-
-#[test]
-fn a_zetesis_error_exit_is_unread() {
-    assert_eq!(
-        reason(read(Reads::ZetesisJson, 2, ZETESIS_TWO)),
-        Unread::ExitStatus { code: 2 }
-    );
-}
-
-#[test]
-fn output_over_the_capture_bounds_is_a_limit_refusal() {
-    let limits = ReadLimits {
-        capture_bytes: 16,
-        answer_bytes: 1 << 20,
-    };
-    let verdict = verdict(Reads::ZetesisJson, &ended(0, ZETESIS_TWO), limits);
-    assert!(matches!(
-        reason(verdict),
-        Unread::Document {
-            issue: DocumentIssue::Limit,
-            ..
-        }
-    ));
+    assert_rows(rows.map(|(row, verdict, expected)| (row, issue(verdict), Ok(expected))));
 }
 
 fn charged(reads: Reads, code: i32, stdout: &[u8], answer_bytes: u64) -> Verdict {
@@ -412,109 +452,62 @@ fn charged(reads: Reads, code: i32, stdout: &[u8], answer_bytes: u64) -> Verdict
 }
 
 // The two displays `a(1)` and `a(2)` are charged 5 bytes each: the symbol
-// and the newline.
+// and the newline. Within the allowance a family reads as it does without
+// one; over it, the verdict says so. zetesis's spelled symbols alone, 8
+// bytes, exceed an allowance of 7 before any separator is charged.
 #[test]
-fn clingo_displays_within_the_answer_bytes_are_read() {
-    let verdict = charged(Reads::ClingoJson, 30, CLINGO_TWO, 10);
-    assert!(matches!(verdict, Verdict::Read { .. }));
+fn answer_byte_allowances_are_applied_as_tabled() {
+    let over = |answer_bytes| Verdict::OverAnswerBytes { answer_bytes };
+    let rows = [
+        (
+            "clingo within",
+            charged(Reads::ClingoJson, 30, CLINGO_TWO, 10),
+            read(Reads::ClingoJson, 30, CLINGO_TWO),
+        ),
+        (
+            "clingo over",
+            charged(Reads::ClingoJson, 30, CLINGO_TWO, 9),
+            over(9),
+        ),
+        (
+            "zetesis within",
+            charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 10),
+            read(Reads::ZetesisJson, 0, ZETESIS_TWO),
+        ),
+        (
+            "zetesis over",
+            charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 9),
+            over(9),
+        ),
+        (
+            "zetesis spellings over",
+            charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 7),
+            over(7),
+        ),
+    ];
+    assert_rows(rows);
 }
 
+// A display is charged its symbols, one space between symbols and a
+// newline; an empty display, its newline alone.
 #[test]
-fn clingo_displays_over_the_answer_bytes_are_unavailable() {
-    let verdict = charged(Reads::ClingoJson, 30, CLINGO_TWO, 9);
-    assert_eq!(verdict, Verdict::OverAnswerBytes { answer_bytes: 9 });
-}
-
-#[test]
-fn zetesis_displays_within_the_answer_bytes_are_read() {
-    let verdict = charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 10);
-    assert!(matches!(verdict, Verdict::Read { .. }));
-}
-
-#[test]
-fn zetesis_displays_over_the_answer_bytes_are_unavailable() {
-    let verdict = charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 9);
-    assert_eq!(verdict, Verdict::OverAnswerBytes { answer_bytes: 9 });
-}
-
-#[test]
-fn zetesis_spellings_over_the_answer_bytes_are_unavailable() {
-    // The spelled symbols alone, 8 bytes, exceed the limit before any
-    // separator is charged.
-    let verdict = charged(Reads::ZetesisJson, 0, ZETESIS_TWO, 7);
-    assert_eq!(verdict, Verdict::OverAnswerBytes { answer_bytes: 7 });
-}
-
-#[test]
-fn an_empty_display_is_charged_its_newline() {
-    let reported = answers::clingo_json(CLINGO_OPTIMUM, answers::Limits::default()).unwrap();
-    assert_eq!(display_bytes(&reported), Some(1));
-}
-
-#[test]
-fn a_display_is_charged_one_space_between_symbols() {
-    let text = std::str::from_utf8(CLINGO_TWO)
-        .unwrap()
-        .replacen("\"a(2)\"", "\"a(2)\", \"b\"", 1);
-    let reported = answers::clingo_json(text.as_bytes(), answers::Limits::default()).unwrap();
-    // "a(2) b\n" and "a(1)\n".
-    assert_eq!(display_bytes(&reported), Some(12));
-}
-
-fn document_issue(reads: Reads, code: i32, stdout: &[u8]) -> DocumentIssue {
-    match reason(read(reads, code, stdout)) {
-        Unread::Document { issue, .. } => issue,
-        other => panic!("expected a refused document, got {other:?}"),
-    }
-}
-
-#[test]
-fn output_that_is_not_utf8_is_refused_as_such() {
-    assert_eq!(
-        document_issue(Reads::ClingoJson, 30, &[0xff]),
-        DocumentIssue::Utf8
-    );
-}
-
-#[test]
-fn a_clingo_document_without_its_result_misses_a_field() {
-    assert_eq!(
-        document_issue(Reads::ClingoJson, 30, b"{}"),
-        DocumentIssue::MissingField
-    );
-}
-
-#[test]
-fn a_document_of_another_schema_is_malformed() {
-    let text = std::str::from_utf8(ZETESIS_TWO)
-        .unwrap()
-        .replace("\"schema\":3", "\"schema\":9");
-    assert_eq!(
-        document_issue(Reads::ZetesisJson, 0, text.as_bytes()),
-        DocumentIssue::MalformedField
-    );
-}
-
-#[test]
-fn a_document_whose_counts_disagree_is_a_contradiction() {
-    let text = std::str::from_utf8(CLINGO_TWO)
-        .unwrap()
-        .replace("\"Number\": 2", "\"Number\": 3");
-    assert_eq!(
-        document_issue(Reads::ClingoJson, 30, text.as_bytes()),
-        DocumentIssue::Contradiction
-    );
-}
-
-#[test]
-fn a_malformed_atom_is_a_value_refusal() {
-    let text = std::str::from_utf8(ZETESIS_TWO).unwrap().replacen(
-        "\"predicate\":\"a\"",
-        "\"predicate\":\"A\"",
-        1,
-    );
-    assert_eq!(
-        document_issue(Reads::ZetesisJson, 0, text.as_bytes()),
-        DocumentIssue::Value
-    );
+fn displays_are_charged_as_tabled() {
+    let reported = |bytes: &[u8]| answers::clingo_json(bytes, answers::Limits::default()).unwrap();
+    let rows = [
+        (
+            "an empty display",
+            display_bytes(&reported(CLINGO_OPTIMUM)),
+            Some(1),
+        ),
+        (
+            "\"a(2) b\" and \"a(1)\"",
+            display_bytes(&reported(&edited(
+                CLINGO_TWO,
+                "\"a(2)\"",
+                "\"a(2)\", \"b\"",
+            ))),
+            Some(12),
+        ),
+    ];
+    assert_rows(rows);
 }

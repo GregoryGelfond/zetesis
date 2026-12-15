@@ -151,6 +151,9 @@ pub(crate) fn run_file(head: &str, systems: &[(&str, &str)]) -> String {
     text
 }
 
+/// The body of a fake system that changes its own executable as it runs.
+pub(crate) const CHANGES_ITSELF: &str = "echo '# ran' >> \"$0\"";
+
 /// A run file of one round over the batch `b` and a system `s` that cannot
 /// start: its command names, by its path, a file that may not be executed.
 pub(crate) fn unstartable(repository: &Repository) -> String {

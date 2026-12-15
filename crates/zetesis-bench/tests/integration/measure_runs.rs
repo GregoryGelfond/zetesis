@@ -10,9 +10,10 @@ use zetesis_bench::report::{
 };
 
 use crate::support::measure::{
-    Repository, SHARED, Stage, appears, one_round, print_fixture, run_file, signalling,
-    unstartable, verdicts, versioned,
+    CHANGES_ITSELF, Repository, SHARED, Stage, appears, one_round, print_fixture, run_file,
+    signalling, unstartable, verdicts, versioned,
 };
+use crate::support::table::assert_rows;
 
 /// A fake clingo that prints a fixture of two answer sets and ends as
 /// clingo ends a complete satisfiable search.
@@ -278,11 +279,47 @@ fn a_process_that_cannot_start_did_not_run() {
     assert_eq!(report.processes_run(), 0);
 }
 
-#[test]
-fn a_run_with_a_process_that_could_not_start_does_not_pass() {
+/// Whether a run passes whose run file `setup` writes, cancelled from the
+/// start when `cancelled` holds.
+fn passes(setup: fn(&Repository) -> String, cancelled: bool) -> bool {
     let repository = Repository::standard();
-    let report = repository.measure(&unstartable(&repository)).unwrap();
-    assert!(!report.passes());
+    let run = setup(&repository);
+    repository
+        .measure_with(&run, &AtomicBool::new(cancelled))
+        .unwrap()
+        .passes()
+}
+
+/// A run of one round of the system `s` that exits 0.
+fn plain(repository: &Repository) -> String {
+    repository.system("s", "exit 0");
+    run_file("rounds = 1", &[("s", "none")])
+}
+
+/// A run of one round of the system `s` that changes its own executable.
+fn self_changing(repository: &Repository) -> String {
+    repository.system("s", CHANGES_ITSELF);
+    run_file("rounds = 1", &[("s", "none")])
+}
+
+// A run passes when it ran every process it planned, each started, and
+// every executable was as sealed when it ended.
+#[test]
+fn whether_a_run_passes_is_as_tabled() {
+    assert_rows([
+        (
+            "complete, every executable held",
+            passes(plain, false),
+            true,
+        ),
+        ("an executable changed", passes(self_changing, false), false),
+        (
+            "a process could not start",
+            passes(unstartable, false),
+            false,
+        ),
+        ("cancelled", passes(plain, true), false),
+    ]);
 }
 
 #[test]
@@ -426,34 +463,40 @@ fn another_version_refuses_the_run_before_measuring() {
     assert_eq!(repository.log(), ["s --version"]);
 }
 
-#[test]
-fn a_failing_version_command_refuses_the_run() {
+/// The system and detail of the refusal of a run whose system `s` is
+/// `body`, asked its version by `s --version`; `None` for any other end.
+fn version_refusal(body: &str) -> Option<(String, String)> {
     let repository = Repository::standard();
-    repository.system("s", "exit 1");
-    assert!(matches!(
-        repository.measure(&versioned("1.2.3")),
-        Err(measure::Error::Version { .. })
-    ));
+    repository.system("s", body);
+    match repository.measure(&versioned("1.2.3")) {
+        Err(measure::Error::Version { system, detail }) => Some((system, detail)),
+        _ => None,
+    }
 }
 
+// A version command that fails refuses the run whatever it prints, and so
+// does one that prints nothing.
 #[test]
-fn a_version_command_that_fails_refuses_the_run_whatever_it_prints() {
-    let repository = Repository::standard();
-    repository.system("s", "echo \"s 1.2.3\"\nexit 1");
-    assert!(matches!(
-        repository.measure(&versioned("1.2.3")),
-        Err(measure::Error::Version { .. })
-    ));
-}
-
-#[test]
-fn a_silent_version_command_refuses_the_run() {
-    let repository = Repository::standard();
-    repository.system("s", "exit 0");
-    assert!(matches!(
-        repository.measure(&versioned("1.2.3")),
-        Err(measure::Error::Version { .. })
-    ));
+fn each_faulty_version_command_refuses_the_run_as_tabled() {
+    let refused = |detail: &str| Some(("s".to_owned(), detail.to_owned()));
+    let failed = refused("the command did not end with exit status 0");
+    assert_rows([
+        (
+            "a failing command",
+            version_refusal("exit 1"),
+            failed.clone(),
+        ),
+        (
+            "a failing command that prints the version",
+            version_refusal("echo \"s 1.2.3\"\nexit 1"),
+            failed,
+        ),
+        (
+            "a silent command",
+            version_refusal("exit 0"),
+            refused("the command printed no line"),
+        ),
+    ]);
 }
 
 #[test]

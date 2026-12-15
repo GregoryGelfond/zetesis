@@ -10,19 +10,15 @@ use zetesis_validation::selected;
 
 use crate::support::table::assert_rows;
 
+// A line reports the version 5.8.3 when the version is one of its words.
 #[test]
-fn a_version_line_reports_a_whole_word() {
-    assert!(reports_version("clingo version 5.8.3", "5.8.3"));
-}
-
-#[test]
-fn a_version_prefix_is_not_the_version() {
-    assert!(!reports_version("clingo version 5.8.30", "5.8.3"));
-}
-
-#[test]
-fn a_version_inside_a_word_is_not_the_version() {
-    assert!(!reports_version("clingo-5.8.3", "5.8.3"));
+fn whether_a_line_reports_a_version_is_as_tabled() {
+    let rows = [
+        ("a whole word", "clingo version 5.8.3", true),
+        ("a prefix of a word", "clingo version 5.8.30", false),
+        ("inside a word", "clingo-5.8.3", false),
+    ];
+    assert_rows(rows.map(|(row, line, expected)| (row, reports_version(line, "5.8.3"), expected)));
 }
 
 #[test]
