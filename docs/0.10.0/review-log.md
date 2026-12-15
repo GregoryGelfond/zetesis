@@ -840,9 +840,11 @@ Review counts for this branch: 271 caught, 3 slipped so far.
   is sealed again when the run ends, and a change makes the system's
   measurements unavailable and the run not pass.
 - P2, the executable that solved was not recorded apart from the one
-  launched: fixed; each process records the one its zetesis document names,
-  sealed once per system, or records it as unknown. The version is still
-  asked of the launched executable; the build record is step 2's.
+  launched: partly fixed; each process records the one its zetesis document
+  names, sealed once per system, or records it as unknown. Not fixed: the
+  version is still asked of the launched executable; the design takes the
+  version and the build record from the one that solved, and the build
+  record is step 2's.
 - P2, a case's directory could be read by other users: fixed; every
   directory a run makes has mode 0700.
 - P2, cancellation waited for a version command to end: fixed; a version
