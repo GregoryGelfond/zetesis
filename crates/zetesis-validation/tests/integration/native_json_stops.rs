@@ -196,6 +196,18 @@ fn stop_refusals() -> Vec<Refusal> {
         "coverage",
         json!("unavailable"),
     );
+    // A search interruption agrees only with an interrupted completion,
+    // or with a null one that a publication stop left undrained.
+    let requested = outcome_with(
+        stopped_with("completion", json!("requested_models")),
+        "coverage",
+        json!("partial"),
+    );
+    let published_unexplained = outcome_with(
+        stopped_with("interruption", Json::Null),
+        "publication_stop",
+        publication_stop("deadline"),
+    );
     vec![
         (
             "a publication stop of an unknown phase",
@@ -248,6 +260,16 @@ fn stop_refusals() -> Vec<Refusal> {
             Contradiction,
         ),
         ("no stop at all", unstopped, Contradiction),
+        (
+            "an interruption under a completion of requested models",
+            requested,
+            Contradiction,
+        ),
+        (
+            "an interrupted completion without its interruption under a publication stop",
+            published_unexplained,
+            Contradiction,
+        ),
     ]
 }
 
