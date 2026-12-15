@@ -1,21 +1,27 @@
 //! `zetesis-bench measure FILE` maps a run file to a run and its views.
 
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
+use std::time::Duration;
 
-use crate::support::measure::{Repository, run_file};
+use crate::support::measure::{Repository, appears, run_file, versioned};
 
-/// Run `zetesis-bench measure` with `arguments` at the repository's root,
-/// its fake systems first on `PATH`, after writing `run` to `run.toml`.
-fn measure(repository: &Repository, run: &str, arguments: &[&str]) -> Output {
+/// `zetesis-bench measure` with `arguments` at the repository's root, its
+/// fake systems first on `PATH`, after writing `run` to `run.toml`.
+fn command(repository: &Repository, run: &str, arguments: &[&str]) -> Command {
     std::fs::write(repository.root().join("run.toml"), run).unwrap();
     let path = format!("{}:/usr/bin:/bin", repository.root().join("bin").display());
-    Command::new(env!("CARGO_BIN_EXE_zetesis-bench"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zetesis-bench"));
+    command
         .args(["measure", "run.toml"])
         .args(arguments)
         .current_dir(repository.root())
-        .env("PATH", path)
-        .output()
-        .unwrap()
+        .env("PATH", path);
+    command
+}
+
+/// Run `zetesis-bench measure` as [`command`] makes it.
+fn measure(repository: &Repository, run: &str, arguments: &[&str]) -> Output {
+    command(repository, run, arguments).output().unwrap()
 }
 
 fn unchecked_run(repository: &Repository) -> String {
@@ -37,6 +43,27 @@ fn a_run_whose_executable_changed_exits_one() {
     repository.system("s", "echo '# ran' >> \"$0\"");
     let run = run_file("rounds = 1", &[("s", "none")]);
     assert_eq!(measure(&repository, &run, &[]).status.code(), Some(1));
+}
+
+#[test]
+fn a_run_cancelled_during_a_version_command_exits_one() {
+    let repository = Repository::standard();
+    let started = repository.root().join("started");
+    let quoted = zetesis_test_support::scripts::quote(&started);
+    let body = format!("if [ \"$1\" = --version ]; then touch {quoted}; exec sleep 30; fi");
+    repository.system("s", &body);
+    let mut child = command(&repository, &versioned("1.2.3"), &[])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    assert!(appears(&started, Duration::from_secs(10)));
+    let interrupt = Command::new("kill")
+        .args(["-INT", &child.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(interrupt.success());
+    assert_eq!(child.wait().unwrap().code(), Some(1));
 }
 
 #[test]

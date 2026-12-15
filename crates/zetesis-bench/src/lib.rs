@@ -256,6 +256,12 @@ pub fn execute_with_cancellation(
 }
 
 impl Error {
+    /// Whether the error is a run cancelled before its first process,
+    /// which exits as a cancelled run does.
+    const fn is_cancellation(&self) -> bool {
+        matches!(self, Self::Measure(measure::Error::Cancelled))
+    }
+
     const fn code(&self) -> &'static str {
         match self {
             Self::Io(_) => "io",

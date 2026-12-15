@@ -3,9 +3,10 @@
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use zetesis_validation::process::{self, Invocation};
+use zetesis_validation::process::{self, Invocation, StartError, Stop};
 use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
 use super::Error;
@@ -38,19 +39,25 @@ pub(super) struct Launched {
 }
 
 /// What a run establishes about each system of `configuration`, in its
-/// order.
+/// order. Cancellation stops a version command that runs and starts no
+/// other.
 pub(super) fn identify(
     configuration: &Configuration,
     search_path: Option<&OsStr>,
+    cancelled: &AtomicBool,
 ) -> Result<Vec<Launched>, Error> {
     configuration
         .systems()
         .iter()
-        .map(|system| identity(system, search_path))
+        .map(|system| identity(system, search_path, cancelled))
         .collect()
 }
 
-fn identity(system: &System, search_path: Option<&OsStr>) -> Result<Launched, Error> {
+fn identity(
+    system: &System,
+    search_path: Option<&OsStr>,
+    cancelled: &AtomicBool,
+) -> Result<Launched, Error> {
     let path = resolve(system, system.command().executable(), search_path)?;
     let executable =
         selected::seal(&path, MAX_EXECUTABLE_BYTES).map_err(|error| Error::Executable {
@@ -59,7 +66,7 @@ fn identity(system: &System, search_path: Option<&OsStr>) -> Result<Launched, Er
         })?;
     let version = system
         .version()
-        .map(|check| version(system, check, search_path))
+        .map(|check| version(system, check, search_path, cancelled))
         .transpose()?;
     Ok(Launched {
         executable,
@@ -83,11 +90,13 @@ fn resolve(
     })
 }
 
-/// Run a version command and check the line it reports.
+/// Run a version command and check the line it reports; a cancelled run
+/// does not start it, and stops it when it runs.
 fn version(
     system: &System,
     check: &VersionCheck,
     search_path: Option<&OsStr>,
+    cancelled: &AtomicBool,
 ) -> Result<VersionRecord, Error> {
     let refused = |detail: String| Error::Version {
         system: system.name().to_owned(),
@@ -105,9 +114,13 @@ fn version(
         arguments: &arguments,
         directory: directory.path(),
     };
-    let (capture, pending) = process::invoke(invocation, VERSION_LIMITS)
-        .map_err(|error| refused(error.to_string()))?
-        .into_parts();
+    let (capture, pending) =
+        process::invoke_with_cancellation(invocation, VERSION_LIMITS, cancelled)
+            .map_err(|error| match error {
+                StartError::Cancelled => Error::Cancelled,
+                error => refused(error.to_string()),
+            })?
+            .into_parts();
     if let Some(child) =
         pending.and_then(|child| child.retry(VERSION_LIMITS.cleanup_timeout).pending)
     {
@@ -115,6 +128,9 @@ fn version(
             "its process {} could not be reaped",
             child.abandon()
         )));
+    }
+    if capture.stop() == Stop::Cancelled {
+        return Err(Error::Cancelled);
     }
     if !exited_zero(&capture) {
         return Err(refused(

@@ -3,6 +3,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
+use std::time::{Duration, Instant};
 
 use zetesis_bench::config::Configuration;
 use zetesis_bench::host::Host;
@@ -148,6 +149,29 @@ pub(crate) fn run_file(head: &str, systems: &[(&str, &str)]) -> String {
         );
     }
     text
+}
+
+/// A run file of one round over the batch `b` and the one system `s`,
+/// whose version command is `s --version` and must report `expected`.
+pub(crate) fn versioned(expected: &str) -> String {
+    format!(
+        "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
+         command = [\"s\", \"{{program}}\"]\nreads = \"none\"\n\
+         expect_version = \"{expected}\"\n"
+    )
+}
+
+/// Whether `path` exists within `within`, looked for every 10 ms: the start
+/// signal a fake system gives by creating it.
+pub(crate) fn appears(path: &Path, within: Duration) -> bool {
+    let deadline = Instant::now() + within;
+    while !path.exists() {
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    true
 }
 
 /// The verdicts of a report, in the order run.

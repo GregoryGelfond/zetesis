@@ -65,6 +65,7 @@ fn refusals() -> Vec<(&'static str, Error, bool, bool)> {
         ("a version", version, true, false),
         ("a version mismatch", mismatch, true, false),
         ("too many processes", Error::TooManyProcesses, false, false),
+        ("a cancellation", Error::Cancelled, false, false),
         ("a workspace", Error::Workspace(io()), false, true),
     ]
 }

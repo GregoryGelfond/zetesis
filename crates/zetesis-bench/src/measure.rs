@@ -98,6 +98,9 @@ pub enum Error {
     /// The run's number of processes, `(warmups + rounds) × cases ×
     /// systems`, is not a `usize`.
     TooManyProcesses,
+    /// The run was cancelled before its first process, while a version
+    /// command ran or before one started; nothing was measured.
+    Cancelled,
     /// A case's private directory could not be written.
     Workspace(io::Error),
 }
@@ -121,6 +124,7 @@ impl fmt::Display for Error {
                 formatter,
                 "system {system}: expected version {expected}, reported {reported:?}"
             ),
+            Self::Cancelled => formatter.write_str("cancelled before the first process"),
             Self::TooManyProcesses => formatter
                 .write_str("(warmups + rounds) × cases × systems processes are too many to count"),
             Self::Workspace(error) => write!(formatter, "a case's private directory: {error}"),
@@ -134,7 +138,10 @@ impl std::error::Error for Error {
             Self::Corpus(error) => Some(error),
             Self::Executable { error, .. } | Self::Tool(error) => Some(error),
             Self::Workspace(error) => Some(error),
-            Self::Version { .. } | Self::VersionMismatch { .. } | Self::TooManyProcesses => None,
+            Self::Version { .. }
+            | Self::VersionMismatch { .. }
+            | Self::TooManyProcesses
+            | Self::Cancelled => None,
         }
     }
 }
@@ -149,8 +156,9 @@ impl std::error::Error for Error {
 /// # Errors
 /// Refuses, before any process is measured, a batch that cannot be loaded,
 /// a plan whose number of processes cannot be counted, an executable that
-/// cannot be resolved or read, and a version check that fails. Fails during
-/// the run only when a case's private directory cannot be written.
+/// cannot be resolved or sealed, a version check that fails, and a run
+/// cancelled while its version commands run. Fails during the run only
+/// when a case's private directory cannot be written.
 pub fn measure(
     configuration: &Configuration,
     environment: Environment,
@@ -170,7 +178,7 @@ pub fn measure(
     )
     .ok_or(Error::TooManyProcesses)?;
     let planned_processes = plan.len();
-    let launched = systems::identify(configuration, environment.search_path.as_deref())?;
+    let launched = systems::identify(configuration, environment.search_path.as_deref(), cancelled)?;
     let limits = Limits {
         deadline_seconds: corpus.profile().deadline_seconds,
         answer_bytes: corpus.profile().answer_bytes,

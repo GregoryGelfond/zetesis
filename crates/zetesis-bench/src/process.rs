@@ -14,8 +14,9 @@ const OUTPUT_BUFFER_BYTES: usize = 8 * 1024;
 /// Run the command named by the process arguments.
 ///
 /// Exit 0 means the command completed and, for a campaign, every position
-/// passed; 1 means a completed campaign retained non-passing positions; 2 is a
-/// usage, measurement, publication or output error. SIGINT and SIGTERM cancel
+/// passed; 1 means a completed campaign retained non-passing positions, or a
+/// run was cancelled before its first process; 2 is a usage, measurement,
+/// publication or output error. SIGINT and SIGTERM cancel
 /// a run, which then publishes its cancelled positions. Standard
 /// output is flushed before returning; a flush failure is an output error.
 #[must_use]
@@ -80,7 +81,11 @@ pub fn entry() -> ExitCode {
         Ok(Completion::NonPass) => ExitCode::FAILURE,
         Err(error) => {
             let _ = report(&mut diagnostics, streams.diagnostics, &error);
-            ExitCode::from(2)
+            if error.is_cancellation() {
+                ExitCode::FAILURE
+            } else {
+                ExitCode::from(2)
+            }
         }
     };
     let flushed = output.flush();

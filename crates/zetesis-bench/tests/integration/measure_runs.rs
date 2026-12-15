@@ -9,7 +9,9 @@ use zetesis_bench::report::{
     DocumentIssue, PeakMemory, Role, RunStatus, StopReason, Unread, Verdict,
 };
 
-use crate::support::measure::{Repository, SHARED, one_round, print_fixture, run_file, verdicts};
+use crate::support::measure::{
+    Repository, SHARED, appears, one_round, print_fixture, run_file, verdicts, versioned,
+};
 
 /// A fake clingo that prints a fixture of two answer sets and ends as
 /// clingo ends a complete satisfiable search.
@@ -316,6 +318,34 @@ fn a_run_of_the_most_rounds_is_cancelled_at_once() {
     assert_eq!(ran.unwrap(), (RunStatus::Cancelled, 0, planned));
 }
 
+/// A system `s` whose version command gives its start signal by creating
+/// `started`, then waits longer than any test.
+fn slow_version(repository: &Repository) -> std::path::PathBuf {
+    let started = repository.root().join("started");
+    let quoted = zetesis_test_support::scripts::quote(&started);
+    let body = format!("if [ \"$1\" = --version ]; then touch {quoted}; exec sleep 30; fi");
+    repository.system("s", &body);
+    started
+}
+
+#[test]
+fn a_run_cancelled_during_a_version_command_is_refused_as_cancelled() {
+    let repository = Repository::standard();
+    let started = slow_version(&repository);
+    let cancelled = AtomicBool::new(false);
+    let refused = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            assert!(appears(&started, Duration::from_secs(10)));
+            cancelled.store(true, Ordering::Relaxed);
+        });
+        repository.measure_with(&versioned("1.2.3"), &cancelled)
+    });
+    assert!(
+        matches!(refused, Err(measure::Error::Cancelled)),
+        "{refused:?}"
+    );
+}
+
 #[test]
 fn a_cancelled_run_records_the_process_it_stopped() {
     let repository = Repository::standard();
@@ -358,14 +388,6 @@ fn a_system_s_executable_is_sealed() {
     let digest = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(bytes));
     let sealed = (executable.requested(), executable.sha256());
     assert_eq!(sealed, (path.as_path(), digest.as_str()));
-}
-
-fn versioned(expected: &str) -> String {
-    format!(
-        "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
-         command = [\"s\", \"{{program}}\"]\nreads = \"none\"\n\
-         expect_version = \"{expected}\"\n"
-    )
 }
 
 // A process's directory holds the case's sources, and a version command's
