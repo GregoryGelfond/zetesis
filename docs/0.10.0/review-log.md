@@ -841,3 +841,27 @@ Review counts for this branch: 271 caught, 3 slipped so far.
 - The five findings are counted as caught.
 
 Review counts for this branch: 276 caught, 3 slipped so far.
+
+
+## 24. `perf/clingo6-lessons/wp-02-work-not-clock`
+
+- The small leaf's learned search and its root probe no longer read the
+  clock, so at one worker thread the regions a walk visits no longer depend
+  on machine speed or load.
+- One review, of `fc727e10b`: 2 P2, 2 P3. No must-fix, so no re-review.
+- P2, a search that stopped for an idle peer counted as spent, so a root
+  probe could follow it instead of sharing work: fixed; the search's outcome
+  tells a yield from a spent allowance, only a spent search can be followed
+  by a probe, and `SmallStatistics::yielded` counts the yield.
+- P2, `docs/0.10.0/api-changes.md` records neither the acceptance nor the
+  migration for the removed `SmallPolicy::amortize` and
+  `SmallStatistics::deferred` (ruling 0016): waits for the owner's acceptance
+  in the API record.
+- P3, the test of the adapted size gave it a region that narrowing never
+  sends to the learned search: fixed; a test through the public narrowing
+  refutes an admitted region, sees a wider one read, and fails when the
+  verdict is not applied.
+- P3, the changelog promised a root probe after each spent search: fixed; it
+  states that elapsed time no longer holds back an otherwise eligible probe,
+  and names what still does.
+- The four findings are counted as caught.
