@@ -368,6 +368,21 @@ fn versioned(expected: &str) -> String {
     )
 }
 
+// A process's directory holds the case's sources, and a version command's
+// directory is made the same way: only the user may enter either.
+#[test]
+fn every_directory_a_run_makes_is_private_to_its_user() {
+    let repository = Repository::standard();
+    let modes = repository.root().join("modes");
+    let log = zetesis_test_support::scripts::quote(&modes);
+    let body = format!("ls -ld . | cut -c1-10 >> {log}\necho \"s 1.2.3\"");
+    repository.system("s", &body);
+    repository.measure(&versioned("1.2.3")).unwrap();
+    // The version command's directory, then each process's.
+    let modes = std::fs::read_to_string(modes).unwrap();
+    assert_eq!(modes.lines().collect::<Vec<_>>(), ["drwx------"; 3]);
+}
+
 #[test]
 fn the_reported_version_is_recorded() {
     let repository = Repository::standard();

@@ -99,7 +99,7 @@ fn version(
         .expect("a version command is never empty: the configuration checks it");
     let executable = resolve(system, executable, search_path)?;
     let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
-    let directory = tempfile::tempdir().map_err(|error| refused(error.to_string()))?;
+    let directory = super::workspace::private().map_err(|error| refused(error.to_string()))?;
     let invocation = Invocation {
         executable: &executable,
         arguments: &arguments,
