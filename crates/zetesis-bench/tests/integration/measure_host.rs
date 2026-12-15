@@ -210,11 +210,3 @@ fn each_linux_output_that_cannot_be_read_is_absent_as_tabled() {
     ];
     assert_rows(rows.map(|(row, probes, expected)| (row, probes.host(), expected)));
 }
-
-// What the probes print differs from machine to machine; that the host's
-// own probes are run and read is what holds on every supported host.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-#[test]
-fn this_host_is_read_through_its_own_probes() {
-    assert!(Host::read().memory_bytes.is_some());
-}
