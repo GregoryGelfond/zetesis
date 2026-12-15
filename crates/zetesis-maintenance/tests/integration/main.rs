@@ -17,6 +17,8 @@ mod process_capture;
 mod proof_capture;
 mod proof_preservation;
 mod proof_records;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod proofs_preserved_script;
 mod reading_path;
 mod source_inventory;
 mod thread_boundary;

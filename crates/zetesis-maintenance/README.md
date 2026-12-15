@@ -182,7 +182,9 @@ in its audit, is refused as malformed input.
 scripts/proofs-preserved.sh <earlier-commit>
 ```
 
-The script reads the earlier commit's two files with `git show` and compares
+The script resolves its argument once to a commit. It refuses, with exit
+status 2, an argument that names none: an empty argument would otherwise read
+the staging index. It reads that commit's two files with `git show` and compares
 them with the working tree's records, rename map and exception list through the
 `proof-preserved` command. The operation is a pure function of six file
 contents. It does not run Lean, and it does not compare statements: a theorem

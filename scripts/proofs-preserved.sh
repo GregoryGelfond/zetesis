@@ -8,12 +8,19 @@ if [ "$#" -ne 1 ]; then
 fi
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd -- "$repo_dir"
+# The argument is resolved once, to the commit that both files are read from.
+# An empty revision before `:path` would name the staging index, and a branch
+# could move between two reads.
+earlier=$(git rev-parse --verify --quiet --end-of-options "$1^{commit}") || {
+    printf "Not a commit: '%s'\n" "$1" >&2
+    exit 2
+}
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
-git show "$1:proofs/theorems.json" > "$scratch/theorems.json"
-git show "$1:proofs/axiom-audit.txt" > "$scratch/axiom-audit.txt"
+git show "$earlier:proofs/theorems.json" > "$scratch/theorems.json"
+git show "$earlier:proofs/axiom-audit.txt" > "$scratch/axiom-audit.txt"
 scripts/maintenance.sh proof-preserved \
     --earlier-index "$scratch/theorems.json" \
     --earlier-audit "$scratch/axiom-audit.txt"
