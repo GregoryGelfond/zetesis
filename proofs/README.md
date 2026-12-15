@@ -8,8 +8,8 @@ and its standard library, with no external package dependencies.
 
 To read the library in order, follow the [reading order](guide/reading-order.md).
 It states the definition of an answer set, lists the theorems that give the
-definition's equal forms, and assigns every module to a chapter, from sets and
-operators up to the solver's stored data.
+main equal forms of the definition, and assigns every module to exactly one
+chapter, from sets and operators up to the stored data.
 
 Start with [Part III of the manual](../docs/book/lean/foundations.md) for the
 semantic foundations and their relationship to the solver. The [reading guide](guide/README.md)
@@ -179,7 +179,8 @@ requirements. `scripts/check.sh proofs` runs both.
 To compare the records with those of an earlier commit, run
 `scripts/proofs-preserved.sh <earlier-commit>` from the repository root. It
 fails when a theorem of the earlier index is absent and
-[renames.json](renames.json) gives it no present name, or when a theorem
+[renames.json](renames.json) gives it no present name, when a rename gives it
+a present name that another earlier theorem has or reaches, or when a theorem
 depends on an axiom it did not depend on before and
 [axiom-exceptions.json](axiom-exceptions.json) does not admit the addition. The
 [maintenance guide](../crates/zetesis-maintenance/README.md#compare-with-an-earlier-proof-record)
