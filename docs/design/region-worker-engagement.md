@@ -468,12 +468,14 @@ without `--stats` pays; a failure is re-measured without `--stats`, by wall time
 
 ### M4: reach
 
-With I-never at 2 and 14 workers, 50 runs per cell, record `Unengaged { elapsed, walking, work }` for every named
-cell and classify each (cell, w): N, never engages (`work < T(w)`), or E, engages (`work ≥ T(w)`). The coordinator's
-work before engagement is the same on every run, so a cell whose work differs between runs is a fault, reported and
-investigated. Per-step timing charges no work and moves no cell. I's own records on the acceptance runs confirm the
-classes. The share of class N walks whose `elapsed` reaches `w × c`, walks the delay of wall time engaged through the
-caller's time, is reported, not judged.
+With I at 2 and 14 workers, 50 runs per cell, record the walk's `engagement` for every named cell and classify each
+(cell, w) from it: N, never engages (`not_begun` or `unengaged`), or E, engages (`engaged`). The coordinator's work
+before engagement is the same on every run, so a cell whose class or recorded work differs between runs is a fault,
+reported and investigated. Per-step timing charges no work and moves no cell. I's own records on the acceptance runs
+confirm the classes. I-never's `Unengaged { elapsed, walking, work }` on the same cells explains a class and does not
+decide it: a walk whose whole work reaches `T(w)` still ends without engaging when its last step resolves the frontier,
+since the walk checks for a resolved frontier before it asks the threshold. The share of class N walks whose `elapsed`
+reaches `w × c`, walks the delay of wall time engaged through the caller's time, is reported, not judged.
 
 ### M5: acceptance
 
