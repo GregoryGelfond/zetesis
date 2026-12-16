@@ -25,7 +25,8 @@ static ENTRY: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-static AXIOM: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("^{NAME}$")).unwrap());
+static AXIOM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^{NAME}$")).expect("the pattern is a valid regex"));
 
 /// Each printed theorem with its axioms, in output order.
 ///
