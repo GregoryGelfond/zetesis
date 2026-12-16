@@ -1,6 +1,7 @@
 //! Real shell orchestration with synthetic compilers and physical-test output.
+use crate::support::git::git;
 use crate::support::process as subprocess;
-use subprocess::{Command, Output};
+use subprocess::Command;
 mod fixture;
 use fixture::{BACKENDS, Fixture, groups_of, table_path, vulkan_groups};
 use std::fs;
@@ -428,32 +429,6 @@ fn workflow_block() -> String {
     assert!(!block.trim().is_empty());
     block
 }
-fn git(f: &Fixture, arguments: &[&str]) -> Output {
-    let hooks = f.root().join("empty-hooks");
-    fs::create_dir_all(&hooks).unwrap();
-    let result = Command::new("git")
-        .current_dir(f.root())
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .args([
-            "-c",
-            &format!("core.hooksPath={}", hooks.display()),
-            "-c",
-            "commit.gpgsign=false",
-            "-c",
-            "user.name=Coverage Test",
-            "-c",
-            "user.email=coverage@example.invalid",
-        ])
-        .args(arguments)
-        .bounded_output();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    result
-}
 #[test]
 fn workflow_ratchet_preserves_the_committed_floor() {
     let block = workflow_block();
@@ -467,16 +442,16 @@ fn workflow_ratchet_preserves_the_committed_floor() {
         (Some("91"), "garbage", false),
     ] {
         let f = Fixture::new();
-        git(&f, &["init", "-q", "--template="]);
+        git(f.root(), &["init", "-q", "--template="]);
         f.write("initial", b"local fixture\n");
         if let Some(floor) = previous {
             f.write("scripts/coverage-floor.txt", floor.as_bytes());
         } else {
             fs::remove_file(f.root().join("scripts/coverage-floor.txt")).unwrap();
         }
-        git(&f, &["add", "initial", "scripts"]);
-        git(&f, &["commit", "-qm", "local coverage-floor fixture"]);
-        let commit = String::from_utf8(git(&f, &["rev-parse", "HEAD"]).stdout).unwrap();
+        git(f.root(), &["add", "initial", "scripts"]);
+        git(f.root(), &["commit", "-qm", "local coverage-floor fixture"]);
+        let commit = String::from_utf8(git(f.root(), &["rev-parse", "HEAD"]).stdout).unwrap();
         f.write("scripts/coverage-floor.txt", current.as_bytes());
         for event in [
             serde_json::json!({"before":commit.trim()}),
@@ -487,8 +462,6 @@ fn workflow_ratchet_preserves_the_committed_floor() {
                 .command("-c")
                 .arg(&block)
                 .env("GITHUB_EVENT_PATH", f.root().join("event.json"))
-                .env("GIT_CONFIG_NOSYSTEM", "1")
-                .env("GIT_CONFIG_GLOBAL", "/dev/null")
                 .bounded_output();
             assert_eq!(
                 result.status.success(),
