@@ -63,6 +63,22 @@ Remove reads of `deferred` and settings of `amortize`. To hold the learned
 search back, set `SmallPolicy::learn_after` (key `after`): it counts regions
 offered to the learned search, not nanoseconds.
 
+### The JSON document is schema 4
+
+Accepted by Gregory Gelfond on 2026-12-16.
+
+In 0.9.0 the solve command's JSON document is schema 3. Its statistics now
+report the parallel region walk's `engagement_work` and `coordinator_work`
+in place of `engagement_delay_ns` (see "The parallel region walk engages by
+work"), so the document is schema 4, and
+`zetesis_themelios::observation::json::RECORD_SCHEMA_VERSION` is 4. The
+model records are unchanged from schema 2.
+
+A reader that checks the number accepts 4 and reads its records as it reads
+schema 3's. It reads the walk's engagement from `engagement_work` and
+`coordinator_work` in a schema 4 document, and from `engagement_delay_ns` in
+a schema 3 one. zetesis-validation's native reader reads schemas 1 to 4.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

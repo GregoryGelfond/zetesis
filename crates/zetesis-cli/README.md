@@ -129,7 +129,7 @@ stdout can discard output without a write error. The command cannot recover the
 parent's intent from those descriptors. Library callers own source loading and
 supply explicit writers; observed I/O errors retain their original causes.
 
-`--json` streams one schema-2 document without human headers or ANSI styling.
+`--json` streams one schema-4 document without human headers or ANSI styling.
 Timing fields are `null` unless measurements are requested with `--stats`.
 Failed outcomes retain a stable `error.kind`, the typed cause's human-readable
 `error.detail`, and secondary-output-failure status. Detail is admitted under the same bounded

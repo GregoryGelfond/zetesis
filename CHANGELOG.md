@@ -40,6 +40,12 @@ Notable changes by release. Versions follow Semantic Versioning.
   coordinator's `work`; and the statistics key `engagement_delay_ns` to
   `engagement_work`, beside a new `coordinator_work`. These breaks are
   candidates, not yet accepted; see `docs/0.10.0/api-changes.md`.
+- The JSON document is schema 4. Its model records are unchanged from
+  schema 2; its statistics report the parallel region walk's
+  `engagement_work` and `coordinator_work` in place of
+  `engagement_delay_ns`. zetesis-validation reads schemas 1 to 4, so
+  documents of earlier executables can still be compared. The change is
+  accepted for 0.10.0; see `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 

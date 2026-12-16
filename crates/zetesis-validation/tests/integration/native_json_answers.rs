@@ -279,7 +279,7 @@ fn partial_publication_is_not_complete_enumeration() {
 #[test]
 fn unknown_schema_is_refused() {
     let mut value = one();
-    value["schema"] = 4.into();
+    value["schema"] = 5.into();
     assert!(matches!(
         parse(&value),
         Err(Error::Invalid {
@@ -290,19 +290,22 @@ fn unknown_schema_is_refused() {
 }
 
 #[test]
-fn a_schema_three_document_reads_as_schema_two() {
-    // Schema 3 keeps schema 2's records and drops only statistics, so the
-    // same records decode to the same answers under either number.
+fn documents_of_schemas_three_and_four_read_as_schema_two() {
+    // Schemas 3 and 4 keep schema 2's records and change only statistics,
+    // so the same records decode to the same answers under each number.
     let two = one();
-    let mut three = two.clone();
-    three["schema"] = 3.into();
-    let two = parse(&two).unwrap();
-    let three = parse(&three).unwrap();
-    assert_eq!(three.records().len(), 1);
-    assert_eq!(
-        format!("{:?}", three.records()),
-        format!("{:?}", two.records())
-    );
+    let expected = format!("{:?}", parse(&two).unwrap().records());
+    for schema in [3, 4] {
+        let mut later = two.clone();
+        later["schema"] = schema.into();
+        let later = parse(&later).unwrap();
+        assert_eq!(later.records().len(), 1, "schema {schema}");
+        assert_eq!(
+            format!("{:?}", later.records()),
+            expected,
+            "schema {schema}"
+        );
+    }
 }
 
 #[test]
