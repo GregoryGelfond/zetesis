@@ -1591,9 +1591,10 @@ in the repository. The threshold is provisional: the engagement design's
 measurement M1 is to replace it.
 
 **The procedure.** `scripts/engagement-rate.sh` repeats the calibration
-with a release build of the source being calibrated, whose region
-statistics report the coordinator's work (`coordinator_work`) and its
-walking time (`walking_ns`):
+with a release build of the source being calibrated, built as the
+engagement design's measurement builds are, whose region statistics report
+the coordinator's work (`coordinator_work`) and its walking time
+(`walking_ns`):
 
 ```sh
 scripts/engagement-rate.sh --zetesis "$ZETESIS" --out "$OUT" \
@@ -1622,7 +1623,10 @@ intends. A median over walks hides such programs. The run records the
 executable's SHA-256, the cases' revision and SHA-256s and the load at its
 start and end (`identities.tsv`, `cases.tsv`). The conditions are those of
 the engagement design's timed comparisons: a quiet host, load below 2 for
-the two minutes before, no build or other measurement running.
+the two minutes before, no build or other measurement running. The
+procedure measures the solve command's route. A library caller whose front
+builds another theory of the same program walks another search, with
+other work and possibly another rate, which this procedure does not give.
 
 ## The scoreboard, the parts of a cell and the memory rounds
 
