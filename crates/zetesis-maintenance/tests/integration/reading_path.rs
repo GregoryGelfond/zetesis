@@ -39,7 +39,7 @@ fn names(names: &[&str]) -> BTreeSet<String> {
 }
 /// The faults of `page` over the three modules and the one theorem of [`PAGE`].
 fn faults(page: &str) -> Vec<Fault> {
-    reading::path(page).faults(
+    reading::path(page).unwrap().faults(
         &names(&[
             "Zetesis/Core.lean",
             "Zetesis/Examples/Choices.lean",
@@ -49,12 +49,22 @@ fn faults(page: &str) -> Vec<Fault> {
     )
 }
 
-/// The faults of [`PAGE`] when `link` stands where chapter 1 links `Core`.
-fn faults_with_core_linked_as(link: &str) -> Vec<Fault> {
-    faults(&PAGE.replace(
+/// [`PAGE`] with `link` where chapter 1 links `Core`.
+fn page_with_core_linked_as(link: &str) -> String {
+    PAGE.replace(
         "[Core](../Zetesis/Core.lean) defines",
         &format!("{link} defines"),
-    ))
+    )
+}
+/// The faults of [`PAGE`] when `link` stands where chapter 1 links `Core`.
+fn faults_with_core_linked_as(link: &str) -> Vec<Fault> {
+    faults(&page_with_core_linked_as(link))
+}
+/// The refusal of [`PAGE`] when `link` stands where chapter 1 links `Core`.
+fn refusal_with_core_linked_as(link: &str) -> String {
+    reading::path(&page_with_core_linked_as(link))
+        .unwrap_err()
+        .to_string()
 }
 /// Require that `link`, where chapter 1 links `Core`, places no module: the
 /// one fault is that `Core` is in no chapter.
@@ -72,7 +82,7 @@ fn unplaced(module: &str) -> Fault {
 #[test]
 fn a_chapter_holds_the_modules_linked_under_its_heading() {
     assert_eq!(
-        reading::path(PAGE).chapters,
+        reading::path(PAGE).unwrap().chapters,
         [
             Chapter {
                 title: "1. Sets".into(),
@@ -91,7 +101,7 @@ fn a_chapter_holds_the_modules_linked_under_its_heading() {
 #[test]
 fn a_qualified_name_in_code_is_a_cited_theorem() {
     assert_eq!(
-        reading::path(PAGE).theorems,
+        reading::path(PAGE).unwrap().theorems,
         names(&["Zetesis.Ferraris.stable_iff_minimal_reduct"])
     );
 }
@@ -131,6 +141,35 @@ fn a_link_after_inline_code_places_its_module() {
     );
 }
 #[test]
+fn a_link_inside_double_backtick_code_places_no_module() {
+    assert_places_no_module("``[Core](../Zetesis/Core.lean)``");
+}
+#[test]
+fn a_backtick_run_of_another_length_does_not_close_a_span() {
+    // The single backtick is code; the span closes at the second pair.
+    assert_eq!(
+        faults_with_core_linked_as("``a ` b`` is [Core](../Zetesis/Core.lean), which"),
+        []
+    );
+}
+#[test]
+fn a_backtick_run_left_open_in_a_chapter_is_refused() {
+    // The pair may close on a later line of the paragraph, around the link.
+    assert_eq!(
+        refusal_with_core_linked_as("``[Core](../Zetesis/Core.lean)`"),
+        "line 9: inline code that the line alone does not delimit"
+    );
+}
+#[test]
+fn a_backslash_before_a_backtick_in_a_chapter_is_refused() {
+    // Escaped, the first backtick leaves a single one, which the single
+    // backtick after the link closes: the link is code.
+    assert_eq!(
+        refusal_with_core_linked_as(r"\`` x `` [Core](../Zetesis/Core.lean) ` `"),
+        "line 9: inline code that the line alone does not delimit"
+    );
+}
+#[test]
 fn a_module_in_two_chapters_is_a_fault() {
     let page = PAGE.replace("- [Ferraris]", "- [Core](../Zetesis/Core.lean), [Ferraris]");
     assert_eq!(faults(&page), [Fault::Repeated("Zetesis/Core.lean".into())]);
@@ -153,7 +192,7 @@ fn the_guide_orders_every_module_and_cites_only_theorems() {
     let proofs_dir = repository().join("proofs");
     let page = std::fs::read_to_string(proofs_dir.join(reading::PAGE)).unwrap();
     let inventory = proofs::inventory(&proofs_dir, Limits::default()).unwrap();
-    let path = reading::path(&page);
+    let path = reading::path(&page).unwrap();
     // A page read as empty would cite nothing and so cite no unknown theorem.
     assert!(path.theorems.len() >= 10);
     assert_eq!(

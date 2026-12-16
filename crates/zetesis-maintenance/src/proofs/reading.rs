@@ -10,11 +10,20 @@
 //! The page is read by line, not parsed as Markdown. A module's link is an
 //! opening bracket, a text of one character or more that holds no bracket,
 //! and the target in parentheses, all on one line and outside inline code.
-//! Fenced code is not read. Nothing else of Markdown is known: an escaped
-//! bracket counts as a bracket, and a link in an image or in a comment counts
-//! as a link.
+//! Inline code is read as Markdown reads it within a line: a run of
+//! backticks opens a span that the next run of exactly as many closes. A
+//! chapter's line must delimit its own code, so the page is refused at a
+//! run the line does not close, which may close on a later line, and at a
+//! backslash before a backtick, which escapes it outside code only. Fenced
+//! code is not read. Nothing else of Markdown is known: an escaped bracket
+//! counts as a bracket, a link in an image, a comment or an indented code
+//! block counts as a link, and an underlined heading closes no chapter.
 use super::source::NAME;
-use crate::markdown::{self, Line};
+use crate::{
+    Error,
+    markdown::{self, Line},
+    require,
+};
 use regex::Regex;
 use serde::Serialize;
 use std::{
@@ -69,18 +78,21 @@ pub enum Fault {
 }
 
 /// Read the chapters and cited theorems of `page`.
-#[must_use]
-pub fn path(page: &str) -> Path {
+///
+/// # Errors
+/// Refuses, by its line number, a chapter's line that does not delimit its
+/// own inline code.
+pub fn path(page: &str) -> Result<Path, Error> {
     let prose = || {
-        markdown::lines(page).filter_map(|(_, line)| match line {
-            Line::Prose(text) => Some(text),
+        markdown::lines(page).filter_map(|(number, line)| match line {
+            Line::Prose(text) => Some((number, text)),
             Line::Opening(_) | Line::Code { .. } | Line::Closing => None,
         })
     };
     let mut chapters: Vec<Chapter> = Vec::new();
     let mut open = false;
     // Whether a chapter is open is carried from one line to the next.
-    for line in prose() {
+    for (number, line) in prose() {
         if let Some(heading) = CHAPTER.captures(line) {
             chapters.push(Chapter {
                 title: heading[1].trim_end().into(),
@@ -90,20 +102,27 @@ pub fn path(page: &str) -> Path {
         } else if line.starts_with('#') {
             open = false;
         } else if let Some(chapter) = chapters.last_mut().filter(|_| open) {
+            let inline = markdown::inline(line);
+            require(
+                inline.delimited,
+                format!("line {number}: inline code that the line alone does not delimit"),
+            )?;
             chapter.modules.extend(
-                markdown::outside_code(line)
+                inline
+                    .prose
+                    .into_iter()
                     .flat_map(|prose| MODULE.captures_iter(prose))
                     .map(|link| link[1].to_owned()),
             );
         }
     }
-    Path {
+    Ok(Path {
         chapters,
         theorems: prose()
-            .flat_map(|line| THEOREM.captures_iter(line))
+            .flat_map(|(_, line)| THEOREM.captures_iter(line))
             .map(|name| name[1].to_owned())
             .collect(),
-    }
+    })
 }
 
 impl Path {

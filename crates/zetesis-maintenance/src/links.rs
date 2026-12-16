@@ -7,7 +7,9 @@
 //! workspace crate. A dated record's links are checked like any other: a
 //! record pins a link to the commit it recorded when what the link names may
 //! move. Links pinned to a commit, links to other sites, a link's fragment or
-//! query, and anything inside code, fenced or inline, are not checked.
+//! query, and anything inside code, fenced or inline, are not checked; nor is
+//! the rest of a line after a run of backticks that the line does not close,
+//! since the run may close on a later line.
 
 use std::path::{Component, Path, PathBuf};
 
@@ -81,7 +83,7 @@ fn links(text: &str) -> Vec<(usize, &str)> {
         let Line::Prose(line) = line else {
             continue;
         };
-        for (segment, prose) in markdown::outside_code(line).enumerate() {
+        for (segment, prose) in markdown::inline(line).prose.into_iter().enumerate() {
             let definition = if segment == 0 {
                 reference_definition(prose.trim_start())
             } else {
