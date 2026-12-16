@@ -63,6 +63,22 @@ Remove reads of `deferred` and settings of `amortize`. To hold the learned
 search back, set `SmallPolicy::learn_after` (key `after`): it counts regions
 offered to the learned search, not nanoseconds.
 
+### `LearningLimits::conflict_work` is per attempt for `ConflictCore::Used`
+
+Accepted by Gregory Gelfond on 2026-12-16.
+
+In 0.9.0 every conflict capture of a tier of `zetesis_ferraris` drew on one
+`conflict_work` over the tier's life. A `ConflictCore::Used` attempt borrowed
+the whole remainder, so one or two attempts spent it and the tier refused
+every later capture. Each `Used` attempt now receives the whole
+`conflict_work`. No name, type or default changes, and `Full` and `Minimized`
+attempts still share one `conflict_work` over the tier's life.
+
+A caller that selects `Used` and sized `conflict_work` as a tier's whole
+budget now bounds a tier's captures by `conflict_attempts` times
+`conflict_work` visits. To keep the former total, divide `conflict_work` by
+`conflict_attempts`. The caller's own work limit bounds the walk as before.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's
