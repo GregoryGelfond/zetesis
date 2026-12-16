@@ -872,3 +872,47 @@ Review counts for this branch: 271 caught, 3 slipped so far.
 - P3, the real-clingo test could not tell its two cases apart: fixed; the
   second is unsatisfiable only when its include is loaded.
 - The fifteen findings are counted as caught.
+
+### Re-review of `fc728a4d2`
+
+- P2, a tie pass stopped after its strict search proved the optimum was
+  refused as a contradiction: fixed in `773eb6277`; a proved optimum is
+  read after an interrupted search, tested on the producer's documents.
+- P2, the reader did not know the `prepared_objective` interruption: fixed
+  in `773eb6277`. Not fixed: no shared table ties the reader's spellings to
+  the producer's; the two crates share no type.
+- P2, a version command could run another executable than the one sealed:
+  fixed in `b79e58ccb`; it must resolve to the sealed file, of the same
+  SHA-256, or the run is refused.
+- P2, a system whose output named an executable that could not be sealed
+  kept its measurements, and the run could pass: fixed in `61eef5163`; its
+  measurements are unavailable and the run does not pass.
+- P2, a FIFO held the seal open: fixed in `91318bbb7`; the seal opens it
+  without waiting for a writer and refuses it by its kind.
+- P2, a child reaped in its retry kept no exit, and cleanup failures were
+  lost: fixed in `60dc3568b`; a child left pending has one more cleanup
+  interval before it is observed, and the observation keeps its exit and
+  each cleanup failure.
+- P2, a host probe that could not be reaped was abandoned with its process
+  id: fixed in `4a4022342`; the run is refused with the probe and its
+  process id. A probe that is not found still leaves its field absent.
+- P2, the host probes ignored cancellation: fixed in `4a4022342`; no probe
+  starts once the flag is set, and the run ends as cancelled, exit 1.
+- P2, a complete report could hold fewer observations than it planned and
+  pass: fixed in `e781330ea`; `Report::new` refuses observations that do
+  not fit the run's status and plan, a typed error.
+- P2, the run file was read without a ceiling: fixed in `96f981d96`; the
+  validation crate's bounded read, now public as `files::read`, reads it,
+  a regular file of at most 1 MiB, and refuses more before it is parsed.
+- P3, the JSON report was built for the summary alone: fixed in
+  `8ddb2944b`; it is built for `--json` or `--report`. No honest test.
+- P3, each case's files were found by a scan of the batch's files: fixed in
+  `c452f1595`; they are looked up by path in the run's map.
+- P3, the summary counted a round that could not start as run: fixed in
+  `b8a35299d`; it counts started rounds and keeps the failed start among
+  the verdicts.
+- P3, the test of the most rounds overflowed `usize` on a 32-bit target:
+  fixed in `4f6a4226b`; it plans one case. Not shown failing here, which
+  has no 32-bit target.
+- P3, an `os-release` value was read without its shell quoting: fixed in
+  `d44f3acb4`; it is read as the shell word os-release(5) writes.
