@@ -34,8 +34,8 @@ pub enum RunStatus {
     Complete,
     /// SIGINT or SIGTERM ended the run; later processes did not run.
     Cancelled,
-    /// A process could not be reaped within its cleanup interval; the run
-    /// stopped there rather than start another beside it.
+    /// A process could not be reaped within its cleanup interval and one
+    /// more; the run stopped there rather than start another beside it.
     ChildNotReaped {
         /// The process id of the child left unreaped.
         child: u32,
@@ -422,6 +422,10 @@ pub struct Observation {
     pub peak_memory: PeakMemory,
     /// The exit, when the process was reaped.
     pub exit: Option<Exit>,
+    /// Each failure to end the process's group or to reap it, in order: in
+    /// the capture's cleanup interval, then in the one more interval its
+    /// child was given; empty when none failed.
+    pub cleanup_failures: Vec<String>,
     /// Why capture ended; absent for a process that could not be started.
     pub stop: Option<Stop>,
     /// The sealed standard output.

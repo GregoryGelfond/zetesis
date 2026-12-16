@@ -68,6 +68,7 @@ fn observation(system: &str, role: Role, wall: u64, verdict: Verdict) -> Observa
         wall: ms(wall),
         peak_memory: PeakMemory::NotMeasured,
         exit: None,
+        cleanup_failures: Vec::new(),
         stop: None,
         output: Output {
             bytes: 0,

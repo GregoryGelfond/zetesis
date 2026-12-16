@@ -137,6 +137,16 @@ pub(crate) fn print_fixture(name: &str) -> String {
     format!("cat {}", scripts::quote(&path))
 }
 
+/// The body of a fake system that leaves its process group for its
+/// parent's, so that a signal to its own group misses it, then lives
+/// `seconds` and exits with status 0.
+pub(crate) fn escaping(seconds: &str) -> String {
+    format!(
+        "exec perl -e 'setpgrp(0, getpgrp(getppid())) or die \"setpgrp: $!\"; \
+         select(undef, undef, undef, {seconds}); exit 0'"
+    )
+}
+
 /// The two-answer zetesis fixture, whose statistics name `executable`, as
 /// a shell command that prints it.
 pub(crate) fn naming(repository: &Repository, executable: &serde_json::Value) -> String {

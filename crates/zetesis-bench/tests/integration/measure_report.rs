@@ -55,6 +55,7 @@ fn observation(verdict: Verdict) -> Observation {
             code: Some(0),
             signal: None,
         }),
+        cleanup_failures: Vec::new(),
         stop: Some(Stop::Completed),
         output: Output {
             bytes: 3,

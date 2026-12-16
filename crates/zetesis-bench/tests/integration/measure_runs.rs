@@ -2,18 +2,20 @@
 //! written, run, read and recorded.
 
 use std::path::Path;
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use zetesis_bench::measure;
 use zetesis_bench::report::{
-    DocumentIssue, PeakMemory, Role, RunStatus, StopReason, Unread, Verdict,
+    DocumentIssue, PeakMemory, Report, Role, RunStatus, StopReason, Unread, Verdict,
 };
 use zetesis_test_support::scripts;
+use zetesis_validation::process::Exit;
 
 use crate::support::measure::{
-    CHANGES_ITSELF, Repository, SHARED, Stage, appears, naming_an_absent_executable, one_round,
-    print_fixture, run_file, signalling, unstartable, verdicts, versioned,
+    CHANGES_ITSELF, Repository, SHARED, Stage, appears, escaping, naming_an_absent_executable,
+    one_round, print_fixture, run_file, signalling, unstartable, verdicts, versioned,
 };
 use crate::support::table::assert_rows;
 
@@ -231,6 +233,45 @@ fn the_bench_deadline_stops_a_slow_process() {
             reason: StopReason::BenchDeadline
         }
     );
+}
+
+/// Seconds a child that left its group lives: past the 1-second deadline
+/// and the first 1-second cleanup interval, within the second.
+const REAPED_IN_THE_SECOND_INTERVAL: &str = "2.5";
+
+/// Seconds a child that left its group lives: longer than any test.
+const OUTLIVES_THE_TEST: &str = "30";
+
+/// The report of one round of a system that leaves its process group and
+/// lives `seconds`, under a 1-second deadline; the deadline's group kill
+/// misses it.
+fn escaped(seconds: &str) -> Report {
+    let repository = Repository::new(1, 1 << 20);
+    repository.system("s", &escaping(seconds));
+    repository.run_once("s", "none")
+}
+
+#[test]
+fn a_child_reaped_in_a_second_cleanup_interval_keeps_its_exit() {
+    let report = escaped(REAPED_IN_THE_SECOND_INTERVAL);
+    let exit = Exit {
+        code: Some(0),
+        signal: None,
+    };
+    assert_eq!(report.observations()[0].exit, Some(exit));
+}
+
+#[test]
+fn an_unreaped_child_keeps_the_failure_of_each_cleanup_interval() {
+    let report = escaped(OUTLIVES_THE_TEST);
+    if let RunStatus::ChildNotReaped { child } = report.status() {
+        let killed = Command::new("kill")
+            .args(["-KILL", &child.to_string()])
+            .status()
+            .unwrap();
+        assert!(killed.success());
+    }
+    assert_eq!(report.observations()[0].cleanup_failures.len(), 2);
 }
 
 #[test]

@@ -31,7 +31,7 @@ use std::time::Duration;
 
 use sha2::{Digest as _, Sha256};
 use zetesis_validation::examples::{self, Case, Corpus, Source};
-use zetesis_validation::process::{self, Capture, Invocation, PendingChild, StartError};
+use zetesis_validation::process::{self, Capture, Exit, Invocation, PendingChild, StartError};
 use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
 use crate::config::{Configuration, Reads};
@@ -324,6 +324,50 @@ struct Run<'run> {
     solvers: Vec<Vec<FileSeal>>,
 }
 
+/// A process's child once its cleanup is settled: its exit when it was
+/// reaped, each cleanup failure in order, and the child still owned when
+/// one more cleanup interval did not reap it either.
+struct Settled {
+    exit: Option<Exit>,
+    cleanup_failures: Vec<String>,
+    pending: Option<PendingChild>,
+}
+
+impl Settled {
+    /// A process that could not be started: there is no child.
+    const fn unstarted() -> Self {
+        Self {
+            exit: None,
+            cleanup_failures: Vec::new(),
+            pending: None,
+        }
+    }
+
+    /// The child that `capture` left `pending`, given one more cleanup
+    /// interval, which the process layer leaves to its caller.
+    fn after(capture: &Capture, pending: Option<PendingChild>) -> Self {
+        let mut cleanup_failures: Vec<String> = capture
+            .cleanup_failure()
+            .map(ToString::to_string)
+            .into_iter()
+            .collect();
+        let Some(child) = pending else {
+            return Self {
+                exit: capture.exit(),
+                cleanup_failures,
+                pending: None,
+            };
+        };
+        let cleanup = child.retry(CLEANUP_TIMEOUT);
+        cleanup_failures.extend(cleanup.failure.map(|failure| failure.to_string()));
+        Self {
+            exit: cleanup.exit.or(capture.exit()),
+            cleanup_failures,
+            pending: cleanup.pending,
+        }
+    }
+}
+
 /// What one process left behind.
 enum Ran {
     /// It ran, and its child was reaped.
@@ -375,18 +419,25 @@ impl Run<'_> {
             max_output_bytes: self.limits.capture_bytes,
             cleanup_timeout: CLEANUP_TIMEOUT,
         };
-        let observe = |wall, exit, stop, output, solver, verdict| Observation {
-            case: case.id().to_owned(),
-            system: system.name().to_owned(),
-            round: process.round,
-            role: process.role,
-            wall,
-            peak_memory: PeakMemory::NotMeasured,
-            exit,
-            stop,
-            output,
-            solver,
-            verdict,
+        let observe = |wall, settled: Settled, stop, output, solver, verdict| {
+            let observation = Observation {
+                case: case.id().to_owned(),
+                system: system.name().to_owned(),
+                round: process.round,
+                role: process.role,
+                wall,
+                peak_memory: PeakMemory::NotMeasured,
+                exit: settled.exit,
+                cleanup_failures: settled.cleanup_failures,
+                stop,
+                output,
+                solver,
+                verdict,
+            };
+            match settled.pending {
+                None => Ran::Observed(observation),
+                Some(child) => Ran::Unreaped(observation, child),
+            }
         };
         let outcome = match process::invoke_with_cancellation(invocation, limits, self.cancelled) {
             Ok(outcome) => outcome,
@@ -396,40 +447,35 @@ impl Run<'_> {
                     detail: error.to_string(),
                 };
                 let verdict = Verdict::Stopped { reason };
-                return Ok(Ran::Observed(observe(
+                return Ok(observe(
                     Duration::ZERO,
-                    None,
+                    Settled::unstarted(),
                     None,
                     seal(b""),
                     Solver::Unknown,
                     verdict,
-                )));
+                ));
             }
         };
         let (capture, pending) = outcome.into_parts();
-        let verdict = self.read(system.reads(), &capture);
+        let settled = Settled::after(&capture, pending);
+        let verdict = self.read(system.reads(), &capture, settled.exit);
         let solver = self.solver(process.system, system.reads(), capture.stdout());
-        let observation = observe(
+        Ok(observe(
             capture.elapsed(),
-            capture.exit(),
+            settled,
             Some(capture.stop()),
             seal(capture.stdout()),
             solver,
             verdict,
-        );
-        Ok(
-            match pending.and_then(|child| child.retry(CLEANUP_TIMEOUT).pending) {
-                None => Ran::Observed(observation),
-                Some(child) => Ran::Unreaped(observation, child),
-            },
-        )
+        ))
     }
 
-    fn read(&self, reads: crate::config::Reads, capture: &Capture) -> Verdict {
+    fn read(&self, reads: crate::config::Reads, capture: &Capture, exit: Option<Exit>) -> Verdict {
         let failure = capture.failure().map(ToString::to_string);
         let ending = Ending {
             stop: capture.stop(),
-            exit: capture.exit(),
+            exit,
             failure: failure.as_deref(),
             stdout: capture.stdout(),
         };
