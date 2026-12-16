@@ -53,16 +53,26 @@ abbrev Program (α : Type u) := List (Rule α)
 def Body (r : Rule α) (X : Atoms α) : Prop :=
   ∀ a, a ∈ r.positive → X a
 
-/-- Rule `r` remains in the reduct relative to `z`: every atom of
-`r.doubleNegative` is in `z`, and no atom of `r.negative` is.
+/-- Rule `r` remains in the reduct relative to `z`, when the reduct is formed
+by deletion: every atom of `r.doubleNegative` is in `z`, and no atom of
+`r.negative` is.
 
 Gelfond and Lifschitz, *The Stable Model Semantics for Logic Programming*
 (1988), form the reduct relative to a set in two steps: delete each rule that
 has `not c` in its body with `c` in the set, then delete the negative literals
-of the remaining rules. Lifschitz, Tang and Turner (1999) extend the reduct to
-`not not`: there `not not d` becomes true when `d` is in the set, and false
-otherwise. So a rule remains in the reduct exactly when this predicate holds,
-and what remains of it is its head and its positive body. -/
+of the remaining rules. For a rule without `not not` this predicate says that
+the rule is one of the remaining rules.
+
+Lifschitz, Tang and Turner (1999), whose rules admit `not not`, delete no
+rule: in their reduct `not c` becomes `⊥` when `c` is in the set and `⊤`
+otherwise, and `not not d` becomes `⊤` when `d` is in the set and `⊥`
+otherwise. This predicate says that in `r` each of them becomes `⊤`. When it
+fails, the reduct of `r` has `⊥` in its body, as `p ← ⊥` is the reduct of
+`p ← not not p` relative to the empty set. Every set is closed under such a
+rule, so the reduct of the program has the same answer sets without it. The
+rules then left are those for which this predicate holds; with `⊤` dropped,
+what is left of each is its head and its positive body. The filter is a
+separate condition. -/
 def Remains (r : Rule α) (z : Atoms α) : Prop :=
   (∀ a, a ∈ r.doubleNegative → z a) ∧
   (∀ a, a ∈ r.negative → ¬ z a)

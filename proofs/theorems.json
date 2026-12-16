@@ -9472,77 +9472,77 @@
   {
     "name": "Zetesis.Semantics.body_mono",
     "file": "Zetesis/Semantics.lean",
-    "line": 117
+    "line": 127
   },
   {
     "name": "Zetesis.Semantics.consequence_mono",
     "file": "Zetesis/Semantics.lean",
-    "line": 121
+    "line": 131
   },
   {
     "name": "Zetesis.Semantics.constraints_down",
     "file": "Zetesis/Semantics.lean",
-    "line": 127
+    "line": 137
   },
   {
     "name": "Zetesis.Semantics.gamma_closed",
     "file": "Zetesis/Semantics.lean",
-    "line": 132
+    "line": 142
   },
   {
     "name": "Zetesis.Semantics.gamma_le",
     "file": "Zetesis/Semantics.lean",
-    "line": 136
+    "line": 146
   },
   {
     "name": "Zetesis.Semantics.stable_iff_gamma",
     "file": "Zetesis/Semantics.lean",
-    "line": 140
+    "line": 150
   },
   {
     "name": "Zetesis.Semantics.remains_eq_on",
     "file": "Zetesis/Semantics.lean",
-    "line": 157
+    "line": 167
   },
   {
     "name": "Zetesis.Semantics.consequence_eq_on",
     "file": "Zetesis/Semantics.lean",
-    "line": 175
+    "line": 185
   },
   {
     "name": "Zetesis.Semantics.gamma_eq_on",
     "file": "Zetesis/Semantics.lean",
-    "line": 185
+    "line": 195
   },
   {
     "name": "Zetesis.Semantics.constraints_eq_on",
     "file": "Zetesis/Semantics.lean",
-    "line": 189
+    "line": 199
   },
   {
     "name": "Zetesis.Semantics.accepted_seed_in_carrier",
     "file": "Zetesis/Semantics.lean",
-    "line": 198
+    "line": 208
   },
   {
     "name": "Zetesis.Semantics.accept_sound",
     "file": "Zetesis/Semantics.lean",
-    "line": 205
+    "line": 215
   },
   {
     "name": "Zetesis.Semantics.stable_complete",
     "file": "Zetesis/Semantics.lean",
-    "line": 218
+    "line": 228
   },
   {
     "name": "Zetesis.Semantics.accepted_seed_unique",
     "file": "Zetesis/Semantics.lean",
-    "line": 230
+    "line": 240
   },
   {
     "name": "Zetesis.Semantics.stable_iff_exists_seed",
     "file": "Zetesis/Semantics.lean",
-    "line": 239
+    "line": 249
   },
   {
     "name": "Zetesis.SharedRowCharges.empty_owner",

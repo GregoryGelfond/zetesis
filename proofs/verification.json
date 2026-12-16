@@ -28,11 +28,11 @@
         "--version"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.340302333,
+      "elapsed_seconds": 0.288296208,
       "exit_code": 0,
       "log": "verification/current/version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443388.018957,
+      "started_unix_seconds": 1797446770.227025,
       "stderr_bytes": 0,
       "stdout_bytes": 106,
       "stream_layout": "stdout_then_stderr"
@@ -43,11 +43,11 @@
         "clean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.379585125,
+      "elapsed_seconds": 0.364952875,
       "exit_code": 0,
       "log": "verification/current/clean.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443388.360318,
+      "started_unix_seconds": 1797446770.516246,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -58,13 +58,13 @@
         "build"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 18.141612083,
+      "elapsed_seconds": 18.297574667,
       "exit_code": 0,
       "log": "verification/current/build.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443388.740473,
+      "started_unix_seconds": 1797446770.881717,
       "stderr_bytes": 0,
-      "stdout_bytes": 13119,
+      "stdout_bytes": 13087,
       "stream_layout": "stdout_then_stderr"
     },
     {
@@ -326,11 +326,11 @@
         "Zetesis/WorldViews.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 162.993895458,
+      "elapsed_seconds": 148.522094959,
       "exit_code": 0,
       "log": "verification/current/strict-modules.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443406.885423,
+      "started_unix_seconds": 1797446789.18055,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -345,11 +345,11 @@
         "Audit.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.7901035,
+      "elapsed_seconds": 0.633756333,
       "exit_code": 0,
       "log": "verification/current/audit.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443569.880701,
+      "started_unix_seconds": 1797446937.703928,
       "stderr_bytes": 0,
       "stdout_bytes": 233029,
       "stream_layout": "stdout_then_stderr"
@@ -360,11 +360,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.014246834,
+      "elapsed_seconds": 0.013498417,
       "exit_code": 0,
       "log": "verification/current/rustc-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443570.678341,
+      "started_unix_seconds": 1797446938.344751,
       "stderr_bytes": 0,
       "stdout_bytes": 36,
       "stream_layout": "stdout_then_stderr"
@@ -375,11 +375,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.010016167,
+      "elapsed_seconds": 0.007745417,
       "exit_code": 0,
       "log": "verification/current/cargo-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443570.69313,
+      "started_unix_seconds": 1797446938.358819,
       "stderr_bytes": 0,
       "stdout_bytes": 36,
       "stream_layout": "stdout_then_stderr"
@@ -398,12 +398,12 @@
         "proof_records::"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.339853083,
+      "elapsed_seconds": 0.406253375,
       "exit_code": 0,
       "log": "verification/current/record-regressions.json",
-      "raw_log_sha256": "8ea45ad06df1a7da6de1c7055c9b8465302af6c6ec4567b55e40c8b49242a55e",
+      "raw_log_sha256": "6d061d6e2d2aa67c1e8cd2f25db83403652fd20025d06bf5cea7f73af03ea830",
       "result": "PASS",
-      "started_unix_seconds": 1797443570.703662,
+      "started_unix_seconds": 1797446938.366978,
       "stderr_bytes": 0,
       "stdout_bytes": 152,
       "stream_layout": "json_stdout_and_stderr"
@@ -414,11 +414,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.13947075,
+      "elapsed_seconds": 0.133310666,
       "exit_code": 0,
       "log": "verification/current/maintenance-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797443571.044125,
+      "started_unix_seconds": 1797446938.773899,
       "stderr_bytes": 0,
       "stdout_bytes": 26,
       "stream_layout": "stdout_then_stderr"
@@ -428,7 +428,7 @@
   "generated_artifact_sha256": {
     "README.md": "dfa06d1a1fb674300cd8a5dfb0a8683f73ee10bef40b6063e0c57c9f60bdaeb4",
     "axiom-audit.txt": "c540ec07959b8590e3c4891e05cf2c1d0600ad12bd9e2c33b95d0cb502e7bee1",
-    "theorems.json": "ff4aa143a57a2c4f1adcf1016178be05ad2313554724a60c8eb442f5412201ab"
+    "theorems.json": "c7e899dd88d513381547d43ad407e74971873d83457a096259af7f3b9ebd5b83"
   },
   "inventory_observation": {
     "path": "verification/current/inventory.json",
@@ -581,7 +581,7 @@
     "Zetesis/NativeWorkControl.lean": "e21bc4bc9d12130ef7f56b20b4270aff677e1ba414505d5b742f5235f1950f8d",
     "Zetesis/NegativeEligibility.lean": "19642232da0d78920f9a2a9ca2e120c2356692e0e176a08ba97f6dd334fec403",
     "Zetesis/NegativeHeads.lean": "8167d8b182fe903c5d477df2418beb37b9eed1411068f4c400e044d5c8d2b10b",
-    "Zetesis/NormalFerraris.lean": "0af2aad2f0144b0d6c7afd556ff74bed335a38f6448fe3da6e056ac2eeaa4300",
+    "Zetesis/NormalFerraris.lean": "641d0a6fe9044c1e026f279ab8850e20a4ecdb1f000063c3558aa100ecf83ea8",
     "Zetesis/NormalSupport.lean": "f3de26dca92bd0573393611b0c241ca5377fc6bbb48e74b245ec3717cd4e70c9",
     "Zetesis/NumericWitnessReplay.lean": "4b37ab01acd45e85e2cd66b6b0c2ea9fdae3038c64188ea7f506a7c77fd17698",
     "Zetesis/ObjectiveBounds.lean": "57f357f3e2eb99f15499509e134db56fb59c7cd9342df7d3219eae6b59679b2e",
@@ -646,7 +646,7 @@
     "Zetesis/Search.lean": "d1e62d304e2318d9e2f6dcad3ef01ed671a5c042af3a3275cd257651c7dc2f8b",
     "Zetesis/SeedSelections.lean": "bc3ab4562897bf6336d6ddab1834c94d9de1d50cd4244d5f5a4f7fc1e3f9d8d5",
     "Zetesis/SelectedProducerComparisons.lean": "c0b640cc6331bb35147950e8a98618b9ca06189ee9483b7e520875f71e36796e",
-    "Zetesis/Semantics.lean": "ea441fbcdd0d48e9a813cc17167fd3695e4d442aaee66a01f11b9bef213ded16",
+    "Zetesis/Semantics.lean": "dd02a6260aa4fa7c92e773580dbc706ec334a6b1ec14a81c267624e57f207918",
     "Zetesis/SharedRowCharges.lean": "e7112605798f299954c0048415980a13c29f0ec25130438634ab49fc4bd68538",
     "Zetesis/ShiftedSupport.lean": "d38d9ee6a701c68689b6c6884256d3a5e5f6adffe42033e2c766d03460ba6a96",
     "Zetesis/SignedHeadElements.lean": "98653a0d01452caa8383ad0549be3e720c4ca027944326f3c566474abee26275",
@@ -726,12 +726,12 @@
   ],
   "verification_log_sha256": {
     "verification/current/audit.log": "c540ec07959b8590e3c4891e05cf2c1d0600ad12bd9e2c33b95d0cb502e7bee1",
-    "verification/current/build.log": "907c879c53b0dd45edbcea18fa8a247b5df195a5e671aa1e4496cb4db48ae2a9",
+    "verification/current/build.log": "3a7c83882f98139f4f1a1c18e9b6b7663a4d44f556a58d0124974f18ae8a7fd7",
     "verification/current/cargo-version.log": "1aedaa9cce116919d39b1eb303a58865771582bc24fc259aa8e26cb212e0f59e",
     "verification/current/clean.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "verification/current/inventory.json": "48695d72318b7ff5db650d669a95942eab60f1d35dc10e293606f384163493c0",
+    "verification/current/inventory.json": "7654c6d0e9519e6ea0405c20bf0ac4f1f742c64e704fc819f0098884556d3536",
     "verification/current/maintenance-version.log": "319231474eaa5662183d78d04023e64b54b99efa2450ae4fea36988d22404a09",
-    "verification/current/record-regressions.json": "ea67c2d686073c2a92c96a8734ee65dcae86b8f33f6b23ea975850ffdfb1bbfb",
+    "verification/current/record-regressions.json": "9b97a5c89ce4447843d56b1c4cda2794c09eb5281c2bb69057bd656973c91b29",
     "verification/current/rustc-version.log": "4ad84f16acc2f3bdcfbc7b0788f1e74a4e649b962154a585b8f8d0b28eb0dd06",
     "verification/current/strict-modules.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "verification/current/version.log": "4762d596346ad354e28668de62b7eeae7de5d531b9a7b1c182ca59cfacd81bdd"

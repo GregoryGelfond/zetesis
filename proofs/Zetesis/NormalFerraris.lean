@@ -155,8 +155,8 @@ theorem reduct_rule (r : Semantics.Rule α) (M J : Atoms α) (hsub : Sub J M) :
       fun satisfies ⟨body, kept⟩ => satisfies body kept⟩
 
 /-- Closure and constraints together say that, for every applicable rule that
-    remains in the reduct, the positive body entails the head. This includes the
-    headless case explicitly. -/
+    remains in the normalized reduct, the positive body entails the head. This
+    includes the headless case explicitly. -/
 theorem reduct_model_iff_rules (P : Semantics.Program α) (M J : Atoms α) :
     Semantics.ReductModel P M J ↔
       ∀ r ∈ P, r.filter → Semantics.Body r J → Semantics.Remains r M → HeadHolds J r.head := by

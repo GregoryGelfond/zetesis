@@ -9472,77 +9472,77 @@
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 117,
+      "line": 127,
       "name": "Zetesis.Semantics.body_mono"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 121,
+      "line": 131,
       "name": "Zetesis.Semantics.consequence_mono"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 127,
+      "line": 137,
       "name": "Zetesis.Semantics.constraints_down"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 132,
+      "line": 142,
       "name": "Zetesis.Semantics.gamma_closed"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 136,
+      "line": 146,
       "name": "Zetesis.Semantics.gamma_le"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 140,
+      "line": 150,
       "name": "Zetesis.Semantics.stable_iff_gamma"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 157,
+      "line": 167,
       "name": "Zetesis.Semantics.remains_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 175,
+      "line": 185,
       "name": "Zetesis.Semantics.consequence_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 185,
+      "line": 195,
       "name": "Zetesis.Semantics.gamma_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 189,
+      "line": 199,
       "name": "Zetesis.Semantics.constraints_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 198,
+      "line": 208,
       "name": "Zetesis.Semantics.accepted_seed_in_carrier"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 205,
+      "line": 215,
       "name": "Zetesis.Semantics.accept_sound"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 218,
+      "line": 228,
       "name": "Zetesis.Semantics.stable_complete"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 230,
+      "line": 240,
       "name": "Zetesis.Semantics.accepted_seed_unique"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 239,
+      "line": 249,
       "name": "Zetesis.Semantics.stable_iff_exists_seed"
     },
     {
@@ -13088,7 +13088,7 @@
     "Zetesis/NativeWorkControl.lean": "e21bc4bc9d12130ef7f56b20b4270aff677e1ba414505d5b742f5235f1950f8d",
     "Zetesis/NegativeEligibility.lean": "19642232da0d78920f9a2a9ca2e120c2356692e0e176a08ba97f6dd334fec403",
     "Zetesis/NegativeHeads.lean": "8167d8b182fe903c5d477df2418beb37b9eed1411068f4c400e044d5c8d2b10b",
-    "Zetesis/NormalFerraris.lean": "0af2aad2f0144b0d6c7afd556ff74bed335a38f6448fe3da6e056ac2eeaa4300",
+    "Zetesis/NormalFerraris.lean": "641d0a6fe9044c1e026f279ab8850e20a4ecdb1f000063c3558aa100ecf83ea8",
     "Zetesis/NormalSupport.lean": "f3de26dca92bd0573393611b0c241ca5377fc6bbb48e74b245ec3717cd4e70c9",
     "Zetesis/NumericWitnessReplay.lean": "4b37ab01acd45e85e2cd66b6b0c2ea9fdae3038c64188ea7f506a7c77fd17698",
     "Zetesis/ObjectiveBounds.lean": "57f357f3e2eb99f15499509e134db56fb59c7cd9342df7d3219eae6b59679b2e",
@@ -13153,7 +13153,7 @@
     "Zetesis/Search.lean": "d1e62d304e2318d9e2f6dcad3ef01ed671a5c042af3a3275cd257651c7dc2f8b",
     "Zetesis/SeedSelections.lean": "bc3ab4562897bf6336d6ddab1834c94d9de1d50cd4244d5f5a4f7fc1e3f9d8d5",
     "Zetesis/SelectedProducerComparisons.lean": "c0b640cc6331bb35147950e8a98618b9ca06189ee9483b7e520875f71e36796e",
-    "Zetesis/Semantics.lean": "ea441fbcdd0d48e9a813cc17167fd3695e4d442aaee66a01f11b9bef213ded16",
+    "Zetesis/Semantics.lean": "dd02a6260aa4fa7c92e773580dbc706ec334a6b1ec14a81c267624e57f207918",
     "Zetesis/SharedRowCharges.lean": "e7112605798f299954c0048415980a13c29f0ec25130438634ab49fc4bd68538",
     "Zetesis/ShiftedSupport.lean": "d38d9ee6a701c68689b6c6884256d3a5e5f6adffe42033e2c766d03460ba6a96",
     "Zetesis/SignedHeadElements.lean": "98653a0d01452caa8383ad0549be3e720c4ca027944326f3c566474abee26275",
