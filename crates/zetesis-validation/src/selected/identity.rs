@@ -100,8 +100,9 @@ pub(crate) fn absolute(path: &Path) -> Result<PathBuf, Error> {
 ///
 /// # Errors
 /// Refuses a path whose absolute or canonical form is not UTF-8, a file
-/// that is not a regular file or is longer than `limit` bytes, a read that
-/// fails, and a length that changes while it is read.
+/// that is not a regular file (a FIFO without waiting for a writer) or is
+/// longer than `limit` bytes, a read that fails, and a length that changes
+/// while it is read.
 pub fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
     let requested = absolute(path)?;
     let canonical = std::fs::canonicalize(&requested).map_err(|source| io(&requested, source))?;
@@ -111,7 +112,7 @@ pub fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
             detail: "canonical path requires lossless UTF-8 representation",
         });
     }
-    let mut file = File::open(&canonical).map_err(|source| io(&canonical, source))?;
+    let mut file = open_without_waiting(&canonical).map_err(|source| io(&canonical, source))?;
     let metadata = file.metadata().map_err(|source| io(&canonical, source))?;
     if !metadata.is_file() {
         return Err(Error::Path {
@@ -144,6 +145,20 @@ pub fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
         inode,
         limit,
     })
+}
+
+/// `path` opened to read. On Unix the open does not wait for a writer, so
+/// that a FIFO reaches the opened handle's kind check instead of blocking.
+fn open_without_waiting(path: &Path) -> std::io::Result<File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use rustix::fs::OFlags;
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(OFlags::NONBLOCK.bits().cast_signed());
+    }
+    options.open(path)
 }
 
 /// Hash a bounded stream, then require its length to agree with both metadata

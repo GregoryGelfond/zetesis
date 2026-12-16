@@ -3,6 +3,7 @@
 //! solved is recorded apart from the one the command launched.
 
 use std::path::Path;
+use std::process::Command;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc;
 use std::time::Duration;
@@ -36,20 +37,43 @@ fn solvers(report: &Report) -> Vec<&Solver> {
         .collect()
 }
 
+/// How long a run that waits on nothing may take to return.
+const AT_ONCE: Duration = Duration::from_secs(5);
+
+/// What `measure` returns for `file`, run on its own thread so that a run
+/// that blocks fails the test by time instead of hanging it.
+fn measured_at_once(repository: Repository, file: String) -> Result<Report, Error> {
+    let (sender, receiver) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(repository.measure(&file));
+    });
+    receiver
+        .recv_timeout(AT_ONCE)
+        .expect("the run returns at once")
+}
+
+/// A run file of one round of the system `z`, whose command names
+/// `executable` by its path.
+fn naming_executable(executable: &Path) -> String {
+    format!(
+        "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"z\"\n\
+         command = ['{}', \"{{program}}\"]\nreads = \"none\"\n",
+        executable.display()
+    )
+}
+
+/// A FIFO at `path`: opening it to read waits for a writer.
+fn fifo(path: &Path) {
+    let made = Command::new("mkfifo").arg(path).status().unwrap();
+    assert!(made.success());
+}
+
 #[test]
 fn an_executable_that_is_not_a_regular_file_is_refused_before_the_run() {
     let repository = Repository::standard();
     // /dev/zero reads without end, so a read of it that is not refused
-    // never returns; the run has its own thread so that it fails by time.
-    let file = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"z\"\n\
-                command = [\"/dev/zero\", \"{program}\"]\nreads = \"none\"\n";
-    let (sender, receiver) = mpsc::channel();
-    std::thread::spawn(move || {
-        let _ = sender.send(repository.measure(file).map(|_| ()));
-    });
-    let refused = receiver
-        .recv_timeout(Duration::from_secs(5))
-        .expect("the run is refused at once");
+    // never returns.
+    let refused = measured_at_once(repository, naming_executable(Path::new("/dev/zero")));
     assert!(
         matches!(
             refused,
@@ -60,6 +84,33 @@ fn an_executable_that_is_not_a_regular_file_is_refused_before_the_run() {
         ),
         "{refused:?}"
     );
+}
+
+#[test]
+fn an_executable_that_is_a_fifo_is_refused_before_the_run() {
+    let repository = Repository::standard();
+    let path = repository.root().join("bin/z");
+    fifo(&path);
+    let refused = measured_at_once(repository, naming_executable(&path));
+    assert!(
+        matches!(
+            refused,
+            Err(Error::Executable {
+                error: selected::Error::Path { .. },
+                ..
+            })
+        ),
+        "{refused:?}"
+    );
+}
+
+#[test]
+fn an_executable_replaced_by_a_fifo_is_not_held_when_the_run_ends() {
+    let repository = Repository::standard();
+    repository.system("s", "rm \"$0\" && mkfifo \"$0\"");
+    let run = run_file("rounds = 1", &[("s", "none")]);
+    let report = measured_at_once(repository, run).unwrap();
+    assert!(!report.systems()[0].executable.held());
 }
 
 #[test]
