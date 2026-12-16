@@ -929,9 +929,8 @@ impl ParallelRegions {
         let root = Entry::new(root, CandidateKnowledge::default());
         let frontier = RegionFrontier::new(workers.get(), root)?;
         let inner = InnerDeques::new(workers.get())?;
-        // The coordinator's learned search would hold up the workers' start
-        // for its whole length, so only a walk that never engages lets it run;
-        // otherwise worker 0, which continues the coordinator's walk, does.
+        // The positive checks run on the calling thread with the coordinator's
+        // designation (`begin`), so none falls back to the thread's name.
         let mut scratch = NarrowingScratch::default();
         scratch.designate_small_walker(threshold.is_none());
         let completions = Arc::new(zetesis_ferraris::SmallSharedCompletion::default());
@@ -1434,9 +1433,14 @@ impl ParallelRegions {
             work: 0,
         };
         if self.threshold != Some(0) {
+            // The coordinator's learned search would hold up the workers'
+            // start for its whole length, so only a walk that never engages
+            // lets it run; otherwise worker 0, which continues the
+            // coordinator's walk, does.
+            let designated = self.threshold.is_none();
             self.coordinator = Some(CoordinatorCell::new(Arc::clone(&self.shared), |shared| {
                 Coordinator {
-                    workspaces: Workspaces::new(),
+                    workspaces: Workspaces::for_walker(shared, designated),
                     report: WorkerReport::for_walk(shared),
                     reported: SearchPhaseTimings::default(),
                 }
@@ -1983,15 +1987,7 @@ fn worker(
     let mut report = WorkerReport::for_walk(shared);
     let mut reported = SearchPhaseTimings::default();
     let mut search = SearchStatistics::default();
-    let mut workspaces = Workspaces::new();
-    workspaces.scratch.designate_small_walker(index == 0);
-    workspaces.scratch.note_small_objective(shared.objective);
-    workspaces
-        .scratch
-        .share_small_completions(Arc::clone(&shared.completions));
-    workspaces
-        .scratch
-        .yield_small_search_to(Arc::clone(&shared.frontier.termination.idle_waiters));
+    let mut workspaces = Workspaces::for_walker(shared, index == 0);
     // One lease serves this worker's consecutive regions, so the shared ledger
     // is locked about twice per grant rather than twice per region. It settles
     // before this worker steals or waits for another region and before it sends
@@ -2209,6 +2205,20 @@ impl Workspaces<'_> {
             filter: None,
             retired_knowledge: None,
         }
+    }
+
+    /// A walker's workspaces, its scratch set to the walk: running the
+    /// size-specialized learned search when `designated`, so no walker falls
+    /// back to its thread's name; told whether the walk optimizes; sharing
+    /// the walk's completions; and yielding to its idle peers.
+    fn for_walker(shared: &Shared, designated: bool) -> Self {
+        let mut workspaces = Self::new();
+        let scratch = &mut workspaces.scratch;
+        scratch.designate_small_walker(designated);
+        scratch.note_small_objective(shared.objective);
+        scratch.share_small_completions(Arc::clone(&shared.completions));
+        scratch.yield_small_search_to(Arc::clone(&shared.frontier.termination.idle_waiters));
+        workspaces
     }
 
     /// Reuse a retired child outside the deque lock and publish its actual

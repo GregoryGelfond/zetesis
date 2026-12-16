@@ -116,8 +116,10 @@ changes nothing.
 The first pull polls cancellation (on cancellation the walk stays `NotBegun`), installs the configuration, records
 `since` with zero work and enters `Unengaged`. With a threshold `T > 0` it creates the coordinator's cell; with `T = 0`
 it creates none and engages at once, before any step, which is the previous eager walk; with no threshold
-(`Engagement::Never`) the walk never engages. Each pull receives what it may still charge, `T` less the coordinator's
-work in earlier pulls. The threshold test is asked through a crate-internal test parameter of `propose_with`;
+(`Engagement::Never`) the walk never engages. The coordinator's walker runs the size-specialized learned search only in
+a walk that never engages, since one such search would hold up the workers' start for its whole length; the walk sets
+this, so the coordinator's work does not depend on the name of the thread that pulls. Each pull receives what it may
+still charge, `T` less the coordinator's work in earlier pulls. The threshold test is asked through a crate-internal test parameter of `propose_with`;
 production passes `charged ≥ remaining`, and the in-crate tests pass a predicate that answers after chosen steps, so a
 test can place engagement between two steps of one pull.
 
@@ -360,8 +362,9 @@ engagement is the same on every run: an immediate walk engages before its coordi
 threshold of one work only after its first charge; an engaged walk records work at or past its threshold; a threshold
 equal to a recorded engagement's work engages there, and one past it engages later; a walk whose whole work lies below
 its threshold never engages; and a leaf query that reaches the threshold engages the walk before its step ends, earlier
-than the same threshold under `QueryDivision::Never`. The default threshold is the engagement work per configured
-worker, and a walk under `Engagement::Never` reports no threshold.
+than the same threshold under `QueryDivision::Never`; and the same walk engages after the same work whether the thread
+that pulls it is named `main` or not. The default threshold is the engagement work per configured worker, and a walk
+under `Engagement::Never` reports no threshold.
 
 ## Measurement and acceptance
 

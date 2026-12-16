@@ -75,6 +75,16 @@ fn engaged_at(theory: &Theory, threshold: u64) -> u64 {
     engaged_dividing(theory, threshold, QueryDivision::default())
 }
 
+/// [`engaged_at`] on a thread named `name`.
+fn engaged_on_thread(name: &str, theory: Theory, threshold: u64) -> u64 {
+    std::thread::Builder::new()
+        .name(name.to_owned())
+        .spawn(move || engaged_at(&theory, threshold))
+        .unwrap()
+        .join()
+        .unwrap()
+}
+
 #[test]
 fn an_immediate_walk_engages_before_its_coordinator_charges_work() {
     let engaged =
@@ -89,6 +99,18 @@ fn an_immediate_walk_engages_before_its_coordinator_charges_work() {
 fn a_threshold_of_one_work_engages_after_the_coordinator_charges() {
     // Only a zero threshold starts the workers before the coordinator steps.
     assert!(engaged_at(&choices(8), 1) >= 1);
+}
+
+#[test]
+fn the_work_at_engagement_does_not_depend_on_the_threads_name() {
+    // A walker that no walk designates runs the size-specialized learned
+    // search only on a thread named `main`; a root of 300 open atoms is one
+    // that search reads.
+    let theory = choices(300);
+    assert_eq!(
+        engaged_on_thread("main", theory.clone(), 1),
+        engaged_on_thread("pull", theory, 1)
+    );
 }
 
 #[test]
