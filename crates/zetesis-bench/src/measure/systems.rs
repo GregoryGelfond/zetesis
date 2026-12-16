@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use zetesis_validation::process::{self, Capture, Invocation, StartError, Stop};
+use zetesis_validation::process::{self, Capture, Invocation, PendingChild, StartError, Stop};
 use zetesis_validation::selected::{self, FileSeal, MAX_EXECUTABLE_BYTES};
 
 use super::Error;
@@ -183,19 +183,36 @@ fn version_output(
                 error => refuse(error.to_string()),
             })?
             .into_parts();
+    settled(system, capture, pending)
+}
+
+/// The capture of `system`'s version command, its process given one more
+/// cleanup interval when it was left `pending`, when it ended with exit
+/// status 0.
+///
+/// # Errors
+/// A refusal for a process that could not be reaped or did not end with
+/// exit status 0, and [`Error::Cancelled`] for one the run's cancellation
+/// stopped.
+fn settled(
+    system: &System,
+    capture: Capture,
+    pending: Option<PendingChild>,
+) -> Result<Capture, Error> {
     if let Some(child) =
         pending.and_then(|child| child.retry(VERSION_LIMITS.cleanup_timeout).pending)
     {
-        return Err(refuse(format!(
-            "its process {} could not be reaped",
-            child.abandon()
-        )));
+        return Err(refused(
+            system,
+            format!("its process {} could not be reaped", child.abandon()),
+        ));
     }
     if capture.stop() == Stop::Cancelled {
         return Err(Error::Cancelled);
     }
     if !exited_zero(&capture) {
-        return Err(refuse(
+        return Err(refused(
+            system,
             "the command did not end with exit status 0".to_owned(),
         ));
     }
