@@ -19,8 +19,21 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
-git show "$earlier:proofs/theorems.json" > "$scratch/theorems.json"
-git show "$earlier:proofs/axiom-audit.txt" > "$scratch/axiom-audit.txt"
+# Each record must be a file that the comparison's reader admits by its
+# length before a byte of it is written.
+for name in theorems.json axiom-audit.txt; do
+    record="$earlier:proofs/$name"
+    if [ "$(git cat-file -t "$record")" != blob ]; then
+        printf 'Not a file: proofs/%s in %s\n' "$name" "$earlier" >&2
+        exit 1
+    fi
+    if ! scripts/maintenance.sh proof-file-admitted \
+        "$(git cat-file -s "$record")"; then
+        printf 'Not compared: proofs/%s in %s\n' "$name" "$earlier" >&2
+        exit 1
+    fi
+    git cat-file blob "$record" > "$scratch/$name"
+done
 scripts/maintenance.sh proof-preserved \
     --earlier-index "$scratch/theorems.json" \
     --earlier-audit "$scratch/axiom-audit.txt"

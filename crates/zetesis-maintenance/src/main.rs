@@ -107,6 +107,11 @@ enum Action {
     },
     /// Refuse a later proof record that loses an earlier record's theorem.
     ProofPreserved(Comparison),
+    /// Refuse a proof record file longer than the record readers admit.
+    ProofFileAdmitted {
+        /// The file's length in bytes.
+        bytes: u64,
+    },
     /// Validate a committed coverage floor.
     CoverageFloor {
         #[arg(long)]
@@ -343,6 +348,10 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             live_audit,
         } => proof_record(&proofs_dir, &record, live_audit.as_deref())?,
         Action::ProofPreserved(files) => proof_preserved(&files)?,
+        Action::ProofFileAdmitted { bytes } => {
+            proofs::Limits::default().admit_file(bytes)?;
+            Vec::new()
+        }
         Action::CoverageFloor { mode, path } => {
             let source = text(&path)?;
             Floor::parse(&source)?.admit(Mode::parse(&mode)?)?;

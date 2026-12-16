@@ -6,6 +6,7 @@ use crate::support::{
 };
 use serde_json::json;
 use std::{env, fs, os::unix::fs::PermissionsExt, path::Path};
+use zetesis_maintenance::proofs::Limits;
 
 /// What the command prints when it keeps the one theorem of a record.
 const KEPT: &str = "Proof preservation: PASS: 1 theorems kept; 0 by rename; 0 by axiom exception\n";
@@ -77,9 +78,23 @@ impl Repository {
     /// Run the script with `arguments`, out of reach of the host's git
     /// configuration and of any git state of the calling process.
     fn preserved(&self, arguments: &[&str]) -> Outcome {
+        self.shell(&["scripts/proofs-preserved.sh"], arguments)
+    }
+    /// Run the script with `arguments` where no file it writes may grow past
+    /// `bytes`: a longer write ends the writer.
+    fn preserved_writing_at_most(&self, bytes: usize, arguments: &[&str]) -> Outcome {
+        // `ulimit -f` counts blocks of 512 bytes in a POSIX shell and of 1024
+        // in bash; blocks of 1024 bytes keep the bound in both.
+        let blocks = (bytes / 1024).to_string();
+        let bounded = r#"ulimit -f "$1" && shift && exec /bin/sh scripts/proofs-preserved.sh "$@""#;
+        self.shell(&["-c", bounded, "sh", &blocks], arguments)
+    }
+    /// `/bin/sh` with `leading` and then `arguments`, in the repository, with
+    /// the built maintenance command.
+    fn shell(&self, leading: &[&str], arguments: &[&str]) -> Outcome {
         let mut command = Command::new("/bin/sh");
         command
-            .arg("scripts/proofs-preserved.sh")
+            .args(leading)
             .args(arguments)
             .current_dir(self.root());
         let result = isolated(&mut command)
@@ -218,6 +233,42 @@ fn a_commit_without_the_records_is_refused() {
         "{}",
         outcome.stderr
     );
+}
+#[test]
+fn a_record_that_is_no_file_is_refused() {
+    let repository = Repository::new();
+    repository.write("proofs/theorems.json/part", b"[]");
+    repository.write("proofs/axiom-audit.txt", b"");
+    repository.stage("proofs");
+    let earlier = repository.commit();
+    fs::remove_dir_all(repository.root().join("proofs")).unwrap();
+    repository.record("Zetesis.A.plain");
+    assert_eq!(
+        repository.preserved(&[&earlier]),
+        Outcome::failed(&format!("Not a file: proofs/theorems.json in {earlier}\n"))
+    );
+}
+#[test]
+fn an_oversized_record_is_refused_before_it_is_written() {
+    // No file the script writes may hold the record: extracting it would end
+    // the extracting git.
+    let limit = Limits::default().file_bytes;
+    for name in ["theorems.json", "axiom-audit.txt"] {
+        let repository = Repository::new();
+        repository.record("Zetesis.A.plain");
+        repository.write(&format!("proofs/{name}"), &vec![b' '; limit + 1]);
+        repository.stage("proofs");
+        let earlier = repository.commit();
+        repository.record("Zetesis.A.plain");
+        assert_eq!(
+            repository.preserved_writing_at_most(limit, &[&earlier]),
+            Outcome::failed(&format!(
+                "Maintenance: FAIL: file bytes exceeds {limit}\n\
+                 Not compared: proofs/{name} in {earlier}\n"
+            )),
+            "{name}"
+        );
+    }
 }
 #[test]
 fn a_missing_argument_prints_the_usage() {

@@ -186,8 +186,11 @@ scripts/proofs-preserved.sh <earlier-commit>
 
 The script resolves its argument once to a commit. It refuses, with exit
 status 2, an argument that names none: an empty argument would otherwise read
-the staging index. It reads that commit's two files with `git show` and compares
-them with the working tree's records, rename map and exception list through the
+the staging index. It extracts that commit's two records only when each is a
+file that the `proof-file-admitted` command admits by its length, so a record
+that is no file, or longer than the comparison reads of one file (64 MiB), is
+refused with exit status 1 before a byte of it is written. It compares them
+with the working tree's records, rename map and exception list through the
 `proof-preserved` command. The operation is a pure function of six file
 contents. It does not run Lean, and it does not compare statements: a theorem
 restated under its old name passes. `scripts/check.sh proofs` does not run it,
