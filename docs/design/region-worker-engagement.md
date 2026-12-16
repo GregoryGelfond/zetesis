@@ -32,6 +32,10 @@ the delay forced to zero and to never at 14, 540 comparisons in all. At one work
 one and repeats between runs. Answer families are compared after decoding the JSON stream's interned atoms to names; an optimization's
 schedule receipts vary between runs at many workers before and after the change and are not compared.
 
+The work rule was checked against the delay of wall time on 27 programs, 18 corpus cells and nine generated outside
+the corpus, at 1, 2, 3, 8 and 14 threads: each program's count of answer sets, and the sorted family the solver prints
+(for an optimization, the optimal answer sets), 270 comparisons with no difference and no incomplete run.
+
 ## Problem
 
 `ParallelRegions` (`parallel_regions.rs`), the formula route's CPU region search for more than one worker and the
@@ -352,9 +356,10 @@ region in deque 0, and asserts that it answered. The caller's counters are compa
 after the workers have joined.
 
 The engagement point is tested through the public interface, without a clock, since the coordinator's work before
-engagement is the same on every run: an engaged walk records work at or past its threshold; a threshold equal to a
-recorded engagement's work engages there, and one past it engages later; a walk whose whole work lies below its
-threshold never engages; and a leaf query that reaches the threshold engages the walk before its step ends, earlier
+engagement is the same on every run: an immediate walk engages before its coordinator charges any work, and a
+threshold of one work only after its first charge; an engaged walk records work at or past its threshold; a threshold
+equal to a recorded engagement's work engages there, and one past it engages later; a walk whose whole work lies below
+its threshold never engages; and a leaf query that reaches the threshold engages the walk before its step ends, earlier
 than the same threshold under `QueryDivision::Never`. The default threshold is the engagement work per configured
 worker, and a walk under `Engagement::Never` reports no threshold.
 
