@@ -8,6 +8,9 @@ use serde::Deserialize;
 /// The folder of batch files, relative to the repository root.
 pub const BATCHES: &str = "corpus/batches";
 
+/// The batch that lists every live id (ruling 0018, rule 10).
+pub(crate) const COMPREHENSIVE: &str = "comprehensive";
+
 /// The batch file format this reader accepts. Version 1's profile bounded a
 /// solver process; version 2's bounds a case of a library run.
 const SCHEMA: u32 = 2;

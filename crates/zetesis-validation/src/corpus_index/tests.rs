@@ -6,7 +6,8 @@
 use std::path::{Path, PathBuf};
 
 use super::{
-    Error, INDEX_PATH, Index, Origin, Registration, Source, add, check, check_with, parse, retire,
+    Error, INDEX_PATH, Index, Origin, Registration, Source, Summary, add, check, check_with, parse,
+    retire,
 };
 
 const DOMAIN: &str = "corpus/domains/colouring/variant-01.lp";
@@ -80,6 +81,22 @@ fn ids(root: &Path) -> Vec<String> {
         .collect()
 }
 
+/// [`check`], once the batch `comprehensive` lists every live id of the
+/// committed registry, as a maintainer lists them after `add` or `retire`.
+fn check_listed(root: &Path) -> Result<Summary, Error> {
+    let batch = serde_json::json!({
+        "schema_version": 2, "description": "every live id",
+        "profile": {"deadline_seconds": 1, "answer_bytes": 1},
+        "ids": ids(root)
+    });
+    put(
+        root,
+        "corpus/batches/comprehensive.json",
+        &batch.to_string(),
+    );
+    check(root)
+}
+
 // The headers are read by the corpus reader, which this crate cannot name:
 // `zetesis-corpus check`, run on the committed corpus by that crate's tests,
 // judges them. This crate's older reader does not read every claim the
@@ -106,7 +123,7 @@ fn add_names_a_program_by_its_path_inside_the_corpus() {
 #[test]
 fn check_accepts_the_index_that_add_wrote() {
     let directory = registered();
-    let summary = check(directory.path()).expect("the written index is current");
+    let summary = check_listed(directory.path()).expect("the written index is current");
     assert_eq!((summary.entries, summary.files, summary.retired), (2, 3, 0));
 }
 
@@ -114,7 +131,7 @@ fn check_accepts_the_index_that_add_wrote() {
 fn an_edited_program_keeps_its_id() {
     let directory = registered();
     append(directory.path(), STANDALONE, "q :- not p.\n");
-    check(directory.path()).expect("the edited program passes");
+    check_listed(directory.path()).expect("the edited program passes");
     assert_eq!(ids(directory.path())[1], "standalone/parity/variant-01");
 }
 
@@ -261,7 +278,7 @@ fn check_accepts_the_index_a_replacement_wrote() {
     let directory = registered();
     let renamed = move_parity(directory.path(), MOVED);
     replace_parity(directory.path(), renamed);
-    assert!(check(directory.path()).is_ok());
+    assert!(check_listed(directory.path()).is_ok());
 }
 
 /// The second place the parity program moves to.
@@ -327,7 +344,7 @@ fn a_replacement_can_itself_be_retired() {
         "withdrawn",
     )
     .expect("retired");
-    assert!(check(directory.path()).is_ok());
+    assert!(check_listed(directory.path()).is_ok());
 }
 
 #[test]
@@ -340,7 +357,7 @@ fn retire_accepts_an_id_whose_program_is_gone() {
         "withdrawn",
     )
     .expect("retired");
-    assert!(check(directory.path()).is_ok());
+    assert!(check_listed(directory.path()).is_ok());
 }
 
 /// A tree with both programs registered, the standalone one with the
@@ -634,7 +651,7 @@ fn check_accepts_a_batch_of_live_ids() {
             "profile": {"deadline_seconds": 1, "answer_bytes": 1},
             "ids": ["standalone/parity/variant-01"]}"#,
     );
-    assert!(check(directory.path()).is_ok());
+    assert!(check_listed(directory.path()).is_ok());
 }
 
 #[test]

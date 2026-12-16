@@ -161,6 +161,42 @@ read bytes; executable reads admit 256 MiB each. These bounds do not describe RS
 Synthetic producer controls exercise real bounded child ownership and publication
 failure paths with declared stand-ins, and make no claim of Lean acceptance.
 
+## Compare with an earlier proof record
+
+`proofs::preservation::preserved` decides whether a later theorem index and
+axiom audit keep every theorem of an earlier pair. Each earlier qualified name
+must be in the later index, or reach one through
+[proofs/renames.json](../../proofs/renames.json), an object from each retired
+name to its successor. There the theorem may depend only on its earlier axioms
+and on those that
+[proofs/axiom-exceptions.json](../../proofs/axiom-exceptions.json) admits for
+it: an array of `{"name", "axioms", "reason"}` entries, each naming a theorem of
+the later index with a reason that is not blank. A later theorem stands for
+one earlier theorem only: a renamed theorem is lost when another earlier
+theorem has, or by rename reaches, the same later name. Added theorems, moved
+declarations and dropped axioms lose nothing. A refusal counts the lost
+theorems and names each once, those lost at one later name on one line. A
+record that names a theorem twice, in its index or in its audit, is refused as
+malformed input, and so is an axiom list with a field that is not a qualified
+name, such as `[propext,]` or `[]`.
+
+```sh
+scripts/proofs-preserved.sh <earlier-commit>
+```
+
+The script resolves its argument once to a commit. It refuses, with exit
+status 2, an argument that names none: an empty argument would otherwise read
+the staging index. It extracts that commit's two records only when each is a
+file that the `proof-file-admitted` command admits by its length, so a record
+that is no file, or longer than the comparison reads of one file (64 MiB), is
+refused with exit status 1 before a byte of it is written. It compares them
+with the working tree's records, rename map and exception list through the
+`proof-preserved` command. The operation is a pure function of six file
+contents. It does not run Lean, and it does not compare statements: a theorem
+restated under its old name passes. `scripts/check.sh proofs` does not run it,
+because that gate checks one commit and names no earlier one; run it on a proof
+branch against the commit the branch started from.
+
 ## Current manual libraries
 
 `book::select` reads one bounded Cargo JSON stream, requires successful completion

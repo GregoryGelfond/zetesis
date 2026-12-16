@@ -124,6 +124,18 @@ fn links_inside_code_are_not_checked() {
 }
 
 #[test]
+fn a_link_inside_double_backtick_code_is_not_checked() {
+    checked("README.md", "Inline ``[span](gone.md)`` code.\n", &[]).unwrap();
+}
+
+#[test]
+fn a_link_after_a_backtick_run_left_open_is_not_checked() {
+    // The pair may close on the next line of the paragraph.
+    let document = "Code `` opens [span](gone.md)\nand closes ``.\n";
+    checked("README.md", document, &[]).unwrap();
+}
+
+#[test]
 fn links_to_other_sites_are_not_checked() {
     let document = "[site](https://example.org/gone) and [mail](mailto:someone@example.org)\n";
     checked("README.md", document, &[]).unwrap();

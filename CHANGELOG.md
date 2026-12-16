@@ -44,12 +44,28 @@ Notable changes by release. Versions follow Semantic Versioning.
   yet print; each process's report says so. It knows the executable that
   solved only when zetesis's document names it (`--stats`), and runs a
   system's version command on the executable its command launches.
+- `zetesis-corpus check`, a developer tool, refuses a corpus whose batch
+  `comprehensive` is absent or does not list every live id (ruling 0018,
+  rule 10). A test of the corpus tool held this rule before.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.
 
 ### Fixed
 
+- At one worker thread, the number of candidate regions a walk visits no
+  longer depends on machine speed or load: elapsed time no longer holds
+  back the size-specialized learned search, or the root probe that may
+  follow a search that spends its allowance. The learned search reads the
+  first region offered to it that its other conditions admit. Under
+  steering, a probe follows a spent search unless the learned search's
+  yield is at or above `SmallPolicy::steer_yield` (under a yield gate the
+  yield starts at 100 percent), the walk is steering toward a completion
+  found, or a remembered completion lies in the region. A search that
+  stops for an idle parallel peer is not followed by a probe, and
+  `SmallStatistics::yielded`, not `learned_exhausted`, counts it.
+  `SmallPolicy::amortize`, its `amortize` key in `ZETESIS_SMALL_REGIONS`,
+  and `SmallStatistics::deferred` are removed.
 - An interrupted optimization run now prints its incumbent model.
 
 ## 0.9.0 — 2026-11-30

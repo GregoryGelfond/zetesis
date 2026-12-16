@@ -822,7 +822,116 @@ is answered by that section's finding 1: the charge is new and intended.
 Review counts for this branch: 271 caught, 3 slipped so far.
 
 
-## 24. `perf/clingo6-lessons/wp-01-bench-model`
+## 23. `perf/clingo6-lessons/wp-01-corpus-rule-10`
+
+- Rule 10 of ruling 0018 as ruled, and `zetesis-corpus check` holding the
+  batch `comprehensive` to the live ids.
+- One review, of `2262d197e`: 3 P2, 2 P3. No must-fix, so no re-review.
+- P2, the ruling's consequences still asked for historical panel positions
+  and for an owner's exception: fixed; they now state rule 10.
+- P2, rule 5 still named an `unqualified` status that rule 10 removes:
+  fixed.
+- P2, rule 10 asks a run to name its commit and the report of
+  `zetesis-corpus test --json` names none: recorded as implementation note 4
+  of the ruling; the field comes with the bench's build record.
+- P3, the refusal said "it lists every live id" of a batch that does not:
+  fixed to "it must list every live id".
+- P3, the test of the ten named ids accepted a wrong list and a wrong count:
+  fixed; it compares the whole line.
+- The five findings are counted as caught.
+
+Review counts for this branch: 276 caught, 3 slipped so far.
+
+
+## 24. `perf/clingo6-lessons/wp-02-work-not-clock`
+
+- The small leaf's learned search and its root probe no longer read the
+  clock, so at one worker thread the regions a walk visits no longer depend
+  on machine speed or load.
+- One review, of `fc727e10b`: 2 P2, 2 P3. No must-fix, so no re-review.
+- P2, a search that stopped for an idle peer counted as spent, so a root
+  probe could follow it instead of sharing work: fixed; the search's outcome
+  tells a yield from a spent allowance, only a spent search can be followed
+  by a probe, and `SmallStatistics::yielded` counts the yield.
+- P2, `docs/0.10.0/api-changes.md` records neither the acceptance nor the
+  migration for the removed `SmallPolicy::amortize` and
+  `SmallStatistics::deferred` (ruling 0016): fixed; the owner accepted the
+  removal and the record states it with the migration.
+- P3, the test of the adapted size gave it a region that narrowing never
+  sends to the learned search: fixed; a test through the public narrowing
+  refutes an admitted region, sees a wider one read, and fails when the
+  verdict is not applied.
+- P3, the changelog promised a root probe after each spent search: fixed; it
+  states that elapsed time no longer holds back an otherwise eligible probe,
+  and names what still does.
+- The four findings are counted as caught.
+
+Review counts for this branch: 280 caught, 3 slipped so far.
+
+## 25. `perf/clingo6-lessons/proofs-01-readers-path`
+
+- A comparison of the proof records of two commits that refuses a lost
+  theorem, and a page that gives the proof library one order of reading.
+- One review, of `b490af7fb`: 1 must-fix, 7 P2.
+- P1, two earlier theorems could resolve to one later theorem and both count
+  as kept: fixed in `34ea84dac`; the resolution is one to one, and a renamed
+  theorem whose later name another earlier theorem has or reaches is a named
+  loss.
+- P2, a theorem name repeated in an axiom audit was collapsed to its last
+  entry: fixed in `14dc42d2e`; a name repeated in the index or in the audit
+  of either record is refused.
+- P2, `scripts/proofs-preserved.sh` with an empty argument read the staging
+  index, so a missing baseline could pass: fixed in `5d5750115`; the script
+  resolves its argument once to a commit, and its paths are tested in a
+  scratch repository.
+- P2, a link without its opening bracket and a link inside inline code each
+  placed a module in a chapter: fixed in `1ebfaeac9`; a module is placed by a
+  complete link outside inline code.
+- P2, for arbitrary constraints form 5 cited
+  `ConstrainedPositive.stable_iff_frozen_least`, a theorem about one candidate
+  and a positive presentation of its frozen reduct: fixed in `d3072f181`; the
+  row cites `ConstrainedPositive.positive_stable_iff`, which states its claim
+  for constraints `¬F` of any formulas `F`.
+- P2, form 6 did not say that its theorem has no head that is a disjunction:
+  fixed in `d3072f181`; the row gives the grammar of the theorem's producers.
+- P2, form 9 did not say that its definitions are one layer over base atoms:
+  fixed in `d3072f181`.
+- P2, the chapter on the search said that a complete search establishes the
+  world view: fixed in `d3072f181`; a complete walk establishes the members
+  of its class, and the world view needs candidates that hold every answer
+  set.
+- With the fixes, every other row and chapter paragraph of the page was
+  compared with the statements of its theorems; forms 4, 7 and 10 and the
+  chapters on classes of programs, kept consequences, constructs, grounding
+  and stored data were restated (`d3072f181`). The three modules that the
+  page kept under "Not placed" form chapter 9, and a heading without a
+  number takes no modules (`11a070f8f`).
+- The eight findings are counted as caught.
+- Re-review, of `03f734b41`, since the first had a must-fix: 1 must-fix,
+  4 P2, 1 P3. The stop rule holds: no third review.
+- P1, the test fixtures' git inherited the caller's `GIT_*` variables, so a
+  test run from a hook could write into the caller's repository: fixed in
+  `3fd49f484`; one helper clears them for every fixture command.
+- P2, theorems renamed to one later name were each reported with a copy of
+  the whole group: fixed in `bb36bd9fd`; the group is one loss, and the
+  count is the number of its theorems.
+- P2, an axiom list with an empty field, as `[propext,]`, was accepted:
+  fixed in `f37cbbad5`; each field has the shape of a name.
+- P2, `scripts/proofs-preserved.sh` wrote an earlier record to disk before
+  its length was checked: fixed in `00365a119`; the script checks that the
+  record is a file and admits its length through the tool's own limit
+  before it extracts it.
+- P2, a link inside a code span of two backticks placed a module: fixed in
+  `065fc5714`; a run of backticks closes at a run of equal length, and a
+  chapter line with a run it does not close is refused.
+- P3, form 6 omitted a choice written `¬a ∨ a`: fixed in `8799fe727`.
+- The Source column was checked against the cited papers; five cells now
+  name the papers that cover what the first citation does not.
+- The six findings are counted as caught.
+
+Review counts for this branch: 294 caught, 3 slipped so far.
+
+## 26. `perf/clingo6-lessons/wp-01-bench-model`
 
 - Step 1 of the bench: `zetesis-bench measure FILE` runs a run file's
   systems over a corpus batch and writes one report.
@@ -916,3 +1025,7 @@ Review counts for this branch: 271 caught, 3 slipped so far.
   has no 32-bit target.
 - P3, an `os-release` value was read without its shell quoting: fixed in
   `d44f3acb4`; it is read as the shell word os-release(5) writes.
+- The thirty findings of the two reviews are counted as caught. The stop
+  rule holds: no third review.
+
+Review counts for this branch: 324 caught, 3 slipped so far.
