@@ -15,6 +15,17 @@ Notable changes by release. Versions follow Semantic Versioning.
   such as `perfect(N) :- N = 1..n, N = #sum{ D : divides(D,N) }.` is
   admitted. It was refused as unsafe unless a positive atom bound the
   variable.
+- `zetesis-bench measure FILE`, a developer tool, runs one TOML run file
+  (`bench/panel.toml`): a corpus batch, its rounds and its systems, each a
+  command with `{program}` for the case's program and a reader
+  (`zetesis-json`, `clingo-json` or `none`). Each process runs in a private
+  directory holding the case's files; its output is read with the system's
+  exit statuses after the child is reaped, and one versioned JSON report
+  (`zetesis-bench-report`, version 1) records every process and the identity
+  of the host, the tool, each executable and each file. Each executable is
+  sealed before the run and again when it ends; a system whose executable
+  changed has its measurements unavailable. It replaces `zetesis-bench run`
+  in a later version; see `docs/0.10.0/bench.md`.
 
 ### Compatibility and limits
 
@@ -27,6 +38,12 @@ Notable changes by release. Versions follow Semantic Versioning.
   developer tool, judges each corpus program's contract. Its types leave
   `zetesis_cli::testing`, a break accepted for 0.10.0; see
   `docs/0.10.0/api-changes.md`.
+- `zetesis-bench measure` does not yet measure peak memory, judge contracts,
+  pair a system with its reference or accept `claim = true`, and it does not
+  check the route a zetesis document reports, which zetesis's JSON does not
+  yet print; each process's report says so. It knows the executable that
+  solved only when zetesis's document names it (`--stats`), and runs a
+  system's version command on the executable its command launches.
 - `zetesis-corpus check`, a developer tool, refuses a corpus whose batch
   `comprehensive` is absent or does not list every live id (ruling 0018,
   rule 10). A test of the corpus tool held this rule before.

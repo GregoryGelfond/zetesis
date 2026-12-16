@@ -5,7 +5,8 @@
 //! reaches its files through its own alias of [`Files`].
 
 use crate::digest::sha256;
-use std::io::{self, Read};
+use crate::files::{self, Refusal};
+use std::io;
 use std::marker::PhantomData;
 use std::path::{Component, Path, PathBuf};
 
@@ -77,22 +78,16 @@ impl<E: Failure> Files<E> {
         Ok(actual)
     }
 
-    /// The bytes of the regular file at `path`, at most `maximum` of them,
-    /// whose excess is refused as `resource`.
+    /// The bytes of the regular file at `path`, at most `maximum` of them
+    /// ([`files::read`]), whose excess is refused as `resource`.
     pub(crate) fn read(path: &Path, maximum: usize, resource: E::Resource) -> Result<Vec<u8>, E> {
-        let file = std::fs::File::open(path).map_err(|source| E::io(path, source))?;
-        let metadata = file.metadata().map_err(|source| E::io(path, source))?;
-        if !metadata.is_file() {
-            return Err(E::irregular(path));
-        }
-        E::ceiling(resource, u128::from(metadata.len()), maximum)?;
-        let cap = u64::try_from(maximum).unwrap_or(u64::MAX).saturating_add(1);
-        let mut bytes = Vec::new();
-        file.take(cap)
-            .read_to_end(&mut bytes)
-            .map_err(|source| E::io(path, source))?;
-        E::ceiling(resource, bytes.len() as u128, maximum)?;
-        Ok(bytes)
+        files::read(path, maximum).map_err(|error| match error {
+            files::Error::Io(source) => E::io(path, source),
+            files::Error::Refused(Refusal::Irregular) => E::irregular(path),
+            files::Error::Refused(Refusal::Oversized { observed, .. }) => {
+                E::limit(resource, observed, maximum)
+            }
+        })
     }
 }
 

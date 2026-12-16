@@ -3,6 +3,7 @@
 use clap::Parser;
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{Completion, Options, Report, run_with_diagnostics};
+use zetesis_validation::answers::{Limits, native_json};
 
 fn solve(source: &str, arguments: &[&str]) -> (Report, String) {
     let options =
@@ -299,29 +300,34 @@ fn a_stopped_tie_pass_reports_its_proved_optimum_to_people() {
     assert!(!text.contains("OPTIMUM FOUND"), "{text}");
 }
 
-#[test]
-fn a_stopped_tie_pass_reports_its_proved_optimum_in_json() {
+/// The JSON document of a run whose strict pass proved the optimum and
+/// whose tie pass a candidate limit then stopped.
+fn stopped_tie_pass_document() -> Vec<u8> {
     let strict = strict_candidates();
     let options = Options::try_parse_from(["zetesis"].into_iter().chain(SERIAL)).unwrap();
     let mut config = zetesis_cli::PublicationConfig::from(&options);
     tie_pass_cut_short(&mut config.solve, strict);
-    let mut output = Vec::new();
-    crate::support::prepared::formula(
-        PAIRS,
-        &config,
-        &mut zetesis_cli::JsonRenderer::new(
-            &mut output,
-            options.resources().json_record_bytes(),
-            options.resources().formula_limits().theory.max_atoms,
-        ),
-        &mut Vec::new(),
-        &Cancellation::default(),
-    )
-    .unwrap();
-    let document: serde_json::Value = serde_json::from_slice(&output).unwrap();
+    crate::support::prepared::json(PAIRS, &options, &config)
+}
+
+#[test]
+fn a_stopped_tie_pass_reports_its_proved_optimum_in_json() {
+    let document: serde_json::Value = serde_json::from_slice(&stopped_tie_pass_document()).unwrap();
     let outcome = &document["outcome"];
     assert_eq!(outcome["status"], "incomplete");
     assert_eq!(outcome["coverage"], "partial");
     assert_eq!(outcome["optimization"]["optimal"], true);
     assert!(outcome["interruption"].is_object(), "{outcome}");
+}
+
+// The bench reads the document of a stopped run through this reader.
+#[test]
+fn a_stopped_tie_pass_document_is_read_as_its_stop() {
+    let stop = native_json::stopped(&stopped_tie_pass_document(), Limits::default());
+    assert_eq!(
+        stop.unwrap(),
+        native_json::Stopped::Interrupted {
+            code: "candidate_limit".into()
+        }
+    );
 }

@@ -1,7 +1,7 @@
 [package]
 name = "zetesis-bench"
 version.workspace = true
-description = "Measure zetesis on its benchmark suite, beside clingo when there is one, and compare saved runs."
+description = "Measure ASP systems on a corpus batch, or zetesis on its benchmark suite, and compare saved runs."
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -10,12 +10,16 @@ publish = false
 [dependencies]
 zetesis-backend = { workspace = true, features = ["clap"] }
 zetesis-presentation = { workspace = true, features = ["clap"] }
+zetesis-corpus.workspace = true
 zetesis-validation.workspace = true
 clap.workspace = true
+serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+toml = { workspace = true, features = ["std", "serde", "parse"] }
 
 [dev-dependencies]
-tempfile.workspace = true
 zetesis-test-support.workspace = true
 
 [[bin]]

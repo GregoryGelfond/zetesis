@@ -9,6 +9,7 @@ mod digest;
 mod phase;
 mod stage;
 pub mod examples;
+pub mod files;
 pub mod performance;
 pub mod process;
 pub mod residual_evidence;

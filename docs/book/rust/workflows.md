@@ -74,6 +74,8 @@ reported answer contracts; it is not a proof for every admitted program.
 The [validation reference](../reference/validation.md) describes those separate
 obligations.
 
-`zetesis-bench` links no solver or GPU crate:
-it measures the `zetesis` executable it is given, so corpus measurements and
-saved-report comparison are the same whichever build of `zetesis` they measure.
+`zetesis-bench` times no solver in process and links no GPU crate:
+it measures the executables it is given as child processes, so corpus
+measurements and saved-report comparison are the same whichever build of
+`zetesis` they measure. It links the solver crates through `zetesis-corpus`,
+whose report publication it shares with the corpus runner.

@@ -4,7 +4,7 @@ use super::{
 };
 use crate::{
     process,
-    selected::{self, identity},
+    selected::{self, MAX_EXECUTABLE_BYTES, identity},
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::{ffi::OsString, path::Path, time::Duration};
@@ -60,9 +60,9 @@ pub(super) fn run(request: &Request, cancelled: &AtomicBool) -> Result<Report, E
         return Err(Error::InvalidLimits);
     }
     // Primary binaries are read incrementally by the maintained identity owner.
-    let executable = identity::seal(&request.executable, EXECUTABLE_BYTES)
+    let executable = identity::seal(&request.executable, MAX_EXECUTABLE_BYTES)
         .map_err(|error| Error::Identity(error.to_string()))?;
-    let mut executables = identity::Executables::new(&executable, EXECUTABLE_BYTES);
+    let mut executables = identity::Executables::new(&executable, MAX_EXECUTABLE_BYTES);
     let directory = tempfile::tempdir().map_err(Error::Io)?;
     for fixture in &FIXTURES {
         std::fs::write(directory.path().join(fixture.name), fixture.source).map_err(Error::Io)?;
@@ -130,9 +130,6 @@ pub(super) fn run(request: &Request, cancelled: &AtomicBool) -> Result<Report, E
         input_cleanup_failure,
     })
 }
-
-/// The largest executable a check seals.
-const EXECUTABLE_BYTES: usize = 256 * 1024 * 1024;
 
 /// Settle the executable a passing `attempt`'s statistics name, refusing its
 /// evidence when the settlement does.
