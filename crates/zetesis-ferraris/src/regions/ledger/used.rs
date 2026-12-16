@@ -1,4 +1,12 @@
-//! One optional Used capture, borrowing the existing conflict allowance.
+//! One optional Used capture attempt and its work allowance.
+//!
+//! The allowance counts visits: reads or writes the caller's Meter admits.
+//! Every attempt receives the whole `conflict_work` when it begins. Each visit
+//! of the attempt (both resets, both replays, the reason log, the core and its
+//! retention) is charged once to that allowance and once to the caller's
+//! Meter; a visit the spent allowance refuses declines the attempt, and what
+//! the attempt leaves unspent ends with it. The tier is charged the attempt,
+//! never its visits, so no attempt spends what a later attempt receives.
 //!
 //! The caller first resets/replays the original classical closure WITHOUT a
 //! log, and only its contradiction permits `allocate`. The logged replay uses
@@ -21,6 +29,7 @@ mod tests;
 /// module, never a public source of certified assumptions or ledger rows.
 #[must_use]
 pub(in crate::regions) struct UsedCapture {
+    /// The visits this attempt may still spend.
     pub(in crate::regions) remaining: u64,
     pub(in crate::regions) peak: u128,
     pub(in crate::regions) byte_limit: u128,
@@ -211,7 +220,7 @@ impl Ledger {
         self.conflict_attempts += 1;
         counts.attempts += 1;
         Ok(Some(UsedCapture {
-            remaining: std::mem::take(&mut self.conflict_remaining),
+            remaining: self.conflict_allowance(),
             peak: 0,
             byte_limit: u128::from(limits.conflict_event_bytes),
             width,
@@ -244,7 +253,6 @@ impl Ledger {
                 None => Ok(Retained::Declined),
             }
         })();
-        self.conflict_remaining = capture.remaining;
         self.peak_bytes = self
             .peak_bytes
             .max(capture.baseline + capture.peak)

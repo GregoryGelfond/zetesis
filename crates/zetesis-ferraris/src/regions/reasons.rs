@@ -81,9 +81,9 @@ impl<E> From<MeterBytesError> for Refusal<E> {
     }
 }
 
-/// Borrows the existing event allowance, caller Meter and temporary-peak receipt.
+/// Borrows the attempt's allowance, caller Meter and temporary-peak receipt.
 /// This owns neither a new work counter nor a ledger. The enclosing attempt
-/// settles remaining/peak on every outcome and alone refunds the Meter.
+/// settles its peak on every outcome and alone refunds the Meter.
 pub(super) struct Event<'a, 'q, Q: Quota + ?Sized> {
     work: &'a mut Meter<'q, Q>,
     remaining: &'a mut u64,
