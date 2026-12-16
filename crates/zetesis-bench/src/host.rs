@@ -288,13 +288,50 @@ fn first_line(text: &str) -> Option<String> {
     (!line.is_empty()).then(|| line.to_owned())
 }
 
-/// The value of `key` in an `os-release` file, its quotes removed.
+/// The value of `key` in an `os-release` file, read as the shell word
+/// os-release(5) writes; absent when it is empty or not such a word.
 fn os_release(text: &str, key: &str) -> Option<String> {
     text.lines().find_map(|line| {
         let value = line.strip_prefix(key)?.strip_prefix('=')?;
-        let value = value.trim().trim_matches('"');
-        (!value.is_empty()).then(|| value.to_owned())
+        shell_word(value.trim()).filter(|value| !value.is_empty())
     })
+}
+
+/// The text of one shell word, as os-release(5) admits it: between single
+/// quotes, as written; between double quotes, with the backslash taken off
+/// before `$`, `"`, `\` and `` ` ``; bare, with the backslash taken off
+/// before any character. A word that opens a quote it does not close is
+/// none.
+fn shell_word(written: &str) -> Option<String> {
+    let between = |quote| written.strip_prefix(quote)?.strip_suffix(quote);
+    if let Some(text) = between('\'') {
+        Some(text.to_owned())
+    } else if let Some(text) = between('"') {
+        Some(unescaped(text, |next| {
+            matches!(next, '$' | '"' | '\\' | '`')
+        }))
+    } else if written.starts_with(['\'', '"']) {
+        None
+    } else {
+        Some(unescaped(written, |_| true))
+    }
+}
+
+/// `text` with the backslash taken off before each character `escaped`
+/// admits.
+fn unescaped(text: &str, escaped: impl Fn(char) -> bool) -> String {
+    let mut decoded = String::with_capacity(text.len());
+    let mut characters = text.chars().peekable();
+    while let Some(character) = characters.next() {
+        match characters.peek() {
+            Some(&next) if character == '\\' && escaped(next) => {
+                decoded.push(next);
+                characters.next();
+            }
+            _ => decoded.push(character),
+        }
+    }
+    decoded
 }
 
 /// The value of the first `name : value` line of `/proc/cpuinfo` whose

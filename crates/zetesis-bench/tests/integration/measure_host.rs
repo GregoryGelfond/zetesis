@@ -210,6 +210,47 @@ fn each_mac_output_that_cannot_be_read_is_absent_as_tabled() {
     assert_rows(rows.map(|(row, probes, expected)| (row, probes.host(), expected)));
 }
 
+/// The system's name that an `os-release` of the one line `NAME=` and
+/// `written` gives.
+fn system_named(written: &str) -> Option<String> {
+    let probes = LinuxProbes {
+        os_release: Some(format!("NAME={written}\n")),
+        ..LinuxProbes::default()
+    };
+    probes.host().operating_system
+}
+
+// os-release(5): a value is written as a shell word: in single quotes as
+// written, in double quotes with `$`, `"`, `\` and `` ` `` escaped by a
+// backslash, or bare with any character so escaped.
+#[test]
+fn each_way_an_os_release_value_is_written_is_read_as_tabled() {
+    let named = |name: &str| Some(name.to_owned());
+    assert_rows([
+        ("double quotes", system_named("\"A B\""), named("A B")),
+        ("single quotes", system_named("'A B'"), named("A B")),
+        (
+            "escapes in double quotes",
+            system_named(r#""\"A\" \$B \\C \`D\`""#),
+            named(r#""A" $B \C `D`"#),
+        ),
+        (
+            "a backslash before another character in double quotes",
+            system_named(r#""A\nB""#),
+            named(r"A\nB"),
+        ),
+        (
+            "a backslash in single quotes",
+            system_named(r"'A\B'"),
+            named(r"A\B"),
+        ),
+        ("bare", system_named("A"), named("A")),
+        ("a bare escape", system_named(r"A\ B"), named("A B")),
+        ("a quote left open", system_named("\"A B"), None),
+        ("empty single quotes", system_named("''"), None),
+    ]);
+}
+
 #[test]
 fn a_linux_host_is_identified_by_what_its_files_say() {
     assert_eq!(linux().host(), linux_host());
