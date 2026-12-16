@@ -159,7 +159,8 @@ def ruleProposal (entry : Producer × Semantics.Rule Atom) (carrier : Atoms Atom
   fun atom => entry.2.head = some atom ∧ entry.2.filter ∧ Semantics.Body entry.2 carrier
 
 /-- Selected occurrences propose their ordinary filtered positive heads. This
-does not test candidate gates or establish original constraint satisfaction. -/
+does not test the parts under negation or establish original constraint
+satisfaction. -/
 def proposeSelected (family : List (Producer × Semantics.Rule Atom))
     (selected : Producer → Prop) (carrier : Atoms Atom) : Atoms Atom :=
   fun atom => ∃ entry ∈ family, selected entry.1 ∧

@@ -57,7 +57,7 @@ impl FileSeal {
 }
 
 /// One after-run input check, retaining failure instead of inventing an identity.
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Change {
     path: PathBuf,
     unchanged: bool,
@@ -93,7 +93,17 @@ pub(crate) fn absolute(path: &Path) -> Result<PathBuf, Error> {
     Ok(path)
 }
 
-pub(crate) fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
+/// Seal the regular file at `path`: its absolute and canonical paths, its
+/// device and inode where the platform has them, and the SHA-256 of at most
+/// `limit` bytes, read in a stream whose length must agree with the file's
+/// before and after the read.
+///
+/// # Errors
+/// Refuses a path whose absolute or canonical form is not UTF-8, a file
+/// that is not a regular file (a FIFO without waiting for a writer) or is
+/// longer than `limit` bytes, a read that fails, and a length that changes
+/// while it is read.
+pub fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
     let requested = absolute(path)?;
     let canonical = std::fs::canonicalize(&requested).map_err(|source| io(&requested, source))?;
     if canonical.to_str().is_none() {
@@ -102,7 +112,7 @@ pub(crate) fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
             detail: "canonical path requires lossless UTF-8 representation",
         });
     }
-    let mut file = File::open(&canonical).map_err(|source| io(&canonical, source))?;
+    let mut file = open_without_waiting(&canonical).map_err(|source| io(&canonical, source))?;
     let metadata = file.metadata().map_err(|source| io(&canonical, source))?;
     if !metadata.is_file() {
         return Err(Error::Path {
@@ -135,6 +145,20 @@ pub(crate) fn seal(path: &Path, limit: usize) -> Result<FileSeal, Error> {
         inode,
         limit,
     })
+}
+
+/// `path` opened to read. On Unix the open does not wait for a writer, so
+/// that a FIFO reaches the opened handle's kind check instead of blocking.
+fn open_without_waiting(path: &Path) -> std::io::Result<File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use rustix::fs::OFlags;
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(OFlags::NONBLOCK.bits().cast_signed());
+    }
+    options.open(path)
 }
 
 /// Hash a bounded stream, then require its length to agree with both metadata
@@ -196,7 +220,10 @@ fn content_seal<R: Read>(
     Ok((bytes, spelled(&digest.finalize())))
 }
 
-pub(crate) fn recheck(before: &FileSeal) -> Change {
+/// Seal the file of `before` again, within the same limit, and say whether
+/// it is unchanged; a failure to seal it is a change, its error retained.
+#[must_use]
+pub fn recheck(before: &FileSeal) -> Change {
     match seal(&before.requested, before.limit) {
         Ok(after) => Change {
             path: before.requested.clone(),
@@ -215,7 +242,7 @@ pub(crate) fn recheck(before: &FileSeal) -> Change {
 
 /// What a native run's report says about the executable that did its work.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Named {
+pub enum Named {
     /// The report carries no statistics object, so the rule has no
     /// `executable` key to read.
     NoStatistics,
@@ -226,7 +253,7 @@ pub(crate) enum Named {
     /// absolute: the run did not name its executable's resolved path.
     Unresolved,
     /// The absolute path a run names as its executable. A zetesis build writes
-    /// it resolved through links; [`Executables::settle`] resolves it again,
+    /// it resolved through links; sealing it with [`seal`] resolves it again,
     /// so a path through a link names the executable the link leads to.
     Path(PathBuf),
 }
@@ -235,7 +262,8 @@ pub(crate) enum Named {
 /// `statistics` value: absent or not an object, the report carries no
 /// statistics. A relative path is unresolved: it would resolve against this
 /// process's working directory, not the run's.
-pub(crate) fn named(statistics: &serde_json::Value) -> Named {
+#[must_use]
+pub fn named(statistics: &serde_json::Value) -> Named {
     let Some(statistics) = statistics.as_object() else {
         return Named::NoStatistics;
     };

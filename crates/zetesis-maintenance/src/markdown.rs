@@ -1,6 +1,7 @@
 //! Markdown documents as the documentation checks read them: each line, and
 //! whether it lies outside every fenced code block or inside one, with the
-//! block's info string.
+//! block's info string; and the parts of a line outside inline code, with
+//! whether the line alone delimits that code.
 //!
 //! A fence is a line whose text after its indentation begins with three or
 //! more backticks or three or more tildes; the rest of the line is its info
@@ -81,6 +82,59 @@ pub(crate) fn lines(text: &str) -> impl Iterator<Item = (usize, Line<'_>)> {
         };
         (index + 1, kind)
     })
+}
+
+/// A line of prose divided at its inline code.
+pub(crate) struct Inline<'a> {
+    /// The parts of the line outside code spans, in order.
+    pub(crate) prose: Vec<&'a str>,
+    /// Whether the line alone delimits its code: every run of backticks
+    /// closes on the line, and no backtick follows a backslash, which would
+    /// escape it outside code and not inside.
+    pub(crate) delimited: bool,
+}
+
+/// `line` divided at its inline code.
+///
+/// As in [Markdown's code spans][spans], a run of backticks opens a span
+/// that the next run of exactly as many backticks closes. A run that no
+/// later run on the line closes may close on a later line of its paragraph,
+/// so the rest of the line is read as code and the line is not delimited.
+/// Work is linear in the line's length: a span skips the runs it holds, and
+/// the first open run ends the scan.
+///
+/// [spans]: https://spec.commonmark.org/0.31.2/#code-spans
+pub(crate) fn inline(line: &str) -> Inline<'_> {
+    let delimited = !line.contains("\\`");
+    let mut prose = Vec::new();
+    let mut from = 0;
+    let runs = runs(line);
+    let mut rest = runs.as_slice();
+    while let Some((&(start, length), later)) = rest.split_first() {
+        prose.push(&line[from..start]);
+        let Some(close) = later.iter().position(|&(_, other)| other == length) else {
+            return Inline {
+                prose,
+                delimited: false,
+            };
+        };
+        from = later[close].0 + length;
+        rest = &later[close + 1..];
+    }
+    prose.push(&line[from..]);
+    Inline { prose, delimited }
+}
+
+/// Each maximal run of backticks in `line`: its byte offset and length.
+fn runs(line: &str) -> Vec<(usize, usize)> {
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    for (offset, _) in line.match_indices('`') {
+        match runs.last_mut() {
+            Some((start, length)) if *start + *length == offset => *length += 1,
+            _ => runs.push((offset, 1)),
+        }
+    }
+    runs
 }
 
 #[cfg(test)]

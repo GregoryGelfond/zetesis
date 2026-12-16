@@ -386,10 +386,14 @@ and closure scratch are reused without growth; insufficient retained capacity
 also declines. That existing scratch, retained ledger/store storage and
 allocator metadata are outside the event ceiling. It is not an RSS bound.
 
-One attempt and the existing tier-lifetime `conflict_work` allowance (131,072
-visits by default) cover both resets, both replays, explanation construction
-and retention. Each actual admitted visit also consumes the caller's existing
-meter. A work, byte or retained-capacity refusal, or a final cone that is
+Every attempt receives the whole `conflict_work` allowance (131,072 visits by
+default) for its own work: both resets, both replays, explanation construction
+and retention. What an attempt leaves unspent ends with it. The tier is charged
+the attempt, never its visits, so its `conflict_attempts` bound Used over its
+life, and an attempt that spends its allowance leaves the next one's whole; a
+tier's remaining Full or Minimized reads are neither spent nor read. Each
+actual admitted visit also consumes the caller's existing meter. A work, byte
+or retained-capacity refusal, or a final cone that is
 missing, empty, too wide or names a literal that is not an input decision,
 loses this capture only. Global quota, allocation, representation,
 cancellation and deadline failures remain typed failures; their admitted work

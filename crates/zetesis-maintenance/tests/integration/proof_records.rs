@@ -346,6 +346,21 @@ fn resource_limits_are_enforced() {
     }
 }
 #[test]
+fn a_file_of_the_byte_limit_is_admitted() {
+    let limits = Limits::default();
+    let limit = u64::try_from(limits.file_bytes).unwrap();
+    assert!(limits.admit_file(limit).is_ok());
+}
+#[test]
+fn a_file_past_the_byte_limit_is_refused() {
+    let limits = Limits::default();
+    let limit = u64::try_from(limits.file_bytes).unwrap();
+    assert_eq!(
+        limits.admit_file(limit + 1).unwrap_err().to_string(),
+        format!("file bytes exceeds {limit}")
+    );
+}
+#[test]
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn proof_cli_prints_derived_counts() {
     let f = Fixture::new();

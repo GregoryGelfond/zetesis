@@ -28,6 +28,18 @@ impl Default for Limits {
         }
     }
 }
+impl Limits {
+    /// Admit a file of `bytes` bytes for one read.
+    ///
+    /// # Errors
+    /// Refuses a file longer than `file_bytes`.
+    pub fn admit_file(&self, bytes: u64) -> Result<(), Error> {
+        MeterBytes::check(u128::from(bytes), self.file_bytes as u128).map_err(|_| Error::Limit {
+            resource: "file bytes",
+            limit: self.file_bytes,
+        })
+    }
+}
 pub(crate) fn io(path: &Path, source: std::io::Error) -> Error {
     Error::Io {
         path: path.into(),
@@ -84,12 +96,8 @@ impl Tree {
             .take(bound)
             .read_to_end(&mut bytes)
             .map_err(|error| io(&path, error))?;
-        MeterBytes::check(bytes.len() as u128, self.limits.file_bytes as u128).map_err(|_| {
-            Error::Limit {
-                resource: "file bytes",
-                limit: self.limits.file_bytes,
-            }
-        })?;
+        self.limits
+            .admit_file(u64::try_from(bytes.len()).unwrap_or(u64::MAX))?;
         MeterBytes::check(bytes.len() as u128, self.remaining as u128).map_err(|_| {
             Error::Limit {
                 resource: "total read bytes",

@@ -15,3 +15,12 @@ samples, they detect an unintended change to the format.
 the default schedule, extracted from the sealed ordinary CPU report whose
 decompressed SHA-256 is
 `f420be5da474025b194fd0c2fa3f455a74307afd6b6cfca61891643af6d93d03`.
+
+[`bench/`](bench) holds solver output the readers of `zetesis-bench measure`
+are tested on. The `clingo-*` files are clingo 5.8.3's `--models=0
+--opt-mode=optN --outf=2` output, with times zeroed and the input renamed
+`program.lp`: `a(1);a(2).` (exit 30), `a. :- a.` (exit 20) and an
+optimization with one optimal answer set (exit 30). The `zetesis-*` files
+are zetesis 0.9.0's `solve --threads 1 --backend cpu --all --json` output:
+the same two programs (exit 0), and the twelve-pigeon corpus program stopped
+by `--time-limit 1` (exit 3, `interruption.code` `deadline`).

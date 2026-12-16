@@ -6,6 +6,11 @@ to zetesis's grounding, reduct checking and complete search. The library is
 independently usable without the Rust solver. The package uses **Lean 4.33.1**
 and its standard library, with no external package dependencies.
 
+To read the library in order, follow the [reading order](guide/reading-order.md).
+It states the definition of an answer set, lists the theorems that give the
+main equal forms of the definition, and assigns every module to exactly one
+chapter, from sets and operators up to the stored data.
+
 Start with [Part III of the manual](../docs/book/lean/foundations.md) for the
 semantic foundations and their relationship to the solver. The [reading guide](guide/README.md)
 organizes results by logic-programming questions. [STYLE.md](STYLE.md) describes
@@ -44,7 +49,7 @@ conceptual overview.
 | Can finite connectives read an operand arena exactly? | [OperandArena](Zetesis/OperandArena.lean) proves checked ordered spans and one layer's original/frozen truth. [OperandTable](Zetesis/OperandTable.lean) composes admitted layers into original and paired original/reduct passes. These mathematical laws do not establish Rust storage or scheduling. The separate [native refinement](../refinement/evaluation/README.md#native-operand-row-getters) covers generated inline/span reads and evaluation under its stated contracts and source qualification. |
 | Does a binary counter visit every proper subset? | [SubsetCounter](Zetesis/SubsetCounter.lean) proves carry, population tracking, finite completion and exact coverage for distinct supplied atoms. |
 | Does packed normal closure compute the same least consequences? | [PackedClosure](Zetesis/PackedClosure.lean) proves direct 32-bit initialization, frozen selection, immediate scans, stopping flags and least-closure correspondence. |
-| Do the final packed checks decide seed acceptance? | [PackedAcceptance](Zetesis/PackedAcceptance.lean) combines closure, selected constraints and carrier agreement, with seed admission and gate coverage explicit. |
+| Do the final packed checks decide seed acceptance? | [PackedAcceptance](Zetesis/PackedAcceptance.lean) combines closure, selected constraints and carrier agreement, with seed admission and the carrier's coverage of the atoms under negation explicit. |
 | Does a word iterator preserve the exported interpretation? | [PackedWordIterator](Zetesis/PackedWordIterator.lean) proves individual checked reads, cursor progress, exact output and exhaustion. |
 | Do packed bit updates enumerate the proper subsets? | [PackedSubsets](Zetesis/PackedSubsets.lean) derives selected coordinates, set/clear carry, population and complete semantic coverage. |
 | Can the frozen-reduct search stream those counter states? | [CounterSearch](Zetesis/CounterSearch.lean) proves checked evaluation with one computed mask, early countermodel termination and correctness of every completed verdict. |
@@ -170,6 +175,16 @@ complete audit output. The record checker validates inventories, source
 locations, counts, hashes and allowed axioms. It does not rerun Lean or establish
 that a command was executed; kernel checking and record consistency are separate
 requirements. `scripts/check.sh proofs` runs both.
+
+To compare the records with those of an earlier commit, run
+`scripts/proofs-preserved.sh <earlier-commit>` from the repository root. It
+fails when a theorem of the earlier index is absent and
+[renames.json](renames.json) gives it no present name, when a rename gives it
+a present name that another earlier theorem has or reaches, or when a theorem
+depends on an axiom it did not depend on before and
+[axiom-exceptions.json](axiom-exceptions.json) does not admit the addition. The
+[maintenance guide](../crates/zetesis-maintenance/README.md#compare-with-an-earlier-proof-record)
+states both file formats and the limits of the comparison.
 
 After changing proof sources, regenerate the theorem index and Audit with the
 [inventory command](../crates/zetesis-maintenance/README.md#prepare-proof-library-views),

@@ -4,8 +4,8 @@
 use std::io::Write;
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{
-    AnswerRenderer, ColorMode, HumanRenderer, PublicationConfig, PublicationOutcome,
-    PublicationReport, Report, RunFailure, publish_prepared,
+    AnswerRenderer, ColorMode, HumanRenderer, JsonRenderer, Options, PublicationConfig,
+    PublicationOutcome, PublicationReport, Report, RunFailure, publish_prepared,
 };
 use zetesis_themelios::{AdmissionOptions, ExpansionLimits, FormulaLimits, ParsedSource};
 
@@ -37,6 +37,25 @@ pub(crate) fn formula(
     .and_then(PublicationOutcome::into_legacy)
     .map(PublicationReport::into_report)
     .map_err(zetesis_cli::PublicationFailure::into_legacy)
+}
+
+/// The JSON document a publication of `source` under `config` writes,
+/// within the record and atom bounds of `options`.
+pub(crate) fn json(source: &str, options: &Options, config: &PublicationConfig) -> Vec<u8> {
+    let mut output = Vec::new();
+    formula(
+        source,
+        config,
+        &mut JsonRenderer::new(
+            &mut output,
+            options.resources().json_record_bytes(),
+            options.resources().formula_limits().theory.max_atoms,
+        ),
+        &mut Vec::new(),
+        &Cancellation::default(),
+    )
+    .unwrap();
+    output
 }
 
 pub(crate) fn human(

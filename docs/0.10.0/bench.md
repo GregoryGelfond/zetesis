@@ -149,7 +149,9 @@ expect_version = "5.8.3"
   document reports (backend, workers) against the one the command asked for:
   right answers by another route are refused. A deadline that the solver
   itself reports is read as a deadline, with the clock that stopped it, not
-  as a partial enumeration. Any system that speaks clingo's JSON and exit codes takes part
+  as a partial enumeration. When the publication of checked answers stopped
+  after the search did, the publication's stop is the one that ended the
+  run. Any system that speaks clingo's JSON and exit codes takes part
   with no code. Another output format needs a reader, which is code.
   `reads = "none"` times a system without checking it; such a time is marked
   unchecked in every view and supports no claim.
@@ -162,7 +164,9 @@ expect_version = "5.8.3"
   allowance) and says which limit stopped a process.
 - **The file is the whole run.** `zetesis-bench run FILE` takes no option
   that changes what is measured, so a report and the file that made it always
-  agree; the report holds the file's bytes and its SHA-256.
+  agree; the report holds the file's bytes and its SHA-256. The file must be
+  a regular file of at most 1 MiB; one past that is refused before it is
+  parsed.
 
 **Claim runs.** With `claim = true` the run refuses to start unless it names
 a reference that is read and is not a build of the system under test; unless
@@ -244,8 +248,21 @@ publishes its report).
   version and build record are taken from that one); the configuration's
   bytes and SHA-256; the batch's and the index's SHA-256 and the limits in
   force; the selected case ids, each with its files and their SHA-256.
+- **Seals.** Each executable is sealed before the run relies on it: a
+  regular file of at most 256 MiB whose paths are UTF-8, so that the report
+  can record them. A version command must run the sealed executable; one
+  that resolves to another file, or to that file changed, refuses the run.
+  Each is sealed again when the run ends; a system whose
+  executable changed has every measurement unavailable, and the run does not
+  pass. The executable that solved is recorded for each process as its output
+  names it, and as unknown when the output names none (zetesis names it only
+  with `--stats`; clingo does not). A system whose output names one that
+  cannot be sealed has every measurement unavailable too, and the run does
+  not pass.
 - **Observations.** Every process, in the order run, with its role and its
-  verdict. Raw output is not kept; its SHA-256 and byte count are.
+  verdict. Raw output is not kept; its SHA-256 and byte count are. A process
+  that could not be started is counted apart from the processes run, and the
+  run does not pass.
 - **Families.** Each checked process's canonical family (displays with
   occurrences, cost, range, and what showed completeness) is kept in a sealed
   file beside the report, bounded by the answer bytes and named in the report

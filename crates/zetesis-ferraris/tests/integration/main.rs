@@ -25,4 +25,5 @@ mod regions;
 mod semantic_receipts;
 mod tight;
 mod tight_accounting;
+mod used_cores;
 mod value_extrema;

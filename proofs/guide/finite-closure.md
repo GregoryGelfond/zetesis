@@ -7,18 +7,18 @@ be finite. The result is reusable for finite ground normal programs.
 
 ## Input and execution
 
-A `Rule` holds an optional head, positive body atoms, true gates and false
-gates. Ground filters have already been discharged. Its `denote` operation
-constructs the existing `Semantics.Rule` with a true filter, and `program`
-maps the complete list. This is a finite input representation, not another
-definition of answer-set membership. Source grounding and filter evaluation
-are outside this module.
+A `Rule` holds an optional head, positive body atoms, atoms under `not not`
+and atoms under `not`. Ground filters have already been discharged. Its
+`denote` operation constructs the existing `Semantics.Rule` with a true filter,
+and `program` maps the complete list. This is a finite input representation,
+not another definition of answer-set membership. Source grounding and filter
+evaluation are outside this module.
 
-`step` reads gates only in the frozen seed. If a headed rule is enabled and
-its positive body holds, it inserts its head unless already present. `scan`
-visits the rules in list order, allowing later rules to use earlier insertions
-immediately. This differs operationally from a synchronous consequence round,
-although both compute the same least closure.
+`step` reads the atoms under negation only in the frozen seed. If a headed rule
+remains in the reduct and its positive body holds, it inserts its head unless
+already present. `scan` visits the rules in list order, allowing later rules to
+use earlier insertions immediately. This differs operationally from a
+synchronous consequence round, although both compute the same least closure.
 
 `iterate` performs at most its supplied number of complete scans. Zero fuel
 returns `none`; an unchanged scan returns `some` of the completed closure.
@@ -54,28 +54,29 @@ and the seed, including rejection of an extra seed atom outside the carrier.
 `accepts_exact` proves that their conjunction is precisely the existing
 `Semantics.Accept` predicate.
 
-`carrier` collects all gate atoms from the input rules; `carrier_covers`
-proves its coverage directly. `accepted_stable` then applies the existing
-seed-soundness theorem. In the other direction, `stable_has_seed` uses the
-finite gate projection of an arbitrary answer set and proves that the
-executable algorithm accepts it and reconstructs that whole answer set.
+`carrier` collects all atoms under negation from the input rules;
+`carrier_covers` proves directly that the rules negate only within it.
+`accepted_stable` then applies the existing seed-soundness theorem. In the
+other direction, `stable_has_seed` uses the finite projection of an arbitrary
+answer set to the carrier and proves that the executable algorithm accepts it
+and reconstructs that whole answer set.
 `stable_iff_accepted_seed` states the resulting equivalence. This existence
 theorem does not itself enumerate the seeds.
 
 ## Cost and remaining boundaries
 
 Fuel measures full scans, not primitive operations. For `r` rules, `h` listed
-heads, `l` total body and gate occurrences, and seed-list length `s`, the list
-implementation takes at most
+heads, `l` total body occurrences, positive and under negation, and seed-list
+length `s`, the list implementation takes at most
 `O((h + 1) * (r * (h + 1) + l * (h + s + 1)))` equality and list operations
 for closure, treating atom equality as unit cost. Derived truth contains at
 most `h` atoms. These are algorithmic bounds, not claims about Rust allocation,
 physical memory or hardware running time.
 
-The checked examples distinguish unsupported positive cycles, a frozen gate
-from initial positive truth, an empty constraint, and zero fuel. The general
-proofs permit duplicate rules, body entries and seeds, and unused atoms in the
-ambient type.
+The checked examples distinguish unsupported positive cycles, an atom under
+`not not` from initial positive truth, an empty constraint, and zero fuel. The
+general proofs permit duplicate rules, body entries and seeds, and unused atoms
+in the ambient type.
 
 The module proves an executable Lean algorithm. Rust packed representations,
 source-to-ground translation, optimized join schedules, cancellation and

@@ -66,7 +66,8 @@ fn no_log_outcome_settles_one_attempt_and_zero_byte_mode_does_not_start() {
         .begin_used_capture(&theory, &mut counts)
         .unwrap()
         .unwrap();
-    assert_eq!(ledger.conflict_remaining, 0);
+    assert_eq!(capture.remaining, ledger.limits().conflict_work);
+    assert_eq!(ledger.conflict_remaining, before);
     assert_eq!(counts.attempts, 1);
     ledger
         .finish_used_capture(capture, Ok(None), &mut Meter::local(u64::MAX), &mut counts)
@@ -234,6 +235,7 @@ fn core_transfer_refusal_never_retains_a_partial_row() {
     for allowed in 0..9 {
         let (theory, mut ledger, region) = input(65_536);
         let mut counts = ConflictLearningStatistics::default();
+        let tier = ledger.conflict_remaining;
         let mut capture = ledger
             .begin_used_capture(&theory, &mut counts)
             .unwrap()
@@ -256,7 +258,7 @@ fn core_transfer_refusal_never_retains_a_partial_row() {
         );
         assert!(ledger.rows.is_empty());
         assert_eq!(counts.certified, 0);
-        assert_eq!(ledger.conflict_remaining, before - allowed);
+        assert_eq!(ledger.conflict_remaining, tier);
     }
 }
 
@@ -268,6 +270,7 @@ fn every_publication_prefix_preserves_old_owner_and_exact_optional_balance() {
     for allowed in 0..6 {
         let (theory, mut ledger, _) = input(65_536);
         let mut counts = ConflictLearningStatistics::default();
+        let tier = ledger.conflict_remaining;
         let mut capture = ledger
             .begin_used_capture(&theory, &mut counts)
             .unwrap()
@@ -278,7 +281,7 @@ fn every_publication_prefix_preserves_old_owner_and_exact_optional_balance() {
             .finish_used_capture(capture, Ok(Some(witness())), &mut work, &mut counts)
             .unwrap();
         assert_eq!(work.charged(), allowed);
-        assert_eq!(ledger.conflict_remaining, 0);
+        assert_eq!(ledger.conflict_remaining, tier);
         assert!(ledger.rows.is_empty());
         assert_eq!(ledger.rows.capacity(), 0);
         assert_eq!(counts.certified, 0);
@@ -348,7 +351,7 @@ fn global_publication_refusal_retains_receipt_and_can_retry() {
         Err(Failure::Stopped(Stop::WorkLimit))
     );
     assert_eq!(work.charged(), 5);
-    assert_eq!(ledger.conflict_remaining, before - 5);
+    assert_eq!(ledger.conflict_remaining, before);
     assert_eq!(ledger.rows.capacity(), 0);
     let capture = ledger
         .begin_used_capture(&theory, &mut counts)
@@ -365,7 +368,7 @@ fn global_publication_refusal_retains_receipt_and_can_retry() {
     assert_eq!(ledger.rows.len(), 1);
     assert_eq!(counts.attempts, 2);
     assert_eq!(counts.certified, 1);
-    assert_eq!(ledger.conflict_remaining, before - 11);
+    assert_eq!(ledger.conflict_remaining, before);
 }
 
 struct CancelPublication {
@@ -407,7 +410,7 @@ fn live_cancellation_at_publication_keeps_the_original_receipt_and_no_row() {
         Err(Failure::Refused(Stop::Cancelled))
     );
     assert_eq!(work.charged(), 5);
-    assert_eq!(ledger.conflict_remaining, before - 5);
+    assert_eq!(ledger.conflict_remaining, before);
     assert_eq!(ledger.rows.capacity(), 0);
     assert_eq!(counts.certified, 0);
     work.refund();
@@ -494,7 +497,7 @@ fn nonempty_publication_refusal_preserves_old_row_owner_and_retry() {
             Err(Failure::Stopped(Stop::WorkLimit))
         );
         assert_eq!(work.charged(), allowed);
-        assert_eq!(ledger.conflict_remaining, remaining - allowed);
+        assert_eq!(ledger.conflict_remaining, remaining);
         assert_eq!(ledger.rows.len(), 1);
         assert_eq!(ledger.rows.capacity(), 1);
         assert_eq!(ledger.retained_bytes(), bytes);

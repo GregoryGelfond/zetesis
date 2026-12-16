@@ -1949,9 +1949,13 @@ name = "zetesis-bench"
 version = "0.9.0"
 dependencies = [
  "clap",
+ "serde",
  "serde_json",
+ "sha2",
  "tempfile",
+ "toml",
  "zetesis-backend",
+ "zetesis-corpus",
  "zetesis-presentation",
  "zetesis-test-support",
  "zetesis-validation",

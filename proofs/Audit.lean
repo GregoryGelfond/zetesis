@@ -395,7 +395,7 @@ import Zetesis
 #print axioms Zetesis.BooleanHeads.guarded_theory_preserves_stable_models
 #print axioms Zetesis.BoundedMultiples.bounded_multiple_iff
 #print axioms Zetesis.BoundedMultiples.multiple_membership
-#print axioms Zetesis.Bounds.gate_sandwich
+#print axioms Zetesis.Bounds.remains_sandwich
 #print axioms Zetesis.Bounds.selected_consequence_mono
 #print axioms Zetesis.Bounds.selected_consequence_refines
 #print axioms Zetesis.Bounds.consequence_sandwich
@@ -810,8 +810,8 @@ import Zetesis
 #print axioms Zetesis.Examples.fact_constraint_consequence
 #print axioms Zetesis.Examples.fact_constraint_gamma
 #print axioms Zetesis.Examples.fact_constraint_stable
-#print axioms Zetesis.Examples.missing_constraint_gate_loses_model
-#print axioms Zetesis.Examples.missing_constraint_gate_not_carrier
+#print axioms Zetesis.Examples.missing_constraint_negation_loses_model
+#print axioms Zetesis.Examples.missing_constraint_negation_not_within
 #print axioms Zetesis.Examples.Choices.candidate_closure
 #print axioms Zetesis.Examples.Choices.candidate_answer_set
 #print axioms Zetesis.ExternalSupport.required_of_reduct
@@ -907,7 +907,7 @@ import Zetesis
 #print axioms Zetesis.FiniteBindings.original_in_context
 #print axioms Zetesis.FiniteBindings.frozen_in_context
 #print axioms Zetesis.FiniteBindings.stable_in_context
-#print axioms Zetesis.FiniteClosure.gates_exact
+#print axioms Zetesis.FiniteClosure.remains_exact
 #print axioms Zetesis.FiniteClosure.body_exact
 #print axioms Zetesis.FiniteClosure.step_retains
 #print axioms Zetesis.FiniteClosure.scan_retains
@@ -934,7 +934,7 @@ import Zetesis
 #print axioms Zetesis.FiniteClosure.stable_has_seed
 #print axioms Zetesis.FiniteClosure.stable_iff_accepted_seed
 #print axioms Zetesis.FiniteClosure.unsupported_cycle_stays_empty
-#print axioms Zetesis.FiniteClosure.gates_do_not_seed_truth
+#print axioms Zetesis.FiniteClosure.double_negation_does_not_seed_truth
 #print axioms Zetesis.FiniteClosure.empty_constraint_rejects
 #print axioms Zetesis.FiniteClosure.zero_fuel_unfinished
 #print axioms Zetesis.FiniteMembership.selection_subset
@@ -1311,7 +1311,7 @@ import Zetesis
 #print axioms Zetesis.NormalFerraris.applicable_answer_set_iff
 #print axioms Zetesis.NormalFerraris.applicable_frozen_subset_model_iff
 #print axioms Zetesis.NormalFerraris.ferraris_answer_set_iff_closure
-#print axioms Zetesis.NormalSupport.propose_gate_independent
+#print axioms Zetesis.NormalSupport.propose_negation_independent
 #print axioms Zetesis.NormalSupport.propose_monotone
 #print axioms Zetesis.NormalSupport.restricted_reduct_model
 #print axioms Zetesis.NormalSupport.projection_compatible
@@ -1786,7 +1786,7 @@ import Zetesis
 #print axioms Zetesis.ReductRegions.masked_known_narrows
 #print axioms Zetesis.RegionBounds.lookup_selection_exact
 #print axioms Zetesis.RegionBounds.materialization_exact
-#print axioms Zetesis.RegionBounds.gate_readings_exact
+#print axioms Zetesis.RegionBounds.remains_readings_exact
 #print axioms Zetesis.RegionBounds.narrowing_exact
 #print axioms Zetesis.Refinement.RegionalOriginal.selection_sublist
 #print axioms Zetesis.Refinement.RegionalOriginal.selection_bounds
@@ -1900,7 +1900,7 @@ import Zetesis
 #print axioms Zetesis.Semantics.gamma_closed
 #print axioms Zetesis.Semantics.gamma_le
 #print axioms Zetesis.Semantics.stable_iff_gamma
-#print axioms Zetesis.Semantics.gate_eq_on
+#print axioms Zetesis.Semantics.remains_eq_on
 #print axioms Zetesis.Semantics.consequence_eq_on
 #print axioms Zetesis.Semantics.gamma_eq_on
 #print axioms Zetesis.Semantics.constraints_eq_on

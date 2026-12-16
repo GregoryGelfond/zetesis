@@ -28,16 +28,16 @@ variable {α : Type u} {ι : Type w₁} {κ : Type w₂}
 def InstantiateHeaded (t : Template α ε) (b : ε) : Semantics.Rule α where
   head := some (t.head b)
   positive := t.positive b
-  gateTrue := t.gateTrue b
-  gateFalse := t.gateFalse b
+  doubleNegative := t.doubleNegative b
+  negative := t.negative b
   filter := t.filter b
 
 /-- Constraint templates use the same body pipeline; their head is ignored. -/
 def InstantiateConstraint (t : Template α ε) (b : ε) : Semantics.Rule α where
   head := none
   positive := t.positive b
-  gateTrue := t.gateTrue b
-  gateFalse := t.gateFalse b
+  doubleNegative := t.doubleNegative b
+  negative := t.negative b
   filter := t.filter b
 
 def ConceptualGrounding (P : Semantics.Program α)
@@ -163,7 +163,7 @@ theorem completed_lazy_stage_accept_sound (P : Semantics.Program α)
     (headed : (i : ι) → Template α (β i))
     (constraints : (j : κ) → Template α (δ j))
     (hground : ConceptualGrounding P headed constraints) (S z : Atoms α)
-    (hcarrier : Semantics.GateCarrier P S)
+    (hcarrier : Semantics.NegatesWithin P S)
     (selected : Nat → Atoms α → (i : ι) → Bindings (β i)) (n : Nat)
     (hcover : ∀ i, SourceCoverage (headed i) z (LazyStage headed z selected n)
       (selected n (LazyStage headed z selected n) i))
@@ -198,7 +198,7 @@ theorem lazy_accept_sound (P : Semantics.Program α)
     (headed : (i : ι) → Template α (β i))
     (constraints : (j : κ) → Template α (δ j))
     (hground : ConceptualGrounding P headed constraints) (S z : Atoms α)
-    (hcarrier : Semantics.GateCarrier P S)
+    (hcarrier : Semantics.NegatesWithin P S)
     (selected : Atoms α → (i : ι) → Bindings (β i))
     (hcover : ∀ X i, SourceCoverage (headed i) z X (selected X i))
     (constraintSelection : (j : κ) → Bindings (δ j))

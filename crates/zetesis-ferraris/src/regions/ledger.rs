@@ -52,7 +52,10 @@ const MAX_TIER_ROWS: usize = 4_096;
 /// [`Self::Used`] requires an explicit [`LearningLimits::conflict_event_bytes`]
 /// allowance. A fresh classical closure of the exact original theory must
 /// contradict before reason storage is allocated. A second fresh replay
-/// records the original input decisions supporting that contradiction. Frozen
+/// records the original input decisions supporting that contradiction. Every
+/// attempt receives the whole [`LearningLimits::conflict_work`] as its own
+/// allowance of reads; the tier is charged the attempt, never its reads, so a
+/// tier's attempts bound Used over its life. Frozen
 /// reducts, candidate restrictions, producer support and learned rows supply no
 /// premises. Missing reasons or exhausted optional allowances decline capture;
 /// there is no fallback to [`Self::Full`]. Caller work, allocation, cancellation
@@ -124,7 +127,9 @@ pub struct LearningLimits {
     /// Signed conditions one conflict row may require, after one decided
     /// literal is taken as the output.
     pub conflict_conditions: usize,
-    /// Conflict discovery, comparison and retention reads over a tier's life.
+    /// Conflict discovery, comparison and retention reads over a tier's life,
+    /// which its Full and Minimized attempts share. Every
+    /// [`ConflictCore::Used`] attempt instead receives this many of its own.
     pub conflict_work: u64,
     /// Admission ceiling for simultaneous temporary storage of one Used
     /// capture: accounted headers, first-touch counter tags, the reason
@@ -140,8 +145,9 @@ pub struct LearningLimits {
     /// baseline plus the event observation, even after a failed attempt.
     ///
     /// Zero disables Used capture before an attempt or log allocation. Full and
-    /// Minimized ignore this limit. Actual visits also debit `conflict_work`
-    /// and the caller's existing work meter; this adds no independent quota.
+    /// Minimized ignore this limit. Actual visits also debit the attempt's
+    /// `conflict_work` and the caller's existing work meter; this adds no
+    /// independent quota.
     pub conflict_event_bytes: u64,
     /// How a refuted region's decided literals are reduced to a core.
     pub conflict_core: ConflictCore,
@@ -214,7 +220,11 @@ impl LearningLimits {
     }
 
     /// Select Used conflict cores with an explicit per-event byte allowance.
-    /// This does not alter any attempt, work, width or sharing allowance.
+    /// This alters no other field. The work a tier may spend does change with
+    /// the mode: every Used attempt receives the whole `conflict_work`, so a
+    /// tier's captures are bounded by `conflict_attempts` times
+    /// `conflict_work` visits, where its Full and Minimized attempts share
+    /// one `conflict_work`.
     #[must_use]
     pub const fn with_used_conflict_cores(self, event_bytes: u64) -> Self {
         Self {
@@ -676,7 +686,8 @@ pub(in crate::regions) struct Ledger {
     founded: usize,
     /// Conflict-source capture attempts over the tier's life.
     conflict_attempts: usize,
-    /// Conflict discovery, comparison and retention reads still allowed.
+    /// Full and Minimized discovery, comparison and retention reads still
+    /// allowed. Used attempts never spend them.
     conflict_remaining: u64,
     /// Bound-source capture attempts over the tier's life.
     bound_attempts: usize,
@@ -927,8 +938,19 @@ impl Ledger {
         limits.conflict_core != ConflictCore::Off
             && (limits.conflict_core != ConflictCore::Used || limits.conflict_event_bytes != 0)
             && self.conflict_attempts < limits.conflict_attempts
-            && self.conflict_remaining != 0
+            && self.conflict_allowance() != 0
             && (self.rows.len() < limits.tier_rows || self.can_evict())
+    }
+
+    /// The reads the next conflict attempt may spend: all of `conflict_work`
+    /// for a Used attempt, else what remains of the tier's.
+    fn conflict_allowance(&self) -> u64 {
+        let limits = self.limits();
+        if limits.conflict_core == ConflictCore::Used {
+            limits.conflict_work
+        } else {
+            self.conflict_remaining
+        }
     }
 
     /// Retain a theory-class row from a refuted carrier region's decided

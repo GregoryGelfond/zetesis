@@ -1,13 +1,13 @@
 import Zetesis.Semantics
 
 /-!
-# Positive gate restrictions from actual facts
+# Forbidden conjunctions from constraints and actual facts
 
-A ground constraint with no negative gates forbids the conjunction of its gate
-premises when every remaining positive antecedent is an unconditional fact.
-Such a witness excludes every seed containing those premises. In a binary seed
-counter it also excludes each region that changes only bits below the witness's
-least selected index.
+A ground constraint with no atom under `not` forbids the conjunction of its
+premises, its atoms under `not not` among them, when every remaining positive
+antecedent is an unconditional fact. Such a witness excludes every seed
+containing those premises. In a binary seed counter it also excludes each region
+that changes only bits below the witness's least selected index.
 
 These laws preserve the normalized reduct's answer-set projections. Source
 binding coverage, Rust join/copy operations, counter arithmetic and machine
@@ -23,50 +23,51 @@ open Semantics
 /-- An actual unconditional fact, not merely an atom in possible support. -/
 def Fact (P : Program α) (a : α) : Prop :=
   ∃ r ∈ P, r.head = some a ∧ r.positive = [] ∧
-    r.gateTrue = [] ∧ r.gateFalse = [] ∧ r.filter
+    r.doubleNegative = [] ∧ r.negative = [] ∧ r.filter
 
 /-- Every model of a frozen reduct contains each actual unconditional fact. -/
 theorem fact_in_model (P : Program α) (z M : Atoms α) (a : α)
     (fact : Fact P a) (model : ReductModel P z M) : M a := by
-  obtain ⟨r, asserted, head, positive, trueGates, falseGates, filter⟩ := fact
+  obtain ⟨r, asserted, head, positive, noDoubleNegative, noNegative, filter⟩ := fact
   apply model.1
   refine ⟨r, asserted, head, filter, ?_, ?_⟩
   · constructor
     · intro b member
-      simp [trueGates] at member
+      simp [noDoubleNegative] at member
     · intro b member
-      simp [falseGates] at member
+      simp [noNegative] at member
   · intro b member
     simp [positive] at member
 
 /-- A ground source constraint certifies an upward-closed forbidden conjunction.
-Every positive antecedent is an actual fact or a premise, and every true gate is
-a premise. This does not require all program constraints to have this form. -/
+Every positive antecedent is an actual fact or a premise, and every atom under
+`not not` is a premise. This does not require all program constraints to have
+this form. -/
 def Witness (P : Program α) (premise : Atoms α) : Prop :=
-  ∃ r ∈ P, r.head = none ∧ r.filter ∧ r.gateFalse = [] ∧
+  ∃ r ∈ P, r.head = none ∧ r.filter ∧ r.negative = [] ∧
     (∀ a, a ∈ r.positive → Fact P a ∨ premise a) ∧
-    (∀ a, a ∈ r.gateTrue → premise a)
+    (∀ a, a ∈ r.doubleNegative → premise a)
 
 /-- No answer-set projection contains an entire certified conjunction.
-Actual facts belong to the answer set by closure. Contained gate premises then
-make the witnessed original constraint true, contradicting its satisfaction. -/
+Actual facts belong to the answer set by closure. Contained premises then make
+the body of the witnessed constraint true, contradicting its satisfaction. -/
 theorem answer_set_avoids (P : Program α) (S premise M : Atoms α)
     (witness : Witness P premise) (answer : Stable P M) :
     ¬ Sub premise (Inter M S) := by
   intro contained
-  obtain ⟨r, asserted, head, filter, falseGates, positives, trueGates⟩ := witness
-  have enabled : Gate r M := by
+  obtain ⟨r, asserted, head, filter, noNegative, positives, doubleNegatives⟩ := witness
+  have kept : Remains r M := by
     constructor
     · intro a member
-      exact (contained a (trueGates a member)).1
+      exact (contained a (doubleNegatives a member)).1
     · intro a member
-      simp [falseGates] at member
+      simp [noNegative] at member
   have body : Body r M := by
     intro a member
-    rcases positives a member with fact | gate
+    rcases positives a member with fact | premised
     · exact fact_in_model P M M a fact answer.1
-    · exact (contained a gate).1
-  exact answer.1.2 r asserted head filter enabled body
+    · exact (contained a premised).1
+  exact answer.1.2 r asserted head filter kept body
 
 /-- Supersets of a forbidden conjunction remain forbidden. -/
 theorem upward_rejection (P : Program α) (S premise smaller larger : Atoms α)

@@ -1,5 +1,6 @@
 //! Isolated shell gates with deterministic Rust tool stand-ins.
 use super::subprocess::{Command, Output};
+use crate::support::git::isolated;
 use serde_json::{Value, json};
 use std::{
     env, fs,
@@ -120,11 +121,10 @@ impl Fixture {
     }
     pub(super) fn command(&self, script: &str) -> Command {
         let mut command = Command::new("/bin/sh");
-        command.arg(script).current_dir(self.root());
+        isolated(command.arg(script).current_dir(self.root()));
         for (key, _) in env::vars_os() {
             let name = key.to_string_lossy();
-            if name.starts_with("GIT_")
-                || name.starts_with("COVERAGE_TEST_")
+            if name.starts_with("COVERAGE_TEST_")
                 || name.starts_with("CHECK_TEST_")
                 || ["LLVM_COV", "LLVM_PROFDATA", "CARGO_LLVM_COV_TARGET_DIR"]
                     .contains(&name.as_ref())

@@ -56,7 +56,8 @@ fn stable_models(theory: &Theory) -> BTreeSet<usize> {
         .collect()
 }
 
-fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> Region {
+/// The region of `theory` that holds `held` and cuts `cut`.
+pub(super) fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> Region {
     let mut region = Region::all_open(theory.atom_count());
     for &atom in held {
         assert!(region.hold(atom));

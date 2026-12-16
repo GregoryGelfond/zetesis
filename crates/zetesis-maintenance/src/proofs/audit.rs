@@ -25,41 +25,64 @@ static ENTRY: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+static AXIOM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^{NAME}$")).expect("the pattern is a valid regex"));
 
-pub(super) fn check(
-    tree: &mut Tree,
-    indexed: &BTreeSet<String>,
-) -> Result<BTreeSet<String>, Error> {
-    let requests = requests(&tree.text("Audit.lean")?, indexed)?;
-    let output = tree.text("axiom-audit.txt")?;
-    let mut names = Vec::new();
-    let mut used = BTreeSet::new();
+/// Each printed theorem with its axioms, in output order.
+///
+/// An axiom list holds, as Lean prints it, one or more qualified names of
+/// the shape of a theorem's name, separated by commas; whitespace around a
+/// name is ignored, so a list wrapped after its commas reads as one. A
+/// theorem without axioms is printed as not depending on any. Refuses, by
+/// the theorem's name, a list with a field that is not such a name, as in
+/// `[]` and `[propext,]`; refuses text between or after entries and an
+/// axiom printed twice for one theorem. Whether an axiom is admitted is the
+/// caller's question.
+pub(super) fn entries(output: &str) -> Result<Vec<(String, BTreeSet<String>)>, Error> {
+    let mut entries = Vec::new();
     let mut position = 0;
-    for entry in ENTRY.captures_iter(&output) {
+    for entry in ENTRY.captures_iter(output) {
         let whole = entry.get(0).expect("whole match");
         require(
             output[position..whole.start()].trim().is_empty(),
             "unexpected axiom audit output",
         )?;
-        let values: Vec<&str> = entry
-            .get(2)
-            .filter(|value| !value.as_str().trim().is_empty())
-            .map_or_else(Vec::new, |value| {
-                value.as_str().split(',').map(str::trim).collect()
-            });
-        let unique: BTreeSet<&str> = values.iter().copied().collect();
+        let values: Vec<&str> = entry.get(2).map_or_else(Vec::new, |list| {
+            list.as_str().split(',').map(str::trim).collect()
+        });
         require(
-            unique.len() == values.len() && unique.iter().all(|value| ALLOWED.contains(value)),
-            format!("disallowed or duplicate axiom for {}", &entry[1]),
+            values.iter().all(|value| AXIOM.is_match(value)),
+            format!("malformed axiom list for {}", &entry[1]),
         )?;
-        used.extend(unique.into_iter().map(str::to_owned));
-        names.push(entry[1].to_owned());
+        let unique: BTreeSet<String> = values.iter().copied().map(str::to_owned).collect();
+        require(
+            unique.len() == values.len(),
+            format!("duplicate axiom for {}", &entry[1]),
+        )?;
+        entries.push((entry[1].to_owned(), unique));
         position = whole.end();
     }
     require(
         output[position..].trim().is_empty(),
         "unexpected trailing axiom audit output",
     )?;
+    Ok(entries)
+}
+pub(super) fn check(
+    tree: &mut Tree,
+    indexed: &BTreeSet<String>,
+) -> Result<BTreeSet<String>, Error> {
+    let requests = requests(&tree.text("Audit.lean")?, indexed)?;
+    let mut names = Vec::new();
+    let mut used = BTreeSet::new();
+    for (name, axioms) in entries(&tree.text("axiom-audit.txt")?)? {
+        require(
+            axioms.iter().all(|axiom| ALLOWED.contains(&axiom.as_str())),
+            format!("disallowed axiom for {name}"),
+        )?;
+        used.extend(axioms);
+        names.push(name);
+    }
     require(
         names == requests,
         "axiom output names/order differ from Audit.lean",

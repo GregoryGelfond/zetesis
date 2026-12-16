@@ -867,3 +867,255 @@ Review counts for this branch: 276 caught, 3 slipped so far.
 - The four findings are counted as caught.
 
 Review counts for this branch: 280 caught, 3 slipped so far.
+
+## 25. `perf/clingo6-lessons/proofs-01-readers-path`
+
+- A comparison of the proof records of two commits that refuses a lost
+  theorem, and a page that gives the proof library one order of reading.
+- One review, of `b490af7fb`: 1 must-fix, 7 P2.
+- P1, two earlier theorems could resolve to one later theorem and both count
+  as kept: fixed in `34ea84dac`; the resolution is one to one, and a renamed
+  theorem whose later name another earlier theorem has or reaches is a named
+  loss.
+- P2, a theorem name repeated in an axiom audit was collapsed to its last
+  entry: fixed in `14dc42d2e`; a name repeated in the index or in the audit
+  of either record is refused.
+- P2, `scripts/proofs-preserved.sh` with an empty argument read the staging
+  index, so a missing baseline could pass: fixed in `5d5750115`; the script
+  resolves its argument once to a commit, and its paths are tested in a
+  scratch repository.
+- P2, a link without its opening bracket and a link inside inline code each
+  placed a module in a chapter: fixed in `1ebfaeac9`; a module is placed by a
+  complete link outside inline code.
+- P2, for arbitrary constraints form 5 cited
+  `ConstrainedPositive.stable_iff_frozen_least`, a theorem about one candidate
+  and a positive presentation of its frozen reduct: fixed in `d3072f181`; the
+  row cites `ConstrainedPositive.positive_stable_iff`, which states its claim
+  for constraints `¬F` of any formulas `F`.
+- P2, form 6 did not say that its theorem has no head that is a disjunction:
+  fixed in `d3072f181`; the row gives the grammar of the theorem's producers.
+- P2, form 9 did not say that its definitions are one layer over base atoms:
+  fixed in `d3072f181`.
+- P2, the chapter on the search said that a complete search establishes the
+  world view: fixed in `d3072f181`; a complete walk establishes the members
+  of its class, and the world view needs candidates that hold every answer
+  set.
+- With the fixes, every other row and chapter paragraph of the page was
+  compared with the statements of its theorems; forms 4, 7 and 10 and the
+  chapters on classes of programs, kept consequences, constructs, grounding
+  and stored data were restated (`d3072f181`). The three modules that the
+  page kept under "Not placed" form chapter 9, and a heading without a
+  number takes no modules (`11a070f8f`).
+- The eight findings are counted as caught.
+- Re-review, of `03f734b41`, since the first had a must-fix: 1 must-fix,
+  4 P2, 1 P3. The stop rule holds: no third review.
+- P1, the test fixtures' git inherited the caller's `GIT_*` variables, so a
+  test run from a hook could write into the caller's repository: fixed in
+  `3fd49f484`; one helper clears them for every fixture command.
+- P2, theorems renamed to one later name were each reported with a copy of
+  the whole group: fixed in `bb36bd9fd`; the group is one loss, and the
+  count is the number of its theorems.
+- P2, an axiom list with an empty field, as `[propext,]`, was accepted:
+  fixed in `f37cbbad5`; each field has the shape of a name.
+- P2, `scripts/proofs-preserved.sh` wrote an earlier record to disk before
+  its length was checked: fixed in `00365a119`; the script checks that the
+  record is a file and admits its length through the tool's own limit
+  before it extracts it.
+- P2, a link inside a code span of two backticks placed a module: fixed in
+  `065fc5714`; a run of backticks closes at a run of equal length, and a
+  chapter line with a run it does not close is refused.
+- P3, form 6 omitted a choice written `¬a ∨ a`: fixed in `8799fe727`.
+- The Source column was checked against the cited papers; five cells now
+  name the papers that cover what the first citation does not.
+- The six findings are counted as caught.
+
+Review counts for this branch: 294 caught, 3 slipped so far.
+
+## 26. `perf/clingo6-lessons/wp-01-bench-model`
+
+- Step 1 of the bench: `zetesis-bench measure FILE` runs a run file's
+  systems over a corpus batch and writes one report.
+- One review, of `7168d9a01`: 2 must-fix, 11 P2, 2 P3.
+- P1, a zetesis document of exit 0 with a publication stop was read as
+  complete, and on exit 3 a deadline code was read without the document's
+  schema or status: fixed; `answers::native_json::stopped` checks a stopped
+  run's whole outcome, `parse` refuses a publication stop, and the reader
+  refuses either incoherent document. The matrix's footer check is private to
+  the matrix, which step 5 removes, so it was not reused.
+- P1, the schedule was collected, and its observations reserved, before the
+  first check for cancellation: fixed; the plan makes each process as it is
+  run, and a run whose number of processes is not a `usize` is refused.
+- P2, an executable that changed during the run went unnoticed: fixed; each
+  is sealed again when the run ends, and a change makes the system's
+  measurements unavailable and the run not pass.
+- P2, the executable that solved was not recorded apart from the one
+  launched: partly fixed; each process records the one its zetesis document
+  names, sealed once per system, or records it as unknown. Not fixed: the
+  version is still asked of the launched executable; the design takes the
+  version and the build record from the one that solved, and the build
+  record is step 2's.
+- P2, a case's directory could be read by other users: fixed; every
+  directory a run makes has mode 0700.
+- P2, cancellation waited for a version command to end: fixed; a version
+  command runs under the run's flag, and a run cancelled then is refused
+  with nothing measured and exits 1.
+- P2, an executable was hashed whatever its kind and size: fixed; it is
+  sealed by the validation crate's bounded read, a regular file of at most
+  256 MiB, one ceiling for every caller.
+- P2, a process that could not start was counted as run, and the run exited
+  0: fixed; it is counted apart, and the run does not pass.
+- P2, a publication deadline was lost behind a search interruption: fixed;
+  the publication's stop ends the run and is read first.
+- P2, the host's tests asserted the live machine's values: fixed; the
+  probes' outputs are read without effects, and fixtures of known and
+  missing outputs test the reading on every platform.
+- P2, a path that is not UTF-8 failed only when the report was written:
+  fixed; the seal before the run refuses an executable's, and the case paths
+  come from the corpus index, which is JSON.
+- P2, a run of three or more rounds was not labelled exploratory: fixed;
+  every run is, since no contract is checked yet.
+- P2, the summary scanned every observation for each cell: fixed; it groups
+  the observations once.
+- P3, the cancellation test set its flag on a timer: fixed; it waits, for
+  at most 10 s, for the child's start signal.
+- P3, the real-clingo test could not tell its two cases apart: fixed; the
+  second is unsatisfiable only when its include is loaded.
+- The fifteen findings are counted as caught.
+
+### Re-review of `fc728a4d2`
+
+- P2, a tie pass stopped after its strict search proved the optimum was
+  refused as a contradiction: fixed in `773eb6277`; a proved optimum is
+  read after an interrupted search, tested on the producer's documents.
+- P2, the reader did not know the `prepared_objective` interruption: fixed
+  in `773eb6277`. Not fixed: no shared table ties the reader's spellings to
+  the producer's; the two crates share no type.
+- P2, a version command could run another executable than the one sealed:
+  fixed in `b79e58ccb`; it must resolve to the sealed file, of the same
+  SHA-256, or the run is refused.
+- P2, a system whose output named an executable that could not be sealed
+  kept its measurements, and the run could pass: fixed in `61eef5163`; its
+  measurements are unavailable and the run does not pass.
+- P2, a FIFO held the seal open: fixed in `91318bbb7`; the seal opens it
+  without waiting for a writer and refuses it by its kind.
+- P2, a child reaped in its retry kept no exit, and cleanup failures were
+  lost: fixed in `60dc3568b`; a child left pending has one more cleanup
+  interval before it is observed, and the observation keeps its exit and
+  each cleanup failure.
+- P2, a host probe that could not be reaped was abandoned with its process
+  id: fixed in `4a4022342`; the run is refused with the probe and its
+  process id. A probe that is not found still leaves its field absent.
+- P2, the host probes ignored cancellation: fixed in `4a4022342`; no probe
+  starts once the flag is set, and the run ends as cancelled, exit 1.
+- P2, a complete report could hold fewer observations than it planned and
+  pass: fixed in `e781330ea`; `Report::new` refuses observations that do
+  not fit the run's status and plan, a typed error.
+- P2, the run file was read without a ceiling: fixed in `96f981d96`; the
+  validation crate's bounded read, now public as `files::read`, reads it,
+  a regular file of at most 1 MiB, and refuses more before it is parsed.
+- P3, the JSON report was built for the summary alone: fixed in
+  `8ddb2944b`; it is built for `--json` or `--report`. No honest test.
+- P3, each case's files were found by a scan of the batch's files: fixed in
+  `c452f1595`; they are looked up by path in the run's map.
+- P3, the summary counted a round that could not start as run: fixed in
+  `b8a35299d`; it counts started rounds and keeps the failed start among
+  the verdicts.
+- P3, the test of the most rounds overflowed `usize` on a 32-bit target:
+  fixed in `4f6a4226b`; it plans one case. Not shown failing here, which
+  has no 32-bit target.
+- P3, an `os-release` value was read without its shell quoting: fixed in
+  `d44f3acb4`; it is read as the shell word os-release(5) writes.
+- The thirty findings of the two reviews are counted as caught. The stop
+  rule holds: no third review.
+- After the reviews, the portable check of the branch with the integration
+  line failed: the check of ignored tests refuses an ignore under
+  `cfg_attr`, which the first fix round had put on a test that macOS cannot
+  set up. Fixed in `373c76110`; the test is compiled where the file system
+  can make its path. The fix rounds had not run the maintenance crate's
+  tests. Not a review finding, so the counts stand.
+
+Review counts for this branch: 324 caught, 3 slipped so far.
+
+## 27. `perf/clingo6-lessons/wp-04-used-allowance`
+
+- The capture mode `Used` lent one attempt the tier's whole remaining work,
+  so a walk made one or two attempts and refused every later capture. Each
+  attempt now receives the whole allowance.
+- One review, of `3a14923d7`: 1 P3. No must-fix, so no re-review.
+- P3, the helper `with_used_conflict_cores` and the manual's page on
+  sessions still said that selecting `Used` leaves the work allowance
+  unchanged: fixed in `cc87bfffa`; both state the bound of a tier's
+  captures in each mode.
+- The finding is counted as caught.
+- Two further defects of `Used` were reproduced and diagnosed, and are not
+  fixed here: a fact too wide for a row is left without a reason, so a
+  conflict that rests on it reads as a missing reason; and the replay may
+  not grow the walker's node worklist, so a worker that narrows from copied
+  knowledge refuses every capture. Both belong to the replay's design.
+
+Review counts for this branch: 325 caught, 3 slipped so far.
+
+## 28. `perf/clingo6-lessons/proofs-02-theory-words`
+
+- The parts of a rule's body take the literature's names in the proof
+  library: `positive`, `negative` and `doubleNegative` for the atoms without
+  `not`, under `not` and under `not not`; the test that was `Gate` is
+  `Remains`, and `GateCarrier` is `NegatesWithin`. Eight theorems are kept
+  by rename.
+- One review, of `aebb04620`: 2 P2. No must-fix, so no re-review.
+- P2, the docstring of `Remains` said that a rule remains in the reduct
+  exactly when the predicate holds, which is false of the reduct of
+  Lifschitz, Tang and Turner (1999), where no rule is deleted: fixed in
+  `38ed9fd50`; the text says which reduct is formed by deletion and what
+  the predicate says of the other.
+- P2, a guide page stated the test of a rule's negated atoms as a
+  condition on the interpretation: fixed in `41c37b1d8`; it is a condition
+  for that part of the rule to hold, and its failure makes the body false.
+- The two findings are counted as caught.
+
+Review counts for this branch: 327 caught, 3 slipped so far.
+
+## 29. `perf/clingo6-lessons/wp-03-engage-by-work`
+
+- A parallel region walk starts its workers once its coordinator's charged
+  search work reaches a threshold of work per configured worker, in place of
+  a delay of wall time, so where a walk engages depends on the program, the
+  worker count and the threshold, not on the host's speed or load; a
+  worker's subset query is published by work too. The coordinator's work is
+  recorded (`coordinator_work`), and the JSON document is schema 4.
+- One review, of `7992168c2`: 6 P2, 1 P3. No must-fix, so no re-review.
+- P2, the coordinator's walker was not given the walk's designation for the
+  size-specialized learned search and fell back to its thread's name, so the
+  same walk charged other work before engaging on a thread named `main`:
+  fixed in `2e51b5da0`; the coordinator's workspaces carry the walk's
+  settings, as each worker's do, and `f95d47a3d` corrects the policy's
+  account of which walker a walk designates.
+- P2, the coordinator's recorded work omitted charges settled outside its
+  steps, such as the delivery of what it learned and the permits a refused
+  charge left in the ledger: fixed in `9f6917c11`; the record takes the
+  ledger's settled work over the coordinator's part of each pull and over
+  each delivery, never the caller's charges between pulls.
+- P2, the JSON document kept schema 3 although its statistics replaced
+  `engagement_delay_ns`: fixed in `d51501979`, with `c2ef7d30c` for a test
+  that still expected 3 and `0d7f62326` for the reader's refusal tests; the
+  document is schema 4, and zetesis-validation's native reader reads schemas
+  1 to 4.
+- P2, the design's protocol measured `w` workers at `--threads w`, although
+  the solve command keeps one thread for the coordinating caller: fixed in
+  `eb6a720d1`; a cell at `w` workers passes `--threads w+1` and uses a
+  sample only when its record configures `w` workers.
+- P2, the design classified a walk's reach by its terminal work, although a
+  walk can end at or above its threshold without engaging: fixed in
+  `7a745bcb1`; the class is read from the recorded engagement.
+- P2, the record of the coordinator's work rate, on which the default
+  threshold rests, could not be reproduced from the revision it named: fixed
+  in `ee24d9568`, `940871380` and `f9d286c3b`; `scripts/engagement-rate.sh`
+  repeats the calibration with a named build, per program and with the
+  spread across programs, and the record said the value was provisional
+  until a run on a quiet host.
+- P3, the public documentation of `with_region_workers_engaging` bounded the
+  completion time that engaging later adds: fixed in `6b4551c1c`; it states
+  where the threshold is asked and leaves that cost to measurement.
+- The seven findings are counted as caught.
+
+Review counts for this branch: 334 caught, 3 slipped so far.

@@ -6,10 +6,10 @@ least-consequence treatment of positive programs to rules whose default
 negation refers only to lower strata.
 
 Each atom has a natural-number rank. A producer's positive body atoms have rank
-at most that of its head. Its frozen gates have strictly smaller rank. Ordinary
-default negation uses the false gate; the statement also covers true gates
-under the same strict condition. Constraints produce no atoms and do not need
-a rank restriction.
+at most that of its head. The atoms it reads under negation have strictly
+smaller rank. Ordinary default negation is the list `negative`; the statement
+also covers the atoms under `not not` under the same strict condition.
+Constraints produce no atoms and do not need a rank restriction.
 
 Positive cycles may stay within a stratum. A negative dependency cannot do so.
 The condition is about complete rule dependencies, not the order in which rules
@@ -17,8 +17,8 @@ happen to be visited.
 
 ## Evaluation and its proof
 
-Let `Gamma(P, M)` be the complete least consequences of the reduct whose gates
-are frozen by `M`, as defined in `Semantics`. Define:
+Let `Gamma(P, M)` be the complete least consequences of the reduct relative to
+`M`, as defined in `Semantics`. Define:
 
 ```text
 stage(0)     = empty
@@ -33,9 +33,9 @@ The argument has four steps:
 
 1. **Lower agreement determines the next stratum.** If two frozen
    interpretations agree below rank `n`, their complete reduct closures agree
-   below rank `n + 1`. A producer in that prefix reads positive atoms inside the
-   prefix and gates below it. Least closure supplies the claim even when
-   positive dependencies form a cycle. This is `gamma_agrees`.
+   below rank `n + 1`. A producer in that prefix reads positive atoms inside
+   the prefix and atoms under negation below it. Least closure supplies the
+   claim even when positive dependencies form a cycle. This is `gamma_agrees`.
 2. **Completed strata remain fixed.** After `n` closures, atoms below rank `n`
    retain their truth at the next stage. The empty prefix starts the induction;
    the first result advances it. This is `consecutive_agree`.

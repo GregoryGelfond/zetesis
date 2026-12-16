@@ -1,5 +1,7 @@
 //! Helpers shared by the integration test modules.
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) mod git;
 pub(crate) mod process;
 
 use std::io;
