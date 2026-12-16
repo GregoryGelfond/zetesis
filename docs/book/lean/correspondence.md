@@ -5407,7 +5407,7 @@ Every neutral-counter access in a replay passes through the mode's hooks by
 construction: a narrowing holds the counts only as `NeutralCounts` typed by its
 own mode, whose reads and updates take that mode's hooks, so other hooks do not
 type-check; this discharges `AccessComplete`. Word widths, capacities, the event
-byte ceiling, the tier work allowance and refusal prefixes are tested, not
+byte ceiling, an attempt's work allowance and refusal prefixes are tested, not
 proved.
 
 ## Ordered parallel grounding and witness replay
