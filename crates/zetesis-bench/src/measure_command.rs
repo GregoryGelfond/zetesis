@@ -12,7 +12,7 @@ use clap::Args;
 use zetesis_corpus::test::report::Destination;
 
 use crate::config::Configuration;
-use crate::host::Host;
+use crate::host::{self, Host};
 use crate::measure::{self, Environment, measure};
 use crate::report::Report;
 use crate::{Completion, Error, ViewOptions, summary};
@@ -41,7 +41,8 @@ pub(crate) fn execute(
 ) -> Result<Completion, Error> {
     let configuration = configuration(&options.file)?;
     let destination = options.report.as_deref().map(destination).transpose()?;
-    let report = measure(&configuration, environment()?, cancelled).map_err(Error::Measure)?;
+    let environment = environment(cancelled)?;
+    let report = measure(&configuration, environment, cancelled).map_err(Error::Measure)?;
     publish(&report, destination.as_ref(), &options.view, output)?;
     Ok(if report.passes() {
         Completion::Passed
@@ -97,13 +98,22 @@ fn destination(path: &Path) -> Result<Destination, Error> {
 
 /// The command line's environment: the current directory as the repository
 /// root, `PATH`, this executable and this host.
-fn environment() -> Result<Environment, Error> {
+fn environment(cancelled: &AtomicBool) -> Result<Environment, Error> {
     Ok(Environment {
         root: std::env::current_dir().map_err(Error::Io)?,
         search_path: std::env::var_os("PATH"),
         tool: measure::tool().map_err(Error::Measure)?,
-        host: Host::read(),
+        host: Host::read(cancelled).map_err(host_error)?,
     })
+}
+
+/// A failed reading of the host: cancelled, it ends the command as a run
+/// cancelled before its first process does.
+fn host_error(error: host::Error) -> Error {
+    match error {
+        host::Error::Cancelled => Error::Measure(measure::Error::Cancelled),
+        error @ host::Error::Unreaped { .. } => Error::Host(error),
+    }
 }
 
 fn write_json(document: &serde_json::Value, output: &mut impl io::Write) -> Result<(), Error> {

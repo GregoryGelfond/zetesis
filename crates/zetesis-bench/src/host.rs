@@ -3,7 +3,9 @@
 //! Each field is read through `std` or a short, bounded child process
 //! (`sw_vers`, `sysctl -n` and `uname` on macOS; `/proc`, `/sys`,
 //! `/etc/os-release` and `uname` on Linux) and is `None` when it cannot be
-//! read. No field is guessed, and no unsafe call is made. The child
+//! read. A cancellation, or a probe whose process cannot be reaped, ends
+//! the reading with an [`Error`] instead. No field is guessed, and no
+//! unsafe call is made. The child
 //! processes are looked up on the fixed [`SYSTEM_PATH`], not on `PATH`, so a
 //! user's own program of the same name is not asked.
 //!
@@ -15,11 +17,13 @@
 //! the bench pins no processor and sets no frequency.
 
 use std::ffi::OsStr;
+use std::fmt;
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use serde::Serialize;
-use zetesis_validation::process::{self, Capture, Invocation, Stop};
+use zetesis_validation::process::{self, Capture, Invocation, StartError, Stop};
 
 /// Where the host's own tools are looked up.
 pub const SYSTEM_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
@@ -52,20 +56,66 @@ pub struct Host {
 
 impl Host {
     /// Read the identity of the host this process runs on: run its probes
-    /// ([`MacosProbes`] or [`LinuxProbes`]) and read what they say.
+    /// ([`MacosProbes`] or [`LinuxProbes`]), looked up on [`SYSTEM_PATH`],
+    /// and read what they say. Cancellation stops a probe that runs and
+    /// starts no other.
     ///
     /// Costs a few short child processes on macOS, and one with a few
     /// small file reads on Linux; on any other system every field is
     /// absent.
-    #[must_use]
-    pub fn read() -> Self {
-        match std::env::consts::OS {
-            "macos" => MacosProbes::run().host(),
-            "linux" => LinuxProbes::run().host(),
+    ///
+    /// # Errors
+    /// [`Error::Cancelled`] once `cancelled` is set, and
+    /// [`Error::Unreaped`] for a probe whose process could not be reaped.
+    pub fn read(cancelled: &AtomicBool) -> Result<Self, Error> {
+        Self::probed(OsStr::new(SYSTEM_PATH), cancelled)
+    }
+
+    /// [`Host::read`], its probes looked up on `search_path`.
+    ///
+    /// # Errors
+    /// As [`Host::read`].
+    pub fn probed(search_path: &OsStr, cancelled: &AtomicBool) -> Result<Self, Error> {
+        let prober = Prober {
+            search_path,
+            cancelled,
+        };
+        Ok(match std::env::consts::OS {
+            "macos" => MacosProbes::run(&prober)?.host(),
+            "linux" => LinuxProbes::run(&prober)?.host(),
             _ => Self::default(),
+        })
+    }
+}
+
+/// Why the host's identity could not be read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// The run was cancelled; no further probe was started.
+    Cancelled,
+    /// A probe could not be reaped within its cleanup interval and one
+    /// more; its process was given up, still running.
+    Unreaped {
+        /// The probe's program.
+        program: String,
+        /// The process id of the probe left unreaped.
+        child: u32,
+    },
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Cancelled => formatter.write_str("cancelled while the host was read"),
+            Self::Unreaped { program, child } => write!(
+                formatter,
+                "the host probe {program}: its process {child} could not be reaped"
+            ),
         }
     }
 }
+
+impl std::error::Error for Error {}
 
 /// What a Mac's own tools printed: each the whole output of a probe that
 /// ended with exit 0 and printed UTF-8, `None` otherwise.
@@ -88,17 +138,18 @@ pub struct MacosProbes {
 }
 
 impl MacosProbes {
-    fn run() -> Self {
-        let sysctl = |name: &str| probe("sysctl", &["-n", name]);
-        Self {
-            uname_release: probe("uname", &["-r"]),
-            product_name: probe("sw_vers", &["-productName"]),
-            product_version: probe("sw_vers", &["-productVersion"]),
-            hw_model: sysctl("hw.model"),
-            cpu_brand_string: sysctl("machdep.cpu.brand_string"),
-            hw_logicalcpu: sysctl("hw.logicalcpu"),
-            hw_memsize: sysctl("hw.memsize"),
-        }
+    /// Run each probe in turn; the first error stops the others.
+    fn run(prober: &Prober<'_>) -> Result<Self, Error> {
+        let sysctl = |name: &str| prober.output("sysctl", &["-n", name]);
+        Ok(Self {
+            uname_release: prober.output("uname", &["-r"])?,
+            product_name: prober.output("sw_vers", &["-productName"])?,
+            product_version: prober.output("sw_vers", &["-productVersion"])?,
+            hw_model: sysctl("hw.model")?,
+            cpu_brand_string: sysctl("machdep.cpu.brand_string")?,
+            hw_logicalcpu: sysctl("hw.logicalcpu")?,
+            hw_memsize: sysctl("hw.memsize")?,
+        })
     }
 
     /// The host these outputs identify. Each field is its output's first
@@ -139,15 +190,16 @@ pub struct LinuxProbes {
 }
 
 impl LinuxProbes {
-    fn run() -> Self {
+    /// Run the probe, then read the files.
+    fn run(prober: &Prober<'_>) -> Result<Self, Error> {
         let read = |path: &str| std::fs::read_to_string(path).ok();
-        Self {
-            uname_release: probe("uname", &["-r"]),
+        Ok(Self {
+            uname_release: prober.output("uname", &["-r"])?,
             os_release: read("/etc/os-release"),
             dmi_product_name: read("/sys/devices/virtual/dmi/id/product_name"),
             cpuinfo: read("/proc/cpuinfo"),
             meminfo: read("/proc/meminfo"),
-        }
+        })
     }
 
     /// The host these outputs identify: the system's `NAME` and
@@ -172,37 +224,57 @@ impl LinuxProbes {
     }
 }
 
-/// What `program arguments` printed, when it ends normally with exit 0 and
-/// prints UTF-8.
-fn probe(program: &str, arguments: &[&str]) -> Option<String> {
-    let executable =
-        process::resolve_executable(Path::new(program), Some(OsStr::new(SYSTEM_PATH))).ok()?;
-    let arguments: Vec<_> = arguments.iter().map(Into::into).collect();
-    let outcome = process::invoke(
-        Invocation {
+/// Where the probes are looked up, and the run's cancellation.
+struct Prober<'run> {
+    search_path: &'run OsStr,
+    cancelled: &'run AtomicBool,
+}
+
+impl Prober<'_> {
+    /// What `program arguments` printed, when it is found, ends normally
+    /// with exit 0 and prints UTF-8; `None` otherwise.
+    ///
+    /// # Errors
+    /// [`Error::Cancelled`] when the run is cancelled before or while it
+    /// runs, and [`Error::Unreaped`] when its process could not be reaped.
+    fn output(&self, program: &str, arguments: &[&str]) -> Result<Option<String>, Error> {
+        let Ok(executable) =
+            process::resolve_executable(Path::new(program), Some(self.search_path))
+        else {
+            return Ok(None);
+        };
+        let arguments: Vec<_> = arguments.iter().map(Into::into).collect();
+        let invocation = Invocation {
             executable: &executable,
             arguments: &arguments,
             directory: Path::new("/"),
-        },
-        PROBE_LIMITS,
-    )
-    .ok()?;
-    let (capture, pending) = outcome.into_parts();
-    if let Some(child) = pending {
-        // A probe that outlives its interval is not waited for: its
-        // field is absent and the child is left to the operating system.
-        if let Some(child) = child.retry(PROBE_LIMITS.cleanup_timeout).pending {
-            let _ = child.abandon();
+        };
+        let outcome =
+            match process::invoke_with_cancellation(invocation, PROBE_LIMITS, self.cancelled) {
+                Ok(outcome) => outcome,
+                Err(StartError::Cancelled) => return Err(Error::Cancelled),
+                Err(_) => return Ok(None),
+            };
+        let (capture, pending) = outcome.into_parts();
+        if let Some(child) =
+            pending.and_then(|child| child.retry(PROBE_LIMITS.cleanup_timeout).pending)
+        {
+            return Err(Error::Unreaped {
+                program: program.to_owned(),
+                child: child.abandon(),
+            });
         }
-        return None;
+        if capture.stop() == Stop::Cancelled {
+            return Err(Error::Cancelled);
+        }
+        Ok(exited_zero(&capture)
+            .then(|| {
+                std::str::from_utf8(capture.stdout())
+                    .ok()
+                    .map(str::to_owned)
+            })
+            .flatten())
     }
-    exited_zero(&capture)
-        .then(|| {
-            std::str::from_utf8(capture.stdout())
-                .ok()
-                .map(str::to_owned)
-        })
-        .flatten()
 }
 
 /// Whether a bounded command ran to its end with exit status 0.

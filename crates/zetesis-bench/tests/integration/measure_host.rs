@@ -2,9 +2,84 @@
 //! reading is checked on fixtures of known and missing outputs, so that it
 //! does not depend on the machine the tests run on.
 
-use zetesis_bench::host::{Host, LinuxProbes, MacosProbes};
+use std::sync::atomic::AtomicBool;
 
+use zetesis_bench::host::{self, Host, LinuxProbes, MacosProbes};
+use zetesis_test_support::scripts;
+
+use crate::support::measure::{OUTLIVES_THE_TEST, escaping, kill};
 use crate::support::table::assert_rows;
+
+/// A directory of fake probes, each of which appends its name to the
+/// directory's `log` when it runs: `uname`, which then runs `uname`, and
+/// `sw_vers` and `sysctl`, which print a line.
+struct Probes {
+    directory: tempfile::TempDir,
+}
+
+impl Probes {
+    fn new(uname: &str) -> Self {
+        let directory = tempfile::tempdir().unwrap();
+        let log = scripts::quote(&directory.path().join("log"));
+        for (name, then) in [
+            ("uname", uname),
+            ("sw_vers", "echo 1"),
+            ("sysctl", "echo 1"),
+        ] {
+            let body = format!("echo {name} >> {log}\n{then}");
+            scripts::executable(&directory.path().join(name), &body);
+        }
+        Self { directory }
+    }
+
+    /// The host these probes identify, read with `cancelled` set or not.
+    fn read(&self, cancelled: bool) -> Result<Host, host::Error> {
+        Host::probed(
+            self.directory.path().as_os_str(),
+            &AtomicBool::new(cancelled),
+        )
+    }
+
+    /// The names of the probes that ran, in order.
+    fn log(&self) -> String {
+        std::fs::read_to_string(self.directory.path().join("log")).unwrap_or_default()
+    }
+}
+
+#[test]
+fn a_cancelled_reading_starts_no_probe() {
+    let probes = Probes::new("echo 1");
+    let _ = probes.read(true);
+    assert_eq!(probes.log(), "");
+}
+
+#[test]
+fn a_cancelled_reading_is_refused_as_cancelled() {
+    let probes = Probes::new("echo 1");
+    assert_eq!(probes.read(true), Err(host::Error::Cancelled));
+}
+
+// A probe that left its process group outlives its deadline and both
+// cleanup intervals; its process is named so that it is not lost.
+#[test]
+fn a_probe_that_cannot_be_reaped_refuses_the_reading_with_its_process() {
+    let probes = Probes::new(&escaping(OUTLIVES_THE_TEST));
+    let read = probes.read(false);
+    if let Err(host::Error::Unreaped { child, .. }) = &read {
+        kill(*child);
+    }
+    assert!(
+        matches!(&read, Err(host::Error::Unreaped { program, .. }) if program == "uname"),
+        "{read:?}"
+    );
+}
+
+#[test]
+fn a_probe_that_is_not_found_leaves_its_field_absent() {
+    let empty = tempfile::tempdir().unwrap();
+    let read = Host::probed(empty.path().as_os_str(), &AtomicBool::new(false));
+    assert_eq!(read.map(|host| host.kernel_release), Ok(None));
+}
 
 /// What a Mac's tools print, each line with its newline.
 fn mac() -> MacosProbes {

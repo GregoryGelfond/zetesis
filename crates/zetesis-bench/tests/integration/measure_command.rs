@@ -1,7 +1,12 @@
 //! `zetesis-bench measure FILE` maps a run file to a run and its views.
 
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
+
+use clap::Parser as _;
+use zetesis_bench::{Cli, Error, measure};
+use zetesis_presentation::Layout;
 
 use crate::support::measure::{
     CHANGES_ITSELF, Repository, Stage, appears, run_file, signalling, unstartable, versioned,
@@ -102,6 +107,28 @@ fn unchecked_run(repository: &Repository) -> String {
     let body = repository.logging("s", "exit 0");
     repository.system("s", &body);
     run_file("rounds = 1", &[("s", "none")])
+}
+
+// The host is read before any version command or process; a cancellation
+// then ends the command as a run cancelled before its first process.
+#[test]
+fn a_run_cancelled_while_the_host_is_read_is_refused_as_cancelled() {
+    let repository = Repository::standard();
+    let path = repository.root().join("run.toml");
+    std::fs::write(&path, unchecked_run(&repository)).unwrap();
+    let arguments = ["zetesis-bench", "measure", path.to_str().unwrap()];
+    let command = Cli::try_parse_from(arguments).unwrap().command;
+    let result = zetesis_bench::execute_with_cancellation(
+        &command,
+        Layout::default(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &AtomicBool::new(true),
+    );
+    assert!(
+        matches!(result, Err(Error::Measure(measure::Error::Cancelled))),
+        "{result:?}"
+    );
 }
 
 #[test]

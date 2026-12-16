@@ -111,8 +111,9 @@ pub enum Error {
     /// The run's number of processes, `(warmups + rounds) × cases ×
     /// systems`, is not a `usize`.
     TooManyProcesses,
-    /// The run was cancelled before its first process, while a version
-    /// command ran or before one started; nothing was measured.
+    /// The run was cancelled before its first process: while the host was
+    /// read, while a version command ran or before one started; nothing
+    /// was measured.
     Cancelled,
     /// A case's private directory could not be written.
     Workspace(io::Error),

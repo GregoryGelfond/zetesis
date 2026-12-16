@@ -109,6 +109,8 @@ pub enum Error {
     Configuration(config::Error),
     /// A run could not be made.
     Measure(measure::Error),
+    /// The host a run measures on could not be read.
+    Host(host::Error),
     /// Structured output failed.
     Json(serde_json::Error),
     /// The primary operation failed, followed by another reporting failure.
@@ -132,6 +134,7 @@ impl fmt::Display for Error {
             Self::Table(error) => error.fmt(formatter),
             Self::Configuration(error) => error.fmt(formatter),
             Self::Measure(error) => error.fmt(formatter),
+            Self::Host(error) => error.fmt(formatter),
             Self::Json(error) => error.fmt(formatter),
             Self::Reporting { primary, secondary } => write!(
                 formatter,
@@ -149,6 +152,7 @@ impl std::error::Error for Error {
             Self::Table(error) => Some(error),
             Self::Configuration(error) => Some(error),
             Self::Measure(error) => Some(error),
+            Self::Host(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Reporting { primary, .. } => Some(primary.as_ref()),
             Self::ReportArgument(_) | Self::Usage(_) => None,
@@ -274,6 +278,7 @@ impl Error {
             Self::Table(_) => "table_shape",
             Self::Configuration(_) => "configuration",
             Self::Measure(_) => "measurement",
+            Self::Host(_) => "host",
             Self::Json(_) => "json_publication",
             Self::Reporting { .. } => "reporting",
         }

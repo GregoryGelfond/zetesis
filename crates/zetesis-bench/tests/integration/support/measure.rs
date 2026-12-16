@@ -137,6 +137,19 @@ pub(crate) fn print_fixture(name: &str) -> String {
     format!("cat {}", scripts::quote(&path))
 }
 
+/// Seconds a fake system of [`escaping`] lives when no test should outlast
+/// it.
+pub(crate) const OUTLIVES_THE_TEST: &str = "30";
+
+/// End the process `child` that a run gave up.
+pub(crate) fn kill(child: u32) {
+    let killed = std::process::Command::new("kill")
+        .args(["-KILL", &child.to_string()])
+        .status()
+        .unwrap();
+    assert!(killed.success());
+}
+
 /// The body of a fake system that leaves its process group for its
 /// parent's, so that a signal to its own group misses it, then lives
 /// `seconds` and exits with status 0.
