@@ -1,7 +1,7 @@
 //! `scripts/proofs-preserved.sh` in a scratch repository, with the real git
 //! and the built maintenance command.
 use crate::support::{
-    git::git,
+    git::{git, isolated},
     process::{Command, Output},
 };
 use serde_json::json;
@@ -82,14 +82,7 @@ impl Repository {
             .arg("scripts/proofs-preserved.sh")
             .args(arguments)
             .current_dir(self.root());
-        for (key, _) in env::vars_os() {
-            if key.to_string_lossy().starts_with("GIT_") {
-                command.env_remove(key);
-            }
-        }
-        let result = command
-            .env("GIT_CONFIG_NOSYSTEM", "1")
-            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        let result = isolated(&mut command)
             .env(
                 "ZETESIS_MAINTENANCE",
                 env!("CARGO_BIN_EXE_zetesis-maintenance"),

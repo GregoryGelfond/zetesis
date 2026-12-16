@@ -8,6 +8,8 @@ mod coverage_policy;
 mod coverage_workflow;
 mod documentation_links;
 mod executable_agreement;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod fixture_git;
 mod ignored_tests;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod installer;

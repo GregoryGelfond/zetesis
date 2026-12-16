@@ -462,8 +462,6 @@ fn workflow_ratchet_preserves_the_committed_floor() {
                 .command("-c")
                 .arg(&block)
                 .env("GITHUB_EVENT_PATH", f.root().join("event.json"))
-                .env("GIT_CONFIG_NOSYSTEM", "1")
-                .env("GIT_CONFIG_GLOBAL", "/dev/null")
                 .bounded_output();
             assert_eq!(
                 result.status.success(),
