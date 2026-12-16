@@ -458,11 +458,15 @@ impl StableModels {
     /// refused thread creation never establishes exhaustion.
     ///
     /// # Costs
-    /// A walk that ends below its threshold starts no thread. Against
-    /// `Engagement::Immediate`, a walk that engages finishes at most about the
-    /// time one thread takes to charge its threshold plus one narrowing later.
-    /// Until engagement the walk advances only inside pulls, so the caller's
-    /// per-model work does not overlap it.
+    /// A walk that ends below its threshold starts no thread. The threshold
+    /// decides when the threads start, not when the enumeration finishes: it
+    /// is asked between the walk's steps and before each narrowing of a
+    /// leaf's proper-subset query, and a step or narrowing in progress runs to
+    /// its end first, as a leaf's whole query does when the walk never divides
+    /// its queries. Until engagement the walk advances only inside pulls, so
+    /// the caller's per-model work does not overlap it. What engaging later
+    /// than `Engagement::Immediate` costs in completion time is left to
+    /// measurement.
     pub fn with_region_workers_engaging(
         theory: &Theory,
         workers: std::num::NonZeroUsize,
