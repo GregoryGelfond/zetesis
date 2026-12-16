@@ -60,17 +60,19 @@ fn publish(
     view: &ViewOptions,
     output: &mut impl io::Write,
 ) -> Result<(), Error> {
-    let document = report.to_json().map_err(Error::Json)?;
-    if let Some(destination) = destination {
-        destination
-            .publish(&document)
-            .map_err(|error| at(destination.path(), &error))?;
+    // The JSON document is built only for the view or the file that holds it.
+    if view.json || destination.is_some() {
+        let document = report.to_json().map_err(Error::Json)?;
+        if let Some(destination) = destination {
+            destination
+                .publish(&document)
+                .map_err(|error| at(destination.path(), &error))?;
+        }
+        if view.json {
+            return write_json(&document, output);
+        }
     }
-    if view.json {
-        write_json(&document, output)
-    } else {
-        write_summary(report, destination, output).map_err(Error::Io)
-    }
+    write_summary(report, destination, output).map_err(Error::Io)
 }
 
 /// The terminal summary, and the report's path when one was written.
