@@ -843,7 +843,32 @@ Review counts for this branch: 271 caught, 3 slipped so far.
 Review counts for this branch: 276 caught, 3 slipped so far.
 
 
-## 24. `perf/clingo6-lessons/proofs-01-readers-path`
+## 24. `perf/clingo6-lessons/wp-02-work-not-clock`
+
+- The small leaf's learned search and its root probe no longer read the
+  clock, so at one worker thread the regions a walk visits no longer depend
+  on machine speed or load.
+- One review, of `fc727e10b`: 2 P2, 2 P3. No must-fix, so no re-review.
+- P2, a search that stopped for an idle peer counted as spent, so a root
+  probe could follow it instead of sharing work: fixed; the search's outcome
+  tells a yield from a spent allowance, only a spent search can be followed
+  by a probe, and `SmallStatistics::yielded` counts the yield.
+- P2, `docs/0.10.0/api-changes.md` records neither the acceptance nor the
+  migration for the removed `SmallPolicy::amortize` and
+  `SmallStatistics::deferred` (ruling 0016): fixed; the owner accepted the
+  removal and the record states it with the migration.
+- P3, the test of the adapted size gave it a region that narrowing never
+  sends to the learned search: fixed; a test through the public narrowing
+  refutes an admitted region, sees a wider one read, and fails when the
+  verdict is not applied.
+- P3, the changelog promised a root probe after each spent search: fixed; it
+  states that elapsed time no longer holds back an otherwise eligible probe,
+  and names what still does.
+- The four findings are counted as caught.
+
+Review counts for this branch: 280 caught, 3 slipped so far.
+
+## 25. `perf/clingo6-lessons/proofs-01-readers-path`
 
 - A comparison of the proof records of two commits that refuses a lost
   theorem, and a page that gives the proof library one order of reading.
@@ -882,3 +907,26 @@ Review counts for this branch: 276 caught, 3 slipped so far.
   page kept under "Not placed" form chapter 9, and a heading without a
   number takes no modules (`11a070f8f`).
 - The eight findings are counted as caught.
+- Re-review, of `03f734b41`, since the first had a must-fix: 1 must-fix,
+  4 P2, 1 P3. The stop rule holds: no third review.
+- P1, the test fixtures' git inherited the caller's `GIT_*` variables, so a
+  test run from a hook could write into the caller's repository: fixed in
+  `3fd49f484`; one helper clears them for every fixture command.
+- P2, theorems renamed to one later name were each reported with a copy of
+  the whole group: fixed in `bb36bd9fd`; the group is one loss, and the
+  count is the number of its theorems.
+- P2, an axiom list with an empty field, as `[propext,]`, was accepted:
+  fixed in `f37cbbad5`; each field has the shape of a name.
+- P2, `scripts/proofs-preserved.sh` wrote an earlier record to disk before
+  its length was checked: fixed in `00365a119`; the script checks that the
+  record is a file and admits its length through the tool's own limit
+  before it extracts it.
+- P2, a link inside a code span of two backticks placed a module: fixed in
+  `065fc5714`; a run of backticks closes at a run of equal length, and a
+  chapter line with a run it does not close is refused.
+- P3, form 6 omitted a choice written `¬a ∨ a`: fixed in `8799fe727`.
+- The Source column was checked against the cited papers; five cells now
+  name the papers that cover what the first citation does not.
+- The six findings are counted as caught.
+
+Review counts for this branch: 294 caught, 3 slipped so far.

@@ -44,6 +44,25 @@ release build is checked against clingo's recorded complete answers by the
 `scripts/validate.sh` are removed too; they are outside the four crates of
 the recorded API, and are listed in [debt-removed.md](debt-removed.md).
 
+### `SmallPolicy::amortize` and `SmallStatistics::deferred` are removed
+
+Accepted by Gregory Gelfond on 2026-12-15.
+
+In 0.9.0 the small leaf of `zetesis_ferraris` held its learned search back
+while the time since the first region offered was below `amortize`
+nanoseconds per walk node, and counted each such region in `deferred`. The
+regions a walk visited then depended on machine speed and load. The learned
+search is now admitted at the first region offered, and no decision of the
+leaf reads a clock. Removed:
+
+- `SmallPolicy::amortize`, with the `amortize` key of
+  `ZETESIS_SMALL_REGIONS`;
+- `SmallStatistics::deferred`.
+
+Remove reads of `deferred` and settings of `amortize`. To hold the learned
+search back, set `SmallPolicy::learn_after` (key `after`): it counts regions
+offered to the learned search, not nanoseconds.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's
