@@ -90,8 +90,8 @@ states the finite algorithm and its limits.
 ## Programs of rules
 
 [`Zetesis.Semantics`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Semantics.lean)
-defines normalized rules with one optional head, positive antecedents, frozen
-true and false gates, and a proposition-valued ground filter.
+defines normalized rules with one optional head, a positive body, atoms under
+`not not`, atoms under `not`, and a proposition-valued ground filter.
 `Gamma P z` is the least consequence set for seed `z`.
 `ReductModel P z X` requires closure and constraints. `Stable P M` independently
 requires minimality among models of the reduct frozen at `M`.

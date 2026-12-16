@@ -54,18 +54,18 @@ laws are ingredients of this argument, not a verification of the Rust compiler.
 [NormalSupport](../Zetesis/NormalSupport.lean) supplies a concrete producer over
 the existing mathematical normalized rules. A rule proposes its atomic head
 when its ground filter holds and its positive body belongs to the carrier.
-It ignores candidate gates. A constraint proposes no head.
+It ignores the parts under negation. A constraint proposes no head.
 
-`propose_gate_independent` makes the non-input boundary explicit: replacing a
-rule's positive/negative candidate gates while preserving its positive inputs,
-ground filter and head leaves every possible-head proposal unchanged. Its proof
-reuses the same rule witness through the mapped program in both directions.
-This does not preserve the programs' answer sets. The eager Rust delta scheduler
-uses this distinction for ordinary flat `not` and `not not` body atoms: they do
-not generate bindings or restrict possible support. Argument evaluation and all
-authored formulas remain intact. Richer source producers register every
-predicate read by their nested conditions. After a full first round, only
-producers with changed registered inputs are traversed. The
+`propose_negation_independent` makes the non-input boundary explicit: replacing
+a rule's atoms under `not not` and under `not` while preserving its positive
+inputs, ground filter and head leaves every possible-head proposal unchanged.
+Its proof reuses the same rule witness through the mapped program in both
+directions. This does not preserve the programs' answer sets. The eager Rust
+delta scheduler uses this distinction for ordinary flat `not` and `not not` body
+atoms: they do not generate bindings or restrict possible support. Argument
+evaluation and all authored formulas remain intact. Richer source producers
+register every predicate read by their nested conditions. After a full first
+round, only producers with changed registered inputs are traversed. The
 [scheduling guide](producer-scheduling.md) separates the general selection law
 from the remaining read-set and head-pruning correspondences.
 The rule-instance/compiler and delta-history correspondences are separate
@@ -77,7 +77,7 @@ obligations, including source occurrence identity and failed-prefix behavior.
 2. If a frozen rule's body holds in `M ∩ C`, its positive body holds in both
    `M` and `C`. Original satisfaction puts the head in `M`; producer closure
    puts it in `C`. Thus the head belongs to `M ∩ C`.
-3. Removing positive atoms preserves constraints with the same frozen gates.
+3. Removing positive atoms preserves constraints under the same reduct.
 4. `NormalFerraris.models_frozen_translate` transfers that normalized reduct
    model to the formula reduct.
 

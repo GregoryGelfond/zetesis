@@ -35,7 +35,7 @@ def candidate : Atoms Atom := fun atom => atom = .a
 theorem candidate_closure : Gamma program candidate = candidate := by
   have consequence (X : Atoms Atom) (atom : Atom) :
       Consequence program candidate X atom ↔ candidate atom := by
-    cases atom <;> simp [Consequence, program, Gate, Body, candidate]
+    cases atom <;> simp [Consequence, program, Remains, Body, candidate]
   have closed : Closed (Consequence program candidate) candidate := by
     intro atom derived
     exact (consequence candidate atom).mp derived

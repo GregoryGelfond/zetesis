@@ -395,7 +395,7 @@
 'Zetesis.BooleanHeads.guarded_theory_preserves_stable_models' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.BoundedMultiples.bounded_multiple_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.BoundedMultiples.multiple_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Zetesis.Bounds.gate_sandwich' does not depend on any axioms
+'Zetesis.Bounds.remains_sandwich' does not depend on any axioms
 'Zetesis.Bounds.selected_consequence_mono' does not depend on any axioms
 'Zetesis.Bounds.selected_consequence_refines' does not depend on any axioms
 'Zetesis.Bounds.consequence_sandwich' does not depend on any axioms
@@ -832,8 +832,8 @@
 'Zetesis.Examples.fact_constraint_consequence' depends on axioms: [propext, Quot.sound]
 'Zetesis.Examples.fact_constraint_gamma' depends on axioms: [propext, Quot.sound]
 'Zetesis.Examples.fact_constraint_stable' depends on axioms: [propext, Quot.sound]
-'Zetesis.Examples.missing_constraint_gate_loses_model' depends on axioms: [propext, Quot.sound]
-'Zetesis.Examples.missing_constraint_gate_not_carrier' depends on axioms: [propext]
+'Zetesis.Examples.missing_constraint_negation_loses_model' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.missing_constraint_negation_not_within' depends on axioms: [propext]
 'Zetesis.Examples.Choices.candidate_closure' depends on axioms: [propext, Quot.sound]
 'Zetesis.Examples.Choices.candidate_answer_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ExternalSupport.required_of_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -929,7 +929,7 @@
 'Zetesis.FiniteBindings.original_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteBindings.frozen_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteBindings.stable_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Zetesis.FiniteClosure.gates_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.FiniteClosure.remains_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.FiniteClosure.body_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.FiniteClosure.step_retains' depends on axioms: [propext]
 'Zetesis.FiniteClosure.scan_retains' depends on axioms: [propext]
@@ -956,7 +956,7 @@
 'Zetesis.FiniteClosure.stable_has_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteClosure.stable_iff_accepted_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteClosure.unsupported_cycle_stays_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Zetesis.FiniteClosure.gates_do_not_seed_truth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.FiniteClosure.double_negation_does_not_seed_truth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteClosure.empty_constraint_rejects' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.FiniteClosure.zero_fuel_unfinished' depends on axioms: [propext]
 'Zetesis.FiniteMembership.selection_subset' depends on axioms: [propext, Quot.sound]
@@ -1339,7 +1339,7 @@
 'Zetesis.NormalFerraris.applicable_answer_set_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.NormalFerraris.applicable_frozen_subset_model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.NormalFerraris.ferraris_answer_set_iff_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Zetesis.NormalSupport.propose_gate_independent' depends on axioms: [propext, Quot.sound]
+'Zetesis.NormalSupport.propose_negation_independent' depends on axioms: [propext, Quot.sound]
 'Zetesis.NormalSupport.propose_monotone' does not depend on any axioms
 'Zetesis.NormalSupport.restricted_reduct_model' does not depend on any axioms
 'Zetesis.NormalSupport.projection_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1853,7 +1853,7 @@
 'Zetesis.ReductRegions.masked_known_narrows' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.RegionBounds.lookup_selection_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.RegionBounds.materialization_exact' depends on axioms: [propext, Quot.sound]
-'Zetesis.RegionBounds.gate_readings_exact' depends on axioms: [propext, Quot.sound]
+'Zetesis.RegionBounds.remains_readings_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.RegionBounds.narrowing_exact' depends on axioms: [propext, Quot.sound]
 'Zetesis.Refinement.RegionalOriginal.selection_sublist' depends on axioms: [propext]
 'Zetesis.Refinement.RegionalOriginal.selection_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1971,7 +1971,7 @@
 'Zetesis.Semantics.gamma_closed' does not depend on any axioms
 'Zetesis.Semantics.gamma_le' does not depend on any axioms
 'Zetesis.Semantics.stable_iff_gamma' depends on axioms: [propext, Quot.sound]
-'Zetesis.Semantics.gate_eq_on' does not depend on any axioms
+'Zetesis.Semantics.remains_eq_on' does not depend on any axioms
 'Zetesis.Semantics.consequence_eq_on' does not depend on any axioms
 'Zetesis.Semantics.gamma_eq_on' depends on axioms: [propext, Quot.sound]
 'Zetesis.Semantics.constraints_eq_on' does not depend on any axioms

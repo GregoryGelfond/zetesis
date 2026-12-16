@@ -5,7 +5,8 @@ namespace Zetesis.Examples
 
 open Semantics
 
-/-- Normalized singleton choice `{a}.`: the head is a gate, not an antecedent. -/
+/-- Normalized singleton choice `{a}.`, the rule `a ← not not a`: the head atom
+stands under `not not`, not in the positive body. -/
 def ChoiceRule : Rule Unit :=
   ⟨some (), [], [()], [], True⟩
 
@@ -14,7 +15,7 @@ def ChoiceProgram : Program Unit := [ChoiceRule]
 theorem choice_consequence (z X : Atoms Unit) (a : Unit) :
     Consequence ChoiceProgram z X a ↔ z a := by
   cases a
-  simp [Consequence, ChoiceProgram, ChoiceRule, Gate, Body]
+  simp [Consequence, ChoiceProgram, ChoiceRule, Remains, Body]
   constructor
   · intro h
     exact h ()
@@ -71,21 +72,22 @@ theorem fact_constraint_gamma (z : Atoms Unit) :
 theorem fact_constraint_stable : Stable FactConstraintProgram Full := by
   apply (stable_iff_gamma _ _).mpr
   refine ⟨fact_constraint_gamma _, ?_⟩
-  simp [ConstraintsOK, FactConstraintProgram, FactRule, NeedsFactConstraint, Gate, Full]
+  simp [ConstraintsOK, FactConstraintProgram, FactRule, NeedsFactConstraint, Remains, Full]
 
-/-- Omitting a constraint's gate from S can destroy seed completeness. -/
-theorem missing_constraint_gate_loses_model :
+/-- Omitting from `S` an atom that a constraint has under negation can destroy
+seed completeness. -/
+theorem missing_constraint_negation_loses_model :
     Stable FactConstraintProgram Full ∧
       ¬ Accept FactConstraintProgram Empty (Inter Full Empty) := by
   refine ⟨fact_constraint_stable, ?_⟩
   intro h
   have hc := h.2 NeedsFactConstraint (by simp [FactConstraintProgram]) rfl True.intro
   apply hc
-  · simp [Gate, NeedsFactConstraint, Inter, Empty]
+  · simp [Remains, NeedsFactConstraint, Inter, Empty]
   · simp [Body, NeedsFactConstraint]
 
-theorem missing_constraint_gate_not_carrier :
-    ¬ GateCarrier FactConstraintProgram Empty := by
+theorem missing_constraint_negation_not_within :
+    ¬ NegatesWithin FactConstraintProgram Empty := by
   intro h
   exact (h NeedsFactConstraint (by simp [FactConstraintProgram])).2 ()
     (by simp [NeedsFactConstraint])
