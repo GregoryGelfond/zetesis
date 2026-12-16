@@ -146,11 +146,14 @@ fn a_link_inside_double_backtick_code_places_no_module() {
 }
 #[test]
 fn a_backtick_run_of_another_length_does_not_close_a_span() {
-    // The single backtick is code; the span closes at the second pair.
-    assert_eq!(
-        faults_with_core_linked_as("``a ` b`` is [Core](../Zetesis/Core.lean), which"),
-        []
-    );
+    // The shorter run is code; the span closes at the run of its length.
+    for span in ["``a ` b``", "```a `` b```"] {
+        assert_eq!(
+            faults_with_core_linked_as(&format!("{span} is [Core](../Zetesis/Core.lean), which")),
+            [],
+            "{span}"
+        );
+    }
 }
 #[test]
 fn a_backtick_run_left_open_in_a_chapter_is_refused() {
