@@ -58,7 +58,13 @@ const AUDITED_TWICE: &str = "'Zetesis.A.plain' depends on axioms: [Classical.cho
     'Zetesis.A.plain' does not depend on any axioms\n\
     'Zetesis.A.extensional' depends on axioms: [propext]\n";
 
-/// The earlier record of every case: one theorem without axioms, one with one.
+/// No axiom.
+const NONE: &[&str] = &[];
+/// The theorems renamed to one later name in the case of a large group.
+const GROUP: usize = 64;
+
+/// The earlier record of the cases that state none: one theorem without
+/// axioms, one with one.
 fn earlier() -> Files {
     Files::of(&[
         ("Zetesis.A.plain", &[]),
@@ -129,11 +135,13 @@ fn absent(theorem: &str, last: Option<&str>) -> Loss {
 fn names(names: &[&str]) -> BTreeSet<String> {
     names.iter().copied().map(str::to_owned).collect()
 }
-fn shared(theorem: &str, present: &str, others: &[&str]) -> Loss {
+/// The loss of the theorems `renamed` to `present`, a name an earlier
+/// theorem has when `held`.
+fn shared(present: &str, held: bool, renamed: &[&str]) -> Loss {
     Loss::Shared {
-        theorem: theorem.into(),
         present: present.into(),
-        others: names(others),
+        held,
+        renamed: names(renamed),
     }
 }
 fn gained(theorem: &str, present: &str, axioms: &[&str]) -> Loss {
@@ -233,9 +241,9 @@ fn a_rename_onto_a_kept_theorem_is_a_loss() {
     assert_eq!(
         compare(&later, &renames, &json!([])).unwrap(),
         Verdict::Lost(vec![shared(
-            "Zetesis.A.extensional",
             "Zetesis.A.plain",
-            &["Zetesis.A.plain"]
+            true,
+            &["Zetesis.A.extensional"]
         )])
     );
 }
@@ -249,18 +257,11 @@ fn two_renames_to_one_name_lose_both_theorems() {
     });
     assert_eq!(
         compare(&later, &renames, &json!([])).unwrap(),
-        Verdict::Lost(vec![
-            shared(
-                "Zetesis.A.extensional",
-                "Zetesis.A.merged",
-                &["Zetesis.A.plain"]
-            ),
-            shared(
-                "Zetesis.A.plain",
-                "Zetesis.A.merged",
-                &["Zetesis.A.extensional"]
-            ),
-        ])
+        Verdict::Lost(vec![shared(
+            "Zetesis.A.merged",
+            false,
+            &["Zetesis.A.extensional", "Zetesis.A.plain"]
+        )])
     );
 }
 #[test]
@@ -271,10 +272,63 @@ fn a_shared_name_is_the_loss_whatever_its_axioms() {
     assert_eq!(
         compare(&later, &renames, &json!([])).unwrap(),
         Verdict::Lost(vec![shared(
-            "Zetesis.A.plain",
             "Zetesis.A.extensional",
-            &["Zetesis.A.extensional"]
+            true,
+            &["Zetesis.A.plain"]
         )])
+    );
+}
+#[test]
+fn renames_of_many_theorems_to_one_name_are_one_loss() {
+    // The loss holds each name of the group once, where a loss for each
+    // theorem would hold every other name of the group again.
+    let names: Vec<String> = (0..GROUP)
+        .map(|index| format!("Zetesis.A.t{index}"))
+        .collect();
+    let theorems: Vec<(&str, &[&str])> = names.iter().map(|name| (name.as_str(), NONE)).collect();
+    let renames: serde_json::Map<String, Value> = names
+        .iter()
+        .map(|name| (name.clone(), json!("Zetesis.A.merged")))
+        .collect();
+    let later = Files::of(&[("Zetesis.A.merged", NONE)]);
+    assert_eq!(
+        compare_records(
+            &Files::of(&theorems),
+            &later,
+            &Value::Object(renames),
+            &json!([]),
+        )
+        .unwrap(),
+        Verdict::Lost(vec![Loss::Shared {
+            present: "Zetesis.A.merged".into(),
+            held: false,
+            renamed: names.into_iter().collect(),
+        }])
+    );
+}
+#[test]
+fn a_group_is_reported_at_its_first_theorem() {
+    // `plain` comes between the two theorems renamed to `merged`.
+    let earlier = Files::of(&[
+        ("Zetesis.A.alpha", NONE),
+        ("Zetesis.A.plain", NONE),
+        ("Zetesis.A.zeta", NONE),
+    ]);
+    let later = Files::of(&[("Zetesis.A.merged", NONE)]);
+    let renames = json!({
+        "Zetesis.A.alpha": "Zetesis.A.merged",
+        "Zetesis.A.zeta": "Zetesis.A.merged"
+    });
+    assert_eq!(
+        compare_records(&earlier, &later, &renames, &json!([])).unwrap(),
+        Verdict::Lost(vec![
+            shared(
+                "Zetesis.A.merged",
+                false,
+                &["Zetesis.A.alpha", "Zetesis.A.zeta"]
+            ),
+            absent("Zetesis.A.plain", None),
+        ])
     );
 }
 #[test]
@@ -503,16 +557,24 @@ fn a_renamed_absent_theorem_reads_with_its_last_name() {
     );
 }
 #[test]
-fn a_shared_name_reads_with_the_theorems_that_share_it() {
+fn a_shared_name_reads_with_the_theorems_renamed_to_it() {
     assert_eq!(
         shared(
-            "Zetesis.A.plain",
             "Zetesis.A.merged",
+            false,
             &["Zetesis.A.simple", "Zetesis.A.extensional"]
         )
         .to_string(),
-        "Zetesis.A.plain: renamed to Zetesis.A.merged, \
-         which is also the later name of Zetesis.A.extensional, Zetesis.A.simple"
+        "Zetesis.A.extensional, Zetesis.A.simple: renamed to Zetesis.A.merged, \
+         which is the later name of each"
+    );
+}
+#[test]
+fn a_held_name_reads_as_an_earlier_theorems_name() {
+    assert_eq!(
+        shared("Zetesis.A.plain", true, &["Zetesis.A.extensional"]).to_string(),
+        "Zetesis.A.extensional: renamed to Zetesis.A.plain, \
+         which is also an earlier theorem's name"
     );
 }
 #[test]
@@ -535,17 +597,22 @@ fn a_renamed_theorem_with_gained_axioms_reads_with_both_names() {
     );
 }
 
-/// Write the six inputs of one comparison and run the command on them.
+/// Write the six inputs of the comparison of `earlier` with `later` under
+/// `renames`, with no exception, and run the command on them.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn run_command(later: &Files) -> crate::support::process::Output {
+fn run_comparison(
+    earlier: &Files,
+    later: &Files,
+    renames: &Value,
+) -> crate::support::process::Output {
     let directory = tempfile::tempdir().unwrap();
-    let earlier = earlier();
+    let renames = renames.to_string();
     let inputs: [(&str, &[u8]); 6] = [
         ("earlier-index", &earlier.index),
         ("earlier-audit", &earlier.audit),
         ("later-index", &later.index),
         ("later-audit", &later.audit),
-        ("renames", b"{}"),
+        ("renames", renames.as_bytes()),
         ("exceptions", b"[]"),
     ];
     let mut command = Command::new(env!("CARGO_BIN_EXE_zetesis-maintenance"));
@@ -556,6 +623,11 @@ fn run_command(later: &Files) -> crate::support::process::Output {
         command.arg(format!("--{name}")).arg(path);
     }
     command.bounded_output()
+}
+/// Run the command on [`earlier`] and `later`, with no rename.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn run_command(later: &Files) -> crate::support::process::Output {
+    run_comparison(&earlier(), later, &json!({}))
 }
 #[test]
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -595,6 +667,27 @@ fn the_command_counts_several_losses_in_the_plural() {
         "Maintenance: FAIL: proof record loses 2 theorems\n\
          Zetesis.A.extensional: absent, with no rename\n\
          Zetesis.A.plain: absent, with no rename\n"
+    );
+}
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn the_command_names_a_group_of_three_once() {
+    let earlier = Files::of(&[
+        ("Zetesis.A.one", &[]),
+        ("Zetesis.A.two", &[]),
+        ("Zetesis.A.three", &[]),
+    ]);
+    let later = Files::of(&[("Zetesis.A.merged", &[])]);
+    let renames = json!({
+        "Zetesis.A.one": "Zetesis.A.merged",
+        "Zetesis.A.two": "Zetesis.A.merged",
+        "Zetesis.A.three": "Zetesis.A.merged"
+    });
+    assert_eq!(
+        failure(run_comparison(&earlier, &later, &renames)),
+        "Maintenance: FAIL: proof record loses 3 theorems\n\
+         Zetesis.A.one, Zetesis.A.three, Zetesis.A.two: renamed to \
+         Zetesis.A.merged, which is the later name of each\n"
     );
 }
 #[test]

@@ -174,9 +174,10 @@ it: an array of `{"name", "axioms", "reason"}` entries, each naming a theorem of
 the later index with a reason that is not blank. A later theorem stands for
 one earlier theorem only: a renamed theorem is lost when another earlier
 theorem has, or by rename reaches, the same later name. Added theorems, moved
-declarations and dropped axioms lose nothing. A refusal counts the losses and
-names each lost theorem. A record that names a theorem twice, in its index or
-in its audit, is refused as malformed input.
+declarations and dropped axioms lose nothing. A refusal counts the lost
+theorems and names each once, those lost at one later name on one line. A
+record that names a theorem twice, in its index or in its audit, is refused as
+malformed input.
 
 ```sh
 scripts/proofs-preserved.sh <earlier-commit>

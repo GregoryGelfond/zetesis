@@ -266,19 +266,13 @@ fn preservation_report(verdict: Verdict) -> Result<Vec<u8>, Error> {
         Verdict::Lost(losses) => Err(Error::Invalid(lost(&losses))),
     }
 }
-/// The failure text for `losses`: their count, then one line for each.
+/// The failure text for `losses`: the count of the theorems lost, then one
+/// line for each loss.
 fn lost(losses: &[Loss]) -> String {
-    let noun = if losses.len() == 1 {
-        "theorem"
-    } else {
-        "theorems"
-    };
+    let theorems: usize = losses.iter().map(Loss::theorems).sum();
+    let noun = if theorems == 1 { "theorem" } else { "theorems" };
     let lines: Vec<String> = losses.iter().map(Loss::to_string).collect();
-    format!(
-        "proof record loses {} {noun}\n{}",
-        losses.len(),
-        lines.join("\n")
-    )
+    format!("proof record loses {theorems} {noun}\n{}", lines.join("\n"))
 }
 fn book_libraries(
     messages: &std::path::Path,

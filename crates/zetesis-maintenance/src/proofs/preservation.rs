@@ -45,7 +45,8 @@ pub struct Preserved {
     pub excepted: usize,
 }
 
-/// One earlier theorem that the later record does not keep.
+/// What the later record does not keep: one earlier theorem, or the earlier
+/// theorems renamed to one later name.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Loss {
     /// No name of the theorem is in the later record.
@@ -55,17 +56,18 @@ pub enum Loss {
         /// The name its renames end at; `None` when it has no rename.
         last: Option<String>,
     },
-    /// The theorem's renames reach a later name that another earlier theorem
-    /// has or reaches, so the later theorem of that name is not shown to be
-    /// this one.
+    /// Renames bring earlier theorems to a later name that another earlier
+    /// theorem has or reaches, so the later theorem of that name is not
+    /// shown to be any of them.
     Shared {
-        /// The theorem's earlier name.
-        theorem: String,
-        /// The later name its renames reach.
+        /// The later name.
         present: String,
-        /// The other earlier theorems at `present`: the one of that name and
-        /// those whose renames reach it; never empty.
-        others: BTreeSet<String>,
+        /// Whether an earlier theorem has `present` for its own name; that
+        /// theorem holds the name and is not in `renamed`.
+        held: bool,
+        /// The earlier theorems whose renames reach `present`, each lost:
+        /// one or more when `held`, two or more otherwise.
+        renamed: BTreeSet<String>,
     },
     /// The theorem depends on axioms that no exception admits.
     Axioms {
@@ -89,13 +91,22 @@ impl fmt::Display for Loss {
                 last: Some(last),
             } => write!(f, "{theorem}: renamed to {last}, which is absent"),
             Self::Shared {
-                theorem,
                 present,
-                others,
+                held: true,
+                renamed,
             } => write!(
                 f,
-                "{theorem}: renamed to {present}, which is also the later name of {}",
-                listed(others)
+                "{}: renamed to {present}, which is also an earlier theorem's name",
+                listed(renamed)
+            ),
+            Self::Shared {
+                present,
+                held: false,
+                renamed,
+            } => write!(
+                f,
+                "{}: renamed to {present}, which is the later name of each",
+                listed(renamed)
             ),
             Self::Axioms {
                 theorem,
@@ -112,6 +123,17 @@ impl fmt::Display for Loss {
     }
 }
 
+impl Loss {
+    /// How many earlier theorems this loss counts.
+    #[must_use]
+    pub fn theorems(&self) -> usize {
+        match self {
+            Self::Shared { renamed, .. } => renamed.len(),
+            Self::Absent { .. } | Self::Axioms { .. } => 1,
+        }
+    }
+}
+
 /// `names` in order, separated by commas.
 fn listed(names: &BTreeSet<String>) -> String {
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -124,7 +146,8 @@ fn listed(names: &BTreeSet<String>) -> String {
 pub enum Verdict {
     /// The later record keeps every earlier theorem.
     Preserved(Preserved),
-    /// The earlier theorems not kept, in name order; never empty.
+    /// What is not kept, in the name order of each loss's first theorem;
+    /// never empty.
     Lost(Vec<Loss>),
 }
 
@@ -157,11 +180,14 @@ struct Claim<'a> {
 }
 
 /// How one earlier theorem stands in the later record.
-enum Standing {
+enum Standing<'a> {
     /// Present, with no axiom beyond its earlier ones.
     Kept { renamed: bool },
     /// Present; every axiom it gained is admitted by its exception.
     Excepted { renamed: bool },
+    /// Renamed to a later name that the earlier theorems in the set claim,
+    /// it among them; lost with those renamed there.
+    Shared(&'a BTreeSet<&'a str>),
     /// Not kept.
     Lost(Loss),
 }
@@ -175,11 +201,12 @@ enum Standing {
 /// theorem of that name, or else the only theorem whose renames reach it.
 /// Every other theorem that reaches the name is lost. So when renames alone
 /// bring several theorems to one name, each of them is lost: the records do
-/// not say which of them the later theorem is. An exception is counted only
-/// where it is needed.
-/// Work is linear in the inputs and in the losses reported, apart from
-/// ordered-map indexing and, for each absent name, one rename walk of at most
-/// the map's length.
+/// not say which of them the later theorem is. The theorems lost at one
+/// later name are one loss. An exception is counted only where it is needed.
+/// Work is linear in the inputs, apart from ordered-map indexing and, for
+/// each absent name, one rename walk of at most the map's length. Retained
+/// space is linear in the inputs: each earlier theorem is in one loss at
+/// most.
 ///
 /// # Errors
 /// Refuses malformed input, a record that names a theorem twice in its index
@@ -213,11 +240,12 @@ pub fn preserved(
                 .insert(claim.theorem);
             claimants
         });
-    let standings: Vec<Standing> = claims
+    let standings: Vec<Standing<'_>> = claims
         .iter()
         .map(|claim| standing(*claim, &claimants, &later, &renames, &exceptions))
         .collect();
-    let count = |counted: fn(&Standing) -> bool| standings.iter().filter(|s| counted(s)).count();
+    let count =
+        |counted: fn(&Standing<'_>) -> bool| standings.iter().filter(|s| counted(s)).count();
     let kept = Preserved {
         theorems: earlier.len(),
         renamed: count(|standing| {
@@ -228,10 +256,12 @@ pub fn preserved(
         }),
         excepted: count(|standing| matches!(standing, Standing::Excepted { .. })),
     };
-    let losses: Vec<Loss> = standings
-        .into_iter()
-        .filter_map(|standing| match standing {
+    let losses: Vec<Loss> = claims
+        .iter()
+        .zip(standings)
+        .filter_map(|(claim, standing)| match standing {
             Standing::Lost(loss) => Some(loss),
+            Standing::Shared(claimants) => shared(claim.theorem, claim.present, claimants),
             Standing::Kept { .. } | Standing::Excepted { .. } => None,
         })
         .collect();
@@ -244,13 +274,13 @@ pub fn preserved(
 
 /// The standing in `later` of the earlier theorem of `claim`, where
 /// `claimants` holds the theorems of every claim.
-fn standing(
+fn standing<'a>(
     claim: Claim<'_>,
-    claimants: &Claimants<'_>,
+    claimants: &'a Claimants<'_>,
     later: &Theorems,
     renames: &Renames,
     exceptions: &Theorems,
-) -> Standing {
+) -> Standing<'a> {
     let Claim {
         theorem: name,
         axioms,
@@ -263,21 +293,11 @@ fn standing(
         });
     };
     let moved = present != name;
-    if moved {
-        let others: BTreeSet<String> = claimants
-            .get(present)
-            .into_iter()
-            .flatten()
-            .filter(|other| **other != name)
-            .map(|other| (*other).to_owned())
-            .collect();
-        if !others.is_empty() {
-            return Standing::Lost(Loss::Shared {
-                theorem: name.into(),
-                present: present.into(),
-                others,
-            });
-        }
+    let contested = claimants
+        .get(present)
+        .filter(|theorems| moved && theorems.len() > 1);
+    if let Some(theorems) = contested {
+        return Standing::Shared(theorems);
     }
     let admitted = exceptions.get(present);
     let gained: BTreeSet<&String> = now.difference(axioms).collect();
@@ -297,6 +317,23 @@ fn standing(
     } else {
         Standing::Excepted { renamed: moved }
     }
+}
+
+/// The loss of the earlier theorems renamed to `present`, where `claimants`
+/// are the earlier theorems that claim it, `theorem` among them. Only the
+/// first theorem renamed there reports the loss; the others give `None`.
+fn shared(theorem: &str, present: &str, claimants: &BTreeSet<&str>) -> Option<Loss> {
+    let renamed = || {
+        claimants
+            .iter()
+            .copied()
+            .filter(|claimant| *claimant != present)
+    };
+    (renamed().next() == Some(theorem)).then(|| Loss::Shared {
+        present: present.into(),
+        held: claimants.contains(present),
+        renamed: renamed().map(str::to_owned).collect(),
+    })
 }
 
 /// One record's theorems, which its index and its audit must each name once
