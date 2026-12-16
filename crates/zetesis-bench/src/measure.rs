@@ -228,6 +228,11 @@ pub fn measure(
         solvers: vec![Vec::new(); launched.len()],
     };
     let (status, observations) = run.all(plan)?;
+    let cases = corpus
+        .cases()
+        .iter()
+        .map(|case| case_identity(&run.sources, case))
+        .collect();
     let named = run.solvers;
     let systems = configuration
         .systems()
@@ -258,11 +263,7 @@ pub fn measure(
         reference: configuration
             .reference()
             .map(|system| system.name().to_owned()),
-        cases: corpus
-            .cases()
-            .iter()
-            .map(|case| case_identity(&corpus, case))
-            .collect(),
+        cases,
         systems,
     };
     Report::new(identities, status, planned_processes, observations).map_err(Error::Report)
@@ -295,11 +296,13 @@ fn closing(seal: FileSeal) -> Sealed {
     }
 }
 
-fn case_identity(corpus: &Corpus<()>, case: &Case<()>) -> CaseIdentity {
+/// The identity of `case`: its program and each file it reads, as
+/// `sources` holds them by path.
+fn case_identity(sources: &BTreeMap<&str, &Source>, case: &Case<()>) -> CaseIdentity {
     let files = case
         .transitive_source_paths()
         .iter()
-        .filter_map(|path| corpus.files().iter().find(|file| file.path() == path))
+        .filter_map(|path| sources.get(path.as_str()))
         .map(|file| FileIdentity {
             path: file.path().to_owned(),
             sha256: file.source_sha256().to_owned(),
