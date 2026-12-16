@@ -47,6 +47,13 @@ pub const PROGRAM: &str = "{program}";
 /// process is read.
 pub const DEFAULT_CAPTURE_BYTES: usize = 256 * 1024 * 1024;
 
+/// The most bytes a run file may hold: 1 MiB.
+///
+/// A run file names a batch, its rounds and its systems, a few kilobytes;
+/// the ceiling keeps a mistaken path from being read whole before it is
+/// refused.
+pub const RUN_FILE_BYTES: usize = 1024 * 1024;
+
 /// A run file as written: its text and the SHA-256 of its bytes.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RunFile {

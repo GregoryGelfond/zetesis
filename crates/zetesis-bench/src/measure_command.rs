@@ -10,8 +10,9 @@ use std::sync::atomic::AtomicBool;
 
 use clap::Args;
 use zetesis_corpus::test::report::Destination;
+use zetesis_validation::files;
 
-use crate::config::Configuration;
+use crate::config::{Configuration, RUN_FILE_BYTES};
 use crate::host::{self, Host};
 use crate::measure::{self, Environment, measure};
 use crate::report::Report;
@@ -85,9 +86,13 @@ fn write_summary(
     }
 }
 
-/// The run file at `path`, read and checked.
+/// The run file at `path`, a regular file of at most [`RUN_FILE_BYTES`]
+/// bytes, read and checked.
 fn configuration(path: &Path) -> Result<Configuration, Error> {
-    let bytes = std::fs::read(path).map_err(|error| at(path, &error))?;
+    let bytes = files::read(path, RUN_FILE_BYTES).map_err(|error| match error {
+        files::Error::Io(error) => at(path, &error),
+        files::Error::Refused(refusal) => Error::RunFile(refusal),
+    })?;
     Configuration::parse(&bytes).map_err(Error::Configuration)
 }
 

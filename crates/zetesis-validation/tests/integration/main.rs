@@ -3,6 +3,7 @@
 mod support;
 mod authored_examples;
 mod authored_workloads;
+mod bounded_files;
 mod registry_contracts;
 mod comparison_reports;
 mod example_corpus;

@@ -105,6 +105,9 @@ pub enum Error {
     Usage(&'static str),
     /// Human table construction failed.
     Table(zetesis_presentation::TableError),
+    /// The run file was refused before it was parsed: it is not a regular
+    /// file, or holds more than [`config::RUN_FILE_BYTES`] bytes.
+    RunFile(zetesis_validation::files::Refusal),
     /// A run file cannot be run.
     Configuration(config::Error),
     /// A run could not be made.
@@ -132,6 +135,7 @@ impl fmt::Display for Error {
             }
             Self::Usage(reason) => formatter.write_str(reason),
             Self::Table(error) => error.fmt(formatter),
+            Self::RunFile(refusal) => write!(formatter, "the run file: {refusal}"),
             Self::Configuration(error) => error.fmt(formatter),
             Self::Measure(error) => error.fmt(formatter),
             Self::Host(error) => error.fmt(formatter),
@@ -155,7 +159,7 @@ impl std::error::Error for Error {
             Self::Host(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Reporting { primary, .. } => Some(primary.as_ref()),
-            Self::ReportArgument(_) | Self::Usage(_) => None,
+            Self::RunFile(_) | Self::ReportArgument(_) | Self::Usage(_) => None,
         }
     }
 }
@@ -276,6 +280,7 @@ impl Error {
             Self::ReportArgument(_) => "report_argument",
             Self::Usage(_) => "usage",
             Self::Table(_) => "table_shape",
+            Self::RunFile(_) => "run_file",
             Self::Configuration(_) => "configuration",
             Self::Measure(_) => "measurement",
             Self::Host(_) => "host",

@@ -164,7 +164,9 @@ expect_version = "5.8.3"
   allowance) and says which limit stopped a process.
 - **The file is the whole run.** `zetesis-bench run FILE` takes no option
   that changes what is measured, so a report and the file that made it always
-  agree; the report holds the file's bytes and its SHA-256.
+  agree; the report holds the file's bytes and its SHA-256. The file must be
+  a regular file of at most 1 MiB; one past that is refused before it is
+  parsed.
 
 **Claim runs.** With `claim = true` the run refuses to start unless it names
 a reference that is read and is not a build of the system under test; unless
