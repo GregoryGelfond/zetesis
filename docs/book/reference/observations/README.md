@@ -1534,14 +1534,55 @@ the origin fits 19.8 µs per worker. The two-worker excess, 178 µs per worker,
 is unexplained: load drift between hyperfine's sequential batches is not
 excluded, and the fit weighs that point least.
 
-The default engagement delay is therefore 20 µs per configured worker: a
-parallel walk runs on the calling thread until it has run that long, in wall
-time since it began, and a walk that ends sooner pays none of this cost. The
-figures difference the walk that starts its workers at once against the
-scalar walk, so they include the parallel structure's own residual beside the
-workers' start, idle spinning and joins; a measurement of the engaging build
-itself, `Engagement::Immediate` against a walk that never engages, is to
-replace them.
+The default engagement delay was therefore 20 µs per configured worker: a
+parallel walk ran on the calling thread until it had run that long, in wall
+time since it began, and a walk that ended sooner paid none of this cost. The
+default is now a threshold of the coordinator's charged search work: this
+cost at the coordinator's work rate, the next record. The figures difference
+the walk that starts its workers at once against the scalar walk, so they
+include the parallel structure's own residual beside the workers' start, idle
+spinning and joins; a measurement of the engaging build itself,
+`Engagement::Immediate` against a walk that never engages, is to replace
+them.
+
+## The coordinator's work rate near engagement
+
+One calibration run on 15 December 2026 on the reference host: the Mac16,8
+above, now on macOS 27.2.1, Rust 1.97.1, shared with other work at a load
+average of about 2. The executable is an experimental release build of
+`dd2aed28b` with an uncommitted change that reported the coordinator's
+charged search work and selected the engagement rule by an environment
+variable (SHA-256
+`ad91a072ece7efd23ac77120b3902ea61d96544c1f33054dddd776f5f2340c6f`); the
+change is not in the repository. The work it reported is the quantity the
+region statistics report as the coordinator's work (`coordinator_work`): the
+search work the coordinator charges in its pulls before engagement. The
+cases are the 94 programs of the correctness batch, run as
+`zetesis solve CASE --threads T --count --stats` at 2, 8 and 14 threads,
+five rounds, under the delay of wall time then in force and under a
+threshold no walk reaches: 2,820 runs, with the same answers under both. At
+2 threads the walk is the scalar walk, with no region worker.
+
+The rate is the coordinator's charged work divided by its walking time. Over
+the 43 walks whose walking time lay within half and twice the delay in force,
+it is 151 work per µs at the median (quartiles 123 and 169). At that rate the
+20 µs per worker of the previous record is about 3,000 work, the default
+engagement threshold per configured worker. Against the delay's majority
+decision over the five rounds, that threshold decides differently on 11 of
+the 178 walks at 8 and 14 threads: four walks of one layered graph near the
+threshold at 14 threads, and seven task-allocation walks that the delay
+engaged only because the caller's time between pulls counted. The
+thresholds that agreed best were 2,800 work per worker at 8 threads and
+2,050 at 14.
+
+The rate depends on the program: in a survey of the same programs at 14
+threads under a higher load it is 86 work per µs at the median over all
+walks (quartiles 43 and 147), and about 270 on one longer program outside
+the batch, so 3,000 work is about 70 µs of walking on a slow program and
+11 µs on a fast one. The figures come from one host under load, from walks
+near the delay only, with per-step timing on, and from a build that is not
+in the repository. The threshold is provisional: the engagement design's
+measurement M1 is to replace it.
 
 ## The scoreboard, the parts of a cell and the memory rounds
 

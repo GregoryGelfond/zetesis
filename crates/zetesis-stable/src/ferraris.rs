@@ -405,8 +405,8 @@ impl StableModels {
 
     /// Enumerate by regions with up to `workers` walking the tree at once:
     /// the walk begins on the calling thread and starts the workers once it
-    /// has run, in wall time since it began, for longer than starting them
-    /// costs (see [`Self::with_region_workers_engaging`]). Each worker has its
+    /// has charged the search work their start costs (see
+    /// [`Self::with_region_workers_engaging`]). Each worker has its
     /// own knowledge, budget lease and reduct query state, sharing the
     /// immutable original index and stealing from per-worker deques of
     /// regions still to visit. A candidate's proper-subset query that runs
@@ -435,12 +435,14 @@ impl StableModels {
     /// starting them as `engagement` says.
     ///
     /// The walk begins at the first pull on the calling thread, and returns the
-    /// models it verifies there in the scalar walk's order. Once its engagement
-    /// delay has passed, it starts `workers` threads, which continue from its
-    /// remaining frontier. The delay is wall time since the walk began, the
-    /// caller's time between pulls included, checked between the walk's steps.
-    /// Models then arrive in the schedule's order, which is not a property of the
-    /// result; the family is exact under every engagement.
+    /// models it verifies there in the scalar walk's order. Once its charged
+    /// search work reaches the engagement threshold, it starts `workers`
+    /// threads, which continue from its remaining frontier. Only the walk's own
+    /// work counts, not the caller's time between pulls; it is checked between
+    /// the walk's steps and before each narrowing of a leaf's proper-subset
+    /// query, whose pending regions the threads then serve. Models then arrive
+    /// in the schedule's order, which is not a property of the result; the
+    /// family is exact under every engagement.
     ///
     /// The enumeration owns the threads and joins them when it is exhausted,
     /// stopped or dropped. Until it engages it owns one worker's workspace instead,
@@ -456,10 +458,11 @@ impl StableModels {
     /// refused thread creation never establishes exhaustion.
     ///
     /// # Costs
-    /// A walk that ends within its delay starts no thread. Against
-    /// `Engagement::Immediate`, a walk that engages finishes at most about its
-    /// delay plus one step later. Until engagement the walk advances only inside
-    /// pulls, so the caller's per-model work does not overlap it.
+    /// A walk that ends below its threshold starts no thread. Against
+    /// `Engagement::Immediate`, a walk that engages finishes at most about the
+    /// time one thread takes to charge its threshold plus one narrowing later.
+    /// Until engagement the walk advances only inside pulls, so the caller's
+    /// per-model work does not overlap it.
     pub fn with_region_workers_engaging(
         theory: &Theory,
         workers: std::num::NonZeroUsize,
@@ -673,10 +676,12 @@ impl StableModels {
     }
 
     /// Enable coarse host timing from this point onward. Repeated calls retain
-    /// existing measurements. No timing clock is read while timing is
-    /// disabled; a parallel region walk reads the clock between its
-    /// coordinator's steps until its workers start, to keep its engagement
-    /// deadline. A walk's timing is fixed when the walk begins.
+    /// existing measurements. While timing is disabled no phase is timed, and
+    /// the clock is read to report, not to decide: a parallel region walk
+    /// reads it around each coordinator pull and at engagement for its
+    /// engagement record, and the small leaf times its searches for its own
+    /// counters. A region worker's query still reads it to decide its
+    /// publication. A walk's timing is fixed when the walk begins.
     pub fn enable_phase_timing(&mut self) {
         self.statistics.phase_timings.get_or_insert_default();
     }

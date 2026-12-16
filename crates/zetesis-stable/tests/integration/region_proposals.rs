@@ -7,7 +7,6 @@ use zetesis_theory_support::theories::theory;
 
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
-use std::time::Duration;
 
 use crate::support::interpretations::stable_models as expected;
 use zetesis_ferraris::{Node, Theory};
@@ -111,11 +110,7 @@ fn shared_indexes_preserve_non_tight_answer_families() {
         [
             (workers, Engagement::Immediate, QueryDivision::WhenIdle),
             (workers, Engagement::Immediate, QueryDivision::Never),
-            (
-                workers,
-                Engagement::After(Duration::MAX),
-                QueryDivision::WhenIdle,
-            ),
+            (workers, Engagement::Never, QueryDivision::WhenIdle),
         ]
     }) {
         let mut native = StableModels::with_region_workers_engaging(
@@ -143,7 +138,7 @@ fn shared_indexes_preserve_non_tight_answer_families() {
                 matches!(record, RegionWalkEngagement::Engaged { launched, .. } if launched == workers),
                 "{record:?}"
             ),
-            Engagement::After(Duration::MAX) => assert!(
+            Engagement::Never => assert!(
                 matches!(record, RegionWalkEngagement::Unengaged { .. }),
                 "{record:?}"
             ),

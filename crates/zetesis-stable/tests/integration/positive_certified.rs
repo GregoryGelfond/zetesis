@@ -4,7 +4,6 @@ use crate::support::arithmetic::{assert_arithmetic_declined, assert_root_absorbe
 use std::collections::BTreeSet;
 use std::convert::Infallible;
 use std::num::NonZeroUsize;
-use std::time::Duration;
 use zetesis_ferraris::{Interpretation, Node, PositivePlanLimits, Theory};
 use zetesis_stable::{
     BatchError, BatchLimits, BatchVerdict, Cancellation, CertificateError, CertificateLimits,
@@ -141,7 +140,7 @@ fn region_positive_cycles_preserve_the_reference_family() {
     for (workers, engagement) in [
         (1, Engagement::default()),
         (3, Engagement::Immediate),
-        (3, Engagement::After(Duration::MAX)),
+        (3, Engagement::Never),
     ] {
         let mut regions = StableModels::with_region_workers_engaging(
             &original,
@@ -203,7 +202,7 @@ fn region_positive_constraints_exclude_the_answer_family() {
     for (workers, engagement) in [
         (1, Engagement::default()),
         (3, Engagement::Immediate),
-        (3, Engagement::After(Duration::MAX)),
+        (3, Engagement::Never),
     ] {
         let mut regions = StableModels::with_region_workers_engaging(
             &original,

@@ -33,6 +33,13 @@ Notable changes by release. Versions follow Semantic Versioning.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.
+- `zetesis_stable::Engagement::After(Duration)` gives way to
+  `Engagement::AfterWork(u64)` and `Engagement::Never`;
+  `RegionWorkerStatistics::engagement_delay` to `engagement_work`, a count of
+  search work; `RegionWalkEngagement::Unengaged` and `Engaged` gain the
+  coordinator's `work`; and the statistics key `engagement_delay_ns` to
+  `engagement_work`, beside a new `coordinator_work`. These breaks are
+  candidates, not yet accepted; see `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 
@@ -49,6 +56,13 @@ Notable changes by release. Versions follow Semantic Versioning.
   `SmallStatistics::yielded`, not `learned_exhausted`, counts it.
   `SmallPolicy::amortize`, its `amortize` key in `ZETESIS_SMALL_REGIONS`,
   and `SmallStatistics::deferred` are removed.
+- At several workers, where a parallel region walk starts its workers no
+  longer depends on machine speed or load: the walk starts them once its
+  coordinator's charged search work reaches a threshold, 3,000 work per
+  configured worker by default, in place of a delay of wall time. The
+  caller's time between pulls no longer counts. The coordinator's subset
+  query is published for the workers once that work reaches the threshold,
+  checked before each narrowing.
 - An interrupted optimization run now prints its incumbent model.
 
 ## 0.9.0 — 2026-11-30

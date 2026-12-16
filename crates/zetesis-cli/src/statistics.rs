@@ -589,6 +589,7 @@ fn candidate_regions(
 pub(crate) struct WorkerRecord {
     pub(crate) elapsed: Option<Duration>,
     pub(crate) walking: Option<Duration>,
+    pub(crate) work: Option<u64>,
     pub(crate) after: Option<Duration>,
     pub(crate) launched: Option<usize>,
     pub(crate) spawn: Option<Duration>,
@@ -598,18 +599,25 @@ impl From<zetesis_stable::RegionWalkEngagement> for WorkerRecord {
     fn from(engagement: zetesis_stable::RegionWalkEngagement) -> Self {
         use zetesis_stable::RegionWalkEngagement as State;
         match engagement {
-            State::Unengaged { elapsed, walking } => Self {
+            State::Unengaged {
+                elapsed,
+                walking,
+                work,
+            } => Self {
                 elapsed: Some(elapsed),
                 walking: Some(walking),
+                work: Some(work),
                 ..Self::default()
             },
             State::Engaged {
                 after,
                 walking,
+                work,
                 launched,
                 spawn,
             } => Self {
                 walking: Some(walking),
+                work: Some(work),
                 after: Some(after),
                 launched: Some(launched),
                 spawn: Some(spawn),
@@ -623,8 +631,8 @@ impl From<zetesis_stable::RegionWalkEngagement> for WorkerRecord {
 }
 
 /// The parallel walk's workers, under its candidate regions, with the JSON's
-/// keys: `engagement_delay_ns=never` for a delay whose deadline overflows. The
-/// queries the workers divided follow on their own line.
+/// keys: `engagement_work=never` for a walk that never engages. The queries
+/// the workers divided follow on their own line.
 fn region_workers(
     sink: &mut impl Write,
     workers: zetesis_stable::RegionWorkerStatistics,
@@ -632,11 +640,11 @@ fn region_workers(
     let record = WorkerRecord::from(workers.engagement);
     write!(
         sink,
-        "    workers: configured={}; engagement_delay_ns=",
+        "    workers: configured={}; engagement_work=",
         workers.configured
     )?;
-    match workers.engagement_delay {
-        Some(delay) => write!(sink, "{}", delay.as_nanos())?,
+    match workers.engagement_work {
+        Some(threshold) => write!(sink, "{threshold}")?,
         None => write!(sink, "never")?,
     }
     write!(
@@ -652,6 +660,9 @@ fn region_workers(
     }
     if let Some(walking) = record.walking {
         write!(sink, "; walking_ns={}", walking.as_nanos())?;
+    }
+    if let Some(work) = record.work {
+        write!(sink, "; coordinator_work={work}")?;
     }
     if let Some(launched) = record.launched {
         write!(sink, "; launched={launched}")?;

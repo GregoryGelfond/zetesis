@@ -3,10 +3,10 @@
 //!
 //! The walk begins on the coordinator, the calling thread, which steps slot
 //! 0's deque itself and returns the models it verifies, in the scalar walk's
-//! depth-first order. Once the walk has run, in wall time since it began, for
-//! longer than starting the workers costs (its [`Engagement`] delay), the
-//! coordinator starts them all, and its remaining frontier becomes worker 0's
-//! deque. A walk that ends within its delay starts no thread.
+//! depth-first order. Once its charged search work reaches the work that
+//! starting the workers costs (its [`Engagement`] threshold), the coordinator
+//! starts them all, and its remaining frontier becomes worker 0's deque. A
+//! walk that ends below its threshold starts no thread.
 //!
 //! Each worker owns a work-stealing deque of regions with their knowledge, a
 //! lease on the enumeration's shared allowance that serves its consecutive
@@ -30,9 +30,9 @@
 //! idle is divided as [`QueryDivision`] says: its pending regions are
 //! published to its worker's deque of published regions, any worker serves
 //! them, and the leaf stays outstanding until the last is resolved or one is a
-//! validated countermodel. The coordinator publishes only once its engagement
-//! deadline has passed, and engages the workers to serve the query
-//! (`inner`).
+//! validated countermodel. The coordinator publishes only before a narrowing
+//! at which its charged work has reached its engagement threshold, and
+//! engages the workers to serve the query (`inner`).
 //!
 //! A restriction added while the workers run narrows the regions not yet
 //! visited: each worker reads the restrictions before a narrowing, and a
@@ -113,53 +113,65 @@ const IDLE_WAIT: Duration = Duration::from_millis(1);
 const CHANNEL_SLACK: usize = 16;
 /// The wall cost of engaging one region worker on the reference host: its
 /// thread's start, idle spinning and wakes, and its join, on a walk too short
-/// to use it. The default engagement delay is this times the configured
-/// workers. Its measurement is recorded in the repository's observation
-/// records, "The region workers' engagement cost"
+/// to use it. A worker's query publishes once it has run this long. Its
+/// measurement is recorded in the repository's observation records, "The
+/// region workers' engagement cost"
 /// (`docs/book/reference/observations/README.md`).
 const ENGAGEMENT_COST_PER_WORKER: Duration = Duration::from_micros(20);
+/// The search work the coordinator charges, at its median rate near
+/// engagement on the reference host, in the wall time engaging one region
+/// worker costs there. The default engagement threshold is this times the
+/// configured workers. Provisional until the engagement design's measurement
+/// replaces it; its sources are the observation records "The region workers'
+/// engagement cost" and "The coordinator's work rate near engagement"
+/// (`docs/book/reference/observations/README.md`).
+const ENGAGEMENT_WORK_PER_WORKER: u64 = 3_000;
 
 /// When a parallel region walk starts its workers.
 ///
 /// A walk begins at the first pull, once the enumeration's original index
 /// is built. It then runs on the calling thread: its coordinator steps the
 /// region tree in the scalar walk's depth-first order and returns the models it
-/// verifies. Its workers start once the walk has run for its engagement delay,
-/// measured in wall time from the walk's beginning. The caller's own time
-/// between pulls counts toward the delay, so a caller doing heavy work per model
-/// can carry a walk past it. The delay is checked on each pull and between
-/// the coordinator's steps. A step in progress or time between pulls can
-/// postpone engagement. A walk that ends within its delay starts no thread.
+/// verifies. Its workers start once the coordinator's charged search work
+/// reaches the walk's engagement threshold, checked between the coordinator's
+/// steps and before each narrowing of a leaf's proper-subset query. Only that
+/// work counts: the caller's time between pulls does not, so where a walk
+/// engages is a function of the program, the worker count and the threshold,
+/// not of the host's speed or load. A walk that ends below its threshold
+/// starts no thread.
 ///
 /// The answer family is the same under every engagement; what differs is the
 /// order in which models arrive, the threads started and the time taken.
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Engagement {
-    /// The default delay, `w × c` for `w` configured workers, where `c` is the
-    /// measured wall cost of engaging one region worker on the reference host,
-    /// recorded in the repository's observation records. The delay governs
-    /// engagement; it does not bound elapsed-time differences between
-    /// independently scheduled runs.
+    /// The default threshold, `w × k` for `w` configured workers, where `k` is
+    /// the search work the coordinator charges on the reference host in the
+    /// measured wall cost of engaging one region worker there, both recorded
+    /// in the repository's observation records.
     #[default]
     AfterStartCost,
-    /// No delay: the walk begins and starts every worker at the first pull,
-    /// before any step.
+    /// A zero threshold: the walk begins and starts every worker at the first
+    /// pull, before any step.
     Immediate,
-    /// A delay of the given duration. A delay whose deadline, counted from the
-    /// walk's beginning, overflows the monotonic clock never engages:
-    /// `After(Duration::MAX)` keeps the whole walk on the calling thread.
-    After(Duration),
+    /// A threshold of the given search work; zero is [`Self::Immediate`].
+    AfterWork(u64),
+    /// No threshold: the whole walk runs on the calling thread.
+    Never,
 }
 
 impl Engagement {
-    /// The delay this engagement sets for `workers` configured workers.
-    fn delay(self, workers: usize) -> Duration {
+    /// The coordinator's charged search work at which this engagement starts
+    /// `workers` configured workers; `None`: never.
+    fn threshold(self, workers: usize) -> Option<u64> {
         match self {
-            Self::AfterStartCost => ENGAGEMENT_COST_PER_WORKER
-                .saturating_mul(u32::try_from(workers).unwrap_or(u32::MAX)),
-            Self::Immediate => Duration::ZERO,
-            Self::After(delay) => delay,
+            Self::AfterStartCost => Some(
+                ENGAGEMENT_WORK_PER_WORKER
+                    .saturating_mul(u64::try_from(workers).unwrap_or(u64::MAX)),
+            ),
+            Self::Immediate => Some(0),
+            Self::AfterWork(work) => Some(work),
+            Self::Never => None,
         }
     }
 }
@@ -175,15 +187,15 @@ impl Engagement {
 /// countermodel, or when a server validates one. Answer sets are the same
 /// under every division; what differs is which worker narrows a query's
 /// regions. The coordinator, the calling thread before the workers start,
-/// publishes its query only once the walk's engagement deadline has passed,
-/// and then engages the workers to serve it, unless the division is
-/// [`Self::Never`].
+/// publishes its query only before a narrowing at which its charged work has
+/// reached the walk's engagement threshold, and then engages the workers to
+/// serve it, unless the division is [`Self::Never`].
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum QueryDivision {
     /// A worker's query is published once it has run, since its first
-    /// narrowing, for the measured cost of engaging one worker
-    /// ([`Engagement::AfterStartCost`]'s `c`) while another worker waits idle.
+    /// narrowing, for the measured wall cost of engaging one worker while
+    /// another worker waits idle.
     #[default]
     WhenIdle,
     /// Every worker's query is published before its first narrowing, whether
@@ -710,9 +722,9 @@ pub(crate) struct ParallelRegions {
     /// The coordinator's retained state, owned exactly while the walk is
     /// unengaged and has neither ended nor been closed.
     coordinator: Option<CoordinatorCell>,
-    /// The engagement delay in force; `None` for a delay whose deadline
-    /// overflows, which never engages.
-    delay: Option<Duration>,
+    /// The coordinator's charged search work at which the walk engages;
+    /// `None`: never.
+    threshold: Option<u64>,
     exhausted: bool,
     statistics: RegionSearchStatistics,
     /// The membership receipts: the coordinator's, merged after each of its
@@ -731,21 +743,22 @@ enum WalkRecord {
     /// No pull has begun the walk.
     NotBegun,
     /// The walk has run on the calling thread only. `since` is its beginning,
-    /// `deadline` the instant it engages (`None`: never), `elapsed` runs from
-    /// `since` to the end of the last pull that stepped, and `walking` sums the
-    /// coordinator's time inside those pulls.
+    /// `elapsed` runs from `since` to the end of the last pull that stepped,
+    /// `walking` sums the coordinator's time inside those pulls, and `work`
+    /// their charged search work.
     Unengaged {
         since: Instant,
-        deadline: Option<Instant>,
         elapsed: Duration,
         walking: Duration,
+        work: u64,
     },
     /// The workers started `after` the walk's beginning, once the coordinator
-    /// had walked for `walking`; `launched` threads were spawned and the spawn
-    /// loop took `spawn`.
+    /// had walked for `walking` and charged `work`; `launched` threads were
+    /// spawned and the spawn loop took `spawn`.
     Engaged {
         after: Duration,
         walking: Duration,
+        work: u64,
         launched: usize,
         spawn: Duration,
     },
@@ -756,16 +769,25 @@ impl WalkRecord {
         match self {
             Self::NotBegun => RegionWalkEngagement::NotBegun,
             Self::Unengaged {
-                elapsed, walking, ..
-            } => RegionWalkEngagement::Unengaged { elapsed, walking },
+                elapsed,
+                walking,
+                work,
+                ..
+            } => RegionWalkEngagement::Unengaged {
+                elapsed,
+                walking,
+                work,
+            },
             Self::Engaged {
                 after,
                 walking,
+                work,
                 launched,
                 spawn,
             } => RegionWalkEngagement::Engaged {
                 after,
                 walking,
+                work,
                 launched,
                 spawn,
             },
@@ -800,8 +822,9 @@ enum Exit {
     Model(Interpretation),
     /// Guard 3: every region is resolved.
     Resolved,
-    /// Guard 4: the deadline passed.
-    Deadline,
+    /// Guard 4, or a step's published query: the coordinator's charged work
+    /// reached the engagement threshold.
+    Threshold,
     /// Guard 1: the caller's cancellation.
     Cancelled(Incomplete),
     /// Guard 2: the walk is closed.
@@ -873,7 +896,7 @@ impl ParallelRegions {
     /// knowledge; its first narrowing creates each knowledge slot. The walk
     /// begins on the first call to `propose`, once the enumeration's
     /// certificates are configured and its original index is built; the
-    /// workers start when it has run for its engagement delay.
+    /// workers start when its coordinator's work reaches its threshold.
     pub(crate) fn new(
         opened: super::regions::Opened,
         workers: NonZeroUsize,
@@ -882,7 +905,7 @@ impl ParallelRegions {
         cancellation: Cancellation,
         budget: &mut Budget<'_>,
     ) -> Result<Self, Incomplete> {
-        let delay = engagement.delay(workers.get());
+        let threshold = engagement.threshold(workers.get());
         let super::regions::Opened {
             parts,
             statistics,
@@ -897,7 +920,7 @@ impl ParallelRegions {
         // for its whole length, so only a walk that never engages lets it run;
         // otherwise worker 0, which continues the coordinator's walk, does.
         let mut scratch = NarrowingScratch::default();
-        scratch.designate_small_walker(Instant::now().checked_add(delay).is_none());
+        scratch.designate_small_walker(threshold.is_none());
         let completions = Arc::new(zetesis_ferraris::SmallSharedCompletion::default());
         scratch.share_small_completions(Arc::clone(&completions));
         Ok(Self {
@@ -925,7 +948,7 @@ impl ParallelRegions {
             handles: Vec::new(),
             record: WalkRecord::NotBegun,
             coordinator: None,
-            delay: Instant::now().checked_add(delay).map(|_| delay),
+            threshold,
             exhausted: false,
             statistics,
             merged: Statistics::default(),
@@ -1115,7 +1138,7 @@ impl ParallelRegions {
             frontier_order: None,
             workers: Some(RegionWorkerStatistics {
                 configured: self.shared.workers,
-                engagement_delay: self.delay,
+                engagement_work: self.threshold,
                 engagement: self.record.public(),
                 query_division: self.query_division(),
             }),
@@ -1258,12 +1281,13 @@ impl ParallelRegions {
 
     /// The next verified stable model, or `None` once the root is covered.
     /// Begins the walk on the first call and steps it on the coordinator until
-    /// the engagement delay has passed, then starts the workers, handing each
-    /// a clone of `index`, the enumeration's one original index, with the
-    /// certificate the enumeration held when the walk began, timing their
-    /// phases when `timed`. A raised stop is returned once every model already
-    /// verified has been returned, and on every later call, `stop()` included;
-    /// a walk closed without a stop returns `ClosedEnumerator`.
+    /// its charged work reaches the engagement threshold, then starts the
+    /// workers, handing each a clone of `index`, the enumeration's one original
+    /// index, with the certificate the enumeration held when the walk began,
+    /// timing their phases when `timed`. A raised stop is returned once every
+    /// model already verified has been returned, and on every later call,
+    /// `stop()` included; a walk closed without a stop returns
+    /// `ClosedEnumerator`.
     pub(crate) fn propose(
         &mut self,
         index: &Arc<IndexedTheory>,
@@ -1271,21 +1295,28 @@ impl ParallelRegions {
         timed: bool,
         budget: &mut Budget<'_>,
     ) -> Result<Option<Interpretation>, Incomplete> {
-        self.propose_with(index, certificate, timed, budget, &mut |deadline| {
-            Instant::now() >= deadline
-        })
+        self.propose_with(
+            index,
+            certificate,
+            timed,
+            budget,
+            &mut |charged, remaining| charged >= remaining,
+        )
     }
 
-    /// `propose`, asking `deadline_passed` whether the engagement deadline has
-    /// passed: on entry to each coordinator iteration and after each step that
-    /// returned no model. A walk without a deadline never asks it.
+    /// `propose`, asking `reached(charged, remaining)` whether a coordinator
+    /// pull, having charged `charged`, has reached the engagement threshold,
+    /// `remaining` beyond the coordinator's work in earlier pulls: on entry to
+    /// each coordinator iteration, so after each step that returned no model,
+    /// and before each narrowing of a step's leaf query. A walk that never
+    /// engages never asks it.
     fn propose_with(
         &mut self,
         index: &Arc<IndexedTheory>,
         certificate: Option<&Arc<Certification>>,
         timed: bool,
         budget: &mut Budget<'_>,
-        deadline_passed: &mut impl FnMut(Instant) -> bool,
+        reached: &mut impl FnMut(u64, u64) -> bool,
     ) -> Result<Option<Interpretation>, Incomplete> {
         if self.exhausted {
             return Ok(None);
@@ -1294,7 +1325,7 @@ impl ParallelRegions {
             self.begin(certificate, timed, budget)?;
         }
         if matches!(self.record, WalkRecord::Unengaged { .. }) {
-            match self.pull_coordinator(index, budget, deadline_passed)? {
+            match self.pull_coordinator(index, budget, reached)? {
                 Coordinated::Answer(answer) => return Ok(answer),
                 Coordinated::Engage => self.engage(index, budget)?,
             }
@@ -1354,9 +1385,9 @@ impl ParallelRegions {
     /// Begin the walk at the first pull: poll cancellation and refuse a closed
     /// walk, leaving it unbegun in either case; synchronize the budget and install the
     /// certificate and the timing flag, while no other party holds the shared
-    /// structure; record the beginning and the deadline; and create the
-    /// coordinator's retained state unless the delay is zero. A timing enable
-    /// made after the walk has begun is ignored for the whole walk.
+    /// structure; record the beginning; and create the coordinator's retained
+    /// state unless the threshold is zero. A timing enable made after the walk
+    /// has begun is ignored for the whole walk.
     fn begin(
         &mut self,
         certificate: Option<&Arc<Certification>>,
@@ -1376,18 +1407,13 @@ impl ParallelRegions {
         // shared structure before any other party holds it.
         shared.certificate = certificate.map(Arc::clone);
         shared.timed = timed;
-        let since = Instant::now();
-        let deadline = self.delay.and_then(|delay| since.checked_add(delay));
-        if deadline.is_none() {
-            self.delay = None;
-        }
         self.record = WalkRecord::Unengaged {
-            since,
-            deadline,
+            since: Instant::now(),
             elapsed: Duration::ZERO,
             walking: Duration::ZERO,
+            work: 0,
         };
-        if self.delay != Some(Duration::ZERO) {
+        if self.threshold != Some(0) {
             self.coordinator = Some(CoordinatorCell::new(Arc::clone(&self.shared), |shared| {
                 Coordinator {
                     workspaces: Workspaces::new(),
@@ -1407,14 +1433,16 @@ impl ParallelRegions {
         &mut self,
         index: &Arc<IndexedTheory>,
         budget: &mut Budget<'_>,
-        deadline_passed: &mut impl FnMut(Instant) -> bool,
+        reached: &mut impl FnMut(u64, u64) -> bool,
     ) -> Result<Coordinated, Incomplete> {
-        let WalkRecord::Unengaged {
-            since, deadline, ..
-        } = self.record
-        else {
+        let WalkRecord::Unengaged { since, work, .. } = self.record else {
             return Err(Incomplete::InvalidWitness);
         };
+        // What this pull may charge before the walk engages: the threshold
+        // less the coordinator's work in earlier pulls.
+        let remaining = self
+            .threshold
+            .map(|threshold| threshold.saturating_sub(work));
         let entry = Instant::now();
         let caller = budget.cancellation;
         let merged = &mut self.merged;
@@ -1426,8 +1454,8 @@ impl ParallelRegions {
                     Some(coordinator),
                     original,
                     caller,
-                    deadline,
-                    deadline_passed,
+                    remaining,
+                    reached,
                     merged,
                 )
             }),
@@ -1436,19 +1464,23 @@ impl ParallelRegions {
                 None,
                 original,
                 caller,
-                deadline,
-                deadline_passed,
+                remaining,
+                reached,
                 merged,
             ),
         };
-        if stepped {
+        if let Some(charged) = stepped {
             let now = Instant::now();
             if let WalkRecord::Unengaged {
-                elapsed, walking, ..
+                elapsed,
+                walking,
+                work,
+                ..
             } = &mut self.record
             {
                 *walking = walking.saturating_add(now.saturating_duration_since(entry));
                 *elapsed = now.saturating_duration_since(since);
+                *work = work.saturating_add(charged);
             }
         }
         self.account(budget);
@@ -1487,7 +1519,7 @@ impl ParallelRegions {
                 self.exhausted = true;
                 Ok(Coordinated::Answer(None))
             }
-            Exit::Deadline => Ok(Coordinated::Engage),
+            Exit::Threshold => Ok(Coordinated::Engage),
             Exit::Cancelled(error) => Err(error),
             Exit::Closed => Err(self
                 .shared
@@ -1529,7 +1561,13 @@ impl ParallelRegions {
             SyncSender<Interpretation>,
         ) -> std::io::Result<JoinHandle<Option<WorkerReport>>>,
     ) -> Result<(), Incomplete> {
-        let WalkRecord::Unengaged { since, walking, .. } = self.record else {
+        let WalkRecord::Unengaged {
+            since,
+            walking,
+            work,
+            ..
+        } = self.record
+        else {
             return Err(Incomplete::InvalidWitness);
         };
         // The coordinator delivers before it hands over, so the workers seed
@@ -1548,6 +1586,7 @@ impl ParallelRegions {
         self.record = WalkRecord::Engaged {
             after: start.saturating_duration_since(since),
             walking,
+            work,
             launched: self.handles.len(),
             spawn: start.elapsed(),
         };
@@ -1713,15 +1752,17 @@ fn merge_membership(into: &mut Statistics, from: &Statistics) -> Result<(), Inco
 
 /// One coordinator pull's walk, with its guards in this order at every
 /// iteration: the caller's cancellation; a closed walk; a resolved frontier;
-/// the engagement deadline, asked through `deadline_passed`; then a step of
-/// the newest region of deque 0 through `advance`, under the pull's one lease,
-/// taken at its first step. A step's error or panic is raised as the shared
-/// stop before the pull's coordinator part ends, so it is the stop reported.
+/// the engagement threshold, `remaining` work beyond the coordinator's earlier
+/// pulls (`None`: never), asked through `reached` with the pull's charged
+/// work; then a step of the newest region of deque 0 through `advance`, under
+/// the pull's one lease, taken at its first step. A step's error or panic is
+/// raised as the shared stop before the pull's coordinator part ends, so it is
+/// the stop reported.
 ///
 /// Before returning, the lease is settled and dropped, and unless a step
 /// panicked the coordinator's certificate and reduct receipts are merged into
-/// `merged` and taken. Returns the exit, whether the pull stepped, and the
-/// merge's outcome.
+/// `merged` and taken. Returns the exit, the pull's charged search work if it
+/// stepped, and the merge's outcome.
 ///
 /// Between iterations the outstanding count equals the length of deque 0,
 /// every other deque is empty, no region is in hand and no worker exists, so
@@ -1730,23 +1771,24 @@ fn merge_membership(into: &mut Statistics, from: &Statistics) -> Result<(), Inco
 /// never taken for exhaustion. Each iteration returns, engages or steps, and
 /// a step splits or resolves a region of a finite tree, so the pull ends.
 ///
-/// A step's leaf query publishes only once the deadline has passed, asked
-/// through `deadline_passed` before each of its narrowings, unless the walk
-/// never divides its queries. Its pending regions then go to inner deque 0 and
-/// the pull engages at once: at engagement every outstanding region is in
-/// deque 0, except at most one leaf, held by its published query, whose
-/// pending regions are all in inner deque 0, and the outstanding count is
-/// deque 0's length plus that leaf. No query is then running on the
+/// A step's leaf query publishes only before a narrowing at which the pull's
+/// charged work has reached the threshold, asked through `reached` before each
+/// of its narrowings, unless the walk never divides its queries; a narrowing
+/// in progress is never interrupted. Its pending regions then go to inner
+/// deque 0 and the pull engages at once: at engagement every outstanding
+/// region is in deque 0, except at most one leaf, held by its published query,
+/// whose pending regions are all in inner deque 0, and the outstanding count
+/// is deque 0's length plus that leaf. No query is then running on the
 /// coordinator's workspaces, which engagement releases.
 fn coordinate<'a>(
     shared: &'a Shared,
     mut coordinator: Option<&mut Coordinator<'a>>,
     original: &IndexedTheory,
     caller: &Cancellation,
-    deadline: Option<Instant>,
-    deadline_passed: &mut impl FnMut(Instant) -> bool,
+    remaining: Option<u64>,
+    reached: &mut impl FnMut(u64, u64) -> bool,
     merged: &mut Statistics,
-) -> (Exit, bool, Result<(), Incomplete>) {
+) -> (Exit, Option<u64>, Result<(), Incomplete>) {
     let mut lease: Option<WorkLease<'a>> = None;
     let mut search = SearchStatistics::default();
     let mut stepped = false;
@@ -1760,12 +1802,12 @@ fn coordinate<'a>(
         if shared.frontier.termination.is_resolved() {
             break Exit::Resolved;
         }
-        // With no delay the walk holds no coordinator state and engages before
-        // any step.
-        if let Some(deadline) = deadline
-            && (coordinator.is_none() || deadline_passed(deadline))
+        // With a zero threshold the walk holds no coordinator state and
+        // engages before any step.
+        if let Some(remaining) = remaining
+            && (coordinator.is_none() || reached(search.work, remaining))
         {
-            break Exit::Deadline;
+            break Exit::Threshold;
         }
         let (Some(coordinator), Some(entry)) =
             (coordinator.as_deref_mut(), shared.frontier.take_local(0))
@@ -1783,11 +1825,11 @@ fn coordinate<'a>(
             cancellation: &shared.cancellation,
             statistics: search,
         };
-        let timing = match (shared.division, deadline) {
+        let timing = match (shared.division, remaining) {
             (QueryDivision::Never, _) | (_, None) => Timing::Inline,
-            (_, Some(deadline)) => Timing::Coordinator {
-                deadline,
-                passed: &mut *deadline_passed,
+            (_, Some(remaining)) => Timing::Coordinator {
+                remaining,
+                reached: &mut *reached,
             },
         };
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1806,8 +1848,8 @@ fn coordinate<'a>(
         match outcome {
             Ok(Ok(Stepped::Split | Stepped::Resolved(None))) => {}
             Ok(Ok(Stepped::Resolved(Some(model)))) => break Exit::Model(model),
-            // Published only past the deadline: the workers serve it now.
-            Ok(Ok(Stepped::Published)) => break Exit::Deadline,
+            // Published only at the threshold: the workers serve it now.
+            Ok(Ok(Stepped::Published)) => break Exit::Threshold,
             Ok(Err(error)) => {
                 shared.stop(error);
                 break Exit::Failed;
@@ -1828,7 +1870,7 @@ fn coordinate<'a>(
         (Some(coordinator), _) if stepped => coordinator.report.merge_into(merged),
         _ => Ok(()),
     };
-    (exit, stepped, merge)
+    (exit, stepped.then_some(search.work), merge)
 }
 
 /// Step one region through `step`, then publish its phase timings to the live

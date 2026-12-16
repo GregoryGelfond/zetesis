@@ -1070,9 +1070,9 @@ fn region_statistics(
 }
 
 /// The parallel walk's workers, `null` on routes without one. Each state's
-/// keys are `null` outside that state, and so is the delay of a walk whose
-/// deadline overflows, which never engages. `query_division` holds the
-/// division the walk ran with and its receipts.
+/// keys are `null` outside that state, and so is the threshold of a walk that
+/// never engages. `query_division` holds the division the walk ran with and
+/// its receipts.
 fn worker_statistics(
     out: &mut Buffer,
     statistics: Option<zetesis_stable::RegionWorkerStatistics>,
@@ -1083,8 +1083,8 @@ fn worker_statistics(
     let record = crate::statistics::WorkerRecord::from(stats.engagement);
     out.text("{\"configured\":")?;
     out.text(&stats.configured.to_string())?;
-    out.text(",\"engagement_delay_ns\":")?;
-    optional_number(out, stats.engagement_delay.map(|delay| delay.as_nanos()))?;
+    out.text(",\"engagement_work\":")?;
+    out.optional_number(stats.engagement_work)?;
     out.text(",\"engagement\":")?;
     out.string(stats.engagement.label())?;
     for (key, value) in [
@@ -1097,6 +1097,8 @@ fn worker_statistics(
         out.text(":")?;
         optional_number(out, value.map(|duration| duration.as_nanos()))?;
     }
+    out.text(",\"coordinator_work\":")?;
+    out.optional_number(record.work)?;
     out.text(",\"launched\":")?;
     match record.launched {
         Some(launched) => out.text(&launched.to_string())?,

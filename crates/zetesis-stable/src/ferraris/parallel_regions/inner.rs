@@ -4,9 +4,9 @@
 //! each narrowing its query asks whether to publish: on a worker, once the
 //! query has run for [`INNER_DELAY`] since its first narrowing while another
 //! worker waits idle at the frontier's gate (as [`QueryDivision`] says); on the
-//! coordinator, once the walk's engagement deadline has passed. A published
-//! query stops with the region it was about to narrow still pending and hands
-//! every pending region to the publisher's inner deque, each with its
+//! coordinator, once its charged work reaches the walk's engagement threshold.
+//! A published query stops with the region it was about to narrow still pending
+//! and hands every pending region to the publisher's inner deque, each with its
 //! frozen-narrowing knowledge and the query's cell. Those regions and the ones
 //! the query visited partition its root, so serving every published region
 //! covers the query's tree. The publisher returns to its loop; any worker may
@@ -335,11 +335,11 @@ pub(super) enum Timing<'p> {
     Inline,
     /// A worker, as the walk's division says.
     Worker,
-    /// The coordinator, once its engagement deadline has passed, as `passed`
-    /// reads it.
+    /// The coordinator, once its pull's charged work reaches the engagement
+    /// threshold, `remaining` beyond its earlier pulls, as `reached` reads it.
     Coordinator {
-        deadline: Instant,
-        passed: &'p mut dyn FnMut(Instant) -> bool,
+        remaining: u64,
+        reached: &'p mut dyn FnMut(u64, u64) -> bool,
     },
 }
 
@@ -366,10 +366,10 @@ impl<'s, 'p> WalkPublication<'s, 'p> {
 impl Publication for WalkPublication<'_, '_> {
     type Receipt = ();
 
-    fn due(&mut self) -> bool {
+    fn due(&mut self, charged: u64) -> bool {
         match &mut self.timing {
             Timing::Inline => false,
-            Timing::Coordinator { deadline, passed } => passed(*deadline),
+            Timing::Coordinator { remaining, reached } => reached(charged, *remaining),
             Timing::Worker => match self.shared.division {
                 QueryDivision::Never => false,
                 QueryDivision::Immediate => true,

@@ -689,9 +689,9 @@ impl crate::constraint_refutation::tests::injection::Worker for RefuseChildrenWo
 
 #[test]
 fn an_allocation_stop_closes_and_settles_the_frontier() {
-    // Under `After(Duration::MAX)` the refused child is the coordinator's
+    // Under `Engagement::Never` the refused child is the coordinator's
     // step, and its pull releases the frontier before it returns the stop.
-    for engagement in [Engagement::Immediate, Engagement::After(Duration::MAX)] {
+    for engagement in [Engagement::Immediate, Engagement::Never] {
         allocation_stop_closes_and_settles_the_frontier(engagement);
     }
 }

@@ -97,3 +97,59 @@ needed afterwards. Until then they stay as they are.
 `--oracle` and `--formula-joins` select execution routes rather than measurement
 and are not in this list. Each removal needs the measurement it supports to have
 another home, such as `zetesis-bench`, and its own acceptance.
+
+### The parallel region walk engages by work
+
+In 0.9.0 a parallel region walk started its workers once it had run, in wall
+time since it began, for the delay its `Engagement` selected, the caller's
+time between pulls included, so where a walk engaged depended on the host's
+speed and load. It now starts them once its coordinator's charged search
+work reaches a threshold, and no clock decides when. The entries below are
+the public changes this makes.
+
+#### `Engagement::After(Duration)` is replaced by `Engagement::AfterWork(u64)`
+
+`After(Duration)` selected a delay of wall time. It is removed;
+`AfterWork(u64)` selects a threshold of the coordinator's charged search
+work, and `AfterWork(0)` is `Immediate`. `AfterStartCost`, the default,
+keeps its name and now means the search work the workers' start costs:
+3,000 work per configured worker, a provisional value.
+
+Replace `After(delay)` by `AfterWork(work)`. To carry a delay over, multiply
+it by the coordinator's work rate, 151 work per µs at the median on the
+reference host (the observation record "The coordinator's work rate near
+engagement"); the rate differs by program.
+
+#### `Engagement::Never` is added
+
+The walk never engages and stays on the calling thread. In 0.9.0,
+`After(Duration::MAX)` expressed this through a deadline that overflowed.
+Replace `After(Duration::MAX)` by `Never`. The variant is additive, since
+`Engagement` is `#[non_exhaustive]`.
+
+#### `RegionWorkerStatistics::engagement_delay` is replaced by `engagement_work`
+
+`engagement_delay: Option<Duration>` reported the delay in force.
+`engagement_work: Option<u64>` reports the threshold in force, in search
+work; `None` still means a walk that never engages. Read `engagement_work`
+in place of `engagement_delay`.
+
+#### `RegionWalkEngagement::Unengaged` and `Engaged` gain `work`
+
+Both states gain `work: u64`, the coordinator's charged search work in its
+pulls before engagement. The variants are not `#[non_exhaustive]`, so a
+pattern that names every field of either one stops compiling: add `work`,
+or `..`.
+
+#### The solve command's engagement statistics
+
+In `statistics.search.candidate_regions.workers` of the JSON output, and in
+the `workers:` line of the human statistics, the key `engagement_delay_ns`,
+a duration in nanoseconds, is replaced by `engagement_work`, a count of
+search work: `null` in JSON and `never` in the human line for a walk that
+never engages. Both forms gain `coordinator_work`, the coordinator's
+charged work, present in the unengaged and engaged states and `null`
+outside them. A reader of statistics written by 0.9.0 reads the older key,
+`engagement_delay_ns`, there. The `Parallel regions` diagnostic now says
+that the workers start "once the walk has done the work their start costs"
+in place of "once the walk outlasts their start".

@@ -2490,9 +2490,9 @@ the same per-region step. At engagement every outstanding region is in deque 0
 and none is in hand, except at most one leaf held by its published query, whose
 pending regions are all in the published-region deque 0, so the workers start
 with the count equal to the regions in the deques plus that leaf. The
-coordinator publishes only once its engagement deadline has passed, and the
-pull then engages at once, so no query is running on the workspaces engagement
-releases. The coordinator phase and this handoff are Rust refinement
+coordinator publishes only before a narrowing at which its charged work has
+reached its engagement threshold, and the pull then engages at once, so no
+query is running on the workspaces engagement releases. The coordinator phase and this handoff are Rust refinement
 obligations beside the queue and gate protocols.
 
 A candidate's subset query may be published for any worker to serve. The

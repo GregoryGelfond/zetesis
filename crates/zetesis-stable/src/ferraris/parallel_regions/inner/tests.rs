@@ -376,20 +376,20 @@ fn a_query_publishes_to_a_worker_idle_at_the_gate_after_its_delay() {
         .idle_waiters
         .fetch_add(1, Ordering::Relaxed);
     let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    assert!(!publication.due(), "the query has not run for its delay");
+    assert!(!publication.due(0), "the query has not run for its delay");
     // The query started at that first reading, before this instant.
     let asked = Instant::now();
     while asked.elapsed() < INNER_DELAY {
         std::hint::spin_loop();
     }
-    assert!(publication.due());
+    assert!(publication.due(0));
     search
         .shared
         .frontier
         .termination
         .idle_waiters
         .fetch_sub(1, Ordering::Relaxed);
-    assert!(!publication.due(), "no worker is idle");
+    assert!(!publication.due(0), "no worker is idle");
     // The whole walk under this division still decides the candidate.
     let (stepped, _) = step_worker_0(&search, &original);
     assert!(matches!(stepped, Stepped::Resolved(Some(_))));
@@ -523,7 +523,7 @@ fn a_declined_publication_leaves_the_query_to_decide_inline() {
     }
     impl Publication for Declining {
         type Receipt = ();
-        fn due(&mut self) -> bool {
+        fn due(&mut self, _: u64) -> bool {
             true
         }
         fn publish(
@@ -588,22 +588,23 @@ fn a_coordinator_publishes_its_query_at_engagement() {
         )
         .unwrap(),
         NonZeroUsize::new(2).unwrap(),
-        Engagement::After(Duration::from_hours(1)),
+        Engagement::AfterWork(u64::MAX),
         limits,
         cancellation.clone(),
         &mut budget,
     )
     .unwrap();
     let original = index(&theory);
-    // The deadline has not passed at the pull's first check, and has at every
-    // later reading: the root's leaf query asks before its first narrowing.
+    // The threshold test does not answer at the pull's first check, and does
+    // at every later reading: the root's leaf query asks before its first
+    // narrowing.
     let mut readings = 0;
-    let mut deadline_passed = |_| {
+    let mut reached = |_, _| {
         readings += 1;
         readings > 1
     };
     let model = search
-        .propose_with(&original, None, false, &mut budget, &mut deadline_passed)
+        .propose_with(&original, None, false, &mut budget, &mut reached)
         .unwrap()
         .expect("the stable candidate");
     assert_eq!(model.atoms().count(), theory.atom_count());
@@ -615,7 +616,7 @@ fn a_coordinator_publishes_its_query_at_engagement() {
     assert_eq!(search.merged().reduct.regions.regions, 0);
     assert!(
         search
-            .propose_with(&original, None, false, &mut budget, &mut deadline_passed)
+            .propose_with(&original, None, false, &mut budget, &mut reached)
             .unwrap()
             .is_none()
     );
