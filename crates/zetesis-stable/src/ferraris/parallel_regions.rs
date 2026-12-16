@@ -741,7 +741,9 @@ enum WalkRecord {
     /// The walk has run on the calling thread only. `since` is its beginning,
     /// `elapsed` runs from `since` to the end of the last pull that stepped,
     /// `walking` sums the coordinator's time inside those pulls, and `work`
-    /// their charged search work.
+    /// the search work the walk's ledger settled for the coordinator: its
+    /// steps in those pulls and its delivery of what it learned when the
+    /// walk ends or engages, never the caller's charges between pulls.
     Unengaged {
         since: Instant,
         elapsed: Duration,
@@ -749,8 +751,9 @@ enum WalkRecord {
         work: u64,
     },
     /// The workers started `after` the walk's beginning, once the coordinator
-    /// had walked for `walking` and charged `work`; `launched` threads were
-    /// spawned and the spawn loop took `spawn`.
+    /// had walked for `walking` and settled `work`, its delivery at the
+    /// handover included; `launched` threads were spawned and the spawn loop
+    /// took `spawn`.
     Engaged {
         after: Duration,
         walking: Duration,
@@ -761,7 +764,7 @@ enum WalkRecord {
 }
 
 impl WalkRecord {
-    /// Add a coordinator pull entered at `entry` that stepped and charged
+    /// Add a coordinator pull entered at `entry` that stepped and settled
     /// `charged` to an unengaged walk's record.
     fn add_pull(&mut self, entry: Instant, charged: u64) {
         if let Self::Unengaged {
@@ -775,6 +778,34 @@ impl WalkRecord {
             *walking = walking.saturating_add(now.saturating_duration_since(entry));
             *elapsed = now.saturating_duration_since(*since);
             *work = work.saturating_add(charged);
+        }
+    }
+
+    /// Add `charged`, settled for the coordinator outside its steps, to an
+    /// unengaged walk's record.
+    fn add_work(&mut self, charged: u64) {
+        if let Self::Unengaged { work, .. } = self {
+            *work = work.saturating_add(charged);
+        }
+    }
+
+    /// Record that `launched` workers started at `start`, after the walk this
+    /// unengaged record describes.
+    fn engage(&mut self, start: Instant, launched: usize) {
+        if let Self::Unengaged {
+            since,
+            walking,
+            work,
+            ..
+        } = *self
+        {
+            *self = Self::Engaged {
+                after: start.saturating_duration_since(since),
+                walking,
+                work,
+                launched,
+                spawn: start.elapsed(),
+            };
         }
     }
 
@@ -1052,12 +1083,14 @@ impl ParallelRegions {
     }
 
     /// Deliver the coordinator's tier, if it holds one, on a lease of the
-    /// walk's shared budget.
+    /// walk's shared budget, and add the work the ledger settled for the
+    /// delivery, on failure too, to the coordinator's in the record.
     fn deliver_coordinator(&mut self) -> Result<(), Incomplete> {
+        let settled = self.settled_work();
         let Some(cell) = self.coordinator.as_mut() else {
             return Ok(());
         };
-        cell.with_dependent_mut(|shared, coordinator| {
+        let delivered = cell.with_dependent_mut(|shared, coordinator| {
             let mut budget = Budget {
                 quota: shared.budget.lease(&shared.cancellation),
                 limits: shared.limits.search,
@@ -1070,7 +1103,19 @@ impl ParallelRegions {
                 &mut budget,
                 &mut coordinator.report,
             )
-        })
+        });
+        let charged = self.settled_work().saturating_sub(settled);
+        self.record.add_work(charged);
+        delivered
+    }
+
+    /// The work the walk's ledger has settled: the caller's work when the
+    /// walk began and every charge since. Before engagement only the
+    /// coordinator and the caller's restrictions charge it.
+    fn settled_work(&self) -> u64 {
+        let mut spent = SearchStatistics::default();
+        self.shared.budget.snapshot(&mut spent);
+        spent.work
     }
 
     /// Release the coordinator's retained state through a contained drop: a
@@ -1468,6 +1513,7 @@ impl ParallelRegions {
             .threshold
             .map(|threshold| threshold.saturating_sub(work));
         let entry = Instant::now();
+        let settled = self.settled_work();
         let caller = budget.cancellation;
         let merged = &mut self.merged;
         let original: &IndexedTheory = index;
@@ -1493,7 +1539,8 @@ impl ParallelRegions {
                 merged,
             ),
         };
-        if let Some(charged) = stepped {
+        if stepped {
+            let charged = self.settled_work().saturating_sub(settled);
             self.record.add_pull(entry, charged);
         }
         self.account(budget);
@@ -1587,15 +1634,9 @@ impl ParallelRegions {
             SyncSender<Interpretation>,
         ) -> std::io::Result<JoinHandle<Option<WorkerReport>>>,
     ) -> Result<(), Incomplete> {
-        let WalkRecord::Unengaged {
-            since,
-            walking,
-            work,
-            ..
-        } = self.record
-        else {
+        if !matches!(self.record, WalkRecord::Unengaged { .. }) {
             return Err(Incomplete::InvalidWitness);
-        };
+        }
         // The coordinator delivers before it hands over, so the workers seed
         // what it learned.
         if let Err(error) = self
@@ -1609,13 +1650,7 @@ impl ParallelRegions {
         }
         let start = Instant::now();
         let launched = self.launch(&mut spawn);
-        self.record = WalkRecord::Engaged {
-            after: start.saturating_duration_since(since),
-            walking,
-            work,
-            launched: self.handles.len(),
-            spawn: start.elapsed(),
-        };
+        self.record.engage(start, self.handles.len());
         if let Err(error) = launched {
             self.shared.stop(error);
             let _ = self.teardown();
@@ -1787,8 +1822,8 @@ fn merge_membership(into: &mut Statistics, from: &Statistics) -> Result<(), Inco
 ///
 /// Before returning, the lease is settled and dropped, and unless a step
 /// panicked the coordinator's certificate and reduct receipts are merged into
-/// `merged` and taken. Returns the exit, the pull's charged search work if it
-/// stepped, and the merge's outcome.
+/// `merged` and taken. Returns the exit, whether the pull stepped, and the
+/// merge's outcome.
 ///
 /// Between iterations the outstanding count equals the length of deque 0,
 /// every other deque is empty, no region is in hand and no worker exists, so
@@ -1814,7 +1849,7 @@ fn coordinate<'a>(
     remaining: Option<u64>,
     reached: &mut impl FnMut(u64, u64) -> bool,
     merged: &mut Statistics,
-) -> (Exit, Option<u64>, Result<(), Incomplete>) {
+) -> (Exit, bool, Result<(), Incomplete>) {
     let mut lease: Option<WorkLease<'a>> = None;
     let mut search = SearchStatistics::default();
     let mut stepped = false;
@@ -1867,7 +1902,7 @@ fn coordinate<'a>(
         lease.settle();
     }
     let merge = merge_receipts(coordinator.filter(|_| stepped), &exit, merged);
-    (exit, stepped.then_some(search.work), merge)
+    (exit, stepped, merge)
 }
 
 /// The guards a coordinator iteration asks before it steps, in their order:

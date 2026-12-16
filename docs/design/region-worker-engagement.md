@@ -84,8 +84,8 @@ is what the observation reports; it replaces the old `started` flag:
 | Variant | Holds | Entered |
 |---|---|---|
 | `NotBegun` | nothing | at construction |
-| `Unengaged { since, elapsed, walking, work }` | the walk's beginning; the time to the end of the last stepping pull's coordinator part; the coordinator's time inside stepping pulls; its charged search work in them | at the first pull |
-| `Engaged { after, walking, work, launched, spawn }` | when the workers started; the coordinator's walking time and charged work before then; the threads actually spawned; the spawn loop's wall duration | by the engagement operation |
+| `Unengaged { since, elapsed, walking, work }` | the walk's beginning; the time to the end of the last stepping pull's coordinator part; the coordinator's time inside stepping pulls; the search work its account settled for the coordinator in them and in its delivery at the walk's end | at the first pull |
+| `Engaged { after, walking, work, launched, spawn }` | when the workers started; the coordinator's walking time and settled work before then, its delivery at the handover included; the threads actually spawned; the spawn loop's wall duration | by the engagement operation |
 
 **What the walk owns** is held beside it, present only while owned: the coordinator's retained cell, the channel's
 receiver and sender, the worker handles and the deques. Between pulls, `NotBegun` holds no cell and no handle;
@@ -131,8 +131,8 @@ In `Unengaged`, `propose` returns `None` if the walk is exhausted, then loops wi
 2. **A closed walk:** return the recorded stop if there is one, otherwise `Incomplete::ClosedEnumerator`. The receive
    loop gains the same rule; before, it returned `ClosedEnumerator` whenever its receiver was gone, so after `stop()` an
    engaged walk hid a recorded stop, against `propose`'s promise to return a raised stop on every later call.
-3. **A resolved frontier:** end the pull's coordinator part, release the cell and the frontier storage, set `exhausted`
-   and return `None`. The order matters: the cell's report holds the receipts of the leaves this pull stepped through.
+3. **A resolved frontier:** end the pull's coordinator part, deliver what the coordinator learned, release the cell and
+   the frontier storage, set `exhausted` and return `None`. The order matters: the cell's report holds the receipts of the leaves this pull stepped through.
    This guard precedes the threshold, so a walk resolved below its threshold ends without engaging.
 4. **The threshold:** if the coordinator's charged work has reached it, end the pull's coordinator part, engage, and
    continue in the receive loop.
@@ -141,7 +141,11 @@ In `Unengaged`, `propose` returns `None` if the walk is exhausted, then loops wi
 
 **Ending a pull's coordinator part** settles and drops the pull's lease, merges the coordinator's certificate and
 reduct receipts into the merged totals and takes them, updates the record if the pull stepped, and folds the shared
-allowance's spent totals into the caller's counters. The merge is fallible (`CounterOverflow`), as the join's is.
+allowance's spent totals into the caller's counters. The record's work is what the walk's account settled across the
+pull's coordinator part, as the search limit counts it: the permits a refused charge had already taken and a
+reservation's whole grant charged as it unwinds included, and the caller's charges between pulls, which the account
+takes before the pull begins, excluded. A delivery of what the coordinator learned, at guard 3 or at engagement, adds
+the work the account settles for it in the same way, on failure too. The merge is fallible (`CounterOverflow`), as the join's is.
 
 **Exits.** A model ends the pull's part and returns. A step's error is raised as the shared stop first, so it is the
 stop reported even if the merge then fails, and the teardown runs. A panic merges nothing: the panicking pull's
@@ -173,7 +177,8 @@ function, so a change to the per-region protocol is made once.
 
 `engage_with` takes the thread spawn as a parameter; production passes the real spawn and the in-crate tests an
 injected one. Its precondition is an `Unengaged` walk, neither ended nor closed, whose pull has ended its coordinator
-part. It releases the cell (a failed release raises `WorkerPanicked`, tears down and returns, starting no thread),
+part. It delivers what the coordinator learned, so the workers seed it, then releases the cell (a failed delivery
+raises its error and a failed release `WorkerPanicked`; either tears down and returns, starting no thread),
 reads the clock once, reserves `workers` handles, spawns the slots in order and, on success, drops the original sender
 and enters `Engaged`. On a refused reservation or spawn it records `Engaged` with the threads actually launched before
 any cleanup, raises `Allocation`, tears down (joining the launched subset and discarding the models it queued), folds
@@ -261,7 +266,7 @@ engagement decision reproducible, not the order in which answers arrive.
   solve crate uses the default. The constant is crate-private, and the public contract states it in prose.
 - The region statistics gain a workers record (`regions.rs`): `engagement: RegionWalkEngagement` (`NotBegun`,
   `Unengaged`, `Engaged`, with `label()` returning the stable identifiers `not_begun`, `unengaged` and `engaged`;
-  `Unengaged` and `Engaged` carry the coordinator's charged `work`) and `engagement_work: Option<u64>`, `None` for a
+  `Unengaged` and `Engaged` carry the coordinator's settled `work`) and `engagement_work: Option<u64>`, `None` for a
   walk that never engages. The CLI writes each state's keys through one record, with `engagement_work` `null` in JSON
   and `never` in the human line for such a walk, and the coordinator's work as `coordinator_work`.
 
@@ -339,7 +344,8 @@ does so on every run; the observed consequence for the first printed answer is s
 ## Costs
 
 One clock read at the entry of each coordinator pull and one at the end of a pull that stepped, for the record only;
-`walking` adds each stepping pull's duration from them. The threshold test compares the pull's charged work, a counter
+`walking` adds each stepping pull's duration from them. The record's work takes two reads of the account's settled
+work, under its lock, at the same two points, and two more around a delivery. The threshold test compares the pull's charged work, a counter
 the step already keeps, on entry to each iteration and before each narrowing of a leaf query; it reads no clock. With
 `--stats`, per-step phase timing adds its two clock reads and live publication per step in the coordinator phase, as
 the scalar walk pays two per pull. The cell costs one small allocation. A walk that ends below `T` avoids the
@@ -355,7 +361,9 @@ the handoff), the receipts of an unengaged walk against the scalar walk's, a pan
 retained checker and the filter's preparation counts, and the CLI's record in both output forms. The handoff's
 threshold test answers once the pull has stepped, past a refuted leaf where the test asks for one, with more than one
 region in deque 0, and asserts that it answered. The caller's counters are compared with the allowance's spent totals
-after the workers have joined.
+after the workers have joined. The record's work equals the work the walk's account settled for the coordinator on a
+walk that ends by delivering what it learned, on one that delivers it at engagement, on one stopped at each work limit
+below its whole work, and on one stopped by a panic in a step.
 
 The engagement point is tested through the public interface, without a clock, since the coordinator's work before
 engagement is the same on every run: an immediate walk engages before its coordinator charges any work, and a
@@ -559,7 +567,7 @@ observation records, the engagement cost and the coordinator's work rate.
    adopted only for a fixed cost M2 attributes to engagement and M1's bands confirm at 8 and 14 workers; otherwise, or
    if the two cells disagree, the estimator is redesigned.
 7. The record is named for engagement: `engagement: RegionWalkEngagement` with `NotBegun`, `Unengaged` and `Engaged`,
-   the last two with the coordinator's charged `work`, and `engagement_work: Option<u64>`; `Engagement`,
+   the last two with the coordinator's settled `work`, and `engagement_work: Option<u64>`; `Engagement`,
    `RegionWalkEngagement`, `RegionWorkerStatistics` and `RegionSearchStatistics` are `#[non_exhaustive]`.
 8. Work decides engagement: the coordinator's charged search work on the walk's own account, observed between steps
    and before each narrowing of a leaf query, so a step or a narrowing in progress can postpone engagement. No clock is

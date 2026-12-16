@@ -333,25 +333,28 @@ pub enum RegionWalkEngagement {
     /// The walk has run on the calling thread only. `elapsed` runs from the
     /// walk's beginning to the end of its last pull that stepped, the caller's
     /// time between pulls included; `walking` is the coordinator's own time
-    /// inside those pulls and `work` their charged search work.
+    /// inside those pulls, and `work` the search work charged for the
+    /// coordinator as the search limit counts it: its steps in those pulls
+    /// and, once the walk has ended, its delivery of what it learned.
     Unengaged {
         /// From the walk's beginning to the end of its last pull that stepped.
         elapsed: std::time::Duration,
         /// The coordinator's own time inside the pulls that stepped.
         walking: std::time::Duration,
-        /// The coordinator's charged search work in those pulls.
+        /// The search work charged for the coordinator's steps and delivery.
         work: u64,
     },
     /// The workers started `after` the walk's beginning, once the coordinator
-    /// had spent `walking` inside its pulls and charged `work`, at or past the
-    /// threshold; `launched` threads were spawned (fewer than configured only
+    /// had spent `walking` inside its pulls and been charged `work`, at or
+    /// past the threshold, its delivery of what it learned at the handover
+    /// included; `launched` threads were spawned (fewer than configured only
     /// after a refused reservation or spawn), and the spawn loop took `spawn`.
     Engaged {
         /// When the workers started, from the walk's beginning.
         after: std::time::Duration,
         /// The coordinator's own time inside its pulls before then.
         walking: std::time::Duration,
-        /// The coordinator's charged search work before then.
+        /// The search work charged for the coordinator before then.
         work: u64,
         /// The threads actually spawned.
         launched: usize,

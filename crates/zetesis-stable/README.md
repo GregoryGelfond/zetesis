@@ -467,8 +467,9 @@ the walk runs; the coordinator's certificate and reduct receipts are merged
 after each of its pulls and the workers' when they have finished, so a
 snapshot taken while workers run lacks theirs. The region statistics report
 the workers configured, the threshold in force, and whether the walk engaged,
-with the coordinator's charged work: not begun, unengaged (on the calling
-thread) or engaged. One worker is the scalar
+with the work charged for the coordinator as the search limit counts it,
+its delivery of what it learned included: not begun, unengaged (on the
+calling thread) or engaged. One worker is the scalar
 regions walk. This particular operation does not use the batched protocol,
 since its workers decide their leaves themselves.
 

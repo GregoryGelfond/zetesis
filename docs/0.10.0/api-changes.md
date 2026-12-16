@@ -139,8 +139,10 @@ in place of `engagement_delay`.
 
 #### `RegionWalkEngagement::Unengaged` and `Engaged` gain `work`
 
-Both states gain `work: u64`, the coordinator's charged search work in its
-pulls before engagement. The variants are not `#[non_exhaustive]`, so a
+Both states gain `work: u64`, the search work charged for the coordinator
+as the search limit counts it: its steps in its pulls before engagement,
+and its delivery of what it learned at the walk's end or at the handover.
+The variants are not `#[non_exhaustive]`, so a
 pattern that names every field of either one stops compiling: add `work`,
 or `..`.
 
@@ -150,9 +152,9 @@ In `statistics.search.candidate_regions.workers` of the JSON output, and in
 the `workers:` line of the human statistics, the key `engagement_delay_ns`,
 a duration in nanoseconds, is replaced by `engagement_work`, a count of
 search work: `null` in JSON and `never` in the human line for a walk that
-never engages. Both forms gain `coordinator_work`, the coordinator's
-charged work, present in the unengaged and engaged states and `null`
-outside them. A reader of statistics written by 0.9.0 reads the older key,
+never engages. Both forms gain `coordinator_work`, the work charged for
+the coordinator as the search limit counts it, present in the unengaged
+and engaged states and `null` outside them. A reader of statistics written by 0.9.0 reads the older key,
 `engagement_delay_ns`, there. The `Parallel regions` diagnostic now says
 that the workers start "once the walk has done the work their start costs"
 in place of "once the walk outlasts their start".

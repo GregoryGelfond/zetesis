@@ -78,7 +78,9 @@ calling thread only, with `elapsed_ns` since it began, its own `walking_ns`
 and its `coordinator_work`) or `"engaged"` (with `engaged_after_ns`,
 `walking_ns`, the `coordinator_work` charged before then, the threads
 `launched` and the spawn loop's `spawn_ns`). Each state's keys are `null`
-outside it. Its `query_division` object reports the `division` the walk
+outside it. `coordinator_work` is the search work charged for the
+coordinator as the search limit counts it: its steps and its delivery of
+what it learned. Its `query_division` object reports the `division` the walk
 ran with (`"when_idle"`, `"immediate"` or `"never"`), the subset queries
 `published` for any worker to serve, the published regions `served` and, of
 those, `stolen` from a peer's deque, the `servers` that served any, and the
