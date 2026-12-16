@@ -761,6 +761,23 @@ enum WalkRecord {
 }
 
 impl WalkRecord {
+    /// Add a coordinator pull entered at `entry` that stepped and charged
+    /// `charged` to an unengaged walk's record.
+    fn add_pull(&mut self, entry: Instant, charged: u64) {
+        if let Self::Unengaged {
+            since,
+            elapsed,
+            walking,
+            work,
+        } = self
+        {
+            let now = Instant::now();
+            *walking = walking.saturating_add(now.saturating_duration_since(entry));
+            *elapsed = now.saturating_duration_since(*since);
+            *work = work.saturating_add(charged);
+        }
+    }
+
     const fn public(self) -> RegionWalkEngagement {
         match self {
             Self::NotBegun => RegionWalkEngagement::NotBegun,
@@ -1326,6 +1343,13 @@ impl ParallelRegions {
                 Coordinated::Engage => self.engage(index, budget)?,
             }
         }
+        self.receive(budget)
+    }
+
+    /// Receive the next model the workers verified, waiting in rounds of
+    /// `IDLE_WAIT` that poll the caller's cancellation; once every worker has
+    /// finished, join them and end the walk.
+    fn receive(&mut self, budget: &mut Budget<'_>) -> Result<Option<Interpretation>, Incomplete> {
         loop {
             budget.cancellation.poll()?;
             // A closed walk answers alike in every state: its recorded stop
@@ -1431,7 +1455,7 @@ impl ParallelRegions {
         budget: &mut Budget<'_>,
         reached: &mut impl FnMut(u64, u64) -> bool,
     ) -> Result<Coordinated, Incomplete> {
-        let WalkRecord::Unengaged { since, work, .. } = self.record else {
+        let WalkRecord::Unengaged { work, .. } = self.record else {
             return Err(Incomplete::InvalidWitness);
         };
         // What this pull may charge before the walk engages: the threshold
@@ -1466,55 +1490,20 @@ impl ParallelRegions {
             ),
         };
         if let Some(charged) = stepped {
-            let now = Instant::now();
-            if let WalkRecord::Unengaged {
-                elapsed,
-                walking,
-                work,
-                ..
-            } = &mut self.record
-            {
-                *walking = walking.saturating_add(now.saturating_duration_since(entry));
-                *elapsed = now.saturating_duration_since(since);
-                *work = work.saturating_add(charged);
-            }
+            self.record.add_pull(entry, charged);
         }
         self.account(budget);
-        if let Err(error) = merge {
-            // Raised as join raises its merge failure. A model in hand is
-            // still returned; the stop follows on the next pull.
-            self.shared.stop(error);
-            let _ = self.teardown();
-            return match exit {
-                Exit::Model(model) => Ok(Coordinated::Answer(Some(model))),
-                _ => Err(self.shared.stopped().unwrap_or(error)),
-            };
+        match merge {
+            Ok(()) => self.conclude(exit, budget),
+            Err(error) => self.stop_merge(exit, error),
         }
+    }
+
+    /// The effect of a coordinator pull's exit, its receipts merged.
+    fn conclude(&mut self, exit: Exit, budget: &mut Budget<'_>) -> Result<Coordinated, Incomplete> {
         match exit {
             Exit::Model(model) => Ok(Coordinated::Answer(Some(model))),
-            Exit::Resolved => {
-                // The unengaged walk's end is the coordinator's tier boundary.
-                if let Err(error) = self.deliver_coordinator() {
-                    self.shared.stop(error);
-                    let _ = self.teardown();
-                    self.account(budget);
-                    return Err(self.shared.stopped().unwrap_or(error));
-                }
-                self.account(budget);
-                if let Err(error) = self.release_coordinator() {
-                    self.shared.stop(error);
-                    let _ = self.teardown();
-                    return Err(self.shared.stopped().unwrap_or(error));
-                }
-                self.release_frontier();
-                debug_assert_eq!(
-                    self.shared.frontier.termination.unresolved(),
-                    0,
-                    "a resolved walk left regions outstanding"
-                );
-                self.exhausted = true;
-                Ok(Coordinated::Answer(None))
-            }
+            Exit::Resolved => self.resolve(budget),
             Exit::Threshold => Ok(Coordinated::Engage),
             Exit::Cancelled(error) => Err(error),
             Exit::Closed => Err(self
@@ -1526,6 +1515,43 @@ impl ParallelRegions {
                 Err(self.shared.stopped().unwrap_or(Incomplete::InvalidWitness))
             }
         }
+    }
+
+    /// Raise a pull's failed merge as join raises its merge failure. A model
+    /// in hand is still returned; the stop follows on the next pull.
+    fn stop_merge(&mut self, exit: Exit, error: Incomplete) -> Result<Coordinated, Incomplete> {
+        self.shared.stop(error);
+        let _ = self.teardown();
+        match exit {
+            Exit::Model(model) => Ok(Coordinated::Answer(Some(model))),
+            _ => Err(self.shared.stopped().unwrap_or(error)),
+        }
+    }
+
+    /// End an unengaged walk whose coordinator resolved every region: deliver
+    /// the coordinator's tier boundary, release its state and the frontier,
+    /// and exhaust the walk.
+    fn resolve(&mut self, budget: &mut Budget<'_>) -> Result<Coordinated, Incomplete> {
+        if let Err(error) = self.deliver_coordinator() {
+            self.shared.stop(error);
+            let _ = self.teardown();
+            self.account(budget);
+            return Err(self.shared.stopped().unwrap_or(error));
+        }
+        self.account(budget);
+        if let Err(error) = self.release_coordinator() {
+            self.shared.stop(error);
+            let _ = self.teardown();
+            return Err(self.shared.stopped().unwrap_or(error));
+        }
+        self.release_frontier();
+        debug_assert_eq!(
+            self.shared.frontier.termination.unresolved(),
+            0,
+            "a resolved walk left regions outstanding"
+        );
+        self.exhausted = true;
+        Ok(Coordinated::Answer(None))
     }
 
     fn engage(
@@ -1789,21 +1815,9 @@ fn coordinate<'a>(
     let mut search = SearchStatistics::default();
     let mut stepped = false;
     let exit = loop {
-        if let Err(stop) = caller.poll() {
-            break Exit::Cancelled(stop.into());
-        }
-        if shared.frontier.termination.is_closed() {
-            break Exit::Closed;
-        }
-        if shared.frontier.termination.is_resolved() {
-            break Exit::Resolved;
-        }
-        // With a zero threshold the walk holds no coordinator state and
-        // engages before any step.
-        if let Some(remaining) = remaining
-            && (coordinator.is_none() || reached(search.work, remaining))
-        {
-            break Exit::Threshold;
+        let stateless = coordinator.is_none();
+        if let Some(exit) = guard_exit(shared, caller, remaining, stateless, reached, search.work) {
+            break exit;
         }
         let (Some(coordinator), Some(entry)) =
             (coordinator.as_deref_mut(), shared.frontier.take_local(0))
@@ -1841,32 +1855,80 @@ fn coordinate<'a>(
         }));
         search = budget.statistics;
         lease = Some(budget.quota);
-        match outcome {
-            Ok(Ok(Stepped::Split | Stepped::Resolved(None))) => {}
-            Ok(Ok(Stepped::Resolved(Some(model)))) => break Exit::Model(model),
-            // Published only at the threshold: the workers serve it now.
-            Ok(Ok(Stepped::Published)) => break Exit::Threshold,
-            Ok(Err(error)) => {
-                shared.stop(error);
-                break Exit::Failed;
-            }
-            Err(_) => {
-                shared.stop(Incomplete::WorkerPanicked);
-                break Exit::Panicked;
-            }
+        if let Some(exit) = step_exit(shared, outcome) {
+            break exit;
         }
     };
     if let Some(lease) = lease {
         lease.settle();
     }
-    let merge = match (coordinator, &exit) {
-        // A panicking pull's receipts are discarded with the coordinator's
-        // state, as a panicked worker's report is.
-        (_, Exit::Panicked) => Ok(()),
-        (Some(coordinator), _) if stepped => coordinator.report.merge_into(merged),
-        _ => Ok(()),
-    };
+    let merge = merge_receipts(coordinator.filter(|_| stepped), &exit, merged);
     (exit, stepped.then_some(search.work), merge)
+}
+
+/// The guards a coordinator iteration asks before it steps, in their order:
+/// the caller's cancellation; a closed walk; a resolved frontier; the
+/// engagement threshold, `remaining` work beyond the coordinator's earlier
+/// pulls (`None`: never), asked through `reached` with the pull's charged
+/// work. A `stateless` coordinator, under a zero threshold, engages before any
+/// step. `None`: step.
+fn guard_exit(
+    shared: &Shared,
+    caller: &Cancellation,
+    remaining: Option<u64>,
+    stateless: bool,
+    reached: &mut impl FnMut(u64, u64) -> bool,
+    charged: u64,
+) -> Option<Exit> {
+    if let Err(stop) = caller.poll() {
+        return Some(Exit::Cancelled(stop.into()));
+    }
+    if shared.frontier.termination.is_closed() {
+        return Some(Exit::Closed);
+    }
+    if shared.frontier.termination.is_resolved() {
+        return Some(Exit::Resolved);
+    }
+    remaining
+        .is_some_and(|remaining| stateless || reached(charged, remaining))
+        .then_some(Exit::Threshold)
+}
+
+/// The exit a coordinator step's outcome ends the pull with, raising a step's
+/// error or panic as the shared stop. `None`: iterate again.
+fn step_exit(
+    shared: &Shared,
+    outcome: std::thread::Result<Result<Stepped, Incomplete>>,
+) -> Option<Exit> {
+    match outcome {
+        Ok(Ok(Stepped::Split | Stepped::Resolved(None))) => None,
+        Ok(Ok(Stepped::Resolved(Some(model)))) => Some(Exit::Model(model)),
+        // Published only at the threshold: the workers serve it now.
+        Ok(Ok(Stepped::Published)) => Some(Exit::Threshold),
+        Ok(Err(error)) => {
+            shared.stop(error);
+            Some(Exit::Failed)
+        }
+        Err(_) => {
+            shared.stop(Incomplete::WorkerPanicked);
+            Some(Exit::Panicked)
+        }
+    }
+}
+
+/// Merge a pull's coordinator receipts into `merged` and take them, when the
+/// pull stepped (`coordinator` is then present). A panicking pull's receipts
+/// are discarded with the coordinator's state, as a panicked worker's report
+/// is.
+fn merge_receipts(
+    coordinator: Option<&mut Coordinator<'_>>,
+    exit: &Exit,
+    merged: &mut Statistics,
+) -> Result<(), Incomplete> {
+    match (coordinator, exit) {
+        (None, _) | (_, Exit::Panicked) => Ok(()),
+        (Some(coordinator), _) => coordinator.report.merge_into(merged),
+    }
 }
 
 /// Step one region through `step`, then publish its phase timings to the live
