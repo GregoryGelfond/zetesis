@@ -638,37 +638,27 @@ fn region_workers(
     workers: zetesis_stable::RegionWorkerStatistics,
 ) -> io::Result<()> {
     let record = WorkerRecord::from(workers.engagement);
+    let threshold = workers
+        .engagement_work
+        .map_or_else(|| "never".to_owned(), |work| work.to_string());
     write!(
         sink,
-        "    workers: configured={}; engagement_work=",
-        workers.configured
-    )?;
-    match workers.engagement_work {
-        Some(threshold) => write!(sink, "{threshold}")?,
-        None => write!(sink, "never")?,
-    }
-    write!(
-        sink,
-        "; engagement={}",
+        "    workers: configured={}; engagement_work={threshold}; engagement={}",
+        workers.configured,
         workers.engagement.label().replace('_', " ")
     )?;
-    if let Some(elapsed) = record.elapsed {
-        write!(sink, "; elapsed_ns={}", elapsed.as_nanos())?;
-    }
-    if let Some(after) = record.after {
-        write!(sink, "; engaged_after_ns={}", after.as_nanos())?;
-    }
-    if let Some(walking) = record.walking {
-        write!(sink, "; walking_ns={}", walking.as_nanos())?;
-    }
-    if let Some(work) = record.work {
-        write!(sink, "; coordinator_work={work}")?;
-    }
-    if let Some(launched) = record.launched {
-        write!(sink, "; launched={launched}")?;
-    }
-    if let Some(spawn) = record.spawn {
-        write!(sink, "; spawn_ns={}", spawn.as_nanos())?;
+    let nanos = |duration: Duration| duration.as_nanos();
+    for (key, value) in [
+        ("elapsed_ns", record.elapsed.map(nanos)),
+        ("engaged_after_ns", record.after.map(nanos)),
+        ("walking_ns", record.walking.map(nanos)),
+        ("coordinator_work", record.work.map(u128::from)),
+        ("launched", record.launched.map(|launched| launched as u128)),
+        ("spawn_ns", record.spawn.map(nanos)),
+    ] {
+        if let Some(value) = value {
+            write!(sink, "; {key}={value}")?;
+        }
     }
     writeln!(sink)?;
     let division = workers.query_division;

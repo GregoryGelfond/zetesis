@@ -720,6 +720,14 @@ fn optional_number(out: &mut Buffer, value: Option<u128>) -> Result<(), RunError
     }
 }
 
+/// `,"key":value`, with `null` for an absent value.
+fn optional_number_field(out: &mut Buffer, key: &str, value: Option<u128>) -> Result<(), RunError> {
+    out.text(",")?;
+    out.string(key)?;
+    out.text(":")?;
+    optional_number(out, value)
+}
+
 fn write_projection(
     out: &mut Buffer,
     projection: Option<&zetesis_solve::ProjectiveStatistics>,
@@ -1083,30 +1091,34 @@ fn worker_statistics(
     let record = crate::statistics::WorkerRecord::from(stats.engagement);
     out.text("{\"configured\":")?;
     out.text(&stats.configured.to_string())?;
-    out.text(",\"engagement_work\":")?;
-    out.optional_number(stats.engagement_work)?;
+    optional_number_field(
+        out,
+        "engagement_work",
+        stats.engagement_work.map(u128::from),
+    )?;
     out.text(",\"engagement\":")?;
     out.string(stats.engagement.label())?;
+    let nanos = |duration: std::time::Duration| duration.as_nanos();
     for (key, value) in [
-        ("elapsed_ns", record.elapsed),
-        ("walking_ns", record.walking),
-        ("engaged_after_ns", record.after),
+        ("elapsed_ns", record.elapsed.map(nanos)),
+        ("walking_ns", record.walking.map(nanos)),
+        ("engaged_after_ns", record.after.map(nanos)),
+        ("coordinator_work", record.work.map(u128::from)),
+        ("launched", record.launched.map(|launched| launched as u128)),
+        ("spawn_ns", record.spawn.map(nanos)),
     ] {
-        out.text(",")?;
-        out.string(key)?;
-        out.text(":")?;
-        optional_number(out, value.map(|duration| duration.as_nanos()))?;
+        optional_number_field(out, key, value)?;
     }
-    out.text(",\"coordinator_work\":")?;
-    out.optional_number(record.work)?;
-    out.text(",\"launched\":")?;
-    match record.launched {
-        Some(launched) => out.text(&launched.to_string())?,
-        None => out.text("null")?,
-    }
-    out.text(",\"spawn_ns\":")?;
-    optional_number(out, record.spawn.map(|duration| duration.as_nanos()))?;
-    let division = stats.query_division;
+    query_division_statistics(out, stats.query_division)?;
+    out.text("}")
+}
+
+/// The workers' `query_division` key: the division the walk ran with and its
+/// receipts.
+fn query_division_statistics(
+    out: &mut Buffer,
+    division: zetesis_stable::QueryDivisionStatistics,
+) -> Result<(), RunError> {
     out.text(",\"query_division\":{\"division\":")?;
     out.string(division.division.label())?;
     out.number_field("published", division.published)?;
@@ -1114,7 +1126,7 @@ fn worker_statistics(
     out.number_field("stolen", division.stolen)?;
     out.number_field("servers", division.servers)?;
     out.number_field("peak_served", division.peak_served)?;
-    out.text("}}")
+    out.text("}")
 }
 
 fn frontier_statistics(
