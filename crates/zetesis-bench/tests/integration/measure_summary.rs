@@ -323,6 +323,15 @@ fn a_case_s_line_is_as_tabled() {
             report(3, RunStatus::Cancelled, vec![measured(100, read())]),
             "  zetesis  read 1 (1 of 3 rounds run)",
         ),
+        (
+            "missing rounds, one of them not started",
+            report(
+                3,
+                RunStatus::Cancelled,
+                vec![measured(100, read()), measured(0, failed_start())],
+            ),
+            "  zetesis  failed start 1, read 1 (1 of 3 rounds run)",
+        ),
     ];
     assert_rows(rows.map(|(row, report, expected)| (row, cell(&report), expected.to_owned())));
 }

@@ -185,7 +185,8 @@ fn counts(observations: &[&Observation]) -> String {
 }
 
 /// One case and system: the median when every scheduled round has a time
-/// of one kind, else the verdicts and how many rounds ran.
+/// of one kind, else the verdicts and how many rounds ran, a round that
+/// could not start counted among the verdicts alone.
 fn cell(rounds: &[&Observation], scheduled: u32) -> String {
     let all = |kind: fn(&Verdict) -> bool| rounds.iter().all(|round| kind(&round.verdict));
     let complete = u32::try_from(rounds.len()).is_ok_and(|count| count == scheduled);
@@ -200,7 +201,7 @@ fn cell(rounds: &[&Observation], scheduled: u32) -> String {
         _ => format!(
             "{} ({} of {scheduled} rounds run)",
             counts(rounds),
-            rounds.len()
+            rounds.iter().filter(|round| round.started()).count()
         ),
     }
 }
