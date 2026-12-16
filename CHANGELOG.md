@@ -67,6 +67,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   `SmallPolicy::amortize`, its `amortize` key in `ZETESIS_SMALL_REGIONS`,
   and `SmallStatistics::deferred` are removed.
 - An interrupted optimization run now prints its incumbent model.
+- Used conflict capture no longer starves. Each attempt receives the whole
+  `LearningLimits::conflict_work` for its own visits; before, it drew on the
+  tier's lifetime remainder, which one or two replays of a theory spent, and
+  the tier then refused every later capture. The tier's `conflict_attempts`
+  bound Used over its life. Full and Minimized still share the remainder.
 
 ## 0.9.0 — 2026-11-30
 

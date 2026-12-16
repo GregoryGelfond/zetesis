@@ -1027,8 +1027,33 @@ Review counts for this branch: 294 caught, 3 slipped so far.
   `d44f3acb4`; it is read as the shell word os-release(5) writes.
 - The thirty findings of the two reviews are counted as caught. The stop
   rule holds: no third review.
+- After the reviews, the portable check of the branch with the integration
+  line failed: the check of ignored tests refuses an ignore under
+  `cfg_attr`, which the first fix round had put on a test that macOS cannot
+  set up. Fixed in `373c76110`; the test is compiled where the file system
+  can make its path. The fix rounds had not run the maintenance crate's
+  tests. Not a review finding, so the counts stand.
 
 Review counts for this branch: 324 caught, 3 slipped so far.
+
+## 27. `perf/clingo6-lessons/wp-04-used-allowance`
+
+- The capture mode `Used` lent one attempt the tier's whole remaining work,
+  so a walk made one or two attempts and refused every later capture. Each
+  attempt now receives the whole allowance.
+- One review, of `3a14923d7`: 1 P3. No must-fix, so no re-review.
+- P3, the helper `with_used_conflict_cores` and the manual's page on
+  sessions still said that selecting `Used` leaves the work allowance
+  unchanged: fixed in `cc87bfffa`; both state the bound of a tier's
+  captures in each mode.
+- The finding is counted as caught.
+- Two further defects of `Used` were reproduced and diagnosed, and are not
+  fixed here: a fact too wide for a row is left without a reason, so a
+  conflict that rests on it reads as a missing reason; and the replay may
+  not grow the walker's node worklist, so a worker that narrows from copied
+  knowledge refuses every capture. Both belong to the replay's design.
+
+Review counts for this branch: 325 caught, 3 slipped so far.
 
 ## 28. `perf/clingo6-lessons/proofs-02-theory-words`
 
