@@ -282,6 +282,11 @@ fn whether_observations_fit_a_run_is_as_tabled() {
             true,
         ),
         (
+            "cancelled after its last process",
+            fits(RunStatus::Cancelled, 1, 1),
+            true,
+        ),
+        (
             "more observations than planned",
             fits(RunStatus::Cancelled, 1, 2),
             false,
