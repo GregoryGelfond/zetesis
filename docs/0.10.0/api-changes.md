@@ -63,58 +63,9 @@ Remove reads of `deferred` and settings of `amortize`. To hold the learned
 search back, set `SmallPolicy::learn_after` (key `after`): it counts regions
 offered to the learned search, not nanoseconds.
 
-### The JSON document is schema 4
+### The parallel region walk engages by work
 
 Accepted by Gregory Gelfond on 2026-12-16.
-
-In 0.9.0 the solve command's JSON document is schema 3. Its statistics now
-report the parallel region walk's `engagement_work` and `coordinator_work`
-in place of `engagement_delay_ns` (see "The parallel region walk engages by
-work"), so the document is schema 4, and
-`zetesis_themelios::observation::json::RECORD_SCHEMA_VERSION` is 4. The
-model records are unchanged from schema 2.
-
-A reader that checks the number accepts 4 and reads its records as it reads
-schema 3's. It reads the walk's engagement from `engagement_work` and
-`coordinator_work` in a schema 4 document, and from `engagement_delay_ns` in
-a schema 3 one. zetesis-validation's native reader reads schemas 1 to 4.
-
-### Additive
-
-- `zetesis_themelios::ConstantBindings` (`parse` under a source's
-  `AdmissionOptions`, `merge`, `is_empty`) and `ConstantBindingError`
-  (non-exhaustive).
-- `ParsedSource::with_constants`, `ParsedSource::constants`,
-  `SourceBundle::with_constants` and `SourceBundle::constants`.
-- For the corpus runner: `zetesis_solve::query` (`Literal`, `Pattern`,
-  `PatternNode`, `Part`, `Bindings`, `BindingLimits`, `QueryError`,
-  `answer`, `bindings`) and `zetesis_solve::shown_family` (`ShownFamily`,
-  `ShownLimits`, `ShownError`).
-- `zetesis_themelios::SealedSources`, `SourceBundle::load_sealed`,
-  `SourceBundle::constant_names`, `closed_value` and `ClosedTermError`,
-  `ModelView::shown_values` and `FormulaFailure::is_resource_limit`.
-- `zetesis_core::Value::preorder`, `Atom::shown_value` and
-  `zetesis_algebra::Cancellation::until`.
-
-## Candidates, not yet accepted
-
-### Measurement switches of the solve command
-
-Gregory Gelfond, 2026-12-11: consider removing these once 0.10.0 is feature
-complete and meets its goals, since they serve measurement and will not be
-needed afterwards. Until then they stay as they are.
-
-- `--disable-learning`, `--disable-conflict-learning`,
-  `--disable-bound-learning`
-- `--learning-conflict-core`, `--learning-conflict-event-bytes`
-- `--no-learning-attempt-scaling`
-- `--residual-evidence-request`
-
-`--oracle` and `--formula-joins` select execution routes rather than measurement
-and are not in this list. Each removal needs the measurement it supports to have
-another home, such as `zetesis-bench`, and its own acceptance.
-
-### The parallel region walk engages by work
 
 In 0.9.0 a parallel region walk started its workers once it had run, in wall
 time since it began, for the delay its `Engagement` selected, the caller's
@@ -170,7 +121,59 @@ a duration in nanoseconds, is replaced by `engagement_work`, a count of
 search work: `null` in JSON and `never` in the human line for a walk that
 never engages. Both forms gain `coordinator_work`, the work charged for
 the coordinator as the search limit counts it, present in the unengaged
-and engaged states and `null` outside them. A reader of statistics written by 0.9.0 reads the older key,
-`engagement_delay_ns`, there. The `Parallel regions` diagnostic now says
-that the workers start "once the walk has done the work their start costs"
-in place of "once the walk outlasts their start".
+and engaged states and `null` outside them. A reader of statistics written
+by 0.9.0 reads the older key, `engagement_delay_ns`, there. The `Parallel
+regions` diagnostic now says that the workers start "once the walk has done
+the work their start costs" in place of "once the walk outlasts their
+start".
+
+### The JSON document is schema 4
+
+Accepted by Gregory Gelfond on 2026-12-16.
+
+In 0.9.0 the solve command's JSON document is schema 3. Its statistics now
+report the parallel region walk's `engagement_work` and `coordinator_work`
+in place of `engagement_delay_ns` (see "The parallel region walk engages by
+work"), so the document is schema 4, and
+`zetesis_themelios::observation::json::RECORD_SCHEMA_VERSION` is 4. The
+model records are unchanged from schema 2.
+
+A reader that checks the number accepts 4 and reads its records as it reads
+schema 3's. It reads the walk's engagement from `engagement_work` and
+`coordinator_work` in a schema 4 document, and from `engagement_delay_ns` in
+a schema 3 one. zetesis-validation's native reader reads schemas 1 to 4.
+
+### Additive
+
+- `zetesis_themelios::ConstantBindings` (`parse` under a source's
+  `AdmissionOptions`, `merge`, `is_empty`) and `ConstantBindingError`
+  (non-exhaustive).
+- `ParsedSource::with_constants`, `ParsedSource::constants`,
+  `SourceBundle::with_constants` and `SourceBundle::constants`.
+- For the corpus runner: `zetesis_solve::query` (`Literal`, `Pattern`,
+  `PatternNode`, `Part`, `Bindings`, `BindingLimits`, `QueryError`,
+  `answer`, `bindings`) and `zetesis_solve::shown_family` (`ShownFamily`,
+  `ShownLimits`, `ShownError`).
+- `zetesis_themelios::SealedSources`, `SourceBundle::load_sealed`,
+  `SourceBundle::constant_names`, `closed_value` and `ClosedTermError`,
+  `ModelView::shown_values` and `FormulaFailure::is_resource_limit`.
+- `zetesis_core::Value::preorder`, `Atom::shown_value` and
+  `zetesis_algebra::Cancellation::until`.
+
+## Candidates, not yet accepted
+
+### Measurement switches of the solve command
+
+Gregory Gelfond, 2026-12-11: consider removing these once 0.10.0 is feature
+complete and meets its goals, since they serve measurement and will not be
+needed afterwards. Until then they stay as they are.
+
+- `--disable-learning`, `--disable-conflict-learning`,
+  `--disable-bound-learning`
+- `--learning-conflict-core`, `--learning-conflict-event-bytes`
+- `--no-learning-attempt-scaling`
+- `--residual-evidence-request`
+
+`--oracle` and `--formula-joins` select execution routes rather than measurement
+and are not in this list. Each removal needs the measurement it supports to have
+another home, such as `zetesis-bench`, and its own acceptance.

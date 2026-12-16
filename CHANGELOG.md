@@ -39,7 +39,7 @@ Notable changes by release. Versions follow Semantic Versioning.
   search work; `RegionWalkEngagement::Unengaged` and `Engaged` gain the
   coordinator's `work`; and the statistics key `engagement_delay_ns` to
   `engagement_work`, beside a new `coordinator_work`. These breaks are
-  candidates, not yet accepted; see `docs/0.10.0/api-changes.md`.
+  accepted for 0.10.0; see `docs/0.10.0/api-changes.md`.
 - The JSON document is schema 4. Its model records are unchanged from
   schema 2; its statistics report the parallel region walk's
   `engagement_work` and `coordinator_work` in place of
