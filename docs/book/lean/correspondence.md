@@ -648,11 +648,11 @@ candidate search remains separate.
 rather than assuming it equals synchronous iteration. Soundness holds at every
 prefix. An unchanged full scan is closed; each changing scan adds a fresh head.
 The head-list length plus one gives a constructive scan bound without a finite
-ambient atom universe. `accepts_exact` adds the completed constraint and gate
-projection checks. Its Rust counterpart, the closure route's `static_oracle::closure`,
-was removed with that route; the law remains as a statement.
-The finite rule presentation has already discharged ground filters; no source
-filter evaluation or grounding claim follows from this theorem.
+ambient atom universe. `accepts_exact` adds the completed constraint check and
+the check of agreement on the carrier. Its Rust counterpart, the closure route's
+`static_oracle::closure`, was removed with that route; the law remains as a
+statement. The finite rule presentation has already discharged ground filters;
+no source filter evaluation or grounding claim follows from this theorem.
 
 `Refinement.PackedInterpretations` models zero-initialized 64-bit words, numeric
 mask insertion, membership and low/high 32-bit export. `pack_exact` derives
@@ -742,9 +742,10 @@ explicit without changing the answer-set definitions:
   false exactly when the whole reference scan is unchanged. Completed iteration
   yields the least reduct closure with exact storage and zero padding.
 - `Refinement.PackedAcceptance` checks selected constraints and agreement on the
-  supplied gate carrier. Seed admission into that carrier is explicit. Together
+  supplied carrier. Seed admission into that carrier is explicit. Together
   with computed closure, these checks decide the semantic acceptance predicate;
-  complete gate coverage then establishes answer-set soundness.
+  a carrier that holds every atom under negation then establishes answer-set
+  soundness.
 
 These are proved authored algorithms, not extractions of the corresponding
 Rust loops. They remove assumed evaluator, counter and packed-scan agreement
@@ -1563,9 +1564,9 @@ program-instance validation, canonical comparison and the executable candidate
 cursor were separate correspondence obligations for that consumer. This interpretation law does not establish answer-set membership
 or complete candidate coverage.
 
-`GatePositions.atoms_exact` identifies the gate subsequence of an indexed atom
-carrier. `retained_position_exact` relates each gate rank to its original dense
-position and atom. The retired Rust `GateAtom` retained a Program-bound
+`GatePositions.atoms_exact` identifies the retained subsequence of an indexed
+atom carrier. `retained_position_exact` relates each rank in it to its original
+dense position and atom. The retired Rust `GateAtom` retained a Program-bound
 `CarrierAtom` coordinate token and checked positive position.
 `SeedAtom::resolve_in` used that position in the compiled gate table; the
 relational CPU and GPU packing paths shared this resolver. That implementation
@@ -1611,9 +1612,9 @@ The retired closure candidate root could enumerate its completed upper bound's
 gate atoms directly, holding its lower bound and offering only the remaining
 upper atoms. The following coverage obligations describe that removed consumer.
 `Bounds.narrowed_contains_accepted` supplies the coverage argument for every
-completed pass. The semantic gate carrier stays the original full carrier:
-atoms outside the upper bound are absent, including when read under default
-negation. Neither the upper bound nor the selected handles replaces the
+completed pass. The carrier of the semantic premise stays the original full
+carrier: atoms outside the upper bound are absent, including when read under
+default negation. Neither the upper bound nor the selected handles replaces the
 original program. A stopped upper-closure prefix cannot justify a smaller root;
 `Bounds.closed_upper_sound` requires closure. The mixed-radix law supplies the
 position calculation, not this semantic bound or executable enumeration proof.

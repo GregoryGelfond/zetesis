@@ -84,8 +84,8 @@ The Rust shortcut for an empty selected consequence list also performs no scan;
 the mathematical algorithm observes one unchanged scan. Their logical closure
 agrees, but this module does not equate statistics or execution traces.
 
-Final constraint checking and gate-projection agreement are separate operations:
-a least reduct closure alone is not an answer-set acceptance decision.
-[Packed acceptance](packed-acceptance.md) composes those final operations with
-this closure result. Candidate enumeration and delivery remain further
-obligations.
+Final constraint checking and agreement with the seed on the carrier are
+separate operations: a least reduct closure alone is not an answer-set
+acceptance decision. [Packed acceptance](packed-acceptance.md) composes those
+final operations with this closure result. Candidate enumeration and delivery
+remain further obligations.

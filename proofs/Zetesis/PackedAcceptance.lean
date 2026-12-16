@@ -5,8 +5,8 @@ import Zetesis.PackedClosure
 
 The packed closure is followed by two finite decisions: no selected constraint
 has a true positive body, and closure and frozen seed agree on the entire supplied
-gate carrier. Carrier-only agreement requires seed admission into that carrier;
-it cannot discover an outside seed atom. That premise is explicit below.
+carrier. Carrier-only agreement requires seed admission into that carrier; it
+cannot discover an outside seed atom. That premise is explicit below.
 
 These executable Lean operations refine the existing normalized `Accept`
 predicate. They are not extracted Rust and do not prove source admission,
@@ -125,11 +125,12 @@ theorem check_exact {size : Nat} (rules : List (Rule (Fin size)))
     least, Semantics.Accept]
   exact and_comm
 
-/-- Under complete gate coverage, successful packed checking reconstructs an
-    answer set. This is membership soundness, not candidate enumeration. -/
+/-- When the rules negate only within the carrier, successful packed checking
+    reconstructs an answer set. This is membership soundness, not candidate
+    enumeration. -/
 theorem check_sound {size : Nat} (rules : List (Rule (Fin size)))
     (carrier seed : List (Fin size)) (admitted : ∀ atom ∈ seed, atom ∈ carrier)
-    (covered : Semantics.GateCarrier (program rules) (atoms carrier))
+    (covered : Semantics.NegatesWithin (program rules) (atoms carrier))
     (accepted : check rules carrier seed = true) :
     Semantics.Stable (program rules) (Semantics.Gamma (program rules) (atoms seed)) :=
   Semantics.accept_sound covered ((check_exact rules carrier seed admitted).mp accepted)

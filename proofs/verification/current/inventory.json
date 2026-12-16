@@ -4052,13 +4052,13 @@
     },
     {
       "file": "Zetesis/Examples.lean",
-      "line": 78,
-      "name": "Zetesis.Examples.missing_constraint_gate_loses_model"
+      "line": 79,
+      "name": "Zetesis.Examples.missing_constraint_negation_loses_model"
     },
     {
       "file": "Zetesis/Examples.lean",
-      "line": 88,
-      "name": "Zetesis.Examples.missing_constraint_gate_not_carrier"
+      "line": 89,
+      "name": "Zetesis.Examples.missing_constraint_negation_not_within"
     },
     {
       "file": "Zetesis/Examples/Choices.lean",
@@ -4647,42 +4647,42 @@
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 408,
+      "line": 410,
       "name": "Zetesis.FiniteClosure.carrier_covers"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 421,
+      "line": 423,
       "name": "Zetesis.FiniteClosure.accepted_stable"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 431,
+      "line": 433,
       "name": "Zetesis.FiniteClosure.stable_has_seed"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 453,
+      "line": 455,
       "name": "Zetesis.FiniteClosure.stable_iff_accepted_seed"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 462,
+      "line": 464,
       "name": "Zetesis.FiniteClosure.unsupported_cycle_stays_empty"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 468,
+      "line": 470,
       "name": "Zetesis.FiniteClosure.double_negation_does_not_seed_truth"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 473,
+      "line": 475,
       "name": "Zetesis.FiniteClosure.empty_constraint_rejects"
     },
     {
       "file": "Zetesis/FiniteClosure.lean",
-      "line": 478,
+      "line": 480,
       "name": "Zetesis.FiniteClosure.zero_fuel_unfinished"
     },
     {
@@ -5112,22 +5112,22 @@
     },
     {
       "file": "Zetesis/GatePositions.lean",
-      "line": 43,
+      "line": 44,
       "name": "Zetesis.GatePositions.rank_fold_eq_blocks"
     },
     {
       "file": "Zetesis/GatePositions.lean",
-      "line": 60,
+      "line": 61,
       "name": "Zetesis.GatePositions.blockOffset_lt_cardinality"
     },
     {
       "file": "Zetesis/GatePositions.lean",
-      "line": 89,
+      "line": 90,
       "name": "Zetesis.GatePositions.atoms_exact"
     },
     {
       "file": "Zetesis/GatePositions.lean",
-      "line": 99,
+      "line": 100,
       "name": "Zetesis.GatePositions.retained_position_exact"
     },
     {
@@ -7517,7 +7517,7 @@
     },
     {
       "file": "Zetesis/PackedAcceptance.lean",
-      "line": 130,
+      "line": 131,
       "name": "Zetesis.Refinement.PackedAcceptance.check_sound"
     },
     {
@@ -9472,77 +9472,77 @@
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 108,
+      "line": 117,
       "name": "Zetesis.Semantics.body_mono"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 112,
+      "line": 121,
       "name": "Zetesis.Semantics.consequence_mono"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 118,
+      "line": 127,
       "name": "Zetesis.Semantics.constraints_down"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 123,
+      "line": 132,
       "name": "Zetesis.Semantics.gamma_closed"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 127,
+      "line": 136,
       "name": "Zetesis.Semantics.gamma_le"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 131,
+      "line": 140,
       "name": "Zetesis.Semantics.stable_iff_gamma"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 148,
+      "line": 157,
       "name": "Zetesis.Semantics.remains_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 166,
+      "line": 175,
       "name": "Zetesis.Semantics.consequence_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 176,
+      "line": 185,
       "name": "Zetesis.Semantics.gamma_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 180,
+      "line": 189,
       "name": "Zetesis.Semantics.constraints_eq_on"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 189,
+      "line": 198,
       "name": "Zetesis.Semantics.accepted_seed_in_carrier"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 196,
+      "line": 205,
       "name": "Zetesis.Semantics.accept_sound"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 209,
+      "line": 218,
       "name": "Zetesis.Semantics.stable_complete"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 221,
+      "line": 230,
       "name": "Zetesis.Semantics.accepted_seed_unique"
     },
     {
       "file": "Zetesis/Semantics.lean",
-      "line": 230,
+      "line": 239,
       "name": "Zetesis.Semantics.stable_iff_exists_seed"
     },
     {
@@ -12960,7 +12960,7 @@
     "Zetesis/WorldViews.lean"
   ],
   "source_sha256": {
-    "Audit.lean": "1a49044681b8808848088b2099206eb15a34cb30a45293aa4916232fe93710b1",
+    "Audit.lean": "3638d625637d4d7e8334e99c8a9df5aaa54611a7536ee07b89c4caf35d536afb",
     "Zetesis.lean": "5f0851ee025bb3f46e4749d0455cb640b7e4d5765220ca8c3cc51f48c7e5777c",
     "Zetesis/AcyclicEvaluation.lean": "4f4b9e45edb693d3ff6a8cc9e87f6f059ee7c277fdd84bb419cd1d6527522394",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
@@ -13032,7 +13032,7 @@
     "Zetesis/EvaluatedWitnesses.lean": "4bde5b8cec56a3229d091a3010bfead386bdcb310beb061aa1bceaa9db78125b",
     "Zetesis/EvaluationPrefix.lean": "f8b0ccc42c63d6a8058cc47c0c80f14ad895d7dc2ebce90c2ca5156d00166c3b",
     "Zetesis/Events.lean": "ca19932a7b9465055c0b660606bad522c02c2438a384e6d6762a852418c26ee6",
-    "Zetesis/Examples.lean": "2a9e7e5c2b3e4c77fcc5cc33b7cd3cde28323bf650feef86f88f153b22e1bc8c",
+    "Zetesis/Examples.lean": "4c03178d462f72ce578de648d982653a6285b4ace436b9f83d00b4af2a6ae5fc",
     "Zetesis/Examples/Choices.lean": "ee88c98b5a3c6514bff1140b78b03514049d3ce5ccbe642b8438c7035b083b2e",
     "Zetesis/ExternalSupport.lean": "483774ab8bbd77a3e4841234657d2384ce5f0e49aac70092eeccc830d745c0ed",
     "Zetesis/ExtremumCandidates.lean": "412cfbd3a4bdfc757dbb5be010c6c74c806d35bd268c7d87ba4ab50d8c0c8477",
@@ -13044,7 +13044,7 @@
     "Zetesis/FerrarisGuards.lean": "3405925c851745d20b0ba054c0bdb14b64e2702f50f5115e43c8f56b868fdafe",
     "Zetesis/FerrarisMask.lean": "fb8f654bdec019250c1990e75598df34f7074e49bb9beac629c33b79600add83",
     "Zetesis/FiniteBindings.lean": "5d62b03133f3e8d5843f32b56bbb1694d1dfc5185daccdc8d9f2a560b851ee2c",
-    "Zetesis/FiniteClosure.lean": "c190290cb23cb65df8bbd840dae2828254946f8473de83186c9b5f8e59531c92",
+    "Zetesis/FiniteClosure.lean": "336260910801809949d52e8a6e50db6942d19b8ffecc7bb405ccc5d88e74a307",
     "Zetesis/FiniteMembership.lean": "ff7fa9c8df33c62b3956e868f6344fbf6b3414ba453759a9e0cfaffb5e607ed0",
     "Zetesis/FinitePools.lean": "01be7e9da07048a530b9df7059ea4aed970921085a3a063524243b19c1ed6f43",
     "Zetesis/FiniteTables.lean": "892e5722be539571301797e33d2c42a0cb552bc765081523a7fc06f874cd3177",
@@ -13054,7 +13054,7 @@
     "Zetesis/FormulaChains.lean": "17f654634e00038d651883cc6562944286a6ae5c8d9de25c5689f6c5bcc9447d",
     "Zetesis/FormulaRegions.lean": "74e2c927f00e52322c906a65033fe3c3c6e33f7fd0763dc4502a13062c518da8",
     "Zetesis/Frontier.lean": "42cd3bbf180e03ad6e7a5b748a1d02212c951786edeed1311d73155b5274c42a",
-    "Zetesis/GatePositions.lean": "765bdd0ede74577aba5c19b3439545d4f55bc96ed5b341c86fd9c6be65fb7243",
+    "Zetesis/GatePositions.lean": "51ef383a9999cd200cf6fbc7a4c8181860f0f5ec81a92028987f393da2c9fc4b",
     "Zetesis/GateProjection.lean": "d8fffb8e150ab7a0852b097c188da9c4d14f51242ac05be843d98f07940693a6",
     "Zetesis/GateRestrictions.lean": "c2e3332330fb12c85d27ca0d7e84cb9a4e431553f681f8281d3ad8672c76f96f",
     "Zetesis/GenerationMarks.lean": "f531ca6e99ae34c50527c12d2dff0645d60ac3b73eee47e95c5bc451c74f451b",
@@ -13076,7 +13076,7 @@
     "Zetesis/LeafRefinement.lean": "1d6f0376f873b5f7b1b8c3806ffda9acc737ae86249fd1c59113c704cc96b302",
     "Zetesis/LearnedRegions.lean": "d2fce36ed3d6be073907df7c31b2226b743ca2ae10a3b36e484061da8eaf06d2",
     "Zetesis/Lifted.lean": "2e50dc2d2bcccd2976bccd5e25f754c327f04896b9225ad9d9fdd9a89e8b13de",
-    "Zetesis/LiftedBridge.lean": "ef7d58a83748f712939c27dddf4ef9f31e536775009bfe05bee524ae72d120b8",
+    "Zetesis/LiftedBridge.lean": "40f40215d98b4c918ceafd9765ef1845c063b8ab6b86f118d9c4cd383e12d539",
     "Zetesis/LogDepth.lean": "5ec31350efb9bc0ead3ec86837099b87f7ee1c2fb1e39dcfcbe1cebab70e1bc8",
     "Zetesis/MixedFormulaGraph.lean": "41bd850a7fcf59ece1e3332d946cb4de9b591098ae6a6b27821cc664f9ae9692",
     "Zetesis/ModelSelections.lean": "06a4f5cfe9d5f1d0ce22de637fa64a4f08d9b07dae3947a33358df8c196547b8",
@@ -13115,7 +13115,7 @@
     "Zetesis/Outcomes.lean": "5d8cdc9bed99cc829c64a1d50218724aa986e5aa5a5af9bcfc7599e15fe145f5",
     "Zetesis/OuterNegativeConsumers.lean": "66d81c52e252a7ada9b30079df8106d535b486d5656051c0fcddc3a7d5b6cf17",
     "Zetesis/OuterRanges.lean": "0534f1216fbdfa31fb82b0c0b18885b70aadd64e575b68c75a5e0276b95434a2",
-    "Zetesis/PackedAcceptance.lean": "39b4cfadefc5adc498607065cdee6d7d39288c3f731123db39a1344c40d38b60",
+    "Zetesis/PackedAcceptance.lean": "1a5d21c521d43c22a03d797d43b833492527860580019ac37d954ef266e91663",
     "Zetesis/PackedClosure.lean": "3a890feab4cbb36e73cb2c1635eef6d5cd2ca3a8872bd1f429ffb37cede6e368",
     "Zetesis/PackedCounterSearch.lean": "664b89dd50e5b8051ca306c6874b7db71107633e830ecd59f3ce3a27969362e4",
     "Zetesis/PackedInterpretations.lean": "e4c27d01b0639a04f693344cb49af1d7528fb22f3566596d976afa8bd985d169",
@@ -13153,7 +13153,7 @@
     "Zetesis/Search.lean": "d1e62d304e2318d9e2f6dcad3ef01ed671a5c042af3a3275cd257651c7dc2f8b",
     "Zetesis/SeedSelections.lean": "bc3ab4562897bf6336d6ddab1834c94d9de1d50cd4244d5f5a4f7fc1e3f9d8d5",
     "Zetesis/SelectedProducerComparisons.lean": "c0b640cc6331bb35147950e8a98618b9ca06189ee9483b7e520875f71e36796e",
-    "Zetesis/Semantics.lean": "519bedfe7e07799ec85cb4ee66af620347891ba513634e52299e031b1fd64604",
+    "Zetesis/Semantics.lean": "ea441fbcdd0d48e9a813cc17167fd3695e4d442aaee66a01f11b9bef213ded16",
     "Zetesis/SharedRowCharges.lean": "e7112605798f299954c0048415980a13c29f0ec25130438634ab49fc4bd68538",
     "Zetesis/ShiftedSupport.lean": "d38d9ee6a701c68689b6c6884256d3a5e5f6adffe42033e2c766d03460ba6a96",
     "Zetesis/SignedHeadElements.lean": "98653a0d01452caa8383ad0549be3e720c4ca027944326f3c566474abee26275",

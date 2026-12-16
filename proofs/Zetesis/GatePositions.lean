@@ -1,12 +1,13 @@
 import Zetesis.OptionalIndex
 
 /-!
-# Gate-carrier positions in a complete atom carrier
+# Positions of retained atoms in a complete atom carrier
 
 A complete carrier assigns dense positions in its canonical order. Retaining
-only gate atoms leaves their relative order unchanged. Consequently, the nth
-retained gate atom and the nth retained dense position still name the same atom.
-This is the correspondence used to avoid resolving that atom by value repeatedly.
+only some of its atoms, such as the atoms under negation, leaves their relative
+order unchanged. Consequently, the nth retained atom and the nth retained dense
+position still name the same atom. This is the correspondence used to avoid
+resolving that atom by value repeatedly.
 
 The list result needs no ordering or uniqueness premise: filtering preserves
 occurrences even when a list has duplicates. Rust additionally establishes that
@@ -79,11 +80,11 @@ theorem blockOffset_lt_cardinality (radix : Nat) (digits : List Nat)
       _ = radix ^ (digit :: tail).length := by
         simp only [List.length_cons, Nat.pow_succ, Nat.mul_comm]
 
-/-- Gate atoms paired with their original dense positions, in carrier order. -/
+/-- Retained atoms paired with their original dense positions, in carrier order. -/
 def entries (keep : Atom → Bool) (carrier : List Atom) : List (Atom × Nat) :=
   carrier.zipIdx.filter (fun entry => keep entry.1)
 
-/-- Projecting the retained pairs gives exactly the gate subsequence. Filtering
+/-- Projecting the retained pairs gives exactly the retained subsequence. Filtering
 commutes with projecting the atom, and projecting indexed atoms restores the
 original carrier. No atom is reordered or newly introduced. -/
 theorem atoms_exact (keep : Atom → Bool) (carrier : List Atom) :
@@ -92,9 +93,9 @@ theorem atoms_exact (keep : Atom → Bool) (carrier : List Atom) :
     (List.filter_map (f := Prod.fst) (p := keep) (l := carrier.zipIdx)).symm
   simpa [entries, Function.comp_def, List.zipIdx_map_fst] using projection_commutes
 
-/-- A retained entry's atom is at its original dense position and at its gate
-rank in the filtered carrier. First membership in the indexed carrier validates
-the dense lookup; projecting the exact retained occurrence validates gate rank.
+/-- A retained entry's atom is at its original dense position and at its rank
+in the filtered carrier. First membership in the indexed carrier validates the
+dense lookup; projecting the exact retained occurrence validates that rank.
 This relates positions, not answer-set membership or executable refinement. -/
 theorem retained_position_exact (keep : Atom → Bool) (carrier : List Atom)
     (rank dense : Nat) (atom : Atom)
@@ -107,8 +108,8 @@ theorem retained_position_exact (keep : Atom → Bool) (carrier : List Atom)
     List.mk_mem_zipIdx_iff_getElem?.mp original_member
   have projected_lookup : ((entries keep carrier).map Prod.fst)[rank]? = some atom := by
     simp only [List.getElem?_map, retained, Option.map_some]
-  have gate_lookup : (carrier.filter keep)[rank]? = some atom := by
+  have filtered_lookup : (carrier.filter keep)[rank]? = some atom := by
     simpa only [atoms_exact] using projected_lookup
-  exact ⟨dense_lookup, gate_lookup⟩
+  exact ⟨dense_lookup, filtered_lookup⟩
 
 end Zetesis.GatePositions

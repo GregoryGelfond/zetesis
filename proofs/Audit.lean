@@ -810,8 +810,8 @@ import Zetesis
 #print axioms Zetesis.Examples.fact_constraint_consequence
 #print axioms Zetesis.Examples.fact_constraint_gamma
 #print axioms Zetesis.Examples.fact_constraint_stable
-#print axioms Zetesis.Examples.missing_constraint_gate_loses_model
-#print axioms Zetesis.Examples.missing_constraint_gate_not_carrier
+#print axioms Zetesis.Examples.missing_constraint_negation_loses_model
+#print axioms Zetesis.Examples.missing_constraint_negation_not_within
 #print axioms Zetesis.Examples.Choices.candidate_closure
 #print axioms Zetesis.Examples.Choices.candidate_answer_set
 #print axioms Zetesis.ExternalSupport.required_of_reduct

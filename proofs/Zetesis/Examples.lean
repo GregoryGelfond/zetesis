@@ -74,8 +74,9 @@ theorem fact_constraint_stable : Stable FactConstraintProgram Full := by
   refine ⟨fact_constraint_gamma _, ?_⟩
   simp [ConstraintsOK, FactConstraintProgram, FactRule, NeedsFactConstraint, Remains, Full]
 
-/-- Omitting a constraint's gate from S can destroy seed completeness. -/
-theorem missing_constraint_gate_loses_model :
+/-- Omitting from `S` an atom that a constraint has under negation can destroy
+seed completeness. -/
+theorem missing_constraint_negation_loses_model :
     Stable FactConstraintProgram Full ∧
       ¬ Accept FactConstraintProgram Empty (Inter Full Empty) := by
   refine ⟨fact_constraint_stable, ?_⟩
@@ -85,8 +86,8 @@ theorem missing_constraint_gate_loses_model :
   · simp [Remains, NeedsFactConstraint, Inter, Empty]
   · simp [Body, NeedsFactConstraint]
 
-theorem missing_constraint_gate_not_carrier :
-    ¬ GateCarrier FactConstraintProgram Empty := by
+theorem missing_constraint_negation_not_within :
+    ¬ NegatesWithin FactConstraintProgram Empty := by
   intro h
   exact (h NeedsFactConstraint (by simp [FactConstraintProgram])).2 ()
     (by simp [NeedsFactConstraint])

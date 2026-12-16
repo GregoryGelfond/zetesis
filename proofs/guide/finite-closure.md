@@ -54,11 +54,12 @@ and the seed, including rejection of an extra seed atom outside the carrier.
 `accepts_exact` proves that their conjunction is precisely the existing
 `Semantics.Accept` predicate.
 
-`carrier` collects all gate atoms from the input rules; `carrier_covers`
-proves its coverage directly. `accepted_stable` then applies the existing
-seed-soundness theorem. In the other direction, `stable_has_seed` uses the
-finite gate projection of an arbitrary answer set and proves that the
-executable algorithm accepts it and reconstructs that whole answer set.
+`carrier` collects all atoms under negation from the input rules;
+`carrier_covers` proves directly that the rules negate only within it.
+`accepted_stable` then applies the existing seed-soundness theorem. In the
+other direction, `stable_has_seed` uses the finite projection of an arbitrary
+answer set to the carrier and proves that the executable algorithm accepts it
+and reconstructs that whole answer set.
 `stable_iff_accepted_seed` states the resulting equivalence. This existence
 theorem does not itself enumerate the seeds.
 

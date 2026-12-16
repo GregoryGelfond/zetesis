@@ -8,10 +8,9 @@ atom coordinates. Ground filters have already been discharged.
 Two final operations determine acceptance. `constraints` selects the enabled
 headless rules using the frozen seed, then rejects when a selected positive body
 is true in the completed closure. `agrees` compares frozen and derived packed
-membership at every coordinate in the supplied gate carrier. These modeled the
-final loops of the now-removed
-`zetesis-cpu/src/static_oracle.rs::check_static_view`; the authored Lean checker
-and its laws remain.
+membership at every coordinate in the supplied carrier. These modeled the final
+loops of the now-removed `zetesis-cpu/src/static_oracle.rs::check_static_view`;
+the authored Lean checker and its laws remain.
 
 ## Seed admission is a separate obligation
 
@@ -21,11 +20,12 @@ both final loops pass even if the seed contains another atom; normalized
 `Semantics.Accept` would reject that seed because it requires exact projection
 equality.
 
-Accordingly, `agrees_exact` and `check_exact` require every seed atom to belong to
-the carrier. This is a structural admission premise, not an assumption that
+Accordingly, `agrees_exact` and `check_exact` require every seed atom to belong
+to the carrier. This is a structural admission premise, not an assumption that
 the computed closure or verdict is correct. The carrier may conservatively
-contain more atoms than occur in the retained rules' gates. No uniqueness or
-ordering premise is needed for either the seed list or the carrier list.
+contain more atoms than occur under negation in the retained rules. No
+uniqueness or ordering premise is needed for either the seed list or the carrier
+list.
 
 The retired relational Rust implementation established the following boundary
 before its final loop. These are historical constructor/graph obligations, not
@@ -62,9 +62,10 @@ the computed Boolean is true exactly when `Semantics.Accept` holds. No closure,
 constraint-checking or agreement oracle is assumed.
 
 `check_sound` then uses the existing semantic acceptance theorem: when the
-supplied carrier covers every rule gate, successful checking establishes that
-the least closure is an answer set. Carrier coverage and seed admission are
-distinct premises. Enumeration of all candidate seeds remains separate.
+supplied carrier holds every atom under negation, successful checking
+establishes that the least closure is an answer set. Carrier coverage and seed
+admission are distinct premises. Enumeration of all candidate seeds remains
+separate.
 
 The mathematical checker is total because its scan fuel is proved sufficient.
 It does not model allocation, cancellation, deadlines, work or consequence

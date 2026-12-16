@@ -98,10 +98,19 @@ def Stable (P : Program α) (M : Atoms α) : Prop :=
   ReductModel P M M ∧
   ∀ X, ReductModel P M X → Sub X M → Sub M X
 
-def GateCarrier (P : Program α) (S : Atoms α) : Prop :=
+/-- Program `P` negates only within `S`: every atom under `not not` or under
+`not` in a rule of `P` is in `S`. The reduct of `P` relative to a set then
+depends only on the part of that set in `S` (`gamma_eq_on`,
+`constraints_eq_on`), so a candidate needs to be given on `S` only. -/
+def NegatesWithin (P : Program α) (S : Atoms α) : Prop :=
   ∀ r, r ∈ P →
     (∀ a, a ∈ r.doubleNegative → S a) ∧ (∀ a, a ∈ r.negative → S a)
 
+/-- Seed `z` is accepted on the carrier `S`: the least set closed under the
+reduct of `P` relative to `z` has in `S` exactly the atoms of `z`, and it
+violates no constraint of that reduct. When `P` negates only within `S`, the
+accepted seeds are the parts in `S` of the answer sets
+(`stable_iff_exists_seed`). -/
 def Accept (P : Program α) (S z : Atoms α) : Prop :=
   Inter (Gamma P z) S = z ∧ ConstraintsOK P z (Gamma P z)
 
@@ -164,7 +173,7 @@ theorem remains_eq_on {r : Rule α} {S z w : Atoms α}
       exact hf a ha ((h a (hcover.2 a ha)).mp hz)
 
 theorem consequence_eq_on {P : Program α} {S z w : Atoms α}
-    (hS : GateCarrier P S) (h : EqOn S z w) :
+    (hS : NegatesWithin P S) (h : EqOn S z w) :
     TEquivalent (Consequence P z) (Consequence P w) := by
   intro X a
   constructor
@@ -174,11 +183,11 @@ theorem consequence_eq_on {P : Program α} {S z w : Atoms α}
     exact ⟨r, hr, hh, hf, (remains_eq_on (hS r hr) h).mpr hg, hb⟩
 
 theorem gamma_eq_on {P : Program α} {S z w : Atoms α}
-    (hS : GateCarrier P S) (h : EqOn S z w) : Gamma P z = Gamma P w :=
+    (hS : NegatesWithin P S) (h : EqOn S z w) : Gamma P z = Gamma P w :=
   least_congr (consequence_eq_on hS h)
 
 theorem constraints_eq_on {P : Program α} {S z w X : Atoms α}
-    (hS : GateCarrier P S) (h : EqOn S z w) :
+    (hS : NegatesWithin P S) (h : EqOn S z w) :
     ConstraintsOK P z X ↔ ConstraintsOK P w X := by
   constructor
   · intro hc r hr hh hf hg
@@ -194,7 +203,7 @@ theorem accepted_seed_in_carrier {P : Program α} {S z : Atoms α}
 
 /-- Acceptance reconstructs a stable model; it never seeds positive closure. -/
 theorem accept_sound {P : Program α} {S z : Atoms α}
-    (hS : GateCarrier P S) (h : Accept P S z) : Stable P (Gamma P z) := by
+    (hS : NegatesWithin P S) (h : Accept P S z) : Stable P (Gamma P z) := by
   have hagree : EqOn S z (Gamma P z) := by
     intro a ha
     have hp : (Gamma P z a ∧ S a) = z a := congrArg (fun X => X a) h.1
@@ -207,7 +216,7 @@ theorem accept_sound {P : Program α} {S z : Atoms α}
 
 /-- Every stable model supplies the sparse true seed obtained by projection. -/
 theorem stable_complete {P : Program α} {S M : Atoms α}
-    (hS : GateCarrier P S) (hM : Stable P M) :
+    (hS : NegatesWithin P S) (hM : Stable P M) :
     Accept P S (Inter M S) ∧ Gamma P (Inter M S) = M := by
   have hagree : EqOn S (Inter M S) M :=
     fun _ ha => ⟨fun hm => hm.1, fun hm => ⟨hm, ha⟩⟩
@@ -228,7 +237,7 @@ theorem accepted_seed_unique {P : Program α} {S z w : Atoms α}
 
 /-- The complete factorization theorem, including stable-model existence. -/
 theorem stable_iff_exists_seed {P : Program α} {S M : Atoms α}
-    (hS : GateCarrier P S) :
+    (hS : NegatesWithin P S) :
     Stable P M ↔ ∃ z, Accept P S z ∧ Gamma P z = M := by
   constructor
   · intro hM

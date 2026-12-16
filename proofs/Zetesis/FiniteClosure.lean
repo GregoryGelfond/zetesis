@@ -399,14 +399,16 @@ theorem accepts_exact (rules : List (Rule α)) (carrier seed : List α) :
   simp only [accepts, Bool.and_eq_true, agrees_exact, constraints_exact, closure_exact,
     Semantics.Accept]
 
-/-- Collect every atom that a frozen gate can read. Repetitions are harmless. -/
+/-- Collect every atom under `not not` or under `not` in the rules. Repetitions
+    are harmless. -/
 def carrier (rules : List (Rule α)) : List α :=
   rules.flatMap (fun rule => rule.doubleNegative ++ rule.negative)
 
 omit [DecidableEq α] in
-/-- Gate coverage follows from the computed carrier, not a caller's assertion. -/
+/-- The rules negate only within the computed carrier. This is proved, not a
+    caller's assertion. -/
 theorem carrier_covers (rules : List (Rule α)) :
-    Semantics.GateCarrier (program rules) (atoms (carrier rules)) := by
+    Semantics.NegatesWithin (program rules) (atoms (carrier rules)) := by
   intro source member
   obtain ⟨rule, in_rules, same⟩ := List.mem_map.mp member
   subst source
