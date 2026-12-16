@@ -8,10 +8,12 @@ minimality. It does not define one notion of answer set as an alias for the othe
 ## Objects and translation
 
 A normalized rule has a positive body, a list of atoms under `not not`, a list
-of atoms under `not`, a ground filter and an optional head. For an
-interpretation `M`, an atom under `not not` must be in `M` and an atom under
-`not` must be absent from it. During reduct checking both stay read at `M`,
-while the positive body is evaluated in a tested subset `J`.
+of atoms under `not`, a ground filter and an optional head. The negated part
+of a rule holds in an interpretation `M` when each of its atoms under
+`not not` is in `M` and each of its atoms under `not` is absent from it. Where
+it fails, the rule's body is false; `M` is not thereby excluded. During reduct
+checking both lists stay read at `M`, while the positive body is evaluated in
+a tested subset `J`.
 
 The translation makes this distinction explicit:
 
@@ -50,7 +52,7 @@ The proof proceeds through named correspondences:
    obligation at `J`. Omitting the first conjunct would incorrectly admit a
    false original implication as a reduct model.
 3. `reduct_model_iff_rules` expresses normalized closure and constraints as the
-   requirement that, for each applicable rule that remains in the reduct,
+   requirement that, for each applicable rule whose negated part holds in `M`,
    the positive body entails the optional head.
 4. `models_translate` equates original formula models with normalized models
    of their own frozen rules.
