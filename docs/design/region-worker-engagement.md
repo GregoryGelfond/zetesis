@@ -443,18 +443,19 @@ matter moves `B(2)` out of its band first. The two cells' constants agree within
 reported, the estimator is accepted on the judged counts provided 8 and 14 workers are among them on both cells.
 
 **The rate.** The threshold is work, so `k = c × r` also needs the coordinator's work rate `r`.
-`scripts/engagement-rate.sh` runs I, a build of the implementation itself, on the 94 corpus cells and M5's cells at 2,
-8 and 14 workers, five rounds on the quiet host, with `--stats`; each run's record gives the coordinator's work, its
-walking time and their ratio, the walk's rate. A walk counts when its run exhausted the search with the workers asked
-for and the coordinator's work reached half the threshold: an engaged walk gives its rate up to engagement, and a walk
-far below the threshold says nothing about where engagement falls. Each program's rate is the median of its counted
-walks, and the statistic is over programs, not walks: per worker count, the median of the programs' rates with their
-quartiles and extremes, and for each program the threshold per worker its rate implies, `c` times its rate. A median
-over walks hides the programs far from it, which the default engages much earlier or later than `w × c`; the
-procedure lists each program whose threshold in force lies outside 0.8 to 1.25 times its implied one, reported, not
-judged. Per-step timing under `--stats` slows the walk and charges no work, so `r`, and with it `k`, errs low.
-`k = c × r`, with `r` the median of the programs' rates and rounded to two significant figures, replaces the
-provisional constant, and the two records are replaced with M1's figures.
+`scripts/engagement-rate.sh` runs I, a build of the implementation itself, on the 94 corpus cells and M5's cells
+(`--batch correctness` and a `--case` for each of M5's cells with its constants) at 2, 8 and 14 workers, five rounds on
+the quiet host, with `--stats`; each run's record gives the coordinator's work, its walking time and their ratio, the
+walk's rate. A walk counts when its run exhausted the search with the workers asked for and the coordinator's work
+reached half the threshold: an engaged walk gives its rate up to engagement, and a walk far below the threshold says
+nothing about where engagement falls. Each program's rate is the median of its counted walks, and the statistic is over
+programs, not walks: per worker count, the median of the programs' rates with their quartiles and extremes, and for each
+program the threshold per worker its rate implies, `c` times its rate. A median over walks hides the programs far from
+it, which the default engages much earlier or later than `w × c`; the procedure lists each program whose threshold in
+force lies outside 0.8 to 1.25 times its implied one, reported, not judged. Per-step timing under `--stats` slows the
+walk and charges no work, so `r`, and with it `k`, errs low. `k = c × r`, with `r` the median of the programs' rates and
+rounded to two significant figures, replaces the provisional constant, and the two records are replaced with M1's
+figures.
 
 ### M2: the two-worker point
 

@@ -6,7 +6,8 @@
 #
 # Runs every case on one zetesis executable, a release build of the source
 # being calibrated, as
-#   solve CASE --all --backend cpu --threads W+1 --json --stats
+#   solve PROGRAM [-c NAME=VALUE...] --all --backend cpu --threads W+1 \
+#     --json --stats
 # for each count W of region workers and each round, the rounds outermost
 # and the worker counts innermost. The solve command keeps one thread for
 # the coordinating caller, so W+1 threads run W workers. Each run leaves
@@ -17,12 +18,12 @@
 # executable's SHA-256 and version, the source revision of the cases and
 # whether the corpus there had local changes, the host, the parameters,
 # and the load average at the start and the end; cases.tsv records each
-# case's SHA-256.
+# case with its program's SHA-256.
 #
 # Usage:
 #   scripts/engagement-rate.sh --zetesis BIN --out DIR
 #     [--workers "W..."] [--rounds R] [--cost-us C] [--time-limit SECONDS]
-#     [--root DIR] [--batch NAME | --case PATH...]
+#     [--root DIR] [--batch NAME] [--case 'PATH [NAME=VALUE...]']...
 #   scripts/engagement-rate.sh --summarize DIR [--cost-us C]
 #
 # --workers lists the region-worker counts (default "2 8 14"), each at
@@ -31,8 +32,12 @@
 # converts to a threshold (default 20). --time-limit bounds each run
 # (default 300). --root is the checkout the cases are read from (default
 # this script's). --batch names a batch of its corpus (default
-# correctness); --case, repeatable, names programs by their paths from the
-# root instead. --summarize recomputes the statistic of an earlier run.
+# correctness). --case, repeatable, names a program by its path from the
+# root, followed by the constants it is given, each NAME=VALUE passed as
+# -c NAME=VALUE; the cases run without a batch unless --batch is given too.
+# A case's receipts name it with its constants, so the same program with
+# other constants is another program of the statistic. --summarize
+# recomputes the statistic of an earlier run.
 #
 # Exit status: 0 when the statistic is written, 2 when the run cannot be
 # set up or read. A run that fails, stops or walks no parallel region walk
@@ -58,6 +63,7 @@ cost=20
 time_limit=300
 root=$repo_dir
 batch=correctness
+batch_given=
 cases=
 summarize_only=
 
@@ -70,7 +76,7 @@ while [ $# -gt 0 ]; do
         --cost-us) cost=${2-}; shift 2 || usage ;;
         --time-limit) time_limit=${2-}; shift 2 || usage ;;
         --root) root=${2-}; shift 2 || usage ;;
-        --batch) batch=${2-}; shift 2 || usage ;;
+        --batch) batch=${2-}; batch_given=1; shift 2 || usage ;;
         --case) cases="$cases${2-}
 "; shift 2 || usage ;;
         --summarize) summarize_only=${2-}; shift 2 || usage ;;
@@ -115,10 +121,10 @@ root=$(CDPATH='' cd -- "$root" && pwd) || fail "root not found: $root"
 mkdir -p -- "$out" || fail "cannot create $out"
 out=$(CDPATH='' cd -- "$out" && pwd) || exit 2
 
-# The cases, as paths from the root.
-if [ -n "$cases" ]; then
-    printf '%s' "$cases" > "$out/cases.txt"
-else
+# The cases, one a line: a path from the root and the constants it is
+# given. The batch's programs come first, then the named cases.
+: > "$out/cases.txt"
+if [ -z "$cases" ] || [ -n "$batch_given" ]; then
     batch_file=$root/corpus/batches/$batch.json
     [ -r "$batch_file" ] || fail "batch not readable: $batch_file"
     jq -r --slurpfile index "$root/corpus/index.json" '
@@ -127,7 +133,9 @@ else
         | if length == 1 then .[0].program else error("no entry for \($id)") end
     ' "$batch_file" > "$out/cases.txt" || fail "cannot read the batch $batch"
 fi
+printf '%s' "$cases" >> "$out/cases.txt"
 [ -s "$out/cases.txt" ] || fail 'no case selected'
+
 
 # The SHA-256 of a file, as 64 lowercase hex digits.
 sha256() {
@@ -142,10 +150,24 @@ sha256() {
     printf '%s\n' "$digest"
 }
 
-while IFS= read -r case_path; do
-    [ -r "$root/$case_path" ] || fail "case not readable: $case_path"
-    digest=$(sha256 "$root/$case_path") || fail "cannot hash $case_path"
-    printf '%s\t%s\n' "$case_path" "$digest"
+# A case is split at blanks with globbing off: its first word is the
+# program's path, each later word a constant.
+while IFS= read -r case_line; do
+    set -f
+    set -- $case_line
+    set +f
+    [ $# -ge 1 ] || fail 'an empty case'
+    program=$1
+    shift
+    for constant in "$@"; do
+        case $constant in
+            ?*=?*) ;;
+            *) fail "not a constant NAME=VALUE: $constant" ;;
+        esac
+    done
+    [ -r "$root/$program" ] || fail "case not readable: $program"
+    digest=$(sha256 "$root/$program") || fail "cannot hash $program"
+    printf '%s\t%s\n' "$case_line" "$digest"
 done < "$out/cases.txt" > "$out/cases.tsv"
 
 bin_digest=$(sha256 "$bin") || fail "cannot hash $bin"
@@ -179,18 +201,30 @@ fi
 : > "$out/walks.jsonl"
 round=1
 while [ "$round" -le "$rounds" ]; do
-    while IFS= read -r case_path; do
+    while IFS= read -r case_line; do
+        set -f
+        set -- $case_line
+        set +f
+        program=$1
+        shift
+        # -c before each constant, the list rotated in place.
+        count=$#
+        while [ "$count" -gt 0 ]; do
+            set -- "$@" -c "$1"
+            shift
+            count=$((count - 1))
+        done
         for w in $workers; do
             threads=$((w + 1))
-            "$bin" solve "$root/$case_path" --all --backend cpu \
+            "$bin" solve "$root/$program" "$@" --all --backend cpu \
                 --threads "$threads" --json --stats --time-limit "$time_limit" \
-                > "$out/run.json" 2> "$out/run.err"
+                < /dev/null > "$out/run.json" 2> "$out/run.err"
             status=$?
-            if ! jq -c --arg case "$case_path" --argjson workers "$w" \
+            if ! jq -c --arg case "$case_line" --argjson workers "$w" \
                 --argjson threads "$threads" --argjson round "$round" \
                 --argjson exit "$status" -f "$tooling/walk.jq" "$out/run.json" \
                 >> "$out/walks.jsonl" 2> /dev/null; then
-                jq -nc --arg case "$case_path" --argjson workers "$w" \
+                jq -nc --arg case "$case_line" --argjson workers "$w" \
                     --argjson threads "$threads" --argjson round "$round" \
                     --argjson exit "$status" '{case: $case, workers: $workers,
                     threads: $threads, round: $round, exit: $exit,

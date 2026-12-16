@@ -1602,9 +1602,11 @@ scripts/engagement-rate.sh --zetesis "$ZETESIS" --out "$OUT" \
 ```
 
 It runs each program of a corpus batch, by default the correctness batch,
-as `zetesis solve CASE --all --backend cpu --threads W+1 --json --stats`
-for each count `W` of region workers; the solve command keeps one thread
-for the coordinating caller, so `W+1` threads run `W` workers. Each run
+and each case named by `--case`, a program with the constants it is given,
+as `zetesis solve PROGRAM [-c NAME=VALUE...] --all --backend cpu
+--threads W+1 --json --stats` for each count `W` of region workers; the
+solve command keeps one thread for the coordinating caller, so `W+1`
+threads run `W` workers. Each run
 leaves one receipt (`walks.jsonl`): the walk's record and its rate, the
 coordinator's work per µs of walking. A walk counts when its run exhausted
 the search with `W` workers configured and the coordinator's work reached
