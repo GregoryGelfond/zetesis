@@ -541,6 +541,60 @@ fn unexpected_audit_text_is_refused() {
         "unexpected trailing axiom audit output"
     );
 }
+/// An audit of [`earlier`]'s theorems with `list` between the brackets of
+/// the axioms of `Zetesis.A.extensional`.
+fn audit_listing(list: &str) -> String {
+    format!(
+        "'Zetesis.A.plain' does not depend on any axioms\n\
+         'Zetesis.A.extensional' depends on axioms: [{list}]\n"
+    )
+}
+#[test]
+fn an_empty_axiom_name_is_refused_by_its_theorem() {
+    // Read as a name, the empty field would be an axiom that the later
+    // record drops, and the comparison would pass.
+    let before = earlier_with_audit(&audit_listing("propext,"));
+    assert_eq!(
+        refusal(compare_records(&before, &earlier(), &json!({}), &json!([]))),
+        "malformed axiom list for Zetesis.A.extensional"
+    );
+}
+#[test]
+fn a_field_that_is_not_an_axiom_name_is_refused() {
+    for list in [
+        ",propext",
+        "propext,,Quot.sound",
+        "prop ext",
+        "propext;Quot.sound",
+    ] {
+        assert_eq!(
+            refusal_with_later_audit(&audit_listing(list)),
+            "malformed axiom list for Zetesis.A.extensional",
+            "[{list}]"
+        );
+    }
+}
+#[test]
+fn an_empty_axiom_list_is_refused() {
+    // Lean prints a theorem without axioms as not depending on any.
+    assert_eq!(
+        refusal_with_later_audit(&audit_listing("")),
+        "malformed axiom list for Zetesis.A.extensional"
+    );
+}
+#[test]
+fn a_wrapped_axiom_list_reads_as_its_names() {
+    // Lean breaks a long list after its commas, as `Files` writes it.
+    let wrapped = Files::of(&[("Zetesis.A.plain", &["propext", "Quot.sound"])]);
+    let flat = Files {
+        audit: b"'Zetesis.A.plain' depends on axioms: [propext, Quot.sound]\n".to_vec(),
+        ..Files::of(&[("Zetesis.A.plain", &["propext", "Quot.sound"])])
+    };
+    assert_eq!(
+        compare_records(&wrapped, &flat, &json!({}), &json!([])).unwrap(),
+        kept(1, 0, 0)
+    );
+}
 
 #[test]
 fn an_absent_theorem_reads_as_having_no_rename() {

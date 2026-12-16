@@ -177,7 +177,8 @@ theorem has, or by rename reaches, the same later name. Added theorems, moved
 declarations and dropped axioms lose nothing. A refusal counts the lost
 theorems and names each once, those lost at one later name on one line. A
 record that names a theorem twice, in its index or in its audit, is refused as
-malformed input.
+malformed input, and so is an axiom list with a field that is not a qualified
+name, such as `[propext,]` or `[]`.
 
 ```sh
 scripts/proofs-preserved.sh <earlier-commit>

@@ -209,10 +209,11 @@ enum Standing<'a> {
 /// most.
 ///
 /// # Errors
-/// Refuses malformed input, a record that names a theorem twice in its index
-/// or in its audit, a record whose index and audit name different theorems,
-/// and an exception that is repeated, has a blank reason, lists no axiom or
-/// names a theorem the later record lacks.
+/// Refuses malformed input, among it an axiom list with a field that is not
+/// a qualified name; a record that names a theorem twice in its index or in
+/// its audit, a record whose index and audit name different theorems, and an
+/// exception that is repeated, has a blank reason, lists no axiom or names a
+/// theorem the later record lacks.
 pub fn preserved(
     earlier: Record<'_>,
     later: Record<'_>,

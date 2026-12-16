@@ -25,11 +25,18 @@ static ENTRY: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+static AXIOM: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("^{NAME}$")).unwrap());
 
 /// Each printed theorem with its axioms, in output order.
 ///
-/// Refuses text between or after entries and an axiom printed twice for one
-/// theorem. Whether an axiom is admitted is the caller's question.
+/// An axiom list holds, as Lean prints it, one or more qualified names of
+/// the shape of a theorem's name, separated by commas; whitespace around a
+/// name is ignored, so a list wrapped after its commas reads as one. A
+/// theorem without axioms is printed as not depending on any. Refuses, by
+/// the theorem's name, a list with a field that is not such a name, as in
+/// `[]` and `[propext,]`; refuses text between or after entries and an
+/// axiom printed twice for one theorem. Whether an axiom is admitted is the
+/// caller's question.
 pub(super) fn entries(output: &str) -> Result<Vec<(String, BTreeSet<String>)>, Error> {
     let mut entries = Vec::new();
     let mut position = 0;
@@ -39,12 +46,13 @@ pub(super) fn entries(output: &str) -> Result<Vec<(String, BTreeSet<String>)>, E
             output[position..whole.start()].trim().is_empty(),
             "unexpected axiom audit output",
         )?;
-        let values: Vec<&str> = entry
-            .get(2)
-            .filter(|value| !value.as_str().trim().is_empty())
-            .map_or_else(Vec::new, |value| {
-                value.as_str().split(',').map(str::trim).collect()
-            });
+        let values: Vec<&str> = entry.get(2).map_or_else(Vec::new, |list| {
+            list.as_str().split(',').map(str::trim).collect()
+        });
+        require(
+            values.iter().all(|value| AXIOM.is_match(value)),
+            format!("malformed axiom list for {}", &entry[1]),
+        )?;
         let unique: BTreeSet<String> = values.iter().copied().map(str::to_owned).collect();
         require(
             unique.len() == values.len(),
