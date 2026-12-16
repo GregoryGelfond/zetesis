@@ -1547,48 +1547,104 @@ them.
 
 ## The coordinator's work rate near engagement
 
-The rate below, and the default threshold of 3,000 work per worker that
-rests on it, are provisional until the calibration is repeated on a quiet
-host with the procedure at the end of this record. The run that measured it
-cannot be reproduced from a named revision: its build held a change that
-is not in the repository.
+The default engagement threshold, 3,000 work per configured worker, is the
+search work the coordinator charges in the wall time one region worker's
+start costs: 20 µs per worker, the record "The region workers' engagement
+cost", times the coordinator's work rate near engagement, which this record
+measures with the procedure at its end.
 
-One calibration run on 15 December 2026 on the reference host: the Mac16,8
-above, now on macOS 27.2.1, Rust 1.97.1, shared with other work at a load
-average of about 2. The executable is an experimental release build of
-`dd2aed28b` with an uncommitted change that reported the coordinator's
-charged search work and selected the engagement rule by an environment
-variable (SHA-256
-`ad91a072ece7efd23ac77120b3902ea61d96544c1f33054dddd776f5f2340c6f`); the
-change is not in the repository. The work it reported is the quantity the
-region statistics report as the coordinator's work (`coordinator_work`): the
-search work the coordinator charges in its pulls before engagement. The
-cases are the 94 programs of the correctness batch, run as
-`zetesis solve CASE --threads T --count --stats` at 2, 8 and 14 threads,
-five rounds, under the delay of wall time then in force and under a
-threshold no walk reaches: 2,820 runs, with the same answers under both. At
-2 threads the walk is the scalar walk, with no region worker.
+One calibration run on 16 December 2026, 22:51:21 to 22:51:41 UTC, on the
+reference host, the Mac16,8 above, now on macOS 27.2.1, Rust 1.97.1. The
+host was quiet as the engagement design's measurements require: the load
+average below 2 for the two minutes before, 1.70 at the start and 2.99 at
+the end with the run's own threads, no build or other measurement running,
+`fseventsd` below 5% CPU. The executable is a release build of the solve
+command with the front profile from `8b4161373`, built as the engagement
+design's measurement builds are (SHA-256
+`b584680bc252062bf44cfeeb531864fc286ed7cceafd467ebf34c7f5b5627f0a`). The
+cases are the 94 programs of the correctness batch and the design's nine
+M5 cases (pigeonhole with `h` 5 and 7, subset-sum with `n=12`, the prime
+sieve with `n=30`, n-queens variant 7 with `n` 8, 9 and 10, and mastermind
+with 6 and 8 colors), from the same revision with no local corpus change,
+at 2, 8 and 14 region workers, five rounds: 1,545 runs, every one
+exhausted. 640 walks count; 785 ended below half the threshold, and 120
+runs walked no parallel region walk.
 
-The rate is the coordinator's charged work divided by its walking time. Over
-the 43 walks whose walking time lay within half and twice the delay in force,
-it is 151 work per µs at the median (quartiles 123 and 169). At that rate the
-20 µs per worker of the previous record is about 3,000 work, the default
-engagement threshold per configured worker. Against the delay's majority
-decision over the five rounds, that threshold decides differently on 11 of
-the 178 walks at 8 and 14 threads: four walks of one layered graph near the
-threshold at 14 threads, and seven task-allocation walks that the delay
-engaged only because the caller's time between pulls counted. The
-thresholds that agreed best were 2,800 work per worker at 8 threads and
-2,050 at 14.
+| Workers | Programs | Median | Quartiles | Extremes | Implied | Outside | Over walks |
+|---:|---:|---:|---|---|---:|---:|---:|
+| 2 | 65 | 129.2 | 103.5–177.6 | 46.5–309.8 | 2,584 | 38 | 129.7 |
+| 8 | 36 | 170.3 | 150.6–197.0 | 108.1–310.7 | 3,406 | 15 | 168.2 |
+| 14 | 27 | 168.4 | 151.8–176.6 | 137.8–321.1 | 3,369 | 4 | 166.9 |
 
-The rate depends on the program: in a survey of the same programs at 14
-threads under a higher load it is 86 work per µs at the median over all
-walks (quartiles 43 and 147), and about 270 on one longer program outside
-the batch, so 3,000 work is about 70 µs of walking on a slow program and
-11 µs on a fast one. The figures come from one host under load, from walks
-near the delay only, with per-step timing on, and from a build that is not
-in the repository. The threshold is provisional: the engagement design's
-measurement M1 is to replace it.
+The rates are work per µs of walking, over programs: each program's rate is
+the median of its counted walks. "Implied" is the threshold per worker the
+median rate implies, 20 µs times it; "Outside" counts the programs whose
+threshold in force lies outside 0.8 to 1.25 times the one their own rate
+implies; "Over walks" is the median over all counted walks. The engagement
+design's rule, `k = c × r` rounded to two significant figures, gives 2,600
+at 2 workers and 3,400 at 8 and at 14, and 3,200 for the median of all 128
+programs' rates at the three counts, 159.1 work per µs. 3,000 lies within
+0.8 to 1.25 times each, so the default stays 3,000. The cost `c` is the
+earlier record's: the design's measurement of the cost on the engaging
+build has not been made.
+
+The rate depends on the program, most at 2 workers, whose threshold of
+6,000 work admits shorter walks and measures the earlier part of each. At
+3,000 work per worker, a program whose rate is below 120 work per µs
+engages later than 20 µs of walking per worker, and one above 187.5
+earlier. Instances are named by family, variant and file:
+
+- At 2 workers, 24 programs engage later (46.5 to 119.3 work per µs):
+  subset-sum with `n=12`; shortest-path 1 `05-multi-path`, 2
+  `09-negative-weights`, 3 `05-budget-unsat`, `08-tie-break-under-cap` and
+  `09-negative-weights`, 4 `05-after-and-budget-interact`,
+  `08-tie-break-under-ordering-and-cap` and `09-negative-weights`;
+  task-allocation 1 `05-larger-mix`, 2 `01-basic`, `02-makespan-tiebreak`,
+  `03-cost-dominates` and `05-larger-mix`, 3 `02-multiple-groups` and
+  `05-larger-mix`, 4 `02-precedence`; n-queens variants 2 and 3, and
+  variant 7 with `n=8`; traveling-salesman 1 `01-basic`, 3 `01-basic`, 5
+  `02-tight-bound-exact` and `04-depot-and-vertex-revisits`. 14 engage
+  earlier (191.0 to 309.8): traveling-salesman 1 `03-asymmetric` and
+  `05-ring`, 2 `05-larger-asymmetric` and `06-unreachable-edge`, 3
+  `05-larger-three-depots`, 4 `05-three-depots-asymmetric-times` and
+  `06-unreachable-edge`, 5 `05-three-depots-mixed` and
+  `06-unreachable-edge`; shortest-path 3 `06-layered-dag-cap`, 4
+  `06-layered-dag-ordering-cap` and `07-layered-dag-combined`;
+  task-allocation 4 `05-larger-mix`; send-money.
+- At 8 workers, 2 engage later: task-allocation 2 `05-larger-mix` (117.5)
+  and 4 `02-precedence` (108.1). 13 engage earlier (188.7 to 310.7):
+  traveling-salesman 1 `03-asymmetric` and `05-ring`, 2
+  `05-larger-asymmetric` and `06-unreachable-edge`, 3
+  `04-equal-cost-split` and `05-larger-three-depots`, 4
+  `06-unreachable-edge`, 5 `06-unreachable-edge`; shortest-path 4
+  `06-layered-dag-ordering-cap` and `07-layered-dag-combined`;
+  equality-generalized-tsp `02-larger`; task-allocation 4 `05-larger-mix`;
+  send-money.
+- At 14 workers, 4 engage earlier: n-queens variant 2 (188.4),
+  equality-generalized-tsp `02-larger` (206.3), task-allocation 4
+  `05-larger-mix` (228.6) and send-money (321.1).
+
+The constant is calibrated on the solve command's route. A library caller
+whose front builds another theory of the same program walks another
+search. On the five corpus programs of the per-model caller measurement,
+in the same hour, the theory of zetesis-reference-support's formula front,
+walked by `StableModels::with_region_workers` at the default engagement
+with every model pulled, gives by the same selection and statistic, at 2,
+8 and 14 workers, with the solve command's rates in parentheses:
+strategic-companies variant 1, 320, 317 and 330 (319, 314 and 308);
+n-queens variant 1, 116, 202 and 214 (124, 158 and 170); graceful-graphs
+variant 1, 148, 219 and 244 (92 and 114, short at 14); parity variant 2,
+206, 279 and 294 (110 and 118, short at 14); subset-sum variant 1, 100 and
+139, short at 14 (57.5, short at 8 and 14). On the last three that theory
+also needs more work: the whole walk of graceful-graphs charges 32,151
+work and that of subset-sum 12,911, against the solve command's 12,543 and
+3,852, and parity's walk engages at 14 workers after 42,111, where the
+solve command's whole walk charges 16,721. This record does not calibrate
+that route.
+
+An earlier run on 15 December 2026, with a build that is not in the
+repository, gave 151 work per µs at the median over 43 walks near the
+delay of wall time then in force; this run replaces it.
 
 **The procedure.** `scripts/engagement-rate.sh` repeats the calibration
 with a release build of the source being calibrated, built as the
@@ -1615,8 +1671,8 @@ engagement; a walk that ended far below the threshold says nothing about
 where engagement falls. Each program's rate at `W` is the median of its
 counted walks, and the statistic is over programs, not walks
 (`summary.tsv`): per worker count, the median of the programs' rates, their
-quartiles and their extremes, with the median over walks, this record's
-statistic, beside it. Each program's rate implies the threshold per worker
+quartiles and their extremes, with the median over walks, the earlier
+run's statistic, beside it. Each program's rate implies the threshold per worker
 that would engage it after 20 µs of walking per worker, the cost per
 worker of the previous record (`--cost-us`); `programs.tsv` lists it with
 the ratio of the threshold in force to it, and marks the programs outside
@@ -1626,9 +1682,7 @@ executable's SHA-256, the cases' revision and SHA-256s and the load at its
 start and end (`identities.tsv`, `cases.tsv`). The conditions are those of
 the engagement design's timed comparisons: a quiet host, load below 2 for
 the two minutes before, no build or other measurement running. The
-procedure measures the solve command's route. A library caller whose front
-builds another theory of the same program walks another search, with
-other work and possibly another rate, which this procedure does not give.
+procedure measures the solve command's route only.
 
 ## The scoreboard, the parts of a cell and the memory rounds
 

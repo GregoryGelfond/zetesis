@@ -21,7 +21,7 @@ Paths are under `crates/zetesis-stable/src/ferraris/` unless another root is nam
 | The coordinator-first walk, its record, the engagement operation, the retained coordinator state, the public API, the CLI's record, documentation and tests | Implemented |
 | The engagement threshold by the coordinator's charged work, and the coordinator's query published at the threshold before a narrowing | Implemented |
 | A worker's query published by its worker's charged work | Implemented |
-| The provisional threshold, 3,000 work per worker, with its records | Implemented; M1 replaces the value |
+| The threshold, 3,000 work per worker, with its records | Implemented; M1's rate measured, its cost not yet |
 | Revisions to statements and tests the coordinator phase affects | Partly implemented; remaining sweep in Open review items |
 | The measurement protocol M1–M6 and the acceptance (M5) | Open |
 
@@ -214,19 +214,18 @@ measures the rent by the walk's own work in place of its wall time.
 **Estimator.** `T = w × k`, with `w` the configured workers, since engagement starts all of them, and `k` a documented
 constant, `ENGAGEMENT_WORK_PER_WORKER` in `parallel_regions.rs`: the work the coordinator charges, at its median rate
 near engagement, in the wall time one worker's start costs, `k = c × r`. The cost `c` is the observation record "The
-region workers' engagement cost" (19.9 µs per worker at fourteen workers, a fit of 19.8 µs over 2–14 workers, so 20
-µs), and the rate `r` is the record "The coordinator's work rate near engagement" (151 work per µs at the median over
-the walks whose walking time lay within half and twice the delay of wall time then in force, measured by a build that
-is not in the repository, so provisional until M1's rate repeats it). Both are in the
-[observation records](../book/reference/observations/README.md). So `k` is 3,000 work, provisionally, and `T` is 42,000
-at fourteen workers. Measuring `B` at run time would mean starting a thread, which costs about what it measures, on
-every invocation.
+region workers' engagement cost" (19.9 µs per worker at fourteen workers, a fit of 19.8 µs over 2–14 workers, so 20 µs),
+and the rate `r` is the record "The coordinator's work rate near engagement" (the median of the programs' rates, 129 to
+170 work per µs by worker count and 159 over all, measured by M1's rate procedure on a quiet host). Both are in the
+[observation records](../book/reference/observations/README.md). M1's rule gives 2,600 to 3,400 work by worker count and
+3,200 over all, each within 0.8 to 1.25 times 3,000, so `k` stays 3,000 work, and `T` is 42,000 at fourteen workers.
+Measuring `B` at run time would mean starting a thread, which costs about what it measures, on every invocation.
 
-**What the estimator does not see.** The rate differs by program: 86 work per µs at the median over the correctness
-walks (quartiles 43 and 147), and about 270 on a longer program, so `k` is about 70 µs of walking on a slow program
-and 11 µs on a fast one. A delay of wall time depends on the host through `c`; the threshold also depends on the host
-through `c` and `r`, adds this dependence on the program, and removes the dependence of the decision on the host's
-speed and load. M1 measures `c` and `r` on the engaging build and replaces `k`.
+**What the estimator does not see.** The rate differs by program: at 2 workers from 46.5 to 309.8 work per µs (quartiles
+103.5 and 177.6), so `k` is about 65 µs of walking on the slowest program and 10 µs on the fastest. A delay of wall time
+depends on the host through `c`; the threshold also depends on the host through `c` and `r`, adds this dependence on the
+program, and removes the dependence of the decision on the host's speed and load. M1 measures `c` and `r` on the
+engaging build; its rate is measured, its cost not yet.
 
 **The cost model.** In an idealized rent-or-buy model, with the walk's rate `r` constant, delaying engagement to work
 `T` forgoes at most `T/r` of overlap, and a walk that ends below `T` avoids the engagement cost `B`. The model assumes
@@ -296,8 +295,7 @@ first ask, before its first narrowing, while another worker waits idle at the ga
   against its 20 µs.
 - The idle count the rule reads is unchanged. A waiter counts as idle only during its timed wait, which is a separate
   question; the wait only bounds how long a worker sleeps.
-- `k` is calibrated on the coordinator's rate, not on a worker's rate inside its subset queries, and is provisional
-  with it.
+- `k` is calibrated on the coordinator's rate, not on a worker's rate inside its subset queries.
 
 ### What the coordinator retains between pulls
 
@@ -453,9 +451,11 @@ programs, not walks: per worker count, the median of the programs' rates with th
 program the threshold per worker its rate implies, `c` times its rate. A median over walks hides the programs far from
 it, which the default engages much earlier or later than `w × c`; the procedure lists each program whose threshold in
 force lies outside 0.8 to 1.25 times its implied one, reported, not judged. Per-step timing under `--stats` slows the
-walk and charges no work, so `r`, and with it `k`, errs low. `k = c × r`, with `r` the median of the programs' rates and
-rounded to two significant figures, replaces the provisional constant, and the two records are replaced with M1's
-figures.
+walk and charges no work, so `r`, and with it `k`, errs low. `k = c × r`, with `r` the median of all the programs'
+rates at the three worker counts and rounded to two significant figures, replaces the constant in force when the
+constant lies outside 0.8 to 1.25 times it, and the records of the cost and the rate are replaced with M1's figures.
+The rate's run of 16 December 2026 gave 3,200, and 2,600 to 3,400 by worker count, so 3,000 stays; the cost is not yet
+measured.
 
 ### M2: the two-worker point
 
@@ -598,5 +598,5 @@ observation records, the engagement cost and the coordinator's work rate.
    remaining worker-only statements.
 2. Parameterize the route tests over `Immediate` and `Never` and assert the route each takes, including `NotBegun`.
 3. Loop the copied retention tests over the scalar and coordinator routes, retaining each route's teardown contract.
-4. Run M1–M6 and the reports in a quiet window, the rate with `scripts/engagement-rate.sh`, and replace the
-   provisional constant and its records with M1's values.
+4. Run M1's cost, M2–M6 and the reports in a quiet window, and replace the cost's record with M1's figures. M1's rate
+   was run on 16 December 2026 and kept the constant.

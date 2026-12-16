@@ -83,11 +83,11 @@ The entries below are the public changes this makes.
 `AfterWork(u64)` selects a threshold of the coordinator's charged search
 work, and `AfterWork(0)` is `Immediate`. `AfterStartCost`, the default,
 keeps its name and now means the search work the workers' start costs:
-3,000 work per configured worker, a provisional value.
+3,000 work per configured worker.
 
 Replace `After(delay)` by `AfterWork(work)`. To carry a delay over, multiply
-it by the coordinator's work rate, 151 work per µs at the median on the
-reference host, a provisional value (the observation record "The
+it by the coordinator's work rate, 159 work per µs at the median of
+programs' rates on the reference host (the observation record "The
 coordinator's work rate near engagement"); the rate differs by program,
 and `scripts/engagement-rate.sh` measures it for each.
 

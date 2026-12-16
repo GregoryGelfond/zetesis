@@ -111,15 +111,16 @@ const IDLE_WAIT: Duration = Duration::from_millis(1);
 /// Models the workers may have sent and the enumeration not yet taken:
 /// sixteen per configured worker.
 const CHANNEL_SLACK: usize = 16;
-/// The search work the coordinator charges, at its median rate near
-/// engagement on the reference host, in the wall time engaging one region
-/// worker costs there: its thread's start, idle spinning and wakes, and its
-/// join, on a walk too short to use it. The default engagement threshold is
-/// this times the configured workers, and a worker's query publishes once it
-/// has charged this much. Provisional until the engagement design's
-/// measurement replaces it; its sources are the observation records "The
-/// region workers' engagement cost" and "The coordinator's work rate near
-/// engagement" (`docs/book/reference/observations/README.md`).
+/// The search work the coordinator charges, at the median of programs' rates
+/// near engagement on the reference host, in the wall time engaging one
+/// region worker costs there: its thread's start, idle spinning and wakes,
+/// and its join, on a walk too short to use it. The default engagement
+/// threshold is this times the configured workers, and a worker's query
+/// publishes once it has charged this much. Its sources are the observation
+/// records "The region workers' engagement cost" and "The coordinator's work
+/// rate near engagement" (`docs/book/reference/observations/README.md`),
+/// whose measured rate puts the engagement design's value at 2,600 to 3,400
+/// by worker count, each within 0.8 to 1.25 times this one.
 const ENGAGEMENT_WORK_PER_WORKER: u64 = 3_000;
 
 /// When a parallel region walk starts its workers.
