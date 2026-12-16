@@ -248,7 +248,9 @@ publishes its report).
   force; the selected case ids, each with its files and their SHA-256.
 - **Seals.** Each executable is sealed before the run relies on it: a
   regular file of at most 256 MiB whose paths are UTF-8, so that the report
-  can record them. Each is sealed again when the run ends; a system whose
+  can record them. A version command must run the sealed executable; one
+  that resolves to another file, or to that file changed, refuses the run.
+  Each is sealed again when the run ends; a system whose
   executable changed has every measurement unavailable, and the run does not
   pass. The executable that solved is recorded for each process as its output
   names it, and as unknown when the output names none (zetesis names it only

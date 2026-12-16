@@ -55,10 +55,16 @@ fn refusals() -> Vec<(&'static str, Error, bool, bool)> {
         expected: "1".into(),
         reported: "2".into(),
     };
+    let version_executable = Error::VersionExecutable {
+        system: "s".into(),
+        version: "/v".into(),
+        sealed: "/s".into(),
+    };
     vec![
         ("an executable", executable, true, true),
         ("the tool", Error::Tool(unsealed()), false, true),
         ("a version", version, true, false),
+        ("a version's executable", version_executable, true, false),
         ("a version mismatch", mismatch, true, false),
         ("too many processes", Error::TooManyProcesses, false, false),
         ("a cancellation", Error::Cancelled, false, false),

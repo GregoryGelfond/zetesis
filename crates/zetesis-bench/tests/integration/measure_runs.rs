@@ -1,6 +1,7 @@
 //! `measure` runs the real loop over fake systems: each process is planned,
 //! written, run, read and recorded.
 
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -8,6 +9,7 @@ use zetesis_bench::measure;
 use zetesis_bench::report::{
     DocumentIssue, PeakMemory, Role, RunStatus, StopReason, Unread, Verdict,
 };
+use zetesis_test_support::scripts;
 
 use crate::support::measure::{
     CHANGES_ITSELF, Repository, SHARED, Stage, appears, one_round, print_fixture, run_file,
@@ -495,6 +497,48 @@ fn each_faulty_version_command_refuses_the_run_as_tabled() {
             "a silent command",
             version_refusal("exit 0"),
             refused("the command printed no line"),
+        ),
+    ]);
+}
+
+/// Whether a run is refused because the version command of its system `s`,
+/// `v --version`, runs another executable than the one `s` resolves to;
+/// `make` makes `bin/v` from the path of `s`'s executable.
+fn version_of_another_executable(make: impl FnOnce(&Path, &Path)) -> bool {
+    let repository = Repository::standard();
+    let sealed = repository.system("s", "echo \"s 1.2.3\"");
+    make(&sealed, &repository.root().join("bin/v"));
+    let run = versioned("1.2.3").replace(
+        "expect_version",
+        "version = [\"v\", \"--version\"]\nexpect_version",
+    );
+    matches!(
+        repository.measure(&run),
+        Err(measure::Error::VersionExecutable { .. })
+    )
+}
+
+// What a version command prints is the version of the executable it runs,
+// so it must run the one the system's command resolved to and sealed.
+#[test]
+fn whether_a_version_executable_is_refused_as_tabled() {
+    assert_rows([
+        (
+            "a link to the sealed executable",
+            version_of_another_executable(|s, v| std::os::unix::fs::symlink(s, v).unwrap()),
+            false,
+        ),
+        (
+            "a copy of the sealed executable",
+            version_of_another_executable(|s, v| {
+                std::fs::copy(s, v).unwrap();
+            }),
+            true,
+        ),
+        (
+            "another executable",
+            version_of_another_executable(|_, v| scripts::executable(v, "echo \"s 1.2.3\"\n# v")),
+            true,
         ),
     ]);
 }

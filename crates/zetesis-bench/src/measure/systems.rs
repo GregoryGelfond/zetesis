@@ -59,19 +59,39 @@ fn identity(
     cancelled: &AtomicBool,
 ) -> Result<Launched, Error> {
     let path = resolve(system, system.command().executable(), search_path)?;
-    let executable =
-        selected::seal(&path, MAX_EXECUTABLE_BYTES).map_err(|error| Error::Executable {
-            system: system.name().to_owned(),
-            error,
-        })?;
+    let executable = seal(system, &path)?;
     let version = system
         .version()
-        .map(|check| version(system, check, search_path, cancelled))
+        .map(|check| version(system, check, &executable, search_path, cancelled))
         .transpose()?;
     Ok(Launched {
         executable,
         version,
     })
+}
+
+/// The executable of `system` at `path`, sealed.
+fn seal(system: &System, path: &Path) -> Result<FileSeal, Error> {
+    selected::seal(path, MAX_EXECUTABLE_BYTES).map_err(|error| Error::Executable {
+        system: system.name().to_owned(),
+        error,
+    })
+}
+
+/// Refuse a version command of `system` whose executable at `path` is not
+/// the file `sealed` seals, as sealed: it would report another executable's
+/// version.
+fn sealed_executable(system: &System, path: &Path, sealed: &FileSeal) -> Result<(), Error> {
+    let version = seal(system, path)?;
+    if version.canonical() == sealed.canonical() && version.sha256() == sealed.sha256() {
+        Ok(())
+    } else {
+        Err(Error::VersionExecutable {
+            system: system.name().to_owned(),
+            version: version.canonical().to_owned(),
+            sealed: sealed.canonical().to_owned(),
+        })
+    }
 }
 
 fn resolve(
@@ -90,14 +110,16 @@ fn resolve(
     })
 }
 
-/// Run a version command and check the first line it prints.
+/// Run a version command of the executable `sealed` and check the first
+/// line it prints.
 fn version(
     system: &System,
     check: &VersionCheck,
+    sealed: &FileSeal,
     search_path: Option<&OsStr>,
     cancelled: &AtomicBool,
 ) -> Result<VersionRecord, Error> {
-    let capture = version_output(system, check, search_path, cancelled)?;
+    let capture = version_output(system, check, sealed, search_path, cancelled)?;
     let reported = std::str::from_utf8(capture.stdout())
         .ok()
         .and_then(|text| text.lines().next())
@@ -130,11 +152,13 @@ fn refused(system: &System, detail: String) -> Error {
 }
 
 /// What a system's version command printed, run in a private directory,
-/// when it ended with exit status 0 and its process was reaped. A cancelled
-/// run does not start it, and stops it when it runs.
+/// when its executable is the one `sealed` seals, it ended with exit status
+/// 0 and its process was reaped. A cancelled run does not start it, and
+/// stops it when it runs.
 fn version_output(
     system: &System,
     check: &VersionCheck,
+    sealed: &FileSeal,
     search_path: Option<&OsStr>,
     cancelled: &AtomicBool,
 ) -> Result<Capture, Error> {
@@ -144,6 +168,7 @@ fn version_output(
         .split_first()
         .expect("a version command is never empty: the configuration checks it");
     let executable = resolve(system, executable, search_path)?;
+    sealed_executable(system, &executable, sealed)?;
     let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
     let directory = super::workspace::private().map_err(|error| refuse(error.to_string()))?;
     let invocation = Invocation {

@@ -3,8 +3,9 @@
 //!
 //! [`measure`] loads the run file's batch, resolves each system's executable
 //! once and seals it by its SHA-256, runs each version command and refuses
-//! the run, before any process is measured, when a system does not report
-//! the version the file expects. It then runs the processes of its [`Plan`]
+//! the run, before any process is measured, when a version command does not
+//! run the sealed executable or a system does not report the version the
+//! file expects. It then runs the processes of its [`Plan`]
 //! one at a time. For each, the case's closure (the program and every file it
 //! includes, relative paths kept) is written into a fresh private directory,
 //! and the system's command runs there with `{program}` replaced by the
@@ -86,6 +87,18 @@ pub enum Error {
         /// What went wrong.
         detail: String,
     },
+    /// A system's version command resolved to another file than the
+    /// executable its command resolved to and sealed, or to that file
+    /// changed since it was sealed: what it reports is not that
+    /// executable's version.
+    VersionExecutable {
+        /// The system.
+        system: String,
+        /// The canonical path of the version command's executable.
+        version: PathBuf,
+        /// The canonical path of the sealed executable.
+        sealed: PathBuf,
+    },
     /// A system reported another version than the run file expects.
     VersionMismatch {
         /// The system.
@@ -116,6 +129,16 @@ impl fmt::Display for Error {
             Self::Version { system, detail } => {
                 write!(formatter, "system {system}: its version: {detail}")
             }
+            Self::VersionExecutable {
+                system,
+                version,
+                sealed,
+            } => write!(
+                formatter,
+                "system {system}: its version command runs {}, not the executable sealed as {}",
+                version.display(),
+                sealed.display()
+            ),
             Self::VersionMismatch {
                 system,
                 expected,
@@ -139,6 +162,7 @@ impl std::error::Error for Error {
             Self::Executable { error, .. } | Self::Tool(error) => Some(error),
             Self::Workspace(error) => Some(error),
             Self::Version { .. }
+            | Self::VersionExecutable { .. }
             | Self::VersionMismatch { .. }
             | Self::TooManyProcesses
             | Self::Cancelled => None,
@@ -149,9 +173,9 @@ impl std::error::Error for Error {
 /// Run `configuration` and return its report.
 ///
 /// The cost is the plan's processes, each up to the batch profile's
-/// deadline, plus one version command for each system that asks for one.
-/// Captured output, up to the capture allowance, is held until its process
-/// is read.
+/// deadline, plus one version command for each system that asks for one,
+/// whose executable is read and hashed once more. Captured output, up to
+/// the capture allowance, is held until its process is read.
 ///
 /// # Errors
 /// Refuses, before any process is measured, a batch that cannot be loaded,
