@@ -6,6 +6,7 @@ use std::io;
 
 use sha2::Digest as _;
 use zetesis_bench::measure::{Error, reports_version, tool};
+use zetesis_bench::report::{Mismatch, RunStatus};
 use zetesis_validation::selected;
 
 use crate::support::table::assert_rows;
@@ -55,6 +56,11 @@ fn refusals() -> Vec<(&'static str, Error, bool, bool)> {
         expected: "1".into(),
         reported: "2".into(),
     };
+    let mismatch_of_plan = Mismatch {
+        status: RunStatus::Complete,
+        planned: 1,
+        observed: 0,
+    };
     let version_executable = Error::VersionExecutable {
         system: "s".into(),
         version: "/v".into(),
@@ -69,6 +75,7 @@ fn refusals() -> Vec<(&'static str, Error, bool, bool)> {
         ("too many processes", Error::TooManyProcesses, false, false),
         ("a cancellation", Error::Cancelled, false, false),
         ("a workspace", Error::Workspace(io()), false, true),
+        ("a report", Error::Report(mismatch_of_plan), false, true),
     ]
 }
 

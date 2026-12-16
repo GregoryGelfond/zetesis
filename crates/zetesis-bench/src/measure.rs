@@ -38,8 +38,8 @@ use crate::config::{Configuration, Reads};
 use crate::host::Host;
 use crate::reader::{self, Ending, ReadLimits};
 use crate::report::{
-    BatchIdentity, CaseIdentity, FileIdentity, Identities, Limits, Observation, Output, PeakMemory,
-    Report, RunStatus, Sealed, Solver, StopReason, SystemIdentity, Tool, Verdict,
+    self, BatchIdentity, CaseIdentity, FileIdentity, Identities, Limits, Observation, Output,
+    PeakMemory, Report, RunStatus, Sealed, Solver, StopReason, SystemIdentity, Tool, Verdict,
 };
 use systems::Launched;
 
@@ -117,6 +117,9 @@ pub enum Error {
     Cancelled,
     /// A case's private directory could not be written.
     Workspace(io::Error),
+    /// The run's observations do not fit its status and plan: a fault of
+    /// this tool, not of the systems it measured.
+    Report(report::Mismatch),
 }
 
 impl fmt::Display for Error {
@@ -152,6 +155,7 @@ impl fmt::Display for Error {
             Self::TooManyProcesses => formatter
                 .write_str("(warmups + rounds) × cases × systems processes are too many to count"),
             Self::Workspace(error) => write!(formatter, "a case's private directory: {error}"),
+            Self::Report(error) => write!(formatter, "the run's report: {error}"),
         }
     }
 }
@@ -162,6 +166,7 @@ impl std::error::Error for Error {
             Self::Corpus(error) => Some(error),
             Self::Executable { error, .. } | Self::Tool(error) => Some(error),
             Self::Workspace(error) => Some(error),
+            Self::Report(error) => Some(error),
             Self::Version { .. }
             | Self::VersionExecutable { .. }
             | Self::VersionMismatch { .. }
@@ -260,12 +265,7 @@ pub fn measure(
             .collect(),
         systems,
     };
-    Ok(Report::new(
-        identities,
-        status,
-        planned_processes,
-        observations,
-    ))
+    Report::new(identities, status, planned_processes, observations).map_err(Error::Report)
 }
 
 /// The tool that runs: this executable, sealed as a system's is.

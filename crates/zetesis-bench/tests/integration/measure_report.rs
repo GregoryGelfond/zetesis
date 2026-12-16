@@ -12,6 +12,7 @@ use zetesis_bench::report::{
 use zetesis_validation::process::{Exit, Stop};
 
 use crate::support::seals::file_seal;
+use crate::support::table::assert_rows;
 
 fn identities() -> Identities {
     let text = "batch = \"b\"\nrounds = 1\n[[system]]\nname = \"s\"\n\
@@ -67,7 +68,9 @@ fn observation(verdict: Verdict) -> Observation {
 }
 
 fn document(observations: Vec<Observation>) -> serde_json::Value {
-    Report::new(identities(), RunStatus::Complete, 1, observations)
+    let planned = observations.len();
+    Report::new(identities(), RunStatus::Complete, planned, observations)
+        .unwrap()
         .to_json()
         .unwrap()
 }
@@ -105,7 +108,8 @@ fn an_unreaped_child_is_named_in_the_status() {
         RunStatus::ChildNotReaped { child: 7 },
         1,
         Vec::new(),
-    );
+    )
+    .unwrap();
     assert_eq!(
         report.to_json().unwrap()["status"],
         json!({"kind": "child_not_reaped", "child": 7})
@@ -244,7 +248,43 @@ fn a_report_keeps_its_observations_in_order() {
         RunStatus::Complete,
         2,
         vec![observation(Verdict::Unchecked), second],
-    );
+    )
+    .unwrap();
     let rounds: Vec<u32> = report.observations().iter().map(|o| o.round).collect();
     assert_eq!(rounds, [1, 2]);
+}
+
+/// Whether a report of a run of `status`, `planned` processes and
+/// `observed` observations can be made.
+fn fits(status: RunStatus, planned: usize, observed: usize) -> bool {
+    let observations = vec![observation(Verdict::Unchecked); observed];
+    Report::new(identities(), status, planned, observations).is_ok()
+}
+
+// A complete run observed every process it planned; a run that stopped
+// early observed no more than it planned.
+#[test]
+fn whether_observations_fit_a_run_is_as_tabled() {
+    assert_rows([
+        (
+            "complete, every process observed",
+            fits(RunStatus::Complete, 2, 2),
+            true,
+        ),
+        (
+            "complete, a process unobserved",
+            fits(RunStatus::Complete, 1, 0),
+            false,
+        ),
+        (
+            "cancelled, a process unobserved",
+            fits(RunStatus::Cancelled, 1, 0),
+            true,
+        ),
+        (
+            "more observations than planned",
+            fits(RunStatus::Cancelled, 1, 2),
+            false,
+        ),
+    ]);
 }

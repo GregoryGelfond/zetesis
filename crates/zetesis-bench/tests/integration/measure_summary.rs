@@ -150,8 +150,16 @@ fn built(
         systems,
         cases,
     };
-    Report::new(identities, status, 6, observations)
+    let planned = if status == RunStatus::Complete {
+        observations.len()
+    } else {
+        STOPPED_EARLY_PLANNED
+    };
+    Report::new(identities, status, planned, observations).unwrap()
 }
+
+/// Processes planned in a report of a run that stopped early.
+const STOPPED_EARLY_PLANNED: usize = 6;
 
 fn line_of<'text>(text: &'text str, start: &str) -> &'text str {
     text.lines()
@@ -235,7 +243,7 @@ fn the_status_line_is_as_tabled() {
         (
             "a process could not start",
             report(1, RunStatus::Complete, vec![ran(), unstarted]),
-            "complete: 1 of 6 processes run, 1 could not start",
+            "complete: 1 of 2 processes run, 1 could not start",
         ),
         (
             "an unreaped child",

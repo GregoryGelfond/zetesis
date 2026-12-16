@@ -10,6 +10,7 @@
 //! [`SCHEMA`] and whose `version` is [`VERSION`].
 
 use std::collections::BTreeSet;
+use std::fmt;
 use std::time::Duration;
 
 use serde::{Serialize, Serializer};
@@ -499,16 +500,55 @@ pub struct Identities {
     pub cases: Vec<CaseIdentity>,
 }
 
+/// Observations that a run of its status and plan cannot have made: more
+/// than the processes planned or, for a complete run, fewer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Mismatch {
+    /// The run's status.
+    pub status: RunStatus,
+    /// Processes planned.
+    pub planned: usize,
+    /// Observations given.
+    pub observed: usize,
+}
+
+impl fmt::Display for Mismatch {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{} observations do not fit a {:?} run of {} planned processes",
+            self.observed, self.status, self.planned
+        )
+    }
+}
+
+impl std::error::Error for Mismatch {}
+
 impl Report {
     /// A report of `identities` and the observations of the processes run,
     /// of `planned_processes` planned.
-    #[must_use]
+    ///
+    /// # Errors
+    /// [`Mismatch`] for observations a run of `status` cannot have made:
+    /// more than `planned_processes`, or, for a complete run, fewer.
     pub fn new(
         identities: Identities,
         status: RunStatus,
         planned_processes: usize,
         observations: Vec<Observation>,
-    ) -> Self {
+    ) -> Result<Self, Mismatch> {
+        let observed = observations.len();
+        let fits = match status {
+            RunStatus::Complete => observed == planned_processes,
+            _ => observed <= planned_processes,
+        };
+        if !fits {
+            return Err(Mismatch {
+                status,
+                planned: planned_processes,
+                observed,
+            });
+        }
         let Identities {
             tool,
             host,
@@ -521,7 +561,7 @@ impl Report {
             systems,
             cases,
         } = identities;
-        Self {
+        Ok(Self {
             schema: SCHEMA,
             version: VERSION,
             status,
@@ -537,7 +577,7 @@ impl Report {
             cases,
             planned_processes,
             observations,
-        }
+        })
     }
 
     /// Whether the run ran every process it planned.
