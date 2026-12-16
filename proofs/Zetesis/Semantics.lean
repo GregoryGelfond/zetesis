@@ -3,10 +3,13 @@ import Zetesis.Transformers
 /-!
 # Normalized reduct semantics
 
-Rules have finite bodies and frozen true/false gates. Filters are propositions
-on already-ground values. The source parser and source-to-rule translation are
-outside this module. Stability is independently defined as minimal-model
-semantics for the positive reduct, including constraints.
+A rule has a head, or none, and a finite body in three parts: atoms, atoms
+under `not not` and atoms under `not`. The parts under negation are read in the
+candidate that fixes the reduct; the positive part is read in the set under
+test. Filters are propositions on already-ground values. The source parser and
+source-to-rule translation are outside this module. Stability is independently
+defined as minimal-model semantics for the positive reduct, including
+constraints.
 -/
 namespace Zetesis
 namespace Semantics
@@ -14,21 +17,45 @@ namespace Semantics
 universe u
 variable {α : Type u}
 
+/-- A ground rule
+
+    h ← b₁, …, bₖ, not not d₁, …, not not dₘ, not c₁, …, not cₙ
+
+`head` is the atom `h`, or none. The body has three parts: `positive` lists the
+atoms `bᵢ`, `doubleNegative` the atoms `dᵢ` under `not not`, and `negative` the
+atoms `cᵢ` under `not`. A body is a set of literals: the definitions below read
+each list only through membership, so order and repetition do not matter.
+
+A rule with no head is a constraint. The literature reads it in two ways.
+Ferraris, Lee and Lifschitz, *Stable Models and Circumscription* (2011), call a
+constraint a rule with the empty head. Lifschitz, Tang and Turner, *Nested
+Expressions in Logic Programs* (1999), give it the head falsum, `⊥ ← B`, and
+write it `← B`. This record takes the first reading; `NormalFerraris.rule`
+takes the second and gives a missing head the formula `⊥`. Both give the same
+answer sets: `NormalFerraris.answer_set_iff`, and as a test by least closure
+`NormalFerraris.ferraris_answer_set_iff_closure`.
+
+`filter` is a ground condition that grounding leaves on the rule, such as a
+comparison between two of its terms. A rule whose filter does not hold has no
+effect: it derives no atom and forbids no interpretation. -/
 structure Rule (α : Type u) where
   head : Option α
   positive : List α
-  gateTrue : List α
-  gateFalse : List α
+  doubleNegative : List α
+  negative : List α
   filter : Prop
 
+/-- A program is a finite list of rules. The definitions below read the list
+only through membership: a program is used as the set of its rules. -/
 abbrev Program (α : Type u) := List (Rule α)
 
+/-- The positive body of `r` holds in `X`: every atom of `r.positive` is in `X`. -/
 def Body (r : Rule α) (X : Atoms α) : Prop :=
   ∀ a, a ∈ r.positive → X a
 
 def Gate (r : Rule α) (z : Atoms α) : Prop :=
-  (∀ a, a ∈ r.gateTrue → z a) ∧
-  (∀ a, a ∈ r.gateFalse → ¬ z a)
+  (∀ a, a ∈ r.doubleNegative → z a) ∧
+  (∀ a, a ∈ r.negative → ¬ z a)
 
 def Consequence (P : Program α) (z : Atoms α) : Transformer α :=
   fun X a => ∃ r, r ∈ P ∧ r.head = some a ∧ r.filter ∧ Gate r z ∧ Body r X
@@ -48,7 +75,7 @@ def Stable (P : Program α) (M : Atoms α) : Prop :=
 
 def GateCarrier (P : Program α) (S : Atoms α) : Prop :=
   ∀ r, r ∈ P →
-    (∀ a, a ∈ r.gateTrue → S a) ∧ (∀ a, a ∈ r.gateFalse → S a)
+    (∀ a, a ∈ r.doubleNegative → S a) ∧ (∀ a, a ∈ r.negative → S a)
 
 def Accept (P : Program α) (S z : Atoms α) : Prop :=
   Inter (Gamma P z) S = z ∧ ConstraintsOK P z (Gamma P z)
@@ -92,8 +119,8 @@ theorem stable_iff_gamma (P : Program α) (M : Atoms α) :
       exact gamma_le hX.1
 
 theorem gate_eq_on {r : Rule α} {S z w : Atoms α}
-    (hcover : (∀ a, a ∈ r.gateTrue → S a) ∧
-      (∀ a, a ∈ r.gateFalse → S a)) (h : EqOn S z w) :
+    (hcover : (∀ a, a ∈ r.doubleNegative → S a) ∧
+      (∀ a, a ∈ r.negative → S a)) (h : EqOn S z w) :
     Gate r z ↔ Gate r w := by
   constructor
   · intro ⟨ht, hf⟩

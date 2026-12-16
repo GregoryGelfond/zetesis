@@ -28,16 +28,16 @@ variable {α : Type u} {ι : Type w₁} {κ : Type w₂}
 def InstantiateHeaded (t : Template α ε) (b : ε) : Semantics.Rule α where
   head := some (t.head b)
   positive := t.positive b
-  gateTrue := t.gateTrue b
-  gateFalse := t.gateFalse b
+  doubleNegative := t.doubleNegative b
+  negative := t.negative b
   filter := t.filter b
 
 /-- Constraint templates use the same body pipeline; their head is ignored. -/
 def InstantiateConstraint (t : Template α ε) (b : ε) : Semantics.Rule α where
   head := none
   positive := t.positive b
-  gateTrue := t.gateTrue b
-  gateFalse := t.gateFalse b
+  doubleNegative := t.doubleNegative b
+  negative := t.negative b
   filter := t.filter b
 
 def ConceptualGrounding (P : Semantics.Program α)

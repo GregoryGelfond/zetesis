@@ -44,7 +44,7 @@ and the concrete distinction between inputs and non-inputs remain obligations. -
 theorem propose_gate_independent (P : Semantics.Program A)
     (trueGates falseGates : Semantics.Rule A → List A) (carrier : Atoms A) :
     propose (P.map (fun rule =>
-      { rule with gateTrue := trueGates rule, gateFalse := falseGates rule })) carrier =
+      { rule with doubleNegative := trueGates rule, negative := falseGates rule })) carrier =
       propose P carrier := by
   apply atoms_ext
   intro atom
@@ -55,7 +55,7 @@ theorem propose_gate_independent (P : Semantics.Program A)
     exact ⟨original, inProgram, head, valid, body⟩
   · intro ⟨original, inProgram, head, valid, body⟩
     let mapped : Semantics.Rule A :=
-      { original with gateTrue := trueGates original, gateFalse := falseGates original }
+      { original with doubleNegative := trueGates original, negative := falseGates original }
     exact ⟨mapped, List.mem_map.mpr ⟨original, inProgram, rfl⟩, head, valid, body⟩
 
 /-- Adding possible body atoms cannot remove a proposed head. The same rule

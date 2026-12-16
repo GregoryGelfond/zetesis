@@ -29,12 +29,12 @@ variable {A : Type u}
 
 /-- Every producer reads positive atoms no higher than its head and frozen gates
 strictly below it. Headless constraints do not enter the consequence operator.
-Both gate polarities are covered; ordinary default negation uses gateFalse. -/
+Both gate polarities are covered; ordinary default negation uses `negative`. -/
 def Stratified (P : Semantics.Program A) (rank : A → Nat) : Prop :=
   ∀ r ∈ P, ∀ a, r.head = some a →
     (∀ b ∈ r.positive, rank b ≤ rank a) ∧
-    (∀ b ∈ r.gateTrue, rank b < rank a) ∧
-    (∀ b ∈ r.gateFalse, rank b < rank a)
+    (∀ b ∈ r.doubleNegative, rank b < rank a) ∧
+    (∀ b ∈ r.negative, rank b < rank a)
 
 /-- Agreement on the already determined lower strata. -/
 def AgreeBelow (rank : A → Nat) (n : Nat) (M N : Atoms A) : Prop :=

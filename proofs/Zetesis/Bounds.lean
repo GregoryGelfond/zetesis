@@ -37,12 +37,12 @@ universe u
 variable {α : Type u}
 
 def MustGate (r : Rule α) (c : Region α) : Prop :=
-  (∀ a, a ∈ r.gateTrue → c.lower a) ∧
-  (∀ a, a ∈ r.gateFalse → ¬ c.upper a)
+  (∀ a, a ∈ r.doubleNegative → c.lower a) ∧
+  (∀ a, a ∈ r.negative → ¬ c.upper a)
 
 def MayGate (r : Rule α) (c : Region α) : Prop :=
-  (∀ a, a ∈ r.gateTrue → c.upper a) ∧
-  (∀ a, a ∈ r.gateFalse → ¬ c.lower a)
+  (∀ a, a ∈ r.doubleNegative → c.upper a) ∧
+  (∀ a, a ∈ r.negative → ¬ c.lower a)
 
 def SelectedConsequence (P : Program α) (enabled : Rule α → Prop) :
     Transformer α :=

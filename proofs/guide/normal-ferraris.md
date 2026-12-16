@@ -7,30 +7,30 @@ minimality. It does not define one notion of answer set as an alias for the othe
 
 ## Objects and translation
 
-A normalized rule has a positive body, a list of true gates, a list of false
-gates, a ground filter and an optional head. For an interpretation `M`, a true
-gate requires its atom in `M`; a false gate requires its atom absent. During
-reduct checking those gates remain fixed at `M`, while the positive body is
-evaluated in a tested subset `J`.
+A normalized rule has a positive body, a list of atoms under `not not`, a list
+of atoms under `not`, a ground filter and an optional head. For an
+interpretation `M`, an atom under `not not` must be in `M` and an atom under
+`not` must be absent from it. During reduct checking both stay read at `M`,
+while the positive body is evaluated in a tested subset `J`.
 
 The translation makes this distinction explicit:
 
 | Normalized component | Ferraris formula |
 |---|---|
 | Positive body atom `a` | `a` |
-| True gate `a`, including a normalized choice gate | `not not a` |
-| False gate `a` | `not a` |
+| Double-negative body atom `a`, including that of a normalized choice | `not not a` |
+| Negative body atom `a` | `not a` |
 | Empty body | `⊥ → ⊥` |
 | Head atom `h` | `h` |
 | Missing head, a constraint | `⊥` |
 | Rule | `body → head` |
 
 Here `not F` means `F → ⊥`; it is not an instruction to complement a Boolean
-value inside the reduct. Positive literals come first, then true gates, then
-false gates. The first literal is the initial body and subsequent literals form
-a left-associated conjunction. This matches the tree shape built by
-`zetesis-ferraris::normal::from_ground_program`, apart from its concrete DAG
-storage and atom indices.
+value inside the reduct. Positive literals come first, then the double-negative
+atoms, then the negative atoms. The first literal is the initial body and
+subsequent literals form a left-associated conjunction. This matches the tree
+shape built by `zetesis-ferraris::normal::from_ground_program`, apart from its
+concrete DAG storage and atom indices.
 
 `Semantics.Rule.filter` is a proposition about already-ground values.
 `translate` selects exactly the rules for which it holds. This is a
@@ -83,10 +83,10 @@ needed; subset minimality ranges over the same universe on both sides. The
 theorems do not establish the executable conversion from source predicates and
 arguments to those dense atoms.
 
-The bridge covers normalized single-head rules and constraints, including
-frozen choice gates. It does not translate arbitrary source disjunctions,
-aggregates, objectives or theory atoms into that fragment. General Ferraris
-formulas retain their independently defined reduct semantics.
+The bridge covers normalized single-head rules and constraints, including a
+choice normalized to `a ← not not a`. It does not translate arbitrary source
+disjunctions, aggregates, objectives or theory atoms into that fragment.
+General Ferraris formulas retain their independently defined reduct semantics.
 
 The remaining implementation obligations include source grounding and filter
 discharge; atom-index correspondence; faithful Rust DAG construction and graph

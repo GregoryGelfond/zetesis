@@ -28,11 +28,11 @@
         "--version"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 3.242304,
+      "elapsed_seconds": 0.367651958,
       "exit_code": 0,
       "log": "verification/current/version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377221.887613,
+      "started_unix_seconds": 1797440638.48029,
       "stderr_bytes": 0,
       "stdout_bytes": 106,
       "stream_layout": "stdout_then_stderr"
@@ -43,11 +43,11 @@
         "clean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.456871833,
+      "elapsed_seconds": 0.414910292,
       "exit_code": 0,
       "log": "verification/current/clean.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377225.131013,
+      "started_unix_seconds": 1797440638.849011,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -58,13 +58,13 @@
         "build"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 19.754807167,
+      "elapsed_seconds": 24.622959333,
       "exit_code": 0,
       "log": "verification/current/build.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377225.58836,
+      "started_unix_seconds": 1797440639.264525,
       "stderr_bytes": 0,
-      "stdout_bytes": 13092,
+      "stdout_bytes": 13017,
       "stream_layout": "stdout_then_stderr"
     },
     {
@@ -326,11 +326,11 @@
         "Zetesis/WorldViews.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 222.812454375,
+      "elapsed_seconds": 202.962719541,
       "exit_code": 0,
       "log": "verification/current/strict-modules.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377245.34443,
+      "started_unix_seconds": 1797440663.890852,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -345,11 +345,11 @@
         "Audit.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.74113125,
+      "elapsed_seconds": 0.706567458,
       "exit_code": 0,
       "log": "verification/current/audit.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377468.157843,
+      "started_unix_seconds": 1797440866.854919,
       "stderr_bytes": 0,
       "stdout_bytes": 232995,
       "stream_layout": "stdout_then_stderr"
@@ -360,11 +360,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.012808584,
+      "elapsed_seconds": 0.013866834,
       "exit_code": 0,
       "log": "verification/current/rustc-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377468.906231,
+      "started_unix_seconds": 1797440867.568804,
       "stderr_bytes": 0,
       "stdout_bytes": 36,
       "stream_layout": "stdout_then_stderr"
@@ -375,11 +375,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.007719458,
+      "elapsed_seconds": 0.009273292,
       "exit_code": 0,
       "log": "verification/current/cargo-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377468.91955,
+      "started_unix_seconds": 1797440867.583212,
       "stderr_bytes": 0,
       "stdout_bytes": 36,
       "stream_layout": "stdout_then_stderr"
@@ -398,14 +398,14 @@
         "proof_records::"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.337684125,
+      "elapsed_seconds": 0.359622709,
       "exit_code": 0,
       "log": "verification/current/record-regressions.json",
-      "raw_log_sha256": "a70a9c0a8a8025053149fee89b0ac4a616d0c7dc539ec1b57d75555390a4dd61",
+      "raw_log_sha256": "f0d97c2cf6d67f52ce50d72867628bf4b2a66d0e6bc7204a8575f41b4cc793c6",
       "result": "PASS",
-      "started_unix_seconds": 1797377468.927705,
+      "started_unix_seconds": 1797440867.593013,
       "stderr_bytes": 0,
-      "stdout_bytes": 150,
+      "stdout_bytes": 152,
       "stream_layout": "json_stdout_and_stderr"
     },
     {
@@ -414,11 +414,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.128222458,
+      "elapsed_seconds": 0.125316541,
       "exit_code": 0,
       "log": "verification/current/maintenance-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1797377469.265955,
+      "started_unix_seconds": 1797440867.953231,
       "stderr_bytes": 0,
       "stdout_bytes": 26,
       "stream_layout": "stdout_then_stderr"
@@ -428,7 +428,7 @@
   "generated_artifact_sha256": {
     "README.md": "ba43b4714f1047ad5d292c802ac10144b9975c8ad00dbf78b4c7cab439701dc0",
     "axiom-audit.txt": "a89a34223e7b96b1d7fc5ec6a347f79bbb344fe7846187f67da94633ed883e2f",
-    "theorems.json": "4c7046f6a22b782f5bb30fa905e99a5171671e55b6e7e307cdf513a21f85007a"
+    "theorems.json": "243d56411636a3cca71ffd478ed01cc88a8062f24fd4894381de186954613a40"
   },
   "inventory_observation": {
     "path": "verification/current/inventory.json",
@@ -455,7 +455,7 @@
   "source_sha256": {
     "Audit.lean": "1fe3a91ec757ab1e6c5b27c97812e6770aefa678434bd43408496225dbdce895",
     "Zetesis.lean": "5f0851ee025bb3f46e4749d0455cb640b7e4d5765220ca8c3cc51f48c7e5777c",
-    "Zetesis/AcyclicEvaluation.lean": "1a9c77283876cf1f61cb92031da04780aada5d0b256f79db5b64bfb6b129d0dc",
+    "Zetesis/AcyclicEvaluation.lean": "44eeb21e50e7d62e409d4d73fba86b953ec66fc3893bcdbb5a948a71bcb379cd",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
     "Zetesis/AggregateAssignment.lean": "def2eac0ae638f3801d35c11a3162afaa3e0b9e393601cf899952e449e309639",
     "Zetesis/AggregateBodyWitnesses.lean": "4e2c21f000af15cb40fa29ce85431ae4bc8841264e6521ed96e438acb7035513",
@@ -480,7 +480,7 @@
     "Zetesis/BooleanHeadElements.lean": "0303ebacc832d43a30baaf2569c8d4922c24900d0f88dde2f52d33100454631f",
     "Zetesis/BooleanHeads.lean": "6c1bdb43ab5b5a4d5753f9396e89adc2e9c52cfa9a1df56860ad8d54005d4c27",
     "Zetesis/BoundedMultiples.lean": "f9d6e28fda82ac5155caf99b49f5b02b713eeb899ac79465a8d7506120ddcb82",
-    "Zetesis/Bounds.lean": "8d5e90d550c1af0811c21270089b10aea9b2b6bf1ea4e10c0872d0830dbcbda1",
+    "Zetesis/Bounds.lean": "70c312528a70aa476ef4606c37c40b88ddec29391671ac83af9f12a19eb44093",
     "Zetesis/BytePeak.lean": "9cff51f360a16a70f3a19d33b3677a3d9a68a3857474111c51a60704bc84dd67",
     "Zetesis/CandidateCursor.lean": "09bba309247ba7b7300dd8f6994ecb8482ac5b14fbfd356ab8c24103fbfe1039",
     "Zetesis/CanonicalCatalog.lean": "39c7a2f525f3f71d39e023d3dbcf8646a49d71b8740ebe5bc3184ac1478639cf",
@@ -537,7 +537,7 @@
     "Zetesis/FerrarisGuards.lean": "3405925c851745d20b0ba054c0bdb14b64e2702f50f5115e43c8f56b868fdafe",
     "Zetesis/FerrarisMask.lean": "fb8f654bdec019250c1990e75598df34f7074e49bb9beac629c33b79600add83",
     "Zetesis/FiniteBindings.lean": "5d62b03133f3e8d5843f32b56bbb1694d1dfc5185daccdc8d9f2a560b851ee2c",
-    "Zetesis/FiniteClosure.lean": "8be81d23e11d28aa6f01195d3b6e6d08a8a07559875f37fa5127d65d8012c819",
+    "Zetesis/FiniteClosure.lean": "aaf6436c7acdae95be3e5c196ca3ea04d73ad72199d1248e59ce2525dbc9b249",
     "Zetesis/FiniteMembership.lean": "ff7fa9c8df33c62b3956e868f6344fbf6b3414ba453759a9e0cfaffb5e607ed0",
     "Zetesis/FinitePools.lean": "01be7e9da07048a530b9df7059ea4aed970921085a3a063524243b19c1ed6f43",
     "Zetesis/FiniteTables.lean": "892e5722be539571301797e33d2c42a0cb552bc765081523a7fc06f874cd3177",
@@ -549,7 +549,7 @@
     "Zetesis/Frontier.lean": "42cd3bbf180e03ad6e7a5b748a1d02212c951786edeed1311d73155b5274c42a",
     "Zetesis/GatePositions.lean": "765bdd0ede74577aba5c19b3439545d4f55bc96ed5b341c86fd9c6be65fb7243",
     "Zetesis/GateProjection.lean": "d8fffb8e150ab7a0852b097c188da9c4d14f51242ac05be843d98f07940693a6",
-    "Zetesis/GateRestrictions.lean": "935995f17824d3eeb895cd7368c20b029585efe30f24590870a1331fa8a9011c",
+    "Zetesis/GateRestrictions.lean": "e1393ab45b0e49a0491a3ec672089433aabd79d3b91d4169322a7a760e76c4f0",
     "Zetesis/GenerationMarks.lean": "f531ca6e99ae34c50527c12d2dff0645d60ac3b73eee47e95c5bc451c74f451b",
     "Zetesis/GroundGuards.lean": "aa413a0826cf551ab4b6c0fb96da3d846a948889790d500c52043e09a68df72b",
     "Zetesis/GroupedExclusionCoverage.lean": "ad4ebd566d8c577e7f4785d41db8a63f97c7152396f3f7f302de1f53745dcc3e",
@@ -568,8 +568,8 @@
     "Zetesis/LazyRounds.lean": "c356b730916c3add85d422183146eab7150281d375b5b54eff775a6157a76e86",
     "Zetesis/LeafRefinement.lean": "1d6f0376f873b5f7b1b8c3806ffda9acc737ae86249fd1c59113c704cc96b302",
     "Zetesis/LearnedRegions.lean": "d2fce36ed3d6be073907df7c31b2226b743ca2ae10a3b36e484061da8eaf06d2",
-    "Zetesis/Lifted.lean": "beae8b170cd0dc605155cf996395bb3105b544dd622753954de443727915dbbb",
-    "Zetesis/LiftedBridge.lean": "97de4a489c8a4e1fadf43d759320532064a70d90be463da25ed1da78b601ca09",
+    "Zetesis/Lifted.lean": "2e50dc2d2bcccd2976bccd5e25f754c327f04896b9225ad9d9fdd9a89e8b13de",
+    "Zetesis/LiftedBridge.lean": "ef7d58a83748f712939c27dddf4ef9f31e536775009bfe05bee524ae72d120b8",
     "Zetesis/LogDepth.lean": "5ec31350efb9bc0ead3ec86837099b87f7ee1c2fb1e39dcfcbe1cebab70e1bc8",
     "Zetesis/MixedFormulaGraph.lean": "41bd850a7fcf59ece1e3332d946cb4de9b591098ae6a6b27821cc664f9ae9692",
     "Zetesis/ModelSelections.lean": "06a4f5cfe9d5f1d0ce22de637fa64a4f08d9b07dae3947a33358df8c196547b8",
@@ -581,8 +581,8 @@
     "Zetesis/NativeWorkControl.lean": "e21bc4bc9d12130ef7f56b20b4270aff677e1ba414505d5b742f5235f1950f8d",
     "Zetesis/NegativeEligibility.lean": "19642232da0d78920f9a2a9ca2e120c2356692e0e176a08ba97f6dd334fec403",
     "Zetesis/NegativeHeads.lean": "8167d8b182fe903c5d477df2418beb37b9eed1411068f4c400e044d5c8d2b10b",
-    "Zetesis/NormalFerraris.lean": "8d66055e9bf2fdee4472bc15f8f661e287234b5629de22f479c7005d8707ad9a",
-    "Zetesis/NormalSupport.lean": "9ca25abe6f87c8872ba036719099a044e2a366aea5005809ad12a24095ea89f3",
+    "Zetesis/NormalFerraris.lean": "5d241c91997ccb2f8413fb384f057927c32cc650e0dad6e354df5ffde3fbf600",
+    "Zetesis/NormalSupport.lean": "0bbfa4745593f4ae8a9c890aac381b88d9b66afeba90c66b565bf26a5635a579",
     "Zetesis/NumericWitnessReplay.lean": "4b37ab01acd45e85e2cd66b6b0c2ea9fdae3038c64188ea7f506a7c77fd17698",
     "Zetesis/ObjectiveBounds.lean": "57f357f3e2eb99f15499509e134db56fb59c7cd9342df7d3219eae6b59679b2e",
     "Zetesis/ObjectiveConditionTable.lean": "80e4d32f56ed11d6c69b938636fec39dbab3240810f9137a84f722f39fe0d23c",
@@ -609,7 +609,7 @@
     "Zetesis/OuterNegativeConsumers.lean": "66d81c52e252a7ada9b30079df8106d535b486d5656051c0fcddc3a7d5b6cf17",
     "Zetesis/OuterRanges.lean": "0534f1216fbdfa31fb82b0c0b18885b70aadd64e575b68c75a5e0276b95434a2",
     "Zetesis/PackedAcceptance.lean": "487693301114d711bb2cf0e5898d6961e9375fe1f6e3212350f6e61adee949b3",
-    "Zetesis/PackedClosure.lean": "facea36a28fffcb66a669a542a12f7b4d41a86bbf3e6a1a9ea5e226d68022495",
+    "Zetesis/PackedClosure.lean": "508f2812fbf9fd92abca000d5cbaa640d014f11548842dba022e9d7a189ffe3f",
     "Zetesis/PackedCounterSearch.lean": "664b89dd50e5b8051ca306c6874b7db71107633e830ecd59f3ce3a27969362e4",
     "Zetesis/PackedInterpretations.lean": "e4c27d01b0639a04f693344cb49af1d7528fb22f3566596d976afa8bd985d169",
     "Zetesis/PackedQueryLiterals.lean": "4700438efc4c0e35d1601acb2ada298d51b335287de0469cefca110600c3f853",
@@ -646,7 +646,7 @@
     "Zetesis/Search.lean": "d1e62d304e2318d9e2f6dcad3ef01ed671a5c042af3a3275cd257651c7dc2f8b",
     "Zetesis/SeedSelections.lean": "bc3ab4562897bf6336d6ddab1834c94d9de1d50cd4244d5f5a4f7fc1e3f9d8d5",
     "Zetesis/SelectedProducerComparisons.lean": "c0b640cc6331bb35147950e8a98618b9ca06189ee9483b7e520875f71e36796e",
-    "Zetesis/Semantics.lean": "fe4d59f5da0332897efa90e7b6dd9e5d1b1a4003017f1630799e5e6029f35dc8",
+    "Zetesis/Semantics.lean": "274a0a39a671572f71ba26ac10d5e0011b3bbd8bb778579290d87d3d7392cff0",
     "Zetesis/SharedRowCharges.lean": "e7112605798f299954c0048415980a13c29f0ec25130438634ab49fc4bd68538",
     "Zetesis/ShiftedSupport.lean": "d38d9ee6a701c68689b6c6884256d3a5e5f6adffe42033e2c766d03460ba6a96",
     "Zetesis/SignedHeadElements.lean": "98653a0d01452caa8383ad0549be3e720c4ca027944326f3c566474abee26275",
@@ -660,11 +660,11 @@
     "Zetesis/SourceSupport.lean": "f088096ee3075add5d08370e2332eb7c497008ebe33b4241e44831d6556e7b57",
     "Zetesis/StableProducerKnowledge.lean": "2a5dc0cd4c55ffca5b483911f617198084e7dc5f9d6b64baef037524b2f0e740",
     "Zetesis/StorageOwners.lean": "6319788182043ddcfaf40d79ab7de9a052b1bb719679031042f4002b20d3be22",
-    "Zetesis/StratifiedEvaluation.lean": "4cd3e24702fbdb9a466741251bc16ed01f3ebc7081b0151311392410b4f08a00",
+    "Zetesis/StratifiedEvaluation.lean": "5637df64b9a711dd0b90c5d7b313d9bf8828c2a87f4fed04042f8ae15a32e3bf",
     "Zetesis/StreamedConsequences.lean": "6ed406792cd53d19d58fcea64db799790bdc364ba47956de1b112b05d40f50a6",
     "Zetesis/StreamedConstraints.lean": "5ae15a28881fc4e372d3aaeacbb4b64b48f00cb4e1135ec9ff4f10476e09f233",
     "Zetesis/StreamedOptimization.lean": "589ba2b11810c0f6e86c188a7eab5414de4221b4ad7b9a8356196eb375ffd5fe",
-    "Zetesis/StreamedRegions.lean": "a7c986e2374949131d5a8ed36d66ca7e0ba400a5b55d530fe81a35ae26e2ae46",
+    "Zetesis/StreamedRegions.lean": "6e2c573f7adb7f495e31acc174a622dd84cfea83cd98068c0c198c351ba53f2f",
     "Zetesis/StreamedSubjects.lean": "b7e1815a228d60200d1dee70eef334876a0f4a1b36d525aeb64f3be9a0c165b2",
     "Zetesis/StrongNegation.lean": "4f99901e0dfc2e777d12110aca36c2c3be4964f5cbcf88d0a3d87b355a5730c6",
     "Zetesis/StructuralBindings.lean": "8606044bbfeab1c9238e9c2311206d0dd894bb6482463c02613e759a44f06894",
@@ -717,7 +717,7 @@
     "lake": "58261a1a2fa1a362376c71e02ca854a093e71cc5e6ea64b287a931cb2565273d",
     "lean": "1b370cfcbf44e80d1b004ab1b1ab9a4c73951f9f7c242140bcff9bc577576554",
     "rustc": "210df6794001b73ec3d453878707fa1e0bdcb63c427024a6e6574bbe5615a4da",
-    "zetesis-maintenance": "f330340a66f071ff69049174ad25c947b272eb97f88bb4549ac5531a018196b5"
+    "zetesis-maintenance": "2c5a205c1d57563d6b242f5fa6132959d93302aff34027fe0037255a150e6b04"
   },
   "transitive_axioms": [
     "Classical.choice",
@@ -726,12 +726,12 @@
   ],
   "verification_log_sha256": {
     "verification/current/audit.log": "a89a34223e7b96b1d7fc5ec6a347f79bbb344fe7846187f67da94633ed883e2f",
-    "verification/current/build.log": "be0bfa42d2878c5255684a3e087abe9981cdd343cad6462a0aea0ff79f812d2a",
+    "verification/current/build.log": "ae4dae63a64bcba7a8946a29272366f8e4adeb945c78e4c6f9f8ef4615b75d26",
     "verification/current/cargo-version.log": "1aedaa9cce116919d39b1eb303a58865771582bc24fc259aa8e26cb212e0f59e",
     "verification/current/clean.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "verification/current/inventory.json": "cc92f22486572e46990bf6172e68601d17c2e68390d120995e0eaf92ac07abc1",
+    "verification/current/inventory.json": "42c0c5ea6db780f5bc7a22b37b9be344d9e7926b2aab3d0c32b21c36fad95149",
     "verification/current/maintenance-version.log": "319231474eaa5662183d78d04023e64b54b99efa2450ae4fea36988d22404a09",
-    "verification/current/record-regressions.json": "a1efa5f8d85e45d4d6e8702ae6f849bca0aa608e8b29217c195f1229490174e8",
+    "verification/current/record-regressions.json": "a491854268172edf3561a637946a211dda4b7f5b7695d5adb969ee308d993b19",
     "verification/current/rustc-version.log": "4ad84f16acc2f3bdcfbc7b0788f1e74a4e649b962154a585b8f8d0b28eb0dd06",
     "verification/current/strict-modules.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "verification/current/version.log": "4762d596346ad354e28668de62b7eeae7de5d531b9a7b1c182ca59cfacd81bdd"

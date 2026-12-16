@@ -27,13 +27,13 @@ variable {α : Type u}
 structure Rule (α : Type u) where
   head : Option α
   positive : List α
-  gateTrue : List α
-  gateFalse : List α
+  doubleNegative : List α
+  negative : List α
 deriving DecidableEq
 
 /-- This executable presentation denotes the existing normalized rule. -/
 def Rule.denote (rule : Rule α) : Semantics.Rule α :=
-  ⟨rule.head, rule.positive, rule.gateTrue, rule.gateFalse, True⟩
+  ⟨rule.head, rule.positive, rule.doubleNegative, rule.negative, True⟩
 
 def program (rules : List (Rule α)) : Semantics.Program α := rules.map Rule.denote
 
@@ -45,8 +45,8 @@ variable [DecidableEq α]
 
 /-- Only the frozen seed is consulted for the two gate polarities. -/
 def gates (rule : Rule α) (seed : List α) : Bool :=
-  rule.gateTrue.all (fun atom => decide (atom ∈ seed)) &&
-    rule.gateFalse.all (fun atom => decide (atom ∉ seed))
+  rule.doubleNegative.all (fun atom => decide (atom ∈ seed)) &&
+    rule.negative.all (fun atom => decide (atom ∉ seed))
 
 def body (rule : Rule α) (known : List α) : Bool :=
   rule.positive.all (fun atom => decide (atom ∈ known))
@@ -400,7 +400,7 @@ theorem accepts_exact (rules : List (Rule α)) (carrier seed : List α) :
 
 /-- Collect every atom that a frozen gate can read. Repetitions are harmless. -/
 def carrier (rules : List (Rule α)) : List α :=
-  rules.flatMap (fun rule => rule.gateTrue ++ rule.gateFalse)
+  rules.flatMap (fun rule => rule.doubleNegative ++ rule.negative)
 
 omit [DecidableEq α] in
 /-- Gate coverage follows from the computed carrier, not a caller's assertion. -/

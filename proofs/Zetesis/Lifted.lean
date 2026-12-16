@@ -24,8 +24,8 @@ abbrev Bindings (β : Type v) := β → Prop
     source-level equality/inequality and any already defined domain conditions. -/
 structure Template (α : Type u) (β : Type v) where
   positive : β → List α
-  gateTrue : β → List α
-  gateFalse : β → List α
+  doubleNegative : β → List α
+  negative : β → List α
   filter : β → Prop
   head : β → α
 
@@ -36,8 +36,8 @@ def Bind (t : Template α β) (X : Atoms α) : Bindings β :=
   fun b => ∀ a, a ∈ t.positive b → X a
 
 def Enabled (t : Template α β) (z : Atoms α) (b : β) : Prop :=
-  (∀ a, a ∈ t.gateTrue b → z a) ∧
-  (∀ a, a ∈ t.gateFalse b → ¬ z a)
+  (∀ a, a ∈ t.doubleNegative b → z a) ∧
+  (∀ a, a ∈ t.negative b → ¬ z a)
 
 def Filter (t : Template α β) (R : Bindings β) : Bindings β :=
   fun b => R b ∧ t.filter b
@@ -168,8 +168,8 @@ def OmissionCertificate (t : Template α β) (z X : Atoms α)
   ∀ b, ¬ selected b →
     (∃ a, a ∈ t.positive b ∧ ¬ X a) ∨
     ¬ t.filter b ∨
-    (∃ a, a ∈ t.gateTrue b ∧ ¬ z a) ∨
-    (∃ a, a ∈ t.gateFalse b ∧ z a)
+    (∃ a, a ∈ t.doubleNegative b ∧ ¬ z a) ∨
+    (∃ a, a ∈ t.negative b ∧ z a)
 
 theorem omissions_cover (t : Template α β) (z X : Atoms α)
     (selected : Bindings β) (hcert : OmissionCertificate t z X selected) :
@@ -331,8 +331,8 @@ theorem lazy_stages_exact {ι : Type w} {β : ι → Type v}
     This template has the single instance `1 :- 0`. -/
 def SnapshotExample : Template Nat Unit where
   positive := fun _ => [0]
-  gateTrue := fun _ => []
-  gateFalse := fun _ => []
+  doubleNegative := fun _ => []
+  negative := fun _ => []
   filter := fun _ => True
   head := fun _ => 1
 

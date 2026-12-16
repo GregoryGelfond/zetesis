@@ -5,9 +5,10 @@ import Zetesis.RuleFactorization
 # Normalized rules as Ferraris formulas
 
 A normalized rule becomes an implication. Positive body atoms remain atoms;
-true gates become double negations; false gates become negations. A missing
-head becomes falsum. Body conjunctions follow the left-associated order of
-`zetesis-ferraris::normal::from_ground_program`, with truth for an empty body.
+atoms under `not not` become double negations; atoms under `not` become
+negations. A missing head becomes falsum. Body conjunctions follow the
+left-associated order of `zetesis-ferraris::normal::from_ground_program`, with
+truth for an empty body.
 
 The mathematical source has a propositional ground filter. `translate` retains
 exactly the rules whose filters hold. `Applicable` describes the already-filtered
@@ -37,8 +38,8 @@ def conjunction : List (Formula α) → Formula α
 
 def literals (r : Semantics.Rule α) : List (Formula α) :=
   r.positive.map Formula.atom ++
-    r.gateTrue.map (fun a => Neg (Neg (.atom a))) ++
-    r.gateFalse.map (fun a => Neg (.atom a))
+    r.doubleNegative.map (fun a => Neg (Neg (.atom a))) ++
+    r.negative.map (fun a => Neg (.atom a))
 
 def antecedent (r : Semantics.Rule α) : Formula α := conjunction (literals r)
 

@@ -23,7 +23,7 @@ open Semantics
 /-- An actual unconditional fact, not merely an atom in possible support. -/
 def Fact (P : Program α) (a : α) : Prop :=
   ∃ r ∈ P, r.head = some a ∧ r.positive = [] ∧
-    r.gateTrue = [] ∧ r.gateFalse = [] ∧ r.filter
+    r.doubleNegative = [] ∧ r.negative = [] ∧ r.filter
 
 /-- Every model of a frozen reduct contains each actual unconditional fact. -/
 theorem fact_in_model (P : Program α) (z M : Atoms α) (a : α)
@@ -43,9 +43,9 @@ theorem fact_in_model (P : Program α) (z M : Atoms α) (a : α)
 Every positive antecedent is an actual fact or a premise, and every true gate is
 a premise. This does not require all program constraints to have this form. -/
 def Witness (P : Program α) (premise : Atoms α) : Prop :=
-  ∃ r ∈ P, r.head = none ∧ r.filter ∧ r.gateFalse = [] ∧
+  ∃ r ∈ P, r.head = none ∧ r.filter ∧ r.negative = [] ∧
     (∀ a, a ∈ r.positive → Fact P a ∨ premise a) ∧
-    (∀ a, a ∈ r.gateTrue → premise a)
+    (∀ a, a ∈ r.doubleNegative → premise a)
 
 /-- No answer-set projection contains an entire certified conjunction.
 Actual facts belong to the answer set by closure. Contained gate premises then

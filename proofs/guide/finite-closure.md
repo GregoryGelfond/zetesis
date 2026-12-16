@@ -7,12 +7,12 @@ be finite. The result is reusable for finite ground normal programs.
 
 ## Input and execution
 
-A `Rule` holds an optional head, positive body atoms, true gates and false
-gates. Ground filters have already been discharged. Its `denote` operation
-constructs the existing `Semantics.Rule` with a true filter, and `program`
-maps the complete list. This is a finite input representation, not another
-definition of answer-set membership. Source grounding and filter evaluation
-are outside this module.
+A `Rule` holds an optional head, positive body atoms, atoms under `not not`
+and atoms under `not`. Ground filters have already been discharged. Its
+`denote` operation constructs the existing `Semantics.Rule` with a true filter,
+and `program` maps the complete list. This is a finite input representation,
+not another definition of answer-set membership. Source grounding and filter
+evaluation are outside this module.
 
 `step` reads gates only in the frozen seed. If a headed rule is enabled and
 its positive body holds, it inserts its head unless already present. `scan`

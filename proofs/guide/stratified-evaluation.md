@@ -6,10 +6,10 @@ least-consequence treatment of positive programs to rules whose default
 negation refers only to lower strata.
 
 Each atom has a natural-number rank. A producer's positive body atoms have rank
-at most that of its head. Its frozen gates have strictly smaller rank. Ordinary
-default negation uses the false gate; the statement also covers true gates
-under the same strict condition. Constraints produce no atoms and do not need
-a rank restriction.
+at most that of its head. The atoms it reads under negation have strictly
+smaller rank. Ordinary default negation is the list `negative`; the statement
+also covers the atoms under `not not` under the same strict condition.
+Constraints produce no atoms and do not need a rank restriction.
 
 Positive cycles may stay within a stratum. A negative dependency cannot do so.
 The condition is about complete rule dependencies, not the order in which rules

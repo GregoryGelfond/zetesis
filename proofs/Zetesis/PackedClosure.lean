@@ -156,8 +156,8 @@ theorem all_present_refines {size : Nat} (words : List (BitVec 32))
 
 /-- Both gate polarities read only the frozen words, never derived truth. -/
 def enabled {size : Nat} (rule : Rule (Fin size)) (frozen : List (BitVec 32)) : Bool :=
-  allPresent frozen rule.gateTrue &&
-    rule.gateFalse.all (fun atom => !Packing.read frozen atom.val)
+  allPresent frozen rule.doubleNegative &&
+    rule.negative.all (fun atom => !Packing.read frozen atom.val)
 
 /-- Both packed gate tests equal the existing finite frozen-gate decision. -/
 theorem enabled_refines {size : Nat} (rule : Rule (Fin size))

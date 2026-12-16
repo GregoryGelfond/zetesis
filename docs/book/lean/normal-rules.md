@@ -5,24 +5,25 @@ representations. They must agree on the fragment both represent.
 [`Zetesis.NormalFerraris`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/NormalFerraris.lean)
 proves that agreement between their independently defined answer-set predicates.
 
-## Translate a rule without changing its gates
+## Translate a rule part by part
 
 The translation uses the same atom type on both sides:
 
 | Normalized component | Formula |
 | --- | --- |
 | Positive body atom `a` | `a` |
-| Frozen true gate `a` | `not not a` |
-| Frozen false gate `a` | `not a` |
+| Double-negative body atom `a` | `not not a` |
+| Negative body atom `a` | `not a` |
 | Empty body | `⊥ → ⊥` |
 | Head atom `h` | `h` |
 | Constraint head | `⊥` |
 | Complete rule | `body → head` |
 
-The body places positive atoms first, followed by true and false gates, and
-combines its nonempty list with left-associated conjunction. The double
-negation on a true gate matters: it fixes that atom's gate truth at the outer
-candidate while positive antecedents remain conditions on the tested subset.
+The body places positive atoms first, followed by the double-negative and the
+negative atoms, and combines its nonempty list with left-associated
+conjunction. The double negation matters: it fixes that atom's truth at the
+outer candidate while positive antecedents remain conditions on the tested
+subset.
 
 `translate P` includes only rules whose ground filter holds. Because that filter
 is an arbitrary Lean proposition, this is a noncomputable denotation. It is not
@@ -67,9 +68,10 @@ imports `Zetesis.NormalFerraris` and opens `Semantics`. Its declarations below
 are included directly from the module checked by the Lean package.
 
 The [guided tour](../architecture/tour.md) uses `a :- not b. b :- not a.`.
-In a normalized rule, the fields are its optional head, positive body, frozen
-true gates, frozen false gates and ground filter. Both rules have empty positive
-bodies and discharged filters. This consumer chooses the interpretation `{a}`:
+In a normalized rule, the fields are its optional head, positive body, atoms
+under `not not`, atoms under `not` and ground filter. Both rules have empty
+positive bodies and discharged filters. This consumer chooses the
+interpretation `{a}`:
 
 ```lean
 {{#include ../../../proofs/Zetesis/Examples/Choices.lean:choices_program}}
@@ -114,6 +116,6 @@ Rust DAG construction, allocation behavior or WGSL evaluation. The independent
 normal-rule property test constructs this translation directly and compares
 formula membership against a least-reduct calculation over the original rules;
 the removed relational ground-program translators are no longer runtime APIs.
-The bridge covers normalized single-head rules and constraints, including true
-choice gates; it does not translate every source disjunction or aggregate into
-that fragment.
+The bridge covers normalized single-head rules and constraints, including a
+choice normalized to `a ← not not a`; it does not translate every source
+disjunction or aggregate into that fragment.

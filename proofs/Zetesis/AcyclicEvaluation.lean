@@ -25,8 +25,8 @@ Headless constraints are checked after evaluation and impose no rank condition. 
 def Ranked (P : Semantics.Program A) (rank : A → Nat) : Prop :=
   ∀ r ∈ P, ∀ a, r.head = some a →
     (∀ b ∈ r.positive, rank b < rank a) ∧
-    (∀ b ∈ r.gateTrue, rank b < rank a) ∧
-    (∀ b ∈ r.gateFalse, rank b < rank a)
+    (∀ b ∈ r.doubleNegative, rank b < rank a) ∧
+    (∀ b ∈ r.negative, rank b < rank a)
 
 /-- A strict dependency rank is also a valid stratification. -/
 theorem ranked_stratified (P : Semantics.Program A) (rank : A → Nat)
