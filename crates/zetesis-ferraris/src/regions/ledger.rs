@@ -220,7 +220,11 @@ impl LearningLimits {
     }
 
     /// Select Used conflict cores with an explicit per-event byte allowance.
-    /// This does not alter any attempt, work, width or sharing allowance.
+    /// This alters no other field. The work a tier may spend does change with
+    /// the mode: every Used attempt receives the whole `conflict_work`, so a
+    /// tier's captures are bounded by `conflict_attempts` times
+    /// `conflict_work` visits, where its Full and Minimized attempts share
+    /// one `conflict_work`.
     #[must_use]
     pub const fn with_used_conflict_cores(self, event_bytes: u64) -> Self {
         Self {

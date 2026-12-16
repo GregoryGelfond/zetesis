@@ -101,8 +101,11 @@ fn with_used_cores(mut config: SolveConfig, event_bytes: u64) -> SolveConfig {
 
 Direct Ferraris callers use
 `LearningLimits::with_used_conflict_cores(event_bytes)` on their chosen limits
-when creating `LearningOwner::theory`. The helper leaves attempt, work, width
-and sharing allowances unchanged. Zero is a disabled-capture control, not a
+when creating `LearningOwner::theory`. The helper changes no other field. The
+work a tier may spend does change with the mode: every Used attempt receives
+the whole `conflict_work`, so a tier's captures are bounded by
+`conflict_attempts` times `conflict_work` visits, where Full and Minimized
+attempts share one `conflict_work`. Zero is a disabled-capture control, not a
 recommended active budget. Disabling learning or the conflict source still
 prevents capture; selecting a mode does not override those controls.
 
