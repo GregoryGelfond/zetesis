@@ -258,7 +258,8 @@ pub enum Stopped {
 /// coverage and with the search's interruption; well-formed interruption
 /// and publication stop; published, verified and checked counts that agree
 /// with the records and with each other; an optimization reported optimal
-/// only after an exhausted search; and null or object statistics.
+/// always after an exhausted search, never after a search that was neither
+/// exhausted nor interrupted; and null or object statistics.
 ///
 /// Publication drains checked answers after the search stops, so when
 /// publication stopped, its stop is the one returned; otherwise the search's

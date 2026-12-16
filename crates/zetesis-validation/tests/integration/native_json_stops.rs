@@ -79,22 +79,30 @@ fn drained(search: &str, publication: &str) -> Json {
     outcome_with(document, "coverage", json!("unavailable"))
 }
 
+/// A document whose search ran to exhaustion and whose publication was
+/// then cancelled.
+fn published_all() -> Json {
+    let document = outcome_with(stopped_document(), "interruption", Json::Null);
+    let stop = json!({"phase": "observation", "code": "cancelled"});
+    let document = outcome_with(document, "publication_stop", stop);
+    let document = outcome_with(document, "completion", json!("exhausted"));
+    outcome_with(document, "coverage", json!("exhausted"))
+}
+
+/// `document` reporting an optimization, its optimum proved when `optimal`.
+fn optimizing(document: Json, optimal: bool) -> Json {
+    outcome_with(document, "optimization", json!({"optimal": optimal}))
+}
+
 // The stop that ended a run is the publication's when publication stopped,
-// since publication drains checked answers after the search stops.
+// since publication drains checked answers after the search stops. A
+// strict search can prove the optimum before the tie pass that follows it
+// is stopped.
 #[test]
 fn the_stop_that_ended_a_run_is_as_tabled() {
     let deadline = || native_json::Stopped::Deadline;
     let interrupted = |code: &str| native_json::Stopped::Interrupted { code: code.into() };
-    let published_all = outcome_with(
-        outcome_with(stopped_document(), "interruption", Json::Null),
-        "publication_stop",
-        json!({"phase": "observation", "code": "cancelled"}),
-    );
-    let published_all = outcome_with(
-        outcome_with(published_all, "completion", json!("exhausted")),
-        "coverage",
-        json!("exhausted"),
-    );
+    let prepared = json!({"kind": "prepared_objective", "code": "deadline", "detail": "d"});
     let rows = [
         ("search deadline", stopped_document(), deadline()),
         (
@@ -118,8 +126,33 @@ fn the_stop_that_ended_a_run_is_as_tabled() {
         ),
         (
             "publication cancelled after an exhausted search",
-            published_all,
+            published_all(),
             interrupted("cancelled"),
+        ),
+        (
+            "a tie pass's deadline after a proved optimum",
+            optimizing(stopped_document(), true),
+            deadline(),
+        ),
+        (
+            "a search deadline before an optimum is proved",
+            optimizing(stopped_document(), false),
+            deadline(),
+        ),
+        (
+            "publication cancelled after a tie pass with a proved optimum stopped",
+            optimizing(drained("deadline", "cancelled"), true),
+            interrupted("cancelled"),
+        ),
+        (
+            "publication cancelled after an exhausted search proved its optimum",
+            optimizing(published_all(), true),
+            interrupted("cancelled"),
+        ),
+        (
+            "a prepared objective's deadline",
+            stopped_with("interruption", prepared),
+            deadline(),
         ),
     ];
     for (row, document, expected) in rows {
@@ -276,8 +309,18 @@ fn stop_refusals() -> Vec<Refusal> {
 fn count_refusals() -> Vec<Refusal> {
     use Issue::{Contradiction, MalformedField, MissingField};
     let records = document_with(stopped_document(), "models", json!({}));
-    let optimal = json!({"optimal": true});
     let undrained = uncounted(drained("work_limit", "deadline"));
+    // A search that stopped at its requested models was neither exhausted
+    // nor interrupted, so it proved no optimum.
+    let requested = outcome_with(
+        outcome_with(
+            stopped_with("interruption", Json::Null),
+            "completion",
+            json!("requested_models"),
+        ),
+        "publication_stop",
+        publication_stop("deadline"),
+    );
     vec![
         ("records not an array", records, MalformedField),
         (
@@ -321,8 +364,13 @@ fn count_refusals() -> Vec<Refusal> {
             MissingField,
         ),
         (
-            "an optimum of an interrupted search",
-            stopped_with("optimization", optimal),
+            "an exhausted search's unproved optimum",
+            optimizing(published_all(), false),
+            Contradiction,
+        ),
+        (
+            "a proved optimum of a search stopped at its requested models",
+            optimizing(requested, true),
             Contradiction,
         ),
     ]

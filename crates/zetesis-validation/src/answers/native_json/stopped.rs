@@ -14,8 +14,8 @@ const PUBLICATION_PHASES: [&str; 3] = ["observation", "encoding", "record_prepar
 /// The codes of a cooperative publication stop.
 const PUBLICATION_CODES: [&str; 2] = ["cancelled", "deadline"];
 
-/// The stages of the search an interruption names.
-const INTERRUPTION_KINDS: [&str; 8] = [
+/// The stages of the search an interruption names, as zetesis spells them.
+const INTERRUPTION_KINDS: [&str; 9] = [
     "preparation",
     "oracle",
     "countermodel",
@@ -23,6 +23,7 @@ const INTERRUPTION_KINDS: [&str; 8] = [
     "answer_reconstruction",
     "model_construction",
     "objective",
+    "prepared_objective",
     "incumbent",
 ];
 
@@ -43,7 +44,7 @@ fn ending_stop(document: &Json) -> Result<&str, Error> {
     let completion = completion(outcome)?;
     let search = interruption(outcome, completion, publication.is_some())?;
     counts(document)?;
-    optimization(outcome, completion)?;
+    optimization(outcome, completion, search.is_some())?;
     statistics(document)?;
     // Publication drains checked answers after the search stops, so a
     // publication stop is the one that ended the run.
@@ -208,20 +209,24 @@ fn progress(outcome: &Json, field: &'static str) -> Result<Option<u64>, Error> {
     }
 }
 
-/// An optimization is reported optimal exactly when the search was exhausted.
-fn optimization(outcome: &Json, completion: &Json) -> Result<(), Error> {
+/// An exhausted search proved its optimum. An interrupted one may have: a
+/// strict search can prove it before the tie pass that follows is stopped.
+/// Any other search proved none.
+fn optimization(outcome: &Json, completion: &Json, interrupted: bool) -> Result<(), Error> {
     let optimization = outcome
         .get("optimization")
         .ok_or_else(|| invalid(Issue::MissingField, "native optimization field"))?;
-    if optimization.is_null()
-        || optimization["optimal"].as_bool() == Some(completion == "exhausted")
-    {
-        Ok(())
-    } else {
-        Err(invalid(
+    if optimization.is_null() {
+        return Ok(());
+    }
+    let exhausted = completion == "exhausted";
+    match optimization["optimal"].as_bool() {
+        Some(true) if exhausted || interrupted => Ok(()),
+        Some(false) if !exhausted => Ok(()),
+        _ => Err(invalid(
             Issue::Contradiction,
             "native optimization contradicts completion",
-        ))
+        )),
     }
 }
 

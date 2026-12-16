@@ -293,10 +293,22 @@ fn zetesis_stops_are_read_as_tabled() {
         "publication_stop": {"phase": "encoding", "code": "deadline"},
         "completion": null, "coverage": "unavailable"
     }));
+    let prepared =
+        serde_json::json!({"kind": "prepared_objective", "code": "deadline", "detail": "d"});
     let rows = [
         (
             "a search deadline",
             ZETESIS_DEADLINE.to_vec(),
+            deadline.clone(),
+        ),
+        (
+            "a tie pass's deadline after a proved optimum",
+            stop_document(&serde_json::json!({"optimization": {"optimal": true}})),
+            deadline.clone(),
+        ),
+        (
+            "a prepared objective's deadline",
+            stop_document(&serde_json::json!({ "interruption": prepared })),
             deadline.clone(),
         ),
         (

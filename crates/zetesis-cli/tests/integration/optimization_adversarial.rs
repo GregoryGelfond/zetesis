@@ -3,6 +3,7 @@
 
 use zetesis_algebra::Cancellation;
 use zetesis_cli::{Completion, Interruption, OptimizationStop, PublicationConfig, Report};
+use zetesis_validation::answers::{Limits, native_json};
 
 /// One worker: the exact charges these tests compare are the scalar walk's,
 /// whose first leaf is the same on every run.
@@ -123,16 +124,23 @@ fn a_strict_bound_prunes_the_ties_a_display_limit_would_discard() {
     assert!(output.contains("OPTIMUM FOUND"));
 }
 
-#[test]
-fn partial_prepared_score_preserves_the_incumbent() {
-    let source = "{a}. #minimize {0@0,k:a}.";
+/// A program whose second candidate's prepared score can be cut short.
+const PREPARED: &str = "{a}. #minimize {0@0,k:a}.";
+
+/// The objective work of [`PREPARED`]'s first verified incumbent.
+fn first_incumbent_work() -> u64 {
     let mut first_only = options();
     first_only.solve.max_candidates = 1;
-    let (prefix, _) = solve(source, &first_only);
-    let first_work = prefix.optimization.expect("first verified incumbent").work;
+    let (prefix, _) = solve(PREPARED, &first_only);
+    prefix.optimization.expect("first verified incumbent").work
+}
+
+#[test]
+fn partial_prepared_score_preserves_the_incumbent() {
+    let first_work = first_incumbent_work();
     let mut limited = options();
     limited.solve.max_objective_work = first_work + 1;
-    let (report, output) = solve(source, &limited);
+    let (report, output) = solve(PREPARED, &limited);
     assert_incomplete(&report, &output);
     let Some(Interruption::PreparedObjective(error)) = &report.interruption else {
         panic!(
@@ -150,6 +158,22 @@ fn partial_prepared_score_preserves_the_incumbent() {
     assert_eq!(retained.scored_models, 1);
     assert_eq!(retained.tied_models, 1);
     assert_eq!(retained.work, first_work + error.work());
+}
+
+// The bench reads the document of a stopped run through this reader.
+#[test]
+fn a_partial_prepared_score_document_is_read_as_its_stop() {
+    let serial = crate::support::options::serial(&[]);
+    let mut limited = PublicationConfig::from(&serial);
+    limited.solve.max_objective_work = first_incumbent_work() + 1;
+    let document = crate::support::prepared::json(PREPARED, &serial, &limited);
+    let stop = native_json::stopped(&document, Limits::default());
+    assert_eq!(
+        stop.unwrap(),
+        native_json::Stopped::Interrupted {
+            code: "work_limit".into()
+        }
+    );
 }
 
 #[test]
