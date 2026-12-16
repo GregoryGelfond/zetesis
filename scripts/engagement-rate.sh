@@ -220,7 +220,11 @@ while [ "$round" -le "$rounds" ]; do
                 --threads "$threads" --json --stats --time-limit "$time_limit" \
                 < /dev/null > "$out/run.json" 2> "$out/run.err"
             status=$?
-            if ! jq -c --arg case "$case_line" --argjson workers "$w" \
+            # jq reads an empty document as no input and writes nothing, so
+            # a run that wrote none, such as one a signal ended, takes the
+            # fallback receipt below.
+            if ! [ -s "$out/run.json" ] ||
+                ! jq -c --arg case "$case_line" --argjson workers "$w" \
                 --argjson threads "$threads" --argjson round "$round" \
                 --argjson exit "$status" -f "$tooling/walk.jq" "$out/run.json" \
                 >> "$out/walks.jsonl" 2> /dev/null; then
