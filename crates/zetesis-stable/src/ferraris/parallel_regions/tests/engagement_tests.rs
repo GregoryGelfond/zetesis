@@ -538,18 +538,7 @@ fn handoff(
         let mut entry = None;
         let model = search
             .propose_with(&index, certificate, false, &mut budget, &mut |_, _| {
-                let now = (
-                    Live::read(&shared.live.regions),
-                    Live::read(&shared.live.leaves),
-                );
-                let (regions, leaves) = *entry.get_or_insert(now);
-                let passed = now.0 > regions
-                    && (!refuted || now.1 > leaves)
-                    && shared.frontier.queue(0).len() > 1;
-                if passed {
-                    frontier.set(Some(shared.frontier.queue(0).len()));
-                }
-                passed
+                stepped_past(&shared, &mut entry, refuted, &frontier)
             })
             .unwrap();
         if matches!(search.record, WalkRecord::Engaged { .. }) {
@@ -587,6 +576,29 @@ fn handoff(
         (spent.work, spent.decisions)
     );
     (search, models)
+}
+
+/// `handoff`'s threshold test: true once the walk has visited a region (and,
+/// when `refuted`, a leaf) since the test's first ask, whose counts `entry`
+/// keeps, while deque 0 holds more than one region, whose count `frontier`
+/// then keeps.
+fn stepped_past(
+    shared: &Shared,
+    entry: &mut Option<(u64, u64)>,
+    refuted: bool,
+    frontier: &Cell<Option<usize>>,
+) -> bool {
+    let now = (
+        Live::read(&shared.live.regions),
+        Live::read(&shared.live.leaves),
+    );
+    let (regions, leaves) = *entry.get_or_insert(now);
+    let passed =
+        now.0 > regions && (!refuted || now.1 > leaves) && shared.frontier.queue(0).len() > 1;
+    if passed {
+        frontier.set(Some(shared.frontier.queue(0).len()));
+    }
+    passed
 }
 
 #[test]

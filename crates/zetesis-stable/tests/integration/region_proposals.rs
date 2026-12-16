@@ -132,18 +132,7 @@ fn shared_indexes_preserve_non_tight_answer_families() {
         let actual = native.statistics();
         let workers_record = actual.regions.unwrap().workers.unwrap();
         assert_eq!(workers_record.query_division.division, division);
-        let record = workers_record.engagement;
-        match engagement {
-            Engagement::Immediate => assert!(
-                matches!(record, RegionWalkEngagement::Engaged { launched, .. } if launched == workers),
-                "{record:?}"
-            ),
-            Engagement::Never => assert!(
-                matches!(record, RegionWalkEngagement::Unengaged { .. }),
-                "{record:?}"
-            ),
-            _ => unreachable!("the fixture selects immediate or never engagement"),
-        }
+        assert_engaged_as_selected(engagement, workers_record.engagement, workers);
         assert_eq!(actual.countermodel_queries, reference.countermodel_queries);
         assert_eq!(actual.countermodels, reference.countermodels);
         if engagement == Engagement::Immediate && division == QueryDivision::WhenIdle {
@@ -186,6 +175,26 @@ fn shared_indexes_preserve_non_tight_answer_families() {
                 assert_eq!(search.batch_statistics().residuals, actual.candidates);
             }
         }
+    }
+}
+
+/// A walk engaged as its fixture selected: every worker launched when
+/// immediate, none when never.
+fn assert_engaged_as_selected(
+    engagement: Engagement,
+    record: RegionWalkEngagement,
+    workers: usize,
+) {
+    match engagement {
+        Engagement::Immediate => assert!(
+            matches!(record, RegionWalkEngagement::Engaged { launched, .. } if launched == workers),
+            "{record:?}"
+        ),
+        Engagement::Never => assert!(
+            matches!(record, RegionWalkEngagement::Unengaged { .. }),
+            "{record:?}"
+        ),
+        _ => unreachable!("the fixture selects immediate or never engagement"),
     }
 }
 
