@@ -4,12 +4,10 @@
 
 use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::AtomicBool;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use zetesis_bench::config::Configuration;
-use zetesis_bench::measure::{self, Error};
+use zetesis_bench::measure::Error;
 use zetesis_bench::report::{Report, Solver};
 use zetesis_validation::selected::{self, MAX_EXECUTABLE_BYTES};
 
@@ -125,11 +123,16 @@ fn an_executable_over_the_executable_bytes_is_refused_before_the_run() {
 }
 
 // A report's paths are UTF-8, so a path that is not is refused before the
-// run rather than lost when the report is written.
+// run rather than lost when the report is written. APFS refuses a name that
+// is not UTF-8, so macOS cannot make the path.
+#[cfg(not(target_os = "macos"))]
 #[test]
-#[cfg_attr(target_os = "macos", ignore = "APFS refuses a name that is not UTF-8")]
 fn an_executable_whose_path_is_not_utf8_is_refused_before_the_run() {
     use std::os::unix::ffi::OsStrExt as _;
+    use std::sync::atomic::AtomicBool;
+    use zetesis_bench::config::Configuration;
+    use zetesis_bench::measure;
+
     let repository = Repository::standard();
     let name = std::ffi::OsStr::from_bytes(b"bin-\xff");
     let directory = repository.root().join(name);
