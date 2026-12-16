@@ -104,8 +104,11 @@ In 0.9.0 a parallel region walk started its workers once it had run, in wall
 time since it began, for the delay its `Engagement` selected, the caller's
 time between pulls included, so where a walk engaged depended on the host's
 speed and load. It now starts them once its coordinator's charged search
-work reaches a threshold, and no clock decides when. The entries below are
-the public changes this makes.
+work reaches a threshold, and no clock decides when. A worker's subset
+query under `QueryDivision::WhenIdle` is likewise published, while another
+worker is idle, once its worker has charged one worker's share of that
+threshold since the query's first narrowing, with no change of signature.
+The entries below are the public changes this makes.
 
 #### `Engagement::After(Duration)` is replaced by `Engagement::AfterWork(u64)`
 

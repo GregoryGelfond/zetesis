@@ -680,8 +680,7 @@ impl StableModels {
     /// the clock is read to report, not to decide: a parallel region walk
     /// reads it around each coordinator pull and at engagement for its
     /// engagement record, and the small leaf times its searches for its own
-    /// counters. A region worker's query still reads it to decide its
-    /// publication. A walk's timing is fixed when the walk begins.
+    /// counters. A walk's timing is fixed when the walk begins.
     pub fn enable_phase_timing(&mut self) {
         self.statistics.phase_timings.get_or_insert_default();
     }

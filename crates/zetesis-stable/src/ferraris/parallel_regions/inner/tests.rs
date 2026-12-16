@@ -9,6 +9,7 @@
 
 use std::num::NonZeroUsize;
 use std::sync::mpsc::sync_channel;
+use std::time::{Duration, Instant};
 
 use zetesis_ferraris::{AdmissionLimits, FormulaParts, Narrower, Node, Region, Theory};
 
@@ -364,35 +365,49 @@ fn a_query_waits_for_an_idle_worker_before_it_publishes() {
     assert_eq!(search.query_division().published, 0);
 }
 
-#[test]
-fn a_query_publishes_to_a_worker_idle_at_the_gate_after_its_delay() {
-    let theory = saturation(9, &every_clause(9));
-    let (search, original) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
-    // Stand in for a worker waiting at the gate, as it registers there.
+/// The work a worker's party has charged at its query's first ask. Not zero,
+/// so that publication work counted from zero, not from that ask, would show.
+const FIRST_ASK: u64 = 5_000;
+
+/// Stand in for a worker waiting at the gate, as it registers there.
+fn idle_at_the_gate(search: &ParallelRegions) {
     search
         .shared
         .frontier
         .termination
         .idle_waiters
         .fetch_add(1, Ordering::Relaxed);
+}
+
+#[test]
+fn a_query_is_not_due_before_its_publication_work() {
+    let theory = saturation(9, &every_clause(9));
+    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
+    idle_at_the_gate(&search);
     let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    assert!(!publication.due(0), "the query has not run for its delay");
-    // The query started at that first reading, before this instant.
-    let asked = Instant::now();
-    while asked.elapsed() < INNER_DELAY {
-        std::hint::spin_loop();
-    }
-    assert!(publication.due(0));
-    search
-        .shared
-        .frontier
-        .termination
-        .idle_waiters
-        .fetch_sub(1, Ordering::Relaxed);
-    assert!(!publication.due(0), "no worker is idle");
-    // The whole walk under this division still decides the candidate.
-    let (stepped, _) = step_worker_0(&search, &original);
-    assert!(matches!(stepped, Stepped::Resolved(Some(_))));
+    assert!(!publication.due(FIRST_ASK));
+    assert!(!publication.due(FIRST_ASK + PUBLICATION_WORK - 1));
+}
+
+#[test]
+fn a_query_is_due_to_an_idle_worker_after_its_publication_work() {
+    let theory = saturation(9, &every_clause(9));
+    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
+    idle_at_the_gate(&search);
+    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
+    // The first ask, before the query's first narrowing.
+    publication.due(FIRST_ASK);
+    assert!(publication.due(FIRST_ASK + PUBLICATION_WORK));
+}
+
+#[test]
+fn a_query_is_not_due_while_no_worker_is_idle() {
+    let theory = saturation(9, &every_clause(9));
+    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
+    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
+    // The first ask, before the query's first narrowing.
+    publication.due(FIRST_ASK);
+    assert!(!publication.due(FIRST_ASK + PUBLICATION_WORK));
 }
 
 #[test]

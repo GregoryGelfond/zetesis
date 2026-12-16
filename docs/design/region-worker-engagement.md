@@ -20,6 +20,7 @@ Paths are under `crates/zetesis-stable/src/ferraris/` unless another root is nam
 |---|---|
 | The coordinator-first walk, its record, the engagement operation, the retained coordinator state, the public API, the CLI's record, documentation and tests | Implemented |
 | The engagement threshold by the coordinator's charged work, and the coordinator's query published at the threshold before a narrowing | Implemented |
+| A worker's query published by its worker's charged work | Implemented |
 | The provisional threshold, 3,000 work per worker, with its records | Implemented; M1 replaces the value |
 | Revisions to statements and tests the coordinator phase affects | Partly implemented; remaining sweep in Open review items |
 | The measurement protocol M1–M6 and the acceptance (M5) | Open |
@@ -257,6 +258,34 @@ engagement decision reproducible, not the order in which answers arrive.
   `Unengaged` and `Engaged` carry the coordinator's charged `work`) and `engagement_work: Option<u64>`, `None` for a
   walk that never engages. The CLI writes each state's keys through one record, with `engagement_work` `null` in JSON
   and `never` in the human line for such a walk, and the coordinator's work as `coordinator_work`.
+
+### A worker's query publication
+
+A worker that decides a leaf asks, before each narrowing of the leaf's proper-subset query, whether to publish the
+query for idle workers to serve (`QueryDivision::WhenIdle`, the default). The first rule read the clock, and no design
+argued for it: the query was due once it had run for the per-worker engagement cost `c` since its first narrowing,
+while another worker waited idle. The query is now due once its worker has charged `k` search work since the query's
+first ask, before its first narrowing, while another worker waits idle at the gate.
+
+- **The unit is the worker's charged search work.** The decision is the worker's, and the budget already keeps the
+  worker's account and charges each narrowing to it; the query reads that account at each ask. For a given query the
+  publication point is therefore the same on every run, while whether a worker is idle at the gate still depends on the
+  schedule.
+- **The threshold is `k`,** one worker's engagement work (`PUBLICATION_WORK` in `parallel_regions/inner.rs`). The
+  argument for the clock rule was a rent-or-buy bound: publishing copies the candidate's node truth and atoms and moves
+  at most `|M| + 1` pending regions, which costs less than a thread's start, so a query that has run for a thread's
+  start has spent about what its publication costs, or more. `k` is that start in work at the walk's calibrated rate,
+  so the same argument holds in work, and one constant and one calibration serve both decisions.
+- **Counting narrowings since the first ask,** with a threshold of one, publishes at the second ask. It guards nothing
+  on a query whose narrowings are cheap, where a publication and a wake cost more than the narrowings saved, and it
+  adds a second unit with no calibration of its own. It is not adopted. On two 2QBF programs at one thread, the search
+  work outside candidate reading, divided by the reduct regions, is about 5,800 and 11,600 work per narrowing, more
+  than `k`, so the work rule publishes at the second ask there, as the clock rule did with narrowings of 43 to 62 µs
+  against its 20 µs.
+- The idle count the rule reads is unchanged. A waiter counts as idle only during its timed wait, which is a separate
+  question; the wait only bounds how long a worker sleeps.
+- `k` is calibrated on the coordinator's rate, not on a worker's rate inside its subset queries, and is provisional
+  with it.
 
 ### What the coordinator retains between pulls
 
@@ -528,6 +557,8 @@ observation records, the engagement cost and the coordinator's work rate.
    and before each narrowing of a leaf query, so a step or a narrowing in progress can postpone engagement. No clock is
    read on the path to the decision; clock reads only report. Completion-time overhead is measured by M5, not
    guaranteed by the threshold alone.
+9. A worker's subset query is published by its worker's charged search work: `k` since the query's first ask, while
+   another worker waits idle.
 
 ## Open review items
 

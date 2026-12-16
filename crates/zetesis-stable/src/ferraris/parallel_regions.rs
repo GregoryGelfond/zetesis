@@ -111,20 +111,15 @@ const IDLE_WAIT: Duration = Duration::from_millis(1);
 /// Models the workers may have sent and the enumeration not yet taken:
 /// sixteen per configured worker.
 const CHANNEL_SLACK: usize = 16;
-/// The wall cost of engaging one region worker on the reference host: its
-/// thread's start, idle spinning and wakes, and its join, on a walk too short
-/// to use it. A worker's query publishes once it has run this long. Its
-/// measurement is recorded in the repository's observation records, "The
-/// region workers' engagement cost"
-/// (`docs/book/reference/observations/README.md`).
-const ENGAGEMENT_COST_PER_WORKER: Duration = Duration::from_micros(20);
 /// The search work the coordinator charges, at its median rate near
 /// engagement on the reference host, in the wall time engaging one region
-/// worker costs there. The default engagement threshold is this times the
-/// configured workers. Provisional until the engagement design's measurement
-/// replaces it; its sources are the observation records "The region workers'
-/// engagement cost" and "The coordinator's work rate near engagement"
-/// (`docs/book/reference/observations/README.md`).
+/// worker costs there: its thread's start, idle spinning and wakes, and its
+/// join, on a walk too short to use it. The default engagement threshold is
+/// this times the configured workers, and a worker's query publishes once it
+/// has charged this much. Provisional until the engagement design's
+/// measurement replaces it; its sources are the observation records "The
+/// region workers' engagement cost" and "The coordinator's work rate near
+/// engagement" (`docs/book/reference/observations/README.md`).
 const ENGAGEMENT_WORK_PER_WORKER: u64 = 3_000;
 
 /// When a parallel region walk starts its workers.
@@ -193,9 +188,10 @@ impl Engagement {
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum QueryDivision {
-    /// A worker's query is published once it has run, since its first
-    /// narrowing, for the measured wall cost of engaging one worker while
-    /// another worker waits idle.
+    /// A worker's query is published once it has charged, since its first
+    /// narrowing, the search work engaging one worker costs
+    /// ([`Engagement::AfterStartCost`]'s `k`), while another worker waits
+    /// idle.
     #[default]
     WhenIdle,
     /// Every worker's query is published before its first narrowing, whether

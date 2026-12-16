@@ -62,7 +62,9 @@ Notable changes by release. Versions follow Semantic Versioning.
   configured worker by default, in place of a delay of wall time. The
   caller's time between pulls no longer counts. The coordinator's subset
   query is published for the workers once that work reaches the threshold,
-  checked before each narrowing.
+  checked before each narrowing, and a worker's once the worker has charged
+  3,000 work since the query's first narrowing while another worker is idle,
+  in place of 20 µs.
 - An interrupted optimization run now prints its incumbent model.
 
 ## 0.9.0 — 2026-11-30
