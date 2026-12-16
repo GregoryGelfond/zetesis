@@ -383,10 +383,11 @@ fn a_run_cancelled_before_it_starts_runs_nothing() {
 // so a run file of the most rounds it can state is cancelled before its
 // first process at once. The run has its own thread: a plan held whole
 // fails this test by the time it takes, not by the memory it would take
-// if the test waited.
+// if the test waited. One case and one system keep the plan's `u32::MAX`
+// processes a `usize` on a 32-bit target.
 #[test]
 fn a_run_of_the_most_rounds_is_cancelled_at_once() {
-    let repository = Repository::standard();
+    let repository = Repository::one_case();
     repository.system("s", "exit 0");
     let file = run_file(&format!("rounds = {}", u32::MAX), &[("s", "none")]);
     let (sender, receiver) = std::sync::mpsc::channel();
@@ -400,7 +401,7 @@ fn a_run_of_the_most_rounds_is_cancelled_at_once() {
     let ran = receiver
         .recv_timeout(Duration::from_secs(2))
         .expect("the cancelled run returns at once");
-    let planned = 2 * usize::try_from(u32::MAX).unwrap();
+    let planned = usize::try_from(u32::MAX).unwrap();
     assert_eq!(ran.unwrap(), (RunStatus::Cancelled, 0, planned));
 }
 

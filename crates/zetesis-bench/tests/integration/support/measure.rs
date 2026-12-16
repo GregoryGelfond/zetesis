@@ -69,6 +69,17 @@ impl Repository {
         Self::new(60, 1 << 20)
     }
 
+    /// [`Repository::standard`], its batch `b` cut to the one case `t/a`.
+    pub(crate) fn one_case() -> Self {
+        let repository = Self::standard();
+        let path = repository.root().join("corpus/batches/b.json");
+        let mut batch: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        batch["ids"] = serde_json::json!(["t/a"]);
+        std::fs::write(&path, batch.to_string()).unwrap();
+        repository
+    }
+
     pub(crate) fn root(&self) -> &Path {
         self.directory.path()
     }
