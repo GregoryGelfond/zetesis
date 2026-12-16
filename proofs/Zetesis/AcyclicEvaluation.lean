@@ -32,8 +32,8 @@ def Ranked (P : Semantics.Program A) (rank : A → Nat) : Prop :=
 theorem ranked_stratified (P : Semantics.Program A) (rank : A → Nat)
     (ranked : Ranked P rank) : StratifiedEvaluation.Stratified P rank := by
   intro r member a head
-  obtain ⟨positive, gates⟩ := ranked r member a head
-  exact ⟨fun b present => Nat.le_of_lt (positive b present), gates⟩
+  obtain ⟨positive, underNegation⟩ := ranked r member a head
+  exact ⟨fun b present => Nat.le_of_lt (positive b present), underNegation⟩
 
 /-- Publish every producer at the next rank from the already completed prefix.
 All rules with a head at that rank contribute before the next rank begins. -/
@@ -43,8 +43,8 @@ def scan (P : Semantics.Program A) (rank : A → Nat) : Nat → Atoms A
       rank a = n ∧ Semantics.Consequence P (scan P rank n) (scan P rank n) a
 
 /-- Agreement below the producer's rank determines its entire consequence
-test, including negative gates. Transfer the same producing rule and all its
-body witnesses in each direction. -/
+test, including the atoms under negation. Transfer the same producing rule and
+all its body witnesses in each direction. -/
 theorem consequence_agrees (P : Semantics.Program A) (rank : A → Nat)
     (ranked : Ranked P rank) (n : Nat) (X Y : Atoms A)
     (agree : StratifiedEvaluation.AgreeBelow rank n X Y) (a : A)
@@ -53,20 +53,20 @@ theorem consequence_agrees (P : Semantics.Program A) (rank : A → Nat)
   have transfer (U V : Atoms A)
       (same : StratifiedEvaluation.AgreeBelow rank n U V) :
       Semantics.Consequence P U U a → Semantics.Consequence P V V a := by
-    rintro ⟨r, member, head, filter, gates, body⟩
-    obtain ⟨positive_rank, true_rank, false_rank⟩ := ranked r member a head
+    rintro ⟨r, member, head, filter, kept, body⟩
+    obtain ⟨positive_rank, double_negative_rank, negative_rank⟩ := ranked r member a head
     have positive : Semantics.Body r V := by
       intro b present
       have lower : rank b < n := at_rank ▸ positive_rank b present
       exact (same b lower).mp (body b present)
-    have frozen : Semantics.Gate r V := by
+    have frozen : Semantics.Remains r V := by
       constructor
       · intro b present
-        have lower : rank b < n := at_rank ▸ true_rank b present
-        exact (same b lower).mp (gates.1 b present)
+        have lower : rank b < n := at_rank ▸ double_negative_rank b present
+        exact (same b lower).mp (kept.1 b present)
       · intro b present holds
-        have lower : rank b < n := at_rank ▸ false_rank b present
-        exact gates.2 b present ((same b lower).mpr holds)
+        have lower : rank b < n := at_rank ▸ negative_rank b present
+        exact kept.2 b present ((same b lower).mpr holds)
     exact ⟨r, member, head, filter, frozen, positive⟩
   exact ⟨transfer X Y agree, transfer Y X (fun b lower => (agree b lower).symm)⟩
 

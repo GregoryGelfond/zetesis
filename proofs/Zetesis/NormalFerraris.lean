@@ -99,25 +99,25 @@ theorem reduct_conjunction (M J : Atoms α) (formulas : List (Formula α)) :
   | nil => simp [conjunction, truth, Reduct, Satisfies]
   | cons first rest => simp [conjunction, reduct_fold]
 
-/-- The original body evaluates positive atoms and both gate polarities at M. -/
+/-- The original body reads its positive atoms and its atoms under negation at M. -/
 theorem satisfies_antecedent (r : Semantics.Rule α) (M : Atoms α) :
-    Satisfies M (antecedent r) ↔ Semantics.Body r M ∧ Semantics.Gate r M := by
+    Satisfies M (antecedent r) ↔ Semantics.Body r M ∧ Semantics.Remains r M := by
   simp only [antecedent, satisfies_conjunction, literals, List.forall_mem_append,
     List.forall_mem_map, double_neg_satisfies]
-  simp only [Ferraris.Neg, Satisfies, Semantics.Body, Semantics.Gate, and_assoc]
+  simp only [Ferraris.Neg, Satisfies, Semantics.Body, Semantics.Remains, and_assoc]
 
-/-- A frozen body reads positive atoms at J and both gate polarities at M.
+/-- A frozen body reads positive atoms at J and the atoms under negation at M.
     Positive atom reducts simplify to J precisely under the subset hypothesis. -/
 theorem reduct_antecedent (r : Semantics.Rule α) (M J : Atoms α) (hsub : Sub J M) :
     Satisfies J (Reduct M (antecedent r)) ↔
-      Semantics.Body r J ∧ Semantics.Gate r M := by
+      Semantics.Body r J ∧ Semantics.Remains r M := by
   have atom_at_subset : ∀ a, Satisfies J (Reduct M (.atom a)) ↔ J a := by
     intro a
     rw [atom_reduct]
     exact ⟨And.right, fun present => ⟨hsub a present, present⟩⟩
   simp only [antecedent, reduct_conjunction, literals, List.forall_mem_append,
     List.forall_mem_map, atom_at_subset,
-    double_neg_atom_reduct, neg_atom_reduct, Semantics.Body, Semantics.Gate, and_assoc]
+    double_neg_atom_reduct, neg_atom_reduct, Semantics.Body, Semantics.Remains, and_assoc]
 
 /-- An atomic head asserts its atom; a constraint's falsum head is never true. -/
 theorem satisfies_head (h : Option α) (M : Atoms α) :
@@ -137,42 +137,43 @@ theorem reduct_head (h : Option α) (M J : Atoms α) (hsub : Sub J M) :
 /-- Original rule satisfaction is the normalized rule implication at M. -/
 theorem satisfies_rule (r : Semantics.Rule α) (M : Atoms α) :
     Satisfies M (rule r) ↔
-      (Semantics.Body r M → Semantics.Gate r M → HeadHolds M r.head) := by
+      (Semantics.Body r M → Semantics.Remains r M → HeadHolds M r.head) := by
   simp only [rule, Satisfies, satisfies_antecedent, satisfies_head]
-  exact ⟨fun satisfies body gate => satisfies ⟨body, gate⟩,
-    fun satisfies ⟨body, gate⟩ => satisfies body gate⟩
+  exact ⟨fun satisfies body kept => satisfies ⟨body, kept⟩,
+    fun satisfies ⟨body, kept⟩ => satisfies body kept⟩
 
 /-- A Ferraris rule reduct retains its original M-truth, then imposes the
     normalized frozen implication on J. The original-truth conjunct is essential. -/
 theorem reduct_rule (r : Semantics.Rule α) (M J : Atoms α) (hsub : Sub J M) :
     Satisfies J (Reduct M (rule r)) ↔
       Satisfies M (rule r) ∧
-        (Semantics.Body r J → Semantics.Gate r M → HeadHolds J r.head) := by
+        (Semantics.Body r J → Semantics.Remains r M → HeadHolds J r.head) := by
   rw [rule, RuleFactorization.reduct_imp, reduct_antecedent r M J hsub,
     reduct_head r.head M J hsub]
   exact and_congr Iff.rfl
-    ⟨fun satisfies body gate => satisfies ⟨body, gate⟩,
-      fun satisfies ⟨body, gate⟩ => satisfies body gate⟩
+    ⟨fun satisfies body kept => satisfies ⟨body, kept⟩,
+      fun satisfies ⟨body, kept⟩ => satisfies body kept⟩
 
-/-- Closure and constraints together say that every applicable gated rule's
-    positive body entails its head. This includes the headless case explicitly. -/
+/-- Closure and constraints together say that, for every applicable rule that
+    remains in the reduct, the positive body entails the head. This includes the
+    headless case explicitly. -/
 theorem reduct_model_iff_rules (P : Semantics.Program α) (M J : Atoms α) :
     Semantics.ReductModel P M J ↔
-      ∀ r ∈ P, r.filter → Semantics.Body r J → Semantics.Gate r M → HeadHolds J r.head := by
+      ∀ r ∈ P, r.filter → Semantics.Body r J → Semantics.Remains r M → HeadHolds J r.head := by
   constructor
-  · intro model r member filter body gate
+  · intro model r member filter body kept
     cases head_case : r.head with
-    | none => exact model.2 r member head_case filter gate body
+    | none => exact model.2 r member head_case filter kept body
     | some a =>
-      exact model.1 a ⟨r, member, head_case, filter, gate, body⟩
+      exact model.1 a ⟨r, member, head_case, filter, kept, body⟩
   · intro rules
     have closure : Closed (Semantics.Consequence P M) J := by
       intro a consequence
-      obtain ⟨r, member, head_case, filter, gate, body⟩ := consequence
-      simpa only [head_case, HeadHolds] using rules r member filter body gate
+      obtain ⟨r, member, head_case, filter, kept, body⟩ := consequence
+      simpa only [head_case, HeadHolds] using rules r member filter body kept
     have constraints : Semantics.ConstraintsOK P M J := by
-      intro r member head_case filter gate body
-      simpa only [head_case, HeadHolds] using rules r member filter body gate
+      intro r member head_case filter kept body
+      simpa only [head_case, HeadHolds] using rules r member filter body kept
     exact ⟨closure, constraints⟩
 
 /-- A translated root comes from a source rule whose ground filter holds. -/
@@ -242,11 +243,11 @@ theorem models_frozen_translate (P : Semantics.Program α) (M J : Atoms α)
   constructor
   · intro rules
     have original : ∀ r ∈ P, r.filter →
-        Semantics.Body r M → Semantics.Gate r M → HeadHolds M r.head := by
+        Semantics.Body r M → Semantics.Remains r M → HeadHolds M r.head := by
       intro r member filter
       exact (satisfies_rule r M).mp ((reduct_rule r M J hsub).mp (rules r member filter)).1
     have frozen : ∀ r ∈ P, r.filter →
-        Semantics.Body r J → Semantics.Gate r M → HeadHolds J r.head := by
+        Semantics.Body r J → Semantics.Remains r M → HeadHolds J r.head := by
       intro r member filter
       exact ((reduct_rule r M J hsub).mp (rules r member filter)).2
     exact ⟨original, frozen⟩

@@ -1,1 +1,8 @@
-{}
+{
+  "Zetesis.Bounds.gate_sandwich": "Zetesis.Bounds.remains_sandwich",
+  "Zetesis.FiniteClosure.gates_do_not_seed_truth": "Zetesis.FiniteClosure.double_negation_does_not_seed_truth",
+  "Zetesis.FiniteClosure.gates_exact": "Zetesis.FiniteClosure.remains_exact",
+  "Zetesis.NormalSupport.propose_gate_independent": "Zetesis.NormalSupport.propose_negation_independent",
+  "Zetesis.RegionBounds.gate_readings_exact": "Zetesis.RegionBounds.remains_readings_exact",
+  "Zetesis.Semantics.gate_eq_on": "Zetesis.Semantics.remains_eq_on"
+}

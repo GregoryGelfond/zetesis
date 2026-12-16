@@ -45,12 +45,13 @@ their filters discharged. `Applicable P` states that premise, and
 The proof proceeds through named correspondences:
 
 1. `reduct_antecedent` shows that a frozen body evaluates positive atoms at `J`
-   and both gate polarities at `M`. The explicit premise is `Sub J M`.
+   and the atoms under negation at `M`. The explicit premise is `Sub J M`.
 2. `reduct_rule` retains the original rule's truth at `M` as well as its frozen
    obligation at `J`. Omitting the first conjunct would incorrectly admit a
    false original implication as a reduct model.
 3. `reduct_model_iff_rules` expresses normalized closure and constraints as the
-   requirement that each applicable gated body entails its optional head.
+   requirement that, for each applicable rule that remains in the reduct,
+   the positive body entails the optional head.
 4. `models_translate` equates original formula models with normalized models
    of their own frozen rules.
 5. `models_frozen_translate` establishes, for `J ⊆ M`,

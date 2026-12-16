@@ -53,22 +53,47 @@ abbrev Program (α : Type u) := List (Rule α)
 def Body (r : Rule α) (X : Atoms α) : Prop :=
   ∀ a, a ∈ r.positive → X a
 
-def Gate (r : Rule α) (z : Atoms α) : Prop :=
+/-- Rule `r` remains in the reduct relative to `z`: every atom of
+`r.doubleNegative` is in `z`, and no atom of `r.negative` is.
+
+Gelfond and Lifschitz, *The Stable Model Semantics for Logic Programming*
+(1988), form the reduct relative to a set in two steps: delete each rule that
+has `not c` in its body with `c` in the set, then delete the negative literals
+of the remaining rules. Lifschitz, Tang and Turner (1999) extend the reduct to
+`not not`: there `not not d` becomes true when `d` is in the set, and false
+otherwise. So a rule remains in the reduct exactly when this predicate holds,
+and what remains of it is its head and its positive body. -/
+def Remains (r : Rule α) (z : Atoms α) : Prop :=
   (∀ a, a ∈ r.doubleNegative → z a) ∧
   (∀ a, a ∈ r.negative → ¬ z a)
 
+/-- One step of derivation by the reduct of `P` relative to `z`: from `X` it
+gives the head of each rule whose filter holds, which remains in the reduct and
+whose positive body holds in `X`. This is the transformation that van Emden and
+Kowalski, *The Semantics of Predicate Logic as a Programming Language* (1976),
+associate with a program, taken for the reduct's rules with a head. -/
 def Consequence (P : Program α) (z : Atoms α) : Transformer α :=
-  fun X a => ∃ r, r ∈ P ∧ r.head = some a ∧ r.filter ∧ Gate r z ∧ Body r X
+  fun X a => ∃ r, r ∈ P ∧ r.head = some a ∧ r.filter ∧ Remains r z ∧ Body r X
 
+/-- `X` violates no constraint of the reduct of `P` relative to `z`: no
+constraint whose filter holds and which remains in the reduct has its positive
+body in `X`. -/
 def ConstraintsOK (P : Program α) (z X : Atoms α) : Prop :=
-  ∀ r, r ∈ P → r.head = none → r.filter → Gate r z → ¬ Body r X
+  ∀ r, r ∈ P → r.head = none → r.filter → Remains r z → ¬ Body r X
 
+/-- The least set closed under the rules of the reduct of `P` relative to `z`.
+Gelfond and Lifschitz (1988) write `S` for this operator; its fixed points that
+violate no constraint are the answer sets (`stable_iff_gamma`). -/
 def Gamma (P : Program α) (z : Atoms α) : Atoms α := Least (Consequence P z)
 
+/-- `X` is a model of the reduct of `P` relative to `z`: it is closed under the
+reduct's rules and violates none of its constraints. -/
 def ReductModel (P : Program α) (z X : Atoms α) : Prop :=
   Closed (Consequence P z) X ∧ ConstraintsOK P z X
 
-/-- Minimality is taken with respect to the model's own frozen reduct. -/
+/-- `M` is an answer set of `P`: `M` is a model of the reduct of `P` relative
+to `M`, and no model of that reduct is a proper subset of `M`. Minimality is
+taken with respect to the model's own frozen reduct. -/
 def Stable (P : Program α) (M : Atoms α) : Prop :=
   ReductModel P M M ∧
   ∀ X, ReductModel P M X → Sub X M → Sub M X
@@ -118,10 +143,12 @@ theorem stable_iff_gamma (P : Program α) (M : Atoms α) :
       rw [← heq]
       exact gamma_le hX.1
 
-theorem gate_eq_on {r : Rule α} {S z w : Atoms α}
+/-- Whether a rule remains depends only on the atoms under its negations: two
+sets that agree on a set holding those atoms keep the rule or delete it alike. -/
+theorem remains_eq_on {r : Rule α} {S z w : Atoms α}
     (hcover : (∀ a, a ∈ r.doubleNegative → S a) ∧
       (∀ a, a ∈ r.negative → S a)) (h : EqOn S z w) :
-    Gate r z ↔ Gate r w := by
+    Remains r z ↔ Remains r w := by
   constructor
   · intro ⟨ht, hf⟩
     constructor
@@ -142,9 +169,9 @@ theorem consequence_eq_on {P : Program α} {S z w : Atoms α}
   intro X a
   constructor
   · rintro ⟨r, hr, hh, hf, hg, hb⟩
-    exact ⟨r, hr, hh, hf, (gate_eq_on (hS r hr) h).mp hg, hb⟩
+    exact ⟨r, hr, hh, hf, (remains_eq_on (hS r hr) h).mp hg, hb⟩
   · rintro ⟨r, hr, hh, hf, hg, hb⟩
-    exact ⟨r, hr, hh, hf, (gate_eq_on (hS r hr) h).mpr hg, hb⟩
+    exact ⟨r, hr, hh, hf, (remains_eq_on (hS r hr) h).mpr hg, hb⟩
 
 theorem gamma_eq_on {P : Program α} {S z w : Atoms α}
     (hS : GateCarrier P S) (h : EqOn S z w) : Gamma P z = Gamma P w :=
@@ -155,9 +182,9 @@ theorem constraints_eq_on {P : Program α} {S z w X : Atoms α}
     ConstraintsOK P z X ↔ ConstraintsOK P w X := by
   constructor
   · intro hc r hr hh hf hg
-    exact hc r hr hh hf ((gate_eq_on (hS r hr) h).mpr hg)
+    exact hc r hr hh hf ((remains_eq_on (hS r hr) h).mpr hg)
   · intro hc r hr hh hf hg
-    exact hc r hr hh hf ((gate_eq_on (hS r hr) h).mp hg)
+    exact hc r hr hh hf ((remains_eq_on (hS r hr) h).mp hg)
 
 theorem accepted_seed_in_carrier {P : Program α} {S z : Atoms α}
     (h : Accept P S z) : Sub z S := by

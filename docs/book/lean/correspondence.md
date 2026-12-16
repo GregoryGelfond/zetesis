@@ -436,12 +436,12 @@ for the fixed-provider scope.
 ## Stratified normal evaluation
 
 [`AcyclicEvaluation.answer_set_iff`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/AcyclicEvaluation.lean)
-handles the strict-rank case: every producer reads only lower-ranked positive
-atoms and frozen gates. A single complete producer scan per rank equals the
-stratified result; constraints then decide answer-set membership. Rust's
-`AcyclicPlan` checks the complete normalized source and orders all producers:
-its rules and its fact blocks, whose rows it stages required at the block's
-position, as the scan computes for a rule with an empty body.
+handles the strict-rank case: every producer reads only lower-ranked atoms, in
+its positive body and under negation. A single complete producer scan per rank
+equals the stratified result; constraints then decide answer-set membership.
+Rust's `AcyclicPlan` checks the complete normalized source and orders all
+producers: its rules and its fact blocks, whose rows it stages required at the
+block's position, as the scan computes for a rule with an empty body.
 `AcyclicSource` evaluates that order after complete support and original-family
 arithmetic admission, retaining the original program and exact interpretation.
 Source normalization, rule enumeration, rank recognition, canonical storage and
@@ -450,10 +450,11 @@ execution or performance claim.
 
 [`StratifiedEvaluation.answer_set_iff`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/StratifiedEvaluation.lean)
 derives a unique answer candidate from syntactic rank conditions. Positive
-dependencies may stay in a stratum; frozen gates must read earlier strata.
-Repeated complete reduct closures settle those strata, giving a unique fixed
-point. The existing normalized/Ferraris bridge and constraint-filtering law
-then characterize answer-set membership, including arbitrary extra constraints.
+dependencies may stay in a stratum; atoms under negation must lie in earlier
+strata. Repeated complete reduct closures settle those strata, giving a unique
+fixed point. The existing normalized/Ferraris bridge and constraint-filtering
+law then characterize answer-set membership, including arbitrary extra
+constraints.
 
 Rust `StratifiedPlan` recognizes a narrower normal formula grammar, computes
 signed strongly connected components and propagates positive consequences in
@@ -1618,13 +1619,14 @@ original program. A stopped upper-closure prefix cannot justify a smaller root;
 position calculation, not this semantic bound or executable enumeration proof.
 
 [`RegionBounds.materialization_exact`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/RegionBounds.lean)
-relates a descendant's borrowed root-coordinate bounds to the owned region formed
-from its held and uncut atom selections. It assumes exact partial key lookup
-and that each materialized list is a permutation of its selected denotations;
-`SeedSelections.materialization_exact` supplies ordering and coalescing equality.
-`gate_readings_exact` and `narrowing_exact` then identify both must/may readings
-and the complete narrowing operation. The existing `Bounds` preservation and
-conflict laws apply to that same region, not to a new acceptance test.
+relates a descendant's borrowed root-coordinate bounds to the owned region
+formed from its held and uncut atom selections. It assumes exact partial key
+lookup and that each materialized list is a permutation of its selected
+denotations; `SeedSelections.materialization_exact` supplies ordering and
+coalescing equality. `remains_readings_exact` and `narrowing_exact` then
+identify both must/may readings and the complete narrowing operation. The
+existing `Bounds` preservation and conflict laws apply to that same region, not
+to a new acceptance test.
 
 The removed closure-region consumer retained distinct canonical root coordinates
 disjoint from fixed-held atoms. The concrete publication and control obligations
@@ -4778,18 +4780,19 @@ hypothesis of the finite-stage containment law, not a termination theorem.
 discharges that projection premise for possible heads of mathematical normalized
 rules, and for any producer containing their proposals. Original satisfaction
 supplies each required head's membership in the model; producer closure supplies
-its membership in the carrier. Constraints survive restriction under unchanged
-gates. The normal/Ferraris bridge then supplies the same frozen-reduct verdict.
+its membership in the carrier. Constraints survive restriction under the same
+reduct. The normal/Ferraris bridge then supplies the same frozen-reduct verdict.
 This advances the mathematical producer argument without certifying Rust's
 source bindings, rich heads or aggregate assignment machinery.
 
-`NormalSupport.propose_gate_independent` states that changing only normalized
-candidate gates leaves possible heads unchanged at every carrier. The eager
-support scheduler admits flat ordinary negative and double-negative non-inputs
-under its existing first-new-positive-occurrence partition. Rust must preserve
-the positive bindings, checked scalar operations, source occurrence IDs and
-old-head publication history; the emitted original formulas retain the gates.
-The law does not equate answer sets of programs with different gates.
+`NormalSupport.propose_negation_independent` states that changing only the atoms
+under negation in normalized rules leaves possible heads unchanged at every
+carrier. The eager support scheduler admits flat ordinary negative and
+double-negative non-inputs under its existing first-new-positive-occurrence
+partition. Rust must preserve the positive bindings, checked scalar operations,
+source occurrence IDs and old-head publication history; the emitted original
+formulas retain the negations. The law does not equate answer sets of programs
+that differ under negation.
 
 [`ProducerScheduling`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/ProducerScheduling.lean)
 retains original producer identities beside their ground rules. Complete

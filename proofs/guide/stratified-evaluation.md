@@ -17,8 +17,8 @@ happen to be visited.
 
 ## Evaluation and its proof
 
-Let `Gamma(P, M)` be the complete least consequences of the reduct whose gates
-are frozen by `M`, as defined in `Semantics`. Define:
+Let `Gamma(P, M)` be the complete least consequences of the reduct relative to
+`M`, as defined in `Semantics`. Define:
 
 ```text
 stage(0)     = empty
@@ -33,9 +33,9 @@ The argument has four steps:
 
 1. **Lower agreement determines the next stratum.** If two frozen
    interpretations agree below rank `n`, their complete reduct closures agree
-   below rank `n + 1`. A producer in that prefix reads positive atoms inside the
-   prefix and gates below it. Least closure supplies the claim even when
-   positive dependencies form a cycle. This is `gamma_agrees`.
+   below rank `n + 1`. A producer in that prefix reads positive atoms inside
+   the prefix and atoms under negation below it. Least closure supplies the
+   claim even when positive dependencies form a cycle. This is `gamma_agrees`.
 2. **Completed strata remain fixed.** After `n` closures, atoms below rank `n`
    retain their truth at the next stage. The empty prefix starts the induction;
    the first result advances it. This is `consecutive_agree`.

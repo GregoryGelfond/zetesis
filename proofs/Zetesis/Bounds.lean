@@ -4,22 +4,22 @@ import Zetesis.Search
 /-!
 # Concrete must/may bounds for reduct search
 
-The objects are a search region of seeds and two readings of a rule's gates
-under it. `MustGate` requires every gate to hold for every seed
-in the region. `MayGate` checks each gate's possibility separately; it can hold
-without a single seed satisfying all the gates together. Each reading selects
-rules and gives a least consequence set, `LowerGamma` and
+The objects are a search region of seeds and two readings, under it, of
+whether a rule remains in the reduct. `MustRemain` requires the rule to remain
+for every seed in the region. `MayRemain` checks each atom under negation
+separately; it can hold without a single seed for which the rule remains. Each
+reading selects rules and gives a least consequence set, `LowerGamma` and
 `UpperGamma`, over the actual normalized rule semantics; positive bodies,
-filters and heads are read unchanged, and only the frozen candidate gates
-are approximated.
+filters and heads are read unchanged, and only the parts under negation, which
+the candidate fixes, are approximated.
 
 The central laws are `gamma_sandwich`, that every seed's own closure lies
 between the two; `acceptance_survives_narrowing`, that an accepted seed
 lies in the region narrowed by them, `Narrow`; `narrowed_contains_accepted`,
 that it lies in every region of the narrowing iterated from the undecided
-region; and `lower_constraint_refutes`, that a constraint whose gates must
-hold and whose body the lower closure satisfies leaves no accepted seed in
-the region. `lower_prefix_sound` and `closed_upper_sound` say what an
+region; and `lower_constraint_refutes`, that a constraint which must remain
+and whose body the lower closure satisfies leaves no accepted seed in the
+region. `lower_prefix_sound` and `closed_upper_sound` say what an
 unfinished lower run and a closed upper approximation may still claim.
 
 The module rests on `Semantics` for acceptance and on `Search` for the
@@ -36,11 +36,20 @@ open Semantics
 universe u
 variable {α : Type u}
 
-def MustGate (r : Rule α) (c : Region α) : Prop :=
+/-- Rule `r` must remain in the reduct: its atoms under `not not` are in the
+lower bound of the region and its atoms under `not` are outside the upper
+bound. Then `r` remains relative to every seed of the region
+(`remains_sandwich`). -/
+def MustRemain (r : Rule α) (c : Region α) : Prop :=
   (∀ a, a ∈ r.doubleNegative → c.lower a) ∧
   (∀ a, a ∈ r.negative → ¬ c.upper a)
 
-def MayGate (r : Rule α) (c : Region α) : Prop :=
+/-- Rule `r` may remain in the reduct: its atoms under `not not` are in the
+upper bound of the region and its atoms under `not` are outside the lower
+bound. This holds whenever `r` remains relative to some seed of the region
+(`remains_sandwich`). Each atom is read alone, so it can also hold when `r`
+remains relative to no seed of the region. -/
+def MayRemain (r : Rule α) (c : Region α) : Prop :=
   (∀ a, a ∈ r.doubleNegative → c.upper a) ∧
   (∀ a, a ∈ r.negative → ¬ c.lower a)
 
@@ -49,10 +58,10 @@ def SelectedConsequence (P : Program α) (enabled : Rule α → Prop) :
   fun X a => ∃ r, r ∈ P ∧ r.head = some a ∧ r.filter ∧ enabled r ∧ Body r X
 
 def LowerConsequence (P : Program α) (c : Region α) : Transformer α :=
-  SelectedConsequence P (fun r => MustGate r c)
+  SelectedConsequence P (fun r => MustRemain r c)
 
 def UpperConsequence (P : Program α) (c : Region α) : Transformer α :=
-  SelectedConsequence P (fun r => MayGate r c)
+  SelectedConsequence P (fun r => MayRemain r c)
 
 def LowerGamma (P : Program α) (c : Region α) : Atoms α :=
   Least (LowerConsequence P c)
@@ -63,13 +72,16 @@ def UpperGamma (P : Program α) (c : Region α) : Atoms α :=
 def Narrow (P : Program α) (S : Atoms α) (c : Region α) : Region α :=
   c.narrow (Inter (LowerGamma P c) S) (Inter (UpperGamma P c) S)
 
-/-- The region in which no atom is decided: every seed lies in it. A rule is
-definite here exactly when it has no gate, and possible whatever its gates. -/
+/-- The region in which no atom is decided: every seed lies in it. A rule must
+remain here exactly when it has no atom under negation, and may remain whatever
+atoms it has there. -/
 def undecided : Region α := ⟨fun _ => False, fun _ => True⟩
 
-theorem gate_sandwich (r : Rule α) {c : Region α} {z : Atoms α}
+/-- For a seed of the region, a rule that must remain does remain, and a rule
+that remains may remain. -/
+theorem remains_sandwich (r : Rule α) {c : Region α} {z : Atoms α}
     (hz : c.Contains z) :
-    (MustGate r c → Gate r z) ∧ (Gate r z → MayGate r c) := by
+    (MustRemain r c → Remains r z) ∧ (Remains r z → MayRemain r c) := by
   constructor
   · intro hg
     constructor
@@ -102,8 +114,8 @@ theorem consequence_sandwich (P : Program α) {c : Region α} {z : Atoms α}
     TBelow (LowerConsequence P c) (Consequence P z) ∧
       TBelow (Consequence P z) (UpperConsequence P c) := by
   constructor
-  · exact selected_consequence_refines P (fun r => (gate_sandwich r hz).1)
-  · exact selected_consequence_refines P (fun r => (gate_sandwich r hz).2)
+  · exact selected_consequence_refines P (fun r => (remains_sandwich r hz).1)
+  · exact selected_consequence_refines P (fun r => (remains_sandwich r hz).2)
 
 /-- The enclosures hold for every seed in the region, before acceptance is known. -/
 theorem gamma_sandwich (P : Program α) {c : Region α} {z : Atoms α}
@@ -153,14 +165,14 @@ theorem acceptance_survives_narrowing (P : Program α) (S : Atoms α)
   · exact hc
   · exact hz
 
-/-- Before any gate atom is decided, the two closures already bound every
-accepted seed: the gate atoms of the lower closure, where only gate-free
-rules fire, belong to every accepted seed, and no accepted seed holds a gate
-atom outside the upper closure, where every gate passes. A seed counter may
-therefore hold the first set in every seed and never offer an atom outside
-the second; it loses no accepted seed, and each seed it returns is still
-checked in full. This is the narrowing of the undecided region, read for the
-counter that enumerates between the two sets.
+/-- Before any atom under negation is decided, the two closures already bound
+every accepted seed: the carrier atoms of the lower closure, where only rules
+without negation fire, belong to every accepted seed, and no accepted seed
+holds a carrier atom outside the upper closure, where every rule may remain. A
+seed counter may therefore hold the first set in every seed and never offer an
+atom outside the second; it loses no accepted seed, and each seed it returns is
+still checked in full. This is the narrowing of the undecided region, read for
+the counter that enumerates between the two sets.
 
 Proof outline. Every seed lies in the undecided region, so narrowing preserves
 the accepted seed (`acceptance_survives_narrowing`); the narrowed region's two
@@ -182,8 +194,8 @@ def narrowed (P : Program α) (S : Atoms α) : Nat → Region α
 
 /-- Every accepted seed lies in every region of the iterated narrowing, so a
 seed counter may take any pass's bounds, in particular the fixed point where
-a pass changes nothing: the gate atoms of that region's lower closure are
-held in every seed and no gate atom outside its upper closure is offered.
+a pass changes nothing: the carrier atoms of that region's lower closure are
+held in every seed and no carrier atom outside its upper closure is offered.
 
 Proof outline. Induction on the pass: every seed lies in the undecided region,
 and narrowing preserves an accepted seed (`acceptance_survives_narrowing`). -/
@@ -222,20 +234,20 @@ theorem conflicting_atom_refutes (P : Program α) (S : Atoms α)
 /-- Definite activation and a lower-satisfied constraint refute the whole region. -/
 theorem lower_constraint_refutes (P : Program α) (S : Atoms α)
     (c : Region α) (r : Rule α) (hr : r ∈ P) (hh : r.head = none)
-    (hf : r.filter) (hg : MustGate r c) (hb : Body r (LowerGamma P c)) :
+    (hf : r.filter) (hg : MustRemain r c) (hb : Body r (LowerGamma P c)) :
     ∀ z, c.Contains z → ¬ Accept P S z := by
   intro z hc hz
-  exact hz.2 r hr hh hf ((gate_sandwich r hc).1 hg)
+  exact hz.2 r hr hh hf ((remains_sandwich r hc).1 hg)
     (body_mono (gamma_sandwich P hc).1 hb)
 
 /-- Partial lower work already suffices to expose a definite constraint violation. -/
 theorem lower_prefix_constraint_refutes (P : Program α) (S : Atoms α)
     (c : Region α) (r : Rule α) (hr : r ∈ P) (hh : r.head = none)
-    (hf : r.filter) (hg : MustGate r c) (n : Nat)
+    (hf : r.filter) (hg : MustRemain r c) (n : Nat)
     (hb : Body r (FiniteIter (LowerConsequence P c) n)) :
     ∀ z, c.Contains z → ¬ Accept P S z := by
   intro z hc hz
-  exact hz.2 r hr hh hf ((gate_sandwich r hc).1 hg)
+  exact hz.2 r hr hh hf ((remains_sandwich r hc).1 hg)
     (body_mono (lower_prefix_sound P hc n) hb)
 
 end Bounds

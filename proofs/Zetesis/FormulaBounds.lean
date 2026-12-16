@@ -10,7 +10,7 @@ seed holds and the atoms some seed may hold. A formula has two readings
 under a region, both decided by one pass over its structure: it is *sure*
 when every seed of the region satisfies it, and *never* when no seed
 does; an atom held is sure, an atom cut is never, and the connectives
-combine the readings as the closure route's definite and possible gates do.
+combine the readings as the closure route's must and may readings of a rule do.
 The readings are sound by induction on the formula.
 
 Three narrowing rules follow, each over the acceptance `Ferraris.Stable`. A
