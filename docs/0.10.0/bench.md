@@ -254,7 +254,9 @@ publishes its report).
   executable changed has every measurement unavailable, and the run does not
   pass. The executable that solved is recorded for each process as its output
   names it, and as unknown when the output names none (zetesis names it only
-  with `--stats`; clingo does not).
+  with `--stats`; clingo does not). A system whose output names one that
+  cannot be sealed has every measurement unavailable too, and the run does
+  not pass.
 - **Observations.** Every process, in the order run, with its role and its
   verdict. Raw output is not kept; its SHA-256 and byte count are. A process
   that could not be started is counted apart from the processes run, and the

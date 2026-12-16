@@ -12,8 +12,8 @@ use zetesis_bench::report::{
 use zetesis_test_support::scripts;
 
 use crate::support::measure::{
-    CHANGES_ITSELF, Repository, SHARED, Stage, appears, one_round, print_fixture, run_file,
-    signalling, unstartable, verdicts, versioned,
+    CHANGES_ITSELF, Repository, SHARED, Stage, appears, naming_an_absent_executable, one_round,
+    print_fixture, run_file, signalling, unstartable, verdicts, versioned,
 };
 use crate::support::table::assert_rows;
 
@@ -305,7 +305,7 @@ fn self_changing(repository: &Repository) -> String {
 }
 
 // A run passes when it ran every process it planned, each started, and
-// every executable was as sealed when it ended.
+// every executable was sealed and as sealed when it ended.
 #[test]
 fn whether_a_run_passes_is_as_tabled() {
     assert_rows([
@@ -315,6 +315,11 @@ fn whether_a_run_passes_is_as_tabled() {
             true,
         ),
         ("an executable changed", passes(self_changing, false), false),
+        (
+            "an executable an output named could not be sealed",
+            passes(naming_an_absent_executable, false),
+            false,
+        ),
         (
             "a process could not start",
             passes(unstartable, false),

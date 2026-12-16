@@ -137,6 +137,29 @@ pub(crate) fn print_fixture(name: &str) -> String {
     format!("cat {}", scripts::quote(&path))
 }
 
+/// The two-answer zetesis fixture, whose statistics name `executable`, as
+/// a shell command that prints it.
+pub(crate) fn naming(repository: &Repository, executable: &serde_json::Value) -> String {
+    let fixture =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bench/zetesis-two-answers.json");
+    let mut document: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
+    document["statistics"] = serde_json::json!({ "executable": executable });
+    let path = repository.root().join("document.json");
+    std::fs::write(&path, document.to_string()).unwrap();
+    format!("cat {}", scripts::quote(&path))
+}
+
+/// A run file of one round of the system `zetesis`, whose document names
+/// as the executable that solved one that does not exist.
+pub(crate) fn naming_an_absent_executable(repository: &Repository) -> String {
+    let absent = repository.root().join("absent");
+    let named = serde_json::json!(absent.to_str().unwrap());
+    let body = format!("{}\nexit 0", naming(repository, &named));
+    repository.system("zetesis", &body);
+    run_file("rounds = 1", &[("zetesis", "zetesis-json")])
+}
+
 /// A run file of one round over the batch `b` and `systems`, each
 /// `(name, reads)`, whose command is `name {program}`.
 pub(crate) fn run_file(head: &str, systems: &[(&str, &str)]) -> String {

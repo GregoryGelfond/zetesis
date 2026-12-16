@@ -318,19 +318,44 @@ fn a_case_s_line_is_as_tabled() {
     assert_rows(rows.map(|(row, report, expected)| (row, cell(&report), expected.to_owned())));
 }
 
+/// The lines of `clingo` in the summary of `report`: its own, and the one
+/// under the case `t/a`.
+fn clingo_lines(report: &Report) -> (String, String) {
+    let text = text(report);
+    let case = text.split("t/a\n").nth(1).unwrap_or_default();
+    (
+        line_of(&text, "clingo").to_owned(),
+        line_of(case, "clingo").to_owned(),
+    )
+}
+
+// Which bytes ran for a system is not known when one of its executables
+// changed during the run, or when its output named one that could not be
+// sealed; each line of the system says it is unavailable, its own line why.
 #[test]
-fn a_system_whose_executable_changed_is_unavailable_in_every_line() {
-    let observations = vec![observation("clingo", Role::Measured, 100, read())];
+fn each_unavailable_system_is_unavailable_in_every_line_as_tabled() {
+    let measured = observation("clingo", Role::Measured, 100, read());
+    let unsealed = Observation {
+        solver: Solver::Unsealed {
+            path: "/absent".into(),
+            detail: "d".into(),
+        },
+        ..measured.clone()
+    };
     let systems = vec![system("zetesis", held()), system("clingo", changed())];
-    let text = text(&report_of(1, RunStatus::Complete, systems, observations));
-    let case = text.split("t/a\n").nth(1).unwrap();
-    assert_eq!(
-        (line_of(&text, "clingo"), line_of(case, "clingo")),
+    let lines = |line: &str| (line.to_owned(), "  clingo   unavailable".to_owned());
+    assert_rows([
         (
-            "clingo   unavailable: an executable changed during the run",
-            "  clingo   unavailable"
-        )
-    );
+            "an executable changed",
+            clingo_lines(&report_of(1, RunStatus::Complete, systems, vec![measured])),
+            lines("clingo   unavailable: an executable changed during the run"),
+        ),
+        (
+            "a named executable could not be sealed",
+            clingo_lines(&report(1, RunStatus::Complete, vec![unsealed])),
+            lines("clingo   unavailable: an executable it named could not be sealed"),
+        ),
+    ]);
 }
 
 #[test]

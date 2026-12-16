@@ -9,6 +9,7 @@
 //! The report serializes as one JSON document whose `schema` is
 //! [`SCHEMA`] and whose `version` is [`VERSION`].
 
+use std::collections::BTreeSet;
 use std::time::Duration;
 
 use serde::{Serialize, Serializer};
@@ -110,6 +111,18 @@ impl SystemIdentity {
     pub fn held(&self) -> bool {
         self.executable.held() && self.solvers.iter().all(Sealed::held)
     }
+}
+
+/// Why a system's measurements are unavailable: which bytes ran for it is
+/// not known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unavailable {
+    /// One of its executables changed during the run
+    /// ([`SystemIdentity::held`]).
+    Changed,
+    /// An output of its named, as the executable that solved, one that
+    /// could not be sealed ([`Solver::Unsealed`]).
+    Unsealed,
 }
 
 /// The executable that solved, as a process's output names it. zetesis's
@@ -540,13 +553,39 @@ impl Report {
     }
 
     /// Whether the run passes: it ran every process it planned, each of
-    /// them started, and every executable was as sealed when the run ended
-    /// ([`SystemIdentity::held`]).
+    /// them started, and every system's measurements are available
+    /// ([`Report::unavailable`]).
     #[must_use]
     pub fn passes(&self) -> bool {
         self.status == RunStatus::Complete
             && self.observations.iter().all(Observation::started)
-            && self.systems.iter().all(SystemIdentity::held)
+            && self.unavailable().iter().all(Option::is_none)
+    }
+
+    /// Why each system's measurements are unavailable, in the run file's
+    /// order; `None` for a system whose measurements are available. A
+    /// changed executable is named before an unsealed one. One pass over
+    /// the observations.
+    #[must_use]
+    pub fn unavailable(&self) -> Vec<Option<Unavailable>> {
+        let unsealed: BTreeSet<&str> = self
+            .observations
+            .iter()
+            .filter(|observation| matches!(observation.solver, Solver::Unsealed { .. }))
+            .map(|observation| observation.system.as_str())
+            .collect();
+        self.systems
+            .iter()
+            .map(|system| {
+                if !system.held() {
+                    Some(Unavailable::Changed)
+                } else if unsealed.contains(system.name.as_str()) {
+                    Some(Unavailable::Unsealed)
+                } else {
+                    None
+                }
+            })
+            .collect()
     }
 
     /// Measured rounds.

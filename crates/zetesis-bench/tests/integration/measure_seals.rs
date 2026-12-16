@@ -13,20 +13,10 @@ use zetesis_bench::measure::{self, Error};
 use zetesis_bench::report::{Report, Solver};
 use zetesis_validation::selected::{self, MAX_EXECUTABLE_BYTES};
 
-use crate::support::measure::{CHANGES_ITSELF, Repository, run_file};
+use crate::support::measure::{
+    CHANGES_ITSELF, Repository, naming, naming_an_absent_executable, run_file,
+};
 use crate::support::table::assert_rows;
-
-/// The two-answer zetesis fixture, whose statistics name `executable`.
-fn naming(repository: &Repository, executable: &serde_json::Value) -> String {
-    let fixture =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bench/zetesis-two-answers.json");
-    let mut document: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
-    document["statistics"] = serde_json::json!({ "executable": executable });
-    let path = repository.root().join("document.json");
-    std::fs::write(&path, document.to_string()).unwrap();
-    format!("cat {}", zetesis_test_support::scripts::quote(&path))
-}
 
 /// The solvers recorded for a run's processes, in the order run.
 fn solvers(report: &Report) -> Vec<&Solver> {
@@ -223,10 +213,7 @@ fn another_executable_a_document_names_is_sealed_once_for_its_system() {
 #[test]
 fn an_executable_a_document_names_that_cannot_be_sealed_is_recorded_so() {
     let repository = Repository::standard();
-    let absent = repository.root().join("absent");
-    let named = serde_json::json!(absent.to_str().unwrap());
-    let body = format!("{}\nexit 0", naming(&repository, &named));
-    repository.system("zetesis", &body);
-    let report = repository.run_once("zetesis", "zetesis-json");
+    let run = naming_an_absent_executable(&repository);
+    let report = repository.measure(&run).unwrap();
     assert!(matches!(solvers(&report)[0], Solver::Unsealed { .. }));
 }

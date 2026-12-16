@@ -11,16 +11,16 @@
 //! Every run is labelled exploratory: this version checks no contract, so
 //! no run supports a claim (`docs/0.10.0/bench.md`, section 4). A run of
 //! fewer than [`CLAIM_ROUNDS`] measured rounds is also labelled a screen.
-//! A system whose executable changed during the run
-//! ([`crate::report::SystemIdentity::held`]) has every measurement
-//! unavailable. Lines stay short: names come first, one per line.
+//! A system whose measurements are unavailable
+//! ([`crate::report::Report::unavailable`]) has every line say so, its own
+//! line why. Lines stay short: names come first, one per line.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io;
 use std::time::Duration;
 
-use crate::report::{Observation, Report, Role, RunStatus, Verdict};
+use crate::report::{Observation, Report, Role, RunStatus, Unavailable, Verdict};
 
 /// Measured rounds below which a run is a screen and supports no claim.
 pub const CLAIM_ROUNDS: u32 = 3;
@@ -61,21 +61,21 @@ pub fn text(report: &Report) -> String {
         .map(|system| system.name.len())
         .max()
         .unwrap_or(0);
-    for system in report.systems() {
-        let line = if system.held() {
-            counts(measured.system(&system.name))
-        } else {
-            CHANGED.to_owned()
+    let unavailable = report.unavailable();
+    for (system, unavailable) in report.systems().iter().zip(&unavailable) {
+        let line = match unavailable {
+            None => counts(measured.system(&system.name)),
+            Some(Unavailable::Changed) => CHANGED.to_owned(),
+            Some(Unavailable::Unsealed) => UNSEALED.to_owned(),
         };
         let _ = writeln!(text, "{:width$}  {line}", system.name);
     }
     for case in report.cases() {
         let _ = writeln!(text, "\n{}", case.id);
-        for system in report.systems() {
-            let cell = if system.held() {
-                cell(measured.cell(&case.id, &system.name), report.rounds())
-            } else {
-                UNAVAILABLE.to_owned()
+        for (system, unavailable) in report.systems().iter().zip(&unavailable) {
+            let cell = match unavailable {
+                None => cell(measured.cell(&case.id, &system.name), report.rounds()),
+                Some(_) => UNAVAILABLE.to_owned(),
             };
             let _ = writeln!(text, "  {:width$}  {cell}", system.name);
         }
@@ -86,11 +86,15 @@ pub fn text(report: &Report) -> String {
 /// The label of a run that checks no contract.
 const EXPLORATORY: &str = "exploratory";
 
-/// The cell of a system whose executable changed during the run.
+/// The cell of a system whose measurements are unavailable.
 const UNAVAILABLE: &str = "unavailable";
 
 /// The line of a system whose executable changed during the run.
 const CHANGED: &str = "unavailable: an executable changed during the run";
+
+/// The line of a system whose output named an executable that could not
+/// be sealed.
+const UNSEALED: &str = "unavailable: an executable it named could not be sealed";
 
 fn header(report: &Report, text: &mut String) {
     let rounds = report.rounds();
