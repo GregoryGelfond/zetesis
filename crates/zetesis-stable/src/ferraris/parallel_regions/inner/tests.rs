@@ -369,45 +369,37 @@ fn a_query_waits_for_an_idle_worker_before_it_publishes() {
 /// so that publication work counted from zero, not from that ask, would show.
 const FIRST_ASK: u64 = 5_000;
 
-/// Stand in for a worker waiting at the gate, as it registers there.
-fn idle_at_the_gate(search: &ParallelRegions) {
+/// Whether a worker's query under `WhenIdle`, with `idle` workers waiting at
+/// the gate, is due once its party has charged `charged`, its first ask,
+/// before its first narrowing, having come at [`FIRST_ASK`].
+fn due_after_a_first_ask(idle: usize, charged: u64) -> bool {
+    let theory = saturation(9, &every_clause(9));
+    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
+    // Stand in for workers waiting at the gate, as they register there.
     search
         .shared
         .frontier
         .termination
         .idle_waiters
-        .fetch_add(1, Ordering::Relaxed);
+        .fetch_add(idle, Ordering::Relaxed);
+    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
+    publication.due(FIRST_ASK);
+    publication.due(charged)
 }
 
 #[test]
 fn a_query_is_not_due_before_its_publication_work() {
-    let theory = saturation(9, &every_clause(9));
-    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
-    idle_at_the_gate(&search);
-    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    assert!(!publication.due(FIRST_ASK));
-    assert!(!publication.due(FIRST_ASK + PUBLICATION_WORK - 1));
+    assert!(!due_after_a_first_ask(1, FIRST_ASK + PUBLICATION_WORK - 1));
 }
 
 #[test]
 fn a_query_is_due_to_an_idle_worker_after_its_publication_work() {
-    let theory = saturation(9, &every_clause(9));
-    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
-    idle_at_the_gate(&search);
-    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    // The first ask, before the query's first narrowing.
-    publication.due(FIRST_ASK);
-    assert!(publication.due(FIRST_ASK + PUBLICATION_WORK));
+    assert!(due_after_a_first_ask(1, FIRST_ASK + PUBLICATION_WORK));
 }
 
 #[test]
 fn a_query_is_not_due_while_no_worker_is_idle() {
-    let theory = saturation(9, &every_clause(9));
-    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
-    let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    // The first ask, before the query's first narrowing.
-    publication.due(FIRST_ASK);
-    assert!(!publication.due(FIRST_ASK + PUBLICATION_WORK));
+    assert!(!due_after_a_first_ask(0, FIRST_ASK + PUBLICATION_WORK));
 }
 
 #[test]
