@@ -87,8 +87,9 @@ keeps its name and now means the search work the workers' start costs:
 
 Replace `After(delay)` by `AfterWork(work)`. To carry a delay over, multiply
 it by the coordinator's work rate, 151 work per µs at the median on the
-reference host (the observation record "The coordinator's work rate near
-engagement"); the rate differs by program.
+reference host, a provisional value (the observation record "The
+coordinator's work rate near engagement"); the rate differs by program,
+and `scripts/engagement-rate.sh` measures it for each.
 
 #### `Engagement::Never` is added
 

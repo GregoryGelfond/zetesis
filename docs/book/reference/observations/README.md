@@ -1547,6 +1547,12 @@ them.
 
 ## The coordinator's work rate near engagement
 
+The rate below, and the default threshold of 3,000 work per worker that
+rests on it, are provisional until the calibration is repeated on a quiet
+host with the procedure at the end of this record. The run that measured it
+cannot be reproduced from a named revision: its build held a change that
+is not in the repository.
+
 One calibration run on 15 December 2026 on the reference host: the Mac16,8
 above, now on macOS 27.2.1, Rust 1.97.1, shared with other work at a load
 average of about 2. The executable is an experimental release build of
@@ -1583,6 +1589,40 @@ the batch, so 3,000 work is about 70 µs of walking on a slow program and
 near the delay only, with per-step timing on, and from a build that is not
 in the repository. The threshold is provisional: the engagement design's
 measurement M1 is to replace it.
+
+**The procedure.** `scripts/engagement-rate.sh` repeats the calibration
+with a release build of the source being calibrated, whose region
+statistics report the coordinator's work (`coordinator_work`) and its
+walking time (`walking_ns`):
+
+```sh
+scripts/engagement-rate.sh --zetesis "$ZETESIS" --out "$OUT" \
+  --workers "2 8 14" --rounds 5
+```
+
+It runs each program of a corpus batch, by default the correctness batch,
+as `zetesis solve CASE --all --backend cpu --threads W+1 --json --stats`
+for each count `W` of region workers; the solve command keeps one thread
+for the coordinating caller, so `W+1` threads run `W` workers. Each run
+leaves one receipt (`walks.jsonl`): the walk's record and its rate, the
+coordinator's work per µs of walking. A walk counts when its run exhausted
+the search with `W` workers configured and the coordinator's work reached
+half the threshold in force. An engaged walk then gives the rate up to its
+engagement; a walk that ended far below the threshold says nothing about
+where engagement falls. Each program's rate at `W` is the median of its
+counted walks, and the statistic is over programs, not walks
+(`summary.tsv`): per worker count, the median of the programs' rates, their
+quartiles and their extremes, with the median over walks, this record's
+statistic, beside it. Each program's rate implies the threshold per worker
+that would engage it after 20 µs of walking per worker, the cost per
+worker of the previous record (`--cost-us`); `programs.tsv` lists it with
+the ratio of the threshold in force to it, and marks the programs outside
+0.8 to 1.25, those the default engages much earlier or later than the cost
+intends. A median over walks hides such programs. The run records the
+executable's SHA-256, the cases' revision and SHA-256s and the load at its
+start and end (`identities.tsv`, `cases.tsv`). The conditions are those of
+the engagement design's timed comparisons: a quiet host, load below 2 for
+the two minutes before, no build or other measurement running.
 
 ## The scoreboard, the parts of a cell and the memory rounds
 

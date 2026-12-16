@@ -216,7 +216,8 @@ constant, `ENGAGEMENT_WORK_PER_WORKER` in `parallel_regions.rs`: the work the co
 near engagement, in the wall time one worker's start costs, `k = c × r`. The cost `c` is the observation record "The
 region workers' engagement cost" (19.9 µs per worker at fourteen workers, a fit of 19.8 µs over 2–14 workers, so 20
 µs), and the rate `r` is the record "The coordinator's work rate near engagement" (151 work per µs at the median over
-the walks whose walking time lay within half and twice the delay of wall time then in force). Both are in the
+the walks whose walking time lay within half and twice the delay of wall time then in force, measured by a build that
+is not in the repository, so provisional until M1's rate repeats it). Both are in the
 [observation records](../book/reference/observations/README.md). So `k` is 3,000 work, provisionally, and `T` is 42,000
 at fourteen workers. Measuring `B` at run time would mean starting a thread, which costs about what it measures, on
 every invocation.
@@ -441,13 +442,19 @@ without a criterion. **Criterion**, per cell and judged `w`: the two-sided inter
 matter moves `B(2)` out of its band first. The two cells' constants agree within 25%. If a worker count is declared
 reported, the estimator is accepted on the judged counts provided 8 and 14 workers are among them on both cells.
 
-**The rate.** The threshold is work, so `k = c × r` also needs the coordinator's work rate `r`. I-never runs the 94
-corpus cells and M5's cells at 2, 8 and 14 workers, five runs each on the quiet host, with `--stats`; each run's record
-gives the rate `work / walking`. The documented `r` is the median rate over the walks whose walking time lies within
-half and twice `w × c`, reported with its quartiles and with each program's median; the spread across programs is
-reported, not judged. Per-step timing under `--stats` slows the walk and charges no work, so `r`, and with it `k`, errs
-low. `k = c × r`, rounded to two significant figures, replaces the provisional constant, and the two records are
-replaced with M1's figures.
+**The rate.** The threshold is work, so `k = c × r` also needs the coordinator's work rate `r`.
+`scripts/engagement-rate.sh` runs I, a build of the implementation itself, on the 94 corpus cells and M5's cells at 2,
+8 and 14 workers, five rounds on the quiet host, with `--stats`; each run's record gives the coordinator's work, its
+walking time and their ratio, the walk's rate. A walk counts when its run exhausted the search with the workers asked
+for and the coordinator's work reached half the threshold: an engaged walk gives its rate up to engagement, and a walk
+far below the threshold says nothing about where engagement falls. Each program's rate is the median of its counted
+walks, and the statistic is over programs, not walks: per worker count, the median of the programs' rates with their
+quartiles and extremes, and for each program the threshold per worker its rate implies, `c` times its rate. A median
+over walks hides the programs far from it, which the default engages much earlier or later than `w × c`; the
+procedure lists each program whose threshold in force lies outside 0.8 to 1.25 times its implied one, reported, not
+judged. Per-step timing under `--stats` slows the walk and charges no work, so `r`, and with it `k`, errs low.
+`k = c × r`, with `r` the median of the programs' rates and rounded to two significant figures, replaces the
+provisional constant, and the two records are replaced with M1's figures.
 
 ### M2: the two-worker point
 
@@ -590,5 +597,5 @@ observation records, the engagement cost and the coordinator's work rate.
    remaining worker-only statements.
 2. Parameterize the route tests over `Immediate` and `Never` and assert the route each takes, including `NotBegun`.
 3. Loop the copied retention tests over the scalar and coordinator routes, retaining each route's teardown contract.
-4. Run M1–M6 and the reports in a quiet window, and replace the provisional constant and its records with M1's
-   values.
+4. Run M1–M6 and the reports in a quiet window, the rate with `scripts/engagement-rate.sh`, and replace the
+   provisional constant and its records with M1's values.
