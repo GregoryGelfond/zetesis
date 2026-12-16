@@ -9,6 +9,8 @@ use zetesis_ferraris::{
 use zetesis_test_support::thresholds::first_success;
 use zetesis_theory_support::theories::theory;
 
+use crate::regions::region;
+
 /// The atoms of the implication `a -> b`.
 const A: usize = 0;
 const B: usize = 1;
@@ -29,18 +31,6 @@ fn implications() -> Theory {
         .chain([Node::implies(A, B), Node::implies(C, D)])
         .collect();
     theory(atoms, nodes, vec![atoms, atoms + 1])
-}
-
-/// The region of `theory` that holds `held` and cuts `cut`.
-fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> Region {
-    let mut region = Region::all_open(theory.atom_count());
-    for &atom in held {
-        assert!(region.hold(atom));
-    }
-    for &atom in cut {
-        assert!(region.cut(atom));
-    }
-    region
 }
 
 /// Used cores whose attempts may spend `work` visits.
