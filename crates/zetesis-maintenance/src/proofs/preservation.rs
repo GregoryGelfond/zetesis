@@ -257,7 +257,19 @@ pub fn preserved(
         }),
         excepted: count(|standing| matches!(standing, Standing::Excepted { .. })),
     };
-    let losses: Vec<Loss> = claims
+    let losses = losses(&claims, standings);
+    Ok(if losses.is_empty() {
+        Verdict::Preserved(kept)
+    } else {
+        Verdict::Lost(losses)
+    })
+}
+
+/// What `standings` lose, where each standing answers the claim at its
+/// place in `claims`: in the claims' order, a shared later name at the
+/// first theorem renamed to it.
+fn losses(claims: &[Claim<'_>], standings: Vec<Standing<'_>>) -> Vec<Loss> {
+    claims
         .iter()
         .zip(standings)
         .filter_map(|(claim, standing)| match standing {
@@ -265,12 +277,7 @@ pub fn preserved(
             Standing::Shared(claimants) => shared(claim.theorem, claim.present, claimants),
             Standing::Kept { .. } | Standing::Excepted { .. } => None,
         })
-        .collect();
-    Ok(if losses.is_empty() {
-        Verdict::Preserved(kept)
-    } else {
-        Verdict::Lost(losses)
-    })
+        .collect()
 }
 
 /// The standing in `later` of the earlier theorem of `claim`, where
