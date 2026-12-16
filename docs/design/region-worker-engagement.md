@@ -393,8 +393,12 @@ directory, and each binary's SHA-256 is recorded.
 
 - **A quiet host:** load below 2 for the 120 s before; no build or other measurement running; `fseventsd` below 5% CPU;
   `caffeinate`.
+- **Worker counts.** `w` workers are `w` region workers. The solve command keeps one of its threads for the
+  coordinating caller and runs the scalar walk when fewer than two remain, so a cell at `w` workers passes
+  `--threads w+1` (`--threads 2` runs the scalar walk, not two workers), and a sample is used only if its record's
+  `configured` equals `w`; one worker is `--threads 1`, the scalar walk.
 - **The instrument.** M5, the acceptance, times the invocation's wall time with hyperfine,
-  `solve CELL --all --backend cpu --threads w --json --stats`. M1, M2 and M3 measure effects of a few tens of
+  `solve CELL --all --backend cpu --threads w+1 --json --stats`. M1, M2 and M3 measure effects of a few tens of
   microseconds that a whole invocation's start and exit noise buries, so each run is still a fresh process (the first
   thread creation is paid as the CLI pays it) but the measured quantity is `statistics.phase_timings.driver_elapsed_ns`
   from the same invocation, with wall time recorded beside it.
