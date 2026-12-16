@@ -1850,8 +1850,8 @@ The preservation argument concerns possible heads, not answer-set truth.
 Removing these flat negative non-inputs leaves the positive occurrence order,
 binding generation, scalar validity and head projection unchanged. Old
 combinations have already proposed their heads; each new combination belongs to
-one delta partition. `NormalSupport.propose_gate_independent` states the
-corresponding gate-invariance law for mathematical normalized rules. Connecting
+one delta partition. `NormalSupport.propose_negation_independent` states the
+corresponding invariance law for mathematical normalized rules. Connecting
 the compiler's typed instances and checked expressions to that law remains a
 representation obligation. Scheduling fewer old combinations can change the
 charged work and the first bounded refusal; it does not change the cumulative

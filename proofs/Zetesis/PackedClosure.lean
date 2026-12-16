@@ -154,17 +154,18 @@ theorem all_present_refines {size : Nat} (words : List (BitVec 32))
     allPresent words atoms = atoms.all (fun atom => decide (atom ∈ known)) := by
   simp only [allPresent, Packing.read_member words known represented]
 
-/-- Both gate polarities read only the frozen words, never derived truth. -/
+/-- The atoms under negation are read only in the frozen words, never in
+    derived truth. -/
 def enabled {size : Nat} (rule : Rule (Fin size)) (frozen : List (BitVec 32)) : Bool :=
-  allPresent frozen rule.gateTrue &&
-    rule.gateFalse.all (fun atom => !Packing.read frozen atom.val)
+  allPresent frozen rule.doubleNegative &&
+    rule.negative.all (fun atom => !Packing.read frozen atom.val)
 
-/-- Both packed gate tests equal the existing finite frozen-gate decision. -/
+/-- The packed test equals the finite decision that the rule remains. -/
 theorem enabled_refines {size : Nat} (rule : Rule (Fin size))
     (frozen : List (BitVec 32)) (seed : List (Fin size))
     (represented : Packing.Represents frozen seed) :
-    enabled rule frozen = gates rule seed := by
-  simp [enabled, all_present_refines frozen seed _ represented, gates,
+    enabled rule frozen = remains rule seed := by
+  simp [enabled, all_present_refines frozen seed _ represented, remains,
     Packing.read_member frozen seed represented]
 
 /-- Select enabled consequence rules once, retaining their original order.
@@ -177,7 +178,7 @@ def select {size : Nat} (rules : List (Rule (Fin size)))
 theorem selected_enabled {size : Nat} (rules : List (Rule (Fin size)))
     (frozen : List (BitVec 32)) (seed : List (Fin size))
     (represented : Packing.Represents frozen seed) :
-    ∀ rule ∈ select rules frozen, gates rule seed = true := by
+    ∀ rule ∈ select rules frozen, remains rule seed = true := by
   intro rule member
   have retained := (List.mem_filter.mp member).2
   have both : enabled rule frozen = true ∧ rule.head.isSome = true := by
@@ -194,7 +195,7 @@ theorem unselected_step {size : Nat} (rule : Rule (Fin size))
   cases head : rule.head with
   | none => simp [FiniteClosure.step, head]
   | some atom =>
-    have disabled : gates rule seed = false := by simpa [head] using excluded
+    have disabled : remains rule seed = false := by simpa [head] using excluded
     simp [FiniteClosure.step, head, disabled]
 
 /-- Removing disabled rules and constraints leaves every sequential reference
@@ -231,7 +232,7 @@ def step {size : Nat} (rule : Rule (Fin size))
     the numeric write, not assumed as a relation between final results. -/
 theorem step_refines {size : Nat} (rule : Rule (Fin size))
     (words : List (BitVec 32)) (seed known : List (Fin size))
-    (represented : Packing.Represents words known) (gate : gates rule seed = true) :
+    (represented : Packing.Represents words known) (kept : remains rule seed = true) :
     Packing.Represents (step rule words).1 (FiniteClosure.step rule seed known) ∧
       ((step rule words).2 = false ↔ FiniteClosure.step rule seed known = known) := by
   have positive : allPresent words rule.positive = body rule known :=
@@ -242,16 +243,16 @@ theorem step_refines {size : Nat} (rule : Rule (Fin size))
     have membership := Packing.read_member words known represented atom
     by_cases present : atom ∈ known
     · cases truth : body rule known <;>
-        simpa [step, FiniteClosure.step, head, membership, present, gate, positive, truth]
+        simpa [step, FiniteClosure.step, head, membership, present, kept, positive, truth]
           using represented
     · by_cases satisfied : body rule known = true
       · have different : atom :: known ≠ known := by
           intro same
           have lengths := congrArg List.length same
           simp at lengths
-        simpa [step, FiniteClosure.step, head, membership, present, gate,
+        simpa [step, FiniteClosure.step, head, membership, present, kept,
           positive, satisfied, different] using Packing.insert_represents words known represented atom
-      · simpa [step, FiniteClosure.step, head, membership, present, gate, positive, satisfied]
+      · simpa [step, FiniteClosure.step, head, membership, present, kept, positive, satisfied]
           using represented
 
 /-- Each later rule sees the preceding write; the scan flag is the disjunction
@@ -270,7 +271,7 @@ def scan {size : Nat} : List (Rule (Fin size)) → List (BitVec 32) → List (Bi
 theorem scan_refines {size : Nat} (rules : List (Rule (Fin size)))
     (words : List (BitVec 32)) (seed known : List (Fin size))
     (represented : Packing.Represents words known)
-    (selected : ∀ rule ∈ rules, gates rule seed = true) :
+    (selected : ∀ rule ∈ rules, remains rule seed = true) :
     Packing.Represents (scan rules words).1 (FiniteClosure.scan rules seed known) ∧
       ((scan rules words).2 = false ↔ FiniteClosure.scan rules seed known = known) := by
   induction rules generalizing words known with
@@ -315,7 +316,7 @@ def iterate {size : Nat} (rules : List (Rule (Fin size))) :
 theorem iterate_refines {size : Nat} (rules : List (Rule (Fin size)))
     (seed known : List (Fin size)) (words result : List (BitVec 32)) (fuel : Nat)
     (represented : Packing.Represents words known)
-    (selected : ∀ rule ∈ rules, gates rule seed = true)
+    (selected : ∀ rule ∈ rules, remains rule seed = true)
     (completed : iterate rules fuel words = some result) :
     ∃ reference, FiniteClosure.iterate rules seed fuel known = some reference ∧
       Packing.Represents result reference := by
@@ -347,7 +348,7 @@ theorem iterate_refines {size : Nat} (rules : List (Rule (Fin size)))
 theorem iterate_completes {size : Nat} (rules : List (Rule (Fin size)))
     (seed known reference : List (Fin size)) (words : List (BitVec 32)) (fuel : Nat)
     (represented : Packing.Represents words known)
-    (selected : ∀ rule ∈ rules, gates rule seed = true)
+    (selected : ∀ rule ∈ rules, remains rule seed = true)
     (completed : FiniteClosure.iterate rules seed fuel known = some reference) :
     ∃ result, iterate rules fuel words = some result ∧ Packing.Represents result reference := by
   induction fuel generalizing known words with

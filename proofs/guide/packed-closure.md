@@ -8,10 +8,10 @@ conditions are explicit structural boundaries; no source grounding or admission
 claim follows from this module.
 
 The new representation uses 32-bit words, matching the width used by the static
-normal CPU checker. Frozen gate selection occurs once. Consequence rules then
-read and immediately update the current packed truth in source-list order. A
-later rule can use a head inserted earlier in the same scan. Only a fresh
-insertion raises the scan's changed flag.
+normal CPU checker. The rules that remain in the reduct are selected once.
+Consequence rules then read and immediately update the current packed truth in
+source-list order. A later rule can use a head inserted earlier in the same
+scan. Only a fresh insertion raises the scan's changed flag.
 
 ## The representation is maintained by actual word operations
 
@@ -37,11 +37,11 @@ part of this closure algorithm.
 
 ## Selection and stopping are proved, not assumed
 
-`enabled_refines` relates both frozen gate polarities to the list algorithm.
-`selection_refines` then proves that removing disabled rules and constraints
-preserves each sequential consequence scan. It retains the selected rules'
-order. Constraints do not insert heads; their final checking is outside this
-module.
+`enabled_refines` relates the packed test of whether a rule remains in the
+reduct to the list algorithm's. `selection_refines` then proves that removing
+disabled rules and constraints preserves each sequential consequence scan. It
+retains the selected rules' order. Constraints do not insert heads; their final
+checking is outside this module.
 
 `step_refines` establishes two properties together: the updated words represent
 the reference step, and a false changed flag means that the reference list did
@@ -84,8 +84,8 @@ The Rust shortcut for an empty selected consequence list also performs no scan;
 the mathematical algorithm observes one unchanged scan. Their logical closure
 agrees, but this module does not equate statistics or execution traces.
 
-Final constraint checking and gate-projection agreement are separate operations:
-a least reduct closure alone is not an answer-set acceptance decision.
-[Packed acceptance](packed-acceptance.md) composes those final operations with
-this closure result. Candidate enumeration and delivery remain further
-obligations.
+Final constraint checking and agreement with the seed on the carrier are
+separate operations: a least reduct closure alone is not an answer-set
+acceptance decision. [Packed acceptance](packed-acceptance.md) composes those
+final operations with this closure result. Candidate enumeration and delivery
+remain further obligations.

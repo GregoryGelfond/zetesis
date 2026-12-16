@@ -10,7 +10,7 @@ those decisions through an exact partial lookup denotes the same region as
 materializing the held and uncut atom selections.
 
 `materialization_exact` reuses the shared-selection law for each bound;
-`gate_readings_exact` and `narrowing_exact` transfer that equality to the
+`remains_readings_exact` and `narrowing_exact` transfer that equality to the
 existing must/may semantics and its completed narrowing operation. They add no
 candidate-acceptance rule: `Bounds.acceptance_survives_narrowing` still supplies
 the preservation argument for an accepted seed contained in the original region.
@@ -118,13 +118,14 @@ theorem materialization_exact :
   unfold materialized borrowed
   rw [lower_same, upper_same]
 
-/-- Both polarities of both must/may gate readings are unchanged. The original
-rule, including its gate lists, is identical on the two sides. -/
-theorem gate_readings_exact (rule : Semantics.Rule Atom) :
-    (Bounds.MustGate rule (materialized fixed lower upper) ↔
-      Bounds.MustGate rule (borrowed fixed locate decision)) ∧
-    (Bounds.MayGate rule (materialized fixed lower upper) ↔
-      Bounds.MayGate rule (borrowed fixed locate decision)) := by
+/-- Both the must and the may reading of whether a rule remains are unchanged.
+The original rule, including its lists of atoms under negation, is identical on
+the two sides. -/
+theorem remains_readings_exact (rule : Semantics.Rule Atom) :
+    (Bounds.MustRemain rule (materialized fixed lower upper) ↔
+      Bounds.MustRemain rule (borrowed fixed locate decision)) ∧
+    (Bounds.MayRemain rule (materialized fixed lower upper) ↔
+      Bounds.MayRemain rule (borrowed fixed locate decision)) := by
   have same : materialized fixed lower upper = borrowed fixed locate decision :=
     materialization_exact (fixed := fixed) (indices := indices) (denote := denote)
       (locate := locate) (decision := decision) (lower := lower) (upper := upper)

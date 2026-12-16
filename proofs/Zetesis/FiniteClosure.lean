@@ -8,7 +8,7 @@ false filters have been omitted, and every retained filter evaluated to true.
 Its denotation is the existing normalized-rule semantics. A scan visits rules
 in list order and immediately publishes a fresh head;
 later rules in that same scan may use it. Positive truth starts empty, while
-the seed is read only for frozen gates.
+the seed is read only for the atoms under negation.
 
 Sound insertions and an unchanged complete scan establish leastness. The finite
 list of rule heads bounds growth without a finite ambient atom type. Fuel counts
@@ -27,13 +27,13 @@ variable {α : Type u}
 structure Rule (α : Type u) where
   head : Option α
   positive : List α
-  gateTrue : List α
-  gateFalse : List α
+  doubleNegative : List α
+  negative : List α
 deriving DecidableEq
 
 /-- This executable presentation denotes the existing normalized rule. -/
 def Rule.denote (rule : Rule α) : Semantics.Rule α :=
-  ⟨rule.head, rule.positive, rule.gateTrue, rule.gateFalse, True⟩
+  ⟨rule.head, rule.positive, rule.doubleNegative, rule.negative, True⟩
 
 def program (rules : List (Rule α)) : Semantics.Program α := rules.map Rule.denote
 
@@ -43,17 +43,18 @@ def heads (rules : List (Rule α)) : List α := rules.filterMap Rule.head
 
 variable [DecidableEq α]
 
-/-- Only the frozen seed is consulted for the two gate polarities. -/
-def gates (rule : Rule α) (seed : List α) : Bool :=
-  rule.gateTrue.all (fun atom => decide (atom ∈ seed)) &&
-    rule.gateFalse.all (fun atom => decide (atom ∉ seed))
+/-- The rule remains in the reduct relative to the seed. Only the seed is
+    consulted for the atoms under `not not` and under `not`. -/
+def remains (rule : Rule α) (seed : List α) : Bool :=
+  rule.doubleNegative.all (fun atom => decide (atom ∈ seed)) &&
+    rule.negative.all (fun atom => decide (atom ∉ seed))
 
 def body (rule : Rule α) (known : List α) : Bool :=
   rule.positive.all (fun atom => decide (atom ∈ known))
 
-theorem gates_exact (rule : Rule α) (seed : List α) :
-    gates rule seed = true ↔ Semantics.Gate rule.denote (atoms seed) := by
-  simp [gates, Semantics.Gate, Rule.denote, atoms, List.all_eq_true]
+theorem remains_exact (rule : Rule α) (seed : List α) :
+    remains rule seed = true ↔ Semantics.Remains rule.denote (atoms seed) := by
+  simp [remains, Semantics.Remains, Rule.denote, atoms, List.all_eq_true]
 
 theorem body_exact (rule : Rule α) (known : List α) :
     body rule known = true ↔ Semantics.Body rule.denote (atoms known) := by
@@ -65,7 +66,7 @@ def step (rule : Rule α) (seed known : List α) : List α :=
   match rule.head with
   | none => known
   | some head =>
-      if gates rule seed && body rule known then
+      if remains rule seed && body rule known then
         if head ∈ known then known else head :: known
       else known
 
@@ -150,9 +151,9 @@ theorem step_sound (rules : List (Rule α)) (rule : Rule α) (seed known : List 
   · rename_i head equation
     split at present
     · rename_i enabled
-      have selected : gates rule seed = true ∧ body rule known = true := by
+      have selected : remains rule seed = true ∧ body rule known = true := by
         simpa only [Bool.and_eq_true] using enabled
-      have gate := (gates_exact rule seed).mp selected.1
+      have kept := (remains_exact rule seed).mp selected.1
       have positive := (body_exact rule known).mp selected.2
       split at present
       · exact sound atom present
@@ -160,7 +161,7 @@ theorem step_sound (rules : List (Rule α)) (rule : Rule α) (seed known : List 
         · subst atom
           exact Semantics.gamma_closed (program rules) (atoms seed) head
             ⟨rule.denote, List.mem_map.mpr ⟨rule, member, rfl⟩, equation,
-              True.intro, gate, Semantics.body_mono sound positive⟩
+              True.intro, kept, Semantics.body_mono sound positive⟩
         · exact sound atom old
     · exact sound atom present
 
@@ -177,17 +178,17 @@ theorem scan_sound (rules visited : List (Rule α)) (seed known : List α)
       after_rule
 
 theorem step_derives (rule : Rule α) (seed known : List α) (head : α)
-    (has_head : rule.head = some head) (gate : gates rule seed = true)
+    (has_head : rule.head = some head) (kept : remains rule seed = true)
     (positive : body rule known = true) : head ∈ step rule seed known := by
   by_cases present : head ∈ known
-  · simp [step, has_head, gate, positive, present]
-  · simp [step, has_head, gate, positive, present]
+  · simp [step, has_head, kept, positive, present]
+  · simp [step, has_head, kept, positive, present]
 
 /-- Every rule enabled already at the start has its head present after the
     complete scan. Earlier insertions cannot invalidate a positive body. -/
 theorem scan_derives (rules : List (Rule α)) (seed known : List α)
     (rule : Rule α) (head : α) (member : rule ∈ rules)
-    (has_head : rule.head = some head) (gate : gates rule seed = true)
+    (has_head : rule.head = some head) (kept : remains rule seed = true)
     (positive : Semantics.Body rule.denote (atoms known)) :
     head ∈ scan rules seed known := by
   induction rules generalizing known with
@@ -195,7 +196,7 @@ theorem scan_derives (rules : List (Rule α)) (seed known : List α)
   | cons first rest ih =>
     rcases List.mem_cons.mp member with equal | later
     · subst rule
-      have derived := step_derives first seed known head has_head gate
+      have derived := step_derives first seed known head has_head kept
         ((body_exact first known).mpr positive)
       exact (scan_retains rest seed (step first seed known)).subset derived
     · have retained : Sub (atoms known) (atoms (step first seed known)) :=
@@ -208,11 +209,11 @@ theorem unchanged_closed (rules : List (Rule α)) (seed known : List α)
     (unchanged : scan rules seed known = known) :
     Closed (Semantics.Consequence (program rules) (atoms seed)) (atoms known) := by
   intro atom consequence
-  obtain ⟨source, member, has_head, _, gate, positive⟩ := consequence
+  obtain ⟨source, member, has_head, _, kept, positive⟩ := consequence
   obtain ⟨rule, in_rules, same⟩ := List.mem_map.mp member
   subst source
   have derived := scan_derives rules seed known rule atom in_rules has_head
-    ((gates_exact rule seed).mpr gate) positive
+    ((remains_exact rule seed).mpr kept) positive
   exact unchanged ▸ derived
 
 /-- Zero fuel is unfinished, including on an empty program. A successful return
@@ -309,7 +310,7 @@ theorem closure_exact (rules : List (Rule α)) (seed : List α) :
 /-- Check constraints only after the positive closure has completed. -/
 def constraints (rules : List (Rule α)) (seed known : List α) : Bool :=
   rules.all (fun rule =>
-    if rule.head = none then !(gates rule seed && body rule known) else true)
+    if rule.head = none then !(remains rule seed && body rule known) else true)
 
 /-- The finite Boolean constraint test reads exactly the original normalized
     constraints under the fixed seed. It neither truncates nor alters closure. -/
@@ -317,23 +318,23 @@ theorem constraints_exact (rules : List (Rule α)) (seed known : List α) :
     constraints rules seed known = true ↔
       Semantics.ConstraintsOK (program rules) (atoms seed) (atoms known) := by
   constructor
-  · intro checked source member no_head _ gate positive
+  · intro checked source member no_head _ kept positive
     obtain ⟨rule, in_rules, same⟩ := List.mem_map.mp member
     subst source
     have selected := (List.all_eq_true.mp checked) rule in_rules
     have no_head : rule.head = none := no_head
-    have gate_true := (gates_exact rule seed).mpr gate
+    have kept_true := (remains_exact rule seed).mpr kept
     have body_true := (body_exact rule known).mpr positive
-    simp [no_head, gate_true, body_true] at selected
+    simp [no_head, kept_true, body_true] at selected
   · intro sound
     apply List.all_eq_true.mpr
     intro rule member
     by_cases no_head : rule.head = none
-    · have cannot_fire : ¬ (gates rule seed = true ∧ body rule known = true) := by
+    · have cannot_fire : ¬ (remains rule seed = true ∧ body rule known = true) := by
         intro enabled
         exact sound rule.denote (List.mem_map.mpr ⟨rule, member, rfl⟩) no_head True.intro
-          ((gates_exact rule seed).mp enabled.1) ((body_exact rule known).mp enabled.2)
-      cases gate : gates rule seed <;> cases positive : body rule known <;>
+          ((remains_exact rule seed).mp enabled.1) ((body_exact rule known).mp enabled.2)
+      cases kept : remains rule seed <;> cases positive : body rule known <;>
         simp_all
     · simp [no_head]
 
@@ -398,14 +399,16 @@ theorem accepts_exact (rules : List (Rule α)) (carrier seed : List α) :
   simp only [accepts, Bool.and_eq_true, agrees_exact, constraints_exact, closure_exact,
     Semantics.Accept]
 
-/-- Collect every atom that a frozen gate can read. Repetitions are harmless. -/
+/-- Collect every atom under `not not` or under `not` in the rules. Repetitions
+    are harmless. -/
 def carrier (rules : List (Rule α)) : List α :=
-  rules.flatMap (fun rule => rule.gateTrue ++ rule.gateFalse)
+  rules.flatMap (fun rule => rule.doubleNegative ++ rule.negative)
 
 omit [DecidableEq α] in
-/-- Gate coverage follows from the computed carrier, not a caller's assertion. -/
+/-- The rules negate only within the computed carrier. This is proved, not a
+    caller's assertion. -/
 theorem carrier_covers (rules : List (Rule α)) :
-    Semantics.GateCarrier (program rules) (atoms (carrier rules)) := by
+    Semantics.NegatesWithin (program rules) (atoms (carrier rules)) := by
   intro source member
   obtain ⟨rule, in_rules, same⟩ := List.mem_map.mp member
   subst source
@@ -462,8 +465,9 @@ theorem unsupported_cycle_stays_empty :
     closure ([⟨some 0, [1], [], []⟩, ⟨some 1, [0], [], []⟩] : List (Rule Nat)) [] = [] := by
   decide
 
-/-- A true frozen gate enables its rule but is not itself an initial consequence. -/
-theorem gates_do_not_seed_truth :
+/-- An atom under `not not` that the seed holds lets its rule remain, but is
+    not itself a consequence. -/
+theorem double_negation_does_not_seed_truth :
     closure ([⟨some 1, [], [0], []⟩] : List (Rule Nat)) [0] = [1] := by
   decide
 

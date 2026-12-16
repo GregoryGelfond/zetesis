@@ -5,8 +5,8 @@ import Zetesis.ConstrainedPositive
 # Stratified evaluation through complete reduct closures
 
 A rank assigns each atom a natural-number stratum. Positive dependencies may
-stay in the producer's stratum; frozen gates must refer to lower strata.
-Constraints produce no atoms and impose no rank conditions.
+stay in the producer's stratum; atoms under negation must refer to lower
+strata. Constraints produce no atoms and impose no rank conditions.
 
 Starting from the empty interpretation, each stage computes the complete least
 closure of the reduct frozen by the previous stage. After n stages, atoms below
@@ -27,33 +27,34 @@ namespace Zetesis.StratifiedEvaluation
 universe u
 variable {A : Type u}
 
-/-- Every producer reads positive atoms no higher than its head and frozen gates
-strictly below it. Headless constraints do not enter the consequence operator.
-Both gate polarities are covered; ordinary default negation uses gateFalse. -/
+/-- Every producer reads positive atoms no higher than its head and atoms under
+negation strictly below it. Headless constraints do not enter the consequence
+operator. Both `not not` and `not` are covered; ordinary default negation uses
+`negative`. -/
 def Stratified (P : Semantics.Program A) (rank : A → Nat) : Prop :=
   ∀ r ∈ P, ∀ a, r.head = some a →
     (∀ b ∈ r.positive, rank b ≤ rank a) ∧
-    (∀ b ∈ r.gateTrue, rank b < rank a) ∧
-    (∀ b ∈ r.gateFalse, rank b < rank a)
+    (∀ b ∈ r.doubleNegative, rank b < rank a) ∧
+    (∀ b ∈ r.negative, rank b < rank a)
 
 /-- Agreement on the already determined lower strata. -/
 def AgreeBelow (rank : A → Nat) (n : Nat) (M N : Atoms A) : Prop :=
   ∀ a, rank a < n → (M a ↔ N a)
 
-/-- Freeze gates at the preceding stage, then take a complete least closure.
-Stages need not be globally increasing: higher, not-yet-determined atoms can
-change truth while lower strata settle. -/
+/-- Form the reduct relative to the preceding stage, then take its complete
+least closure. Stages need not be globally increasing: higher, not-yet-determined
+atoms can change truth while lower strata settle. -/
 def stages (P : Semantics.Program A) : Nat → Atoms A
   | 0 => Empty
   | n + 1 => Semantics.Gamma P (stages P n)
 
-/-- If the gate interpretations agree below n, every consequence below n+1
-under the first also belongs to the second's complete closure.
+/-- If two candidates agree below n, every consequence below n+1 of the reduct
+relative to the first also belongs to the complete closure for the second.
 
 Use a closed interpretation containing the second closure on the selected
 prefix and every atom above it. A producer in the prefix reads positive atoms
-inside the prefix and gates strictly below n, so its head is already in the
-second closure. Leastness then gives the required containment.
+inside the prefix and atoms under negation strictly below n, so its head is
+already in the second closure. Leastness then gives the required containment.
 -/
 theorem gamma_prefix_sub (P : Semantics.Program A) (rank : A → Nat)
     (stratified : Stratified P rank) (n : Nat) (M N : Atoms A)
@@ -62,20 +63,20 @@ theorem gamma_prefix_sub (P : Semantics.Program A) (rank : A → Nat)
   let upper : Atoms A := fun a => rank a < n + 1 → Semantics.Gamma P N a
   have upper_closed : Closed (Semantics.Consequence P M) upper := by
     intro a produced below
-    obtain ⟨r, member, head, filter, gates, body⟩ := produced
-    obtain ⟨positive_rank, true_rank, false_rank⟩ := stratified r member a head
-    have transferred_gates : Semantics.Gate r N := by
+    obtain ⟨r, member, head, filter, kept, body⟩ := produced
+    obtain ⟨positive_rank, double_negative_rank, negative_rank⟩ := stratified r member a head
+    have transferred_kept : Semantics.Remains r N := by
       constructor
       · intro b present
         have lower : rank b < n := by
-          have earlier := true_rank b present
+          have earlier := double_negative_rank b present
           omega
-        exact (agree b lower).mp (gates.1 b present)
+        exact (agree b lower).mp (kept.1 b present)
       · intro b present holds
         have lower : rank b < n := by
-          have earlier := false_rank b present
+          have earlier := negative_rank b present
           omega
-        exact gates.2 b present ((agree b lower).mpr holds)
+        exact kept.2 b present ((agree b lower).mpr holds)
     have transferred_body : Semantics.Body r (Semantics.Gamma P N) := by
       intro b present
       have lower : rank b < n + 1 := by
@@ -83,7 +84,7 @@ theorem gamma_prefix_sub (P : Semantics.Program A) (rank : A → Nat)
         omega
       exact body b present lower
     exact Semantics.gamma_closed P N a
-      ⟨r, member, head, filter, transferred_gates, transferred_body⟩
+      ⟨r, member, head, filter, transferred_kept, transferred_body⟩
   intro a below present
   exact Semantics.gamma_le upper_closed a present below
 

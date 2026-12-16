@@ -1029,3 +1029,23 @@ Review counts for this branch: 294 caught, 3 slipped so far.
   rule holds: no third review.
 
 Review counts for this branch: 324 caught, 3 slipped so far.
+
+## 28. `perf/clingo6-lessons/proofs-02-theory-words`
+
+- The parts of a rule's body take the literature's names in the proof
+  library: `positive`, `negative` and `doubleNegative` for the atoms without
+  `not`, under `not` and under `not not`; the test that was `Gate` is
+  `Remains`, and `GateCarrier` is `NegatesWithin`. Eight theorems are kept
+  by rename.
+- One review, of `aebb04620`: 2 P2. No must-fix, so no re-review.
+- P2, the docstring of `Remains` said that a rule remains in the reduct
+  exactly when the predicate holds, which is false of the reduct of
+  Lifschitz, Tang and Turner (1999), where no rule is deleted: fixed in
+  `38ed9fd50`; the text says which reduct is formed by deletion and what
+  the predicate says of the other.
+- P2, a guide page stated the test of a rule's negated atoms as a
+  condition on the interpretation: fixed in `41c37b1d8`; it is a condition
+  for that part of the rule to hold, and its failure makes the body false.
+- The two findings are counted as caught.
+
+Review counts for this branch: 327 caught, 3 slipped so far.

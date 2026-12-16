@@ -42,8 +42,8 @@ lower/upper tests. Ground scalar filtering is already discharged before this bod
 theorem sure_antecedent_iff (c : Region A) (r : Semantics.Rule A) :
     Sure c (NormalFerraris.antecedent r) ↔
       (∀ a ∈ r.positive, c.lower a) ∧
-      (∀ a ∈ r.gateTrue, c.lower a) ∧
-      (∀ a ∈ r.gateFalse, ¬ c.upper a) := by
+      (∀ a ∈ r.doubleNegative, c.lower a) ∧
+      (∀ a ∈ r.negative, ¬ c.upper a) := by
   have sure_fold (rest : List (Formula A)) (first : Formula A) :
       Sure c (rest.foldl Formula.conj first) ↔
         Sure c first ∧ ∀ F ∈ rest, Sure c F := by
@@ -66,8 +66,8 @@ between the bounds. `Region.Contains` states precisely lower ⊆ candidate ⊆ u
 membership in completed possible support alone is not a lower-bound fact. -/
 theorem held_body_satisfied (c : Region A) (r : Semantics.Rule A)
     (positive : ∀ a ∈ r.positive, c.lower a)
-    (doubleNegative : ∀ a ∈ r.gateTrue, c.lower a)
-    (negative : ∀ a ∈ r.gateFalse, ¬ c.upper a)
+    (doubleNegative : ∀ a ∈ r.doubleNegative, c.lower a)
+    (negative : ∀ a ∈ r.negative, ¬ c.upper a)
     {M : Atoms A} (inside : c.Contains M) :
     Satisfies M (NormalFerraris.antecedent r) :=
   sure_sound c inside ((sure_antecedent_iff c r).mpr ⟨positive, doubleNegative, negative⟩)

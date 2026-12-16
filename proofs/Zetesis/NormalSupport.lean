@@ -5,8 +5,9 @@ import Zetesis.SourceSupport
 # Possible support for normalized rules
 
 A possible-head producer retains every filtered rule head whose positive body
-lies in the carrier. It ignores the candidate's gates. Its proposals therefore
-cover positive reduct consequences without claiming that they are realizable.
+lies in the carrier. It ignores the parts under negation. Its proposals
+therefore cover positive reduct consequences without claiming that they are
+realizable.
 
 The central result discharges `SourceSupport.ProjectionCompatible` for this
 producer. Intersecting an original model with a producer-closed carrier retains
@@ -28,23 +29,25 @@ namespace Zetesis.NormalSupport
 universe u
 variable {A : Type u}
 
-/-- Propose every filtered atomic head with a possible positive body. Gates are
-ignored; a headless constraint proposes no atom. -/
+/-- Propose every filtered atomic head with a possible positive body. The parts
+under negation are ignored; a headless constraint proposes no atom. -/
 def propose (P : Semantics.Program A) (carrier : Atoms A) : Atoms A :=
   fun atom => ∃ rule ∈ P,
     rule.head = some atom ∧ rule.filter ∧ Semantics.Body rule carrier
 
-/-- Changing only a normalized rule's candidate gates preserves its possible
-heads at every carrier. The positive inputs, ground filter and head are fixed.
+/-- Changing only the atoms under negation in a normalized rule preserves its
+possible heads at every carrier. The positive inputs, ground filter and head
+are fixed.
 
 Each mapped rule has exactly the original head/filter/body witness, in both
-directions. This is producer invariance, not equivalence of the gated programs:
+directions. This is producer invariance, not equivalence of the two programs:
 their reducts and answer sets can differ. Source bindings, argument evaluation
 and the concrete distinction between inputs and non-inputs remain obligations. -/
-theorem propose_gate_independent (P : Semantics.Program A)
-    (trueGates falseGates : Semantics.Rule A → List A) (carrier : Atoms A) :
+theorem propose_negation_independent (P : Semantics.Program A)
+    (newDoubleNegative newNegative : Semantics.Rule A → List A) (carrier : Atoms A) :
     propose (P.map (fun rule =>
-      { rule with gateTrue := trueGates rule, gateFalse := falseGates rule })) carrier =
+      { rule with
+        doubleNegative := newDoubleNegative rule, negative := newNegative rule })) carrier =
       propose P carrier := by
   apply atoms_ext
   intro atom
@@ -55,7 +58,8 @@ theorem propose_gate_independent (P : Semantics.Program A)
     exact ⟨original, inProgram, head, valid, body⟩
   · intro ⟨original, inProgram, head, valid, body⟩
     let mapped : Semantics.Rule A :=
-      { original with gateTrue := trueGates original, gateFalse := falseGates original }
+      { original with
+        doubleNegative := newDoubleNegative original, negative := newNegative original }
     exact ⟨mapped, List.mem_map.mpr ⟨original, inProgram, rfl⟩, head, valid, body⟩
 
 /-- Adding possible body atoms cannot remove a proposed head. The same rule
@@ -68,7 +72,7 @@ theorem propose_monotone (P : Semantics.Program A) :
 
 /-- Restricting an original normalized model to a closed possible carrier still
 models its frozen reduct. A required head belongs to both sets; constraints
-are downward closed for the same frozen gates. -/
+are downward closed under the same reduct. -/
 theorem restricted_reduct_model (P : Semantics.Program A) (carrier model : Atoms A)
     (closed : SourceSupport.Closed (propose P) carrier)
     (original : Semantics.ReductModel P model model) :
@@ -82,10 +86,10 @@ theorem restricted_reduct_model (P : Semantics.Program A) (carrier model : Atoms
   have heads : Closed (Semantics.Consequence P model)
       (SourceSupport.restrict model carrier) := by
     intro atom consequence
-    obtain ⟨rule, member, head, filter, gate, body⟩ := consequence
+    obtain ⟨rule, member, head, filter, kept, body⟩ := consequence
     have originalHead : model atom :=
       original.1 atom
-        ⟨rule, member, head, filter, gate, Semantics.body_mono inModel body⟩
+        ⟨rule, member, head, filter, kept, Semantics.body_mono inModel body⟩
     have possibleHead : carrier atom :=
       closed atom ⟨rule, member, head, filter, Semantics.body_mono inCarrier body⟩
     exact ⟨originalHead, possibleHead⟩

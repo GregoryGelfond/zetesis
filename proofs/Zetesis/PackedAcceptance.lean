@@ -5,8 +5,8 @@ import Zetesis.PackedClosure
 
 The packed closure is followed by two finite decisions: no selected constraint
 has a true positive body, and closure and frozen seed agree on the entire supplied
-gate carrier. Carrier-only agreement requires seed admission into that carrier;
-it cannot discover an outside seed atom. That premise is explicit below.
+carrier. Carrier-only agreement requires seed admission into that carrier; it
+cannot discover an outside seed atom. That premise is explicit below.
 
 These executable Lean operations refine the existing normalized `Accept`
 predicate. They are not extracted Rust and do not prove source admission,
@@ -38,14 +38,14 @@ theorem constraints_exact {size : Nat} (rules : List (Rule (Fin size)))
       Semantics.ConstraintsOK (program rules) (atoms seed) (denotes words) := by
   have frozen := Packing.encode_represents seed
   constructor
-  · intro checked source member no_head _ gate positive
+  · intro checked source member no_head _ kept positive
     obtain ⟨rule, in_rules, same⟩ := List.mem_map.mp member
     subst source
     have head : rule.head = none := no_head
-    have gate_true := (gates_exact rule seed).mpr gate
+    have kept_true := (remains_exact rule seed).mpr kept
     have selected : rule ∈ rules.filter
         (fun item => enabled item (Packing.encode seed) && item.head.isNone) := by
-      simp [in_rules, head, enabled_refines rule _ seed frozen, gate_true]
+      simp [in_rules, head, enabled_refines rule _ seed frozen, kept_true]
     have rejected := List.all_eq_true.mp checked rule selected
     have body_true := (body_exact rule words).mpr positive
     simp [body_true] at rejected
@@ -55,12 +55,12 @@ theorem constraints_exact {size : Nat} (rules : List (Rule (Fin size)))
     obtain ⟨in_rules, selected⟩ := List.mem_filter.mp member
     have enabled_head : enabled rule (Packing.encode seed) = true ∧ rule.head = none := by
       simpa only [Bool.and_eq_true, Option.isNone_iff_eq_none] using selected
-    have gate := (gates_exact rule seed).mp
+    have kept := (remains_exact rule seed).mp
       ((enabled_refines rule _ seed frozen) ▸ enabled_head.1)
     have absent : ¬ allPresent words rule.positive = true := by
       intro present
       exact valid rule.denote (List.mem_map.mpr ⟨rule, in_rules, rfl⟩) enabled_head.2
-        True.intro gate ((body_exact rule words).mp present)
+        True.intro kept ((body_exact rule words).mp present)
     cases truth : allPresent words rule.positive <;> simp_all
 
 /-- Compare both packed truth values only at supplied carrier coordinates. -/
@@ -125,11 +125,12 @@ theorem check_exact {size : Nat} (rules : List (Rule (Fin size)))
     least, Semantics.Accept]
   exact and_comm
 
-/-- Under complete gate coverage, successful packed checking reconstructs an
-    answer set. This is membership soundness, not candidate enumeration. -/
+/-- When the rules negate only within the carrier, successful packed checking
+    reconstructs an answer set. This is membership soundness, not candidate
+    enumeration. -/
 theorem check_sound {size : Nat} (rules : List (Rule (Fin size)))
     (carrier seed : List (Fin size)) (admitted : ∀ atom ∈ seed, atom ∈ carrier)
-    (covered : Semantics.GateCarrier (program rules) (atoms carrier))
+    (covered : Semantics.NegatesWithin (program rules) (atoms carrier))
     (accepted : check rules carrier seed = true) :
     Semantics.Stable (program rules) (Semantics.Gamma (program rules) (atoms seed)) :=
   Semantics.accept_sound covered ((check_exact rules carrier seed admitted).mp accepted)
