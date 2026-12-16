@@ -930,3 +930,102 @@ Review counts for this branch: 280 caught, 3 slipped so far.
 - The six findings are counted as caught.
 
 Review counts for this branch: 294 caught, 3 slipped so far.
+
+## 26. `perf/clingo6-lessons/wp-01-bench-model`
+
+- Step 1 of the bench: `zetesis-bench measure FILE` runs a run file's
+  systems over a corpus batch and writes one report.
+- One review, of `7168d9a01`: 2 must-fix, 11 P2, 2 P3.
+- P1, a zetesis document of exit 0 with a publication stop was read as
+  complete, and on exit 3 a deadline code was read without the document's
+  schema or status: fixed; `answers::native_json::stopped` checks a stopped
+  run's whole outcome, `parse` refuses a publication stop, and the reader
+  refuses either incoherent document. The matrix's footer check is private to
+  the matrix, which step 5 removes, so it was not reused.
+- P1, the schedule was collected, and its observations reserved, before the
+  first check for cancellation: fixed; the plan makes each process as it is
+  run, and a run whose number of processes is not a `usize` is refused.
+- P2, an executable that changed during the run went unnoticed: fixed; each
+  is sealed again when the run ends, and a change makes the system's
+  measurements unavailable and the run not pass.
+- P2, the executable that solved was not recorded apart from the one
+  launched: partly fixed; each process records the one its zetesis document
+  names, sealed once per system, or records it as unknown. Not fixed: the
+  version is still asked of the launched executable; the design takes the
+  version and the build record from the one that solved, and the build
+  record is step 2's.
+- P2, a case's directory could be read by other users: fixed; every
+  directory a run makes has mode 0700.
+- P2, cancellation waited for a version command to end: fixed; a version
+  command runs under the run's flag, and a run cancelled then is refused
+  with nothing measured and exits 1.
+- P2, an executable was hashed whatever its kind and size: fixed; it is
+  sealed by the validation crate's bounded read, a regular file of at most
+  256 MiB, one ceiling for every caller.
+- P2, a process that could not start was counted as run, and the run exited
+  0: fixed; it is counted apart, and the run does not pass.
+- P2, a publication deadline was lost behind a search interruption: fixed;
+  the publication's stop ends the run and is read first.
+- P2, the host's tests asserted the live machine's values: fixed; the
+  probes' outputs are read without effects, and fixtures of known and
+  missing outputs test the reading on every platform.
+- P2, a path that is not UTF-8 failed only when the report was written:
+  fixed; the seal before the run refuses an executable's, and the case paths
+  come from the corpus index, which is JSON.
+- P2, a run of three or more rounds was not labelled exploratory: fixed;
+  every run is, since no contract is checked yet.
+- P2, the summary scanned every observation for each cell: fixed; it groups
+  the observations once.
+- P3, the cancellation test set its flag on a timer: fixed; it waits, for
+  at most 10 s, for the child's start signal.
+- P3, the real-clingo test could not tell its two cases apart: fixed; the
+  second is unsatisfiable only when its include is loaded.
+- The fifteen findings are counted as caught.
+
+### Re-review of `fc728a4d2`
+
+- P2, a tie pass stopped after its strict search proved the optimum was
+  refused as a contradiction: fixed in `773eb6277`; a proved optimum is
+  read after an interrupted search, tested on the producer's documents.
+- P2, the reader did not know the `prepared_objective` interruption: fixed
+  in `773eb6277`. Not fixed: no shared table ties the reader's spellings to
+  the producer's; the two crates share no type.
+- P2, a version command could run another executable than the one sealed:
+  fixed in `b79e58ccb`; it must resolve to the sealed file, of the same
+  SHA-256, or the run is refused.
+- P2, a system whose output named an executable that could not be sealed
+  kept its measurements, and the run could pass: fixed in `61eef5163`; its
+  measurements are unavailable and the run does not pass.
+- P2, a FIFO held the seal open: fixed in `91318bbb7`; the seal opens it
+  without waiting for a writer and refuses it by its kind.
+- P2, a child reaped in its retry kept no exit, and cleanup failures were
+  lost: fixed in `60dc3568b`; a child left pending has one more cleanup
+  interval before it is observed, and the observation keeps its exit and
+  each cleanup failure.
+- P2, a host probe that could not be reaped was abandoned with its process
+  id: fixed in `4a4022342`; the run is refused with the probe and its
+  process id. A probe that is not found still leaves its field absent.
+- P2, the host probes ignored cancellation: fixed in `4a4022342`; no probe
+  starts once the flag is set, and the run ends as cancelled, exit 1.
+- P2, a complete report could hold fewer observations than it planned and
+  pass: fixed in `e781330ea`; `Report::new` refuses observations that do
+  not fit the run's status and plan, a typed error.
+- P2, the run file was read without a ceiling: fixed in `96f981d96`; the
+  validation crate's bounded read, now public as `files::read`, reads it,
+  a regular file of at most 1 MiB, and refuses more before it is parsed.
+- P3, the JSON report was built for the summary alone: fixed in
+  `8ddb2944b`; it is built for `--json` or `--report`. No honest test.
+- P3, each case's files were found by a scan of the batch's files: fixed in
+  `c452f1595`; they are looked up by path in the run's map.
+- P3, the summary counted a round that could not start as run: fixed in
+  `b8a35299d`; it counts started rounds and keeps the failed start among
+  the verdicts.
+- P3, the test of the most rounds overflowed `usize` on a 32-bit target:
+  fixed in `4f6a4226b`; it plans one case. Not shown failing here, which
+  has no 32-bit target.
+- P3, an `os-release` value was read without its shell quoting: fixed in
+  `d44f3acb4`; it is read as the shell word os-release(5) writes.
+- The thirty findings of the two reviews are counted as caught. The stop
+  rule holds: no third review.
+
+Review counts for this branch: 324 caught, 3 slipped so far.

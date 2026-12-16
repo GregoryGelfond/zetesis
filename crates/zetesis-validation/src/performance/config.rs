@@ -391,7 +391,7 @@ impl Default for Limits {
             },
             campaign_timeout: Duration::from_mins(3),
             max_total_capture_bytes: 134_217_728,
-            max_executable_bytes: 268_435_456,
+            max_executable_bytes: crate::selected::MAX_EXECUTABLE_BYTES,
             answers: answers::Limits::default(),
             max_report_bytes: 536_870_912,
         }

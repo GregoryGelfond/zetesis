@@ -13,6 +13,7 @@
 
 mod decode;
 mod spelling;
+mod stopped;
 mod values;
 
 use zetesis_algebra::{Meter, MeterCountError};
@@ -211,8 +212,21 @@ pub(crate) fn is_native_document(document: &serde_json::Value) -> bool {
     matches!(document["schema"].as_u64(), Some(1..=3)) && document["format"] == "zetesis"
 }
 
+/// The outcome of `document`, when it is a native document of a supported
+/// schema ([`is_native_document`]).
+fn native_outcome(document: &serde_json::Value) -> Result<&serde_json::Value, Error> {
+    if !is_native_document(document) {
+        return Err(invalid(
+            Issue::MalformedField,
+            "unsupported native JSON schema",
+        ));
+    }
+    Ok(&document["outcome"])
+}
+
 /// Decode native JSON schema 3 or 2, whose records agree, or schema 1 as the
-/// executables before them wrote it, with exhausted coverage and a successful outcome; the older form is
+/// executables before them wrote it, with exhausted coverage, no publication
+/// stop and a successful outcome; the older form is
 /// read so that an earlier executable can stand as a baseline.
 /// Every full and shown value is validated, even when a consumer uses only full
 /// atoms. Failed/incomplete envelopes cannot qualify through retained optimum data.
@@ -223,6 +237,41 @@ pub(crate) fn is_native_document(document: &serde_json::Value) -> bool {
 /// or inconsistent counts, objective priorities, costs and final ties.
 pub fn parse(bytes: &[u8], limits: Limits) -> Result<NativeAnswers, Error> {
     decode::parse(super::text(bytes, limits.report)?, limits)
+}
+
+/// The stop that ended a run whose native document reports it stopped.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Stopped {
+    /// The run's own deadline stopped it.
+    Deadline,
+    /// Another stop, by the code the document gives it: the search's
+    /// interruption code, or `cancelled` for a cancelled publication.
+    Interrupted {
+        /// The stop's code.
+        code: String,
+    },
+}
+
+/// Read the stop that ended a run from its native document, in the schemas
+/// [`parse`] reads, once the outcome is checked for coherence: an
+/// `incomplete` status with no error; a completion that agrees with its
+/// coverage and with the search's interruption; well-formed interruption
+/// and publication stop; published, verified and checked counts that agree
+/// with the records and with each other; an optimization reported optimal
+/// always after an exhausted search, never after a search that was neither
+/// exhausted nor interrupted; and null or object statistics.
+///
+/// Publication drains checked answers after the search stops, so when
+/// publication stopped, its stop is the one returned; otherwise the search's
+/// interruption is. The published records are neither decoded nor returned:
+/// a stopped run's answers are not a complete family.
+///
+/// # Errors
+/// Refuses input bytes over `limits`, text that is not UTF-8 JSON, another
+/// schema or format, a complete or failed outcome, and every incoherence
+/// above, each with its [`Issue`].
+pub fn stopped(bytes: &[u8], limits: AnswerLimits) -> Result<Stopped, Error> {
+    stopped::stopped(super::text(bytes, limits)?)
 }
 
 fn admit_spelling(used: &mut usize, bytes: usize, maximum: usize) -> Result<(), Error> {

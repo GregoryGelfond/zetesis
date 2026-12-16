@@ -14,7 +14,11 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 
-pub use identity::{Change, FileSeal};
+pub use identity::{Change, FileSeal, Named, named, recheck, seal};
+
+/// The largest executable a campaign seals, in bytes. An executable is
+/// hashed whole before it runs; this bounds that read.
+pub const MAX_EXECUTABLE_BYTES: usize = 256 * 1024 * 1024;
 pub use invocation::{InvocationFailure, InvocationFault};
 
 /// Requested execution backend. Observed execution is retained separately in
