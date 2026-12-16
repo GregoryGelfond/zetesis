@@ -76,6 +76,22 @@ fn engaged_at(theory: &Theory, threshold: u64) -> u64 {
 }
 
 #[test]
+fn an_immediate_walk_engages_before_its_coordinator_charges_work() {
+    let engaged =
+        pulled_until_engaged(&choices(8), Engagement::Immediate, QueryDivision::default());
+    assert!(
+        matches!(engaged, RegionWalkEngagement::Engaged { work: 0, .. }),
+        "{engaged:?}"
+    );
+}
+
+#[test]
+fn a_threshold_of_one_work_engages_after_the_coordinator_charges() {
+    // Only a zero threshold starts the workers before the coordinator steps.
+    assert!(engaged_at(&choices(8), 1) >= 1);
+}
+
+#[test]
 fn an_engagement_records_work_at_or_past_its_threshold() {
     let theory = choices(8);
     let threshold = whole_walk(&theory) / 2;
