@@ -326,3 +326,28 @@ fn each_linux_output_that_cannot_be_read_is_absent_as_tabled() {
     ];
     assert_rows(rows.map(|(row, probes, expected)| (row, probes.host(), expected)));
 }
+
+// A host error says what stopped the reading; an unreaped probe is named
+// with its process.
+#[test]
+fn each_host_error_s_message_is_as_tabled() {
+    let unreaped = host::Error::Unreaped {
+        program: "uname".into(),
+        child: 7,
+    };
+    assert_rows(
+        [
+            (
+                "cancelled",
+                host::Error::Cancelled.to_string(),
+                "cancelled while the host was read",
+            ),
+            (
+                "unreaped",
+                unreaped.to_string(),
+                "the host probe uname: its process 7 could not be reaped",
+            ),
+        ]
+        .map(|(row, found, expected)| (row, found, expected.to_owned())),
+    );
+}

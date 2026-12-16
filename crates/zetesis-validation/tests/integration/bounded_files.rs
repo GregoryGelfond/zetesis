@@ -1,5 +1,6 @@
 //! A file's bytes are read up to a ceiling, or refused.
 
+use std::io;
 use std::path::Path;
 
 use zetesis_validation::files::{self, Error, Refusal};
@@ -56,6 +57,39 @@ fn each_file_is_read_or_refused_as_tabled() {
         .iter()
         .filter(|(_, found, expected)| found != expected)
         .map(|(row, found, expected)| format!("{row}: found {found}, expected {expected}"))
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+// A refusal says what was refused and has no cause; a failed read keeps
+// the operating system's error as its cause.
+#[test]
+fn each_read_error_s_message_and_cause_are_as_tabled() {
+    use std::error::Error as _;
+    let oversized = Refusal::Oversized {
+        observed: 9,
+        maximum: CEILING,
+    };
+    let rows = [
+        (
+            "not regular",
+            Error::Refused(Refusal::Irregular),
+            ("not a regular file", false),
+        ),
+        (
+            "oversized",
+            Error::Refused(oversized),
+            ("more than 4 bytes", false),
+        ),
+        ("io", Error::Io(io::Error::other("e")), ("e", true)),
+    ];
+    let wrong: Vec<String> = rows
+        .iter()
+        .filter_map(|(row, error, (message, cause))| {
+            let found = (error.to_string(), error.source().is_some());
+            let expected = ((*message).to_owned(), *cause);
+            (found != expected).then(|| format!("{row}: found {found:?}, expected {expected:?}"))
+        })
         .collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
