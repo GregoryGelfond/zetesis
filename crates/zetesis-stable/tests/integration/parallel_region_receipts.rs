@@ -13,7 +13,7 @@ use zetesis_stable::{
 /// Both routes: workers started at the first pull, and a walk that stays on
 /// the calling thread, where a failing pull is the coordinator's and its
 /// receipts are merged when the pull ends.
-const ROUTES: [Engagement; 2] = [Engagement::Immediate, Engagement::After(Duration::MAX)];
+const ROUTES: [Engagement; 2] = [Engagement::Immediate, Engagement::Never];
 
 fn region_workers(theory: &Theory, engagement: Engagement, limits: Limits) -> StableModels {
     StableModels::with_region_workers_engaging(

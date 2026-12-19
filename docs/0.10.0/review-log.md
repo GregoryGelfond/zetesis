@@ -1075,6 +1075,51 @@ Review counts for this branch: 325 caught, 3 slipped so far.
 
 Review counts for this branch: 327 caught, 3 slipped so far.
 
+## 29. `perf/clingo6-lessons/wp-03-engage-by-work`
+
+- A parallel region walk starts its workers once its coordinator's charged
+  search work reaches a threshold of work per configured worker, in place of
+  a delay of wall time, so where a walk engages depends on the program, the
+  worker count and the threshold, not on the host's speed or load; a
+  worker's subset query is published by work too. The coordinator's work is
+  recorded (`coordinator_work`), and the JSON document is schema 4.
+- One review, of `7992168c2`: 6 P2, 1 P3. No must-fix, so no re-review.
+- P2, the coordinator's walker was not given the walk's designation for the
+  size-specialized learned search and fell back to its thread's name, so the
+  same walk charged other work before engaging on a thread named `main`:
+  fixed in `2e51b5da0`; the coordinator's workspaces carry the walk's
+  settings, as each worker's do, and `f95d47a3d` corrects the policy's
+  account of which walker a walk designates.
+- P2, the coordinator's recorded work omitted charges settled outside its
+  steps, such as the delivery of what it learned and the permits a refused
+  charge left in the ledger: fixed in `9f6917c11`; the record takes the
+  ledger's settled work over the coordinator's part of each pull and over
+  each delivery, never the caller's charges between pulls.
+- P2, the JSON document kept schema 3 although its statistics replaced
+  `engagement_delay_ns`: fixed in `d51501979`, with `c2ef7d30c` for a test
+  that still expected 3 and `0d7f62326` for the reader's refusal tests; the
+  document is schema 4, and zetesis-validation's native reader reads schemas
+  1 to 4.
+- P2, the design's protocol measured `w` workers at `--threads w`, although
+  the solve command keeps one thread for the coordinating caller: fixed in
+  `eb6a720d1`; a cell at `w` workers passes `--threads w+1` and uses a
+  sample only when its record configures `w` workers.
+- P2, the design classified a walk's reach by its terminal work, although a
+  walk can end at or above its threshold without engaging: fixed in
+  `7a745bcb1`; the class is read from the recorded engagement.
+- P2, the record of the coordinator's work rate, on which the default
+  threshold rests, could not be reproduced from the revision it named: fixed
+  in `ee24d9568`, `940871380` and `f9d286c3b`; `scripts/engagement-rate.sh`
+  repeats the calibration with a named build, per program and with the
+  spread across programs, and the record said the value was provisional
+  until a run on a quiet host.
+- P3, the public documentation of `with_region_workers_engaging` bounded the
+  completion time that engaging later adds: fixed in `6b4551c1c`; it states
+  where the threshold is asked and leaves that cost to measurement.
+- The seven findings are counted as caught.
+
+Review counts for this branch: 334 caught, 3 slipped so far.
+
 ## 30. `perf/clingo6-lessons/wp-06-names-and-levels`
 
 - Ruling 0020 is proposed and the table of names is added; documentation
@@ -1104,5 +1149,4 @@ Review counts for this branch: 327 caught, 3 slipped so far.
   - P3, the Meaning line's credit lacked its colon.
 - No third review. The 21 findings are counted as caught.
 
-Review counts for this branch: 21 caught. On this line: 348 caught, 3
-slipped; the engagement branch's findings are counted where it merges.
+Review counts for this branch: 355 caught, 3 slipped so far.

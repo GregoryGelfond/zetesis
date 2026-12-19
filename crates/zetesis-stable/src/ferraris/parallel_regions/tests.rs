@@ -171,6 +171,7 @@ fn engaged(launched: usize) -> WalkRecord {
     WalkRecord::Engaged {
         after: Duration::ZERO,
         walking: Duration::ZERO,
+        work: 0,
         launched,
         spawn: Duration::ZERO,
     }
@@ -178,9 +179,9 @@ fn engaged(launched: usize) -> WalkRecord {
 
 #[test]
 fn a_refused_certificate_refunds_its_reserved_work() {
-    // Under `After(Duration::MAX)` the failing pull is the coordinator's,
+    // Under `Engagement::Never` the failing pull is the coordinator's,
     // whose receipts are merged when its pull ends.
-    for engagement in [Engagement::Immediate, Engagement::After(Duration::MAX)] {
+    for engagement in [Engagement::Immediate, Engagement::Never] {
         refused_certificate_refunds_its_reserved_work(engagement);
     }
 }

@@ -1,10 +1,15 @@
-# Region-worker engagement: start the workers once the walk outlasts their start
+# Region-worker engagement: start the workers once the walk has done the work their start costs
 
 A parallel region walk used to start all of its worker threads at the first proposal, whatever the walk turned out to
 need. This note makes the calling thread walk first, as the scalar walk does, and starts the workers only once the
-walk has run for as long as starting them costs. It is an execution choice: answer families and admission are
-unchanged at every worker count and at every engagement point. The [execution
+walk has charged the search work that starting them costs. It is an execution choice: answer families and admission
+are unchanged at every worker count and at every engagement point. The [execution
 chapter](../book/architecture/execution.md) describes the walk.
+
+The first form of this design started the workers after a delay of wall time. It is replaced by a threshold of the
+coordinator's charged work under the rule that work decides: each decision reads the work account of the component
+that makes it, and a clock may only bound, wait or report. The sections below state the work rule;
+[Alternatives](#alternatives) says why the delay was replaced.
 
 Paths are under `crates/zetesis-stable/src/ferraris/` unless another root is named. Measurement cells under
 `scenarios/` and `standalone/` are in `examples/correctness/`, and those under `scalability/` in `examples/`.
@@ -14,16 +19,22 @@ Paths are under `crates/zetesis-stable/src/ferraris/` unless another root is nam
 | Part | Status |
 |---|---|
 | The coordinator-first walk, its record, the engagement operation, the retained coordinator state, the public API, the CLI's record, documentation and tests | Implemented |
-| The provisional engagement constant, 20 µs per worker, with its record | Implemented; M1 replaces the value |
+| The engagement threshold by the coordinator's charged work, and the coordinator's query published at the threshold before a narrowing | Implemented |
+| A worker's query published by its worker's charged work | Implemented |
+| The threshold, 3,000 work per worker, with its records | Implemented; M1's rate measured, its cost not yet |
 | Revisions to statements and tests the coordinator phase affects | Partly implemented; remaining sweep in Open review items |
 | The measurement protocol M1–M6 and the acceptance (M5) | Open |
 
 Answer identity has been checked on 108 programs (the 94 corpus cells, the scalability programs and the top-level
 examples): every outcome (status, completion, coverage, published models, optimum and ties) and every family of models
-is identical to the walk before the change, with the default delay at 1, 2 and 14 workers and with the delay forced to
-zero and to never at 14, 540 comparisons in all. At one worker the model sequence is the previous one and repeats
-between runs. Answer families are compared after decoding the JSON stream's interned atoms to names; an optimization's
+is identical to the walk before the change, with the then default delay of wall time at 1, 2 and 14 workers and with
+the delay forced to zero and to never at 14, 540 comparisons in all. At one worker the model sequence is the previous
+one and repeats between runs. Answer families are compared after decoding the JSON stream's interned atoms to names; an optimization's
 schedule receipts vary between runs at many workers before and after the change and are not compared.
+
+The work rule was checked against the delay of wall time on 27 programs, 18 corpus cells and nine generated outside
+the corpus, at 1, 2, 3, 8 and 14 threads: each program's count of answer sets, and the sorted family the solver prints
+(for an optimization, the optimal answer sets), 270 comparisons with no difference and no incomplete run.
 
 ## Problem
 
@@ -59,7 +70,9 @@ with the caller's time between pulls, 188 µs (130 and 362 µs). At fourteen wor
 the walk ends within it on 76 of 94 cells, and within it counting the caller's time on 65. The 18 beyond are the six
 n-queens variants (1.3–46 ms), task-allocation's larger mix (14.9 ms), send-money (3.0 ms), one task-allocation cell
 (0.73 ms) and nine graph cells at 0.29–0.63 ms. At two workers, where the delay is about 40 µs, 13 walks end within it
-on the walk alone and none with the caller's time, so the rule engages as before and saves little there.
+on the walk alone and none with the caller's time, so the rule engages as before and saves little there. These
+figures were taken for the delay of wall time; under the threshold, the walks that end below it are those whose work
+stays below it, which M4 counts.
 
 ## Design
 
@@ -71,8 +84,8 @@ is what the observation reports; it replaces the old `started` flag:
 | Variant | Holds | Entered |
 |---|---|---|
 | `NotBegun` | nothing | at construction |
-| `Unengaged { since, deadline, elapsed, walking }` | the walk's beginning; `since + D`, or `None` for a walk that never engages; the time to the end of the last stepping pull's coordinator part; the coordinator's time inside stepping pulls | at the first pull |
-| `Engaged { after, walking, launched, spawn }` | when the workers started; the coordinator's walking time before then; the threads actually spawned; the spawn loop's wall duration | by the engagement operation |
+| `Unengaged { since, elapsed, walking, work }` | the walk's beginning; the time to the end of the last stepping pull's coordinator part; the coordinator's time inside stepping pulls; the search work its account settled for the coordinator in them and in its delivery at the walk's end | at the first pull |
+| `Engaged { after, walking, work, launched, spawn }` | when the workers started; the coordinator's walking time and settled work before then, its delivery at the handover included; the threads actually spawned; the spawn loop's wall duration | by the engagement operation |
 
 **What the walk owns** is held beside it, present only while owned: the coordinator's retained cell, the channel's
 receiver and sender, the worker handles and the deques. Between pulls, `NotBegun` holds no cell and no handle;
@@ -101,11 +114,14 @@ changes nothing.
 ### Beginning the walk
 
 The first pull polls cancellation (on cancellation the walk stays `NotBegun`), installs the configuration, records
-`since` and the deadline `since.checked_add(D)` (an overflow, as `After(Duration::MAX)` produces, gives `None`: the walk
-never engages) and enters `Unengaged`. With `D > 0` it creates the coordinator's cell; with `D = 0` it creates none
-and engages at once, before any step, which is the previous eager walk. The deadline is asked through a crate-internal
-test parameter of `propose_with`; production passes the clock's `now ≥ deadline`, and the in-crate tests pass a
-predicate that answers after chosen steps, so a test can place the deadline between two steps of one pull.
+`since` with zero work and enters `Unengaged`. With a threshold `T > 0` it creates the coordinator's cell; with `T = 0`
+it creates none and engages at once, before any step, which is the previous eager walk; with no threshold
+(`Engagement::Never`) the walk never engages. The coordinator's walker runs the size-specialized learned search only in
+a walk that never engages, since one such search would hold up the workers' start for its whole length; the walk sets
+this, so the coordinator's work does not depend on the name of the thread that pulls. Each pull receives what it may
+still charge, `T` less the coordinator's work in earlier pulls. The threshold test is asked through a crate-internal test parameter of `propose_with`;
+production passes `charged ≥ remaining`, and the in-crate tests pass a predicate that answers after chosen steps, so a
+test can place engagement between two steps of one pull.
 
 ### The coordinator loop
 
@@ -115,16 +131,21 @@ In `Unengaged`, `propose` returns `None` if the walk is exhausted, then loops wi
 2. **A closed walk:** return the recorded stop if there is one, otherwise `Incomplete::ClosedEnumerator`. The receive
    loop gains the same rule; before, it returned `ClosedEnumerator` whenever its receiver was gone, so after `stop()` an
    engaged walk hid a recorded stop, against `propose`'s promise to return a raised stop on every later call.
-3. **A resolved frontier:** end the pull's coordinator part, release the cell and the frontier storage, set `exhausted`
-   and return `None`. The order matters: the cell's report holds the receipts of the leaves this pull stepped through.
-   This guard precedes the deadline, so a walk resolved before its deadline ends without engaging.
-4. **The deadline:** if it has passed, end the pull's coordinator part, engage, and continue in the receive loop.
+3. **A resolved frontier:** end the pull's coordinator part, deliver what the coordinator learned, release the cell and
+   the frontier storage, set `exhausted` and return `None`. The order matters: the cell's report holds the receipts of the leaves this pull stepped through.
+   This guard precedes the threshold, so a walk resolved below its threshold ends without engaging.
+4. **The threshold:** if the coordinator's charged work has reached it, end the pull's coordinator part, engage, and
+   continue in the receive loop.
 5. **A step:** take the newest region of deque 0 and advance it through the cell under the pull's lease. On a split or
    a region resolved without a model, iterate; on a model, return it; on an error or a panic, exit as below.
 
 **Ending a pull's coordinator part** settles and drops the pull's lease, merges the coordinator's certificate and
 reduct receipts into the merged totals and takes them, updates the record if the pull stepped, and folds the shared
-allowance's spent totals into the caller's counters. The merge is fallible (`CounterOverflow`), as the join's is.
+allowance's spent totals into the caller's counters. The record's work is what the walk's account settled across the
+pull's coordinator part, as the search limit counts it: the permits a refused charge had already taken and a
+reservation's whole grant charged as it unwinds included, and the caller's charges between pulls, which the account
+takes before the pull begins, excluded. A delivery of what the coordinator learned, at guard 3 or at engagement, adds
+the work the account settles for it in the same way, on failure too. The merge is fallible (`CounterOverflow`), as the join's is.
 
 **Exits.** A model ends the pull's part and returns. A step's error is raised as the shared stop first, so it is the
 stop reported even if the merge then fails, and the teardown runs. A panic merges nothing: the panicking pull's
@@ -156,54 +177,125 @@ function, so a change to the per-region protocol is made once.
 
 `engage_with` takes the thread spawn as a parameter; production passes the real spawn and the in-crate tests an
 injected one. Its precondition is an `Unengaged` walk, neither ended nor closed, whose pull has ended its coordinator
-part. It releases the cell (a failed release raises `WorkerPanicked`, tears down and returns, starting no thread),
+part. It delivers what the coordinator learned, so the workers seed it, then releases the cell (a failed delivery
+raises its error and a failed release `WorkerPanicked`; either tears down and returns, starting no thread),
 reads the clock once, reserves `workers` handles, spawns the slots in order and, on success, drops the original sender
 and enters `Engaged`. On a refused reservation or spawn it records `Engaged` with the threads actually launched before
 any cleanup, raises `Allocation`, tears down (joining the launched subset and discarding the models it queued), folds
 the joined subset's work into the caller's counters, and returns the stop. Slot 0's deque holds the coordinator's
 remaining frontier, so worker 0 continues the depth-first walk and the others steal from it.
 
-### The engagement delay
+### The engagement threshold
 
-**Rule.** The workers start once the walk has run for the engagement delay `D` of wall time, measured from its
-beginning, the first pull, after the enumeration's original index is built. The caller's time between pulls counts: it
-is time no worker overlaps in the coordinator phase, and counting it bounds the overlap forgone by `D`. The deadline is
-checked on entry to each pull and after each step that returned no model; a step is never interrupted, so engagement
-can be delayed by a step already in progress or by the caller's time before the next pull. The clock does not
-interrupt either operation.
+**Rule.** The workers start once the coordinator's charged search work reaches the engagement threshold `T`. The work is
+the walk's search account (`SearchStatistics.work`, the account `Limits::max_work` bounds), counted from the walk's
+beginning, the first pull, after the enumeration's original index is built. Only the coordinator charges before
+engagement, so its work at each point of the walk is a function of the program, the caller's restrictions and the
+threshold: the same on every run and every host. The caller's time between pulls does not count, and no clock is read
+on the path to the decision. The threshold is checked on entry to each coordinator iteration, so after each step that
+returned no model, and before each narrowing of a leaf's proper-subset query that a step runs. A narrowing in progress
+is never interrupted, so a walk can engage past `T` by the work of the step or the narrowing in progress when its work
+reaches `T`.
+
+**The coordinator's query.** A step whose leaf the proper-subset query decides passes the threshold test to that
+query, which asks it before each narrowing, the root's included, with the work charged so far (`Publication::due`).
+Once the work has reached `T`, the query stops before that narrowing and publishes its pending regions to the published
+regions of deque 0, the step returns, and the pull engages at once, so the workers serve the query the coordinator
+began. Under `QueryDivision::Never` the test is not passed, the query runs to its end, and the walk engages at the next
+iteration. So the coordinator's query is published once its work reaches the threshold, checked at narrowing
+boundaries. The first form of this design said that a step is never interrupted while its code published the query at
+the deadline; the two now agree.
 
 **The objective is the invocation's wall time**, the latency a caller and the corpus campaign see; system time is a
 co-benefit and is reported. In the rent-or-buy argument the rent is walking without workers and the buy price `B(w)` is
-the wall time engaging `w` workers adds: their spawns, start-up, idle spinning and wakes, and the final joins.
+the wall time engaging `w` workers adds: their spawns, start-up, idle spinning and wakes, and the final joins. The rule
+measures the rent by the walk's own work in place of its wall time.
 
-**Estimator.** `D = w × c`, with `w` the configured workers, since engagement starts all of them, and `c` a documented
-constant, `ENGAGEMENT_COST_PER_WORKER` in `parallel_regions.rs`, measured on the reference host. Its record is in the
-[observation records](../book/reference/observations/README.md), "The region workers' engagement cost": provisionally
-19.9 µs per worker at fourteen workers, a fit of 19.8 µs over 2–14 workers, so 20 µs and a delay of 280 µs at fourteen.
+**Estimator.** `T = w × k`, with `w` the configured workers, since engagement starts all of them, and `k` a documented
+constant, `ENGAGEMENT_WORK_PER_WORKER` in `parallel_regions.rs`: the work the coordinator charges, at its median rate
+near engagement, in the wall time one worker's start costs, `k = c × r`. The cost `c` is the observation record "The
+region workers' engagement cost" (19.9 µs per worker at fourteen workers, a fit of 19.8 µs over 2–14 workers, so 20 µs),
+and the rate `r` is the record "The coordinator's work rate near engagement" (the median of the programs' rates, 129 to
+170 work per µs by worker count and 159 over all, measured by M1's rate procedure on a quiet host). Both are in the
+[observation records](../book/reference/observations/README.md). M1's rule gives 2,600 to 3,400 work by worker count and
+3,200 over all, each within 0.8 to 1.25 times 3,000, so `k` stays 3,000 work, and `T` is 42,000 at fourteen workers.
 Measuring `B` at run time would mean starting a thread, which costs about what it measures, on every invocation.
 
-**The cost model.** In an idealized rent-or-buy model, delaying engagement for `D` forgoes at most `D` of overlap,
-and a walk that ends within `D` avoids the engagement cost `B`. The model assumes instantaneous deadline observation
-and the same remaining work and execution rates after engagement. Its worst case is a walk that ends just after `D`:
-the rule pays `D + B` where the better choice paid `min(D, B)`, a ratio of `1 + max(D/B, B/D)`, which is 2 at `D = B`
-and at most 2.25 while `D/B` lies in [0.8, 1.25], the band M1 requires. The implementation observes deadlines only at
-pull and step boundaries; independently scheduled runs can also do different checking work. This model therefore
-motivates the delay but does not guarantee a bound on completion-time differences. M5 checks the invocation's measured
-overhead. A model-dense small walk can be carried past `D` by its per-model work and output, then engages and pays `B`
-for little; M4 reports that share.
+**What the estimator does not see.** The rate differs by program: at 2 workers from 46.5 to 309.8 work per µs (quartiles
+103.5 and 177.6), so `k` is about 65 µs of walking on the slowest program and 10 µs on the fastest. A delay of wall time
+depends on the host through `c`; the threshold also depends on the host through `c` and `r`, adds this dependence on the
+program, and removes the dependence of the decision on the host's speed and load. M1 measures `c` and `r` on the
+engaging build; its rate is measured, its cost not yet.
+
+**The cost model.** In an idealized rent-or-buy model, with the walk's rate `r` constant, delaying engagement to work
+`T` forgoes at most `T/r` of overlap, and a walk that ends below `T` avoids the engagement cost `B`. The model assumes
+that the threshold is observed at once and that the remaining work and the rates are the same after engagement. Its
+worst case is a walk that ends just after `T`: the rule pays `T/r + B` where the better choice paid `min(T/r, B)`, a
+ratio of `1 + max(T/(rB), rB/T)`, which is 2 at `T = rB` and at most 2.25 while `T/(rB)` lies in [0.8, 1.25], the
+band M1 requires. The implementation observes the threshold only at step and narrowing boundaries, and the rate differs
+between programs and runs at different speeds on different hosts. This model therefore motivates the threshold but
+does not bound completion-time differences. M5 checks the invocation's measured overhead.
+
+**The caller's time is not counted.** The first form of this design counted the caller's time between pulls toward
+the delay; that decision is withdrawn. What is given up is the overlap of the workers with the caller's own work per
+model. Under the delay, a caller that spent time on each model, printing it or computing with it, brought engagement
+forward, so the workers walked while the caller worked. Under the threshold, a walk that charges little work per model
+stays on the calling thread however long its caller takes, and the caller's work and the walk's alternate. What is
+gained is that the decision is a function of the program and the worker count, with the caller's restrictions, not of
+the host's speed or load: a walk engages at the same point on every run, a test states its engagement without a clock,
+and a small walk is no longer carried past the delay by its caller's per-model work into an engagement that pays `B`
+for little.
+
+**Observed consequence.** Where a walk engages decides whether its workers race to the first answer. On two
+strategic-companies programs with 29 and 269 answer sets, printing one answer, 300 runs at each point: at fourteen
+threads (thirteen region workers) every run under the delay printed the same answer, since no walk engaged before its
+first answer; under the threshold the walks engaged before it, and the runs printed 8 and 14 different answers. At
+three and eight threads both rules printed between 2 and 7 different answers, since engaged workers raced there under
+either rule. So with the threshold the first printed answer of a multi-answer program varies at fourteen threads on
+such programs, as it already did at three and eight; the answer-set family is unchanged. The threshold makes the
+engagement decision reproducible, not the order in which answers arrive.
 
 ### Parameter and public surface
 
-- `Engagement` selects the deadline: `AfterStartCost` (the default, `D = w × c`), `Immediate` (`D = 0`, the previous
-  behaviour) and `After(Duration)`; `After(Duration::MAX)` never engages, since its deadline overflows.
+- `Engagement` selects the threshold: `AfterStartCost` (the default, `T = w × k`, the work the workers' start costs),
+  `Immediate` (`T = 0`, the previous behaviour), `AfterWork(u64)` (a threshold of the caller's choice; zero is
+  `Immediate`) and `Never` (no threshold: the walk stays on the calling thread).
 - `StableModels::with_region_workers_engaging(theory, workers, engagement, limits, cancellation)` takes it;
   `with_region_workers` keeps its signature and uses the default; `ParallelRegions::new` takes the engagement.
-- It is not a `Limits` field, since a deadline is not a ceiling, and it has no CLI option: the solve crate uses the
-  default. The constant is crate-private, and the public contract states it in prose.
+- It is not a `Limits` field, since a threshold for starting workers is not a ceiling, and it has no CLI option: the
+  solve crate uses the default. The constant is crate-private, and the public contract states it in prose.
 - The region statistics gain a workers record (`regions.rs`): `engagement: RegionWalkEngagement` (`NotBegun`,
-  `Unengaged`, `Engaged`, with `label()` returning the stable identifiers `not_begun`, `unengaged` and `engaged`) and
-  `engagement_delay: Option<Duration>`, `None` for a delay that never engages. The CLI writes each state's keys through
-  one record, with `engagement_delay_ns` `null` in JSON and `never` in the human line for such a delay.
+  `Unengaged`, `Engaged`, with `label()` returning the stable identifiers `not_begun`, `unengaged` and `engaged`;
+  `Unengaged` and `Engaged` carry the coordinator's settled `work`) and `engagement_work: Option<u64>`, `None` for a
+  walk that never engages. The CLI writes each state's keys through one record, with `engagement_work` `null` in JSON
+  and `never` in the human line for such a walk, and the coordinator's work as `coordinator_work`.
+
+### A worker's query publication
+
+A worker that decides a leaf asks, before each narrowing of the leaf's proper-subset query, whether to publish the
+query for idle workers to serve (`QueryDivision::WhenIdle`, the default). The first rule read the clock, and no design
+argued for it: the query was due once it had run for the per-worker engagement cost `c` since its first narrowing,
+while another worker waited idle. The query is now due once its worker has charged `k` search work since the query's
+first ask, before its first narrowing, while another worker waits idle at the gate.
+
+- **The unit is the worker's charged search work.** The decision is the worker's, and the budget already keeps the
+  worker's account and charges each narrowing to it; the query reads that account at each ask. For a given query the
+  publication point is therefore the same on every run, while whether a worker is idle at the gate still depends on the
+  schedule.
+- **The threshold is `k`,** one worker's engagement work (`PUBLICATION_WORK` in `parallel_regions/inner.rs`). The
+  argument for the clock rule was a rent-or-buy bound: publishing copies the candidate's node truth and atoms and moves
+  at most `|M| + 1` pending regions, which costs less than a thread's start, so a query that has run for a thread's
+  start has spent about what its publication costs, or more. `k` is that start in work at the walk's calibrated rate,
+  so the same argument holds in work, and one constant and one calibration serve both decisions.
+- **Counting narrowings since the first ask,** with a threshold of one, publishes at the second ask. It guards nothing
+  on a query whose narrowings are cheap, where a publication and a wake cost more than the narrowings saved, and it
+  adds a second unit with no calibration of its own. It is not adopted. On two 2QBF programs at one thread, the search
+  work outside candidate reading, divided by the reduct regions, is about 5,800 and 11,600 work per narrowing, more
+  than `k`, so the work rule publishes at the second ask there, as the clock rule did with narrowings of 43 to 62 µs
+  against its 20 µs.
+- The idle count the rule reads is unchanged. A waiter counts as idle only during its timed wait, which is a separate
+  question; the wait only bounds how long a worker sleeps.
+- `k` is calibrated on the coordinator's rate, not on a worker's rate inside its subset queries.
 
 ### What the coordinator retains between pulls
 
@@ -244,15 +336,19 @@ the coordinator's depth-first order, which is the scalar walk's and still the sc
 coordinator's checker counts among the preparations. The coordinator's certificate and reduct receipts reach the
 enumeration after each of its pulls, so a snapshot taken in the coordinator phase holds them. Under `Immediate` a first
 pull that observes cancellation returns before launching any worker. The `Parallel regions` diagnostic line and the
-`ParallelRegions` observation say that the workers start once the walk outlasts their start.
+`ParallelRegions` observation say that the workers start once the walk has charged the work their start costs. Where a
+walk engages depends on its program and worker count, not on the host, so a walk that engages before its first answer
+does so on every run; the observed consequence for the first printed answer is stated with the rule.
 
 ## Costs
 
-One clock read per coordinator pull at its entry, beside the deadline test's reads between steps; `walking` adds each
-stepping pull's duration from that read, and the record costs no further read. With `--stats`, per-step phase timing
-adds its two clock reads and live publication per step in the coordinator phase, as the scalar walk pays two per pull.
-The cell costs one small allocation. A walk that ends within `D` avoids the engagement cost `B(w)`; M5 measures the
-net saving and the overhead of walks that engage against the eager walk.
+One clock read at the entry of each coordinator pull and one at the end of a pull that stepped, for the record only;
+`walking` adds each stepping pull's duration from them. The record's work takes two reads of the account's settled
+work, under its lock, at the same two points, and two more around a delivery. The threshold test compares the pull's charged work, a counter
+the step already keeps, on entry to each iteration and before each narrowing of a leaf query; it reads no clock. With
+`--stats`, per-step phase timing adds its two clock reads and live publication per step in the coordinator phase, as
+the scalar walk pays two per pull. The cell costs one small allocation. A walk that ends below `T` avoids the
+engagement cost `B(w)`; M5 measures the net saving and the overhead of walks that engage against the eager walk.
 
 ## Tests
 
@@ -262,9 +358,20 @@ joining the started subset), the closed-walk rule, the mid-pull handoff (a posit
 leaves refuted between the steps of one pull, and the tight certificate, whose merged checks are counted once across
 the handoff), the receipts of an unengaged walk against the scalar walk's, a panicking pull's receipts and counters, the
 retained checker and the filter's preparation counts, and the CLI's record in both output forms. The handoff's
-deadline test answers once the pull has stepped, past a refuted leaf where the test asks for one, with more than one
+threshold test answers once the pull has stepped, past a refuted leaf where the test asks for one, with more than one
 region in deque 0, and asserts that it answered. The caller's counters are compared with the allowance's spent totals
-after the workers have joined.
+after the workers have joined. The record's work equals the work the walk's account settled for the coordinator on a
+walk that ends by delivering what it learned, on one that delivers it at engagement, on one stopped at each work limit
+below its whole work, and on one stopped by a panic in a step.
+
+The engagement point is tested through the public interface, without a clock, since the coordinator's work before
+engagement is the same on every run: an immediate walk engages before its coordinator charges any work, and a
+threshold of one work only after its first charge; an engaged walk records work at or past its threshold; a threshold
+equal to a recorded engagement's work engages there, and one past it engages later; a walk whose whole work lies below
+its threshold never engages; and a leaf query that reaches the threshold engages the walk before its step ends, earlier
+than the same threshold under `QueryDivision::Never`; and the same walk engages after the same work whether the thread
+that pulls it is named `main` or not. The default threshold is the engagement work per configured worker, and a walk
+under `Engagement::Never` reports no threshold.
 
 ## Measurement and acceptance
 
@@ -273,20 +380,24 @@ after the workers have joined.
 | Build | Source | Role |
 |---|---|---|
 | P | the implementation's parent | the eager walk, the baseline |
-| I | the implementation | the default, `D = w × c` |
+| I | the implementation | the default, `T = w × k` |
 | I-imm | I with the default's constant set to zero | engaging at once, as `Immediate` |
-| I-never | I with the default's constant set to `Duration::MAX` | never engaging, as `After(Duration::MAX)` |
+| I-never | I with the default given no threshold | never engaging, as `Never` |
 
-I-imm and I-never are local measurement builds that change only that one constant; they are never merged and add no
-flag, feature or workflow. Every build is a release build of the CLI with the front profile, each in its own target
+I-imm and I-never are local measurement builds that change only the default's threshold; they are never merged and add
+no flag, feature or workflow. Every build is a release build of the CLI with the front profile, each in its own target
 directory, and each binary's SHA-256 is recorded.
 
 ### Protocol for every timed comparison
 
 - **A quiet host:** load below 2 for the 120 s before; no build or other measurement running; `fseventsd` below 5% CPU;
   `caffeinate`.
+- **Worker counts.** `w` workers are `w` region workers. The solve command keeps one of its threads for the
+  coordinating caller and runs the scalar walk when fewer than two remain, so a cell at `w` workers passes
+  `--threads w+1` (`--threads 2` runs the scalar walk, not two workers), and a sample is used only if its record's
+  `configured` equals `w`; one worker is `--threads 1`, the scalar walk.
 - **The instrument.** M5, the acceptance, times the invocation's wall time with hyperfine,
-  `solve CELL --all --backend cpu --threads w --json --stats`. M1, M2 and M3 measure effects of a few tens of
+  `solve CELL --all --backend cpu --threads w+1 --json --stats`. M1, M2 and M3 measure effects of a few tens of
   microseconds that a whole invocation's start and exit noise buries, so each run is still a fresh process (the first
   thread creation is paid as the CLI pays it) but the measured quantity is `statistics.phase_timings.driver_elapsed_ns`
   from the same invocation, with wall time recorded beside it.
@@ -327,8 +438,24 @@ mean of the two cells' `ĉ`; the fit `B(w) = a + w × c` is also made and its in
 without a criterion. **Criterion**, per cell and judged `w`: the two-sided interval of `B(w)` lies within
 [0.8, 1.25] × `w × c`. That band is the practical test of an intercept: a fixed cost per engagement large enough to
 matter moves `B(2)` out of its band first. The two cells' constants agree within 25%. If a worker count is declared
-reported, the estimator is accepted on the judged counts provided 8 and 14 workers are among them on both cells. M1's
-value replaces the provisional constant and its record.
+reported, the estimator is accepted on the judged counts provided 8 and 14 workers are among them on both cells.
+
+**The rate.** The threshold is work, so `k = c × r` also needs the coordinator's work rate `r`.
+`scripts/engagement-rate.sh` runs I, a build of the implementation itself, on the 94 corpus cells and M5's cells
+(`--batch correctness` and a `--case` for each of M5's cells with its constants) at 2, 8 and 14 workers, five rounds on
+the quiet host, with `--stats`; each run's record gives the coordinator's work, its walking time and their ratio, the
+walk's rate. A walk counts when its run exhausted the search with the workers asked for and the coordinator's work
+reached half the threshold: an engaged walk gives its rate up to engagement, and a walk far below the threshold says
+nothing about where engagement falls. Each program's rate is the median of its counted walks, and the statistic is over
+programs, not walks: per worker count, the median of the programs' rates with their quartiles and extremes, and for each
+program the threshold per worker its rate implies, `c` times its rate. A median over walks hides the programs far from
+it, which the default engages much earlier or later than `w × c`; the procedure lists each program whose threshold in
+force lies outside 0.8 to 1.25 times its implied one, reported, not judged. Per-step timing under `--stats` slows the
+walk and charges no work, so `r`, and with it `k`, errs low. `k = c × r`, with `r` the median of all the programs'
+rates at the three worker counts and rounded to two significant figures, replaces the constant in force when the
+constant lies outside 0.8 to 1.25 times it, and the records of the cost and the rate are replaced with M1's figures.
+The rate's run of 16 December 2026 gave 3,200, and 2,600 to 3,400 by worker count, so 3,000 stays; the cost is not yet
+measured.
 
 ### M2: the two-worker point
 
@@ -349,10 +476,14 @@ without `--stats` pays; a failure is re-measured without `--stats`, by wall time
 
 ### M4: reach
 
-With I-never at 2 and 14 workers, 50 runs per cell, record `Unengaged { elapsed, walking }` for every named cell and
-classify each (cell, w): N, never engages (`elapsed < D(w)` on every run); E, engages (`walking ≥ D(w)`); C, the
-caller's time decides (`walking < D(w) ≤ elapsed`); M, mixed. Per-step timing moves cells toward E and C, never toward
-N. I's own records on the acceptance runs confirm the classes. The class C share is reported, not judged.
+With I at 2 and 14 workers, 50 runs per cell, record the walk's `engagement` for every named cell and classify each
+(cell, w) from it: N, never engages (`not_begun` or `unengaged`), or E, engages (`engaged`). The coordinator's work
+before engagement is the same on every run, so a cell whose class or recorded work differs between runs is a fault,
+reported and investigated. Per-step timing charges no work and moves no cell. I's own records on the acceptance runs
+confirm the classes. I-never's `Unengaged { elapsed, walking, work }` on the same cells explains a class and does not
+decide it: a walk whose whole work reaches `T(w)` still ends without engaging when its last step resolves the frontier,
+since the walk checks for a resolved frontier before it asks the threshold. The share of class N walks whose `elapsed`
+reaches `w × c`, walks the delay of wall time engaged through the caller's time, is reported, not judged.
 
 ### M5: acceptance
 
@@ -366,7 +497,8 @@ reference. Long: `scalability/n-queens.lp` (n = 8, 9, 10), `scalability/mastermi
 **Accept when**, for every cell at 2 and 14 workers, against P:
 
 - **class N:** the lower bound of `wall(P) − wall(I)` is above zero and its estimate is at least half of `B̂(w)`;
-- **classes E, C and M:** the upper bound of `wall(I) − wall(P)` is at most `D(w)` plus 1% of `wall(P)`;
+- **class E:** the upper bound of `wall(I) − wall(P)` is at most the median `walking` before engagement in I's
+  records plus 1% of `wall(P)`;
 - M1's criterion holds at every judged worker count on both cells, and the cells agree;
 - M2 is explained, and M3's criterion holds;
 - answer families are identical everywhere.
@@ -388,11 +520,11 @@ carries other changes, and the one-worker standing moved little (73 of 94 agains
 
 **Records.** Every measurement keeps its commands, each build's source revision and SHA-256, the cases' SHA-256s, the
 host's load at start and end, and the pilot's figures and declarations. M1's figures also go to the repository's
-observation record.
+observation records, the engagement cost and the coordinator's work rate.
 
 ## Alternatives
 
-- **A thread-0 first phase,** worker 0 started at the first proposal and the rest at the deadline. It overlaps the
+- **A thread-0 first phase,** worker 0 started at the first proposal and the rest at engagement. It overlaps the
   caller's per-model work from the start, but every walk starts at least one thread, and it adds two concurrency
   transitions with their own termination argument.
 - **One lifecycle value owning the coordinator's state.** The record had no home after the walk ended, and the teardown
@@ -404,39 +536,59 @@ observation record.
 - **Holding the filter in its own `Arc`,** or **handing the coordinator's checker to worker 0.** The first keeps
   `Arc::get_mut` available, which nothing needs, at the cost of a second lifetime in the step; the second needs the
   checker's borrow re-anchored on the worker's clone, which means rebuilding it.
-- **An `Engagement::Never` variant.** `After(Duration::MAX)` expresses it.
+- **A delay of wall time,** the first form of this design: the workers started once the walk had run for
+  `D = w × c` since it began, the caller's time between pulls included, and the coordinator's query was published once
+  the deadline had passed. It was replaced because the decision read the clock: where a walk engaged depended on the
+  host's speed and load (on a shared host, one program's walk engaged on 26 of 30 runs in one session and on 9 of 30 in
+  another), a test could place engagement only through the clock, and a small walk was carried past the delay by its
+  caller's per-model work into an engagement that paid its start for little. What the delay had, and the threshold
+  gives up, is the overlap of the workers with the caller's work per model.
+- **Counting steps or narrowings** in place of work. The cost of one step grows with the theory by orders of
+  magnitude, so a fixed count would engage the walks of small theories early and of large ones late.
+- **The shared allowance's grants as the unit.** A grant, 16,384 work, is coarser than the whole threshold below six
+  workers.
+- **Never as an unreachable threshold,** `AfterWork(u64::MAX)`, as `After(Duration::MAX)` was before. A reader must
+  know the convention, and the walk still tests a threshold it cannot reach; `Engagement::Never` states it.
 - **A run-time probe of `B`,** or **a process-wide cache of the measured cost.** The probe costs about one worker's
   start on every invocation; the cache couples walks process-wide, and is deferred.
 - **Keying engagement on frontier width.** A depth-first split always leaves a sibling queued, so it starts threads on
   the early splits of small walks.
-- **A fixed delay unrelated to the start cost, fewer workers by program size, or deferring the Rayon pools.** A
+- **A fixed threshold unrelated to the start cost, fewer workers by program size, or deferring the Rayon pools.** A
   constant without a cost argument; a heuristic about parallelism; no maintained invocation reaches the pools.
 - **A significance test on M1's intercept.** It passes on imprecise data and fails on precise data; the band judged
   with intervals replaces it.
 - **Whole-invocation timing for M1–M3.** Its noise needs about ten thousand runs per block for the two-worker band.
-- **A deadline seam through the clock.** Every clock read would go through it, the record's included, and a test would
-  have to count reads to place a step; the deadline test is asked only at guard 4.
+- **A seam through the clock.** Every clock read would go through it, the record's included, and a test would have to
+  count reads to place a step. The threshold reads no clock; the crate-internal predicate of `propose_with` places
+  engagement between chosen steps, and the public tests place it by work.
 - **Discarding and re-running drifted comparisons.** It would discard about half of drift-free comparisons; intervals
   built from block-pair differences replace it.
 
 ## Decisions
 
-1. The per-worker engagement cost `c` is a documented constant with its measurement record in the repository, and the
-   delay in force is reported with every walk.
+1. The per-worker engagement work `k` is a documented constant, the product of two measurement records in the
+   repository, the engagement cost `c` and the coordinator's work rate `r`, and the threshold in force is reported with
+   every walk.
 2. The public API gains `Engagement` and `StableModels::with_region_workers_engaging`, and the region statistics gain
    the workers record.
-3. The walk is coordinator-first: the calling thread walks until the deadline, then the workers start.
-4. The caller's time between pulls counts toward the delay. The deadline is observed on a pull or between steps,
-   so a step in progress or time before the next pull can postpone engagement. Completion-time overhead is measured by
-   M5, not guaranteed by the delay alone. M4 reports the share of walks whose engagement the caller's time decides.
+3. The walk is coordinator-first: the calling thread walks until its charged work reaches the threshold, then the
+   workers start.
+4. Withdrawn: the caller's time between pulls counted toward the delay. It does not count toward the threshold; what
+   that gives up and gains is stated with the rule.
 5. The corpus standing against clingo is a report, with reach and margins per class; M5's per-cell criteria decide
    acceptance.
-6. If `D = w × c` fails its band, `D = a + w × c`, with both constants in one record, is adopted only for a fixed cost
-   M2 attributes to engagement and M1's bands confirm at 8 and 14 workers; otherwise, or if the two cells disagree, the
-   estimator is redesigned.
+6. If `B(w) = w × c` fails its band, `a + w × c`, with both constants in one record, and so `T = (a + w × c) × r`, is
+   adopted only for a fixed cost M2 attributes to engagement and M1's bands confirm at 8 and 14 workers; otherwise, or
+   if the two cells disagree, the estimator is redesigned.
 7. The record is named for engagement: `engagement: RegionWalkEngagement` with `NotBegun`, `Unengaged` and `Engaged`,
-   and `engagement_delay: Option<Duration>`; `Engagement`, `RegionWalkEngagement`, `RegionWorkerStatistics` and
-   `RegionSearchStatistics` are `#[non_exhaustive]`.
+   the last two with the coordinator's settled `work`, and `engagement_work: Option<u64>`; `Engagement`,
+   `RegionWalkEngagement`, `RegionWorkerStatistics` and `RegionSearchStatistics` are `#[non_exhaustive]`.
+8. Work decides engagement: the coordinator's charged search work on the walk's own account, observed between steps
+   and before each narrowing of a leaf query, so a step or a narrowing in progress can postpone engagement. No clock is
+   read on the path to the decision; clock reads only report. Completion-time overhead is measured by M5, not
+   guaranteed by the threshold alone.
+9. A worker's subset query is published by its worker's charged search work: `k` since the query's first ask, while
+   another worker waits idle.
 
 ## Open review items
 
@@ -444,7 +596,7 @@ observation record.
    that only workers step regions: three in `ferraris.rs`, five in `parallel_regions.rs`, one in
    `crates/zetesis-stable/tests/integration/parallel_regions.rs` and one in `docs/book/rust/parallel.md`; then sweep the
    remaining worker-only statements.
-2. Parameterize the route tests over `Immediate` and `After(Duration::MAX)` and assert the route each takes, including
-   `NotBegun`.
+2. Parameterize the route tests over `Immediate` and `Never` and assert the route each takes, including `NotBegun`.
 3. Loop the copied retention tests over the scalar and coordinator routes, retaining each route's teardown contract.
-4. Run M1–M6 and the reports in a quiet window, and replace the provisional constant and its record with M1's value.
+4. Run M1's cost, M2–M6 and the reports in a quiet window, and replace the cost's record with M1's figures. M1's rate
+   was run on 16 December 2026 and kept the constant.

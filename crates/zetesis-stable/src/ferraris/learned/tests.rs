@@ -3,7 +3,6 @@
 
 use std::num::NonZeroUsize;
 use std::sync::Arc;
-use std::time::Duration;
 
 use super::LearnedStore;
 use crate::{Cancellation, Engagement, Incomplete, Limits, SearchLimits, StableModels};
@@ -42,7 +41,7 @@ fn stream(theory: &Theory, route: Route, limits: Limits) -> StableModels {
         Route::Coordinator => StableModels::with_region_workers_engaging(
             theory,
             two,
-            Engagement::After(Duration::MAX),
+            Engagement::Never,
             limits,
             Cancellation::default(),
         ),

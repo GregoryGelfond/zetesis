@@ -146,7 +146,7 @@ fn parallel_regions_publish_the_actual_countermodel_procedure() {
         std::str::from_utf8(&text)
             .unwrap()
             .contains(
-                "Parallel regions: up to 2 workers, started once the walk outlasts their start; models arrive in the scalar walk's order until then, and in the schedule's order after\n"
+                "Parallel regions: up to 2 workers, started once the walk has done the work their start costs; models arrive in the scalar walk's order until then, and in the schedule's order after\n"
             )
     );
     let observation = Observation::from_statistics(

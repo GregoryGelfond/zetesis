@@ -523,3 +523,23 @@ fn displays_are_charged_as_tabled() {
     ];
     assert_rows(rows);
 }
+
+// zetesis's document is schema 4 since its statistics report the parallel
+// region walk's engagement by work. Its records and outcome are schema 3's,
+// so the reader reads each kind of document under either number alike.
+#[test]
+fn schema_four_documents_are_read_as_schema_three_ones() {
+    let rows = [
+        ("two answer sets", ZETESIS_TWO, 0),
+        ("unsatisfiable", ZETESIS_UNSAT, 0),
+        ("a deadline", ZETESIS_DEADLINE, 3),
+    ];
+    assert_rows(rows.map(|(row, three, code)| {
+        let four = edited(three, "\"schema\":3", "\"schema\":4");
+        (
+            row,
+            read(Reads::ZetesisJson, code, &four),
+            read(Reads::ZetesisJson, code, three),
+        )
+    }));
+}

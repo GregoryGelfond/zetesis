@@ -84,28 +84,21 @@ fn statistics_report_the_parallel_walks_workers_under_its_regions() {
         "both candidate leaves were visited"
     );
     let workers = regions.workers.unwrap();
-    let delay = workers.engagement_delay.unwrap().as_nanos();
-    // Under the default delay the host's clock decides whether so small a
-    // walk engages; the line follows the state it took.
-    let line = match workers.engagement {
-        zetesis_stable::RegionWalkEngagement::Unengaged { elapsed, walking } => format!(
-            "    workers: configured=2; engagement_delay_ns={delay}; engagement=unengaged; elapsed_ns={}; walking_ns={}\n",
-            elapsed.as_nanos(),
-            walking.as_nanos()
-        ),
-        zetesis_stable::RegionWalkEngagement::Engaged {
-            after,
-            walking,
-            launched,
-            spawn,
-        } => format!(
-            "    workers: configured=2; engagement_delay_ns={delay}; engagement=engaged; engaged_after_ns={}; walking_ns={}; launched={launched}; spawn_ns={}\n",
-            after.as_nanos(),
-            walking.as_nanos(),
-            spawn.as_nanos()
-        ),
-        other => panic!("a walk that returned models has begun: {other:?}"),
+    let threshold = workers.engagement_work.unwrap();
+    // So small a walk ends below the default threshold, on the calling thread.
+    let zetesis_stable::RegionWalkEngagement::Unengaged {
+        elapsed,
+        walking,
+        work,
+    } = workers.engagement
+    else {
+        panic!("so small a walk engaged: {:?}", workers.engagement);
     };
+    let line = format!(
+        "    workers: configured=2; engagement_work={threshold}; engagement=unengaged; elapsed_ns={}; walking_ns={}; coordinator_work={work}\n",
+        elapsed.as_nanos(),
+        walking.as_nanos()
+    );
     let division = workers.query_division;
     let line = format!(
         "{line}    query division: division=when idle; published={}; served={}; stolen={}; servers={}; peak served={}\n",
@@ -129,6 +122,37 @@ fn statistics_report_the_parallel_walks_workers_under_its_regions() {
         )),
         "{text}"
     );
+}
+
+#[test]
+fn statistics_report_the_coordinators_work_when_the_walk_engages() {
+    let mut configured = options(&["--stats", "--oracle", "countermodel"]);
+    configured.workers = std::num::NonZeroUsize::new(3).unwrap();
+    // Ten independent choices: the coordinator passes the default threshold.
+    let (report, _, text) = solve("{a;b;c;d;e;f;g;h;i;j}.", &configured);
+    let regions = report.countermodel_statistics.unwrap().regions.unwrap();
+    let workers = regions.workers.unwrap();
+    let threshold = workers.engagement_work.unwrap();
+    let zetesis_stable::RegionWalkEngagement::Engaged {
+        after,
+        walking,
+        work,
+        launched,
+        spawn,
+    } = workers.engagement
+    else {
+        panic!(
+            "the walk ended below its threshold: {:?}",
+            workers.engagement
+        );
+    };
+    let line = format!(
+        "    workers: configured=2; engagement_work={threshold}; engagement=engaged; engaged_after_ns={}; walking_ns={}; coordinator_work={work}; launched={launched}; spawn_ns={}\n",
+        after.as_nanos(),
+        walking.as_nanos(),
+        spawn.as_nanos()
+    );
+    assert!(text.contains(&line), "{text}");
 }
 
 #[test]
