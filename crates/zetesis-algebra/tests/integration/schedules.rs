@@ -1,30 +1,81 @@
-//! The generating schedule may produce a slot from an arithmetic test
-//! instead of enumerating it, and retains the rows of the filter-only
-//! schedule.
+//! The rows of a template are the assignments that lie in every domain it
+//! declares for every slot and pass every one of its tests. The filter-only
+//! schedule enumerates one domain of each slot and tests the rest; the
+//! generating schedule may produce a slot from an arithmetic test instead of
+//! enumerating it, and where every slot has a domain retains the same rows.
+//! The one exception that `Schedule::Generating` states, a remainder by -1 at
+//! `i32::MIN`, lies outside every template here.
 
 use std::collections::BTreeSet;
-use std::convert::Infallible;
+use std::ops::RangeInclusive;
 
+use proptest::prelude::*;
 use zetesis_algebra::{Atoms, EnumerationStats, Schedule, Template, TemplateError, rows};
 
 const X: usize = 0;
 const Y: usize = 1;
+const Z: usize = 2;
+
+/// The most work one enumeration here is charged: far more than any template
+/// here needs, so that an enumeration that would not end is refused before
+/// its rows can grow without bound.
+const WORK_LIMIT: u64 = 10_000;
+
+/// The refusal of an enumeration charged more than [`WORK_LIMIT`].
+#[derive(Debug)]
+struct OverLimit;
+
+/// An account that adds each charge to `charged` and refuses once the total
+/// passes [`WORK_LIMIT`].
+fn limited(charged: &mut u64) -> impl FnMut(u64) -> Result<(), OverLimit> + '_ {
+    move |units| {
+        *charged = charged.saturating_add(units);
+        if *charged > WORK_LIMIT {
+            Err(OverLimit)
+        } else {
+            Ok(())
+        }
+    }
+}
 
 /// The rows `template` retains under `schedule`, with the work recorded.
 fn run(template: &Template, schedule: Schedule) -> (BTreeSet<Vec<i32>>, EnumerationStats) {
     let template = template.clone().with_schedule(schedule);
     let mut stats = EnumerationStats::default();
-    let Ok(bindings) = rows(
+    let mut charged = 0;
+    let bindings = rows(
         &template,
         &Atoms::empty(1),
-        &mut |_| Ok::<(), Infallible>(()),
+        &mut limited(&mut charged),
         &mut stats,
-    );
+    )
+    .expect("the enumeration stays within the work limit");
     (bindings.to_rows().into_iter().collect(), stats)
 }
 
 fn row_set(rows: &[&[i32]]) -> BTreeSet<Vec<i32>> {
     rows.iter().map(|row| row.to_vec()).collect()
+}
+
+/// Asserts that both schedules retain exactly `expected`.
+fn assert_rows(template: &Template, expected: &[&[i32]]) {
+    let expected = row_set(expected);
+    assert_eq!(
+        run(template, Schedule::FilterOnly).0,
+        expected,
+        "filter-only"
+    );
+    assert_eq!(
+        run(template, Schedule::Generating).0,
+        expected,
+        "generating"
+    );
+}
+
+/// A template three slots wide with X and Y in 1..=2, the operands of the
+/// tests that bound their result Z.
+fn operands_from_one_to_two() -> Result<Template, TemplateError> {
+    Template::new(3).with_range(X, 1, 2)?.with_range(Y, 1, 2)
 }
 
 /// Asserts that both schedules retain exactly `expected`, and that the
@@ -42,6 +93,114 @@ fn assert_generated(template: &Template, expected: &[&[i32]]) {
         generating.candidates,
         filter_only.candidates
     );
+}
+
+#[test]
+fn a_sum_stays_in_the_range_of_its_result() -> Result<(), TemplateError> {
+    // X + Y = Z, X and Y in 1..=2, Z in 0..=2: only 1 + 1 lies in Z's range.
+    let template = operands_from_one_to_two()?
+        .with_range(Z, 0, 2)?
+        .with_plus(X, Y, Z)?;
+    assert_generated(&template, &[&[1, 1, 2]]);
+    Ok(())
+}
+
+#[test]
+fn a_product_stays_in_the_range_of_its_result() -> Result<(), TemplateError> {
+    // X * Y = Z, X and Y in 1..=2, Z in 0..=2: 2 * 2 lies outside Z's range.
+    let template = operands_from_one_to_two()?
+        .with_range(Z, 0, 2)?
+        .with_times(X, Y, Z)?;
+    assert_generated(&template, &[&[1, 1, 1], &[1, 2, 2], &[2, 1, 2]]);
+    Ok(())
+}
+
+#[test]
+fn a_quotient_stays_in_the_range_of_its_result() -> Result<(), TemplateError> {
+    // X / Y = Z, X in 4..=5, Y in 1..=2, Z in 0..=2: 4 / 1 and 5 / 1 lie
+    // outside Z's range.
+    let template = Template::new(3)
+        .with_range(X, 4, 5)?
+        .with_range(Y, 1, 2)?
+        .with_range(Z, 0, 2)?
+        .with_quotient(X, Y, Z)?;
+    assert_generated(&template, &[&[4, 2, 2], &[5, 2, 2]]);
+    Ok(())
+}
+
+#[test]
+fn a_produced_slot_keeps_both_bounds_of_its_dependent_range() -> Result<(), TemplateError> {
+    // X + Y = Z, X and Y in 1..=2, Z in 3..=X+3: 1 + 1 lies below Z's range.
+    let template = operands_from_one_to_two()?
+        .with_dependent_range(Z, 3, X, 3)?
+        .with_plus(X, Y, Z)?;
+    assert_generated(&template, &[&[1, 2, 3], &[2, 1, 3], &[2, 2, 4]]);
+    Ok(())
+}
+
+#[test]
+fn a_sum_stays_in_a_range_bounded_by_a_dependent_slot() -> Result<(), TemplateError> {
+    // X + Y = Z, X in 1..=4, Y in 1..=X, Z in 1..=Y+2: the sum fits only
+    // where X is at most 2.
+    let template = Template::new(3)
+        .with_range(X, 1, 4)?
+        .with_dependent_range(Y, 1, X, 0)?
+        .with_dependent_range(Z, 1, Y, 2)?
+        .with_plus(X, Y, Z)?;
+    assert_generated(&template, &[&[1, 1, 2], &[2, 1, 3], &[2, 2, 4]]);
+    Ok(())
+}
+
+#[test]
+fn an_absolute_value_stays_in_a_range_bounded_by_a_dependent_slot() -> Result<(), TemplateError> {
+    // |X| = Z, X in 1..=4, Y in 1..=X, Z in 1..=Y: Z = X fits only where Y = X.
+    let template = Template::new(3)
+        .with_range(X, 1, 4)?
+        .with_dependent_range(Y, 1, X, 0)?
+        .with_dependent_range(Z, 1, Y, 0)?
+        .with_abs(X, Z)?;
+    assert_generated(&template, &[&[1, 1, 1], &[2, 2, 2], &[3, 3, 3], &[4, 4, 4]]);
+    Ok(())
+}
+
+#[test]
+fn a_slot_two_tests_could_produce_satisfies_both() -> Result<(), TemplateError> {
+    // X + Y = Z and X * Y = Z, X and Y in 1..=2, Z in 0..=9: only 2 + 2 = 2 * 2.
+    let template = operands_from_one_to_two()?
+        .with_range(Z, 0, 9)?
+        .with_plus(X, Y, Z)?
+        .with_times(X, Y, Z)?;
+    assert_generated(&template, &[&[2, 2, 4]]);
+    Ok(())
+}
+
+#[test]
+fn sums_that_produce_each_other_keep_their_rows() -> Result<(), TemplateError> {
+    // X + Y = Z and Z + Y = X, all in 0..=2: each sum could produce the slot
+    // the other one reads. The rows have Y = 0 and Z = X.
+    let template = Template::new(3)
+        .with_range(X, 0, 2)?
+        .with_range(Y, 0, 2)?
+        .with_range(Z, 0, 2)?
+        .with_plus(X, Y, Z)?
+        .with_plus(Z, Y, X)?;
+    assert_generated(&template, &[&[0, 0, 0], &[1, 0, 1], &[2, 0, 2]]);
+    Ok(())
+}
+
+#[test]
+fn an_absolute_value_and_a_sum_that_produce_each_other_keep_their_rows() -> Result<(), TemplateError>
+{
+    // |X| = Z and X + Y = Z, X and Y in 0..=3, Z in -1..=1: X could be
+    // produced from Z and Z from X.
+    let template = Template::new(3)
+        .with_range(X, 0, 3)?
+        .with_range(Y, 0, 3)?
+        .with_range(Z, -1, 1)?
+        .with_abs(X, Z)?
+        .with_plus(X, Y, Z)?;
+    assert_generated(&template, &[&[0, 0, 0], &[1, 0, 1]]);
+    Ok(())
 }
 
 #[test]
@@ -83,4 +242,429 @@ fn multiples_fewer_than_the_facts_are_tested_for_membership() -> Result<(), Temp
     let (_, generating) = run(&template, Schedule::Generating);
     assert_eq!(generating.expression_evaluations, 1);
     Ok(())
+}
+
+#[test]
+fn a_slot_takes_the_values_its_ranges_share() -> Result<(), TemplateError> {
+    let template = Template::new(1).with_range(X, 0, 5)?.with_range(X, 3, 8)?;
+    assert_rows(&template, &[&[3], &[4], &[5]]);
+    Ok(())
+}
+
+#[test]
+fn a_slot_takes_the_values_its_range_and_facts_share() -> Result<(), TemplateError> {
+    let template = Template::new(1)
+        .with_range(X, 0, 5)?
+        .with_facts(X, vec![4, 7])?;
+    assert_rows(&template, &[&[4]]);
+    Ok(())
+}
+
+#[test]
+fn a_slot_takes_the_values_its_range_and_dependent_range_share() -> Result<(), TemplateError> {
+    // Y in 0..=2 and in 2..=X+1, X in 1..=3: Y = 2 for every X.
+    let template = Template::new(2)
+        .with_range(X, 1, 3)?
+        .with_range(Y, 0, 2)?
+        .with_dependent_range(Y, 2, X, 1)?;
+    assert_rows(&template, &[&[1, 2], &[2, 2], &[3, 2]]);
+    Ok(())
+}
+
+#[test]
+fn the_zero_carrier_row_must_lie_in_every_dependent_range() -> Result<(), TemplateError> {
+    // A template without a range or a fact column has one carrier row, all
+    // zeros, which its dependent ranges test like any other row.
+    let within = Template::new(2).with_dependent_range(Y, 0, X, 3)?;
+    let outside = Template::new(2).with_dependent_range(Y, 1, X, 3)?;
+    assert_rows(&within, &[&[0, 0]]);
+    assert_rows(&outside, &[]);
+    Ok(())
+}
+
+#[test]
+fn an_arithmetic_test_binds_a_slot_without_a_domain() -> Result<(), TemplateError> {
+    // The result of X + Y = Z, and of |X| = Y, has no domain, so the
+    // generating schedule binds it to the values the test produces. The
+    // filter-only schedule has no domain of the result to enumerate and
+    // retains no row, so the properties below give every slot a domain.
+    let sum = operands_from_one_to_two()?.with_plus(X, Y, Z)?;
+    let absolute = Template::new(2).with_range(X, -1, 1)?.with_abs(X, Y)?;
+    assert_eq!(
+        run(&sum, Schedule::Generating).0,
+        row_set(&[&[1, 1, 2], &[1, 2, 3], &[2, 1, 3], &[2, 2, 4]]),
+        "sum"
+    );
+    assert_eq!(
+        run(&absolute, Schedule::Generating).0,
+        row_set(&[&[-1, 1], &[0, 0], &[1, 1]]),
+        "absolute value"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_slot_that_nothing_binds_takes_no_value() -> Result<(), TemplateError> {
+    // Y has no domain and no test produces it, so the template has no row:
+    // Y is not left at zero, as in the carrier row of a template that
+    // declares no range and no fact column.
+    let template = Template::new(2).with_range(X, 0, 1)?;
+    assert_rows(&template, &[]);
+    Ok(())
+}
+
+/// Asserts that `template`, which has no comparison and whose every domain
+/// binds a slot under `schedule`, retains a row and makes no integer
+/// comparison.
+fn assert_no_domain_retested(template: &Template, schedule: Schedule) {
+    let (rows, stats) = run(template, schedule);
+    assert!(!rows.is_empty(), "{schedule:?}: no row");
+    assert_eq!(stats.integer_comparisons, 0, "{schedule:?}");
+}
+
+#[test]
+fn a_domain_that_binds_a_slot_is_not_tested_again() -> Result<(), TemplateError> {
+    // Testing a row against the domain that gave the slot its value would
+    // charge work that cannot change the row. The domains bind by
+    // enumeration (a range, a fact column, a dependent range) or with a
+    // test that produces the slot: X + X = Y into Y's facts, and the
+    // multiples of Y within X's range.
+    let range = Template::new(1).with_range(X, 0, 2)?;
+    let facts = Template::new(1).with_facts(X, vec![1, 2])?;
+    let dependent = Template::new(2)
+        .with_range(X, 1, 2)?
+        .with_dependent_range(Y, 0, X, 0)?;
+    let sum_into_facts = Template::new(2)
+        .with_range(X, 1, 2)?
+        .with_facts(Y, vec![2, 3, 4])?
+        .with_plus(X, X, Y)?;
+    let multiples = Template::new(2)
+        .with_range(X, 1, 6)?
+        .with_range(Y, 2, 3)?
+        .with_remainder(X, Y)?;
+    for template in [&range, &facts, &dependent] {
+        assert_no_domain_retested(template, Schedule::FilterOnly);
+    }
+    // The generating schedule lifts a dependent range to a static one and
+    // keeps the dependent range as a test, so it is left out here.
+    for template in [&range, &facts, &sum_into_facts, &multiples] {
+        assert_no_domain_retested(template, Schedule::Generating);
+    }
+    Ok(())
+}
+
+#[test]
+fn each_residual_test_made_is_counted_and_charged_one_unit() -> Result<(), TemplateError> {
+    // X and Y in 0..=1 and Z in 0..=2 give 12 candidates. The filter-only
+    // schedule tests X + Y = Z on each, 12 evaluations; the 4 sums go on
+    // to Z in 1..=2, 4 comparisons; the 3 that lie there go on to X < Y,
+    // 3 comparisons; and 1 row is retained. Each candidate, test made and
+    // retained row is charged one unit.
+    let template = Template::new(3)
+        .with_range(X, 0, 1)?
+        .with_range(Y, 0, 1)?
+        .with_range(Z, 0, 2)?
+        .with_range(Z, 1, 2)?
+        .with_plus(X, Y, Z)?
+        .with_lt(X, Y)?;
+    let mut charged = 0;
+    let mut stats = EnumerationStats::default();
+    let bindings = rows(
+        &template,
+        &Atoms::empty(1),
+        &mut limited(&mut charged),
+        &mut stats,
+    )
+    .expect("the enumeration stays within the work limit");
+    assert_eq!(bindings.to_rows(), vec![vec![0, 1, 1]]);
+    assert_eq!(stats.candidates, 12);
+    assert_eq!(stats.expression_evaluations, 12);
+    assert_eq!(stats.integer_comparisons, 4 + 3);
+    assert_eq!(stats.retained, 1);
+    assert_eq!(charged, 12 + 12 + 4 + 3 + 1);
+    Ok(())
+}
+
+/// A domain a random template declares for one slot.
+#[derive(Clone, Debug)]
+enum Domain {
+    /// `lo..lo + len`, empty where `len` is zero.
+    Range {
+        lo: i32,
+        len: i32,
+    },
+    Facts(Vec<i32>),
+    /// `lo..=row[parent] + delta`, where `parent` is another slot.
+    Dependent {
+        lo: i32,
+        parent: usize,
+        delta: i32,
+    },
+}
+
+impl Domain {
+    fn contains(&self, value: i32, row: &[i32]) -> bool {
+        match self {
+            Domain::Range { lo, len } => (*lo..lo + len).contains(&value),
+            Domain::Facts(values) => values.contains(&value),
+            Domain::Dependent { lo, parent, delta } => row[*parent]
+                .checked_add(*delta)
+                .is_some_and(|hi| (*lo..=hi).contains(&value)),
+        }
+    }
+}
+
+/// A test a random template applies to each row.
+#[derive(Clone, Copy, Debug)]
+enum Test {
+    Remainder {
+        dividend: usize,
+        divisor: usize,
+    },
+    Quotient {
+        dividend: usize,
+        divisor: usize,
+        quot: usize,
+    },
+    Plus {
+        left: usize,
+        right: usize,
+        result: usize,
+    },
+    Times {
+        left: usize,
+        right: usize,
+        result: usize,
+    },
+    Abs {
+        input: usize,
+        result: usize,
+    },
+    Less {
+        left: usize,
+        right: usize,
+    },
+    Distinct {
+        left: usize,
+        right: usize,
+    },
+}
+
+impl Test {
+    /// Whether `row` passes: an operation without a value, or with a value
+    /// outside `i32`, fails.
+    fn holds(self, row: &[i32]) -> bool {
+        match self {
+            Test::Remainder { dividend, divisor } => {
+                row[dividend].checked_rem(row[divisor]) == Some(0)
+            }
+            Test::Quotient {
+                dividend,
+                divisor,
+                quot,
+            } => row[dividend].checked_div(row[divisor]) == Some(row[quot]),
+            Test::Plus {
+                left,
+                right,
+                result,
+            } => row[left].checked_add(row[right]) == Some(row[result]),
+            Test::Times {
+                left,
+                right,
+                result,
+            } => row[left].checked_mul(row[right]) == Some(row[result]),
+            Test::Abs { input, result } => row[input].checked_abs() == Some(row[result]),
+            Test::Less { left, right } => row[left] < row[right],
+            Test::Distinct { left, right } => row[left] != row[right],
+        }
+    }
+}
+
+/// A random template, described independently of the enumeration. Every
+/// slot has a domain, so the filter-only schedule can enumerate every slot
+/// and is a reference for the generating one. The slots are ranked in a
+/// random order and a dependent range is bounded by a slot of lower rank, so
+/// the dependent ranges form no cycle.
+#[derive(Clone, Debug)]
+struct Model {
+    width: usize,
+    /// Each slot's domains, in the order the template declares them.
+    declarations: Vec<(usize, Domain)>,
+    tests: Vec<Test>,
+}
+
+impl Model {
+    fn template(&self) -> Result<Template, TemplateError> {
+        let mut template = Template::new(self.width);
+        for (slot, domain) in &self.declarations {
+            template = match domain {
+                Domain::Range { lo, len } => template.with_range(*slot, *lo, lo + len - 1),
+                Domain::Facts(values) => template.with_facts(*slot, values.clone()),
+                Domain::Dependent { lo, parent, delta } => {
+                    template.with_dependent_range(*slot, *lo, *parent, *delta)
+                }
+            }?;
+        }
+        for test in &self.tests {
+            template = match *test {
+                Test::Remainder { dividend, divisor } => template.with_remainder(dividend, divisor),
+                Test::Quotient {
+                    dividend,
+                    divisor,
+                    quot,
+                } => template.with_quotient(dividend, divisor, quot),
+                Test::Plus {
+                    left,
+                    right,
+                    result,
+                } => template.with_plus(left, right, result),
+                Test::Times {
+                    left,
+                    right,
+                    result,
+                } => template.with_times(left, right, result),
+                Test::Abs { input, result } => template.with_abs(input, result),
+                Test::Less { left, right } => template.with_lt(left, right),
+                Test::Distinct { left, right } => template.with_ne(left, right),
+            }?;
+        }
+        Ok(template)
+    }
+
+    fn satisfies(&self, row: &[i32]) -> bool {
+        self.declarations
+            .iter()
+            .all(|(slot, domain)| domain.contains(row[*slot], row))
+            && self.tests.iter().all(|test| test.holds(row))
+    }
+}
+
+/// Every value a slot of a model can take: ranges and fact columns lie in
+/// -2..=4, and a dependent range starts at -1 and ends at most 1 above the
+/// slot that bounds it, so at most 2 above a range or a fact column.
+const VALUES: RangeInclusive<i32> = -2..=6;
+
+/// The rows of `model` by definition: the assignments of [`VALUES`] to its
+/// slots that satisfy it.
+fn satisfying(model: &Model) -> BTreeSet<Vec<i32>> {
+    let (first, last) = (*VALUES.start(), *VALUES.end());
+    let mut satisfying = BTreeSet::new();
+    let mut row = vec![first; model.width];
+    loop {
+        if model.satisfies(&row) {
+            satisfying.insert(row.clone());
+        }
+        let Some(slot) = row.iter().rposition(|&value| value < last) else {
+            return satisfying;
+        };
+        row[slot] += 1;
+        row[slot + 1..].fill(first);
+    }
+}
+
+/// A domain for the slot of `rank`: a range or a fact column of at most three
+/// values, or a dependent range, which names the rank of the slot that bounds
+/// it. So the filter-only schedule visits at most 3 × 7 × 8 candidates of a
+/// model: a range or fact column at rank 0, then dependent ranges of at most
+/// 7 and 8 values.
+fn domain(rank: usize) -> BoxedStrategy<Domain> {
+    let range = (-2..=2, 0..=3).prop_map(|(lo, len)| Domain::Range { lo, len });
+    let facts = prop::collection::vec(-2..=4, 0..=3).prop_map(Domain::Facts);
+    if rank == 0 {
+        return prop_oneof![range, facts].boxed();
+    }
+    let dependent = (-1..=1, 0..rank, -1..=1).prop_map(|(lo, parent, delta)| Domain::Dependent {
+        lo,
+        parent,
+        delta,
+    });
+    prop_oneof![range, facts, dependent].boxed()
+}
+
+/// A test over the slots of a model `width` slots wide; the arithmetic
+/// tests, which the generating schedule may use, are the likelier.
+fn test(width: usize) -> impl Strategy<Value = Test> {
+    let slot = move || 0..width;
+    prop_oneof![
+        2 => (slot(), slot()).prop_map(|(dividend, divisor)| Test::Remainder { dividend, divisor }),
+        2 => (slot(), slot(), slot()).prop_map(|(dividend, divisor, quot)| Test::Quotient {
+            dividend,
+            divisor,
+            quot
+        }),
+        2 => (slot(), slot(), slot()).prop_map(|(left, right, result)| Test::Plus {
+            left,
+            right,
+            result
+        }),
+        2 => (slot(), slot(), slot()).prop_map(|(left, right, result)| Test::Times {
+            left,
+            right,
+            result
+        }),
+        2 => (slot(), slot()).prop_map(|(input, result)| Test::Abs { input, result }),
+        1 => (slot(), slot()).prop_map(|(left, right)| Test::Less { left, right }),
+        1 => (slot(), slot()).prop_map(|(left, right)| Test::Distinct { left, right }),
+    ]
+}
+
+/// Models of one to three slots and up to three tests. Each slot has one or
+/// two domains, declared in a random order.
+fn model() -> impl Strategy<Value = Model> {
+    (1_usize..=3).prop_flat_map(|width| {
+        let domains: Vec<_> = (0..width)
+            .map(|rank| {
+                prop_oneof![
+                    5 => prop::collection::vec(domain(rank), 1),
+                    2 => prop::collection::vec(domain(rank), 2),
+                ]
+            })
+            .collect();
+        let ranked = Just((0..width).collect::<Vec<usize>>()).prop_shuffle();
+        let declarations = (domains, ranked)
+            .prop_map(|(domains, ranked)| {
+                let mut declarations = Vec::new();
+                for (rank, domains) in domains.into_iter().enumerate() {
+                    for domain in domains {
+                        let domain = match domain {
+                            Domain::Dependent { lo, parent, delta } => Domain::Dependent {
+                                lo,
+                                parent: ranked[parent],
+                                delta,
+                            },
+                            other => other,
+                        };
+                        declarations.push((ranked[rank], domain));
+                    }
+                }
+                declarations
+            })
+            .prop_shuffle();
+        (declarations, prop::collection::vec(test(width), 0..=3)).prop_map(
+            move |(declarations, tests)| Model {
+                width,
+                declarations,
+                tests,
+            },
+        )
+    })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(256))]
+
+    #[test]
+    fn generating_rows_equal_filter_only_rows(model in model()) {
+        let template = model.template().expect("the model's slots lie within its width");
+        prop_assert_eq!(
+            run(&template, Schedule::Generating).0,
+            run(&template, Schedule::FilterOnly).0
+        );
+    }
+
+    #[test]
+    fn filter_only_rows_are_the_satisfying_assignments(model in model()) {
+        let template = model.template().expect("the model's slots lie within its width");
+        prop_assert_eq!(run(&template, Schedule::FilterOnly).0, satisfying(&model));
+    }
 }

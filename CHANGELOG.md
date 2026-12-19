@@ -75,6 +75,25 @@ Notable changes by release. Versions follow Semantic Versioning.
 - A remainder by the least 32-bit integer finds its multiples:
   `p(X,Y) :- X=-1..1, Y=-2147483647-1..-2147483647-1, X\Y=0.` derived
   nothing, and derives `p(0,-2147483648)`.
+- A rule that binds variables by ranges and relates them by arithmetic
+  equalities no longer derives instances outside a variable's range, or
+  loses instances. `p(X,Y,Z) :- X=1..2, Y=1..2, Z=0..2, X+Y=Z.` derived
+  `p(1,2,3)` and `p(2,2,4)` beside `p(1,1,2)`. Sums, products and quotients
+  erred alike, also under a range bounded by another variable, as
+  `Z=3..X+3`, and so did absolute values under such a range. Equalities
+  that determine each other's variables, as `X+Y=Z, Z+Y=X`, derived
+  nothing. Renaming the variables or exchanging the sides of an equality
+  could change the answer (ruling 0019, rule 4); it no longer does. In
+  `zetesis_algebra`, `Schedule::Generating` keeps a value that a sum,
+  product, quotient, remainder or absolute value produces for a slot only
+  where it lies in every domain declared for the slot, so where every slot
+  has a domain it retains the rows of `Schedule::FilterOnly`, with the one
+  exception its documentation states. Under both schedules a slot takes
+  only values that lie in every domain declared for it; before, each used
+  one of them. `EnumerationStats::integer_comparisons`
+  also counts the membership tests of domains that bind no slot, and each
+  such test is charged one unit of work, so a rule of this kind can meet a
+  work limit sooner.
 
 ## 0.9.0 — 2026-11-30
 

@@ -1,0 +1,16 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc b962fa5c30cfc7401db22b2174f04fd23dfc33a498220869465cf70ae8a58193 # shrinks to model = Model { width: 1, declarations: [(0, Range { lo: 0, len: 2 })], tests: [Remainder { dividend: 0, divisor: 0 }] }
+cc 9c42f3e73c4803d51a209e124ec3792a5e1209f151127fd2c243aa40ebd2b171 # shrinks to model = Model { width: 1, declarations: [(0, Range { lo: 1, len: 1 }), (0, Facts([]))], tests: [] }
+cc 47b5f78d4101c9e207dee4356a6a6b85a4d7a6246d69fbfd1fdb627d36672544 # shrinks to model = Model { width: 2, declarations: [(1, Range { lo: 0, len: 0 }), (0, Range { lo: 0, len: 1 })], tests: [Remainder { dividend: 1, divisor: 0 }] }
+cc a4dcebe8d68a8f7f7998a10de5b4cd3c6e35613a16df7f7376a11c021ba34a8b # shrinks to model = Model { width: 2, declarations: [(0, Range { lo: 0, len: 1 }), (1, Dependent { lo: -1, parent: 0, delta: 0 }), (1, Range { lo: 0, len: 0 })], tests: [] }
+cc 582120230dd02c5206f4b5e767f44bd891560b2cab42da269191ffa736a50182 # shrinks to model = Model { width: 2, declarations: [(1, Range { lo: 0, len: 0 }), (0, Range { lo: 0, len: 1 })], tests: [Times { left: 0, right: 0, result: 1 }] }
+cc 413e8828dd0ac8ec8281b8c1485a31529e21460ebfcb2a4b9134010085dcce99 # shrinks to model = Model { width: 2, declarations: [(1, Dependent { lo: 0, parent: 0, delta: 1 }), (1, Dependent { lo: 0, parent: 0, delta: 0 }), (0, Range { lo: 0, len: 2 })], tests: [] }
+cc d0419fd4ffc153fe3b1461cb11a73a2132385f7ab3c737df424deab2cf6da922 # shrinks to model = Model { width: 2, declarations: [(0, Range { lo: 0, len: 1 }), (1, Dependent { lo: 0, parent: 0, delta: 0 }), (1, Dependent { lo: 1, parent: 0, delta: 0 })], tests: [] }
+cc 5227da358411f3cf3e8380f11e1d2478b3d0757616f8d1ab480269ac3fb452f8 # shrinks to model = Model { width: 1, declarations: [(0, Facts([])), (0, Range { lo: 0, len: 1 })], tests: [] }
+cc bebaef07f62fb7192177fba696de9ffce92edfb98a00efc744fc3df56f193199 # shrinks to model = Model { width: 2, declarations: [(1, Dependent { lo: 0, parent: 0, delta: 0 }), (1, Facts([])), (0, Facts([0]))], tests: [] }
+cc 4c167819b7cf4b091dbba4254a7aca2df9c19ff1e5666fe826ce95df702af1d1 # shrinks to model = Model { width: 2, declarations: [(0, Range { lo: 0, len: 1 }), (1, Facts([1]))], tests: [Abs { input: 0, result: 0 }, Remainder { dividend: 1, divisor: 1 }] }

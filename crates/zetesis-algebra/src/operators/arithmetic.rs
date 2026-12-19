@@ -14,7 +14,8 @@ pub struct EnumerationStats {
     pub candidates: u64,
     /// Bindings that passed every residual test.
     pub retained: u64,
-    /// Inclusive-range and relational comparisons.
+    /// Inclusive-range and relational comparisons, and the membership tests
+    /// of domains that bind no slot.
     pub integer_comparisons: u64,
     /// Checked arithmetic evaluations, including undefined attempts.
     pub expression_evaluations: u64,
