@@ -110,8 +110,8 @@ pub(super) fn first_multiple(divisor: i32, lo: i32) -> Option<i32> {
 }
 
 /// Append to `out` every value of `lo..=hi` that a remainder test by
-/// `divisor` accepts: each multiple of `divisor` there that
-/// [`remainder_is_zero`] confirms, which leaves out `i32::MIN` for `-1`.
+/// `divisor` accepts: each multiple of `divisor` there but `i32::MIN` for
+/// `-1`, whose remainder overflows (see [`remainder_is_zero`]).
 pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i32>) {
     let Some(step) = multiple_step(divisor) else {
         return;
@@ -119,10 +119,13 @@ pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i
     let Some(mut value) = first_multiple(divisor, lo) else {
         return;
     };
+    if divisor == -1 && value == i32::MIN {
+        // The one multiple whose remainder overflows is the least integer,
+        // so it can only start the progression, which starts at the next.
+        value = i32::MIN + 1;
+    }
     while value <= hi {
-        if remainder_is_zero(value, divisor) {
-            out.push(value);
-        }
+        out.push(value);
         match i32::try_from(i64::from(value) + step) {
             Ok(next) => value = next,
             Err(_) => break,
@@ -131,8 +134,8 @@ pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i
 }
 
 /// How many multiples of `divisor` lie in `lo..=hi`, without materializing
-/// them: the values [`multiples_in_range`] steps through, every one of which
-/// it appends but `i32::MIN` for `-1`.
+/// them: the values [`multiples_in_range`] appends, and `i32::MIN` for `-1`,
+/// which it leaves out.
 pub(super) fn multiples_count(divisor: i32, lo: i32, hi: i32) -> u64 {
     if lo > hi {
         return 0;
