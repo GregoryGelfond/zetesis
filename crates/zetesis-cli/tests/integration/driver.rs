@@ -75,11 +75,11 @@ fn unsat_requires_exhaustion_and_limits_preserve_incomplete_status() {
     assert_eq!(report.completion, Completion::Exhausted);
     assert_eq!(report.models, 0);
     assert!(text.contains("UNSATISFIABLE"));
-    // Both regions of `a :- not a.` are refuted before any seed, so the
-    // candidate limit is exercised on a program whose region is counted:
-    // with r out nothing is decided, and the count's first seed meets it.
-    let counted = "p :- not q, not r. q :- not p, not r. r :- not p, not q.";
-    let (limited, text) = bounded_candidates(counted, 1);
+    // `a :- not a.` offers no candidate, so the candidate limit is exercised
+    // on a program with three answer sets, more candidates than the limit of
+    // one admits.
+    let three_answer_sets = "p :- not q, not r. q :- not p, not r. r :- not p, not q.";
+    let (limited, text) = bounded_candidates(three_answer_sets, 1);
     assert_eq!(limited.completion, Completion::Interrupted);
     assert_eq!(
         limited.interruption,

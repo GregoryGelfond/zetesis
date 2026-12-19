@@ -75,7 +75,7 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
         };
         let mut walk = Walk::with_narrowed_root(
             Entry::new(Region::all_open(2), State { path: Vec::new() }),
-            Counting::Unchanged,
+            Counting::Never,
         );
         walk.held_first = held_first;
         assert_eq!(
@@ -90,7 +90,7 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
         assert!(walk.root && walk.narrowed_root);
         context.refuse_copy = false;
         let mut values = Vec::new();
-        while let Some(visit) = walk
+        while let Some(Visit::Leaf(region, _)) = walk
             .next_with_copy(
                 &mut context,
                 |context, entry| Ok(narrow(context, entry)),
@@ -98,16 +98,24 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
             )
             .unwrap()
         {
-            let Visit::Counted(region, _) = visit else {
-                panic!("an unchanged child is counted")
-            };
             values.push(region.decision(1));
         }
-        assert_eq!(values, vec![Some(held_first), Some(!held_first)]);
-        assert_eq!(context.visits, 2);
-        assert_eq!(context.copies, 2);
-        assert_eq!(walk.statistics.regions, 4);
-        assert_eq!(walk.statistics.counted, 2);
+        // Two leaves on each side of the root's atom 1, the preferred side first.
+        assert_eq!(
+            values,
+            vec![
+                Some(held_first),
+                Some(held_first),
+                Some(!held_first),
+                Some(!held_first)
+            ]
+        );
+        // Six regions below the root are narrowed, and the root not again; the
+        // four copies include the refused one.
+        assert_eq!(context.visits, 6);
+        assert_eq!(context.copies, 4);
+        assert_eq!(walk.statistics.regions, 8);
+        assert_eq!(walk.statistics.leaves, 4);
     }
 }
 

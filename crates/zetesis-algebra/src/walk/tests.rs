@@ -180,33 +180,28 @@ fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
 }
 
 #[test]
-fn retrying_a_refused_root_split_retains_the_root_counting_rule() {
-    let mut walk = Walk::new(Region::all_open(2), Counting::Unchanged);
+fn retrying_a_refused_root_split_visits_every_leaf() {
+    let mut walk = Walk::new(Region::all_open(2), Counting::Never);
     assert_eq!(
         walk.next_with_reservation(unchanged(), refuse),
         Err(Failure::Stopped(Stop::Allocation))
     );
-    let Some(Visit::Counted(first, ())) = walk.next(unchanged()).unwrap() else {
-        panic!("the first child is counted")
-    };
-    let Some(Visit::Counted(second, ())) = walk.next(unchanged()).unwrap() else {
-        panic!("the second child is counted")
-    };
-    assert!(first.is_cut(1) && first.is_open(0));
-    assert!(second.is_held(1) && second.is_open(0));
+    // The retried root splits as if never refused: the leaves in counter order.
+    for expected in 0..4 {
+        assert_eq!(leaf(walk.next(unchanged()).unwrap()), expected);
+    }
     assert_eq!(walk.next(unchanged()), Ok(None));
     assert_eq!(
         walk.statistics().regions,
-        4,
+        8,
         "the refused attempt remains charged"
     );
-    assert_eq!(walk.statistics().counted, 2);
+    assert_eq!(walk.statistics().leaves, 4);
 }
 
 #[test]
 fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
-    let mut walk =
-        Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()), Counting::Unchanged);
+    let mut walk = Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()), Counting::Never);
     assert_eq!(
         walk.next_with_reservation(
             |_| -> Result<Narrowing, Failure> { panic!("root was already narrowed") },
@@ -215,24 +210,34 @@ fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
         Err(Failure::Stopped(Stop::Allocation))
     );
     let mut narrowed = Vec::new();
-    while let Some(visit) = walk
+    while walk
         .next(|entry| {
             let region = &mut entry.region;
             narrowed.push(region.decided().collect::<Vec<_>>());
             Ok::<_, Failure>(Narrowing::Fixed { changed: false })
         })
         .unwrap()
-    {
-        assert!(matches!(visit, Visit::Counted(..)));
-    }
-    assert_eq!(narrowed, vec![vec![(1, false)], vec![(1, true)]]);
-    assert_eq!(walk.statistics().regions, 4);
-    assert_eq!(walk.statistics().counted, 2);
+        .is_some()
+    {}
+    // Every region below the root is narrowed once, and the root never again.
+    assert_eq!(
+        narrowed,
+        vec![
+            vec![(1, false)],
+            vec![(0, false), (1, false)],
+            vec![(0, true), (1, false)],
+            vec![(1, true)],
+            vec![(0, false), (1, true)],
+            vec![(0, true), (1, true)],
+        ]
+    );
+    assert_eq!(walk.statistics().regions, 8);
+    assert_eq!(walk.statistics().leaves, 4);
 }
 
 #[test]
 fn a_zero_atom_root_needs_no_split_reservation() {
-    let mut walk = Walk::new(Region::all_open(0), Counting::Unchanged);
+    let mut walk = Walk::new(Region::all_open(0), Counting::Never);
     let visit = walk
         .next_with_reservation(unchanged(), |_, _| -> Result<(), Failure> {
             panic!("a decided root needs no split capacity")
