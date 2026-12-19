@@ -1206,3 +1206,37 @@ Review counts for this branch: 358 caught, 3 slipped so far.
 - The ten findings are counted as caught.
 
 Review counts for this branch: 368 caught, 3 slipped so far.
+
+## 34. `perf/clingo6-lessons/wp-05-binder-range`
+
+- A rule that binds variables by ranges and relates them by an arithmetic
+  equality no longer derives instances outside a range: a slot that a test
+  produces is kept within every domain declared for it. The fault is in
+  0.9.0.
+- First review, of `31c447e3f`: 1 P1, 2 P2, 1 P3.
+  - P1, the generator of multiples accepted the least integer as a multiple
+    of `-1` and the filter rejected it, so the order of two remainder tests
+    decided the answer.
+  - P2, the two schedules differ for a range bounded only by its own slot:
+    the precondition is stated and pinned by a test (`06deedbaa`).
+  - P2, a template with a statically empty domain was walked: it returns no
+    rows at once (`b28b497b6`).
+  - P3, a test could not detect a removed membership check: its facts now
+    can (`588e561b3`).
+- Second review, of `c316b8a36`, because the first found a P1: 1 P1, 3 P2.
+  - P1, the fix of the first P1 sent such a rule to the join, where the
+    side of a false equality decided between a refusal and an answer.
+  - P2, the generating schedule lost duplicate rows of a fact column
+    (`59bc97d16`); a lifted dependent range was charged twice
+    (`42a4430be`); the generator tested every multiple again.
+- Both P1 rested on one premise, that a remainder of the least integer by
+  `-1` is refused. The clarification of ruling 0019 on 2026-12-19 removes
+  it: that remainder is 0. The special cases and the decline to the join
+  are removed (`150ce99b0`, `5de8499a0`, `4d8861fe7`, `0e227aaff`), closed
+  terms take the same evaluator (`e36e27778`), and the proof library
+  states the law (`b111275d2`). The third P2 of the second review went
+  with the special case.
+- No third review. The work after the second review was read by the
+  integrator. The 8 findings are counted as caught.
+
+Review counts for this branch: 376 caught, 3 slipped so far.

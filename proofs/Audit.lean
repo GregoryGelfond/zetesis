@@ -1807,6 +1807,7 @@ import Zetesis
 #print axioms Zetesis.NumericDomains.endpoint_magnitude
 #print axioms Zetesis.NumericDomains.remainder_dividend_envelope
 #print axioms Zetesis.NumericDomains.remainder_interval
+#print axioms Zetesis.NumericDomains.remainder_never_overflows
 #print axioms Zetesis.NumericDomains.checked_remainder_interval
 #print axioms Zetesis.RequiredChoiceCosts.sum_nonnegative
 #print axioms Zetesis.RequiredChoiceCosts.member_le_sum
@@ -1849,6 +1850,9 @@ import Zetesis
 #print axioms Zetesis.ScalarArithmetic.zero_divisor
 #print axioms Zetesis.ScalarArithmetic.exceptional_quotient
 #print axioms Zetesis.ScalarArithmetic.division_success
+#print axioms Zetesis.ScalarArithmetic.remainder_by_zero
+#print axioms Zetesis.ScalarArithmetic.remainder_success
+#print axioms Zetesis.ScalarArithmetic.remainder_by_negative_one
 #print axioms Zetesis.ScalarArithmetic.negative_exponent
 #print axioms Zetesis.ScalarArithmetic.power_success
 #print axioms Zetesis.ScalarArithmetic.operation_agreement

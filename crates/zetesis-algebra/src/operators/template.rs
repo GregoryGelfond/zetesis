@@ -4,18 +4,43 @@
 //! methods and choose a [`Schedule`]; they do not name the generators.
 
 /// How arithmetic tests are scheduled relative to Bind.
+///
+/// Each slot is bound by one generator, one of its domains or an arithmetic
+/// test, and every other domain and test of the template is a Filter on each
+/// complete row. The schedules choose generators differently: they visit
+/// different candidates and, where the domains bind every slot (see
+/// [`Template`]), retain the same rows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Schedule {
-    /// Enumerate the domain product and apply arithmetic only as Filter.
+    /// Enumerate a domain of each slot and apply every arithmetic test as a
+    /// Filter.
     #[default]
     FilterOnly,
-    /// Push invertible arithmetic tests into Bind when they can generate a
-    /// missing slot. Residual tests remain Filter. This is `PushdownBind`
-    /// relative to the full product, not a different semantics.
+    /// Where an invertible arithmetic test can produce a slot from slots
+    /// bound before it, bind the slot to the values the test produces that
+    /// lie in every domain of the slot, in place of enumerating one of them.
+    /// The test produces exactly the values it would accept there as a
+    /// Filter, so where the domains bind every slot this is `PushdownBind`
+    /// relative to their full product, not a different semantics.
     Generating,
 }
 
 /// A finite carrier for [`super::bind`], plus residual Filter and a head.
+///
+/// The rows of a template are the assignments that give each slot a value of
+/// every domain declared for it, a range, a dependent range or a fact column,
+/// and pass every test. The domains bind a slot that has a range or a fact
+/// column, or a dependent range bounded by a slot that they bind. A slot they
+/// do not bind, one without a domain or one bounded only by itself, takes
+/// the values that an arithmetic test produces from the other slots, under
+/// [`Schedule::Generating`] and where one does. Otherwise it takes no value,
+/// so the template has no row, unless the template declares no range and no
+/// fact column at all: its carrier is then the one row of zeros, which its
+/// dependent ranges and tests filter.
+///
+/// A row is retained once for each choice of one occurrence of its slot's
+/// value in every fact column, whichever domain binds the slot, so the
+/// duplicates of a fact column give copies of a row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Template {
     width: usize,
@@ -188,8 +213,10 @@ impl Template {
         Ok(self)
     }
 
-    /// Bind `slot` to each value in `values`. Duplicates are kept as given
-    /// and filtered by later uniquing only if the caller projects them.
+    /// Bind `slot` to each value in `values`, duplicates included: a row is
+    /// retained once for each occurrence of its slot's value in the column,
+    /// whichever domain binds the slot, and only a projection coalesces the
+    /// copies.
     ///
     /// # Errors
     /// Returns [`TemplateError::Slot`] if `slot` is out of range.

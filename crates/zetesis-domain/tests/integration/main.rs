@@ -3,5 +3,6 @@
 mod support;
 mod analysis;
 mod keys;
+mod range;
 mod terminal;
 mod terminal_bounds;

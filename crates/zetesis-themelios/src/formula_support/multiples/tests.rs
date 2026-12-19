@@ -357,7 +357,6 @@ fn uncertified_domains_cannot_prepare_multiples() {
     for source in [
         "num(1..4).divisor(0;2). :-num(X),divisor(D),X\\D=0.",
         "num(1..4).divisor(0;2). :-num(X),divisor(D),D>0,X\\D=0.",
-        "num(-2147483647-1).divisor(-1). :-num(X),divisor(D),X\\D=0.",
         "num(1;two).divisor(2). :-num(X),divisor(D),X\\D=0.",
     ] {
         testing::with_completed_source(source, |program, support, computation, counters| {

@@ -44,6 +44,15 @@ fn reference_binary(operator: BinaryOp, left: i32, right: i32) -> Result<Symbol,
     }
     .evaluate()
 }
+/// The pinned evaluator's value of `left operator right`, which zetesis keeps
+/// but for a remainder by -1: that is 0 for every dividend, while the pinned
+/// evaluator refuses `i32::MIN`, whose quotient alone overflows.
+fn expected_binary(operator: BinaryOp, left: i32, right: i32) -> Result<Symbol, EvalError> {
+    if operator == BinaryOp::Mod && right == -1 {
+        return Ok(Symbol::Number(0));
+    }
+    reference_binary(operator, left, right)
+}
 fn reference_unary(operator: UnaryOp, operand: i32) -> Result<Symbol, EvalError> {
     Term::UnaryOperation {
         operator,
@@ -66,13 +75,13 @@ fn unary_boundaries_match_the_pinned_evaluator() {
 }
 
 #[test]
-fn binary_boundaries_match_the_pinned_evaluator() {
+fn binary_boundaries_match_the_pinned_evaluator_but_a_remainder_by_minus_one() {
     for operator in BINARY_OPERATORS {
         for left in BOUNDARY_VALUES {
             for right in BOUNDARY_VALUES {
                 assert_eq!(
                     binary(operator, left, right).map(Symbol::Number),
-                    reference_binary(operator, left, right),
+                    expected_binary(operator, left, right),
                     "{left} {operator:?} {right}"
                 );
             }
@@ -98,7 +107,6 @@ fn checked_results_never_wrap() {
         (BinaryOp::Mul, 46_341, 46_341),
         (BinaryOp::Pow, 2, 31),
         (BinaryOp::Div, i32::MIN, -1),
-        (BinaryOp::Mod, i32::MIN, -1),
     ] {
         assert_eq!(binary(operator, left, right), Err(EvalError::Overflow));
     }
@@ -149,9 +157,9 @@ fn zero_to_zero_is_one() {
 proptest::proptest! {
     #![proptest_config(proptest::test_runner::Config { cases: 256, rng_seed: proptest::test_runner::RngSeed::Fixed(20_260_907), ..Default::default() })]
     #[test]
-    fn numeric_pairs_match_the_pinned_evaluator(left in proptest::num::i32::ANY, right in proptest::num::i32::ANY) {
+    fn numeric_pairs_match_the_pinned_evaluator_but_a_remainder_by_minus_one(left in proptest::num::i32::ANY, right in proptest::num::i32::ANY) {
         for operator in BINARY_OPERATORS {
-            proptest::prop_assert_eq!(binary(operator, left, right).map(Symbol::Number), reference_binary(operator, left, right));
+            proptest::prop_assert_eq!(binary(operator, left, right).map(Symbol::Number), expected_binary(operator, left, right));
         }
     }
     #[test]

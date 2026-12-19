@@ -21,6 +21,12 @@ const CASES: &[(&str, &str)] = &[
         "d(-7;7). p(X/(-3),X\\(-3)):-d(X).",
         "d(-7;7). p(2,-1):-d(-7). p(-2,1):-d(7).",
     ),
+    // The remainder by -1 is 0 for every dividend; only the quotient of the
+    // least integer by -1 overflows.
+    (
+        "d(-2147483647-1). p(X\\(-1)):-d(X).",
+        "d(-2147483647-1). p(0):-d(-2147483647-1).",
+    ),
     (
         "d(0;1). p(X**0,(X+1)**31):-d(X),X=0.",
         "d(0;1). p(1,1):-d(0).",
@@ -37,6 +43,28 @@ const CASES: &[(&str, &str)] = &[
         "d(-f(1)). p(g(X,X),(X,)):-d(X).",
         "d(-f(1)). p(g(-f(1),-f(1)),(-f(1),)):-d(-f(1)).",
     ),
+];
+
+/// A closed remainder of the least integer by -1 in a fact, in a constant's
+/// definition, beside a constant, in an equality and beside a variable that
+/// the equality must bind, each with the answer set clingo gives it: the
+/// remainder is 0 there, as it is after a substitution.
+const CLOSED_REMAINDERS: &[(&str, &[&str])] = &[
+    ("p((-2147483647-1)\\(-1)).", &["p(0)"]),
+    ("#const c=(-2147483647-1)\\(-1). p(c).", &["p(0)"]),
+    ("#const m=-2147483647-1. p(m\\(-1)).", &["p(0)"]),
+    ("p(X):-X=(-2147483647-1)\\(-1).", &["p(0)"]),
+    ("p(X):-X+(-2147483647-1)\\(-1)=5.", &["p(5)"]),
+];
+
+/// The same programs with a quotient for each remainder. The quotient of the
+/// least integer by -1 overflows, so each is still refused.
+const CLOSED_QUOTIENTS: &[&str] = &[
+    "p((-2147483647-1)/(-1)).",
+    "#const c=(-2147483647-1)/(-1). p(c).",
+    "#const m=-2147483647-1. p(m/(-1)).",
+    "p(X):-X=(-2147483647-1)/(-1).",
+    "p(X):-X+(-2147483647-1)/(-1)=5.",
 ];
 
 #[test]
@@ -112,7 +140,6 @@ fn arithmetic_refusals_retain_the_source_rule() {
     for (source, expected) in [
         ("d(2147483647). p(X+1):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(X/(-1)):-d(X).", EvalError::Overflow),
-        ("d(-2147483647-1). p(X\\(-1)):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(-X):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(|X|):-d(X).", EvalError::Overflow),
         ("d(-1). p(2**X):-d(X).", EvalError::Undefined),
@@ -167,10 +194,46 @@ fn a_zero_divisor_warning_retains_the_source_rule() {
 }
 
 #[test]
+fn a_closed_remainder_of_the_least_integer_by_minus_one_is_zero() {
+    for &(source, answer) in CLOSED_REMAINDERS {
+        let admitted = formula(source);
+        let expected = reference::expected(&[answer]);
+        assert_eq!(reference::native(&admitted), expected, "{source}");
+        assert_eq!(reference::exhaustive(&admitted), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_closed_quotient_of_the_least_integer_by_minus_one_overflows() {
+    for source in CLOSED_QUOTIENTS {
+        let failure = admission::admit(SourceId::new(29), source).unwrap_err();
+        assert!(
+            matches!(
+                failure,
+                FormulaFailure::Expansion(ExpansionFailure::Evaluation {
+                    error: EvalError::Overflow,
+                    ..
+                })
+            ),
+            "{source}: {failure}"
+        );
+    }
+}
+
+#[test]
 #[ignore = "requires clingo: scalar models match clingo"]
 fn scalar_models_match_clingo() {
     reference::original_sources_match_clingo_full_models(
         CASES.iter().map(|&(source, _)| source),
+        formula,
+    );
+}
+
+#[test]
+#[ignore = "requires clingo: closed remainders match clingo"]
+fn closed_remainders_match_clingo() {
+    reference::original_sources_match_clingo_full_models(
+        CLOSED_REMAINDERS.iter().map(|&(source, _)| source),
         formula,
     );
 }

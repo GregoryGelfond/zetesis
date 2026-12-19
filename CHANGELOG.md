@@ -101,6 +101,40 @@ Notable changes by release. Versions follow Semantic Versioning.
   tier's lifetime remainder, which one or two replays of a theory spent, and
   the tier then refused every later capture. The tier's `conflict_attempts`
   bound Used over its life. Full and Minimized still share the remainder.
+- A remainder by the least 32-bit integer finds its multiples:
+  `p(X,Y) :- X=-1..1, Y=-2147483647-1..-2147483647-1, X\Y=0.` derived
+  nothing, and derives `p(0,-2147483648)`.
+- A rule that binds variables by ranges and relates them by arithmetic
+  equalities no longer derives instances outside a variable's range, or
+  loses instances. `p(X,Y,Z) :- X=1..2, Y=1..2, Z=0..2, X+Y=Z.` derived
+  `p(1,2,3)` and `p(2,2,4)` beside `p(1,1,2)`. Sums, products and quotients
+  erred alike, also under a range bounded by another variable, as
+  `Z=3..X+3`, and so did absolute values under such a range. Equalities
+  that determine each other's variables, as `X+Y=Z, Z+Y=X`, derived
+  nothing. Renaming the variables or exchanging the sides of an equality
+  could change the answer (ruling 0019, rule 4); it no longer does. In
+  `zetesis_algebra`, `Schedule::Generating` keeps a value that a sum,
+  product, quotient, remainder or absolute value produces for a slot only
+  where it lies in every domain declared for the slot, so where the domains
+  bind every slot, each through a range, a fact column or a dependent range
+  bounded by a slot so bound, it retains the rows of `Schedule::FilterOnly`.
+  A remainder test by `-1` accepts every row under both schedules,
+  `i32::MIN` included.
+  A fact column with a repeated value gives a row once for each occurrence,
+  whichever domain binds the slot; before, a row was retained once where a
+  range bound the slot, and where a test produced the slot the number of
+  copies depended on an estimate of the work.
+  Under both schedules a slot takes only values that lie in every domain
+  declared for it; before, each used one of them.
+  `EnumerationStats::integer_comparisons` also counts the membership tests
+  of domains that bind no slot, and each such test is charged one unit of
+  work, so a rule of this kind can meet a work limit sooner.
+- A remainder by `-1` is 0 for every dividend, `-2147483648` included, as
+  clingo gives it: only the quotient of `-2147483648` by `-1` overflows, and
+  a remainder does not ask for it. `d(-2147483647-1). p(X\(-1)) :- d(X).`,
+  `p((-2147483647-1)\(-1)).` and `#const c=(-2147483647-1)\(-1). p(c).`
+  derive `p(0)`, where they were refused for overflow; `p(X/(-1))` there and
+  `p((-2147483647-1)/(-1)).` are still refused.
 
 ## 0.9.0 — 2026-11-30
 

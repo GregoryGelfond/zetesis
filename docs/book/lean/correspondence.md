@@ -1125,6 +1125,42 @@ obligations: omission in an earlier phase does not invoke a later phase merely
 to search for another fault.
 Closed-term preparation and post-solve observations retain strict evaluation.
 
+Division and remainder have separate policies in `ScalarArithmetic`.
+`divisionResult` refuses a zero divisor as undefined (`zero_divisor`) and the
+least 32-bit integer divided by `-1` as an overflow (`exceptional_quotient`).
+`remainder` is the range-checked truncating remainder: a zero divisor is
+undefined (`remainder_by_zero`), and `remainder_by_negative_one` gives the
+remainder by `-1` the value zero for every dividend, the least 32-bit integer
+included, where only the quotient is outside the range.
+[`scalar_arithmetic::binary`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/scalar_arithmetic.rs)
+returns `EvalError::Undefined` for a zero divisor of `BinaryOp::Div` or
+`BinaryOp::Mod`, `EvalError::Overflow` for the one quotient that `checked_div`
+then declines, `i32::MIN` by `-1`, and for `BinaryOp::Mod` with a nonzero
+divisor the `wrapping_rem` of its operands, without an overflow case. The
+algebra's
+[`zetesis_algebra::operators::arithmetic::remainder`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-algebra/src/operators/arithmetic.rs)
+returns no value for a zero divisor and that `wrapping_rem` otherwise, so
+`remainder_is_zero`, by which a remainder test is filtered, accepts `i32::MIN`
+by `-1`. `NumericDomains.remainder_never_overflows` states why the remainder
+needs no overflow case: a remainder of a representable dividend by a nonzero
+divisor is representable.
+
+The pinned `themelios-program` evaluator refuses the remainder of `i32::MIN`
+by `-1` with the quotient. `binary` departs from it at this one value, and its
+differential tests expect the departure. Source preparation evaluates a closed
+term by the same functions (`closed_symbol` in
+[`extended.rs`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/extended.rs)),
+so a closed `(-2147483647-1)\(-1)` has the value zero like the instance a
+substitution reaches, as the
+[language reference](../reference/language.md#numeric-boundaries-and-refusal-meaning)
+states. Two readers keep the pinned evaluator: the query library, whose
+arguments are read by `themelios-query`, and the corpus's reading of a
+contract claim. These laws model the contract over mathematical integers, with
+`Int.tmod` as the remainder. They are not a refinement proof of the Rust: that
+`checked_div` and `wrapping_rem` on `i32` compute the truncating quotient and
+remainder within the range, and that each evaluation route reaches these
+functions, remain Rust obligations.
+
 ## Ownership and execution correspondence
 
 An ownership refactor can preserve the semantic theorem statements. Its proof
@@ -5182,8 +5218,21 @@ separated comparisons for the exact borrowed rule occurrence. Its census is
 diagnostic: it does not remove literals or bypass arithmetic-family admission.
 [`RemainderIntervals`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/RemainderIntervals.lean)
 proves the signed variable-divisor envelope and the corresponding scalar fault
-conditions. Analyzer soundness, occurrence mapping and the certificate walk
-remain Rust correspondence obligations.
+condition, a zero divisor. `checked_remainder_interval` is stated for the
+transfer that
+[`zetesis_domain::Range::binary`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-domain/src/range.rs)
+computes for `BinaryOp::Mod`. That transfer declines a divisor interval that
+holds zero, and otherwise clips the dividend-to-zero interval by the largest
+divisor magnitude less one and checks that the endpoints fit `i32`. For every
+pair of operands in the input intervals, the law gives the checked remainder
+no fault and a value between those endpoints. No premise excepts `i32::MIN`
+and `-1`: the transfer encloses their remainder, zero, as it does every other,
+and `remainder_never_overflows` shows that a remainder of a representable
+dividend by a nonzero divisor is representable. The laws range over
+mathematical integers and are not a refinement proof of `Range`: its `i64`
+endpoint arithmetic and its confinement to `i32` remain Rust obligations.
+Analyzer soundness, occurrence mapping and the certificate walk remain Rust
+correspondence obligations.
 
 The same certificate walk uses the checked `Range` transfers for variable
 products and quotients, absolute value and powers with a singleton nonnegative

@@ -188,7 +188,10 @@ impl RelationalOps for Cpu {
 ///
 /// Failed pairs are visited in the filter-only schedule (and counted in
 /// [`EnumerationStats::candidates`]) but are never retained. The generating
-/// schedule does not walk those pairs. `support` is reserved for a later
+/// schedule does not walk the pairs its generating tests exclude and, where
+/// the domains bind every slot (see [`Template`]), retains the same rows. A
+/// range or fact column without a value leaves no row, which is found before
+/// any candidate is visited or charged. `support` is reserved for a later
 /// fact-from-support Bind; range and fact domains currently live on the
 /// template.
 ///

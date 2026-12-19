@@ -2,3 +2,4 @@
 
 mod cancellation;
 mod regions;
+mod schedules;

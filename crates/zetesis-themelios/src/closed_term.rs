@@ -1,5 +1,5 @@
 //! The value of a closed term, for readers of terms outside a program, such
-//! as contract claims, that must agree with admission.
+//! as contract claims.
 
 use std::fmt;
 
@@ -26,18 +26,24 @@ impl fmt::Display for ClosedTermError {
 }
 impl std::error::Error for ClosedTermError {}
 
-/// The value a closed term denotes, as admission evaluates it: arithmetic is
-/// folded with clingo's ground-term semantics ([`Term::evaluate`]), and `-`
-/// before a function or constant gives it the opposite sign, at any depth.
-/// Constants of the program are not substituted: the term is read alone.
+/// The value a closed term denotes: arithmetic is folded by the pinned
+/// evaluator ([`Term::evaluate`]), and `-` before a function or constant
+/// gives it the opposite sign, at any depth. Constants of the program are
+/// not substituted: the term is read alone.
+///
+/// Admission gives a closed term the same value but for one remainder: that
+/// of `i32::MIN` by -1 is 0 in a program and has no value here. A contract
+/// claim keeps this reading, which is that of elenctic 1.1.0, the contract
+/// oracle.
 ///
 /// Work is linear in the term's nodes for each enclosing `-`, since the
 /// operand of each is evaluated where it stands; space is linear.
 ///
 /// # Errors
 /// [`ClosedTermError::Evaluation`] for a variable, an external call, a pool,
-/// an interval, or undefined or overflowing arithmetic;
-/// [`ClosedTermError::Value`] for a value beyond the default limits.
+/// an interval, or undefined or overflowing arithmetic, the remainder of
+/// `i32::MIN` by -1 included; [`ClosedTermError::Value`] for a value beyond
+/// the default limits.
 pub fn closed_value(term: &Term) -> Result<Value, ClosedTermError> {
     let signed = term.clone().fold(|parts| match parts {
         TermParts::UnaryOperation {

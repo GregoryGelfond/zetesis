@@ -1,6 +1,18 @@
 //! Domain enumeration for Bind, with filter-only and generating schedules.
+//!
+//! The rows of a template are the assignments that give each slot a value of
+//! every domain declared for it and pass every test. Before any value is seen,
+//! [`Plan::new`] chooses one generator for each slot: one of its domains or,
+//! under the generating schedule, an arithmetic test that produces the slot
+//! from slots bound before it, exactly the values that the test accepts as a
+//! Filter. Every domain and test that generates nothing is checked on each
+//! complete row. So where the domains bind every slot, each through a range,
+//! a fact column or a dependent range bounded by a slot so bound, the
+//! schedule decides how many candidates are visited and never which rows are
+//! retained. A slot the domains do not bind can be bound only by a test,
+//! which the generating schedule alone uses.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use super::arithmetic::{
     EnumerationStats, dividends_for_quotient, divisors_in_range, evaluate_arithmetic,
@@ -23,19 +35,31 @@ pub(super) fn rows<E>(
         stats.retained = 1;
         return Ok(bindings);
     }
+    if declares_an_empty_domain(template) {
+        return Ok(bindings);
+    }
     let plan = Plan::new(template);
+    if !plan.complete {
+        return Ok(bindings);
+    }
     let mut row = vec![0i32; width];
-    let mut bound = vec![false; width];
     Engine {
         plan: &plan,
         row: &mut row,
-        bound: &mut bound,
         bindings: &mut bindings,
         account,
         stats,
     }
-    .walk()?;
+    .walk(0)?;
     Ok(bindings)
+}
+
+/// Whether a range or a fact column of `template` holds no value. No row can
+/// then give its slot one, so the template has no row, which is known before
+/// a binding order is chosen or a candidate visited.
+fn declares_an_empty_domain(template: &Template) -> bool {
+    template.ranges().iter().any(|range| range.lo > range.hi)
+        || template.facts().iter().any(|fact| fact.values.is_empty())
 }
 
 struct Engine<'a, E, A>
@@ -44,31 +68,56 @@ where
 {
     plan: &'a Plan<'a>,
     row: &'a mut [i32],
-    bound: &'a mut [bool],
     bindings: &'a mut Bindings,
     account: &'a mut A,
     stats: &'a mut EnumerationStats,
 }
 
-struct Plan<'a> {
-    ranges: Vec<(usize, i32, i32)>,
-    facts: Vec<(usize, &'a [i32])>,
-    /// Same columns as `facts`, as sets, so a generated candidate can be
-    /// tested for membership without treating the fact hull as a dense range.
-    fact_sets: Vec<(usize, HashSet<i32>)>,
-    dependent: Vec<DependentRange>,
-    generated: Vec<Generated>,
-    residual_arithmetic: Vec<Arithmetic>,
-    residual_comparisons: &'a [Comparison],
-    residual_bounds: Vec<AffineBound>,
+/// A domain declared for one slot.
+#[derive(Clone, Copy)]
+enum Domain {
+    /// The values `lo..=hi`.
+    Range { slot: usize, lo: i32, hi: i32 },
+    /// The values `lo..=row[hi_slot] + hi_delta`.
+    Dependent(DependentRange),
+    /// The values of the fact column at `column` of [`Plan::facts`].
+    Facts { slot: usize, column: usize },
 }
 
-/// Residual `slot <= hi_slot + hi_delta` kept when a dependent range is lifted.
+/// How the walk gives one slot its values.
 #[derive(Clone, Copy)]
-struct AffineBound {
-    slot: usize,
-    hi_slot: usize,
-    hi_delta: i32,
+enum Step {
+    /// Every value of one of the slot's domains.
+    Enumerate(Domain),
+    /// The values an arithmetic test produces from slots bound earlier, kept
+    /// to those of the fact column at `facts` when the slot has one, each
+    /// once for each occurrence there.
+    Generate {
+        step: Generated,
+        facts: Option<usize>,
+    },
+}
+
+struct Plan<'a> {
+    /// The values of each fact column, in declaration order.
+    facts: Vec<&'a [i32]>,
+    /// How often each value occurs in each column, so a value can be tested
+    /// for membership without treating a column's hull as a dense range, and
+    /// a row retained once for each occurrence.
+    fact_counts: Vec<HashMap<i32, usize>>,
+    /// One step for each slot the order binds, in binding order: every slot
+    /// of a complete plan, and none when the template declares no range and
+    /// no fact column, as its one carrier row is all zeros.
+    steps: Vec<Step>,
+    /// Whether every slot has a step, or the template has the carrier row of
+    /// zeros. A slot with neither takes no value, so the template has no row.
+    complete: bool,
+    residual_arithmetic: Vec<Arithmetic>,
+    /// The domains that are no slot's generator, tested on each complete row.
+    residual_domains: Vec<Domain>,
+    /// The fact columns among them that repeat a value, as (slot, column).
+    repeating_columns: Vec<(usize, usize)>,
+    residual_comparisons: &'a [Comparison],
 }
 
 #[derive(Clone, Copy)]
@@ -119,50 +168,264 @@ enum Generated {
     },
 }
 
+/// An arithmetic test that the generating schedule may use to produce a slot.
+#[derive(Clone, Copy)]
+struct Generator {
+    /// The index of the test among the template's arithmetic tests.
+    test: usize,
+    step: Generated,
+}
+
 impl<'a> Plan<'a> {
     fn new(template: &'a Template) -> Self {
+        let facts: Vec<(usize, &[i32])> = template
+            .facts()
+            .iter()
+            .map(|fact| (fact.slot, fact.values.as_slice()))
+            .collect();
         let mut ranges: Vec<(usize, i32, i32)> = template
             .ranges()
             .iter()
             .map(|range| (range.slot, range.lo, range.hi))
             .collect();
         let mut dependent = template.dependent().to_vec();
-        let mut residual_bounds = Vec::new();
+        let mut lifted = Vec::new();
+        let mut generators = Vec::new();
         if template.schedule() == Schedule::Generating {
-            residual_bounds = normalize_dependent(template, &mut ranges, &mut dependent);
+            lifted = normalize_dependent(template, &facts, &mut ranges, &mut dependent);
+            generators = template
+                .arithmetic()
+                .iter()
+                .enumerate()
+                .filter_map(|(test, &op)| {
+                    generate_step(op, &ranges, &facts).map(|step| Generator { test, step })
+                })
+                .collect();
         }
-        let facts: Vec<(usize, &[i32])> = template
-            .facts()
+        let order = Order::choose(template.width(), &ranges, &dependent, &facts, &generators);
+        let generating_tests: Vec<usize> = generators
             .iter()
-            .map(|fact| (fact.slot, fact.values.as_slice()))
+            .zip(&order.generators)
+            .filter_map(|(generator, &used)| used.then_some(generator.test))
             .collect();
-        let fact_sets: Vec<(usize, HashSet<i32>)> = facts
+        let residual_arithmetic = template
+            .arithmetic()
             .iter()
-            .map(|&(slot, values)| (slot, values.iter().copied().collect()))
+            .enumerate()
+            .filter(|(test, _)| !generating_tests.contains(test))
+            .map(|(_, &op)| op)
             .collect();
-        let mut generated = Vec::new();
-        let mut residual_arithmetic = Vec::new();
-        if template.schedule() == Schedule::Generating {
-            for &op in template.arithmetic() {
-                if let Some(step) = generate_step(op, &ranges, &facts) {
-                    generated.push(step);
-                } else {
-                    residual_arithmetic.push(op);
-                }
-            }
-        } else {
-            residual_arithmetic.extend_from_slice(template.arithmetic());
-        }
+        // The ranges lifted from dependent ranges follow the declared ones. A
+        // lifted range holds its slot's value in every row that lies in the
+        // declared domains and passes the tests, so where it binds no slot it
+        // is not tested beside its dependent range, which stays a residual test.
+        let declared_ranges = template.ranges().len();
+        let residual_domains = unused(&order.ranges)
+            .filter(|&index| index < declared_ranges)
+            .map(|index| {
+                let (slot, lo, hi) = ranges[index];
+                Domain::Range { slot, lo, hi }
+            })
+            .chain(unused(&order.facts).map(|column| Domain::Facts {
+                slot: facts[column].0,
+                column,
+            }))
+            .chain(unused(&order.dependent).map(|index| Domain::Dependent(dependent[index])))
+            .chain(lifted.into_iter().map(Domain::Dependent))
+            .collect();
+        let fact_counts: Vec<HashMap<i32, usize>> = facts
+            .iter()
+            .map(|&(_, values)| occurrences(values))
+            .collect();
+        let repeating_columns = unused(&order.facts)
+            .filter(|&column| fact_counts[column].values().any(|&count| count > 1))
+            .map(|column| (facts[column].0, column))
+            .collect();
+        let complete =
+            order.bound.iter().all(|&bound| bound) || (ranges.is_empty() && facts.is_empty());
         Self {
-            ranges,
-            facts,
-            fact_sets,
-            dependent,
-            generated,
+            fact_counts,
+            facts: facts.into_iter().map(|(_, values)| values).collect(),
+            steps: order.steps,
+            complete,
             residual_arithmetic,
+            residual_domains,
+            repeating_columns,
             residual_comparisons: template.comparisons(),
-            residual_bounds,
         }
+    }
+
+    /// Whether `row` gives the slot of `domain` one of its values. A
+    /// dependent bound outside `i32` admits none, as it bounds no range.
+    fn contains(&self, domain: Domain, row: &[i32]) -> bool {
+        match domain {
+            Domain::Range { slot, lo, hi } => (lo..=hi).contains(&row[slot]),
+            Domain::Dependent(range) => row[range.hi_slot]
+                .checked_add(range.hi_delta)
+                .is_some_and(|hi| (range.lo..=hi).contains(&row[range.slot])),
+            Domain::Facts { slot, column } => self.fact_counts[column].contains_key(&row[slot]),
+        }
+    }
+
+    /// How many times a row that passes the residual tests is retained: once
+    /// for each choice of one occurrence of its slot's value in every fact
+    /// column that binds no slot. A column that binds its slot has given the
+    /// row one of its occurrences already, and one that repeats no value
+    /// holds the row's value once.
+    fn residual_occurrences(&self, row: &[i32]) -> usize {
+        self.repeating_columns
+            .iter()
+            .map(|&(slot, column)| self.fact_counts[column].get(&row[slot]).copied())
+            .fold(1, |copies, occurrences| {
+                copies.saturating_mul(occurrences.unwrap_or(0))
+            })
+    }
+}
+
+/// How often each value occurs in `values`.
+fn occurrences(values: &[i32]) -> HashMap<i32, usize> {
+    let mut counts = HashMap::new();
+    for &value in values {
+        *counts.entry(value).or_default() += 1;
+    }
+    counts
+}
+
+/// The indices whose flag is clear.
+fn unused(used: &[bool]) -> impl Iterator<Item = usize> + '_ {
+    used.iter()
+        .enumerate()
+        .filter_map(|(index, &used)| (!used).then_some(index))
+}
+
+/// The binding order, chosen before any value is seen: a step for each slot
+/// that can be bound, and the declarations and generators the steps use.
+///
+/// At each point the first of these rules that applies binds one more slot:
+///
+/// 1. a generator whose inputs are bound and whose result is not;
+/// 2. a dependent range whose bounding slot is bound and whose slot is not;
+/// 3. the first range, else the first fact column, of an unbound slot that
+///    no generator produces;
+/// 4. the first range, else the first fact column, of any unbound slot.
+///    Generators that each produce a slot another one reads would wait for
+///    each other forever; this ends the wait, and a generator whose result
+///    is bound by then is tested like any other arithmetic.
+///
+/// Each step binds a slot that was unbound, so the order takes at most one
+/// pass, and makes at most one step, for each slot.
+struct Order {
+    steps: Vec<Step>,
+    bound: Vec<bool>,
+    /// Which ranges, dependent ranges, fact columns and generators the steps
+    /// use, by index.
+    ranges: Vec<bool>,
+    dependent: Vec<bool>,
+    facts: Vec<bool>,
+    generators: Vec<bool>,
+}
+
+impl Order {
+    fn choose(
+        width: usize,
+        ranges: &[(usize, i32, i32)],
+        dependent: &[DependentRange],
+        facts: &[(usize, &[i32])],
+        generators: &[Generator],
+    ) -> Self {
+        let mut order = Self {
+            steps: Vec::with_capacity(width),
+            bound: vec![false; width],
+            ranges: vec![false; ranges.len()],
+            dependent: vec![false; dependent.len()],
+            facts: vec![false; facts.len()],
+            generators: vec![false; generators.len()],
+        };
+        let produced = |slot: usize| {
+            generators
+                .iter()
+                .any(|generator| generated_dest(generator.step) == slot)
+        };
+        for _ in 0..width {
+            if let Some(index) = generators
+                .iter()
+                .position(|generator| generated_ready(generator.step, &order.bound))
+            {
+                order.generate(index, generators[index].step, ranges, facts);
+            } else if let Some(index) = dependent
+                .iter()
+                .position(|item| order.bound[item.hi_slot] && !order.bound[item.slot])
+            {
+                order.dependent[index] = true;
+                let item = dependent[index];
+                order.bind(item.slot, Step::Enumerate(Domain::Dependent(item)));
+            } else if !order.enumerate_first(ranges, facts, |slot| !produced(slot))
+                && !order.enumerate_first(ranges, facts, |_| true)
+            {
+                break;
+            }
+        }
+        order
+    }
+
+    /// Binds the result of generator `index` to the values `step` produces.
+    /// The result's first fact column keeps the produced values that are
+    /// facts, and a bounded `step` produces values only within the result's
+    /// first range, so both serve as generators with it.
+    fn generate(
+        &mut self,
+        index: usize,
+        step: Generated,
+        ranges: &[(usize, i32, i32)],
+        facts: &[(usize, &[i32])],
+    ) {
+        let dest = generated_dest(step);
+        let column = facts.iter().position(|fact| fact.0 == dest);
+        if let Some(column) = column {
+            self.facts[column] = true;
+        }
+        if bounded(step)
+            && let Some(range) = ranges.iter().position(|range| range.0 == dest)
+        {
+            self.ranges[range] = true;
+        }
+        self.generators[index] = true;
+        self.bind(
+            dest,
+            Step::Generate {
+                step,
+                facts: column,
+            },
+        );
+    }
+
+    /// Binds the slot of the first range, else of the first fact column,
+    /// whose slot is unbound and `eligible`; false when there is none.
+    fn enumerate_first(
+        &mut self,
+        ranges: &[(usize, i32, i32)],
+        facts: &[(usize, &[i32])],
+        eligible: impl Fn(usize) -> bool,
+    ) -> bool {
+        let open = |slot: usize| !self.bound[slot] && eligible(slot);
+        if let Some(index) = ranges.iter().position(|range| open(range.0)) {
+            let (slot, lo, hi) = ranges[index];
+            self.ranges[index] = true;
+            self.bind(slot, Step::Enumerate(Domain::Range { slot, lo, hi }));
+            return true;
+        }
+        if let Some(column) = facts.iter().position(|fact| open(fact.0)) {
+            let slot = facts[column].0;
+            self.facts[column] = true;
+            self.bind(slot, Step::Enumerate(Domain::Facts { slot, column }));
+            return true;
+        }
+        false
+    }
+
+    fn bind(&mut self, slot: usize, step: Step) {
+        self.bound[slot] = true;
+        self.steps.push(step);
     }
 }
 
@@ -184,20 +447,22 @@ fn has_domain(ranges: &[(usize, i32, i32)], facts: &[(usize, &[i32])], slot: usi
     domain_bounds(ranges, facts, slot).is_some()
 }
 
+/// Lifts, under the generating schedule, each dependent range whose bounding
+/// slot has a range or a fact column into a static range that holds every
+/// value its slot takes in a row, so that the slot can be bound, or can bound
+/// a generated test, before its bounding slot is. Returns the lifted
+/// dependent ranges, which remain residual tests: a row's own upper bound is
+/// narrower than the static range.
 fn normalize_dependent(
     template: &Template,
+    facts: &[(usize, &[i32])],
     ranges: &mut Vec<(usize, i32, i32)>,
     dependent: &mut Vec<DependentRange>,
-) -> Vec<AffineBound> {
-    let facts: Vec<(usize, &[i32])> = template
-        .facts()
-        .iter()
-        .map(|fact| (fact.slot, fact.values.as_slice()))
-        .collect();
+) -> Vec<DependentRange> {
     let existing = ranges.clone();
-    let mut bounds = Vec::new();
+    let mut lifted = Vec::new();
     dependent.retain(|item| {
-        let Some((_, parent_hi)) = domain_bounds(&existing, &facts, item.hi_slot) else {
+        let Some((_, parent_hi)) = domain_bounds(&existing, facts, item.hi_slot) else {
             return true;
         };
         let Some(outer) = parent_hi.checked_add(item.hi_delta) else {
@@ -208,14 +473,10 @@ fn normalize_dependent(
             hi = hi.min(parent_hi / 2);
         }
         ranges.push((item.slot, item.lo, hi));
-        bounds.push(AffineBound {
-            slot: item.slot,
-            hi_slot: item.hi_slot,
-            hi_delta: item.hi_delta,
-        });
+        lifted.push(*item);
         false
     });
-    bounds
+    lifted
 }
 
 fn should_tighten_half(template: &Template, item: &DependentRange) -> bool {
@@ -354,49 +615,42 @@ impl<E, A> Engine<'_, E, A>
 where
     A: FnMut(u64) -> Result<(), E>,
 {
-    fn walk(&mut self) -> Result<(), E> {
-        if let Some(step) = ready_generated(self.plan, self.bound) {
-            return self.generate(step);
-        }
-        if let Some(item) = ready_dependent(self.plan, self.bound) {
-            let Some(hi) = self.row[item.hi_slot].checked_add(item.hi_delta) else {
-                return Ok(());
-            };
-            return self.fill_range(item.slot, item.lo, hi);
-        }
-        if let Some((slot, lo, hi)) = next_range(self.plan, self.bound) {
-            return self.fill_range(slot, lo, hi);
-        }
-        if let Some((slot, values)) = next_facts(self.plan, self.bound) {
-            for &value in values {
-                self.bind_and_descend(slot, value)?;
+    /// Gives the slot of step `depth` each of its values in turn and walks
+    /// the later steps under each; past the last step the row is complete.
+    fn walk(&mut self, depth: usize) -> Result<(), E> {
+        let plan = self.plan;
+        let Some(&step) = plan.steps.get(depth) else {
+            return self.finish_row();
+        };
+        match step {
+            Step::Enumerate(Domain::Range { slot, lo, hi }) => self.fill_range(depth, slot, lo, hi),
+            Step::Enumerate(Domain::Dependent(range)) => {
+                let Some(hi) = self.row[range.hi_slot].checked_add(range.hi_delta) else {
+                    return Ok(());
+                };
+                self.fill_range(depth, range.slot, range.lo, hi)
             }
-            return Ok(());
-        }
-        if !self.bound.iter().all(|flag| *flag)
-            && self.plan.ranges.is_empty()
-            && self.plan.facts.is_empty()
-        {
-            // Unmentioned slots stay zero and are treated as bound so an empty
-            // positive body with only residual tests still has a carrier.
-            for flag in self.bound.iter_mut() {
-                *flag = true;
+            Step::Enumerate(Domain::Facts { slot, column }) => {
+                for &value in plan.facts[column] {
+                    self.descend(depth, slot, value)?;
+                }
+                Ok(())
             }
-            return self.walk();
+            Step::Generate { step, facts: None } => self.generate(depth, step),
+            Step::Generate {
+                step,
+                facts: Some(column),
+            } => self.generate_into_facts(depth, step, column),
         }
-        if !self.bound.iter().all(|flag| *flag) {
-            return Ok(());
-        }
-        self.finish_row()
     }
 
-    fn fill_range(&mut self, slot: usize, lo: i32, hi: i32) -> Result<(), E> {
+    fn fill_range(&mut self, depth: usize, slot: usize, lo: i32, hi: i32) -> Result<(), E> {
         if lo > hi {
             return Ok(());
         }
         let mut value = lo;
         loop {
-            self.bind_and_descend(slot, value)?;
+            self.descend(depth, slot, value)?;
             if value == hi {
                 break;
             }
@@ -408,63 +662,49 @@ where
         Ok(())
     }
 
-    fn bind_and_descend(&mut self, slot: usize, value: i32) -> Result<(), E> {
+    fn descend(&mut self, depth: usize, slot: usize, value: i32) -> Result<(), E> {
         self.row[slot] = value;
-        self.bound[slot] = true;
-        self.walk()?;
-        self.bound[slot] = false;
-        Ok(())
+        self.walk(depth + 1)
     }
 
-    fn generate(&mut self, step: Generated) -> Result<(), E> {
-        let dest = generated_dest(step);
-        if let Some(facts) = self
-            .plan
-            .facts
-            .iter()
-            .find(|fact| fact.0 == dest)
-            .map(|fact| fact.1)
-        {
-            return self.generate_into_facts(step, dest, facts);
-        }
+    fn generate(&mut self, depth: usize, step: Generated) -> Result<(), E> {
         let mut values = Vec::new();
         collect_generated(step, self.row, &mut values, self.stats);
         for value in values {
-            self.bind_and_descend(dest, value)?;
+            self.descend(depth, generated_dest(step), value)?;
         }
         Ok(())
     }
 
-    /// A fact column is a set, not the interval between its least and greatest
-    /// values. Generating multiples through that hull would visit (and could
-    /// retain) integers the relation does not contain, so the cheaper of
-    /// filtering the facts or membership-testing the generated span is used.
+    /// A fact column holds its values, not the interval between its least and
+    /// greatest values. Generating multiples through that hull would visit
+    /// (and could retain) integers the relation does not contain, so the
+    /// cheaper of filtering the facts or membership-testing the generated span
+    /// is used. Either keeps a value once for each occurrence in the column.
     fn generate_into_facts(
         &mut self,
+        depth: usize,
         step: Generated,
-        dest: usize,
-        facts: &[i32],
+        column: usize,
     ) -> Result<(), E> {
+        let plan = self.plan;
+        let dest = generated_dest(step);
+        let facts = plan.facts[column];
         let estimate = generated_estimate(step, self.row);
         if (facts.len() as u64) <= estimate {
             for &value in facts {
                 if fact_satisfies(step, self.row, value) {
-                    self.bind_and_descend(dest, value)?;
+                    self.descend(depth, dest, value)?;
                 }
             }
             return Ok(());
         }
         let mut values = Vec::new();
         collect_generated(step, self.row, &mut values, self.stats);
-        let set = self
-            .plan
-            .fact_sets
-            .iter()
-            .find(|facts| facts.0 == dest)
-            .map(|facts| &facts.1);
         for value in values {
-            if set.is_some_and(|set| set.contains(&value)) {
-                self.bind_and_descend(dest, value)?;
+            let occurrences = plan.fact_counts[column].get(&value).copied();
+            for _ in 0..occurrences.unwrap_or(0) {
+                self.descend(depth, dest, value)?;
             }
         }
         Ok(())
@@ -473,36 +713,56 @@ where
     fn finish_row(&mut self) -> Result<(), E> {
         self.stats.candidates = self.stats.candidates.saturating_add(1);
         (self.account)(1)?;
-        for &op in &self.plan.residual_arithmetic {
-            self.stats.expression_evaluations = self.stats.expression_evaluations.saturating_add(1);
-            (self.account)(1)?;
-            match evaluate_arithmetic(op, self.row) {
-                Some(true) => {}
-                Some(false) | None => return Ok(()),
+        if self.passes_residual_tests()? {
+            for _ in 0..self.plan.residual_occurrences(self.row) {
+                self.stats.retained = self.stats.retained.saturating_add(1);
+                (self.account)(1)?;
+                self.bindings.push_row(self.row);
             }
         }
-        for &bound in &self.plan.residual_bounds {
-            self.stats.integer_comparisons = self.stats.integer_comparisons.saturating_add(1);
-            (self.account)(1)?;
-            let Some(limit) = self.row[bound.hi_slot].checked_add(bound.hi_delta) else {
-                return Ok(());
-            };
-            if self.row[bound.slot] > limit {
-                return Ok(());
-            }
-        }
-        for &comparison in self.plan.residual_comparisons {
-            self.stats.integer_comparisons = self.stats.integer_comparisons.saturating_add(1);
-            (self.account)(1)?;
-            if !evaluate_comparison(comparison, self.row) {
-                return Ok(());
-            }
-        }
-        self.stats.retained = self.stats.retained.saturating_add(1);
-        (self.account)(1)?;
-        self.bindings.push_row(self.row);
         Ok(())
     }
+
+    /// Whether the row passes the residual tests: the arithmetic, then the
+    /// domains that bind no slot, then the comparisons.
+    fn passes_residual_tests(&mut self) -> Result<bool, E> {
+        let (plan, row) = (self.plan, &*self.row);
+        let stats = &mut *self.stats;
+        Ok(all_hold(
+            &plan.residual_arithmetic,
+            &mut stats.expression_evaluations,
+            self.account,
+            |op| evaluate_arithmetic(op, row) == Some(true),
+        )? && all_hold(
+            &plan.residual_domains,
+            &mut stats.integer_comparisons,
+            self.account,
+            |domain| plan.contains(domain, row),
+        )? && all_hold(
+            plan.residual_comparisons,
+            &mut stats.integer_comparisons,
+            self.account,
+            |comparison| evaluate_comparison(comparison, row),
+        )?)
+    }
+}
+
+/// Whether every one of `tests` holds, tried in order until one fails. Each
+/// test tried is charged one unit of work and counted in `counter`.
+fn all_hold<T: Copy, E>(
+    tests: &[T],
+    counter: &mut u64,
+    account: &mut impl FnMut(u64) -> Result<(), E>,
+    holds: impl Fn(T) -> bool,
+) -> Result<bool, E> {
+    for &test in tests {
+        *counter = counter.saturating_add(1);
+        account(1)?;
+        if !holds(test) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 fn generated_dest(step: Generated) -> usize {
@@ -542,38 +802,16 @@ fn generated_ready(step: Generated, bound: &[bool]) -> bool {
     }
 }
 
-fn ready_generated(plan: &Plan<'_>, bound: &[bool]) -> Option<Generated> {
-    plan.generated
-        .iter()
-        .copied()
-        .find(|step| generated_ready(*step, bound))
-}
-
-fn ready_dependent(plan: &Plan<'_>, bound: &[bool]) -> Option<DependentRange> {
-    plan.dependent
-        .iter()
-        .copied()
-        .find(|item| bound[item.hi_slot] && !bound[item.slot])
-}
-
-fn next_range(plan: &Plan<'_>, bound: &[bool]) -> Option<(usize, i32, i32)> {
-    plan.ranges
-        .iter()
-        .copied()
-        .find(|range| !bound[range.0] && !is_generated_dest(plan, range.0))
-}
-
-fn next_facts<'a>(plan: &'a Plan<'a>, bound: &[bool]) -> Option<(usize, &'a [i32])> {
-    plan.facts
-        .iter()
-        .copied()
-        .find(|fact| !bound[fact.0] && !is_generated_dest(plan, fact.0))
-}
-
-fn is_generated_dest(plan: &Plan<'_>, slot: usize) -> bool {
-    plan.generated
-        .iter()
-        .any(|step| generated_dest(*step) == slot)
+/// Whether `step` produces only values within the bounds it was given: those
+/// of its result's first range, else of its result's first fact column.
+fn bounded(step: Generated) -> bool {
+    matches!(
+        step,
+        Generated::Remainder { .. }
+            | Generated::Divisors { .. }
+            | Generated::AbsInv { .. }
+            | Generated::Dividend { .. }
+    )
 }
 
 fn generated_estimate(step: Generated, row: &[i32]) -> u64 {

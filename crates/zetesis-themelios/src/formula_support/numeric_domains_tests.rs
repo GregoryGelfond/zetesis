@@ -189,12 +189,12 @@ fn an_independent_overflow_declines_static_totality() {
 }
 
 #[test]
-fn exceptional_signed_remainder_declines_static_totality() {
+fn a_remainder_of_the_least_integer_by_minus_one_is_statically_total() {
     assert_eq!(
         total_bodies(include_str!(
             "../../tests/fixtures/numeric-domains/static-totality-minimum.lp"
         )),
-        0
+        1
     );
 }
 

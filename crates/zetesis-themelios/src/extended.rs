@@ -544,20 +544,66 @@ pub(crate) fn normalize_node(
                     return Err(unsupported(ProfileFeature::Term, location).into());
                 }
             }
-            let symbol = term
-                .evaluate()
+            let symbol = closed_symbol(term)
                 .map_err(|error| ExpansionFailure::Evaluation { error, location })?;
             compile::validate_scalar(&symbol, location)?;
             Ok(Term::Symbolic(symbol))
         }
         Term::UnaryOperation { .. } | Term::BinaryOperation { .. } | Term::Absolute(_) => {
-            let symbol = term
-                .evaluate()
+            let symbol = closed_symbol(term)
                 .map_err(|error| ExpansionFailure::Evaluation { error, location })?;
             compile::validate_scalar(&symbol, location)?;
             Ok(Term::Symbolic(symbol))
         }
         _ => Err(unsupported(ProfileFeature::Term, location).into()),
+    }
+}
+
+/// The symbol the closed term `term` denotes, as the pinned
+/// [`Term::evaluate`] reads it but with the crate's scalar arithmetic, so a
+/// closed term has the value its substituted form has: a remainder by -1 is
+/// 0 for every dividend, `i32::MIN` included, which the pinned evaluator
+/// refuses.
+///
+/// A part's refusal precedes its parent's step, as there: a variable is
+/// `NotGround`, an external call `External`, and a pool, an interval or
+/// arithmetic over a non-number `Undefined`. The walk is iterative; work
+/// and space are linear in the term's nodes.
+fn closed_symbol(term: Term) -> Result<Symbol, EvalError> {
+    term.try_fold(|parts| match parts {
+        TermParts::Symbolic(symbol) => Ok(symbol),
+        TermParts::Variable(variable) => Err(EvalError::NotGround { variable }),
+        TermParts::External { name, .. } => Err(EvalError::External { name }),
+        // A functor in a term bears no strong sign.
+        TermParts::Function { name, arguments } => Ok(Symbol::Function {
+            name,
+            arguments,
+            sign: Sign::Positive,
+        }),
+        TermParts::Tuple(items) => Ok(Symbol::Tuple(items)),
+        TermParts::UnaryOperation { operator, argument } => {
+            crate::scalar_arithmetic::unary(operator, number(&argument)?).map(Symbol::Number)
+        }
+        TermParts::BinaryOperation {
+            operator,
+            left,
+            right,
+        } => {
+            let (left, right) = (number(&left)?, number(&right)?);
+            crate::scalar_arithmetic::binary(operator, left, right).map(Symbol::Number)
+        }
+        TermParts::Absolute(inner) => {
+            crate::scalar_arithmetic::absolute(number(&inner)?).map(Symbol::Number)
+        }
+        TermParts::Pool(_) | TermParts::Interval { .. } => Err(EvalError::Undefined),
+    })
+}
+
+/// The integer `symbol` is; arithmetic over any other symbol is undefined.
+fn number(symbol: &Symbol) -> Result<i32, EvalError> {
+    match symbol {
+        Symbol::Number(number) => Ok(*number),
+        _ => Err(EvalError::Undefined),
     }
 }
 
