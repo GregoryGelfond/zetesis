@@ -2,7 +2,9 @@
 //! declares for every slot and pass every one of its tests. The filter-only
 //! schedule enumerates one domain of each slot and tests the rest; the
 //! generating schedule may produce a slot from an arithmetic test instead of
-//! enumerating it, and where every slot has a domain retains the same rows.
+//! enumerating it, and where the domains bind every slot, each through a
+//! range, a fact column or a dependent range bounded by a slot so bound,
+//! retains the same rows.
 
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
@@ -342,6 +344,30 @@ fn a_slot_that_nothing_binds_takes_no_value() -> Result<(), TemplateError> {
     Ok(())
 }
 
+#[test]
+fn a_slot_bounded_only_by_itself_is_bound_only_by_a_test() -> Result<(), TemplateError> {
+    // X in 1..=1, Y in 1..=Y and X + X = Y. Y's one domain admits every
+    // value from 1 but is bounded by Y itself, so the domains do not bind Y,
+    // and the schedules need not agree. The generating schedule produces
+    // Y = 2 from the sum; the filter-only schedule cannot bind Y and retains
+    // no row.
+    let template = Template::new(2)
+        .with_range(X, 1, 1)?
+        .with_dependent_range(Y, 1, Y, 0)?
+        .with_plus(X, X, Y)?;
+    assert_eq!(
+        run(&template, Schedule::Generating).0,
+        row_set(&[&[1, 2]]),
+        "generating"
+    );
+    assert_eq!(
+        run(&template, Schedule::FilterOnly).0,
+        row_set(&[]),
+        "filter-only"
+    );
+    Ok(())
+}
+
 /// Asserts that `template`, which has no comparison and whose every domain
 /// binds a slot under `schedule`, retains a row and makes no integer
 /// comparison.
@@ -509,11 +535,11 @@ impl Test {
     }
 }
 
-/// A random template, described independently of the enumeration. Every
-/// slot has a domain, so the filter-only schedule can enumerate every slot
-/// and is a reference for the generating one. The slots are ranked in a
-/// random order and a dependent range is bounded by a slot of lower rank, so
-/// the dependent ranges form no cycle.
+/// A random template, described independently of the enumeration. The slots
+/// are ranked in a random order, every slot has a domain, and a dependent
+/// range is bounded by a slot of lower rank, so the dependent ranges form no
+/// cycle and the domains bind every slot: the filter-only schedule can
+/// enumerate every slot and is a reference for the generating one.
 #[derive(Clone, Debug)]
 struct Model {
     width: usize,

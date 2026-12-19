@@ -6,10 +6,11 @@
 //! under the generating schedule, an arithmetic test that produces the slot
 //! from slots bound before it, exactly the values that the test accepts as a
 //! Filter. Every domain and test that generates nothing is checked on each
-//! complete row. So where every slot has a domain the schedule decides how
-//! many candidates are visited and never which rows are retained. A slot
-//! without a domain can be bound only by a test, which the generating
-//! schedule alone uses.
+//! complete row. So where the domains bind every slot, each through a range,
+//! a fact column or a dependent range bounded by a slot so bound, the
+//! schedule decides how many candidates are visited and never which rows are
+//! retained. A slot the domains do not bind can be bound only by a test,
+//! which the generating schedule alone uses.
 
 use std::collections::HashSet;
 

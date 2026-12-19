@@ -86,8 +86,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   could change the answer (ruling 0019, rule 4); it no longer does. In
   `zetesis_algebra`, `Schedule::Generating` keeps a value that a sum,
   product, quotient, remainder or absolute value produces for a slot only
-  where it lies in every domain declared for the slot, so where every slot
-  has a domain it retains the rows of `Schedule::FilterOnly`. A remainder
+  where it lies in every domain declared for the slot, so where the domains
+  bind every slot, each through a range, a fact column or a dependent range
+  bounded by a slot so bound, it retains the rows of
+  `Schedule::FilterOnly`. A remainder
   test by `-1` no longer produces `i32::MIN`, whose remainder by `-1`
   overflows, so which test produces a slot no longer decides its rows.
   Under both schedules a slot takes

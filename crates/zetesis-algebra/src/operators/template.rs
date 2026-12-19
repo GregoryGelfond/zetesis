@@ -8,8 +8,8 @@
 /// Each slot is bound by one generator, one of its domains or an arithmetic
 /// test, and every other domain and test of the template is a Filter on each
 /// complete row. The schedules choose generators differently: they visit
-/// different candidates and, where every slot has a domain, retain the same
-/// rows.
+/// different candidates and, where the domains bind every slot (see
+/// [`Template`]), retain the same rows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Schedule {
     /// Enumerate a domain of each slot and apply every arithmetic test as a
@@ -20,8 +20,8 @@ pub enum Schedule {
     /// bound before it, bind the slot to the values the test produces that
     /// lie in every domain of the slot, in place of enumerating one of them.
     /// The test produces exactly the values it would accept there as a
-    /// Filter, so this is `PushdownBind` relative to the full product, not a
-    /// different semantics.
+    /// Filter, so where the domains bind every slot this is `PushdownBind`
+    /// relative to their full product, not a different semantics.
     Generating,
 }
 
@@ -29,8 +29,10 @@ pub enum Schedule {
 ///
 /// The rows of a template are the assignments that give each slot a value of
 /// every domain declared for it, a range, a dependent range or a fact column,
-/// and pass every test. A slot without a domain takes the values that an
-/// arithmetic test produces from the other slots, under
+/// and pass every test. The domains bind a slot that has a range or a fact
+/// column, or a dependent range bounded by a slot that they bind. A slot they
+/// do not bind, one without a domain or one bounded only by itself, takes
+/// the values that an arithmetic test produces from the other slots, under
 /// [`Schedule::Generating`] and where one does. Otherwise it takes no value,
 /// so the template has no row, unless the template declares no range and no
 /// fact column at all: its carrier is then the one row of zeros, which its
