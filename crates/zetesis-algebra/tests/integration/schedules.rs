@@ -222,33 +222,39 @@ fn a_remainder_by_the_least_integer_produces_its_multiples() -> Result<(), Templ
 }
 
 #[test]
-fn a_remainder_by_minus_one_rejects_the_least_integer() -> Result<(), TemplateError> {
+fn a_remainder_by_minus_one_accepts_the_least_integer() -> Result<(), TemplateError> {
     // X \ Y = 0, X in i32::MIN..=i32::MIN + 1, Y = -1: the remainder of
-    // i32::MIN by -1 overflows, so the test holds only at i32::MIN + 1,
-    // where Y produces X and where X is enumerated alike.
+    // i32::MIN by -1 is 0, as only the quotient overflows there, so the test
+    // holds at both values, where X is enumerated and where Y produces X
+    // with one evaluation.
     let template = Template::new(2)
         .with_range(X, i32::MIN, i32::MIN + 1)?
         .with_range(Y, -1, -1)?
         .with_remainder(X, Y)?;
-    assert_generated(&template, &[&[i32::MIN + 1, -1]]);
+    assert_rows(&template, &[&[i32::MIN, -1], &[i32::MIN + 1, -1]]);
+    let (_, generating) = run(&template, Schedule::Generating);
+    assert_eq!(generating.expression_evaluations, 1);
     Ok(())
 }
 
 #[test]
 fn the_order_of_two_remainder_tests_keeps_their_rows() -> Result<(), TemplateError> {
     // X \ Y = 0 and X \ Z = 0, X in i32::MIN..=i32::MIN + 3, Y = -1 and
-    // Z = -2. The first test produces X and the second is tested, so the
-    // order decides which remainder a candidate meets first; i32::MIN, a
-    // multiple of -2, still fails the remainder by -1 either way.
+    // Z = -2. Y is bound first, so in either order the remainder by -1
+    // produces the four values of X and the remainder by -2 is tested: the
+    // rows are the even values of X, i32::MIN among them.
     let domains = Template::new(3)
         .with_range(X, i32::MIN, i32::MIN + 3)?
         .with_range(Y, -1, -1)?
         .with_range(Z, -2, -2)?;
     let by_minus_one_first = domains.clone().with_remainder(X, Y)?.with_remainder(X, Z)?;
     let by_minus_two_first = domains.with_remainder(X, Z)?.with_remainder(X, Y)?;
-    let expected: &[&[i32]] = &[&[i32::MIN + 2, -1, -2]];
-    assert_generated(&by_minus_one_first, expected);
-    assert_generated(&by_minus_two_first, expected);
+    let expected: &[&[i32]] = &[&[i32::MIN, -1, -2], &[i32::MIN + 2, -1, -2]];
+    assert_rows(&by_minus_one_first, expected);
+    assert_rows(&by_minus_two_first, expected);
+    for template in [&by_minus_one_first, &by_minus_two_first] {
+        assert_eq!(run(template, Schedule::Generating).1.candidates, 4);
+    }
     Ok(())
 }
 
@@ -614,8 +620,9 @@ impl Test {
     /// outside `i32`, fails.
     fn holds(self, row: &[i32]) -> bool {
         match self {
+            // A remainder by -1 is 0 for every dividend, i32::MIN included.
             Test::Remainder { dividend, divisor } => {
-                row[dividend].checked_rem(row[divisor]) == Some(0)
+                row[divisor] != 0 && row[dividend].wrapping_rem(row[divisor]) == 0
             }
             Test::Quotient {
                 dividend,
