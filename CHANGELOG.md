@@ -88,21 +88,19 @@ Notable changes by release. Versions follow Semantic Versioning.
   product, quotient, remainder or absolute value produces for a slot only
   where it lies in every domain declared for the slot, so where the domains
   bind every slot, each through a range, a fact column or a dependent range
-  bounded by a slot so bound, it retains the rows of
-  `Schedule::FilterOnly`. A remainder
-  test by `-1` no longer produces `i32::MIN`, whose remainder by `-1`
-  overflows, so which test produces a slot no longer decides its rows.
-  Under both schedules a slot takes
-  only values that lie in every domain declared for it; before, each used
-  one of them. `EnumerationStats::integer_comparisons`
-  also counts the membership tests of domains that bind no slot, and each
-  such test is charged one unit of work, so a rule of this kind can meet a
-  work limit sooner.
-- A remainder of `-2147483648` by `-1` overflows in a rule over ranges, as
-  it does wherever else it is met, and refuses the program (ruling 0019,
-  rule 1). `p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2,
-  X\Y=0, X\Z=0.` derived `p(-2147483648)`, and the same rule with `Y` and
-  `Z` exchanged derived nothing; clingo derives `p(-2147483648)` from both.
+  bounded by a slot so bound, it retains the rows of `Schedule::FilterOnly`.
+  A remainder test by `-1` no longer produces `i32::MIN`, whose remainder by
+  `-1` overflows, so there too the two schedules retain the same rows.
+  Under both schedules a slot takes only values that lie in every domain
+  declared for it; before, each used one of them.
+  `EnumerationStats::integer_comparisons` also counts the membership tests
+  of domains that bind no slot, and each such test is charged one unit of
+  work, so a rule of this kind can meet a work limit sooner.
+- A rule over ranges whose remainder divides `-2147483648` by `-1` refuses
+  the program, as it does over facts and wherever else that overflow is met
+  (ruling 0019, rule 1).
+  `p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, X\Y=0, X\Z=0.`
+  derived `p(-2147483648)`, as clingo does.
   `zetesis_algebra::Template::remainder_may_overflow` says whether the
   domains of a template may give a remainder test that pair.
 
