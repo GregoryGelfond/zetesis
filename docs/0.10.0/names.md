@@ -7,9 +7,7 @@ vocabulary to clean toward.
 
 A row's **state** is one of:
 
-- **decided**: the owner decided it;
-- **preferred**: the owner stated a preference; it is the name of record and becomes decided when ruling 0020
-  is confirmed;
+- **decided**: the owner decided it, by his own word or by his confirmation of ruling 0020 on 2026-12-19;
 - **proposed**: a candidate that was not yet discussed with the owner;
 - **open**: no candidate is good enough yet.
 
@@ -34,16 +32,16 @@ total partial interpretation in which both are false. Assigning false to `p` nev
 | Old (`zetesis-algebra`, `region.rs`) | New | State | Note |
 | --- | --- | --- | --- |
 | `Region` | `PartialInterpretation` | decided | `PartialModel` only with a proved guarantee. In the Lean this is a change of shape, not of word: `Search.Region` admits a lower bound that is not within its upper bound, and `Algebra.refuting` uses it; consistent regions map to partial interpretations and the others to the inconsistent outcome |
-| `all_open(n)`, `try_all_open` | `new(n)`, `try_new`, `try_new_with` | preferred | a constructor is a noun or `new` |
-| `hold(a)`, `cut(a)` | `assign(a, true)`, `assign(a, false)` | preferred | an assertion; it never overwrites: the result extends the input or is inconsistent |
-| `decision(a)` | `value(a)` | preferred | the one primitive query; three values |
-| `is_held`, `is_cut` | `is_true`, `is_false` | preferred | |
+| `all_open(n)`, `try_all_open` | `new(n)`, `try_new`, `try_new_with` | decided | a constructor is a noun or `new` |
+| `hold(a)`, `cut(a)` | `assign(a, true)`, `assign(a, false)` | decided | an assertion; it never overwrites: the result extends the input or is inconsistent |
+| `decision(a)` | `value(a)` | decided | the one primitive query; three values |
+| `is_held`, `is_cut` | `is_true`, `is_false` | decided | |
 | `is_open` | `is_undefined` | decided | |
-| `held()`, `open()`, `decided()` | sets by comprehension from `value` | preferred | named only where a caller needs the set |
-| `split(a)` | `choose(a)` | preferred | gives the two refinements |
+| `held()`, `open()`, `decided()` | sets by comprehension from `value` | decided | named only where a caller needs the set |
+| `split(a)` | `choose(a)` | decided | gives the two refinements |
 | `len`, `is_empty` | `atom_count`; `is_empty` removed or renamed | proposed | they count atoms, not assigned values |
 | `highest_open` | `next_atom` or a name of the order of choices | open | level I heuristic |
-| `Entry<S>` | `Pending<S>` | preferred | produced, not yet processed; may become private |
+| `Entry<S>` | `Pending<S>` | decided | produced, not yet processed; may become private |
 | `prefer`, `defer`, `take_deferred`, `split_atom`, `with_held_first` | `SearchOrder` | open | the owner's word for the group; its shape is to be settled from the code |
 | `mask_words`, `open_word`, `decision_words`, `snapshot_decided`, `retained_bytes` | kept, with *open* and *decided* replaced | proposed | level I names |
 | (none) | *extends*, *refinement*, *total* | decided | ours for *extends* and *refinement*; *total* is the source's word |
@@ -52,12 +50,12 @@ total partial interpretation in which both are false. Assigning false to `p` nev
 
 | Old | New | State | Note |
 | --- | --- | --- | --- |
-| narrowing (the operation) | closure | preferred | laws owed: see the table of laws |
+| narrowing (the operation) | closure | decided | laws owed: see the table of laws |
 | `Narrowing` (the outcome) | open | open | `Closure` was proposed; a type named for an operation's result needs a noun |
-| `Narrowing::Refuted` | `Inconsistent` | preferred | |
+| `Narrowing::Refuted` | `Inconsistent` | decided | |
 | `Narrowing::Fixed { changed }` | `Closed { refined }` | proposed | *closed* is a property here, not a type |
-| `Subject` (Lean), the subject of a pass | `RefinementOperator` | preferred | three laws owed for each: see the table of laws |
-| `SubjectStep` | `RefinementOutcome` | preferred | `Unchanged`, `Refined`, `Inconsistent` |
+| `Subject` (Lean), the subject of a pass | `RefinementOperator` | decided | three laws owed for each: see the table of laws |
+| `SubjectStep` | `RefinementOutcome` | decided | `Unchanged`, `Refined`, `Inconsistent` |
 | `joint` (Lean) | `closure` | proposed | the least common fixed point that extends the input |
 
 ## The search and what it seeks
@@ -65,14 +63,14 @@ total partial interpretation in which both are false. Assigning false to `p` nev
 | Old (`walk.rs`, `class.rs`) | New | State | Note |
 | --- | --- | --- | --- |
 | `Walk` | `Search` | decided | |
-| `Visit` | `Candidate` | preferred | total, not yet verified |
-| `Step::Refuted`, `Leaf`, `Split(a)` | `Inconsistent`, `Total`, `Choose(a)` | preferred | |
+| `Visit` | `Candidate` | decided | total, not yet verified |
+| `Step::Refuted`, `Leaf`, `Split(a)` | `Inconsistent`, `Total`, `Choose(a)` | decided | |
 | `inspect` | `classify` or `next_step` | proposed | |
 | `Counting`, `Step::Counted`, `Visit::Counted` | removed | decided | ruling 0020, rule 9 |
 | `RegionStatistics` and its fields | `SearchStatistics`; fields follow the rows above | proposed | `splits_since` counts more than choices: see the faults below |
 | `with_narrowed_root` | `with_closed_root` | proposed | |
-| `Class` | `Family` | preferred | a family of interpretations given by a property |
-| `AnswerSetsSought` | `AnswerSets` | preferred | |
+| `Class` | `Family` | decided | a family of interpretations given by a property |
+| `AnswerSetsSought` | `AnswerSets` | decided | |
 | `Countermodels`, `Countermodel` | `Counterexamples`, `Counterexample` | decided | a candidate is refuted by a counterexample |
 
 ## A rule and a program
@@ -82,29 +80,29 @@ Tang and Turner (1999) for nested expressions.
 
 | Old | New | State | Note |
 | --- | --- | --- | --- |
-| the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`; `Formula` | preferred | each comment says what the name denotes |
+| the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`; `Formula` | decided | each comment says what the name denotes |
 | a rule with nested expressions | `NestedRule` | decided | |
 | (none) | `NonDisjunctive` | decided | the class of programs |
-| `positive`; `gate_false`, `gateFalse`, `negative` | `PositiveBody`, `NegativeBody` | preferred | the three parts describe a body that is a conjunction of literals; a general nested expression keeps its structure |
+| `positive`; `gate_false`, `gateFalse`, `negative` | `PositiveBody`, `NegativeBody` | decided | the three parts describe a body that is a conjunction of literals; a general nested expression keeps its structure |
 | `gate_true`, `gateTrue`, `doubleNegative` | `NestedBody` | decided | ours |
 | `-p` as a second atom | `Literal` at level T; the second atom at level I, with a bridge | decided | |
 | (none) | `ExtendedLiteral`: a literal, or a literal under `not` | decided | a public source is owed |
-| the role of `filter` | `extensional` | preferred | a ground condition whose truth is fixed outside the program; the field's shape is open |
+| the role of `filter` | `extensional` | decided | a ground condition whose truth is fixed outside the program; the field's shape is open |
 | `Neg` (Lean, Ferraris) | `dneg` | proposed | default negation |
 | `Body` (Lean) | a name that says "the positive body holds in X" | open | |
 | `Stable` (Lean) | `AnswerSet` | proposed | last, on its own branch |
-| `FrozenReduct` | `Reduct` (the notion), `FerrarisReduct` (this one) | preferred | a trait only when a second reduct exists |
+| `FrozenReduct` | `Reduct` (the notion), `FerrarisReduct` (this one) | decided | a trait only when a second reduct exists |
 | `FrozenSubject`, `FrozenPositive…`, `FrozenPreparation…` | open | open | the next group to bring to the owner |
-| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; `z` is a fixed point when Γ(`z`) ∩ `S` = `z`, and feasible when Γ(`z`) satisfies every constraint, as `Accept` requires; the identifier for "atoms under default negation" is open |
+| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | decided | ours; `z` is a fixed point when Γ(`z`) ∩ `S` = `z`, and feasible when Γ(`z`) satisfies every constraint, as `Accept` requires; the identifier for "atoms under default negation" is open |
 
 ## Relational operators and reductions
 
 | Old (`operators.rs`, `reduction.rs`) | New | State | Note |
 | --- | --- | --- | --- |
-| `join` | `equijoin` | preferred | |
-| `project` | `head_projection` | preferred | a generalized projection |
-| `least` | `least_fixed_point` | preferred | monotonicity is a stated premise and a Lean lemma |
-| `union`, `filter` | kept | preferred | each contract says rows with duplicates, or sets |
+| `join` | `equijoin` | decided | |
+| `project` | `head_projection` | decided | a generalized projection |
+| `least` | `least_fixed_point` | decided | monotonicity is a stated premise and a Lean lemma |
+| `union`, `filter` | kept | decided | each contract says rows with duplicates, or sets |
 | `bind`, `rows` | open | open | see the faults below: the Rust and the Lean `Bind` are different operations |
 | `All`, `Any`, `CheckedSum`, `Minimum`, `Reduction`, `Verdict` | kept | decided for `All`, `Any`; proposed for the rest | |
 

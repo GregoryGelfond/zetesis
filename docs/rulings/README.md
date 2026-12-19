@@ -87,4 +87,4 @@ and how it lands.
 | [0017](0017-corpus-index-and-linden-import.md) | The corpus index before Stage B, and a curated linden import | Proposed | No |
 | [0018](0018-an-asp-corpus-in-kr-domains-form.md) | An ASP corpus, filed by problem, complete before the 0.10.0 solver work | Confirmed | Measurement interfaces only |
 | [0019](0019-arithmetic-failures-in-a-rule.md) | An arithmetic failure in a rule: omit what has no value, refuse what cannot be held | Confirmed | No |
-| [0020](0020-names-levels-and-the-literature.md) | Names are words of the theory; two levels joined by proofs | Proposed | In 0.10.0 only |
+| [0020](0020-names-levels-and-the-literature.md) | Names are words of the theory; two levels joined by proofs | Confirmed | In 0.10.0 only |
