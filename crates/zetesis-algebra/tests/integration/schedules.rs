@@ -266,12 +266,23 @@ fn facts_no_more_numerous_than_the_multiples_are_each_tested() -> Result<(), Tem
 
 #[test]
 fn multiples_fewer_than_the_facts_are_tested_for_membership() -> Result<(), TemplateError> {
-    // Three facts and two multiples in the facts' span: the multiples are
-    // produced, one evaluation, and each is tested for membership.
-    let template = least_divisor()?.with_facts(X, vec![i32::MIN, 0, 5])?;
-    assert_generated(&template, &[&[i32::MIN, i32::MIN], &[0, i32::MIN]]);
-    let (_, generating) = run(&template, Schedule::Generating);
-    assert_eq!(generating.expression_evaluations, 1);
+    // Three facts and two multiples, i32::MIN and 0, in the facts' span: the
+    // multiples are produced, one evaluation, and each is tested for
+    // membership, so a multiple is retained only where it is a fact.
+    let cases: [(Vec<i32>, &[&[i32]]); 2] = [
+        (
+            vec![i32::MIN, 0, 5],
+            &[&[i32::MIN, i32::MIN], &[0, i32::MIN]],
+        ),
+        // 0 lies between the facts but is not one of them.
+        (vec![i32::MIN, 5, 7], &[&[i32::MIN, i32::MIN]]),
+    ];
+    for (facts, expected) in cases {
+        let template = least_divisor()?.with_facts(X, facts)?;
+        assert_generated(&template, expected);
+        let (_, generating) = run(&template, Schedule::Generating);
+        assert_eq!(generating.expression_evaluations, 1, "{template:?}");
+    }
     Ok(())
 }
 
