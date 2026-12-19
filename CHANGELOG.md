@@ -72,6 +72,9 @@ Notable changes by release. Versions follow Semantic Versioning.
   tier's lifetime remainder, which one or two replays of a theory spent, and
   the tier then refused every later capture. The tier's `conflict_attempts`
   bound Used over its life. Full and Minimized still share the remainder.
+- A remainder by the least 32-bit integer finds its multiples:
+  `p(X,Y) :- X=-1..1, Y=-2147483647-1..-2147483647-1, X\Y=0.` derived
+  nothing, and derives `p(0,-2147483648)`.
 
 ## 0.9.0 — 2026-11-30
 

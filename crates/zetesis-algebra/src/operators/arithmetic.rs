@@ -83,14 +83,17 @@ fn term(term: Term, row: &[i32]) -> i32 {
     }
 }
 
+/// The distance between consecutive multiples of `divisor`: its magnitude,
+/// which lies outside `i32` for `i32::MIN`. A zero divisor has none, as a
+/// remainder by zero is undefined.
+fn multiple_step(divisor: i32) -> Option<i64> {
+    (divisor != 0).then(|| i64::from(divisor).abs())
+}
+
 /// First multiple of `divisor` that is at least `lo`, if it fits in `i32`.
 pub(super) fn first_multiple(divisor: i32, lo: i32) -> Option<i32> {
-    let step = divisor.checked_abs()?;
-    if step == 0 {
-        return None;
-    }
+    let step = multiple_step(divisor)?;
     let lo = i64::from(lo);
-    let step = i64::from(step);
     let rem = lo.rem_euclid(step);
     let first = if rem == 0 { lo } else { lo + (step - rem) };
     i32::try_from(first).ok()
@@ -98,7 +101,7 @@ pub(super) fn first_multiple(divisor: i32, lo: i32) -> Option<i32> {
 
 /// Append every multiple of `divisor` in `lo..=hi` to `out`.
 pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i32>) {
-    let Some(step) = divisor.checked_abs().filter(|&step| step > 0) else {
+    let Some(step) = multiple_step(divisor) else {
         return;
     };
     let Some(mut value) = first_multiple(divisor, lo) else {
@@ -106,9 +109,9 @@ pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i
     };
     while value <= hi {
         out.push(value);
-        match value.checked_add(step) {
-            Some(next) => value = next,
-            None => break,
+        match i32::try_from(i64::from(value) + step) {
+            Ok(next) => value = next,
+            Err(_) => break,
         }
     }
 }
@@ -118,7 +121,7 @@ pub(super) fn multiples_count(divisor: i32, lo: i32, hi: i32) -> u64 {
     if lo > hi {
         return 0;
     }
-    let Some(step) = divisor.checked_abs().filter(|&step| step > 0) else {
+    let Some(step) = multiple_step(divisor) else {
         return 0;
     };
     let Some(first) = first_multiple(divisor, lo) else {
@@ -129,7 +132,7 @@ pub(super) fn multiples_count(divisor: i32, lo: i32, hi: i32) -> u64 {
     }
     let span = i64::from(hi) - i64::from(first);
     // first <= hi and step > 0, so both quantities are non-negative.
-    span.cast_unsigned() / u64::from(step.cast_unsigned()) + 1
+    span.cast_unsigned() / step.cast_unsigned() + 1
 }
 
 /// Whether `value` is a multiple of `divisor` in `lo..=hi`, matching
@@ -138,10 +141,10 @@ pub(super) fn is_multiple_in_range(divisor: i32, lo: i32, hi: i32, value: i32) -
     if value < lo || value > hi {
         return false;
     }
-    let Some(step) = divisor.checked_abs().filter(|&step| step > 0) else {
+    let Some(step) = multiple_step(divisor) else {
         return false;
     };
-    i64::from(value).rem_euclid(i64::from(step)) == 0
+    i64::from(value).rem_euclid(step) == 0
 }
 
 /// Append every divisor of `value` that lies in `lo..=hi`.
