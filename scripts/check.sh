@@ -153,12 +153,18 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
         printf '%s\n' 'Oracle checks require elenctic on PATH.' >&2
         exit 2
     }
-    elenctic_floor=$(cat -- "$repo_dir/validation/elenctic-version") || {
+    # The floor file holds one release, followed by at most one newline. A
+    # command substitution drops every final newline, so x marks the end.
+    elenctic_floor=$(cat -- "$repo_dir/validation/elenctic-version" && printf x) || {
         printf '%s\n' 'Oracle checks cannot read validation/elenctic-version.' >&2
         exit 2
     }
+    newline='
+'
+    elenctic_floor=${elenctic_floor%x}
+    elenctic_floor=${elenctic_floor%"$newline"}
     if ! is_release "$elenctic_floor"; then
-        printf 'Oracle checks require a release MAJOR.MINOR.PATCH in validation/elenctic-version; found %s\n' \
+        printf "Oracle checks require a release MAJOR.MINOR.PATCH in validation/elenctic-version; found '%s'\n" \
             "$elenctic_floor" >&2
         exit 2
     fi

@@ -1,7 +1,7 @@
 //! The floor by which the opt-in contract test admits elenctic: a release of
 //! the floor's major version, at or after the floor, over the pinned clingo.
 
-use crate::support::elenctic::{Release, reported_release};
+use crate::support::elenctic::{Release, parse_floor_file, reported_release};
 
 /// The release `text` names.
 fn release(text: &str) -> Release {
@@ -137,4 +137,39 @@ fn a_report_of_an_unparsed_release_names_no_release() {
         reported_release(&version_report("1.2", "5.8.3"), "5.8.3"),
         None
     );
+}
+
+#[test]
+fn a_release_displays_as_its_three_numbers() {
+    assert_eq!(release("1.10.0").to_string(), "1.10.0");
+}
+
+/// The oracle gate reads the floor file by the same rule; its fixture tests
+/// use the same texts.
+#[test]
+fn a_floor_file_may_end_in_one_newline() {
+    for text in ["1.1.0", "1.1.0\n"] {
+        assert_eq!(
+            parse_floor_file(text).ok(),
+            Some(release("1.1.0")),
+            "{text:?}"
+        );
+    }
+}
+
+/// The oracle gate reads the floor file by the same rule; its fixture tests
+/// use the same texts.
+#[test]
+fn a_floor_file_with_other_white_space_holds_no_floor() {
+    for text in [
+        "1.1.0 ",
+        " 1.1.0",
+        "1.1.0\t",
+        "1.1.0 \n",
+        "1.1.0\n\n",
+        "\n1.1.0",
+        "1.1.0\r\n",
+    ] {
+        assert!(parse_floor_file(text).is_err(), "{text:?}");
+    }
 }

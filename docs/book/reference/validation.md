@@ -103,15 +103,16 @@ elenctic defines what a corpus contract means, as clingo defines the answer
 sets. Its campaign judges the contract of every live program in the corpus
 registry except a named few, each listed with its reason in the test's output.
 
-`validation/elenctic-version` holds elenctic's floor, 1.1.0. A release
+`validation/elenctic-version` holds elenctic's floor, 1.1.0: one release,
+followed by at most one newline, and no other white space. A release
 MAJOR.MINOR.PATCH is three numbers of at most 18 decimal digits, joined by
 dots; the shell's signed 64-bit integers hold every such number. The gate
 admits the floor and each later release of the same major version, comparing
 the major, minor and patch numbers in turn as integers, so that 1.10.0 follows
-1.2.0; the campaign's test admits the same releases. A later major release may
-change what a contract means. The gate refuses to start when
-`elenctic version` names any other release, text that is not a release, or
-another clingo, and when the floor file does not hold a release.
+1.2.0; the campaign's test reads the file and admits releases by the same
+rules. A later major release may change what a contract means. The gate
+refuses to start when `elenctic version` names any other release, text that is
+not a release, or another clingo, and when the floor file holds anything else.
 
 Its 15 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`

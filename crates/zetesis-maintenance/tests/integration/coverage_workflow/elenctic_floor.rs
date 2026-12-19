@@ -172,20 +172,52 @@ fn the_oracle_gate_admits_an_elenctic_number_of_18_digits() {
     }
 }
 
+/// The gate refused the floor file holding `floor`, quoting `shown`: the
+/// text less the one newline it may end in.
+fn assert_floor_refused(floor: &str, shown: &str) {
+    let (fixture, result) = gate(floor, &[]);
+    assert_eq!(result.status.code(), Some(2), "floor {floor:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&result.stderr),
+        format!(
+            "Oracle checks require a release MAJOR.MINOR.PATCH in \
+             validation/elenctic-version; found '{shown}'\n"
+        )
+    );
+    assert_no_campaign(&fixture);
+}
+
 /// A floor file that names no release is the repository's defect.
 #[test]
 fn the_oracle_gate_refuses_a_floor_that_is_not_a_release() {
     for floor in ["", "1.1", "1.1.0.0", "1.1.x", "1.1.0000000000000000000"] {
-        let (fixture, result) = gate(floor, &[]);
-        assert_eq!(result.status.code(), Some(2), "floor {floor:?}");
-        assert_eq!(
-            String::from_utf8_lossy(&result.stderr),
-            format!(
-                "Oracle checks require a release MAJOR.MINOR.PATCH in \
-                 validation/elenctic-version; found {floor}\n"
-            )
-        );
-        assert_no_campaign(&fixture);
+        assert_floor_refused(floor, floor);
+    }
+}
+
+/// The contract test reads the floor file by the same rule; its tests use
+/// the same texts.
+#[test]
+fn the_oracle_gate_admits_a_floor_file_ending_in_one_newline() {
+    for floor in ["1.1.0", "1.1.0\n"] {
+        assert_admitted(floor, "1.1.0");
+    }
+}
+
+/// The contract test reads the floor file by the same rule; its tests use
+/// the same texts. The quotes show the white space.
+#[test]
+fn the_oracle_gate_refuses_a_floor_file_with_other_white_space() {
+    for (floor, shown) in [
+        ("1.1.0 ", "1.1.0 "),
+        (" 1.1.0", " 1.1.0"),
+        ("1.1.0\t", "1.1.0\t"),
+        ("1.1.0 \n", "1.1.0 "),
+        ("1.1.0\n\n", "1.1.0\n"),
+        ("\n1.1.0", "\n1.1.0"),
+        ("1.1.0\r\n", "1.1.0\r"),
+    ] {
+        assert_floor_refused(floor, shown);
     }
 }
 

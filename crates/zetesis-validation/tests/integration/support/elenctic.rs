@@ -27,6 +27,12 @@ impl Release {
     }
 }
 
+impl fmt::Display for Release {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
 /// The most decimal digits a number of a release may have. The oracle gate's
 /// shell compares the numbers as signed 64-bit integers, which hold every
 /// number of 18 digits but not every one of 19.
@@ -72,6 +78,13 @@ fn number(numeral: &str) -> Option<u64> {
     } else {
         None
     }
+}
+
+/// The floor that `text`, the content of `validation/elenctic-version`, holds:
+/// one release, followed by at most one newline. Other white space is refused;
+/// the oracle gate reads the file by the same rule.
+pub(crate) fn parse_floor_file(text: &str) -> Result<Release, ParseReleaseError> {
+    text.strip_suffix('\n').unwrap_or(text).parse()
 }
 
 /// The release `report`, the output of `elenctic version`, names after
