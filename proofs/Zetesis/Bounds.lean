@@ -24,9 +24,9 @@ unfinished lower run and a closed upper approximation may still claim.
 
 The module rests on `Semantics` for acceptance and on `Search` for the
 region and its narrowing node, `coverage_narrowed`. That the Rust closures
-are the least fixed points of the two consequence operators over the exact
-admitted program, and that the counter enumerates exactly the seeds of a
-counted region, are the Rust obligations.
+were the least fixed points of the two consequence operators over the exact
+admitted program, and that the counter enumerated exactly the seeds of a
+counted region, were Rust obligations of the closure route, removed in 0.7.0.
 -/
 namespace Zetesis
 namespace Bounds
