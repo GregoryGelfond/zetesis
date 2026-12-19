@@ -1074,3 +1074,35 @@ Review counts for this branch: 325 caught, 3 slipped so far.
 - The two findings are counted as caught.
 
 Review counts for this branch: 327 caught, 3 slipped so far.
+
+## 30. `perf/clingo6-lessons/wp-06-names-and-levels`
+
+- Ruling 0020 is proposed and the table of names is added; documentation
+  only. Section 29 belongs to the engagement branch, which is not merged.
+- First review, of `40ae6a1d6`: 2 P1, 8 P2. All ten fixed in `f39952d2d`.
+  - P1, *feasible* was defined on the fixed point, not on its closure;
+    for `p. :- p.` the empty set would have been accepted.
+  - P1, the approved sentence was made the specification of both
+    searches; the inner one seeks counterexamples, not answer sets.
+  - P2: false was not kept apart from strong negation; the closure's laws
+    omitted the inconsistent result; an operator owed one law of three;
+    the three-part body was claimed for every nested expression; two
+    meanings of partial model were given one source; `filter` was called
+    a set of atoms; a preference was marked decided; a proposed ruling
+    was cited as permission to change a printed label.
+- Second review, of `f39952d2d`, because the first had a P1: 10 P2, 1 P3.
+  All fixed in the commit that adds this section.
+  - P2: the binder fault also holds for a quotient (reproduced); the
+    Lean `Region` admits bounds that no partial interpretation denotes,
+    so its change is one of shape; the two guarantees of a partial model
+    do not imply each other; a restricted fixed point is defined by
+    `Γ(z) ∩ S = z`; the closure's laws hold for a fixed family of
+    operators; the law for `assign` admitted the identity; the law for
+    the least fixed point stated existence only; the binder's reference
+    schedule needs a domain for each generated slot; the rule forms were
+    marked decided as one row; the query type `Literal` admits `not p`.
+  - P3, the Meaning line's credit lacked its colon.
+- No third review. The 21 findings are counted as caught.
+
+Review counts for this branch: 21 caught. On this line: 348 caught, 3
+slipped; the engagement branch's findings are counted where it merges.

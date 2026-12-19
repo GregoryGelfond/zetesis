@@ -65,7 +65,7 @@ Picked, 2026-12-17, 11:23 AM America/Chicago: "determining set is a good name I 
 Picked, 2026-12-17, 11:25 AM America/Chicago: "I like it AND the fact taht we are able to as a consequence REMOVE word is a solid argument in favor as well"
 Picked, 2026-12-17, 11:29 AM America/Chicago: "I agree shorter is not always clearer - the clarity comes from the names and alignment with prior actual ASP theory and our ability to \"essentially come close to importing it as-is\""
 Picked, 2026-12-17, 11:31 AM America/Chicago: "there are places where failings or \"lean-isms\" will be unavoidable so we shouldn't chase perfect at the expense of good"
-Meaning: operationalization by the 0.10.0 implementer. The owner's words above were typed over two days as
+Meaning: operationalization by the 0.10.0 implementer: the owner's words above were typed over two days as
 answers to proposals and tables of names; no card was used. They are of three kinds, and the ruling keeps them
 apart. *Decisions* are the answers that confirm, approve or direct: the rename reaching the Rust code, the
 names `NestedRule` and `NonDisjunctive`, the two definitions of a literal, the two levels, the use of the
@@ -124,10 +124,11 @@ bits, a queue) stays an implementation name and is not dressed as a concept.
 
 The project may introduce a term. It does so once, in the glossary, with the words "a term of this project",
 its definition and the nearest term of the literature. The terms introduced so far are *nested literal* and
-`NestedBody`, *dneg-literal* (a literal under default negation), *determining set*, *feasible* (said of a fixed point `z`
-of Γ restricted to a determining set: the closure Γ(`z`), not `z` itself, satisfies every constraint), *refinement* (a proper extension) and *pending*. The name *extends* for
+`NestedBody`, *dneg-literal* (a literal under default negation), *determining set*, *feasible*, *refinement* (a proper extension) and *pending*. The name *extends* for
 the order on partial interpretations is also the project's: the sources read call it inclusion, the knowledge
-order or the precision order.
+order or the precision order. For a determining set `S` of a program, a subset `z` of `S` is a
+*fixed point of Γ restricted to `S`* when Γ(`z`) ∩ `S` = `z`: Γ(`z`) itself may hold atoms outside `S`. It is
+*feasible* when Γ(`z`), not `z`, satisfies every constraint.
 
 ### 3. Fewer distinctions than words
 
@@ -148,9 +149,10 @@ states both effects. A family or set is named in the plural and its member in th
   operation that changes a value is named with it.
 - *model* is used only where a guarantee is proved. The object of the search is a `PartialInterpretation`: it
   carries no guarantee. `PartialModel` is kept for a partial interpretation with a proved one; the
-  well-founded model is the first case. Which guarantee the type certifies is open: the source's (it can be
-  extended to a total model) is weaker than the one a search can use (every answer set extends it), and the
-  type states the one it proves.
+  well-founded model is the first case. Which guarantee the type certifies is open. Two candidates are
+  distinct and neither implies the other without a premise: the source's (some total model extends it) and
+  the one a search can use (every answer set extends it, which holds of anything when the program has no
+  answer set). The type states the one it proves.
 - *completion* is Clark's completion and nothing else.
 - *closed* is a property of a partial interpretation, not a type.
 - *frozen* is retired as a word for a concept: it names no object of the theory. The interner's use of the

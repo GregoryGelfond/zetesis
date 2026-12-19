@@ -33,7 +33,7 @@ total partial interpretation in which both are false. Assigning false to `p` nev
 
 | Old (`zetesis-algebra`, `region.rs`) | New | State | Note |
 | --- | --- | --- | --- |
-| `Region` | `PartialInterpretation` | decided | `PartialModel` only for one proved to satisfy the program |
+| `Region` | `PartialInterpretation` | decided | `PartialModel` only with a proved guarantee. In the Lean this is a change of shape, not of word: `Search.Region` admits a lower bound that is not within its upper bound, and `Algebra.refuting` uses it; consistent regions map to partial interpretations and the others to the inconsistent outcome |
 | `all_open(n)`, `try_all_open` | `new(n)`, `try_new`, `try_new_with` | preferred | a constructor is a noun or `new` |
 | `hold(a)`, `cut(a)` | `assign(a, true)`, `assign(a, false)` | preferred | an assertion; it never overwrites: the result extends the input or is inconsistent |
 | `decision(a)` | `value(a)` | preferred | the one primitive query; three values |
@@ -82,7 +82,8 @@ Tang and Turner (1999) for nested expressions.
 
 | Old | New | State | Note |
 | --- | --- | --- | --- |
-| the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`, `NestedRule`; `Formula` | decided | each comment says what the name denotes |
+| the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`; `Formula` | preferred | each comment says what the name denotes |
+| a rule with nested expressions | `NestedRule` | decided | |
 | (none) | `NonDisjunctive` | decided | the class of programs |
 | `positive`; `gate_false`, `gateFalse`, `negative` | `PositiveBody`, `NegativeBody` | preferred | the three parts describe a body that is a conjunction of literals; a general nested expression keeps its structure |
 | `gate_true`, `gateTrue`, `doubleNegative` | `NestedBody` | decided | ours |
@@ -94,7 +95,7 @@ Tang and Turner (1999) for nested expressions.
 | `Stable` (Lean) | `AnswerSet` | proposed | last, on its own branch |
 | `FrozenReduct` | `Reduct` (the notion), `FerrarisReduct` (this one) | preferred | a trait only when a second reduct exists |
 | `FrozenSubject`, `FrozenPositive…`, `FrozenPreparation…` | open | open | the next group to bring to the owner |
-| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; feasibility tests the constraints on the closure Γ(`z`), as `Accept` does; the identifier for "atoms under default negation" is open |
+| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; `z` is a fixed point when Γ(`z`) ∩ `S` = `z`, and feasible when Γ(`z`) satisfies every constraint, as `Accept` requires; the identifier for "atoms under default negation" is open |
 
 ## Relational operators and reductions
 
@@ -124,6 +125,7 @@ A first census of the public names of every crate found these with the most effe
 | `zetesis_core::Model` | `Interpretation` | construction establishes no modelhood |
 | `SessionModel` (alias) | removed in favor of `AnswerSet` | it names a checked member |
 | `Literal::holds` (`zetesis-solve`, query) | `Literal::atom` | it constructs a literal; it asks no question |
+| `zetesis_solve::Literal` (query), with `Literal::not` | `ExtendedLiteral`, or a documented query type of its own | `not p` is an extended literal, not a literal |
 | `Completion` (`zetesis-solve`) | `SearchTermination` | rule 5 reserves *completion*; only exhaustion establishes coverage |
 
 The census is partial: it marked 163 of about 5,300 Rust entries and 67 of 1,486 Lean declarations. The rest
@@ -162,12 +164,13 @@ order; they are not part of it.
 
 | Operation | Law | Where it is owed |
 | --- | --- | --- |
-| closure, when its result is consistent | the result extends the input; a second closure changes nothing; of two inputs with one extending the other, the results stand in the same order when both are consistent | Lean, and a property test |
+| closure under a fixed family of operators, when its result is consistent | the result extends the input; a second closure changes nothing; of two inputs with one extending the other, the results stand in the same order when both are consistent. A pass after a row was learned or a bound tightened uses another family and may refine further | Lean, and a property test |
 | closure, when its result is inconsistent | no member of the family sought extends the input | Lean |
 | each `RefinementOperator` | extensive; monotone; it removes no member of the family sought. The first two are what makes the closure the least common fixed point that extends the input | Lean, per operator |
-| `assign` | the result extends the input or is inconsistent | Lean, and a property test |
-| `least_fixed_point` | the least fixed point exists when the step is monotone | Lean lemma; the premise in the Rust contract |
-| the generating schedule of the binder | it returns the rows of the filter-only schedule | a property test (fault 1) |
+| `assign(a, v)`, `a` in range | on success `a` has value `v` and no other atom changed; inconsistent exactly when `a` already had the opposite value | Lean, and a property test |
+| `assign(a, v)`, `a` out of range | an error of use, not an inconsistency | the Rust contract; today both return `false` |
+| `least_fixed_point` | for a monotone step, a successful result is fixed by the step and contained in every fixed point; it is the limit of the iteration from the empty set; a refusal gives no result | Lean lemma; the premise in the Rust contract |
+| the generating schedule of the binder | it returns the rows of the filter-only schedule, for a template in which every generated slot has a declared finite domain | a property test (fault 1) |
 | a bridge | the level I object denotes the level T object, and operations agree | Lean |
 
 ## Faults found while the names were read
@@ -177,8 +180,8 @@ Each is to be corrected in the branch that touches it, or on its own. Fault 1 wa
 program shown. Faults 2 to 9 were found by reading and are confirmed against the code in the branch that
 corrects them.
 
-1. **Wrong answer.** Under the generating schedule the binder does not test the declared range of a slot that
-   a sum or product generates. `p(X,Y,Z) :- X=1..2, Y=1..2, Z=0..2, X+Y=Z.` has the one atom `p(1,1,2)`; the
+1. **Wrong answer.** Under the generating schedule the binder does not test the declared domain of a slot that
+   an arithmetic step generates (a sum, a product and a quotient were reproduced). `p(X,Y,Z) :- X=1..2, Y=1..2, Z=0..2, X+Y=Z.` has the one atom `p(1,1,2)`; the
    solver derived four. The 0.9.0 release has the fault. It is corrected on its own branch, test first.
 2. `bind` takes a `support` argument that the CPU implementation ignores; every caller passes an empty set.
    The Lean `Lifted.Bind` depends on the set of atoms; the Rust operation is a fusion of row generation and
