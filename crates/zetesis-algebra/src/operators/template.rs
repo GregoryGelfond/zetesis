@@ -37,6 +37,10 @@ pub enum Schedule {
 /// so the template has no row, unless the template declares no range and no
 /// fact column at all: its carrier is then the one row of zeros, which its
 /// dependent ranges and tests filter.
+///
+/// A row is retained once for each choice of one occurrence of its slot's
+/// value in every fact column, whichever domain binds the slot, so the
+/// duplicates of a fact column give copies of a row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Template {
     width: usize,
@@ -209,8 +213,10 @@ impl Template {
         Ok(self)
     }
 
-    /// Bind `slot` to each value in `values`. Duplicates are kept as given
-    /// and filtered by later uniquing only if the caller projects them.
+    /// Bind `slot` to each value in `values`, duplicates included: a row is
+    /// retained once for each occurrence of its slot's value in the column,
+    /// whichever domain binds the slot, and only a projection coalesces the
+    /// copies.
     ///
     /// # Errors
     /// Returns [`TemplateError::Slot`] if `slot` is out of range.

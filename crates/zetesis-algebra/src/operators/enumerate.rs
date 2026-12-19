@@ -12,7 +12,7 @@
 //! retained. A slot the domains do not bind can be bound only by a test,
 //! which the generating schedule alone uses.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use super::arithmetic::{
     EnumerationStats, dividends_for_quotient, divisors_in_range, evaluate_arithmetic,
@@ -90,7 +90,8 @@ enum Step {
     /// Every value of one of the slot's domains.
     Enumerate(Domain),
     /// The values an arithmetic test produces from slots bound earlier, kept
-    /// to those of the fact column at `facts` when the slot has one.
+    /// to those of the fact column at `facts` when the slot has one, each
+    /// once for each occurrence there.
     Generate {
         step: Generated,
         facts: Option<usize>,
@@ -100,9 +101,10 @@ enum Step {
 struct Plan<'a> {
     /// The values of each fact column, in declaration order.
     facts: Vec<&'a [i32]>,
-    /// The same columns as sets, so a value can be tested for membership
-    /// without treating a column's hull as a dense range.
-    fact_sets: Vec<HashSet<i32>>,
+    /// How often each value occurs in each column, so a value can be tested
+    /// for membership without treating a column's hull as a dense range, and
+    /// a row retained once for each occurrence.
+    fact_counts: Vec<HashMap<i32, usize>>,
     /// One step for each slot the order binds, in binding order: every slot
     /// of a complete plan, and none when the template declares no range and
     /// no fact column, as its one carrier row is all zeros.
@@ -113,6 +115,8 @@ struct Plan<'a> {
     residual_arithmetic: Vec<Arithmetic>,
     /// The domains that are no slot's generator, tested on each complete row.
     residual_domains: Vec<Domain>,
+    /// The fact columns among them that repeat a value, as (slot, column).
+    repeating_columns: Vec<(usize, usize)>,
     residual_comparisons: &'a [Comparison],
 }
 
@@ -223,18 +227,24 @@ impl<'a> Plan<'a> {
             .chain(unused(&order.dependent).map(|index| Domain::Dependent(dependent[index])))
             .chain(lifted.into_iter().map(Domain::Dependent))
             .collect();
+        let fact_counts: Vec<HashMap<i32, usize>> = facts
+            .iter()
+            .map(|&(_, values)| occurrences(values))
+            .collect();
+        let repeating_columns = unused(&order.facts)
+            .filter(|&column| fact_counts[column].values().any(|&count| count > 1))
+            .map(|column| (facts[column].0, column))
+            .collect();
         let complete =
             order.bound.iter().all(|&bound| bound) || (ranges.is_empty() && facts.is_empty());
         Self {
-            fact_sets: facts
-                .iter()
-                .map(|&(_, values)| values.iter().copied().collect())
-                .collect(),
+            fact_counts,
             facts: facts.into_iter().map(|(_, values)| values).collect(),
             steps: order.steps,
             complete,
             residual_arithmetic,
             residual_domains,
+            repeating_columns,
             residual_comparisons: template.comparisons(),
         }
     }
@@ -247,9 +257,32 @@ impl<'a> Plan<'a> {
             Domain::Dependent(range) => row[range.hi_slot]
                 .checked_add(range.hi_delta)
                 .is_some_and(|hi| (range.lo..=hi).contains(&row[range.slot])),
-            Domain::Facts { slot, column } => self.fact_sets[column].contains(&row[slot]),
+            Domain::Facts { slot, column } => self.fact_counts[column].contains_key(&row[slot]),
         }
     }
+
+    /// How many times a row that passes the residual tests is retained: once
+    /// for each choice of one occurrence of its slot's value in every fact
+    /// column that binds no slot. A column that binds its slot has given the
+    /// row one of its occurrences already, and one that repeats no value
+    /// holds the row's value once.
+    fn residual_occurrences(&self, row: &[i32]) -> usize {
+        self.repeating_columns
+            .iter()
+            .map(|&(slot, column)| self.fact_counts[column].get(&row[slot]).copied())
+            .fold(1, |copies, occurrences| {
+                copies.saturating_mul(occurrences.unwrap_or(0))
+            })
+    }
+}
+
+/// How often each value occurs in `values`.
+fn occurrences(values: &[i32]) -> HashMap<i32, usize> {
+    let mut counts = HashMap::new();
+    for &value in values {
+        *counts.entry(value).or_default() += 1;
+    }
+    counts
 }
 
 /// The indices whose flag is clear.
@@ -637,10 +670,11 @@ where
         Ok(())
     }
 
-    /// A fact column is a set, not the interval between its least and greatest
-    /// values. Generating multiples through that hull would visit (and could
-    /// retain) integers the relation does not contain, so the cheaper of
-    /// filtering the facts or membership-testing the generated span is used.
+    /// A fact column holds its values, not the interval between its least and
+    /// greatest values. Generating multiples through that hull would visit
+    /// (and could retain) integers the relation does not contain, so the
+    /// cheaper of filtering the facts or membership-testing the generated span
+    /// is used. Either keeps a value once for each occurrence in the column.
     fn generate_into_facts(
         &mut self,
         depth: usize,
@@ -662,7 +696,8 @@ where
         let mut values = Vec::new();
         collect_generated(step, self.row, &mut values, self.stats);
         for value in values {
-            if plan.fact_sets[column].contains(&value) {
+            let occurrences = plan.fact_counts[column].get(&value).copied();
+            for _ in 0..occurrences.unwrap_or(0) {
                 self.descend(depth, dest, value)?;
             }
         }
@@ -673,9 +708,11 @@ where
         self.stats.candidates = self.stats.candidates.saturating_add(1);
         (self.account)(1)?;
         if self.passes_residual_tests()? {
-            self.stats.retained = self.stats.retained.saturating_add(1);
-            (self.account)(1)?;
-            self.bindings.push_row(self.row);
+            for _ in 0..self.plan.residual_occurrences(self.row) {
+                self.stats.retained = self.stats.retained.saturating_add(1);
+                (self.account)(1)?;
+                self.bindings.push_row(self.row);
+            }
         }
         Ok(())
     }

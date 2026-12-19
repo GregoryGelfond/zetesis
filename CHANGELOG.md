@@ -91,6 +91,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   bounded by a slot so bound, it retains the rows of `Schedule::FilterOnly`.
   A remainder test by `-1` no longer produces `i32::MIN`, whose remainder by
   `-1` overflows, so there too the two schedules retain the same rows.
+  A fact column with a repeated value gives a row once for each occurrence,
+  whichever domain binds the slot; before, a row was retained once where a
+  range bound the slot, and where a test produced the slot the number of
+  copies depended on an estimate of the work.
   Under both schedules a slot takes only values that lie in every domain
   declared for it; before, each used one of them.
   `EnumerationStats::integer_comparisons` also counts the membership tests

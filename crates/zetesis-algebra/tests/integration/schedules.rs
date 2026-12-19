@@ -1,12 +1,12 @@
 //! The rows of a template are the assignments that lie in every domain it
-//! declares for every slot and pass every one of its tests. The filter-only
-//! schedule enumerates one domain of each slot and tests the rest; the
-//! generating schedule may produce a slot from an arithmetic test instead of
-//! enumerating it, and where the domains bind every slot, each through a
-//! range, a fact column or a dependent range bounded by a slot so bound,
-//! retains the same rows.
+//! declares for every slot and pass every one of its tests, each retained
+//! once for each choice of one occurrence of its slot's value in every fact
+//! column. The filter-only schedule enumerates one domain of each slot and
+//! tests the rest; the generating schedule may produce a slot from an
+//! arithmetic test instead of enumerating it, and where the domains bind
+//! every slot, each through a range, a fact column or a dependent range
+//! bounded by a slot so bound, retains the same rows.
 
-use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
 
 use proptest::prelude::*;
@@ -39,7 +39,7 @@ fn limited(charged: &mut u64) -> impl FnMut(u64) -> Result<(), OverLimit> + '_ {
 }
 
 /// The rows `template` retains under `schedule`, with the work recorded.
-fn run(template: &Template, schedule: Schedule) -> (BTreeSet<Vec<i32>>, EnumerationStats) {
+fn run(template: &Template, schedule: Schedule) -> (Vec<Vec<i32>>, EnumerationStats) {
     let template = template.clone().with_schedule(schedule);
     let mut stats = EnumerationStats::default();
     let mut charged = 0;
@@ -50,16 +50,23 @@ fn run(template: &Template, schedule: Schedule) -> (BTreeSet<Vec<i32>>, Enumerat
         &mut stats,
     )
     .expect("the enumeration stays within the work limit");
-    (bindings.to_rows().into_iter().collect(), stats)
+    (sorted(bindings.to_rows()), stats)
 }
 
-fn row_set(rows: &[&[i32]]) -> BTreeSet<Vec<i32>> {
-    rows.iter().map(|row| row.to_vec()).collect()
+/// `rows` in lexicographic order with every duplicate kept, so that two
+/// enumerations compare row for row, each row as often as it is retained.
+fn sorted(mut rows: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+    rows.sort_unstable();
+    rows
+}
+
+fn sorted_rows(rows: &[&[i32]]) -> Vec<Vec<i32>> {
+    sorted(rows.iter().map(|row| row.to_vec()).collect())
 }
 
 /// Asserts that both schedules retain exactly `expected`.
 fn assert_rows(template: &Template, expected: &[&[i32]]) {
-    let expected = row_set(expected);
+    let expected = sorted_rows(expected);
     assert_eq!(
         run(template, Schedule::FilterOnly).0,
         expected,
@@ -82,7 +89,7 @@ fn operands_from_one_to_two() -> Result<Template, TemplateError> {
 /// generating schedule visited fewer candidates than the filter-only one: it
 /// produced a slot from an arithmetic test instead of enumerating a domain.
 fn assert_generated(template: &Template, expected: &[&[i32]]) {
-    let expected = row_set(expected);
+    let expected = sorted_rows(expected);
     let (filtered, filter_only) = run(template, Schedule::FilterOnly);
     let (generated, generating) = run(template, Schedule::Generating);
     assert_eq!(filtered, expected, "filter-only");
@@ -303,6 +310,30 @@ fn a_slot_takes_the_values_its_range_and_facts_share() -> Result<(), TemplateErr
 }
 
 #[test]
+fn a_produced_value_is_retained_once_for_each_fact_equal_to_it() -> Result<(), TemplateError> {
+    // X in 1..=1, Y's fact column [2, 2] and X + X = Y. The filter-only
+    // schedule binds Y to each fact; the generating schedule produces Y = 2
+    // from the sum, and keeps it once for each fact equal to it.
+    let template = Template::new(2)
+        .with_range(X, 1, 1)?
+        .with_facts(Y, vec![2, 2])?
+        .with_plus(X, X, Y)?;
+    assert_rows(&template, &[&[1, 2], &[1, 2]]);
+    Ok(())
+}
+
+#[test]
+fn a_fact_column_that_only_tests_its_slot_keeps_each_occurrence() -> Result<(), TemplateError> {
+    // The range binds X and the fact column [2, 2] tests it, so the row is
+    // retained once for each occurrence of 2, as where the column binds X.
+    let template = Template::new(1)
+        .with_range(X, 0, 3)?
+        .with_facts(X, vec![2, 2])?;
+    assert_rows(&template, &[&[2], &[2]]);
+    Ok(())
+}
+
+#[test]
 fn a_slot_takes_the_values_its_range_and_dependent_range_share() -> Result<(), TemplateError> {
     // Y in 0..=2 and in 2..=X+1, X in 1..=3: Y = 2 for every X.
     let template = Template::new(2)
@@ -334,12 +365,12 @@ fn an_arithmetic_test_binds_a_slot_without_a_domain() -> Result<(), TemplateErro
     let absolute = Template::new(2).with_range(X, -1, 1)?.with_abs(X, Y)?;
     assert_eq!(
         run(&sum, Schedule::Generating).0,
-        row_set(&[&[1, 1, 2], &[1, 2, 3], &[2, 1, 3], &[2, 2, 4]]),
+        sorted_rows(&[&[1, 1, 2], &[1, 2, 3], &[2, 1, 3], &[2, 2, 4]]),
         "sum"
     );
     assert_eq!(
         run(&absolute, Schedule::Generating).0,
-        row_set(&[&[-1, 1], &[0, 0], &[1, 1]]),
+        sorted_rows(&[&[-1, 1], &[0, 0], &[1, 1]]),
         "absolute value"
     );
     Ok(())
@@ -368,12 +399,12 @@ fn a_slot_bounded_only_by_itself_is_bound_only_by_a_test() -> Result<(), Templat
         .with_plus(X, X, Y)?;
     assert_eq!(
         run(&template, Schedule::Generating).0,
-        row_set(&[&[1, 2]]),
+        sorted_rows(&[&[1, 2]]),
         "generating"
     );
     assert_eq!(
         run(&template, Schedule::FilterOnly).0,
-        row_set(&[]),
+        sorted_rows(&[]),
         "filter-only"
     );
     Ok(())
@@ -498,13 +529,17 @@ enum Domain {
 }
 
 impl Domain {
-    fn contains(&self, value: i32, row: &[i32]) -> bool {
+    /// How many times the domain holds `value`, the value of its slot in
+    /// `row`: once for each occurrence in a fact column, else once or never.
+    fn occurrences(&self, value: i32, row: &[i32]) -> usize {
         match self {
-            Domain::Range { lo, len } => (*lo..lo + len).contains(&value),
-            Domain::Facts(values) => values.contains(&value),
-            Domain::Dependent { lo, parent, delta } => row[*parent]
-                .checked_add(*delta)
-                .is_some_and(|hi| (*lo..=hi).contains(&value)),
+            Domain::Range { lo, len } => usize::from((*lo..lo + len).contains(&value)),
+            Domain::Facts(values) => values.iter().filter(|&&fact| fact == value).count(),
+            Domain::Dependent { lo, parent, delta } => usize::from(
+                row[*parent]
+                    .checked_add(*delta)
+                    .is_some_and(|hi| (*lo..=hi).contains(&value)),
+            ),
         }
     }
 }
@@ -626,11 +661,17 @@ impl Model {
         Ok(template)
     }
 
-    fn satisfies(&self, row: &[i32]) -> bool {
+    /// How many times the template retains `row`: never where a test fails,
+    /// else the product of the times each declared domain holds its slot's
+    /// value.
+    fn occurrences(&self, row: &[i32]) -> usize {
+        if !self.tests.iter().all(|test| test.holds(row)) {
+            return 0;
+        }
         self.declarations
             .iter()
-            .all(|(slot, domain)| domain.contains(row[*slot], row))
-            && self.tests.iter().all(|test| test.holds(row))
+            .map(|(slot, domain)| domain.occurrences(row[*slot], row))
+            .product()
     }
 }
 
@@ -639,16 +680,14 @@ impl Model {
 /// slot that bounds it, so at most 2 above a range or a fact column.
 const VALUES: RangeInclusive<i32> = -2..=6;
 
-/// The rows of `model` by definition: the assignments of [`VALUES`] to its
-/// slots that satisfy it.
-fn satisfying(model: &Model) -> BTreeSet<Vec<i32>> {
+/// The rows of `model` by definition, in lexicographic order: each
+/// assignment of [`VALUES`] to its slots, as often as the model retains it.
+fn satisfying(model: &Model) -> Vec<Vec<i32>> {
     let (first, last) = (*VALUES.start(), *VALUES.end());
-    let mut satisfying = BTreeSet::new();
+    let mut satisfying = Vec::new();
     let mut row = vec![first; model.width];
     loop {
-        if model.satisfies(&row) {
-            satisfying.insert(row.clone());
-        }
+        satisfying.extend(std::iter::repeat_n(row.clone(), model.occurrences(&row)));
         let Some(slot) = row.iter().rposition(|&value| value < last) else {
             return satisfying;
         };

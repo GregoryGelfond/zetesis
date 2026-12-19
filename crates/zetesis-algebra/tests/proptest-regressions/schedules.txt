@@ -14,3 +14,4 @@ cc d0419fd4ffc153fe3b1461cb11a73a2132385f7ab3c737df424deab2cf6da922 # shrinks to
 cc 5227da358411f3cf3e8380f11e1d2478b3d0757616f8d1ab480269ac3fb452f8 # shrinks to model = Model { width: 1, declarations: [(0, Facts([])), (0, Range { lo: 0, len: 1 })], tests: [] }
 cc bebaef07f62fb7192177fba696de9ffce92edfb98a00efc744fc3df56f193199 # shrinks to model = Model { width: 2, declarations: [(1, Dependent { lo: 0, parent: 0, delta: 0 }), (1, Facts([])), (0, Facts([0]))], tests: [] }
 cc 4c167819b7cf4b091dbba4254a7aca2df9c19ff1e5666fe826ce95df702af1d1 # shrinks to model = Model { width: 2, declarations: [(0, Range { lo: 0, len: 1 }), (1, Facts([1]))], tests: [Abs { input: 0, result: 0 }, Remainder { dividend: 1, divisor: 1 }] }
+cc e0195f3c36185438624e849a9ed68f01e8c917e8448fede6b8a416de3388e8a2 # shrinks to model = Model { width: 1, declarations: [(0, Range { lo: -2, len: 1 }), (0, Facts([-2, -2]))], tests: [] }
