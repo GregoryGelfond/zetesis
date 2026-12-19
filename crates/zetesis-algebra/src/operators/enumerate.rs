@@ -215,7 +215,13 @@ impl<'a> Plan<'a> {
             .filter(|(test, _)| !generating_tests.contains(test))
             .map(|(_, &op)| op)
             .collect();
+        // The ranges lifted from dependent ranges follow the declared ones. A
+        // lifted range holds its slot's value in every row that lies in the
+        // declared domains and passes the tests, so where it binds no slot it
+        // is not tested beside its dependent range, which stays a residual test.
+        let declared_ranges = template.ranges().len();
         let residual_domains = unused(&order.ranges)
+            .filter(|&index| index < declared_ranges)
             .map(|index| {
                 let (slot, lo, hi) = ranges[index];
                 Domain::Range { slot, lo, hi }

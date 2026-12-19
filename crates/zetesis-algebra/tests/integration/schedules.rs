@@ -511,6 +511,35 @@ fn each_residual_test_made_is_counted_and_charged_one_unit() -> Result<(), Templ
     Ok(())
 }
 
+#[test]
+fn a_produced_slot_is_charged_one_test_of_its_dependent_range() -> Result<(), TemplateError> {
+    // X in 0..=0, Y in 0..=X and X + X = Y. The generating schedule bounds Y
+    // by 0..=0, the range its dependent range admits under X's range, and
+    // produces Y from the sum, so the dependent range alone is left to test
+    // Y: the one row costs its candidate, that test and its retention.
+    const ONE_ROW: u64 = 3;
+    let template = Template::new(2)
+        .with_range(X, 0, 0)?
+        .with_dependent_range(Y, 0, X, 0)?
+        .with_plus(X, X, Y)?
+        .with_schedule(Schedule::Generating);
+    let mut charged = 0;
+    let mut account = |units| {
+        charged += units;
+        if charged > ONE_ROW {
+            Err(OverLimit)
+        } else {
+            Ok(())
+        }
+    };
+    let mut stats = EnumerationStats::default();
+    let bindings = rows(&template, &Atoms::empty(1), &mut account, &mut stats)
+        .expect("the one row stays within its three units of work");
+    assert_eq!(bindings.to_rows(), vec![vec![0, 0]]);
+    assert_eq!(stats.integer_comparisons, 1);
+    Ok(())
+}
+
 /// A domain a random template declares for one slot.
 #[derive(Clone, Debug)]
 enum Domain {
