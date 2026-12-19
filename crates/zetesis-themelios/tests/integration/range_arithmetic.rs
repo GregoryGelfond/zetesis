@@ -3,19 +3,14 @@
 //! stands on and whatever the variables are named. A produced variable still
 //! lies in its own range and meets every other equality on it, and
 //! equalities that could produce each other's variables keep their rows. A
-//! remainder of the least integer by -1 overflows wherever it is met, so a
-//! program with a rule that meets it is refused, as the rules below are
-//! written and renamed; clingo gives that remainder the value 0. A rule with
-//! a comparison false for those values is to be admitted instead (ruling
-//! 0019, rule 3), which the binding plan does not yet ensure.
+//! remainder of the least integer by -1 is 0, as clingo gives it: only the
+//! quotient overflows there.
 
 use std::collections::BTreeSet;
 
-use themelios_program::term::EvalError;
 use zetesis_clingo_support as oracle;
 use zetesis_reference_support as reference;
 use zetesis_test_support::records::Records;
-use zetesis_themelios::{ExpansionFailure, FormulaFailure, FormulaLimits};
 
 /// One rule, as written and with the sides of each of its equalities
 /// exchanged, and the answer set clingo 5.8.3 gives both.
@@ -87,12 +82,30 @@ const LEAST_DIVISOR: Case = Case {
     answer: &["p(0,-2147483648)"],
 };
 
-/// A rule whose remainders divide the least integer by -1 and by -2, and the
-/// same rule with Y and Z exchanged throughout, which makes the other
-/// remainder the one that produces X.
-const LEAST_INTEGER_BY_MINUS_ONE: [&str; 2] = [
-    "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, X\\Y=0, X\\Z=0.",
-    "p(X) :- X=-2147483647-1..-2147483647-1, Z=-1..-1, Y=-2..-2, X\\Z=0, X\\Y=0.",
+/// Rules with a remainder of the least integer by -1: with a remainder by -2
+/// beside it, in both orders of Y and Z, so that either remainder can produce
+/// X; and with an equality of its operands that is false, on either side.
+const LEAST_INTEGER_BY_MINUS_ONE: &[Case] = &[
+    Case {
+        written: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, X\\Y=0, X\\Z=0.",
+        exchanged: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, 0=X\\Y, 0=X\\Z.",
+        answer: &["p(-2147483648)"],
+    },
+    Case {
+        written: "p(X) :- X=-2147483647-1..-2147483647-1, Z=-1..-1, Y=-2..-2, X\\Z=0, X\\Y=0.",
+        exchanged: "p(X) :- X=-2147483647-1..-2147483647-1, Z=-1..-1, Y=-2..-2, 0=X\\Z, 0=X\\Y.",
+        answer: &["p(-2147483648)"],
+    },
+    Case {
+        written: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, X\\Y=0, X=Y.",
+        exchanged: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, 0=X\\Y, Y=X.",
+        answer: &[],
+    },
+    Case {
+        written: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, X\\Y=0, Y=X.",
+        exchanged: "p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, 0=X\\Y, X=Y.",
+        answer: &[],
+    },
 ];
 
 fn every_case() -> impl Iterator<Item = &'static Case> {
@@ -100,6 +113,7 @@ fn every_case() -> impl Iterator<Item = &'static Case> {
         .iter()
         .chain(PRODUCING_EACH_OTHER)
         .chain([&LEAST_DIVISOR])
+        .chain(LEAST_INTEGER_BY_MINUS_ONE)
 }
 
 /// The answer sets of `source`, by the reduct check.
@@ -155,24 +169,8 @@ fn a_remainder_by_the_least_integer_keeps_its_multiples() {
 }
 
 #[test]
-fn a_remainder_of_the_least_integer_by_minus_one_refuses_the_program() {
-    for written in LEAST_INTEGER_BY_MINUS_ONE {
-        for source in [written.to_owned(), renamed(written)] {
-            let Err(failure) = reference::admit(&source, &FormulaLimits::default()) else {
-                panic!("{source}: admitted");
-            };
-            assert!(
-                matches!(
-                    failure,
-                    FormulaFailure::Expansion(ExpansionFailure::Evaluation {
-                        error: EvalError::Overflow,
-                        ..
-                    })
-                ),
-                "{source}: {failure}"
-            );
-        }
-    }
+fn a_remainder_of_the_least_integer_by_minus_one_is_zero() {
+    assert_answers(LEAST_INTEGER_BY_MINUS_ONE);
 }
 
 #[test]

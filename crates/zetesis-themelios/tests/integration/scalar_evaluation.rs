@@ -21,6 +21,12 @@ const CASES: &[(&str, &str)] = &[
         "d(-7;7). p(X/(-3),X\\(-3)):-d(X).",
         "d(-7;7). p(2,-1):-d(-7). p(-2,1):-d(7).",
     ),
+    // The remainder by -1 is 0 for every dividend; only the quotient of the
+    // least integer by -1 overflows.
+    (
+        "d(-2147483647-1). p(X\\(-1)):-d(X).",
+        "d(-2147483647-1). p(0):-d(-2147483647-1).",
+    ),
     (
         "d(0;1). p(X**0,(X+1)**31):-d(X),X=0.",
         "d(0;1). p(1,1):-d(0).",
@@ -112,7 +118,6 @@ fn arithmetic_refusals_retain_the_source_rule() {
     for (source, expected) in [
         ("d(2147483647). p(X+1):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(X/(-1)):-d(X).", EvalError::Overflow),
-        ("d(-2147483647-1). p(X\\(-1)):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(-X):-d(X).", EvalError::Overflow),
         ("d(-2147483647-1). p(|X|):-d(X).", EvalError::Overflow),
         ("d(-1). p(2**X):-d(X).", EvalError::Undefined),

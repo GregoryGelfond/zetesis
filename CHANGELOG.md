@@ -101,16 +101,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   `EnumerationStats::integer_comparisons` also counts the membership tests
   of domains that bind no slot, and each such test is charged one unit of
   work, so a rule of this kind can meet a work limit sooner.
-- A rule over ranges whose remainder divides `-2147483648` by `-1` refuses
-  the program, as it does over facts and wherever else that overflow is met
-  (ruling 0019, rule 1).
-  `p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, X\Y=0, X\Z=0.`
-  derived `p(-2147483648)`, as clingo does.
-  `zetesis_algebra::Template::remainder_may_overflow` says whether the
-  domains of a template may give a remainder test that pair. A rule that
-  also has a comparison false for those values is to be admitted (rule 3),
-  but its admission still follows the binding plan's choice of producer, so
-  the side of an equality can decide it, a defect the ruling names.
+- A remainder by `-1` is 0 for every dividend, `-2147483648` included, as
+  clingo gives it: only the quotient of `-2147483648` by `-1` overflows, and
+  a remainder does not ask for it. `d(-2147483647-1). p(X\(-1)) :- d(X).`
+  derives `p(0)`, where it was refused for overflow; `p(X/(-1))` there is
+  still refused.
 
 ## 0.9.0 — 2026-11-30
 

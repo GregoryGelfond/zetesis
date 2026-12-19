@@ -1,8 +1,11 @@
 //! Checked arithmetic on already evaluated numeric operands.
 //!
 //! This is the scalar contract of the pinned `themelios-program` evaluator,
-//! without constructing and cloning temporary `Term` trees. The upstream
-//! operator helpers are private; differential tests use its public evaluator.
+//! without constructing and cloning temporary `Term` trees, but for one
+//! value: a remainder by -1 is 0 for every dividend, `i32::MIN` included,
+//! which the pinned evaluator refuses though only the quotient overflows
+//! there. The upstream operator helpers are private; differential tests use
+//! its public evaluator.
 //! Non-numeric values, source locations, operation order and resource accounting
 //! remain with the caller. No constructor or source syntax is interpreted here.
 //!
@@ -29,9 +32,9 @@ pub(super) fn binary(operator: BinaryOp, left: i32, right: i32) -> Result<i32, E
         BinaryOp::Mul => left.checked_mul(right).ok_or(EvalError::Overflow),
         BinaryOp::Div | BinaryOp::Mod if right == 0 => Err(EvalError::Undefined),
         BinaryOp::Div => left.checked_div(right).ok_or(EvalError::Overflow),
-        // MIN % -1 refuses even though the mathematical remainder is zero:
-        // the pinned machine operation checks the unrepresentable quotient.
-        BinaryOp::Mod => left.checked_rem(right).ok_or(EvalError::Overflow),
+        // A remainder needs no quotient, so MIN % -1 is 0 although MIN / -1
+        // overflows; the pinned evaluator refuses both.
+        BinaryOp::Mod => Ok(left.wrapping_rem(right)),
         BinaryOp::Pow if right < 0 => Err(EvalError::Undefined),
         BinaryOp::Pow => {
             let exponent = u32::try_from(right).map_err(|_| EvalError::Overflow)?;
