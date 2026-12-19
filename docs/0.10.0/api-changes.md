@@ -63,6 +63,87 @@ Remove reads of `deferred` and settings of `amortize`. To hold the learned
 search back, set `SmallPolicy::learn_after` (key `after`): it counts regions
 offered to the learned search, not nanoseconds.
 
+### The parallel region walk engages by work
+
+Accepted by Gregory Gelfond on 2026-12-16.
+
+In 0.9.0 a parallel region walk started its workers once it had run, in wall
+time since it began, for the delay its `Engagement` selected, the caller's
+time between pulls included, so where a walk engaged depended on the host's
+speed and load. It now starts them once its coordinator's charged search
+work reaches a threshold, and no clock decides when. A worker's subset
+query under `QueryDivision::WhenIdle` is likewise published, while another
+worker is idle, once its worker has charged one worker's share of that
+threshold since the query's first narrowing, with no change of signature.
+The entries below are the public changes this makes.
+
+#### `Engagement::After(Duration)` is replaced by `Engagement::AfterWork(u64)`
+
+`After(Duration)` selected a delay of wall time. It is removed;
+`AfterWork(u64)` selects a threshold of the coordinator's charged search
+work, and `AfterWork(0)` is `Immediate`. `AfterStartCost`, the default,
+keeps its name and now means the search work the workers' start costs:
+3,000 work per configured worker.
+
+Replace `After(delay)` by `AfterWork(work)`. To carry a delay over, multiply
+it by the coordinator's work rate, 159 work per µs at the median of
+programs' rates on the reference host (the observation record "The
+coordinator's work rate near engagement"); the rate differs by program,
+and `scripts/engagement-rate.sh` measures it for each.
+
+#### `Engagement::Never` is added
+
+The walk never engages and stays on the calling thread. In 0.9.0,
+`After(Duration::MAX)` expressed this through a deadline that overflowed.
+Replace `After(Duration::MAX)` by `Never`. The variant is additive, since
+`Engagement` is `#[non_exhaustive]`.
+
+#### `RegionWorkerStatistics::engagement_delay` is replaced by `engagement_work`
+
+`engagement_delay: Option<Duration>` reported the delay in force.
+`engagement_work: Option<u64>` reports the threshold in force, in search
+work; `None` still means a walk that never engages. Read `engagement_work`
+in place of `engagement_delay`.
+
+#### `RegionWalkEngagement::Unengaged` and `Engaged` gain `work`
+
+Both states gain `work: u64`, the search work charged for the coordinator
+as the search limit counts it: its steps in its pulls before engagement,
+and its delivery of what it learned at the walk's end or at the handover.
+The variants are not `#[non_exhaustive]`, so a
+pattern that names every field of either one stops compiling: add `work`,
+or `..`.
+
+#### The solve command's engagement statistics
+
+In `statistics.search.candidate_regions.workers` of the JSON output, and in
+the `workers:` line of the human statistics, the key `engagement_delay_ns`,
+a duration in nanoseconds, is replaced by `engagement_work`, a count of
+search work: `null` in JSON and `never` in the human line for a walk that
+never engages. Both forms gain `coordinator_work`, the work charged for
+the coordinator as the search limit counts it, present in the unengaged
+and engaged states and `null` outside them. A reader of statistics written
+by 0.9.0 reads the older key, `engagement_delay_ns`, there. The `Parallel
+regions` diagnostic now says that the workers start "once the walk has done
+the work their start costs" in place of "once the walk outlasts their
+start".
+
+### The JSON document is schema 4
+
+Accepted by Gregory Gelfond on 2026-12-16.
+
+In 0.9.0 the solve command's JSON document is schema 3. Its statistics now
+report the parallel region walk's `engagement_work` and `coordinator_work`
+in place of `engagement_delay_ns` (see "The parallel region walk engages by
+work"), so the document is schema 4, and
+`zetesis_themelios::observation::json::RECORD_SCHEMA_VERSION` is 4. The
+model records are unchanged from schema 2.
+
+A reader that checks the number accepts 4 and reads its records as it reads
+schema 3's. It reads the walk's engagement from `engagement_work` and
+`coordinator_work` in a schema 4 document, and from `engagement_delay_ns` in
+a schema 3 one. zetesis-validation's native reader reads schemas 1 to 4.
+
 ### `LearningLimits::conflict_work` is per attempt for `ConflictCore::Used`
 
 Accepted by Gregory Gelfond on 2026-12-16.
@@ -78,6 +159,38 @@ A caller that selects `Used` and sized `conflict_work` as a tier's whole
 budget now bounds a tier's captures by `conflict_attempts` times
 `conflict_work` visits. To keep the former total, divide `conflict_work` by
 `conflict_attempts`. The caller's own work limit bounds the walk as before.
+
+### `walk::Counting` and the counted visit are removed
+
+Accepted by Gregory Gelfond on 2026-12-17.
+
+In 0.9.0 every walk of `zetesis_algebra::walk` took a `Counting` policy. Under
+`Counting::Unchanged` an open region below the root whose narrowing changed
+nothing was not split but handed to the caller as `Visit::Counted`, for a flat
+counter to enumerate its candidates; under `Counting::Never` every region was
+split until decided. The only solver route that counted was the closure route,
+removed in 0.7.0. Every solver walk since passes `Counting::Never`, under which
+neither `Step::Counted` nor `Visit::Counted` occurs and `counted` stays zero.
+The walk now splits every open region, as `Counting::Never` did, so no answer,
+order or statistic of the solver changes. Removed:
+
+- `Counting`, and its parameter of `Walk::new`, `Walk::with_state`,
+  `Walk::with_entry` and `Walk::with_narrowed_root`;
+- the `counting` and `root` parameters of `inspect`, now
+  `inspect(entry, narrowing)`;
+- `Step::Counted` and `Visit::Counted`;
+- `RegionStatistics::counted`, which `splits_since` no longer subtracts.
+
+Drop the constructors' `Counting` argument, `inspect`'s `counting` and `root`
+arguments, the `Counted` match arms and reads of `counted`. `Visit` has one
+variant, so `let Visit::Leaf(region, state) = visit;` binds a visit. A caller
+that selected `Counting::Unchanged` no longer receives a region to count: the
+walk narrows and splits it like any other open region and hands over, as a
+`Visit::Leaf`, each fully decided region below it that the narrowing does not
+refute. The narrowing therefore runs on every region below one that would have
+been counted. Under the default branch order, with no atom preference and a
+narrowing that defers no region, the leaves come in increasing binary order,
+atom 0 the low bit.
 
 ### Additive
 

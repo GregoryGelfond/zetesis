@@ -27,7 +27,7 @@ use std::sync::Arc;
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
     region::{Entry, Narrowing, Region},
-    walk::{self, Counting, Visit, Walk},
+    walk::{self, Visit, Walk},
 };
 use zetesis_ferraris::{
     BoundLearningStatistics, ChoiceHeads, ClosedQuery, ConflictLearningStatistics,
@@ -287,9 +287,11 @@ pub struct GeneratorOrderStatistics {
 pub struct RegionWorkerStatistics {
     /// The workers the walk was configured with.
     pub configured: usize,
-    /// The engagement delay in force, `configured × c` by default; `None` for
-    /// a delay whose deadline overflows, which never engages.
-    pub engagement_delay: Option<std::time::Duration>,
+    /// The engagement threshold in force: the coordinator's charged search
+    /// work at which the workers start, `configured × k` by default
+    /// ([`crate::Engagement::AfterStartCost`]); `None` for a walk that never
+    /// engages.
+    pub engagement_work: Option<u64>,
     /// Whether and when the walk engaged its workers, and what it did before.
     pub engagement: RegionWalkEngagement,
     /// The candidates' proper-subset queries the workers divided among
@@ -331,22 +333,29 @@ pub enum RegionWalkEngagement {
     /// The walk has run on the calling thread only. `elapsed` runs from the
     /// walk's beginning to the end of its last pull that stepped, the caller's
     /// time between pulls included; `walking` is the coordinator's own time
-    /// inside those pulls.
+    /// inside those pulls, and `work` the search work charged for the
+    /// coordinator as the search limit counts it: its steps in those pulls
+    /// and, once the walk has ended, its delivery of what it learned.
     Unengaged {
         /// From the walk's beginning to the end of its last pull that stepped.
         elapsed: std::time::Duration,
         /// The coordinator's own time inside the pulls that stepped.
         walking: std::time::Duration,
+        /// The search work charged for the coordinator's steps and delivery.
+        work: u64,
     },
     /// The workers started `after` the walk's beginning, once the coordinator
-    /// had spent `walking` inside its pulls; `launched` threads were spawned
-    /// (fewer than configured only after a refused reservation or spawn), and
-    /// the spawn loop took `spawn`.
+    /// had spent `walking` inside its pulls and been charged `work`, at or
+    /// past the threshold, its delivery of what it learned at the handover
+    /// included; `launched` threads were spawned (fewer than configured only
+    /// after a refused reservation or spawn), and the spawn loop took `spawn`.
     Engaged {
         /// When the workers started, from the walk's beginning.
         after: std::time::Duration,
         /// The coordinator's own time inside its pulls before then.
         walking: std::time::Duration,
+        /// The search work charged for the coordinator before then.
+        work: u64,
         /// The threads actually spawned.
         launched: usize,
         /// The spawn loop's wall duration.
@@ -819,7 +828,7 @@ impl RegionSearch {
         Ok(Self {
             statistics,
             parts,
-            traversal: Walk::with_state(root, Counting::Never, CandidateKnowledge::default())
+            traversal: Walk::with_state(root, CandidateKnowledge::default())
                 .with_held_first()
                 .with_recomputation(
                     super::region_frontier::KEPT_KNOWLEDGE,
@@ -1050,7 +1059,7 @@ impl RegionSearch {
             budget.decide()?;
         }
         match visit? {
-            None | Some(Visit::Counted(..)) => Ok(None),
+            None => Ok(None),
             Some(Visit::Leaf(region, _)) => leaf_interpretation(theory, &region).map(Some),
         }
     }
@@ -1545,11 +1554,7 @@ impl<'a> ReductQuery<'a> {
             }
             full
         });
-        let mut traversal = Walk::with_state(
-            root,
-            Counting::Never,
-            CountermodelKnowledge::fresh(narrower),
-        );
+        let mut traversal = Walk::with_state(root, CountermodelKnowledge::fresh(narrower));
         let mut offered = false;
         // The candidate's inner subjects: pending until the root's first
         // closure, then prepared once and read by every later narrowing. A
@@ -1559,7 +1564,7 @@ impl<'a> ReductQuery<'a> {
         loop {
             let before = traversal.statistics();
             let visit = traversal.next(|entry| {
-                if !offered && publication.due() {
+                if !offered && publication.due(budget.statistics.work) {
                     // Before the narrowing: the region stays pending.
                     return Err(Interrupt::Publish);
                 }
@@ -1600,7 +1605,7 @@ impl<'a> ReductQuery<'a> {
                         return Ok(Queried::Published(receipt));
                     }
                 }
-                Ok(None | Some(Visit::Counted(..))) => {
+                Ok(None) => {
                     return Ok(Queried::Decided(None));
                 }
                 Ok(Some(Visit::Leaf(region, _))) => {
@@ -1661,7 +1666,7 @@ impl<'a> ReductQuery<'a> {
         }
         let counts = &mut statistics.reduct.regions;
         counts.regions += 1;
-        let atom = match walk::inspect(entry, narrowing, Counting::Never, false) {
+        let atom = match walk::inspect(entry, narrowing) {
             walk::Step::Refuted => {
                 counts.refuted += 1;
                 return Ok(Served::Empty);
@@ -1679,7 +1684,6 @@ impl<'a> ReductQuery<'a> {
                 .map(Served::Countermodel);
             }
             walk::Step::Split(atom) => atom,
-            walk::Step::Counted => unreachable!("Counting::Never cannot count a region"),
         };
         budget.decide()?;
         Ok(Served::Split(atom))
@@ -1731,8 +1735,9 @@ pub(crate) trait Publication {
     /// What a published query returns to the check's caller.
     type Receipt;
 
-    /// Whether to publish before the query's next narrowing.
-    fn due(&mut self) -> bool;
+    /// Whether to publish before the query's next narrowing, its party having
+    /// charged `charged` search work so far.
+    fn due(&mut self, charged: u64) -> bool;
 
     /// Take every pending region of `traversal`, the query of `candidate`
     /// under node truth `truth`, with the candidate's inner subjects as far
@@ -1754,7 +1759,7 @@ pub(crate) struct Inline;
 impl Publication for Inline {
     type Receipt = std::convert::Infallible;
 
-    fn due(&mut self) -> bool {
+    fn due(&mut self, _: u64) -> bool {
         false
     }
 
@@ -1891,10 +1896,7 @@ fn prepare_at_root<Q: Quota>(
     // A decided root already has its one leaf. Let the existing walk either
     // exclude the candidate itself or validate a proper-subset witness; no
     // later narrowing subject can add another member to that singleton.
-    if matches!(
-        walk::inspect(entry, closed.narrowing, Counting::Never, true),
-        walk::Step::Leaf
-    ) {
+    if matches!(walk::inspect(entry, closed.narrowing), walk::Step::Leaf) {
         return Ok((None, closed.narrowing));
     }
     let Working {

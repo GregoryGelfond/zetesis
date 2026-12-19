@@ -9,6 +9,7 @@
 
 use std::num::NonZeroUsize;
 use std::sync::mpsc::sync_channel;
+use std::time::{Duration, Instant};
 
 use zetesis_ferraris::{AdmissionLimits, FormulaParts, Narrower, Node, Region, Theory};
 
@@ -364,35 +365,41 @@ fn a_query_waits_for_an_idle_worker_before_it_publishes() {
     assert_eq!(search.query_division().published, 0);
 }
 
-#[test]
-fn a_query_publishes_to_a_worker_idle_at_the_gate_after_its_delay() {
+/// The work a worker's party has charged at its query's first ask. Not zero,
+/// so that publication work counted from zero, not from that ask, would show.
+const FIRST_ASK: u64 = 5_000;
+
+/// Whether a worker's query under `WhenIdle`, with `idle` workers waiting at
+/// the gate, is due once its party has charged `charged`, its first ask,
+/// before its first narrowing, having come at [`FIRST_ASK`].
+fn due_after_a_first_ask(idle: usize, charged: u64) -> bool {
     let theory = saturation(9, &every_clause(9));
-    let (search, original) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
-    // Stand in for a worker waiting at the gate, as it registers there.
+    let (search, _) = walk(&theory, QueryDivision::WhenIdle, Limits::default());
+    // Stand in for workers waiting at the gate, as they register there.
     search
         .shared
         .frontier
         .termination
         .idle_waiters
-        .fetch_add(1, Ordering::Relaxed);
+        .fetch_add(idle, Ordering::Relaxed);
     let mut publication = WalkPublication::new(&search.shared, 0, Timing::Worker);
-    assert!(!publication.due(), "the query has not run for its delay");
-    // The query started at that first reading, before this instant.
-    let asked = Instant::now();
-    while asked.elapsed() < INNER_DELAY {
-        std::hint::spin_loop();
-    }
-    assert!(publication.due());
-    search
-        .shared
-        .frontier
-        .termination
-        .idle_waiters
-        .fetch_sub(1, Ordering::Relaxed);
-    assert!(!publication.due(), "no worker is idle");
-    // The whole walk under this division still decides the candidate.
-    let (stepped, _) = step_worker_0(&search, &original);
-    assert!(matches!(stepped, Stepped::Resolved(Some(_))));
+    publication.due(FIRST_ASK);
+    publication.due(charged)
+}
+
+#[test]
+fn a_query_is_not_due_before_its_publication_work() {
+    assert!(!due_after_a_first_ask(1, FIRST_ASK + PUBLICATION_WORK - 1));
+}
+
+#[test]
+fn a_query_is_due_to_an_idle_worker_after_its_publication_work() {
+    assert!(due_after_a_first_ask(1, FIRST_ASK + PUBLICATION_WORK));
+}
+
+#[test]
+fn a_query_is_not_due_while_no_worker_is_idle() {
+    assert!(!due_after_a_first_ask(0, FIRST_ASK + PUBLICATION_WORK));
 }
 
 #[test]
@@ -523,7 +530,7 @@ fn a_declined_publication_leaves_the_query_to_decide_inline() {
     }
     impl Publication for Declining {
         type Receipt = ();
-        fn due(&mut self) -> bool {
+        fn due(&mut self, _: u64) -> bool {
             true
         }
         fn publish(
@@ -588,22 +595,23 @@ fn a_coordinator_publishes_its_query_at_engagement() {
         )
         .unwrap(),
         NonZeroUsize::new(2).unwrap(),
-        Engagement::After(Duration::from_hours(1)),
+        Engagement::AfterWork(u64::MAX),
         limits,
         cancellation.clone(),
         &mut budget,
     )
     .unwrap();
     let original = index(&theory);
-    // The deadline has not passed at the pull's first check, and has at every
-    // later reading: the root's leaf query asks before its first narrowing.
+    // The threshold test does not answer at the pull's first check, and does
+    // at every later reading: the root's leaf query asks before its first
+    // narrowing.
     let mut readings = 0;
-    let mut deadline_passed = |_| {
+    let mut reached = |_, _| {
         readings += 1;
         readings > 1
     };
     let model = search
-        .propose_with(&original, None, false, &mut budget, &mut deadline_passed)
+        .propose_with(&original, None, false, &mut budget, &mut reached)
         .unwrap()
         .expect("the stable candidate");
     assert_eq!(model.atoms().count(), theory.atom_count());
@@ -615,7 +623,7 @@ fn a_coordinator_publishes_its_query_at_engagement() {
     assert_eq!(search.merged().reduct.regions.regions, 0);
     assert!(
         search
-            .propose_with(&original, None, false, &mut budget, &mut deadline_passed)
+            .propose_with(&original, None, false, &mut budget, &mut reached)
             .unwrap()
             .is_none()
     );

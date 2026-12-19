@@ -237,7 +237,7 @@ impl<W: Write> crate::ExecutionObserver for Diagnostics<W> {
             }
             Event::CpuFormula { oracle, grounder } => self.cpu_formula(oracle, grounder),
             Event::ParallelRegions { workers } => writeln!(self,
-                "Parallel regions: up to {workers} workers, started once the walk outlasts their start; models arrive in the scalar walk's order until then, and in the schedule's order after"),
+                "Parallel regions: up to {workers} workers, started once the walk has done the work their start costs; models arrive in the scalar walk's order until then, and in the schedule's order after"),
             Event::ParallelProposals { workers } => writeln!(self,
                 "Parallel candidate production: {workers} workers; joined before batch membership checking"),
             Event::ExactCompletion { workers, max_scratch_bytes } => writeln!(self,

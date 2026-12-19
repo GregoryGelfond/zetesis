@@ -38,6 +38,13 @@ Notable changes by release. Versions follow Semantic Versioning.
   developer tool, judges each corpus program's contract. Its types leave
   `zetesis_cli::testing`, a break accepted for 0.10.0; see
   `docs/0.10.0/api-changes.md`.
+- `zetesis_algebra::walk::Counting` is removed, with `Step::Counted`,
+  `Visit::Counted` and `RegionStatistics::counted`, a break accepted for
+  0.10.0: no solver walk has counted a region since the closure route was
+  removed in 0.7.0, and every walk splits each open region, so no answer
+  changes. Drop the `Counting` argument of the `Walk` constructors and the
+  `counting` and `root` arguments of `walk::inspect`; see
+  `docs/0.10.0/api-changes.md`.
 - `zetesis-bench measure` does not yet measure peak memory, judge contracts,
   pair a system with its reference or accept `claim = true`, and it does not
   check the route a zetesis document reports, which zetesis's JSON does not
@@ -50,6 +57,19 @@ Notable changes by release. Versions follow Semantic Versioning.
 - `-c n=f(n)` is refused as a cyclic definition; clingo 5.8.3 accepts it and
   expands the name once. An error in a bound value names no source location
   yet.
+- `zetesis_stable::Engagement::After(Duration)` gives way to
+  `Engagement::AfterWork(u64)` and `Engagement::Never`;
+  `RegionWorkerStatistics::engagement_delay` to `engagement_work`, a count of
+  search work; `RegionWalkEngagement::Unengaged` and `Engaged` gain the
+  coordinator's `work`; and the statistics key `engagement_delay_ns` to
+  `engagement_work`, beside a new `coordinator_work`. These breaks are
+  accepted for 0.10.0; see `docs/0.10.0/api-changes.md`.
+- The JSON document is schema 4. Its model records are unchanged from
+  schema 2; its statistics report the parallel region walk's
+  `engagement_work` and `coordinator_work` in place of
+  `engagement_delay_ns`. zetesis-validation reads schemas 1 to 4, so
+  documents of earlier executables can still be compared. The change is
+  accepted for 0.10.0; see `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 
@@ -66,6 +86,15 @@ Notable changes by release. Versions follow Semantic Versioning.
   `SmallStatistics::yielded`, not `learned_exhausted`, counts it.
   `SmallPolicy::amortize`, its `amortize` key in `ZETESIS_SMALL_REGIONS`,
   and `SmallStatistics::deferred` are removed.
+- At several workers, where a parallel region walk starts its workers no
+  longer depends on machine speed or load: the walk starts them once its
+  coordinator's charged search work reaches a threshold, 3,000 work per
+  configured worker by default, in place of a delay of wall time. The
+  caller's time between pulls no longer counts. The coordinator's subset
+  query is published for the workers once that work reaches the threshold,
+  checked before each narrowing, and a worker's once the worker has charged
+  3,000 work since the query's first narrowing while another worker is idle,
+  in place of 20 µs.
 - An interrupted optimization run now prints its incumbent model.
 - Used conflict capture no longer starves. Each attempt receives the whole
   `LearningLimits::conflict_work` for its own visits; before, it drew on the

@@ -43,8 +43,8 @@ impl Fixture {
             fixture.write(&format!("scripts/{name}"), bytes);
             fixture.executable(&format!("scripts/{name}"));
         }
-        // The oracle gate reads the pinned clingo and elenctic releases from
-        // these files.
+        // The oracle gate reads the pinned clingo release and elenctic's floor
+        // from these files.
         fixture.write(
             "validation/clingo-version",
             include_bytes!("../../../../../validation/clingo-version").as_slice(),

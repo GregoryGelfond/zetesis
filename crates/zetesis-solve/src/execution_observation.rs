@@ -76,8 +76,8 @@ pub enum ExecutionObservation<'a> {
     },
     /// Up to `workers` threads walk the region tree at once and decide its
     /// leaves. The walk begins on the calling thread and starts them once it
-    /// has run, in wall time since it began, for longer than starting them
-    /// costs; a walk that ends sooner starts none.
+    /// has charged the search work that starting them costs; a walk that ends
+    /// below that work starts none.
     ParallelRegions {
         /// Walker threads the walk may start: the requested threads less
         /// the coordinating thread, which runs the walk itself.

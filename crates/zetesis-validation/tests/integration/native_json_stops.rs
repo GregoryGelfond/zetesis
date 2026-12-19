@@ -160,6 +160,13 @@ fn the_stop_that_ended_a_run_is_as_tabled() {
     }
 }
 
+// Schema 4 changes only the statistics, so its stop is read as schema 3's.
+#[test]
+fn a_stopped_document_of_schema_four_is_read() {
+    let document = document_with(stopped_document(), "schema", json!(4));
+    assert_eq!(stopped(&document).unwrap(), native_json::Stopped::Deadline);
+}
+
 /// A row of the refusal table: what is wrong, the document, its issue.
 type Refusal = (&'static str, Json, Issue);
 

@@ -241,11 +241,11 @@ The solve dominates on the corpus. Cases run one at a time.
   `equal_display_sets_and_total_counts_do_not_hide_different_multiplicities`.
   The `full` stage runs it against the release build in place of
   `validate.sh`, beside `zetesis-corpus test correctness`.
-- The `oracle` stage's contract test runs elenctic 1.1.0, with clingo
-  5.8.3, on the contract of every live program of the registry, and reports
-  each program it excludes and why. elenctic defines what a contract means,
-  so it is the oracle for contracts as clingo is for answer sets; the test
-  does not restate its semantics.
+- The `oracle` stage's contract test runs elenctic 1.1.0 or a later 1.x
+  release, with clingo 5.8.3, on the contract of every live program of the
+  registry, and reports each program it excludes and why. elenctic defines
+  what a contract means, so it is the oracle for contracts as clingo is for
+  answer sets; the test does not restate its semantics.
 
 ## 10. Tests
 

@@ -7,7 +7,6 @@ use crate::support::formula_theories as theories;
 use crate::support::{assert_region_work_accounted, choice_theories};
 
 use std::collections::BTreeSet;
-use std::time::Duration;
 
 use zetesis_ferraris::{Node, Theory, TightPlanLimits};
 use zetesis_stable::{
@@ -21,7 +20,7 @@ use theories::mixed;
 
 /// The routes a claim that does not depend on the schedule runs on: workers
 /// started at the first pull, and a walk that stays on the calling thread.
-const ROUTES: [Engagement; 2] = [Engagement::Immediate, Engagement::After(Duration::MAX)];
+const ROUTES: [Engagement; 2] = [Engagement::Immediate, Engagement::Never];
 
 /// `count` region workers that start as `engagement` says.
 fn region_workers(
@@ -71,7 +70,7 @@ fn assert_route(search: &StableModels, engagement: Engagement, count: usize) {
         (Engagement::Immediate, RegionWalkEngagement::Engaged { launched, .. }) => {
             assert_eq!(launched, count);
         }
-        (Engagement::After(Duration::MAX), RegionWalkEngagement::Unengaged { .. }) => {}
+        (Engagement::Never, RegionWalkEngagement::Unengaged { .. }) => {}
         (engagement, record) => panic!("{engagement:?} ran as {record:?}"),
     }
 }
@@ -338,7 +337,7 @@ fn an_unengaged_walk_accounts_for_its_actual_work() {
     for (theory, certified) in [(mixed(), false), (choices(6), false), (choices(5), true)] {
         let mut scalar =
             StableModels::new(&theory, Limits::default(), Cancellation::default()).unwrap();
-        let unengaged = Engagement::After(Duration::MAX);
+        let unengaged = Engagement::Never;
         let mut walk = region_workers(
             &theory,
             4,

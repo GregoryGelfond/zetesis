@@ -1074,3 +1074,135 @@ Review counts for this branch: 325 caught, 3 slipped so far.
 - The two findings are counted as caught.
 
 Review counts for this branch: 327 caught, 3 slipped so far.
+
+## 29. `perf/clingo6-lessons/wp-03-engage-by-work`
+
+- A parallel region walk starts its workers once its coordinator's charged
+  search work reaches a threshold of work per configured worker, in place of
+  a delay of wall time, so where a walk engages depends on the program, the
+  worker count and the threshold, not on the host's speed or load; a
+  worker's subset query is published by work too. The coordinator's work is
+  recorded (`coordinator_work`), and the JSON document is schema 4.
+- One review, of `7992168c2`: 6 P2, 1 P3. No must-fix, so no re-review.
+- P2, the coordinator's walker was not given the walk's designation for the
+  size-specialized learned search and fell back to its thread's name, so the
+  same walk charged other work before engaging on a thread named `main`:
+  fixed in `2e51b5da0`; the coordinator's workspaces carry the walk's
+  settings, as each worker's do, and `f95d47a3d` corrects the policy's
+  account of which walker a walk designates.
+- P2, the coordinator's recorded work omitted charges settled outside its
+  steps, such as the delivery of what it learned and the permits a refused
+  charge left in the ledger: fixed in `9f6917c11`; the record takes the
+  ledger's settled work over the coordinator's part of each pull and over
+  each delivery, never the caller's charges between pulls.
+- P2, the JSON document kept schema 3 although its statistics replaced
+  `engagement_delay_ns`: fixed in `d51501979`, with `c2ef7d30c` for a test
+  that still expected 3 and `0d7f62326` for the reader's refusal tests; the
+  document is schema 4, and zetesis-validation's native reader reads schemas
+  1 to 4.
+- P2, the design's protocol measured `w` workers at `--threads w`, although
+  the solve command keeps one thread for the coordinating caller: fixed in
+  `eb6a720d1`; a cell at `w` workers passes `--threads w+1` and uses a
+  sample only when its record configures `w` workers.
+- P2, the design classified a walk's reach by its terminal work, although a
+  walk can end at or above its threshold without engaging: fixed in
+  `7a745bcb1`; the class is read from the recorded engagement.
+- P2, the record of the coordinator's work rate, on which the default
+  threshold rests, could not be reproduced from the revision it named: fixed
+  in `ee24d9568`, `940871380` and `f9d286c3b`; `scripts/engagement-rate.sh`
+  repeats the calibration with a named build, per program and with the
+  spread across programs, and the record said the value was provisional
+  until a run on a quiet host.
+- P3, the public documentation of `with_region_workers_engaging` bounded the
+  completion time that engaging later adds: fixed in `6b4551c1c`; it states
+  where the threshold is asked and leaves that cost to measurement.
+- The seven findings are counted as caught.
+
+Review counts for this branch: 334 caught, 3 slipped so far.
+
+## 30. `perf/clingo6-lessons/wp-06-names-and-levels`
+
+- Ruling 0020 is proposed and the table of names is added; documentation
+  only. Section 29 belongs to the engagement branch, which is not merged.
+- First review, of `40ae6a1d6`: 2 P1, 8 P2. All ten fixed in `f39952d2d`.
+  - P1, *feasible* was defined on the fixed point, not on its closure;
+    for `p. :- p.` the empty set would have been accepted.
+  - P1, the approved sentence was made the specification of both
+    searches; the inner one seeks counterexamples, not answer sets.
+  - P2: false was not kept apart from strong negation; the closure's laws
+    omitted the inconsistent result; an operator owed one law of three;
+    the three-part body was claimed for every nested expression; two
+    meanings of partial model were given one source; `filter` was called
+    a set of atoms; a preference was marked decided; a proposed ruling
+    was cited as permission to change a printed label.
+- Second review, of `f39952d2d`, because the first had a P1: 10 P2, 1 P3.
+  All fixed in the commit that adds this section.
+  - P2: the binder fault also holds for a quotient (reproduced); the
+    Lean `Region` admits bounds that no partial interpretation denotes,
+    so its change is one of shape; the two guarantees of a partial model
+    do not imply each other; a restricted fixed point is defined by
+    `Γ(z) ∩ S = z`; the closure's laws hold for a fixed family of
+    operators; the law for `assign` admitted the identity; the law for
+    the least fixed point stated existence only; the binder's reference
+    schedule needs a domain for each generated slot; the rule forms were
+    marked decided as one row; the query type `Literal` admits `not p`.
+  - P3, the Meaning line's credit lacked its colon.
+- No third review. The 21 findings are counted as caught.
+
+Review counts for this branch: 355 caught, 3 slipped so far.
+
+## 31. `perf/clingo6-lessons/wp-09-elenctic-floor`
+
+- `validation/elenctic-version` is a floor: the oracle gate and the
+  contract test admit that release and each later release of the same
+  major version, and refuse a later major version and text that is not a
+  release.
+- One review, of `40f3a8d46`: 1 P2 and 1 P3. No must-fix, so no re-review.
+- P2, a successful oracle run recorded clingo's report only, so with a
+  floor the run no longer said which elenctic judged the contracts: fixed
+  in `21ba6fe37`; the run directory holds elenctic's report.
+- P3, the gate refused a floor file with a blank after the release and
+  the contract test admitted it: fixed in `cb4e80cbf`; both readers take
+  one release followed by at most one newline, and both are tested on the
+  same nine texts.
+- The two findings are counted as caught.
+
+Review counts for this branch: 357 caught, 3 slipped so far.
+
+## 32. `perf/clingo6-lessons/wp-07-remove-counted-visit`
+
+- The region walk loses its counted visit: `Counting`, `Step::Counted`,
+  `Visit::Counted` and `RegionStatistics::counted` are removed. Its last
+  solver caller was the closure route, removed in 0.7.0; every walk since
+  has split every open region.
+- One review, of `bafa50bbe`: 1 P3. No must-fix, so no re-review.
+- P3, the migration note and the walk's module text promised leaves in
+  counter order without saying that a narrowing which defers a region
+  changes the order: fixed in `1a2d97484`.
+- The finding is counted as caught.
+
+Review counts for this branch: 358 caught, 3 slipped so far.
+
+## 33. `perf/clingo6-lessons/wp-08-glossary`
+
+- The manual gains a glossary: each term of answer set programming that
+  the manual, the code and the proof library use, with the source in which
+  its sense was read, and the project's own terms marked.
+- One review, of `7fefbbad9`: 8 P2 and 2 P3. No must-fix, so no re-review.
+- All ten fixed in `7aa04f859`.
+  - P2, six statements were wider than what is proved or defined: the
+    determining-set result holds for rules with at most one head atom; a
+    feasible set is tested against the constraints of the reduct; the
+    reduct of 1988 acts on ground instances; an inconsistent closure
+    includes a constraint forced true; the definition of 1991 gives
+    `p. -p.` an answer set that the solver does not return; inclusion of
+    the well-founded model in a stable model needs one representation on
+    both sides.
+  - P2, `not not L` and `L` differ under replacement in a rule, not in
+    truth value under one interpretation.
+  - P2, three links pointed outside the published manual.
+  - P3, tightness was given by its consequence and not by its condition;
+    the Rust path of `Region` did not resolve.
+- The ten findings are counted as caught.
+
+Review counts for this branch: 368 caught, 3 slipped so far.

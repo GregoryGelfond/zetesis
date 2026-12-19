@@ -142,7 +142,7 @@ replace the reduct check or change the available execution backends.
 | --- | --- |
 | `zetesis_cpu::{Cancellation, Stop, Meter, Metered, poll_due}` | Same names in `zetesis_algebra` |
 | `zetesis_cpu::regions::{Region, Narrowing}` | `zetesis_algebra::region::{Region, Narrowing}` |
-| `zetesis_cpu::regions::{Traversal, Counting, Visit, RegionStatistics}` | `zetesis_algebra::walk::{Walk, Counting, Visit, RegionStatistics}` |
+| `zetesis_cpu::regions::{Traversal, Counting, Visit, RegionStatistics}` | `zetesis_algebra::walk::{Walk, Visit, RegionStatistics}`; `Counting` is removed, and a walk splits every open region |
 | `zetesis_core::packed` | `zetesis_algebra::words` |
 | `zetesis_cpu::table` | `zetesis_core::table` |
 | `zetesis_solve::Subject` (also re-exported by `zetesis_cli`) | `zetesis_solve::Original`, also re-exported as `zetesis_cli::Original` |
@@ -197,14 +197,14 @@ rechecks it after narrowing, and `split_with` clears it in both children.
 `Walk::next` borrows the complete entry. `Walk::surrender` transfers pending
 entries, including preference and state; resume them through `with_entry`, or
 `with_narrowed_root` when their closure is already established. `Visit` hands
-terminal regions and state to its consumer, where split policy is no longer
+each leaf region and its state to its consumer, where split policy is no longer
 needed.
 
 `walk::inspect` is the shared allocation-free classification after narrowing:
-refuted, fully decided, counted, or split on an open atom. Scalar, parallel,
-slate and published countermodel paths use it. The schedules keep their own
-receipt publication and capacity admission; the classifier neither checks
-answer-set membership nor declares a counted region accepted.
+refuted, fully decided, or split on an open atom. Scalar, parallel, slate and
+published countermodel paths use it. The schedules keep their own receipt
+publication and capacity admission; the classifier neither checks answer-set
+membership nor declares a leaf accepted.
 
 `Frontier::publish_split_with` reserves queue capacity while retaining the parent,
 then constructs the children only after admission. Failure returns the original

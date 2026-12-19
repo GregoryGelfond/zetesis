@@ -46,6 +46,13 @@ fn parse(value: &Json) -> Result<native_json::NativeAnswers, Error> {
 fn one() -> Json {
     document(vec![record(vec![atom("a", vec![])], 1)])
 }
+/// A schema 1 document, which spelled every atom in each record.
+fn spelled() -> Json {
+    json!({"schema":1,"format":"zetesis","models":[
+        {"number":1,"model":{"full_model":[atom("a", vec![]), atom("b", vec![])],"shown":{"atom_indices":[1],"terms":[]},"costs":null}}
+    ],"outcome":{"status":"satisfiable","completion":"exhausted","coverage":"exhausted",
+        "published_models":1,"verified_models":1,"checked":1,"interruption":null,"optimization":null,"error":null},"statistics":null})
+}
 
 #[test]
 fn full_identity_survives_empty_shown_channels() {
@@ -278,8 +285,28 @@ fn partial_publication_is_not_complete_enumeration() {
 
 #[test]
 fn unknown_schema_is_refused() {
+    // The decoder reads schema 1's spelled records, so only the number
+    // refuses these documents, on either side of the numbers it reads.
+    for schema in [0, 5] {
+        let mut value = spelled();
+        value["schema"] = schema.into();
+        assert!(
+            matches!(
+                parse(&value),
+                Err(Error::Invalid {
+                    issue: Issue::MalformedField,
+                    ..
+                })
+            ),
+            "schema {schema}"
+        );
+    }
+}
+
+#[test]
+fn a_document_of_another_format_is_refused() {
     let mut value = one();
-    value["schema"] = 4.into();
+    value["format"] = "clingo".into();
     assert!(matches!(
         parse(&value),
         Err(Error::Invalid {
@@ -290,19 +317,22 @@ fn unknown_schema_is_refused() {
 }
 
 #[test]
-fn a_schema_three_document_reads_as_schema_two() {
-    // Schema 3 keeps schema 2's records and drops only statistics, so the
-    // same records decode to the same answers under either number.
+fn documents_of_schemas_three_and_four_read_as_schema_two() {
+    // Schemas 3 and 4 keep schema 2's records and change only statistics,
+    // so the same records decode to the same answers under each number.
     let two = one();
-    let mut three = two.clone();
-    three["schema"] = 3.into();
-    let two = parse(&two).unwrap();
-    let three = parse(&three).unwrap();
-    assert_eq!(three.records().len(), 1);
-    assert_eq!(
-        format!("{:?}", three.records()),
-        format!("{:?}", two.records())
-    );
+    let expected = format!("{:?}", parse(&two).unwrap().records());
+    for schema in [3, 4] {
+        let mut later = two.clone();
+        later["schema"] = schema.into();
+        let later = parse(&later).unwrap();
+        assert_eq!(later.records().len(), 1, "schema {schema}");
+        assert_eq!(
+            format!("{:?}", later.records()),
+            expected,
+            "schema {schema}"
+        );
+    }
 }
 
 #[test]
@@ -310,11 +340,7 @@ fn a_spelled_document_is_still_read() {
     // Schema 1 spelled every atom in each record; the decoder reads those
     // documents as it reads the current ones, so earlier executables can be
     // compared.
-    let value = json!({"schema":1,"format":"zetesis","models":[
-        {"number":1,"model":{"full_model":[atom("a", vec![]), atom("b", vec![])],"shown":{"atom_indices":[1],"terms":[]},"costs":null}}
-    ],"outcome":{"status":"satisfiable","completion":"exhausted","coverage":"exhausted",
-        "published_models":1,"verified_models":1,"checked":1,"interruption":null,"optimization":null,"error":null},"statistics":null});
-    let answer = parse(&value).unwrap();
+    let answer = parse(&spelled()).unwrap();
     assert_eq!(answer.full_model_symbols(4).unwrap(), [vec!["a", "b"]]);
     assert_eq!(answer.records()[0].shown_atom_indices(), [1]);
 }

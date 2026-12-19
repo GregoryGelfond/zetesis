@@ -191,7 +191,7 @@ fn book_artifacts() -> Result<(), String> {
 }
 
 /// The two oracles' version reports, which the oracle gate checks against
-/// the pins in `validation/`.
+/// the clingo pin and the elenctic floor in `validation/`.
 fn oracle(role: &str, arguments: &[String]) -> Result<(), String> {
     let clingo = variable(
         "CHECK_TEST_CLINGO_VERSION",
@@ -209,14 +209,16 @@ fn oracle(role: &str, arguments: &[String]) -> Result<(), String> {
             Ok(())
         }
         "elenctic" if arguments == ["version"] => {
-            // elenctic reports itself, then the clingo it embeds.
-            println!(
-                "elenctic {} | MIT\nclingo {clingo} | clingcon 5.2.2",
+            let release = variable(
+                "CHECK_TEST_ELENCTIC_VERSION",
                 include_str!(concat!(
                     env!("CARGO_MANIFEST_DIR"),
                     "/../../validation/elenctic-version"
                 )),
             );
+            let embedded = variable("CHECK_TEST_ELENCTIC_CLINGO_VERSION", &clingo);
+            // elenctic reports itself, then the clingo it embeds.
+            println!("elenctic {release} | MIT\nclingo {embedded} | clingcon 5.2.2");
             Ok(())
         }
         _ => fail("unexpected mock tool invocation"),
