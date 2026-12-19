@@ -56,23 +56,36 @@ fn a_floor_refuses_a_later_major_release() {
     }
 }
 
-/// The last is one past the largest number a component holds.
 #[test]
 fn text_other_than_three_decimal_numerals_is_not_a_release() {
     for text in [
-        "",
-        "1.2",
-        "1.2.0.1",
-        "1..0",
-        ".1.0",
-        "1.2.",
-        "1.2.0rc1",
-        "v1.2.0",
-        "+1.2.0",
-        " 1.2.0",
-        "18446744073709551616.0.0",
+        "", "1.2", "1.2.0.1", "1..0", ".1.0", "1.2.", "1.2.0rc1", "v1.2.0", "+1.2.0", " 1.2.0",
     ] {
         assert!(text.parse::<Release>().is_err(), "{text:?}");
+    }
+}
+
+/// The gate's shell compares signed 64-bit integers, which hold every number
+/// of 18 digits but not every one of 19. Leading zeros count.
+#[test]
+fn a_number_of_more_than_18_digits_is_not_a_release() {
+    for text in [
+        "0000000000000000001.1.0",
+        "1.0000000000000000002.0",
+        "1.2.1000000000000000000",
+    ] {
+        assert!(text.parse::<Release>().is_err(), "{text:?}");
+    }
+}
+
+#[test]
+fn a_number_of_18_digits_is_a_release() {
+    for text in [
+        "000000000000000001.1.0",
+        "1.999999999999999999.0",
+        "1.1.999999999999999999",
+    ] {
+        assert!(text.parse::<Release>().is_ok(), "{text:?}");
     }
 }
 

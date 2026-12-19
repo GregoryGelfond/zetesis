@@ -27,13 +27,22 @@ impl Release {
     }
 }
 
-/// Text that is not three decimal numerals joined by dots.
+/// The most decimal digits a number of a release may have. The oracle gate's
+/// shell compares the numbers as signed 64-bit integers, which hold every
+/// number of 18 digits but not every one of 19.
+const DIGITS: usize = 18;
+
+/// Text that is not three numbers of at most [`DIGITS`] decimal digits,
+/// joined by dots.
 #[derive(Debug)]
 pub(crate) struct ParseReleaseError;
 
 impl fmt::Display for ParseReleaseError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("not a release MAJOR.MINOR.PATCH of decimal numerals")
+        write!(
+            formatter,
+            "not a release MAJOR.MINOR.PATCH of numbers of at most {DIGITS} decimal digits"
+        )
     }
 }
 
@@ -55,10 +64,10 @@ impl FromStr for Release {
     }
 }
 
-/// The value of a decimal numeral, or `None` for other text, including a
-/// sign, which `u64`'s own parser accepts.
+/// The value of a numeral of at most [`DIGITS`] decimal digits, or `None` for
+/// other text, including a sign, which `u64`'s own parser accepts.
 fn number(numeral: &str) -> Option<u64> {
-    if numeral.bytes().all(|byte| byte.is_ascii_digit()) {
+    if numeral.len() <= DIGITS && numeral.bytes().all(|byte| byte.is_ascii_digit()) {
         numeral.parse().ok()
     } else {
         None

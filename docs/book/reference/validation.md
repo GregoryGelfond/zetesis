@@ -98,12 +98,20 @@ The gate verifies the version and that both names identify the same executable.
 
 ### elenctic
 
-The oracle gate also requires elenctic 1.1.0 on `PATH`, the release in
-`validation/elenctic-version`, built with the pinned clingo: elenctic defines
-what a corpus contract means, as clingo defines the answer sets. The gate
-refuses to start when `elenctic version` names another release of either.
-Its campaign judges the contract of every live program in the corpus registry
-except a named few, each listed with its reason in the test's output.
+The oracle gate also requires elenctic on `PATH`, built with the pinned clingo:
+elenctic defines what a corpus contract means, as clingo defines the answer
+sets. Its campaign judges the contract of every live program in the corpus
+registry except a named few, each listed with its reason in the test's output.
+
+`validation/elenctic-version` holds elenctic's floor, 1.1.0. A release
+MAJOR.MINOR.PATCH is three numbers of at most 18 decimal digits, joined by
+dots; the shell's signed 64-bit integers hold every such number. The gate
+admits the floor and each later release of the same major version, comparing
+the major, minor and patch numbers in turn as integers, so that 1.10.0 follows
+1.2.0; the campaign's test admits the same releases. A later major release may
+change what a contract means. The gate refuses to start when
+`elenctic version` names any other release, text that is not a release, or
+another clingo, and when the floor file does not hold a release.
 
 Its 15 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`
@@ -127,6 +135,7 @@ cargo +1.97.1 llvm-cov --version
 mdbook --version
 (cd proofs && lake --version)
 clingo --version
+elenctic version
 ```
 
 Initial tool and dependency installation needs network access.
