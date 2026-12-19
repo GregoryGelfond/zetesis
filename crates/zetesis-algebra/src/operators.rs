@@ -189,10 +189,9 @@ impl RelationalOps for Cpu {
 /// Failed pairs are visited in the filter-only schedule (and counted in
 /// [`EnumerationStats::candidates`]) but are never retained. The generating
 /// schedule does not walk the pairs its generating tests exclude and, where
-/// every slot has a domain, retains the same rows, with the one exception
-/// that [`Schedule::Generating`] states. `support` is reserved for a later
-/// fact-from-support Bind; range and fact domains currently live on the
-/// template.
+/// every slot has a domain, retains the same rows. `support` is reserved for
+/// a later fact-from-support Bind; range and fact domains currently live on
+/// the template.
 ///
 /// # Errors
 /// Returns the first account refusal.

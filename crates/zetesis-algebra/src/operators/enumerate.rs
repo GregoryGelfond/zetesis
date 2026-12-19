@@ -4,12 +4,12 @@
 //! every domain declared for it and pass every test. Before any value is seen,
 //! [`Plan::new`] chooses one generator for each slot: one of its domains or,
 //! under the generating schedule, an arithmetic test that produces the slot
-//! from slots bound before it. Every domain and test that generates nothing
-//! is checked on each complete row. So where every slot has a domain the
-//! schedule decides how many candidates are visited and, but for the one
-//! exception that [`Schedule::Generating`] states, never which rows are
-//! retained. A slot without a domain can be bound only by a test, which the
-//! generating schedule alone uses.
+//! from slots bound before it, exactly the values that the test accepts as a
+//! Filter. Every domain and test that generates nothing is checked on each
+//! complete row. So where every slot has a domain the schedule decides how
+//! many candidates are visited and never which rows are retained. A slot
+//! without a domain can be bound only by a test, which the generating
+//! schedule alone uses.
 
 use std::collections::HashSet;
 

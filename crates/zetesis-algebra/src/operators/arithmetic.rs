@@ -1,9 +1,11 @@
 //! Checked integer kernels used by Bind and Filter.
 //!
 //! Operations follow the scalar contract of the pinned evaluator: overflow
-//! and undefined quotients or remainders refuse a row rather than wrap. Loops
-//! over columnar slices stay simple so the compiler can auto-vectorize them.
-//! Hand-written SIMD is not used here.
+//! and undefined quotients or remainders refuse a row rather than wrap. A
+//! remainder test produces exactly the dividends it accepts as a Filter, so
+//! its multiples of `-1` leave out `i32::MIN`, whose remainder by `-1`
+//! overflows. Loops over columnar slices stay simple so the compiler can
+//! auto-vectorize them. Hand-written SIMD is not used here.
 
 use super::template::{Arithmetic, Comparison, Rel, Term};
 
@@ -28,6 +30,13 @@ pub(super) fn remainder(left: i32, right: i32) -> Option<i32> {
     left.checked_rem(right)
 }
 
+/// Whether `dividend \ divisor = 0` holds: the remainder is defined, under
+/// [`remainder`], and zero. A remainder test is filtered by it and produces
+/// only the dividends it accepts.
+pub(super) fn remainder_is_zero(dividend: i32, divisor: i32) -> bool {
+    remainder(dividend, divisor) == Some(0)
+}
+
 pub(super) fn quotient(left: i32, right: i32) -> Option<i32> {
     if right == 0 {
         return None;
@@ -38,7 +47,7 @@ pub(super) fn quotient(left: i32, right: i32) -> Option<i32> {
 pub(super) fn evaluate_arithmetic(op: Arithmetic, row: &[i32]) -> Option<bool> {
     match op {
         Arithmetic::RemainderZero { dividend, divisor } => {
-            Some(remainder(row[dividend], row[divisor])? == 0)
+            Some(remainder_is_zero(row[dividend], row[divisor]))
         }
         Arithmetic::Quotient {
             dividend,
@@ -100,7 +109,9 @@ pub(super) fn first_multiple(divisor: i32, lo: i32) -> Option<i32> {
     i32::try_from(first).ok()
 }
 
-/// Append every multiple of `divisor` in `lo..=hi` to `out`.
+/// Append to `out` every value of `lo..=hi` that a remainder test by
+/// `divisor` accepts: each multiple of `divisor` there that
+/// [`remainder_is_zero`] confirms, which leaves out `i32::MIN` for `-1`.
 pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i32>) {
     let Some(step) = multiple_step(divisor) else {
         return;
@@ -109,7 +120,9 @@ pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i
         return;
     };
     while value <= hi {
-        out.push(value);
+        if remainder_is_zero(value, divisor) {
+            out.push(value);
+        }
         match i32::try_from(i64::from(value) + step) {
             Ok(next) => value = next,
             Err(_) => break,
@@ -117,7 +130,9 @@ pub(super) fn multiples_in_range(divisor: i32, lo: i32, hi: i32, out: &mut Vec<i
     }
 }
 
-/// How many multiples of `divisor` lie in `lo..=hi`, without materializing them.
+/// How many multiples of `divisor` lie in `lo..=hi`, without materializing
+/// them: the values [`multiples_in_range`] steps through, every one of which
+/// it appends but `i32::MIN` for `-1`.
 pub(super) fn multiples_count(divisor: i32, lo: i32, hi: i32) -> u64 {
     if lo > hi {
         return 0;
@@ -136,16 +151,10 @@ pub(super) fn multiples_count(divisor: i32, lo: i32, hi: i32) -> u64 {
     span.cast_unsigned() / step.cast_unsigned() + 1
 }
 
-/// Whether `value` is a multiple of `divisor` in `lo..=hi`, matching
-/// [`multiples_in_range`].
+/// Whether `value` lies in `lo..=hi` and a remainder test by `divisor`
+/// accepts it, matching [`multiples_in_range`].
 pub(super) fn is_multiple_in_range(divisor: i32, lo: i32, hi: i32, value: i32) -> bool {
-    if value < lo || value > hi {
-        return false;
-    }
-    let Some(step) = multiple_step(divisor) else {
-        return false;
-    };
-    i64::from(value).rem_euclid(step) == 0
+    (lo..=hi).contains(&value) && remainder_is_zero(value, divisor)
 }
 
 /// Append every divisor of `value` that lies in `lo..=hi`.

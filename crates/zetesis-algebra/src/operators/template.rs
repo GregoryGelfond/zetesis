@@ -9,7 +9,7 @@
 /// test, and every other domain and test of the template is a Filter on each
 /// complete row. The schedules choose generators differently: they visit
 /// different candidates and, where every slot has a domain, retain the same
-/// rows, with the one exception that [`Schedule::Generating`] states.
+/// rows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Schedule {
     /// Enumerate a domain of each slot and apply every arithmetic test as a
@@ -19,9 +19,9 @@ pub enum Schedule {
     /// Where an invertible arithmetic test can produce a slot from slots
     /// bound before it, bind the slot to the values the test produces that
     /// lie in every domain of the slot, in place of enumerating one of them.
-    /// This is `PushdownBind` relative to the full product, not a different
-    /// semantics, except at one pair: a remainder test produces `i32::MIN` as
-    /// a multiple of `-1`, a remainder the Filter refuses as an overflow.
+    /// The test produces exactly the values it would accept there as a
+    /// Filter, so this is `PushdownBind` relative to the full product, not a
+    /// different semantics.
     Generating,
 }
 

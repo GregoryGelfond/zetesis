@@ -87,8 +87,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   `zetesis_algebra`, `Schedule::Generating` keeps a value that a sum,
   product, quotient, remainder or absolute value produces for a slot only
   where it lies in every domain declared for the slot, so where every slot
-  has a domain it retains the rows of `Schedule::FilterOnly`, with the one
-  exception its documentation states. Under both schedules a slot takes
+  has a domain it retains the rows of `Schedule::FilterOnly`. A remainder
+  test by `-1` no longer produces `i32::MIN`, whose remainder by `-1`
+  overflows, so its rows do not depend on which test produces a slot, as
+  they did in `X\Y=0, X\Z=0` with `Y=-1`, `Z=-2` and `X=-2147483647-1`.
+  Under both schedules a slot takes
   only values that lie in every domain declared for it; before, each used
   one of them. `EnumerationStats::integer_comparisons`
   also counts the membership tests of domains that bind no slot, and each

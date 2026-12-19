@@ -3,8 +3,6 @@
 //! schedule enumerates one domain of each slot and tests the rest; the
 //! generating schedule may produce a slot from an arithmetic test instead of
 //! enumerating it, and where every slot has a domain retains the same rows.
-//! The one exception that `Schedule::Generating` states, a remainder by -1 at
-//! `i32::MIN`, lies outside every template here.
 
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
@@ -211,6 +209,37 @@ fn a_remainder_by_the_least_integer_produces_its_multiples() -> Result<(), Templ
         .with_range(Y, i32::MIN, i32::MIN)?
         .with_remainder(X, Y)?;
     assert_generated(&template, &[&[0, i32::MIN]]);
+    Ok(())
+}
+
+#[test]
+fn a_remainder_by_minus_one_rejects_the_least_integer() -> Result<(), TemplateError> {
+    // X \ Y = 0, X in i32::MIN..=i32::MIN + 1, Y = -1: the remainder of
+    // i32::MIN by -1 overflows, so the test holds only at i32::MIN + 1,
+    // where Y produces X and where X is enumerated alike.
+    let template = Template::new(2)
+        .with_range(X, i32::MIN, i32::MIN + 1)?
+        .with_range(Y, -1, -1)?
+        .with_remainder(X, Y)?;
+    assert_generated(&template, &[&[i32::MIN + 1, -1]]);
+    Ok(())
+}
+
+#[test]
+fn the_order_of_two_remainder_tests_keeps_their_rows() -> Result<(), TemplateError> {
+    // X \ Y = 0 and X \ Z = 0, X in i32::MIN..=i32::MIN + 3, Y = -1 and
+    // Z = -2. The first test produces X and the second is tested, so the
+    // order decides which remainder a candidate meets first; i32::MIN, a
+    // multiple of -2, still fails the remainder by -1 either way.
+    let domains = Template::new(3)
+        .with_range(X, i32::MIN, i32::MIN + 3)?
+        .with_range(Y, -1, -1)?
+        .with_range(Z, -2, -2)?;
+    let by_minus_one_first = domains.clone().with_remainder(X, Y)?.with_remainder(X, Z)?;
+    let by_minus_two_first = domains.with_remainder(X, Z)?.with_remainder(X, Y)?;
+    let expected: &[&[i32]] = &[&[i32::MIN + 2, -1, -2]];
+    assert_generated(&by_minus_one_first, expected);
+    assert_generated(&by_minus_two_first, expected);
     Ok(())
 }
 
