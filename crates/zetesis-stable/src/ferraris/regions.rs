@@ -27,7 +27,7 @@ use std::sync::Arc;
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
     region::{Entry, Narrowing, Region},
-    walk::{self, Counting, Visit, Walk},
+    walk::{self, Visit, Walk},
 };
 use zetesis_ferraris::{
     BoundLearningStatistics, ChoiceHeads, ClosedQuery, ConflictLearningStatistics,
@@ -819,7 +819,7 @@ impl RegionSearch {
         Ok(Self {
             statistics,
             parts,
-            traversal: Walk::with_state(root, Counting::Never, CandidateKnowledge::default())
+            traversal: Walk::with_state(root, CandidateKnowledge::default())
                 .with_held_first()
                 .with_recomputation(
                     super::region_frontier::KEPT_KNOWLEDGE,
@@ -1050,7 +1050,7 @@ impl RegionSearch {
             budget.decide()?;
         }
         match visit? {
-            None | Some(Visit::Counted(..)) => Ok(None),
+            None => Ok(None),
             Some(Visit::Leaf(region, _)) => leaf_interpretation(theory, &region).map(Some),
         }
     }
@@ -1545,11 +1545,7 @@ impl<'a> ReductQuery<'a> {
             }
             full
         });
-        let mut traversal = Walk::with_state(
-            root,
-            Counting::Never,
-            CountermodelKnowledge::fresh(narrower),
-        );
+        let mut traversal = Walk::with_state(root, CountermodelKnowledge::fresh(narrower));
         let mut offered = false;
         // The candidate's inner subjects: pending until the root's first
         // closure, then prepared once and read by every later narrowing. A
@@ -1600,7 +1596,7 @@ impl<'a> ReductQuery<'a> {
                         return Ok(Queried::Published(receipt));
                     }
                 }
-                Ok(None | Some(Visit::Counted(..))) => {
+                Ok(None) => {
                     return Ok(Queried::Decided(None));
                 }
                 Ok(Some(Visit::Leaf(region, _))) => {
@@ -1661,7 +1657,7 @@ impl<'a> ReductQuery<'a> {
         }
         let counts = &mut statistics.reduct.regions;
         counts.regions += 1;
-        let atom = match walk::inspect(entry, narrowing, Counting::Never, false) {
+        let atom = match walk::inspect(entry, narrowing) {
             walk::Step::Refuted => {
                 counts.refuted += 1;
                 return Ok(Served::Empty);
@@ -1679,7 +1675,6 @@ impl<'a> ReductQuery<'a> {
                 .map(Served::Countermodel);
             }
             walk::Step::Split(atom) => atom,
-            walk::Step::Counted => unreachable!("Counting::Never cannot count a region"),
         };
         budget.decide()?;
         Ok(Served::Split(atom))
@@ -1891,10 +1886,7 @@ fn prepare_at_root<Q: Quota>(
     // A decided root already has its one leaf. Let the existing walk either
     // exclude the candidate itself or validate a proper-subset witness; no
     // later narrowing subject can add another member to that singleton.
-    if matches!(
-        walk::inspect(entry, closed.narrowing, Counting::Never, true),
-        walk::Step::Leaf
-    ) {
+    if matches!(walk::inspect(entry, closed.narrowing), walk::Step::Leaf) {
         return Ok((None, closed.narrowing));
     }
     let Working {

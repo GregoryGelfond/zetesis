@@ -81,7 +81,7 @@ use std::time::{Duration, Instant};
 
 use zetesis_algebra::Meter;
 use zetesis_algebra::region::Region;
-use zetesis_algebra::walk::{self, Counting};
+use zetesis_algebra::walk;
 use zetesis_ferraris::{
     BoundLearningStatistics, ConflictLearningStatistics, Interpretation, LearningOccupancy,
     Narrower, NarrowingScratch, SupportExplanationStatistics, Theory,
@@ -2202,7 +2202,7 @@ fn step<'a>(
     let Some(entry) = requeue_deferred(shared, index, entry, narrowing)? else {
         return Ok(Stepped::Split);
     };
-    let atom = match walk::inspect(&entry, narrowing, Counting::Never, false) {
+    let atom = match walk::inspect(&entry, narrowing) {
         walk::Step::Refuted => {
             report.regions.refuted += 1;
             Live::add(&shared.live.refuted, 1);
@@ -2223,7 +2223,6 @@ fn step<'a>(
             );
         }
         walk::Step::Split(atom) => atom,
-        walk::Step::Counted => unreachable!("Counting::Never cannot count a region"),
     };
     budget.decide()?;
     let cut_knowledge =

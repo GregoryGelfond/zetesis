@@ -9,7 +9,7 @@ use std::{cell::RefCell, collections::BTreeSet, mem::size_of, rc::Rc};
 
 use zetesis_algebra::{
     Cancellation,
-    walk::{Counting, RegionStatistics, Visit, Walk},
+    walk::{RegionStatistics, Visit, Walk},
 };
 
 use crate::{AdmissionLimits, Narrower, Node, Region, RegionLimits, Theory};
@@ -119,11 +119,7 @@ fn traverse(
         knowledge,
         receipt: Rc::clone(&receipt),
     };
-    let mut traversal = Walk::with_state(
-        Region::all_open(theory.atom_count()),
-        Counting::Never,
-        measured,
-    );
+    let mut traversal = Walk::with_state(Region::all_open(theory.atom_count()), measured);
     let cancellation = Cancellation::default();
     let mut scratch = crate::NarrowingScratch::default();
     let mut leaves = BTreeSet::new();
@@ -146,9 +142,7 @@ fn traverse(
         })
         .unwrap()
     {
-        let Visit::Leaf(region, _) = visit else {
-            panic!("Counting::Never returns only complete leaves");
-        };
+        let Visit::Leaf(region, _) = visit;
         let first_free = theory.atom_count() - FREE_ATOMS;
         assert!((0..first_free).all(|atom| region.is_held(atom)));
         let code = (0..FREE_ATOMS).fold(0, |code, bit| {
@@ -165,7 +159,7 @@ fn traverse(
     assert_eq!(leaves, (0..1 << FREE_ATOMS).collect());
     assert_eq!(statistics.regions, (1 << (FREE_ATOMS + 1)) - 1);
     assert_eq!(statistics.leaves, 1 << FREE_ATOMS);
-    assert_eq!((statistics.refuted, statistics.counted), (0, 0));
+    assert_eq!(statistics.refuted, 0);
     // A knowledge holds no worklists, so no copy's source retains capacity
     // beyond its live arrays; the walker's scratch keeps the worklists.
     assert_eq!(receipt.max_source_spare_bytes, 0);

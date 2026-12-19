@@ -37,7 +37,7 @@
 //! posting visits. All runtime visits/comparisons are metered and cancellable.
 //! Dense buckets may still be expensive. Worker scratch is O(N + E + R + C),
 //! reserved lazily with checked allocation and actual-capacity accounting;
-//! cloned region knowledge and the flat counter path remain unchanged.
+//! cloned region knowledge remains unchanged.
 //!
 //! Frozen subjects skip this bridge: these are original-subject consequences,
 //! never an assumption about arbitrary frozen-reduct interpretations.

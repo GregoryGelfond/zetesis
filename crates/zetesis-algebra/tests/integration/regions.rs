@@ -1,9 +1,8 @@
 //! The region traversal is the coverage tree of `Search.lean` walked by a
-//! stack: a region is narrowed, refuted, decided outright, split on its
-//! highest open atom with the cut branch first, or counted when its
-//! narrowing decided nothing beyond the split. Every candidate of the root
-//! lies in exactly one leaf or counted region visited, and the leaves come
-//! in the counter's order.
+//! stack: a region is narrowed, refuted, decided outright, or split on its
+//! highest open atom with the cut branch first. Every candidate of the root
+//! lies in exactly one leaf visited, and the leaves come in the counter's
+//! order.
 
 use std::mem::size_of;
 use zetesis_algebra::region::Entry;
@@ -11,7 +10,7 @@ use zetesis_algebra::region::Entry;
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
     region::{Narrowing, Region},
-    walk::{Counting, Visit, Walk},
+    walk::{Visit, Walk},
 };
 
 /// Every visit of a traversal, with a narrowing that never decides anything.
@@ -377,34 +376,21 @@ fn a_split_decides_the_atom_both_ways_and_drops_the_preference() {
 }
 
 #[test]
-fn never_counting_visits_every_leaf_in_counter_order() {
-    let traversal = Walk::new(Region::all_open(2), Counting::Never);
+fn every_leaf_is_visited_in_counter_order() {
+    let traversal = Walk::new(Region::all_open(2));
     let leaves: Vec<Vec<usize>> = visits(traversal)
         .iter()
-        .map(|visit| match visit {
-            Visit::Leaf(region, ()) => held(region),
-            Visit::Counted(..) => panic!("never counted"),
-        })
+        .map(|Visit::Leaf(region, ())| held(region))
         .collect();
     // Empty, {0}, {1}, {0,1}: atom 0 is the low bit of the counter.
     assert_eq!(leaves, vec![vec![], vec![0], vec![1], vec![0, 1]]);
 }
 
 #[test]
-fn the_root_is_split_even_when_its_narrowing_changes_nothing() {
-    let traversal = Walk::new(Region::all_open(2), Counting::Unchanged);
-    let visits = visits(traversal);
-    // The root splits on atom 1; each child, unchanged by narrowing, is counted.
-    assert_eq!(visits.len(), 2);
-    assert!(matches!(&visits[0], Visit::Counted(region, ()) if region.is_cut(1)));
-    assert!(matches!(&visits[1], Visit::Counted(region, ()) if region.is_held(1)));
-}
-
-#[test]
 fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
     // Narrowing cuts atom 0 whenever atom 2 is held: the held branch then
     // has one open atom left, which is split, and no leaf holds 0 and 2.
-    let mut traversal = Walk::new(Region::all_open(3), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(3));
     let mut leaves = Vec::new();
     while let Some(Visit::Leaf(region, ())) = traversal
         .next(|entry| {
@@ -428,7 +414,7 @@ fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
 
 #[test]
 fn a_refuted_region_is_skipped_with_its_whole_subtree() {
-    let mut traversal = Walk::new(Region::all_open(3), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(3));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -441,15 +427,13 @@ fn a_refuted_region_is_skipped_with_its_whole_subtree() {
         })
         .unwrap()
     {
-        if let Visit::Leaf(region, ()) = visit {
-            leaves.push(held(&region));
-        }
+        let Visit::Leaf(region, ()) = visit;
+        leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![0], vec![1], vec![0, 1]]);
     let statistics = traversal.statistics();
     assert_eq!(statistics.refuted, 1);
     assert_eq!(statistics.leaves, 4);
-    assert_eq!(statistics.counted, 0);
     // The root, its two children, and the cut child's subtree of six.
     assert_eq!(statistics.regions, 1 + 2 + 6);
 }
@@ -458,14 +442,16 @@ fn a_refuted_region_is_skipped_with_its_whole_subtree() {
 fn a_decided_root_is_one_leaf() {
     let mut root = Region::all_open(2);
     assert!(root.hold(0) && root.cut(1));
-    let visits = visits(Walk::new(root, Counting::Never));
-    assert_eq!(visits.len(), 1);
-    assert!(matches!(&visits[0], Visit::Leaf(region, ()) if held(region) == vec![0]));
+    let leaves: Vec<Vec<usize>> = visits(Walk::new(root))
+        .iter()
+        .map(|Visit::Leaf(region, ())| held(region))
+        .collect();
+    assert_eq!(leaves, vec![vec![0]]);
 }
 
 #[test]
 fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
-    let mut traversal = Walk::new(Region::all_open(2), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(2));
     assert_eq!(
         traversal.next(|_| Err(Stop::WorkLimit)).unwrap_err(),
         Stop::WorkLimit
@@ -479,7 +465,7 @@ fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
 fn a_narrowing_may_choose_the_split_atom() {
     // Preferring atom 0 at every region visits the leaves with atom 0 as
     // the high bit of the order: empty, {1}, {0}, {0,1}.
-    let mut traversal = Walk::new(Region::all_open(2), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(2));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -488,9 +474,8 @@ fn a_narrowing_may_choose_the_split_atom() {
         })
         .unwrap()
     {
-        if let Visit::Leaf(region, ()) = visit {
-            leaves.push(held(&region));
-        }
+        let Visit::Leaf(region, ()) = visit;
+        leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![1], vec![0], vec![0, 1]]);
     let mut entry = Entry::new(Region::all_open(2), ());
@@ -505,7 +490,7 @@ fn each_leaf_carries_the_state_of_its_own_lineage() {
     // regions on its own lineage: each narrowing adds one, so a leaf at
     // depth two has seen three regions, and siblings do not see each
     // other's count.
-    let mut traversal = Walk::with_state(Region::all_open(2), Counting::Never, 0usize);
+    let mut traversal = Walk::with_state(Region::all_open(2), 0usize);
     let mut depths = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -514,9 +499,8 @@ fn each_leaf_carries_the_state_of_its_own_lineage() {
         })
         .unwrap()
     {
-        if let Visit::Leaf(_, seen) = visit {
-            depths.push(seen);
-        }
+        let Visit::Leaf(_, seen) = visit;
+        depths.push(seen);
     }
     assert_eq!(depths, vec![3, 3, 3, 3]);
 }
@@ -526,8 +510,7 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
     // The caller narrowed the root before the traversal began: the root is
     // split without a narrowing, and every region below it is narrowed
     // once.
-    let mut traversal =
-        Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()), Counting::Never);
+    let mut traversal = Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()));
     let mut narrowed = Vec::new();
     while traversal
         .next(|entry| {
@@ -556,15 +539,15 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
 
 #[test]
 fn held_first_reverses_an_unrestricted_traversal() {
-    let cut = visits(Walk::new(Region::all_open(4), Counting::Never));
-    let held = visits(Walk::new(Region::all_open(4), Counting::Never).with_held_first());
+    let cut = visits(Walk::new(Region::all_open(4)));
+    let held = visits(Walk::new(Region::all_open(4)).with_held_first());
     assert_eq!(held, cut.into_iter().rev().collect::<Vec<_>>());
 }
 
 #[test]
 fn held_first_preserves_refuted_coverage_and_lineage() {
     fn family(held_first: bool) -> (Vec<Vec<usize>>, zetesis_algebra::walk::RegionStatistics) {
-        let mut walk = Walk::with_state(Region::all_open(4), Counting::Never, 0_usize);
+        let mut walk = Walk::with_state(Region::all_open(4), 0_usize);
         if held_first {
             walk = walk.with_held_first();
         }
@@ -581,9 +564,7 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
             })
             .unwrap()
         {
-            let Visit::Leaf(region, depth) = visit else {
-                panic!("never counted")
-            };
+            let Visit::Leaf(region, depth) = visit;
             assert_eq!(depth, 5, "only this leaf's lineage updates its state");
             family.push(region.held().collect());
         }
@@ -599,17 +580,17 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
 
 #[test]
 fn held_first_keeps_a_refused_region_pending() {
-    let mut walk = Walk::new(Region::all_open(3), Counting::Never).with_held_first();
+    let mut walk = Walk::new(Region::all_open(3)).with_held_first();
     assert_eq!(walk.next(|_| Err(Stop::WorkLimit)), Err(Stop::WorkLimit));
     let after_refusal = visits(walk);
-    let complete = visits(Walk::new(Region::all_open(3), Counting::Never).with_held_first());
+    let complete = visits(Walk::new(Region::all_open(3)).with_held_first());
     assert_eq!(after_refusal, complete);
     assert_eq!(after_refusal.len(), 8);
 }
 
 #[test]
 fn surrendered_regions_list_the_next_visit_last() {
-    let mut traversal = Walk::new(Region::all_open(2), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(2));
     let first = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -625,7 +606,7 @@ fn surrendered_regions_list_the_next_visit_last() {
 
 #[test]
 fn a_surrendering_traversal_ends_with_its_statistics() {
-    let mut traversal = Walk::new(Region::all_open(2), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(2));
     traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -643,7 +624,7 @@ fn a_surrendering_traversal_ends_with_its_statistics() {
 fn surrendered_regions_cover_the_leaves_not_yet_visited() {
     // Visit two leaves, then walk each surrendered region as its own root:
     // together the leaves are the root's, each once.
-    let mut traversal = Walk::new(Region::all_open(4), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(4));
     let mut leaves = Vec::new();
     for _ in 0..2 {
         let Some(Visit::Leaf(region, ())) = traversal
@@ -655,10 +636,8 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
         leaves.push(held(&region));
     }
     for entry in traversal.surrender() {
-        for visit in visits(Walk::with_entry(entry, Counting::Never)) {
-            let Visit::Leaf(region, ()) = visit else {
-                panic!("never counted")
-            };
+        for visit in visits(Walk::with_entry(entry)) {
+            let Visit::Leaf(region, ()) = visit;
             leaves.push(held(&region));
         }
     }
@@ -672,7 +651,7 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
 
 #[test]
 fn a_stopped_narrowing_surrenders_its_region() {
-    let mut traversal = Walk::new(Region::all_open(2), Counting::Never);
+    let mut traversal = Walk::new(Region::all_open(2));
     assert_eq!(
         traversal.next(|_| Err::<Narrowing, _>(Stop::WorkLimit)),
         Err(Stop::WorkLimit)
@@ -866,7 +845,7 @@ fn region_identity_does_not_depend_on_walk_preference() {
 
 #[test]
 fn a_surrendered_entry_keeps_its_preference_on_restart() {
-    let mut original = Walk::new(Region::all_open(3), Counting::Never);
+    let mut original = Walk::new(Region::all_open(3));
     assert_eq!(
         original.next(|entry| {
             entry.prefer(0);
@@ -878,12 +857,12 @@ fn a_surrendered_entry_keeps_its_preference_on_restart() {
     assert_eq!(pending.len(), 1);
     let entry = pending.pop().unwrap();
     assert_eq!(entry.split_atom(), Some(0));
-    let resumed = visits(Walk::with_narrowed_root(entry, Counting::Never));
+    let resumed = visits(Walk::with_narrowed_root(entry));
     // The root splits on its preferred atom 0: four leaves without it, then
     // four with it.
     let holds_zero: Vec<bool> = resumed
         .iter()
-        .map(|visit| matches!(visit, Visit::Leaf(region, ()) if region.is_held(0)))
+        .map(|Visit::Leaf(region, ())| region.is_held(0))
         .collect();
     assert_eq!(
         holds_zero,
