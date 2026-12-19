@@ -47,5 +47,6 @@ their stated mathematical claims; they do not yet verify the complete Rust
 implementation, source compiler or GPU shaders. See the
 [proof correspondence](lean/correspondence.md) for that boundary.
 
-The [vocabulary](vocabulary.md) defines recurring terms. For local documentation
+The [glossary](glossary.md) defines the terms of answer set programming with their sources, and the
+[vocabulary](vocabulary.md) lists each concept's representations in the code. For local documentation
 builds and checked examples, see [Building the documentation](building.md).

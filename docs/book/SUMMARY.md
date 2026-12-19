@@ -90,5 +90,6 @@
 
 [Admitted language](reference/language.md)
 [Language coverage obligations](reference/language-coverage.md)
+[Glossary](glossary.md)
 [Vocabulary](vocabulary.md)
 [Building the documentation](building.md)
