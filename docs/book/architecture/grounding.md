@@ -1199,8 +1199,8 @@ variables occur. Every intermediate must be defined and fit the checked integer
 range; division and remainder retain truncation toward zero. This
 overapproximates correlations and uses no scalar comparison as a premise.
 Unknown or mixed numeric domains, divisor intervals containing zero and possible
-overflow decline the certificate, including `i32::MIN / -1` and its remainder
-counterpart. No Cartesian table of arithmetic results is retained. Within one
+overflow decline the certificate, including `i32::MIN / -1`; the remainder of
+those operands is 0. No Cartesian table of arithmetic results is retained. Within one
 body’s totality attempt, repeated variable occurrences share the completed
 numeric column’s bounds, and expressions reuse one temporary range buffer. This
 leased workspace is created when interval analysis is needed, including for

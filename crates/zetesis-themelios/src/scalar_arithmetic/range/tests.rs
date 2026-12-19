@@ -30,14 +30,15 @@ fn literal_transfers_enclose_checked_scalar_results() {
 }
 
 #[test]
-fn exceptional_division_declines_both_operators() {
-    for operator in [BinaryOp::Div, BinaryOp::Mod] {
-        assert!(
-            Range::point(i32::MIN)
-                .binary(operator, Range::point(-1))
-                .is_none()
-        );
-    }
+fn exceptional_division_declines_only_its_quotient() {
+    let (dividend, divisor) = (Range::point(i32::MIN), Range::point(-1));
+    assert!(dividend.binary(BinaryOp::Div, divisor).is_none());
+    let remainder = crate::scalar_arithmetic::binary(BinaryOp::Mod, i32::MIN, -1)
+        .expect("a remainder by -1 is defined");
+    assert_eq!(
+        dividend.binary(BinaryOp::Mod, divisor).map(Range::bounds),
+        Some((remainder, remainder))
+    );
 }
 
 #[test]

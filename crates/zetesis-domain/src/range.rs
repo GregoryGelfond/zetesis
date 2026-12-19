@@ -92,10 +92,9 @@ impl Range {
             BinaryOp::Add => Self::checked(low + right_low, high + right_high),
             BinaryOp::Sub => Self::checked(low - right_high, high - right_low),
             BinaryOp::Mul => self.corners(right, |left, right| Some(left * right)),
-            BinaryOp::Div | BinaryOp::Mod
-                if (right_low <= 0 && right_high >= 0)
-                    || (low == i64::from(i32::MIN) && right_low <= -1 && right_high >= -1) =>
-            {
+            BinaryOp::Div | BinaryOp::Mod if right_low <= 0 && right_high >= 0 => None,
+            // Only the quotient of i32::MIN by -1 overflows; the remainder is 0.
+            BinaryOp::Div if low == i64::from(i32::MIN) && right_low <= -1 && right_high >= -1 => {
                 None
             }
             BinaryOp::Div => self.corners(right, |left, right| Some(left / right)),

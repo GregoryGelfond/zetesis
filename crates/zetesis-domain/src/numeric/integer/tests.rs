@@ -117,16 +117,16 @@ fn signed_remainder_certificates_cover_checked_results() {
 
 #[test]
 fn remainder_faults_decline_even_when_the_math_is_zero() {
-    for ranges in [[(1, 5), (-1, 1)], [(i32::MIN, i32::MIN), (-1, -1)]] {
-        let (result, id) = analyze_ranges(Limits::default(), &ranges, |input, slots| {
-            Ok(vec![input.expression(Expression::Binary(
-                BinaryOp::Mod,
-                slots[0],
-                slots[1],
-            ))?])
-        });
-        assert!(result.rule(id).unwrap().integer(0).is_none());
-    }
+    // Every defined remainder by -1 or 1 is 0, and a zero divisor still
+    // faults. The remainder of i32::MIN by -1 is 0 and no fault.
+    let (result, id) = analyze_ranges(Limits::default(), &[(1, 5), (-1, 1)], |input, slots| {
+        Ok(vec![input.expression(Expression::Binary(
+            BinaryOp::Mod,
+            slots[0],
+            slots[1],
+        ))?])
+    });
+    assert!(result.rule(id).unwrap().integer(0).is_none());
 }
 
 #[test]
