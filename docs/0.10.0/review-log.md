@@ -1168,3 +1168,17 @@ Review counts for this branch: 355 caught, 3 slipped so far.
 - The two findings are counted as caught.
 
 Review counts for this branch: 357 caught, 3 slipped so far.
+
+## 32. `perf/clingo6-lessons/wp-07-remove-counted-visit`
+
+- The region walk loses its counted visit: `Counting`, `Step::Counted`,
+  `Visit::Counted` and `RegionStatistics::counted` are removed. Its last
+  solver caller was the closure route, removed in 0.7.0; every walk since
+  has split every open region.
+- One review, of `bafa50bbe`: 1 P3. No must-fix, so no re-review.
+- P3, the migration note and the walk's module text promised leaves in
+  counter order without saying that a narrowing which defers a region
+  changes the order: fixed in `1a2d97484`.
+- The finding is counted as caught.
+
+Review counts for this branch: 358 caught, 3 slipped so far.

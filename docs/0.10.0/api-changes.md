@@ -160,6 +160,38 @@ budget now bounds a tier's captures by `conflict_attempts` times
 `conflict_work` visits. To keep the former total, divide `conflict_work` by
 `conflict_attempts`. The caller's own work limit bounds the walk as before.
 
+### `walk::Counting` and the counted visit are removed
+
+Accepted by Gregory Gelfond on 2026-12-17.
+
+In 0.9.0 every walk of `zetesis_algebra::walk` took a `Counting` policy. Under
+`Counting::Unchanged` an open region below the root whose narrowing changed
+nothing was not split but handed to the caller as `Visit::Counted`, for a flat
+counter to enumerate its candidates; under `Counting::Never` every region was
+split until decided. The only solver route that counted was the closure route,
+removed in 0.7.0. Every solver walk since passes `Counting::Never`, under which
+neither `Step::Counted` nor `Visit::Counted` occurs and `counted` stays zero.
+The walk now splits every open region, as `Counting::Never` did, so no answer,
+order or statistic of the solver changes. Removed:
+
+- `Counting`, and its parameter of `Walk::new`, `Walk::with_state`,
+  `Walk::with_entry` and `Walk::with_narrowed_root`;
+- the `counting` and `root` parameters of `inspect`, now
+  `inspect(entry, narrowing)`;
+- `Step::Counted` and `Visit::Counted`;
+- `RegionStatistics::counted`, which `splits_since` no longer subtracts.
+
+Drop the constructors' `Counting` argument, `inspect`'s `counting` and `root`
+arguments, the `Counted` match arms and reads of `counted`. `Visit` has one
+variant, so `let Visit::Leaf(region, state) = visit;` binds a visit. A caller
+that selected `Counting::Unchanged` no longer receives a region to count: the
+walk narrows and splits it like any other open region and hands over, as a
+`Visit::Leaf`, each fully decided region below it that the narrowing does not
+refute. The narrowing therefore runs on every region below one that would have
+been counted. Under the default branch order, with no atom preference and a
+narrowing that defers no region, the leaves come in increasing binary order,
+atom 0 the low bit.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

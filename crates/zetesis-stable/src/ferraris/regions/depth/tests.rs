@@ -1,11 +1,7 @@
 //! Coverage-tree receipts of the same ordinary Walk used by the regional query.
 
 use super::*;
-use zetesis_algebra::{
-    Stop,
-    region::Region,
-    walk::{Counting, Walk},
-};
+use zetesis_algebra::{Stop, region::Region, walk::Walk};
 
 const FIXED: Narrowing = Narrowing::Fixed { changed: false };
 
@@ -16,7 +12,7 @@ fn exhaust(
 ) -> QueryDepth {
     let mut counts = QueryDepth::default();
     let mut tracking = Recording::new(&mut counts, workspace);
-    let mut walk = Walk::new(Region::all_open(atoms), Counting::Never);
+    let mut walk = Walk::new(Region::all_open(atoms));
     loop {
         let visit = walk.next(|entry| {
             tracking.enter();
@@ -63,7 +59,7 @@ fn a_refused_copy_does_not_publish_its_split() {
     let mut query = QueryDepth::default();
     let mut worker = DepthWorkspace::new(1, u128::MAX).unwrap();
     let mut tracing = Recording::new(&mut query, Some(&mut worker));
-    let mut walk = Walk::new(Region::all_open(1), Counting::Never);
+    let mut walk = Walk::new(Region::all_open(1));
     let visit = walk.next_with_copy(
         &mut tracing,
         |trace, _| {
@@ -91,7 +87,7 @@ fn an_unvisited_child_retains_its_parent_publication() {
     let mut query = QueryDepth::default();
     let mut worker = DepthWorkspace::new(1, u128::MAX).unwrap();
     let mut tracing = Recording::new(&mut query, Some(&mut worker));
-    let mut walk = Walk::new(Region::all_open(1), Counting::Never);
+    let mut walk = Walk::new(Region::all_open(1));
     let mut calls = 0;
     let visit = walk.next(|_| {
         tracing.enter();
