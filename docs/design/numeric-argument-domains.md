@@ -710,8 +710,9 @@ exactness (`DomainBindings.guarded_continuations_exact`) and the family policy (
 
 The requested certificate grammar is constants and bounded integer slots, unary minus, `+`, `−`, variable
 multiplication, division and truncating remainder, absolute value, and powers with a fixed nonnegative exponent.
-Division and remainder require a divisor interval excluding zero and a possible `MIN / −1` pair; absolute value
-excludes `MIN`. The exponent may be an expression whose complete-binding interval is a singleton. Every
+Division and remainder require a divisor interval excluding zero, and division also excludes a possible `MIN / −1`
+pair, whose remainder is 0; absolute value excludes `MIN`. The exponent may be an expression whose complete-binding
+interval is a singleton. Every
 intermediate is checked, including both children of correlated subtraction and the base of a zero power.
 Bitwise expressions remain outside this certificate grammar. Ordinary defined-value
 propagation keeps its separate precision and does not establish expression totality. Static-totality support selection
