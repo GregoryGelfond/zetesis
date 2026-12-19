@@ -179,6 +179,8 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
     oracle_records=$(mktemp -d "$repo_dir/target/oracle-checks/run.XXXXXXXX")
     printf '%s\n' "$CLINGO" > "$oracle_records/executable.txt"
     printf '%s\n' "$oracle_version" > "$oracle_records/version.txt"
+    # The floor admits more than one release: record the one that judges.
+    printf '%s\n' "$elenctic_version" > "$oracle_records/elenctic-version.txt"
     printf '%s\n' incomplete > "$oracle_records/status.txt"
     oracle_index=0
     oracle_first_failure=0

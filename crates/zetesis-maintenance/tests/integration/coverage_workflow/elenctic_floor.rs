@@ -100,6 +100,28 @@ fn the_oracle_gate_admits_an_elenctic_at_or_after_its_floor() {
     }
 }
 
+/// The floor admits more than one release, so the run's records must name
+/// the elenctic that judged its contracts.
+#[test]
+fn an_oracle_run_records_the_elenctic_version_report() {
+    let (fixture, result) = gate("1.1.0", &[("CHECK_TEST_ELENCTIC_VERSION", "1.2.0")]);
+    assert_eq!(
+        result.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let records: Vec<_> = fs::read_dir(fixture.root().join("target/oracle-checks"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert_eq!(records.len(), 1);
+    assert_eq!(
+        fs::read_to_string(records[0].join("elenctic-version.txt")).unwrap(),
+        format!("elenctic 1.2.0 | MIT\nclingo {CLINGO} | clingcon 5.2.2\n")
+    );
+}
+
 /// Compared as text, 1.10.0 would come before 1.2.0, and 1.9.0 after 1.10.0.
 #[test]
 fn the_oracle_gate_orders_elenctic_releases_by_number() {
