@@ -909,9 +909,10 @@ an undefined operand is not evaluated. The same rule applies to independent
 fields of one source instance. Every arithmetic
 intermediate must fit the signed 32-bit carrier; values do not wrap. This differs
 deliberately from clingo 5.8.2's wrapping integer arithmetic. A remainder needs
-no quotient, so a remainder by `-1` is 0 for every dividend a substitution
-reaches: `d(-2147483647-1). p(X\(-1)) :- d(X).` derives `p(0)`, as clingo does,
-while `p(X/(-1))` there is refused. The zero-divisor
+no quotient, so a remainder by `-1` is 0 for every dividend:
+`d(-2147483647-1). p(X\(-1)) :- d(X).` derives `p(0)`, as clingo does, and so
+does the closed `p((-2147483647-1)\(-1)).`, while `p(X/(-1))` there and
+`p((-2147483647-1)/(-1)).` are refused. The zero-divisor
 policy is clingo's for every instance a substitution reaches. A closed term is
 the exception, below.
 
@@ -973,9 +974,7 @@ zero and is omitted with a warning.
 Closed-term arithmetic is validated as written during source preparation,
 before any substitution exists: `p :- 1 = 2, 1/0 = 1.` is refused, and so are
 `p(1/0).` and `p(a..(1/0)).`, where clingo drops the statement with its
-informational message. A closed remainder of `-2147483648` by `-1` is refused
-there for overflow, as in `p((-2147483647-1)\(-1)).`, where clingo derives
-`p(0)`. The family policy does not weaken this closed-term
+informational message. The family policy does not weaken this closed-term
 check or post-solve observation errors.
 An incomplete positive join with no complete extension creates no obligation.
 
