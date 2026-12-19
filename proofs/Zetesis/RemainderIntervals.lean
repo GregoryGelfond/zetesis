@@ -6,10 +6,12 @@ import Zetesis.ScalarArithmetic
 
 The envelope intersects the dividend-to-zero interval with a bound on the
 divisor magnitude. It applies to positive and negative operands.
-The first law is independent of machine integers. The final law additionally
-uses the scalar evaluator's fault policy and the accepted output endpoints.
-Neither law establishes the Rust/Lean correspondence or that source analysis
-supplies complete numeric operand domains.
+The envelope laws are independent of machine integers. The last two laws
+additionally use the scalar evaluator's remainder. By the dividend-to-zero
+interval, a remainder of a representable dividend is representable, so its
+only fault is a zero divisor. The final law joins the envelope with the
+accepted output endpoints. No law establishes the Rust/Lean correspondence or
+that source analysis supplies complete numeric operand domains.
 -/
 
 namespace Zetesis.NumericDomains
@@ -124,29 +126,46 @@ theorem remainder_interval (dividend divisor lower upper lowerDivisor upperDivis
   exact ⟨Int.max_le.mpr ⟨bounded_sign.1, bounded_magnitude.1⟩,
     Int.le_min.mpr ⟨bounded_sign.2, bounded_magnitude.2⟩⟩
 
-/-- A transfer accepted by the exact zero/exception guards and by the output
-range check has no scalar fault for any operand pair in its input intervals.
-The dividend's lower endpoint is at least i32::MIN; this is the input Range
-invariant needed to lift the endpoint exception test to the actual dividend.
+/-- A remainder of a representable dividend never overflows: by a nonzero
+divisor, the checked remainder is the truncating remainder itself. The divisor
+may have any magnitude and either sign, so no pair of operands is exceptional,
+and a zero divisor is such a remainder's only fault.
 
-The machine-fault claim is separate from the mathematical envelope: MIN % -1
-has mathematical remainder zero but remains a scalar overflow refusal. The
-accepted output endpoints establish representability, and division_success
-then applies the already-proved scalar fault policy. -/
+The remainder lies between the dividend and zero
+(`remainder_dividend_envelope`). Both are representable, so the remainder is,
+and `remainder_success` returns it. -/
+theorem remainder_never_overflows (dividend divisor : Int)
+    (representable_dividend : Zetesis.ScalarArithmetic.InRange dividend)
+    (nonzero : divisor ≠ 0) :
+    Zetesis.ScalarArithmetic.remainder dividend divisor = .ok (dividend.tmod divisor) := by
+  have between_dividend_and_zero :
+      min dividend 0 ≤ dividend.tmod divisor ∧ dividend.tmod divisor ≤ max dividend 0 :=
+    remainder_dividend_envelope dividend divisor
+  have representable : Zetesis.ScalarArithmetic.InRange (dividend.tmod divisor) := by
+    unfold Zetesis.ScalarArithmetic.InRange at representable_dividend ⊢
+    omega
+  exact Zetesis.ScalarArithmetic.remainder_success dividend divisor nonzero representable
+
+/-- A transfer accepted by the exact zero guard and by the output range check
+has no scalar fault for any operand pair in its input intervals, and its
+endpoints enclose every remainder. No pair of operands is excepted: where the
+intervals hold the range's least integer and negative one, the remainder is
+zero.
+
+The machine-fault claim is separate from the mathematical envelope. The divisor
+interval excludes zero, so the divisor is nonzero. The accepted output
+endpoints establish representability of the enclosed remainder, and
+`remainder_success` then applies the scalar fault policy. -/
 theorem checked_remainder_interval
     (dividend divisor lower upper lowerDivisor upperDivisor : Int)
     (left : lower ≤ dividend ∧ dividend ≤ upper)
     (right : lowerDivisor ≤ divisor ∧ divisor ≤ upperDivisor)
     (zero_excluded : ¬ (lowerDivisor ≤ 0 ∧ 0 ≤ upperDivisor))
-    (minimum_bound : -2147483648 ≤ lower)
-    (exception_excluded :
-      ¬ (lower = -2147483648 ∧ lowerDivisor ≤ -1 ∧ -1 ≤ upperDivisor))
     (accepted_lower :
       Zetesis.ScalarArithmetic.InRange (remainderLower lower lowerDivisor upperDivisor))
     (accepted_upper :
       Zetesis.ScalarArithmetic.InRange (remainderUpper upper lowerDivisor upperDivisor)) :
-    Zetesis.ScalarArithmetic.divisionResult dividend divisor (dividend.tmod divisor) =
-        .ok (dividend.tmod divisor) ∧
+    Zetesis.ScalarArithmetic.remainder dividend divisor = .ok (dividend.tmod divisor) ∧
       remainderLower lower lowerDivisor upperDivisor ≤ dividend.tmod divisor ∧
       dividend.tmod divisor ≤ remainderUpper upper lowerDivisor upperDivisor := by
   have enclosure :=
@@ -156,16 +175,11 @@ theorem checked_remainder_interval
     intro zero
     apply zero_excluded
     omega
-  have ordinary : ¬ (dividend = -2147483648 ∧ divisor = -1) := by
-    intro exceptional
-    apply exception_excluded
-    omega
   have representable : Zetesis.ScalarArithmetic.InRange (dividend.tmod divisor) := by
     unfold Zetesis.ScalarArithmetic.InRange at accepted_lower accepted_upper ⊢
     omega
   have success :=
-    Zetesis.ScalarArithmetic.division_success dividend divisor (dividend.tmod divisor)
-      nonzero ordinary representable
+    Zetesis.ScalarArithmetic.remainder_success dividend divisor nonzero representable
   exact ⟨success, enclosure⟩
 
 end Zetesis.NumericDomains

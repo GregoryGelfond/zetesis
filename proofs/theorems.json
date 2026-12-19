@@ -9022,22 +9022,27 @@
   {
     "name": "Zetesis.NumericDomains.endpoint_magnitude",
     "file": "Zetesis/RemainderIntervals.lean",
-    "line": 19
+    "line": 21
   },
   {
     "name": "Zetesis.NumericDomains.remainder_dividend_envelope",
     "file": "Zetesis/RemainderIntervals.lean",
-    "line": 45
+    "line": 47
   },
   {
     "name": "Zetesis.NumericDomains.remainder_interval",
     "file": "Zetesis/RemainderIntervals.lean",
-    "line": 96
+    "line": 98
+  },
+  {
+    "name": "Zetesis.NumericDomains.remainder_never_overflows",
+    "file": "Zetesis/RemainderIntervals.lean",
+    "line": 137
   },
   {
     "name": "Zetesis.NumericDomains.checked_remainder_interval",
     "file": "Zetesis/RemainderIntervals.lean",
-    "line": 136
+    "line": 159
   },
   {
     "name": "Zetesis.RequiredChoiceCosts.sum_nonnegative",
@@ -9222,52 +9227,67 @@
   {
     "name": "Zetesis.ScalarArithmetic.checked_success",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 46
+    "line": 50
   },
   {
     "name": "Zetesis.ScalarArithmetic.checked_overflow",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 51
+    "line": 55
   },
   {
     "name": "Zetesis.ScalarArithmetic.zero_divisor",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 63
+    "line": 67
   },
   {
     "name": "Zetesis.ScalarArithmetic.exceptional_quotient",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 68
+    "line": 74
   },
   {
     "name": "Zetesis.ScalarArithmetic.division_success",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 73
+    "line": 80
+  },
+  {
+    "name": "Zetesis.ScalarArithmetic.remainder_by_zero",
+    "file": "Zetesis/ScalarArithmetic.lean",
+    "line": 98
+  },
+  {
+    "name": "Zetesis.ScalarArithmetic.remainder_success",
+    "file": "Zetesis/ScalarArithmetic.lean",
+    "line": 103
+  },
+  {
+    "name": "Zetesis.ScalarArithmetic.remainder_by_negative_one",
+    "file": "Zetesis/ScalarArithmetic.lean",
+    "line": 117
   },
   {
     "name": "Zetesis.ScalarArithmetic.negative_exponent",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 88
+    "line": 134
   },
   {
     "name": "Zetesis.ScalarArithmetic.power_success",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 93
+    "line": 139
   },
   {
     "name": "Zetesis.ScalarArithmetic.operation_agreement",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 115
+    "line": 161
   },
   {
     "name": "Zetesis.ScalarArithmetic.first_failure",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 131
+    "line": 177
   },
   {
     "name": "Zetesis.ScalarArithmetic.successful_step",
     "file": "Zetesis/ScalarArithmetic.lean",
-    "line": 138
+    "line": 184
   },
   {
     "name": "Zetesis.ScopedWork.select_ceiling",

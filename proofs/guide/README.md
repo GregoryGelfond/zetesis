@@ -136,8 +136,10 @@ unproved implementation correspondence explicitly.
 
 [Signed remainder intervals](../Zetesis/RemainderIntervals.lean) bound truncating
 remainder when both operands range over intervals. The separate checked law
-retains division-by-zero and machine-overflow exclusions; it does not establish
-that a source analysis supplied sound operand bounds.
+retains the zero-divisor exclusion and the range check of the transfer's
+endpoints, and excepts no pair of operands: a remainder of a representable
+dividend never overflows. It does not establish that a source analysis supplied
+sound operand bounds.
 
 [Consuming positive arguments](../Zetesis/PositiveArguments.lean) extend the
 finite-value path: exact checks filter supplied support rows without creating
