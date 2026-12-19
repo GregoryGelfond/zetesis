@@ -1147,12 +1147,15 @@ divisor is representable.
 
 The pinned `themelios-program` evaluator refuses the remainder of `i32::MIN`
 by `-1` with the quotient. `binary` departs from it at this one value, and its
-differential tests expect the departure. Source preparation still evaluates a
-closed term as the pinned evaluator does, so a closed `(-2147483647-1)\(-1)`
-is refused for overflow, as the
+differential tests expect the departure. Source preparation evaluates a closed
+term by the same functions (`closed_symbol` in
+[`extended.rs`](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-themelios/src/extended.rs)),
+so a closed `(-2147483647-1)\(-1)` has the value zero like the instance a
+substitution reaches, as the
 [language reference](../reference/language.md#numeric-boundaries-and-refusal-meaning)
-states: `remainder_by_negative_one` describes the instances a substitution
-reaches. These laws model the contract over mathematical integers, with
+states. Two readers keep the pinned evaluator: the query library, whose
+arguments are read by `themelios-query`, and the corpus's reading of a
+contract claim. These laws model the contract over mathematical integers, with
 `Int.tmod` as the remainder. They are not a refinement proof of the Rust: that
 `checked_div` and `wrapping_rem` on `i32` compute the truncating quotient and
 remainder within the range, and that each evaluation route reaches these

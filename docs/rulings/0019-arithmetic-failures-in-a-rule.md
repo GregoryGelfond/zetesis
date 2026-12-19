@@ -22,6 +22,8 @@ Picked, 2026-12-14, before 6:22 PM America/Chicago: "I think we shuold continue 
 Picked, 2026-12-14, before 6:25 PM America/Chicago: "I am not relitigating the overflow when it comes to option (a) i was directly answering \"a zero divisor omits its instance with a warning\""
 Asked, 2026-12-15: Does your approval cover ruling 0019 as drafted, so that I set its status to accepted with "I approve" as its Picked line?
 Picked, 2026-12-15, about 10:47 AM America/Chicago: "Let's say I approve ruling 0019 as well"
+Asked, 2026-12-19: Do you rule that `X \ Y` gives 0 when `Y` is -1, including at the least integer, with `X / Y` still refused there?
+Picked, 2026-12-19, about 12:50 PM America/Chicago: "we can alter the behavior in both zetesis and themelios and rope that in to the overall work on both those fronts"
 Meaning: operationalization by the 0.10.0 implementer. The owner asked for a principled answer and named two options; his answers of 2026-12-14 chose among the options below, and his answer of 2026-12-15 approves the ruling as drafted, with the parts he had not answered one by one: option (d) as not taken, and the limit of rule 5. The implementer answered that the question holds two different failures, that (a) is the standard meaning for one and unsound for the other, and that two further options exist, (c) and (d) under Ruling. The owner asked for that answer as a ruling proposal. The rule below was the implementer's recommendation: it states as a decision what the manual already describes as behavior, adds the requirement that the answer not depend on the route of evaluation, and names one case where the code does not yet meet it. The two answers on unbounded integers decide option (c); where that work will be done, in a later version of zetesis or in a successor project, is an open question by his later answer. His last answer chooses refusal for a value that cannot be held and keeps the difference from clingo: the input language is clingo 5.8.3's syntax, not its wrapped values. His answer on option (a) is read with the statement it answers: an operation without a value omits its instance, with a warning, as zetesis does today; it does not withdraw the refusal he chose for overflow. The answer on the two rules agrees with rules 3 and 4 for the two rules of the Context table; the implementer reads "identical" as: both admitted, with the answer clingo gives.
 
 ## Context
@@ -61,6 +63,13 @@ variables decided between an answer and a refusal.
      with a diagnostic for its author. Such an instance is never omitted and its value never wraps:
      the atom it would derive belongs to the program's meaning, and an answer without it would be
      wrong.
+
+   The value in question is the value of the expression that the program writes, in the integers. A
+   number that only one way of computing it would pass through is not a value of the program. The
+   remainder shows the difference: `X \ Y` with `Y = -1` is 0 for every `X`, and 0 can be held, so
+   the instance has the value 0 also when `X` is the least integer, where the quotient cannot be
+   held. `X / Y` at that pair asks for the quotient and is refused. (Clarified on 2026-12-19; before
+   that day both operations were refused at that pair.)
 2. **The same answer in every position.** Rule 1 holds for a head, a body, a guard, an aggregate
    element and a condition alike. A head has no rule of its own.
 3. **Which instances count is defined by the program, not by the route.** A substitution for a rule's
@@ -100,6 +109,9 @@ variables decided between an answer and a refusal.
   language is clingo 5.8.3's in syntax and in the meaning of programs; a wrapped value is not what a
   program means.
 - The limit of rule 5 stays while the input language is that of clingo 5.8.3.
+- By the clarification of rule 1, a remainder by -1 at the least integer is admitted with the value
+  0, as clingo gives it. zetesis's own evaluators follow it in 0.10.0; the evaluator of themelios
+  follows with the themelios work that precedes the next pin.
 
 ## 0.9.0 compatibility
 
