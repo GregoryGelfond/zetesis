@@ -95,8 +95,10 @@ follows no symbolic link, and refuses a path with no sealed bytes as a
 disk loader's.
 
 `closed_value` gives the value of a closed term read outside any program,
-such as a term in a contract claim, as admission evaluates one: arithmetic
-is folded as clingo folds it, and `-` before a function or constant gives it
+such as a term in a contract claim, as admission evaluates one but for a
+remainder of `-2147483648` by `-1`: admission gives it 0, while
+`closed_value` refuses it for overflow, as elenctic 1.1.0 gives it no value
+in a contract claim. `-` before a function or constant gives it
 the opposite sign, once its arguments are evaluated (`-f(1+1)` is `-f(2)`).
 Program constants are not substituted. A variable, an external call, a pool
 or an interval has no closed value and is refused.

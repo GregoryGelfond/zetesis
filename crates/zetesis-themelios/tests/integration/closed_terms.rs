@@ -1,8 +1,9 @@
-//! The value of a closed term, evaluated as admission evaluates one.
+//! The value of a closed term, evaluated as admission evaluates one but for
+//! a remainder of the least integer by -1, which has no value here.
 
 use themelios_base::source::{Source, SourceId};
 use themelios_program::raise::raise_term;
-use themelios_program::term::Term;
+use themelios_program::term::{EvalError, Term};
 use themelios_syntax::dialect::Dialect;
 use themelios_syntax::lexer::Lexer;
 use themelios_syntax::parse::{NestingLimit, parse_term};
@@ -103,6 +104,16 @@ fn a_sign_applies_to_a_function_after_its_arguments_are_evaluated() {
         closed_value(&term("-f(1+1)")).unwrap(),
         structured(vec![function("f", Sign::Negative, 1), ValueNode::Number(2)])
     );
+}
+
+#[test]
+fn a_remainder_of_the_least_integer_by_minus_one_has_no_closed_value() {
+    // A program gives this remainder 0. A contract claim reads it as
+    // elenctic 1.1.0 does, with no value.
+    assert!(matches!(
+        closed_value(&term("(-2147483647-1)\\(-1)")),
+        Err(ClosedTermError::Evaluation(EvalError::Overflow))
+    ));
 }
 
 #[test]

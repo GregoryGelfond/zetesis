@@ -5,7 +5,10 @@
 //! group may continue over the comment lines that follow, and a brace inside
 //! a string does not count. A group of literals is read as clingo reads a
 //! rule body, by themelios's parser, and each ground term is evaluated as
-//! admission evaluates it ([`zetesis_themelios::closed_value`]). A contract
+//! elenctic 1.1.0 evaluates one: as admission does
+//! ([`zetesis_themelios::closed_value`]), but with clingo's wrapping 32-bit
+//! arithmetic, a negative exponent giving 0, and no value for a remainder of
+//! the least integer by -1, which admission gives 0. A contract
 //! that elenctic would refuse as misread is refused here too: it is an error,
 //! never a verdict.
 
