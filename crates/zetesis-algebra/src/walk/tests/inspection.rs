@@ -1,6 +1,7 @@
-//! Shared classification preserves root counting and the entry's split policy.
+//! Shared classification preserves refutation's precedence and the entry's
+//! split policy.
 
-use super::super::{Counting, Step, inspect};
+use super::super::{Step, inspect};
 use crate::region::{Entry, Narrowing, Region};
 
 fn region(mut ternary: usize, atoms: usize) -> Region {
@@ -22,36 +23,29 @@ fn refutation_precedes_every_region_shape() {
     for atoms in 0_usize..=3 {
         for code in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
             let entry = Entry::new(region(code, atoms), ());
-            for counting in [Counting::Never, Counting::Unchanged] {
-                for root in [false, true] {
-                    assert_eq!(
-                        inspect(&entry, Narrowing::Refuted, counting, root),
-                        Step::Refuted
-                    );
-                }
-            }
+            assert_eq!(
+                inspect(&entry, Narrowing::Refuted),
+                Step::Refuted,
+                "{atoms} atoms, region code {code}"
+            );
         }
     }
 }
 
 #[test]
-fn only_unchanged_open_descendants_can_be_counted() {
+fn a_fixed_region_is_classified_by_its_open_atoms() {
+    // Without a preference the highest open atom splits the region, and a
+    // region with no open atom is a leaf, whether or not narrowing changed it.
     for code in 0..27 {
         let entry = Entry::new(region(code, 3), ());
-        let open: Vec<_> = (0..3).filter(|&atom| entry.region.is_open(atom)).collect();
-        for counting in [Counting::Never, Counting::Unchanged] {
-            for root in [false, true] {
-                for changed in [false, true] {
-                    let actual = inspect(&entry, Narrowing::Fixed { changed }, counting, root);
-                    if open.is_empty() {
-                        assert_eq!(actual, Step::Leaf);
-                    } else if counting == Counting::Unchanged && !root && !changed {
-                        assert_eq!(actual, Step::Counted);
-                    } else {
-                        assert_eq!(actual, Step::Split(*open.last().unwrap()));
-                    }
-                }
-            }
+        let highest_open = (0..3).rev().find(|&atom| entry.region.is_open(atom));
+        let expected = highest_open.map_or(Step::Leaf, Step::Split);
+        for changed in [false, true] {
+            assert_eq!(
+                inspect(&entry, Narrowing::Fixed { changed }),
+                expected,
+                "region code {code}, changed {changed}"
+            );
         }
     }
 }
@@ -61,23 +55,17 @@ fn inspection_uses_the_existing_open_preference() {
     let mut entry = Entry::new(Region::all_open(5), ());
     assert!(entry.region.cut(3));
     entry.prefer(1);
-    for root in [false, true] {
-        for changed in [false, true] {
-            assert_eq!(
-                inspect(&entry, Narrowing::Fixed { changed }, Counting::Never, root),
-                Step::Split(1)
-            );
-        }
+    for changed in [false, true] {
+        assert_eq!(
+            inspect(&entry, Narrowing::Fixed { changed }),
+            Step::Split(1),
+            "changed {changed}"
+        );
     }
     // Deciding the preference changes the interval, not the policy's fallback.
     assert!(entry.region.hold(1));
     assert_eq!(
-        inspect(
-            &entry,
-            Narrowing::Fixed { changed: true },
-            Counting::Never,
-            false
-        ),
+        inspect(&entry, Narrowing::Fixed { changed: true }),
         Step::Split(4)
     );
 }

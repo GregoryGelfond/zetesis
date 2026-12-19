@@ -8,7 +8,7 @@ use crate::{
 };
 use zetesis_algebra::{
     Cancellation, Stop,
-    walk::{Counting, Visit, Walk},
+    walk::{Visit, Walk},
 };
 
 #[derive(Default)]
@@ -282,7 +282,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut walk = Walk::with_state(Region::all_open(4), Counting::Never, index.knowledge());
+    let mut walk = Walk::with_state(Region::all_open(4), index.knowledge());
     let mut actual = BTreeSet::new();
     let mut scratch = NarrowingScratch::default();
     while let Some(visit) = walk
@@ -315,9 +315,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         })
         .unwrap()
     {
-        let Visit::Leaf(region, _) = visit else {
-            panic!("complete assignments are enumerated without subtree counting");
-        };
+        let Visit::Leaf(region, _) = visit;
         let mask = region.held().fold(0_u32, |mask, atom| mask | (1 << atom));
         assert!(actual.insert(mask), "duplicate assignment {mask}");
     }

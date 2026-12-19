@@ -100,7 +100,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use zetesis_algebra::walk::{self, Counting};
+use zetesis_algebra::walk;
 use zetesis_ferraris::{Interpretation, Narrower, NarrowingScratch, Theory};
 
 use super::conditions::{Bound, CandidateKnowledge, Conditions};
@@ -998,7 +998,7 @@ impl<'filter> SlateFill<'_, 'filter> {
         // trigger.
         self.parts
             .visited(&mut workspace.tier, &mut workspace.scratch, budget, counts)?;
-        match walk::inspect(entry, narrowing, Counting::Never, false) {
+        match walk::inspect(entry, narrowing) {
             walk::Step::Refuted => {
                 counts.refuted = 1;
                 return Ok(Step::Refuted);
@@ -1008,7 +1008,6 @@ impl<'filter> SlateFill<'_, 'filter> {
                 return Ok(Step::Split(atom));
             }
             walk::Step::Leaf => {}
-            walk::Step::Counted => unreachable!("Counting::Never cannot count a region"),
         }
         if self.remaining == 0 {
             return Err(Incomplete::CandidateLimit);

@@ -1015,7 +1015,7 @@ fn split_copy_work() -> (SearchStatistics, RegionCounts, u64) {
         "the split copies knowledge initialized by a parity inspection"
     );
     assert!(matches!(
-        walk::inspect(&entry, narrowing, Counting::Never, false),
+        walk::inspect(&entry, narrowing),
         walk::Step::Split(_)
     ));
     budget.decide().unwrap();

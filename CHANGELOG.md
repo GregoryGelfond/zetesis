@@ -38,6 +38,13 @@ Notable changes by release. Versions follow Semantic Versioning.
   developer tool, judges each corpus program's contract. Its types leave
   `zetesis_cli::testing`, a break accepted for 0.10.0; see
   `docs/0.10.0/api-changes.md`.
+- `zetesis_algebra::walk::Counting` is removed, with `Step::Counted`,
+  `Visit::Counted` and `RegionStatistics::counted`, a break accepted for
+  0.10.0: no solver walk has counted a region since the closure route was
+  removed in 0.7.0, and every walk splits each open region, so no answer
+  changes. Drop the `Counting` argument of the `Walk` constructors and the
+  `counting` and `root` arguments of `walk::inspect`; see
+  `docs/0.10.0/api-changes.md`.
 - `zetesis-bench measure` does not yet measure peak memory, judge contracts,
   pair a system with its reference or accept `claim = true`, and it does not
   check the route a zetesis document reports, which zetesis's JSON does not
