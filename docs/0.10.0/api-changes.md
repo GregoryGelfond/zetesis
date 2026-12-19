@@ -107,8 +107,9 @@ that selected `Counting::Unchanged` no longer receives a region to count: the
 walk narrows and splits it like any other open region and hands over, as a
 `Visit::Leaf`, each fully decided region below it that the narrowing does not
 refute. The narrowing therefore runs on every region below one that would have
-been counted. Under the default branch order and no atom preference the leaves
-come in increasing binary order, atom 0 the low bit.
+been counted. Under the default branch order, with no atom preference and a
+narrowing that defers no region, the leaves come in increasing binary order,
+atom 0 the low bit.
 
 ### Additive
 

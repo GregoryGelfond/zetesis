@@ -8,10 +8,10 @@
 //! is then refuted, a leaf when every atom is decided, or split on the open
 //! atom its narrowing preferred or else its highest open atom. By default
 //! the cut branch is visited before the held one; [`Walk::with_held_first`]
-//! reverses that preference. With the default
-//! branch order and no atom preference, leaves follow a binary counter over
-//! the atoms with atom zero as its low bit (`Region.split_partition` and
-//! `Region.split_disjoint` of `Search.lean`).
+//! reverses that preference. With the default branch order, no atom
+//! preference and a narrowing that defers no region, leaves follow a binary
+//! counter over the atoms with atom zero as its low bit
+//! (`Region.split_partition` and `Region.split_disjoint` of `Search.lean`).
 //!
 //! The narrowing is the caller's: on the formula route it is the theory's
 //! readings. The traversal only requires that a narrowing never
