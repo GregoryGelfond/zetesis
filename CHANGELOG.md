@@ -100,11 +100,13 @@ Notable changes by release. Versions follow Semantic Versioning.
   `EnumerationStats::integer_comparisons` also counts the membership tests
   of domains that bind no slot, and each such test is charged one unit of
   work, so a rule of this kind can meet a work limit sooner.
-- A remainder by `-1` is 0 for every dividend, `-2147483648` included, as
-  clingo gives it: only the quotient of `-2147483648` by `-1` overflows, and
-  a remainder does not ask for it. `d(-2147483647-1). p(X\(-1)) :- d(X).`
-  derives `p(0)`, where it was refused for overflow; `p(X/(-1))` there is
-  still refused.
+- A remainder by `-1` is 0 for every dividend a substitution reaches,
+  `-2147483648` included, as clingo gives it: only the quotient of
+  `-2147483648` by `-1` overflows, and a remainder does not ask for it.
+  `d(-2147483647-1). p(X\(-1)) :- d(X).` derives `p(0)`, where it was
+  refused for overflow; `p(X/(-1))` there is still refused. A closed
+  remainder is still refused for overflow, as in `p((-2147483647-1)\(-1)).`,
+  where clingo derives `p(0)`.
 
 ## 0.9.0 — 2026-11-30
 
