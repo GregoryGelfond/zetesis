@@ -339,7 +339,10 @@ exact bindings. Source recognition and machine arithmetic remain separate.
 
 [`RemainderIntervals`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/RemainderIntervals.lean)
 bounds signed truncating remainder for an interval of possible divisors. Its
-checked law preserves the zero-divisor and minimum-integer/-1 exclusions.
+checked law preserves the zero-divisor exclusion and excepts no pair of
+operands: `remainder_never_overflows` shows that a remainder of a
+representable dividend by a nonzero divisor is representable, the least
+32-bit integer by `-1` included.
 The laws do not establish source-domain coverage or Rust correspondence.
 
 [`BoundedMultiples`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/BoundedMultiples.lean)
