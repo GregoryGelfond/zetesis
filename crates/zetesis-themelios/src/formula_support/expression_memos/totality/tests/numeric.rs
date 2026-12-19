@@ -129,12 +129,14 @@ fn exceptional_quotient_declines_the_certificate() {
 }
 
 #[test]
-fn exceptional_remainder_declines_the_certificate() {
+fn a_remainder_by_minus_one_is_total_over_the_least_integer() {
+    // The hull of X+Y holds i32::MIN, whose remainder by -1 is 0; only the
+    // quotient of those operands overflows.
     check(
         include_str!(
             "../../../../../tests/fixtures/streamed-consequences/arithmetic/correlated-remainder.lp"
         ),
-        false,
+        true,
         2,
     );
 }
