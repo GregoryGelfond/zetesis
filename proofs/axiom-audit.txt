@@ -1874,6 +1874,7 @@
 'Zetesis.NumericDomains.endpoint_magnitude' depends on axioms: [propext, Quot.sound]
 'Zetesis.NumericDomains.remainder_dividend_envelope' depends on axioms: [propext, Quot.sound]
 'Zetesis.NumericDomains.remainder_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.NumericDomains.remainder_never_overflows' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.NumericDomains.checked_remainder_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.RequiredChoiceCosts.sum_nonnegative' depends on axioms: [propext, Quot.sound]
 'Zetesis.RequiredChoiceCosts.member_le_sum' depends on axioms: [propext, Quot.sound]
@@ -1920,6 +1921,9 @@
 'Zetesis.ScalarArithmetic.zero_divisor' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.exceptional_quotient' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.division_success' depends on axioms: [propext]
+'Zetesis.ScalarArithmetic.remainder_by_zero' depends on axioms: [propext]
+'Zetesis.ScalarArithmetic.remainder_success' depends on axioms: [propext]
+'Zetesis.ScalarArithmetic.remainder_by_negative_one' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.negative_exponent' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.power_success' depends on axioms: [propext]
 'Zetesis.ScalarArithmetic.operation_agreement' does not depend on any axioms

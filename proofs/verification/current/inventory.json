@@ -9022,22 +9022,27 @@
     },
     {
       "file": "Zetesis/RemainderIntervals.lean",
-      "line": 19,
+      "line": 21,
       "name": "Zetesis.NumericDomains.endpoint_magnitude"
     },
     {
       "file": "Zetesis/RemainderIntervals.lean",
-      "line": 45,
+      "line": 47,
       "name": "Zetesis.NumericDomains.remainder_dividend_envelope"
     },
     {
       "file": "Zetesis/RemainderIntervals.lean",
-      "line": 96,
+      "line": 98,
       "name": "Zetesis.NumericDomains.remainder_interval"
     },
     {
       "file": "Zetesis/RemainderIntervals.lean",
-      "line": 136,
+      "line": 137,
+      "name": "Zetesis.NumericDomains.remainder_never_overflows"
+    },
+    {
+      "file": "Zetesis/RemainderIntervals.lean",
+      "line": 159,
       "name": "Zetesis.NumericDomains.checked_remainder_interval"
     },
     {
@@ -9222,52 +9227,67 @@
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 46,
+      "line": 50,
       "name": "Zetesis.ScalarArithmetic.checked_success"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 51,
+      "line": 55,
       "name": "Zetesis.ScalarArithmetic.checked_overflow"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 63,
+      "line": 67,
       "name": "Zetesis.ScalarArithmetic.zero_divisor"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 68,
+      "line": 74,
       "name": "Zetesis.ScalarArithmetic.exceptional_quotient"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 73,
+      "line": 80,
       "name": "Zetesis.ScalarArithmetic.division_success"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 88,
+      "line": 98,
+      "name": "Zetesis.ScalarArithmetic.remainder_by_zero"
+    },
+    {
+      "file": "Zetesis/ScalarArithmetic.lean",
+      "line": 103,
+      "name": "Zetesis.ScalarArithmetic.remainder_success"
+    },
+    {
+      "file": "Zetesis/ScalarArithmetic.lean",
+      "line": 117,
+      "name": "Zetesis.ScalarArithmetic.remainder_by_negative_one"
+    },
+    {
+      "file": "Zetesis/ScalarArithmetic.lean",
+      "line": 134,
       "name": "Zetesis.ScalarArithmetic.negative_exponent"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 93,
+      "line": 139,
       "name": "Zetesis.ScalarArithmetic.power_success"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 115,
+      "line": 161,
       "name": "Zetesis.ScalarArithmetic.operation_agreement"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 131,
+      "line": 177,
       "name": "Zetesis.ScalarArithmetic.first_failure"
     },
     {
       "file": "Zetesis/ScalarArithmetic.lean",
-      "line": 138,
+      "line": 184,
       "name": "Zetesis.ScalarArithmetic.successful_step"
     },
     {
@@ -12960,7 +12980,7 @@
     "Zetesis/WorldViews.lean"
   ],
   "source_sha256": {
-    "Audit.lean": "3638d625637d4d7e8334e99c8a9df5aaa54611a7536ee07b89c4caf35d536afb",
+    "Audit.lean": "7ecb3c2216c7f12ea2a4e259071464f408a9ca40de36a3a9d09e31b2e029b440",
     "Zetesis.lean": "5f0851ee025bb3f46e4749d0455cb640b7e4d5765220ca8c3cc51f48c7e5777c",
     "Zetesis/AcyclicEvaluation.lean": "4f4b9e45edb693d3ff6a8cc9e87f6f059ee7c277fdd84bb419cd1d6527522394",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
@@ -13144,11 +13164,11 @@
     "Zetesis/RegionalOriginal.lean": "53b78c15df28c0d3e0bf14a17301698a63dd614c40ed46e34a1ee17127180d84",
     "Zetesis/RegionalProducer.lean": "e15293fb6805201b3dfde714bbdc0cd7f3b113c7c8ddb08ac7fda451094b1415",
     "Zetesis/RelationExtension.lean": "b14a16ce85275538d71b742aa5889f2c4fd0fbf27710b3b4de4f1b6cb14be2f0",
-    "Zetesis/RemainderIntervals.lean": "a053309beddf6c8e3e1ed0b837e4c06b2cdd78bb1ca6c515461e0bf04f060cda",
+    "Zetesis/RemainderIntervals.lean": "86fec3dd184ae3c55495f031b0481a7e57361fe4948cf85e974647562179b6a4",
     "Zetesis/RequiredChoiceCosts.lean": "055070eb434c9df42c5110cbe89ef5d6b78ed335eb8d17b67c5db8b41036a323",
     "Zetesis/RowSteps.lean": "9490851c801ef1f2d2a5233e75ed0b25dcfbe51778dc2051b9c2965a6189f3cf",
     "Zetesis/RuleFactorization.lean": "1fcd20b2f23dc91c91f9d2a7af2c47df212ef001815e868762c74de6e37b658c",
-    "Zetesis/ScalarArithmetic.lean": "f6f6095c5f8c2112e42ce6271acd7979188d51b033d27b63b3388165469159b6",
+    "Zetesis/ScalarArithmetic.lean": "af0aa80cc9a78274148d4be4f3425934923a7d27669fee7d50e57866518284ef",
     "Zetesis/ScopedWork.lean": "d8ce0b472a7791002bd8b8fe9e86ffc57913b7f4ec7280a1f14deac571c7a2e2",
     "Zetesis/Search.lean": "d1e62d304e2318d9e2f6dcad3ef01ed671a5c042af3a3275cd257651c7dc2f8b",
     "Zetesis/SeedSelections.lean": "bc3ab4562897bf6336d6ddab1834c94d9de1d50cd4244d5f5a4f7fc1e3f9d8d5",
