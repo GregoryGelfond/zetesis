@@ -278,7 +278,7 @@ fn model_numbers_follow_publication_order() {
 fn json_documents_identify_the_schema() {
     for oracle in ["auto", "countermodel"] {
         let (_, value) = hidden_choices(oracle);
-        assert_eq!(value["schema"], 3);
+        assert_eq!(value["schema"], 4);
     }
 }
 
@@ -313,8 +313,6 @@ fn region_statistics_record_the_parallel_walks_engagement() {
     // One worker is the scalar walk, which starts none.
     let (_, value) = solve("{a;b}.", &options(&arguments));
     assert!(value["statistics"]["search"]["candidate_regions"]["workers"].is_null());
-    // Under the default delay the host's clock decides whether so small a
-    // walk engages; each state's keys are null outside it.
     // Three threads: the coordinator and two walkers.
     let mut parallel = options(&arguments);
     parallel.workers = std::num::NonZeroUsize::new(3).unwrap();
@@ -327,38 +325,82 @@ fn region_statistics_record_the_parallel_walks_engagement() {
         .unwrap()
         .workers
         .unwrap();
-    let nanos = |duration: std::time::Duration| u64::try_from(duration.as_nanos()).unwrap();
-    let delay = nanos(measured.engagement_delay.unwrap());
-    let division = measured.query_division;
-    let query_division = json!({
-        "division": "when_idle", "published": division.published,
-        "served": division.served, "stolen": division.stolen,
-        "servers": division.servers, "peak_served": division.peak_served,
-    });
-    let expected = match measured.engagement {
-        zetesis_stable::RegionWalkEngagement::Unengaged { elapsed, walking } => json!({
-            "configured": 2, "engagement_delay_ns": delay, "engagement": "unengaged",
-            "elapsed_ns": nanos(elapsed), "walking_ns": nanos(walking),
-            "engaged_after_ns": null, "launched": null, "spawn_ns": null,
-            "query_division": query_division,
-        }),
-        zetesis_stable::RegionWalkEngagement::Engaged {
-            after,
-            walking,
-            launched,
-            spawn,
-        } => json!({
-            "configured": 2, "engagement_delay_ns": delay, "engagement": "engaged",
-            "elapsed_ns": null, "walking_ns": nanos(walking),
-            "engaged_after_ns": nanos(after), "launched": launched, "spawn_ns": nanos(spawn),
-            "query_division": query_division,
-        }),
-        other => panic!("a walk that returned models has begun: {other:?}"),
+    let threshold = measured.engagement_work.unwrap();
+    // So small a walk ends below the default threshold, on the calling thread;
+    // each state's keys are null outside it.
+    let zetesis_stable::RegionWalkEngagement::Unengaged {
+        elapsed,
+        walking,
+        work,
+    } = measured.engagement
+    else {
+        panic!("so small a walk engaged: {:?}", measured.engagement);
     };
+    let expected = json!({
+        "configured": 2, "engagement_work": threshold, "engagement": "unengaged",
+        "elapsed_ns": nanos(elapsed), "walking_ns": nanos(walking),
+        "engaged_after_ns": null, "coordinator_work": work, "launched": null,
+        "spawn_ns": null, "query_division": query_division(measured.query_division),
+    });
     assert_eq!(
         value["statistics"]["search"]["candidate_regions"]["workers"],
         expected
     );
+}
+
+#[test]
+fn region_statistics_record_the_coordinators_work_at_engagement() {
+    // Three threads: the coordinator and two walkers. Ten independent choices
+    // carry the coordinator past the default threshold.
+    let mut parallel = options(&["--stats", "--oracle", "countermodel"]);
+    parallel.workers = std::num::NonZeroUsize::new(3).unwrap();
+    let (report, value) = solve("{a;b;c;d;e;f;g;h;i;j}.", &parallel);
+    let measured = report
+        .unwrap()
+        .countermodel_statistics
+        .unwrap()
+        .regions
+        .unwrap()
+        .workers
+        .unwrap();
+    let threshold = measured.engagement_work.unwrap();
+    let zetesis_stable::RegionWalkEngagement::Engaged {
+        after,
+        walking,
+        work,
+        launched,
+        spawn,
+    } = measured.engagement
+    else {
+        panic!(
+            "the walk ended below its threshold: {:?}",
+            measured.engagement
+        );
+    };
+    let expected = json!({
+        "configured": 2, "engagement_work": threshold, "engagement": "engaged",
+        "elapsed_ns": null, "walking_ns": nanos(walking),
+        "engaged_after_ns": nanos(after), "coordinator_work": work,
+        "launched": launched, "spawn_ns": nanos(spawn),
+        "query_division": query_division(measured.query_division),
+    });
+    assert_eq!(
+        value["statistics"]["search"]["candidate_regions"]["workers"],
+        expected
+    );
+}
+
+fn nanos(duration: std::time::Duration) -> u64 {
+    u64::try_from(duration.as_nanos()).unwrap()
+}
+
+/// The JSON of a walk's query division under the default division.
+fn query_division(division: zetesis_stable::QueryDivisionStatistics) -> Json {
+    json!({
+        "division": "when_idle", "published": division.published,
+        "served": division.served, "stolen": division.stolen,
+        "servers": division.servers, "peak_served": division.peak_served,
+    })
 }
 
 #[test]

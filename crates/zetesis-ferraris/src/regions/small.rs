@@ -89,11 +89,11 @@ pub struct SmallPolicy {
     /// several times the size, arithmetic the algebra already reads natively.
     pub density: usize,
     /// Only one walker runs the learned search: the one its walk designates
-    /// (the calling thread's walker while the walk is single-threaded, the
-    /// first parallel worker once workers start), or, for a walker no walk
-    /// designates, the one on the main thread. Parallel workers would each
-    /// build and search their own encoding, multiplying its memory by the
-    /// worker count and repeating its work.
+    /// (a parallel walk's coordinator when the walk is set never to start
+    /// its workers, otherwise its first worker), or, for a walker no walk
+    /// designates, such as the scalar walk's, the one on the main thread.
+    /// Parallel workers would each build and search their own encoding,
+    /// multiplying its memory by the worker count and repeating its work.
     pub main_only: bool,
     /// The learned search yields to idle parallel peers: it starts no
     /// search while one waits, and a running search ends when one starts

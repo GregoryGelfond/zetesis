@@ -73,7 +73,7 @@ impl Route {
             Self::Coordinator => StableModels::with_region_workers_engaging(
                 theory,
                 workers,
-                Engagement::After(std::time::Duration::MAX),
+                Engagement::Never,
                 limits,
                 cancellation,
             ),

@@ -22,8 +22,10 @@ pub use super::view::{ViewError as Error, ViewLimits as Limits};
 /// Version of the JSON document. Since schema 2 a record refers to its atoms
 /// by index into the document's [`AtomTable`] and spells only the new ones;
 /// schema 3 keeps those records and drops the statistics of the removed clause
-/// search and closure route.
-pub const RECORD_SCHEMA_VERSION: u32 = 3;
+/// search and closure route; schema 4 keeps them too and reports when a
+/// parallel region walk engages by work, `engagement_work` and
+/// `coordinator_work`, in place of `engagement_delay_ns`.
+pub const RECORD_SCHEMA_VERSION: u32 = 4;
 
 /// The atoms a document has spelled, in the order it spelled them. A record
 /// encoded against the table spells the atoms it adds and refers to all of

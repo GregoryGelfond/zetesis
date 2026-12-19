@@ -7,10 +7,9 @@ use zetesis_ferraris::{AdmissionLimits, FormulaParts, Node};
 
 use super::*;
 
-/// A delay no test reaches by the clock: a walk under it engages only when
-/// its deadline test says so.
-const LATE: Engagement = Engagement::After(Duration::from_hours(1));
-const NEVER: Engagement = Engagement::After(Duration::MAX);
+/// A threshold no test's walk reaches: a walk under it engages only when its
+/// threshold test says so.
+const LATE: Engagement = Engagement::AfterWork(u64::MAX);
 const WAIT: Duration = Duration::from_secs(2);
 
 thread_local! {
@@ -37,7 +36,7 @@ pub(super) fn record_candidate_worker(report: &WorkerReport) {
 /// The returned charge is one cold worker's extra work, not a fitted constant.
 fn cold_arithmetic_scratch_work(theory: &Theory) -> u64 {
     assert!((1..=64).contains(&theory.atom_count()));
-    let (search, index) = with_region_checks(walk(theory, NEVER));
+    let (search, index) = with_region_checks(walk(theory, Engagement::Never));
     let reading = search
         .shared
         .parts
@@ -302,7 +301,7 @@ fn atoms(model: &Interpretation) -> Vec<usize> {
     model.atoms().collect()
 }
 
-/// Pull every remaining model with the clock's deadline test.
+/// Pull every remaining model with the walk's own threshold test.
 fn drain(
     search: &mut ParallelRegions,
     index: &Arc<IndexedTheory>,
@@ -325,6 +324,22 @@ fn walking(search: &ParallelRegions) -> Duration {
         WalkRecord::Unengaged { walking, .. } | WalkRecord::Engaged { walking, .. } => walking,
         WalkRecord::NotBegun => Duration::ZERO,
     }
+}
+
+/// The coordinator's work in the walk's record.
+fn recorded_work(search: &ParallelRegions) -> u64 {
+    match search.record {
+        WalkRecord::Unengaged { work, .. } | WalkRecord::Engaged { work, .. } => work,
+        WalkRecord::NotBegun => 0,
+    }
+}
+
+/// The work the walk's ledger has settled beyond `base`, the caller's work
+/// when the walk began.
+fn settled_since(search: &ParallelRegions, base: u64) -> u64 {
+    let mut spent = SearchStatistics::default();
+    search.shared.budget.snapshot(&mut spent);
+    spent.work - base
 }
 
 fn frontier_released(search: &ParallelRegions) -> bool {
@@ -492,8 +507,8 @@ impl Drop for FaultyWorker {
     }
 }
 
-/// Begin a walk, pull `skip` models with a deadline that never passes, then
-/// pull with a deadline test that answers once the pull has stepped (and,
+/// Begin a walk, pull `skip` models with a threshold test that never answers,
+/// then pull with a threshold test that answers once the pull has stepped (and,
 /// when `refuted` asks for it, decided a leaf without a model, which the
 /// reduct refuted) and deque 0 holds more than one region, until the walk
 /// engages; then pull to exhaustion. The test is asked on entry to each
@@ -527,7 +542,7 @@ fn handoff(
     search.begin(certificate, false, &mut budget).unwrap();
     for _ in 0..skip {
         let model = search
-            .propose_with(&index, certificate, false, &mut budget, &mut |_| false)
+            .propose_with(&index, certificate, false, &mut budget, &mut |_, _| false)
             .unwrap()
             .expect("a model before the engaging pull");
         models.push(atoms(&model));
@@ -538,19 +553,8 @@ fn handoff(
         let walked = walking(&search);
         let mut entry = None;
         let model = search
-            .propose_with(&index, certificate, false, &mut budget, &mut |_| {
-                let now = (
-                    Live::read(&shared.live.regions),
-                    Live::read(&shared.live.leaves),
-                );
-                let (regions, leaves) = *entry.get_or_insert(now);
-                let passed = now.0 > regions
-                    && (!refuted || now.1 > leaves)
-                    && shared.frontier.queue(0).len() > 1;
-                if passed {
-                    frontier.set(Some(shared.frontier.queue(0).len()));
-                }
-                passed
+            .propose_with(&index, certificate, false, &mut budget, &mut |_, _| {
+                stepped_past(&shared, &mut entry, refuted, &frontier)
             })
             .unwrap();
         if matches!(search.record, WalkRecord::Engaged { .. }) {
@@ -566,7 +570,10 @@ fn handoff(
         search.record
     );
     assert!(
-        frontier.get().expect("the deadline passed during the pull") > 1,
+        frontier
+            .get()
+            .expect("the threshold test answered during the pull")
+            > 1,
         "deque 0 held more than one region at engagement"
     );
     assert!(
@@ -587,14 +594,41 @@ fn handoff(
     (search, models)
 }
 
+/// `handoff`'s threshold test: true once the walk has visited a region (and,
+/// when `refuted`, a leaf) since the test's first ask, whose counts `entry`
+/// keeps, while deque 0 holds more than one region, whose count `frontier`
+/// then keeps.
+fn stepped_past(
+    shared: &Shared,
+    entry: &mut Option<(u64, u64)>,
+    refuted: bool,
+    frontier: &Cell<Option<usize>>,
+) -> bool {
+    let now = (
+        Live::read(&shared.live.regions),
+        Live::read(&shared.live.leaves),
+    );
+    let (regions, leaves) = *entry.get_or_insert(now);
+    let passed =
+        now.0 > regions && (!refuted || now.1 > leaves) && shared.frontier.queue(0).len() > 1;
+    if passed {
+        frontier.set(Some(shared.frontier.queue(0).len()));
+    }
+    passed
+}
+
 #[test]
-fn the_deadline_can_pass_between_two_steps_of_a_pull() {
-    // The engaging pull steps through a leaf the reduct refutes before the
-    // deadline passes, so it holds unmerged membership receipts and a live
-    // lease when it engages.
+fn the_threshold_can_be_reached_between_two_steps_of_a_pull() {
+    // The engaging pull steps through a leaf the reduct refutes before its
+    // threshold test answers, so it holds unmerged membership receipts and a
+    // live lease when it engages.
     let theory = loop_beside_choices(3);
     let scratch_initialization = cold_arithmetic_scratch_work(&theory);
-    let expected = unengaged(with_region_checks(walk(&theory, NEVER)), None, true);
+    let expected = unengaged(
+        with_region_checks(walk(&theory, Engagement::Never)),
+        None,
+        true,
+    );
     assert!(expected.countermodels > 0, "the reduct refutes leaves");
     let cold = expected.reduct.frozen_positive_preparation_work;
     assert!(
@@ -637,7 +671,7 @@ fn a_handoff_keeps_the_certificate_checks_of_the_engaging_pull() {
     let scratch_initialization = cold_arithmetic_scratch_work(&theory);
     let certificate = positive(&theory);
     let expected = unengaged(
-        with_region_checks(walk(&theory, NEVER)),
+        with_region_checks(walk(&theory, Engagement::Never)),
         Some(&certificate),
         true,
     );
@@ -663,7 +697,7 @@ fn a_handoff_counts_the_coordinators_tight_checks_once() {
     // workers theirs after it.
     let theory = tautologies(4);
     let certificate = tight(&theory);
-    let expected = unengaged(walk(&theory, NEVER), Some(&certificate), false);
+    let expected = unengaged(walk(&theory, Engagement::Never), Some(&certificate), false);
     assert_eq!(expected.certificate_checks, Some((16, 16, 0)));
     for skip in 0..4 {
         let (search, models) = handoff(walk(&theory, LATE), Some(&certificate), None, false, skip);
@@ -679,7 +713,7 @@ fn a_filtered_handoff_prepares_at_most_one_checker_more_than_its_workers() {
         theory: theory.clone(),
         live: Arc::clone(&live),
     });
-    let expected = unengaged(walk(&theory, NEVER), None, true);
+    let expected = unengaged(walk(&theory, Engagement::Never), None, true);
     let (search, models) = handoff(walk(&theory, LATE), None, Some(&filter), true, 1);
     let preparations = search.refuter().unwrap().statistics().preparations;
     assert!((1..=3).contains(&preparations), "{preparations}");
@@ -701,7 +735,7 @@ fn a_walk_that_ended_on_the_calling_thread_never_engages() {
     for _ in 0..8 {
         assert!(
             search
-                .propose_with(&index, None, false, &mut budget, &mut |_| false)
+                .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
                 .unwrap()
                 .is_some()
         );
@@ -710,7 +744,7 @@ fn a_walk_that_ended_on_the_calling_thread_never_engages() {
     let record = search.statistics().workers.unwrap().engagement;
     assert!(
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| true)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| true)
             .unwrap()
             .is_none()
     );
@@ -742,7 +776,7 @@ fn a_recorded_stop_is_returned_on_every_later_pull() {
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     let stop = loop {
-        match search.propose_with(&index, None, false, &mut budget, &mut |_| false) {
+        match search.propose_with(&index, None, false, &mut budget, &mut |_, _| false) {
             Ok(Some(_)) => {}
             Ok(None) => panic!("the ceiling must stop the walk"),
             Err(error) => break error,
@@ -753,7 +787,7 @@ fn a_recorded_stop_is_returned_on_every_later_pull() {
     for _ in 0..2 {
         assert_eq!(
             search
-                .propose_with(&index, None, false, &mut budget, &mut |_| true)
+                .propose_with(&index, None, false, &mut budget, &mut |_, _| true)
                 .err(),
             Some(stop)
         );
@@ -766,7 +800,7 @@ fn a_recorded_stop_is_returned_on_every_later_pull() {
 
 #[test]
 fn a_closed_unbegun_walk_refuses_pulls_without_beginning() {
-    for engagement in [Engagement::Immediate, NEVER] {
+    for engagement in [Engagement::Immediate, Engagement::Never] {
         let (mut search, index) = walk(&tautologies(3), engagement);
         search.stop().unwrap();
         assert_unbegun_refusal(&mut search, &index, Incomplete::ClosedEnumerator);
@@ -775,7 +809,7 @@ fn a_closed_unbegun_walk_refuses_pulls_without_beginning() {
 
 #[test]
 fn an_unbegun_walk_preserves_its_recorded_stop() {
-    for engagement in [Engagement::Immediate, NEVER] {
+    for engagement in [Engagement::Immediate, Engagement::Never] {
         let (mut search, index) = walk(&tautologies(3), engagement);
         search.shared.stop(Incomplete::WorkLimit);
         assert_eq!(search.stop(), Err(Incomplete::WorkLimit));
@@ -837,7 +871,7 @@ fn a_closed_walk_returns_its_recorded_stop_in_both_states() {
 }
 
 /// The state a walk under `engagement` is in once it has begun: the
-/// coordinator's under a delay no test reaches, else engaged.
+/// coordinator's under a threshold no test reaches, else engaged.
 fn assert_state(search: &ParallelRegions, engagement: Engagement) {
     if engagement == Engagement::Immediate {
         assert!(
@@ -861,7 +895,7 @@ fn a_walk_closed_without_a_stop_answers_the_closed_enumerator_in_both_states() {
         let cancellation = search.shared.cancellation.clone();
         let mut budget = caller(&search, &cancellation);
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| false)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
             .unwrap()
             .unwrap();
         search.stop().unwrap();
@@ -869,7 +903,7 @@ fn a_walk_closed_without_a_stop_answers_the_closed_enumerator_in_both_states() {
         let counts = search.statistics().counts;
         assert_eq!(
             search
-                .propose_with(&index, None, false, &mut budget, &mut |_| true)
+                .propose_with(&index, None, false, &mut budget, &mut |_, _| true)
                 .err(),
             Some(Incomplete::ClosedEnumerator),
             "{engagement:?}"
@@ -910,7 +944,7 @@ fn a_refused_spawn_after_the_coordinator_phase_joins_the_launched_subset() {
     let mut budget = caller(&search, &cancellation);
     for _ in 0..2 {
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| false)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
             .unwrap()
             .unwrap();
     }
@@ -942,7 +976,7 @@ fn a_refused_first_spawn_records_no_launch() {
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     search
-        .propose_with(&index, None, false, &mut budget, &mut |_| false)
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -972,12 +1006,12 @@ fn a_failed_release_at_engagement_starts_no_thread() {
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     search
-        .propose_with(&index, None, false, &mut budget, &mut |_| false)
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
         .unwrap()
         .unwrap();
     assert_eq!(
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| true)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| true)
             .err(),
         Some(Incomplete::WorkerPanicked)
     );
@@ -986,30 +1020,56 @@ fn a_failed_release_at_engagement_starts_no_thread() {
     assert!(!search.exhausted);
 }
 
-#[test]
-fn a_panic_in_a_coordinator_step_merges_nothing_of_its_pull() {
+/// A walk over the loop beside three choices whose refuter panics at its
+/// check numbered `panic_at` (never while it is zero), its producers
+/// omitted.
+fn walk_with_a_faulty_refuter(
+    panic_at: &Arc<AtomicUsize>,
+) -> (ParallelRegions, Arc<IndexedTheory>) {
     let theory = loop_beside_choices(3);
     let (mut search, index) = walk(&theory, LATE);
     omit_producers_for_membership_test(&mut search);
-    let panic_at = Arc::new(AtomicUsize::new(0));
     search
         .set_refuter(crate::constraint_refutation::ConstraintRefuter::new(
             crate::constraint_refutation::Source::Fixture(Arc::new(Faulty {
-                theory: theory.clone(),
+                theory,
                 panic_on_drop: false,
-                panic_at: Arc::clone(&panic_at),
+                panic_at: Arc::clone(panic_at),
             })),
         ))
         .unwrap();
+    (search, index)
+}
+
+/// A threshold test that never answers and, once the walk has decided a
+/// nonminimal leaf beyond `countermodels`, arms `panic_at` for the
+/// refuter's next check. The number of earlier split checks depends on atom
+/// and branch ordering; the boundary under test is the same in either
+/// schedule.
+fn arming_after_a_leaf<'t>(
+    shared: &'t Shared,
+    panic_at: &'t AtomicUsize,
+    countermodels: u64,
+) -> impl FnMut(u64, u64) -> bool + 't {
+    move |_, _| {
+        if Live::read(&shared.live.countermodels) > countermodels {
+            let checks = shared.filter.as_ref().unwrap().statistics().checks;
+            panic_at.store(usize::try_from(checks).unwrap() + 1, Ordering::SeqCst);
+        }
+        false
+    }
+}
+
+#[test]
+fn a_panic_in_a_coordinator_step_merges_nothing_of_its_pull() {
+    let panic_at = Arc::new(AtomicUsize::new(0));
+    let (mut search, index) = walk_with_a_faulty_refuter(&panic_at);
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     search
-        .propose_with(&index, None, false, &mut budget, &mut |_| false)
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
         .unwrap()
         .unwrap();
-    // Arm the panic after this pull actually reaches a nonminimal leaf.
-    // The number of earlier split checks depends on atom and branch ordering;
-    // the receipt boundary being tested is the same in either schedule.
     let merged = search.merged();
     let shared = Arc::clone(&search.shared);
     let leaves = Live::read(&shared.live.leaves);
@@ -1017,13 +1077,13 @@ fn a_panic_in_a_coordinator_step_merges_nothing_of_its_pull() {
     let walked = walking(&search);
     assert_eq!(
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| {
-                if Live::read(&shared.live.countermodels) > countermodels {
-                    let checks = shared.filter.as_ref().unwrap().statistics().checks;
-                    panic_at.store(usize::try_from(checks).unwrap() + 1, Ordering::SeqCst);
-                }
-                false
-            })
+            .propose_with(
+                &index,
+                None,
+                false,
+                &mut budget,
+                &mut arming_after_a_leaf(&shared, &panic_at, countermodels)
+            )
             .err(),
         Some(Incomplete::WorkerPanicked)
     );
@@ -1047,10 +1107,32 @@ fn a_panic_in_a_coordinator_step_merges_nothing_of_its_pull() {
 }
 
 #[test]
+fn a_panicked_pull_records_the_work_its_ledger_settled() {
+    let panic_at = Arc::new(AtomicUsize::new(0));
+    let (mut search, index) = walk_with_a_faulty_refuter(&panic_at);
+    let cancellation = search.shared.cancellation.clone();
+    let mut budget = caller(&search, &cancellation);
+    let base = budget.statistics.work;
+    search
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
+        .unwrap()
+        .unwrap();
+    let shared = Arc::clone(&search.shared);
+    let countermodels = Live::read(&shared.live.countermodels);
+    let mut arming = arming_after_a_leaf(&shared, &panic_at, countermodels);
+    assert!(
+        search
+            .propose_with(&index, None, false, &mut budget, &mut arming)
+            .is_err()
+    );
+    assert_eq!(recorded_work(&search), settled_since(&search, base));
+}
+
+#[test]
 fn a_failed_merge_at_a_pull_holding_a_model_stops_on_the_next_pull() {
     let theory = tautologies(2);
     let certificate = tight(&theory);
-    let (mut search, index) = walk(&theory, NEVER);
+    let (mut search, index) = walk(&theory, Engagement::Never);
     // At the counter's width: the next leaf's certificate check overflows it.
     search.merged.certified = Some(super::super::super::certified::CertifiedStatistics {
         checks: u64::MAX,
@@ -1082,14 +1164,14 @@ fn cancellation_on_the_calling_thread_returns_after_the_models() {
     let mut budget = caller(&search, &cancellation);
     assert!(
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| false)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
             .unwrap()
             .is_some()
     );
     cancellation.cancel();
     assert_eq!(
         search
-            .propose_with(&index, None, false, &mut budget, &mut |_| true)
+            .propose_with(&index, None, false, &mut budget, &mut |_, _| true)
             .err(),
         Some(Incomplete::Cancelled)
     );
@@ -1104,7 +1186,7 @@ fn configuration_is_refused_once_the_walk_has_begun() {
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     search
-        .propose_with(&index, None, false, &mut budget, &mut |_| false)
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -1138,12 +1220,15 @@ fn configuration_is_refused_once_the_walk_has_begun() {
 
 #[test]
 fn an_unengaged_walk_keeps_its_record_once_it_ends() {
-    let (mut search, index) = walk(&tautologies(3), NEVER);
+    let (mut search, index) = walk(&tautologies(3), Engagement::Never);
     let cancellation = search.shared.cancellation.clone();
     let mut budget = caller(&search, &cancellation);
     drain(&mut search, &index, None, &mut budget);
     let statistics = search.statistics().workers.unwrap();
-    let RegionWalkEngagement::Unengaged { elapsed, walking } = statistics.engagement else {
+    let RegionWalkEngagement::Unengaged {
+        elapsed, walking, ..
+    } = statistics.engagement
+    else {
         panic!("{statistics:?}");
     };
     assert!(walking <= elapsed);
@@ -1171,24 +1256,24 @@ fn an_engaged_walk_launches_every_configured_worker() {
         statistics.engagement,
         RegionWalkEngagement::Engaged { launched: 3, .. }
     ));
-    assert_eq!(statistics.engagement_delay, Some(Duration::ZERO));
+    assert_eq!(statistics.engagement_work, Some(0));
 }
 
 #[test]
-fn a_delay_whose_deadline_overflows_reports_no_delay() {
-    let (search, _) = walk(&tautologies(1), NEVER);
+fn a_walk_that_never_engages_reports_no_threshold() {
+    let (search, _) = walk(&tautologies(1), Engagement::Never);
     let statistics = search.statistics().workers.unwrap();
-    assert_eq!(statistics.engagement_delay, None);
+    assert_eq!(statistics.engagement_work, None);
     assert_eq!(statistics.engagement, RegionWalkEngagement::NotBegun);
 }
 
 #[test]
-fn the_default_delay_is_the_engagement_cost_per_configured_worker() {
+fn the_default_threshold_is_the_engagement_work_per_configured_worker() {
     let (search, _) = walk_with(&tautologies(1), 4, Engagement::default(), Limits::default());
     let statistics = search.statistics().workers.unwrap();
     assert_eq!(
-        statistics.engagement_delay,
-        Some(ENGAGEMENT_COST_PER_WORKER * 4)
+        statistics.engagement_work,
+        Some(ENGAGEMENT_WORK_PER_WORKER * 4)
     );
     assert_eq!(statistics.engagement, RegionWalkEngagement::NotBegun);
 }
@@ -1201,6 +1286,7 @@ fn engagement_states_keep_their_machine_identifiers() {
             RegionWalkEngagement::Unengaged {
                 elapsed: Duration::ZERO,
                 walking: Duration::ZERO,
+                work: 0,
             },
             "unengaged",
         ),
@@ -1208,6 +1294,7 @@ fn engagement_states_keep_their_machine_identifiers() {
             RegionWalkEngagement::Engaged {
                 after: Duration::ZERO,
                 walking: Duration::ZERO,
+                work: 0,
                 launched: 2,
                 spawn: Duration::ZERO,
             },
@@ -1231,7 +1318,7 @@ fn frozen_positive_receipts_survive_every_worker_route() {
     for (workers, engagement) in [
         (1, Engagement::Immediate),
         (2, Engagement::Immediate),
-        (2, NEVER),
+        (2, Engagement::Never),
     ] {
         let mut models = crate::StableModels::with_region_workers_engaging(
             &theory,
@@ -1279,6 +1366,90 @@ fn frozen_positive_receipts_survive_every_worker_route() {
     }
 }
 
+/// A walk over `theory` on two workers, as [`walk_with`] makes it, that
+/// delivers what it learns to a store of its own.
+fn learning_walk(
+    theory: &Theory,
+    engagement: Engagement,
+    limits: Limits,
+) -> (ParallelRegions, Arc<IndexedTheory>) {
+    let (mut search, index) = walk_with(theory, 2, engagement, limits);
+    search
+        .set_learned_store(Arc::new(crate::LearnedStore::new()))
+        .unwrap();
+    (search, index)
+}
+
+/// Pull a walk over `theory` that never engages and learns, under `limits`,
+/// to its end: how it ended (exhausted, or stopped), its record's
+/// coordinator work, and the work its ledger settled since it began.
+fn pulled_to_its_end(theory: &Theory, limits: Limits) -> (Result<(), Incomplete>, u64, u64) {
+    let (mut search, index) = learning_walk(theory, Engagement::Never, limits);
+    let cancellation = search.shared.cancellation.clone();
+    let mut budget = caller(&search, &cancellation);
+    let base = budget.statistics.work;
+    let ended = loop {
+        match search.propose(&index, None, false, &mut budget) {
+            Ok(Some(_)) => {}
+            Ok(None) => break Ok(()),
+            Err(error) => break Err(error),
+        }
+    };
+    (ended, recorded_work(&search), settled_since(&search, base))
+}
+
+#[test]
+fn an_exhausted_walk_records_its_coordinators_delivery() {
+    // The coordinator captures the loop's absence and delivers it to the
+    // store when the walk ends on the calling thread, a charge outside its
+    // steps.
+    let (ended, recorded, settled) =
+        pulled_to_its_end(&loop_of_three_beside_choices(3), Limits::default());
+    assert_eq!(ended, Ok(()));
+    assert_eq!(recorded, settled);
+}
+
+#[test]
+fn a_walk_stopped_at_its_work_limit_records_what_its_ledger_settled() {
+    // Every limit below the walk's whole work stops it, in a step or in the
+    // coordinator's delivery at the end; a refused charge leaves the permits
+    // it had already taken in the ledger.
+    let theory = loop_of_three_beside_choices(1);
+    let opened = learning_walk(&theory, Engagement::Never, Limits::default())
+        .0
+        .search_statistics()
+        .work;
+    let (_, _, whole) = pulled_to_its_end(&theory, Limits::default());
+    for allowance in 0..whole {
+        let mut limits = Limits::default();
+        limits.search.max_work = opened + allowance;
+        let (ended, recorded, settled) = pulled_to_its_end(&theory, limits);
+        assert_eq!(ended, Err(Incomplete::WorkLimit), "allowance {allowance}");
+        assert_eq!(recorded, settled, "allowance {allowance}");
+    }
+}
+
+#[test]
+fn an_engaged_walk_records_its_coordinators_delivery() {
+    let (mut search, index) =
+        learning_walk(&loop_of_three_beside_choices(3), LATE, Limits::default());
+    let cancellation = search.shared.cancellation.clone();
+    let mut budget = caller(&search, &cancellation);
+    let base = budget.statistics.work;
+    search
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| false)
+        .unwrap()
+        .unwrap();
+    // Workers that walk nothing, so the ledger holds only the coordinator's
+    // work, its delivery at the handover included.
+    search
+        .engage_with(&mut budget, |_, _, _| {
+            std::thread::Builder::new().spawn(|| None)
+        })
+        .unwrap();
+    assert_eq!(recorded_work(&search), settled_since(&search, base));
+}
+
 #[test]
 fn the_coordinator_delivers_its_rows_when_it_engages() {
     // The root's pass captures the loop's absence on the calling thread. The
@@ -1292,7 +1463,7 @@ fn the_coordinator_delivers_its_rows_when_it_engages() {
     let mut budget = caller(&search, &cancellation);
     let mut answers = 0;
     while search
-        .propose_with(&index, None, false, &mut budget, &mut |_| answers > 0)
+        .propose_with(&index, None, false, &mut budget, &mut |_, _| answers > 0)
         .unwrap()
         .is_some()
     {

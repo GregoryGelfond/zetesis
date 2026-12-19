@@ -1,8 +1,8 @@
 # 0020 Names are words of the theory; two levels joined by proofs
 
-**Status:** Proposed. Drafted for the owner's confirmation. It binds nobody and is not implemented. The owner
-decided or stated a preference on each quoted point from 2026-12-16 to 2026-12-17; the Decision says which is
-which, and the confirmation asked for is recorded under Open items.
+**Status:** Confirmed. The owner decided or stated a preference on each quoted point from 2026-12-16 to
+2026-12-17 and confirmed the ruling as drafted on 2026-12-19, which makes each preference a decision. It is
+not yet implemented; the names still open are listed under Open items.
 
 **Date:** 2026-12-17
 
@@ -65,6 +65,8 @@ Picked, 2026-12-17, 11:23 AM America/Chicago: "determining set is a good name I 
 Picked, 2026-12-17, 11:25 AM America/Chicago: "I like it AND the fact taht we are able to as a consequence REMOVE word is a solid argument in favor as well"
 Picked, 2026-12-17, 11:29 AM America/Chicago: "I agree shorter is not always clearer - the clarity comes from the names and alignment with prior actual ASP theory and our ability to \"essentially come close to importing it as-is\""
 Picked, 2026-12-17, 11:31 AM America/Chicago: "there are places where failings or \"lean-isms\" will be unavoidable so we shouldn't chase perfect at the expense of good"
+Asked, 2026-12-19: Ruling 0020 is proposed; confirming it as a whole makes every preference a decision.
+Picked, 2026-12-19, about 8:44 AM America/Chicago: "Let's confirm ruling 0020 and then give me an update on what is actively being worked when it comes to version 0.10.0"
 Meaning: operationalization by the 0.10.0 implementer: the owner's words above were typed over two days as
 answers to proposals and tables of names; no card was used. They are of three kinds, and the ruling keeps them
 apart. *Decisions* are the answers that confirm, approve or direct: the rename reaching the Rust code, the
@@ -76,8 +78,8 @@ existing definition, kept.
 *Preferences* are the answers of the form "I like": `PositiveBody` and `NegativeBody`, `new`, `Candidate`,
 `RefinementOperator` and `RefinementOutcome`, the relational operators' names, `Family`, `Reduct` with
 `FerrarisReduct`, `Pending`, `extensional`, `feasible`, `determining set`. The ruling records each preference
-as the name of record and marks it so in the [table of names](../0.10.0/names.md); confirming this ruling
-makes them decisions. Everything else below the Decision is the implementer's drafting: the grammar of names
+as the name of record; his confirmation of 2026-12-19 makes them decisions, and the
+[table of names](../0.10.0/names.md) marks them decided. Everything else below the Decision is the implementer's drafting: the grammar of names
 as a rule, the reserved words, the method of change, the order of work and the stop rule's wording. The owner
 named `assign(a, true)` and `assign(a, false)` and the distinction between an assertion and a query; that the
 same distinction is a rule for every operation is the implementer's reading. He wrote `CounterExamples`; the
@@ -176,8 +178,7 @@ is stated at level T first.
 ### 7. The names of record
 
 The [table of names](../0.10.0/names.md) lists every old name with its new one, its source and its state:
-decided, preferred by the owner, proposed or open. The decided and preferred names at the date of this ruling
-are these.
+decided, proposed or open. The decided names at the date of the confirmation are these.
 
 | Concept | Name of record | Replaces |
 | --- | --- | --- |
@@ -280,7 +281,6 @@ leave that question open, so each such change needs the owner's recorded approva
 
 ## Open items
 
-- The owner's confirmation of this ruling as drafted, which makes the preferences of the Decision decisions.
 - A public source for *extended literal* in the sense of the Decision's definition.
 - The guarantee that `PartialModel` certifies (rule 5).
 - The names still open in the table: the order of choices (`SearchOrder`, its shape), the closure's outcome,
