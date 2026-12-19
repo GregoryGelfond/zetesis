@@ -114,7 +114,7 @@ rules. A later major release may change what a contract means. The gate
 refuses to start when `elenctic version` names any other release, text that is
 not a release, or another clingo, and when the floor file holds anything else.
 
-Its 15 independent Cargo campaigns retain arguments, exit statuses and the
+Its 16 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`
 directory. The directory also records the oracles that judged the run: the
 clingo executable in `executable.txt`, its version report in `version.txt` and
