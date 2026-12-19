@@ -368,6 +368,35 @@ fn a_slot_bounded_only_by_itself_is_bound_only_by_a_test() -> Result<(), Templat
     Ok(())
 }
 
+#[test]
+fn an_empty_domain_ends_the_enumeration_before_any_work() -> Result<(), TemplateError> {
+    // X in 0..=9 and X + X = Y, with Z's range 1..=0 or its fact column
+    // empty: the template has no row. The generating schedule would bind X,
+    // then produce Y from the sum, before it met Z, so a walk that found the
+    // empty domain only there would evaluate the sum ten times.
+    let operands = Template::new(3).with_range(X, 0, 9)?.with_plus(X, X, Y)?;
+    let empty_range = operands.clone().with_range(Z, 1, 0)?;
+    let empty_facts = operands.with_facts(Z, Vec::new())?;
+    for template in [&empty_range, &empty_facts] {
+        for schedule in [Schedule::FilterOnly, Schedule::Generating] {
+            let template = template.clone().with_schedule(schedule);
+            let mut charged = 0;
+            let mut stats = EnumerationStats::default();
+            let bindings = rows(
+                &template,
+                &Atoms::empty(1),
+                &mut limited(&mut charged),
+                &mut stats,
+            )
+            .expect("the enumeration stays within the work limit");
+            assert!(bindings.to_rows().is_empty(), "{template:?}");
+            assert_eq!(stats, EnumerationStats::default(), "{template:?}");
+            assert_eq!(charged, 0, "{template:?}");
+        }
+    }
+    Ok(())
+}
+
 /// Asserts that `template`, which has no comparison and whose every domain
 /// binds a slot under `schedule`, retains a row and makes no integer
 /// comparison.

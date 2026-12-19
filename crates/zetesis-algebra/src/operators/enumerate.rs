@@ -35,6 +35,9 @@ pub(super) fn rows<E>(
         stats.retained = 1;
         return Ok(bindings);
     }
+    if declares_an_empty_domain(template) {
+        return Ok(bindings);
+    }
     let plan = Plan::new(template);
     if !plan.complete {
         return Ok(bindings);
@@ -49,6 +52,14 @@ pub(super) fn rows<E>(
     }
     .walk(0)?;
     Ok(bindings)
+}
+
+/// Whether a range or a fact column of `template` holds no value. No row can
+/// then give its slot one, so the template has no row, which is known before
+/// a binding order is chosen or a candidate visited.
+fn declares_an_empty_domain(template: &Template) -> bool {
+    template.ranges().iter().any(|range| range.lo > range.hi)
+        || template.facts().iter().any(|fact| fact.values.is_empty())
 }
 
 struct Engine<'a, E, A>
