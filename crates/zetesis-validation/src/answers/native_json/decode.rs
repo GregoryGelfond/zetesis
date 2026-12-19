@@ -89,7 +89,7 @@ fn decoded_records(
                 "native publication numbering",
             ));
         }
-        let record = if matches!(schema, Some(2 | 3)) {
+        let record = if matches!(schema, Some(2..=4)) {
             record(&raw["model"], limits, &mut count, &mut table)?
         } else {
             spelled_record(&raw["model"], limits, &mut count)?

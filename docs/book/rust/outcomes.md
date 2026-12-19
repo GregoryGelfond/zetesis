@@ -71,12 +71,16 @@ applied, and the reading work, a subtotal of cumulative search work, and
 `statistics.search.reduct_query_regions` the regions of the reduct queries. Its
 `workers`
 object, `null` unless several workers walk the regions, reports the workers
-`configured`, the `engagement_delay_ns` in force (`null` for a delay that never
-engages), and the walk's `engagement`: `"not_begun"`, `"unengaged"` (the walk
-has run on the calling thread only, with `elapsed_ns` since it began and its
-own `walking_ns`) or `"engaged"` (with `engaged_after_ns`, `walking_ns`, the
-threads `launched` and the spawn loop's `spawn_ns`). Each state's keys are
-`null` outside it. Its `query_division` object reports the `division` the walk
+`configured`, the `engagement_work` in force, the coordinator's charged search
+work at which the workers start (`null` for a walk that never engages), and the
+walk's `engagement`: `"not_begun"`, `"unengaged"` (the walk has run on the
+calling thread only, with `elapsed_ns` since it began, its own `walking_ns`
+and its `coordinator_work`) or `"engaged"` (with `engaged_after_ns`,
+`walking_ns`, the `coordinator_work` charged before then, the threads
+`launched` and the spawn loop's `spawn_ns`). Each state's keys are `null`
+outside it. `coordinator_work` is the search work charged for the
+coordinator as the search limit counts it: its steps and its delivery of
+what it learned. Its `query_division` object reports the `division` the walk
 ran with (`"when_idle"`, `"immediate"` or `"never"`), the subset queries
 `published` for any worker to serve, the published regions `served` and, of
 those, `stolen` from a peer's deque, the `servers` that served any, and the

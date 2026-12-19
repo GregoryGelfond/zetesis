@@ -431,13 +431,16 @@ ceilings and do not establish semantic completion or refine the Lean model.
 
 `StableModels::with_region_workers(&Theory, workers, Limits, Cancellation)` walks
 the region tree with up to that many workers at once, starting them once the
-walk has run, in wall time since it began, longer than their start costs;
-`with_region_workers_engaging` takes an `Engagement` that selects another delay.
+walk has charged the search work their start costs; `with_region_workers_engaging`
+takes an `Engagement` that selects another threshold, or none.
 The walk begins at the first pull on the calling thread, whose coordinator steps
 the region tree in the scalar walk's depth-first order and returns the models it
-verifies; a walk that ends within its delay starts no thread. Once the delay has
-passed, the coordinator starts every worker, and its remaining frontier becomes
-worker 0's deque. Each worker owns a work-stealing deque of regions with their
+verifies; a walk that ends below its threshold starts no thread. Once the
+coordinator's charged work reaches the threshold, checked between its steps and
+before each narrowing of a leaf's query, the coordinator starts every worker,
+and its remaining frontier becomes worker 0's deque. Only the walk's own work
+counts, not the caller's time between pulls, so where a walk engages does not
+depend on the host's speed or load. Each worker owns a work-stealing deque of regions with their
 knowledge, a lease on the enumeration's shared allowance that serves its
 consecutive regions, and a mutable reduct evaluation workspace. Workers share
 the authenticated original-theory index, certificate, restrictions, cumulative
@@ -463,26 +466,29 @@ countermodel counts and the phase timings are live counters, current while
 the walk runs; the coordinator's certificate and reduct receipts are merged
 after each of its pulls and the workers' when they have finished, so a
 snapshot taken while workers run lacks theirs. The region statistics report
-the workers configured, the delay in force, and whether the walk engaged: not
-begun, unengaged (on the calling thread) or engaged. One worker is the scalar
+the workers configured, the threshold in force, and whether the walk engaged,
+with the work charged for the coordinator as the search limit counts it,
+its delivery of what it learned included: not begun, unengaged (on the
+calling thread) or engaged. One worker is the scalar
 regions walk. This particular operation does not use the batched protocol,
 since its workers decide their leaves themselves.
 
-A leaf's proper-subset query that runs, from its first narrowing, for the cost
-of engaging one worker while another waits idle is divided among the workers,
-as `StableModels::set_query_division` selects before the walk begins
-(`QueryDivision::WhenIdle` by default, `Immediate` or `Never`). The query stops
-before a narrowing and publishes its pending regions to its worker's deque of
-published regions; any worker serves them on its own reduct workspace and
+A leaf's proper-subset query whose worker charges, from its first narrowing, the
+search work engaging one worker costs, while another waits idle, is divided
+among the workers, as `StableModels::set_query_division` selects before the walk
+begins (`QueryDivision::WhenIdle` by default, `Immediate` or `Never`). The query
+stops before a narrowing and publishes its pending regions to its worker's deque
+of published regions; any worker serves them on its own reduct workspace and
 lease, its own published regions before its candidate regions and a peer's
 oldest published region before a peer's oldest candidate region. A validated
 countermodel refutes the candidate, and the last region resolved without one
 proves it stable; the leaf counts as unresolved in the walk until then, and a
 stop, or a countermodel whose check stopped, never yields a stable verdict. The
-coordinator publishes only once its engagement deadline has passed, and then
-starts the workers. Answer sets are the same under every division; the region
-statistics' `query_division` reports the division, the queries published, and
-the published regions served and stolen.
+coordinator publishes only before a narrowing at which its charged work has
+reached its engagement threshold, and then starts the workers. Answer sets are
+the same under every division; the region statistics' `query_division` reports
+the division, the queries published, and the published regions served and
+stolen.
 
 Each deque has its own mutex: taking a worker's own region locks only that
 deque, a split publication locks it and then, after releasing it and only while

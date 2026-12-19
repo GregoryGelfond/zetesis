@@ -793,8 +793,10 @@ object (see the outcomes reference) reports what was prepared and what it cost.
 
 Because the regions share nothing, several workers can walk the tree at
 once (`--threads`, the host's available parallelism by default), started once
-the walk has run on one thread, in wall time since it began, for longer than
-their start costs, each deciding the leaves it reaches. The family is exact at
+the walk on one thread has charged the search work their start costs, each
+deciding the leaves it reaches. Only the walk's own work counts, so where it
+engages depends on the program and the worker count, not on the host's speed
+or load. The family is exact at
 any worker count, each answer arriving once, by the partition law; the order in
 which answers arrive is the scalar walk's until the workers start and the
 schedule's after, is not promised to repeat between runs, and is not a property
@@ -804,24 +806,25 @@ oracle comparison of answer sets as sets, not on order or determinism.
 A worker decides each leaf it reaches, so a candidate whose subset query is
 wide would hold one worker while the others idle once the candidate frontier is
 thin, as on a 2QBF instance with few existential and many universal
-assignments. Such a query is divided. Once it has run, since its first
-narrowing, for the cost of engaging one worker while another waits idle
-(`QueryDivision::WhenIdle`, the default), it stops before a narrowing and
-publishes its pending regions, each with its frozen-narrowing knowledge, to its
-worker's deque of published regions; the regions it visited and the ones it
-published partition its tree. Any worker may then serve them, narrowing on its
-own reduct workspace and charging its own lease on the walk's allowance. A
-worker serves its own published regions before its candidate regions, and with
-both deques empty steals a peer's oldest published region before a peer's
-oldest candidate region. The query keeps one count of its live regions, raised
-before a split's children are visible. A validated countermodel refutes the
-candidate at once; the last region resolved with no countermodel and no stop
-proves it stable, and its server sends it. The leaf stays unresolved in the
-walk until then, so the walk cannot end beside a query in progress, and a stop
-or a region whose check stopped never becomes a stable verdict
-(`InnerQuery.exhausted_walk_decides`). The coordinator publishes only once its
-engagement deadline has passed, and then engages the workers to serve the
-query. A refused allocation keeps the query inline.
+assignments. Such a query is divided. Once its worker has charged, since the
+query's first narrowing, the search work engaging one worker costs, while
+another waits idle (`QueryDivision::WhenIdle`, the default), it stops before a
+narrowing and publishes its pending regions, each with its frozen-narrowing
+knowledge, to its worker's deque of published regions; the regions it visited
+and the ones it published partition its tree. Any worker may then serve them,
+narrowing on its own reduct workspace and charging its own lease on the walk's
+allowance. A worker serves its own published regions before its candidate
+regions, and with both deques empty steals a peer's oldest published region
+before a peer's oldest candidate region. The query keeps one count of its live
+regions, raised before a split's children are visible. A validated countermodel
+refutes the candidate at once; the last region resolved with no countermodel
+and no stop proves it stable, and its server sends it. The leaf stays
+unresolved in the walk until then, so the walk cannot end beside a query in
+progress, and a stop or a region whose check stopped never becomes a stable
+verdict (`InnerQuery.exhausted_walk_decides`). The coordinator publishes only
+before a narrowing at which its charged work has reached its engagement
+threshold, and then engages the workers to serve the query. A refused
+allocation keeps the query inline.
 
 The allocation refusal that keeps a query inline belongs to the initial handoff:
 its pending entries have not yet been surrendered. A later served-query split

@@ -6,6 +6,7 @@ mod batches;
 mod candidate_bounds;
 mod certified;
 mod completion;
+mod engagement;
 mod ferraris;
 mod lookahead;
 mod parallel_region_receipts;

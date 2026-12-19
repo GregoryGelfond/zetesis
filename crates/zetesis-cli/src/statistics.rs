@@ -589,6 +589,7 @@ fn candidate_regions(
 pub(crate) struct WorkerRecord {
     pub(crate) elapsed: Option<Duration>,
     pub(crate) walking: Option<Duration>,
+    pub(crate) work: Option<u64>,
     pub(crate) after: Option<Duration>,
     pub(crate) launched: Option<usize>,
     pub(crate) spawn: Option<Duration>,
@@ -598,18 +599,25 @@ impl From<zetesis_stable::RegionWalkEngagement> for WorkerRecord {
     fn from(engagement: zetesis_stable::RegionWalkEngagement) -> Self {
         use zetesis_stable::RegionWalkEngagement as State;
         match engagement {
-            State::Unengaged { elapsed, walking } => Self {
+            State::Unengaged {
+                elapsed,
+                walking,
+                work,
+            } => Self {
                 elapsed: Some(elapsed),
                 walking: Some(walking),
+                work: Some(work),
                 ..Self::default()
             },
             State::Engaged {
                 after,
                 walking,
+                work,
                 launched,
                 spawn,
             } => Self {
                 walking: Some(walking),
+                work: Some(work),
                 after: Some(after),
                 launched: Some(launched),
                 spawn: Some(spawn),
@@ -623,41 +631,34 @@ impl From<zetesis_stable::RegionWalkEngagement> for WorkerRecord {
 }
 
 /// The parallel walk's workers, under its candidate regions, with the JSON's
-/// keys: `engagement_delay_ns=never` for a delay whose deadline overflows. The
-/// queries the workers divided follow on their own line.
+/// keys: `engagement_work=never` for a walk that never engages. The queries
+/// the workers divided follow on their own line.
 fn region_workers(
     sink: &mut impl Write,
     workers: zetesis_stable::RegionWorkerStatistics,
 ) -> io::Result<()> {
     let record = WorkerRecord::from(workers.engagement);
+    let threshold = workers
+        .engagement_work
+        .map_or_else(|| "never".to_owned(), |work| work.to_string());
     write!(
         sink,
-        "    workers: configured={}; engagement_delay_ns=",
-        workers.configured
-    )?;
-    match workers.engagement_delay {
-        Some(delay) => write!(sink, "{}", delay.as_nanos())?,
-        None => write!(sink, "never")?,
-    }
-    write!(
-        sink,
-        "; engagement={}",
+        "    workers: configured={}; engagement_work={threshold}; engagement={}",
+        workers.configured,
         workers.engagement.label().replace('_', " ")
     )?;
-    if let Some(elapsed) = record.elapsed {
-        write!(sink, "; elapsed_ns={}", elapsed.as_nanos())?;
-    }
-    if let Some(after) = record.after {
-        write!(sink, "; engaged_after_ns={}", after.as_nanos())?;
-    }
-    if let Some(walking) = record.walking {
-        write!(sink, "; walking_ns={}", walking.as_nanos())?;
-    }
-    if let Some(launched) = record.launched {
-        write!(sink, "; launched={launched}")?;
-    }
-    if let Some(spawn) = record.spawn {
-        write!(sink, "; spawn_ns={}", spawn.as_nanos())?;
+    let nanos = |duration: Duration| duration.as_nanos();
+    for (key, value) in [
+        ("elapsed_ns", record.elapsed.map(nanos)),
+        ("engaged_after_ns", record.after.map(nanos)),
+        ("walking_ns", record.walking.map(nanos)),
+        ("coordinator_work", record.work.map(u128::from)),
+        ("launched", record.launched.map(|launched| launched as u128)),
+        ("spawn_ns", record.spawn.map(nanos)),
+    ] {
+        if let Some(value) = value {
+            write!(sink, "; {key}={value}")?;
+        }
     }
     writeln!(sink)?;
     let division = workers.query_division;

@@ -21,4 +21,4 @@ states what is implemented and what is open, and lists the review items its next
 - [Grounding control cadence](grounding-control-cadence.md): observing cancellation and limits at the metered cadence
   of grounding's work account.
 - [Region-worker engagement](region-worker-engagement.md): a coordinator-first parallel region walk that starts its
-  workers once the walk outlasts their start (implemented), with its measurement protocol (open).
+  workers once the walk has charged the work their start costs (implemented), with its measurement protocol (open).

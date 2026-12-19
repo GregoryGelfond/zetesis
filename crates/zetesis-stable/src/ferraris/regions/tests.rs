@@ -1,7 +1,6 @@
 //! Exact subject ownership and build accounting for the shared original index.
 
 use std::num::NonZeroUsize;
-use std::time::Duration;
 
 use super::*;
 use crate::budget::LocalQuota;
@@ -170,7 +169,7 @@ fn enumeration(
         StableModels::with_region_producers(theory, workers, limits, Cancellation::default())
     } else {
         let engagement = if route == "coordinator" {
-            super::super::Engagement::After(Duration::MAX)
+            super::super::Engagement::Never
         } else {
             super::super::Engagement::Immediate
         };

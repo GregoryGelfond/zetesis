@@ -187,7 +187,7 @@ fn search(
         3 => StableModels::with_region_workers_engaging(
             original,
             workers,
-            super::super::Engagement::After(std::time::Duration::MAX),
+            super::super::Engagement::Never,
             limits,
             cancellation,
         ),

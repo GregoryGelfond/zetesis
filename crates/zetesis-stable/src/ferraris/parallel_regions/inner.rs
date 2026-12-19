@@ -2,16 +2,17 @@
 //!
 //! A worker decides a leaf's membership inline, as the scalar walk does. Before
 //! each narrowing its query asks whether to publish: on a worker, once the
-//! query has run for [`INNER_DELAY`] since its first narrowing while another
-//! worker waits idle at the frontier's gate (as [`QueryDivision`] says); on the
-//! coordinator, once the walk's engagement deadline has passed. A published
-//! query stops with the region it was about to narrow still pending and hands
-//! every pending region to the publisher's inner deque, each with its
-//! frozen-narrowing knowledge and the query's cell. Those regions and the ones
-//! the query visited partition its root, so serving every published region
-//! covers the query's tree. The publisher returns to its loop; any worker may
-//! serve the regions, and the leaf stays outstanding in the walk's count until
-//! the cell is decided. A refused allocation keeps the query inline.
+//! query has charged [`PUBLICATION_WORK`] since its first narrowing while
+//! another worker waits idle at the frontier's gate (as [`QueryDivision`]
+//! says); on the coordinator, once its charged work reaches the walk's
+//! engagement threshold. A published query stops with the region it was about
+//! to narrow still pending and hands every pending region to the publisher's
+//! inner deque, each with its frozen-narrowing knowledge and the query's cell.
+//! Those regions and the ones the query visited partition its root, so serving
+//! every published region covers the query's tree. The publisher returns to its
+//! loop; any worker may serve the regions, and the leaf stays outstanding in
+//! the walk's count until the cell is decided. A refused allocation keeps the
+//! query inline.
 //!
 //! The cell owns the query's subject, a copy of the candidate's node truth and
 //! the candidate, and counts the query's live regions, queued or in hand. The
@@ -50,13 +51,12 @@
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
-use std::time::{Duration, Instant};
 
 use zetesis_algebra::{region::Entry, walk::Walk};
 use zetesis_ferraris::{FrozenPreparation, Interpretation};
 
 use super::{
-    ENGAGEMENT_COST_PER_WORKER, Live, QueryDivision, Shared, Taken, WorkerReport, Workspaces,
+    ENGAGEMENT_WORK_PER_WORKER, Live, QueryDivision, Shared, Taken, WorkerReport, Workspaces,
     publish_timings,
 };
 use crate::budget::{Budget, WorkLease};
@@ -72,12 +72,13 @@ use crate::{Incomplete, SearchPhaseTimings};
 #[cfg(test)]
 mod tests;
 
-/// How long a worker's query runs, from its first narrowing, before it may
-/// publish to an idle worker: the measured cost of engaging one worker.
-/// Publishing copies the candidate's node truth and atoms and moves at most
-/// `|M| + 1` pending regions, less than a thread's start, so a query that has
-/// run this long has spent more than its publication costs.
-pub(super) const INNER_DELAY: Duration = ENGAGEMENT_COST_PER_WORKER;
+/// The search work a worker's query charges, from its first narrowing,
+/// before it may publish to an idle worker: one worker's engagement work,
+/// about a thread's start at the walk's calibrated rate. Publishing copies the
+/// candidate's node truth and atoms and moves at most `|M| + 1` pending
+/// regions, less than a thread's start, so a query that has charged this much
+/// has spent about as much as its publication costs, or more.
+pub(super) const PUBLICATION_WORK: u64 = ENGAGEMENT_WORK_PER_WORKER;
 
 /// One candidate's published proper-subset query: what any worker needs to
 /// narrow its regions, and the count that decides it.
@@ -335,11 +336,11 @@ pub(super) enum Timing<'p> {
     Inline,
     /// A worker, as the walk's division says.
     Worker,
-    /// The coordinator, once its engagement deadline has passed, as `passed`
-    /// reads it.
+    /// The coordinator, once its pull's charged work reaches the engagement
+    /// threshold, `remaining` beyond its earlier pulls, as `reached` reads it.
     Coordinator {
-        deadline: Instant,
-        passed: &'p mut dyn FnMut(Instant) -> bool,
+        remaining: u64,
+        reached: &'p mut dyn FnMut(u64, u64) -> bool,
     },
 }
 
@@ -348,8 +349,10 @@ pub(super) struct WalkPublication<'s, 'p> {
     shared: &'s Shared,
     index: usize,
     timing: Timing<'p>,
-    /// When the query first asked, before its first narrowing.
-    started: Option<Instant>,
+    /// The party's charged work at which a worker's query may publish: its
+    /// work at the query's first ask, before its first narrowing, plus
+    /// [`PUBLICATION_WORK`].
+    due_at: Option<u64>,
 }
 
 impl<'s, 'p> WalkPublication<'s, 'p> {
@@ -358,7 +361,7 @@ impl<'s, 'p> WalkPublication<'s, 'p> {
             shared,
             index,
             timing,
-            started: None,
+            due_at: None,
         }
     }
 }
@@ -366,24 +369,27 @@ impl<'s, 'p> WalkPublication<'s, 'p> {
 impl Publication for WalkPublication<'_, '_> {
     type Receipt = ();
 
-    fn due(&mut self) -> bool {
+    fn due(&mut self, charged: u64) -> bool {
         match &mut self.timing {
             Timing::Inline => false,
-            Timing::Coordinator { deadline, passed } => passed(*deadline),
+            Timing::Coordinator { remaining, reached } => reached(charged, *remaining),
             Timing::Worker => match self.shared.division {
                 QueryDivision::Never => false,
                 QueryDivision::Immediate => true,
                 QueryDivision::WhenIdle => {
-                    let started = *self.started.get_or_insert_with(Instant::now);
+                    let due_at = *self
+                        .due_at
+                        .get_or_insert_with(|| charged.saturating_add(PUBLICATION_WORK));
                     // The idle count is read without the gate: a stale read
                     // only moves the publication by a narrowing.
-                    self.shared
-                        .frontier
-                        .termination
-                        .idle_waiters
-                        .load(Ordering::Relaxed)
-                        != 0
-                        && started.elapsed() >= INNER_DELAY
+                    charged >= due_at
+                        && self
+                            .shared
+                            .frontier
+                            .termination
+                            .idle_waiters
+                            .load(Ordering::Relaxed)
+                            != 0
                 }
             },
         }
