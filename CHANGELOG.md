@@ -106,7 +106,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   `p(X) :- X=-2147483647-1..-2147483647-1, Y=-1..-1, Z=-2..-2, X\Y=0, X\Z=0.`
   derived `p(-2147483648)`, as clingo does.
   `zetesis_algebra::Template::remainder_may_overflow` says whether the
-  domains of a template may give a remainder test that pair.
+  domains of a template may give a remainder test that pair. A rule that
+  also has a comparison false for those values is to be admitted (rule 3),
+  but its admission still follows the binding plan's choice of producer, so
+  the side of an equality can decide it, a defect the ruling names.
 
 ## 0.9.0 — 2026-11-30
 

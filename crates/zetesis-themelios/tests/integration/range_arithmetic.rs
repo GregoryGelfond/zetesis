@@ -4,8 +4,10 @@
 //! lies in its own range and meets every other equality on it, and
 //! equalities that could produce each other's variables keep their rows. A
 //! remainder of the least integer by -1 overflows wherever it is met, so a
-//! program with a rule that meets it is refused, as written and renamed
-//! alike; clingo gives that remainder the value 0.
+//! program with a rule that meets it is refused, as the rules below are
+//! written and renamed; clingo gives that remainder the value 0. A rule with
+//! a comparison false for those values is to be admitted instead (ruling
+//! 0019, rule 3), which the binding plan does not yet ensure.
 
 use std::collections::BTreeSet;
 
