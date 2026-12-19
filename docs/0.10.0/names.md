@@ -1,0 +1,199 @@
+# 0.10.0 names: the table, the method and the order of work
+
+This is the working document of [ruling 0020](../rulings/0020-names-levels-and-the-literature.md). The ruling
+states the rules; this page holds the list they apply to, and it changes as names are settled. It adds to the
+0.10.0 work of [ruling 0012](../rulings/0012-cleanup-and-optimization.md): the cleanup pass now has a
+vocabulary to clean toward.
+
+A row's **state** is one of:
+
+- **decided**: the owner decided it;
+- **preferred**: the owner stated a preference; it is the name of record and becomes decided when ruling 0020
+  is confirmed;
+- **proposed**: a candidate that was not yet discussed with the owner;
+- **open**: no candidate is good enough yet.
+
+"Ours" in the source column marks a term this project introduces (ruling 0020, rule 2).
+
+## The search
+
+> Close the partial interpretation under the program. If it is inconsistent, it has no answer set. If it is
+> total, verify that it is an answer set. Otherwise choose an open atom and do the same for both refinements.
+
+Every name in the first three tables is a word of this sentence or of its proof.
+
+## The partial interpretation
+
+Source for the object and its order: Van Gelder, Ross and Schlipf (1991), Definitions 2.4 and 2.6. A partial
+interpretation is a consistent set of literals; it is total when it contains every atom or its negation; the
+order is inclusion.
+
+| Old (`zetesis-algebra`, `region.rs`) | New | State | Note |
+| --- | --- | --- | --- |
+| `Region` | `PartialInterpretation` | decided | `PartialModel` only for one proved to satisfy the program |
+| `all_open(n)`, `try_all_open` | `new(n)`, `try_new`, `try_new_with` | preferred | a constructor is a noun or `new` |
+| `hold(a)`, `cut(a)` | `assign(a, true)`, `assign(a, false)` | preferred | an assertion; it never overwrites: the result extends the input or is inconsistent |
+| `decision(a)` | `value(a)` | preferred | the one primitive query; three values |
+| `is_held`, `is_cut` | `is_true`, `is_false` | preferred | |
+| `is_open` | `is_undefined` | decided | |
+| `held()`, `open()`, `decided()` | sets by comprehension from `value` | preferred | named only where a caller needs the set |
+| `split(a)` | `choose(a)` | preferred | gives the two refinements |
+| `len`, `is_empty` | `atom_count`; `is_empty` removed or renamed | proposed | they count atoms, not assigned values |
+| `highest_open` | `next_atom` or a name of the order of choices | open | level I heuristic |
+| `Entry<S>` | `Pending<S>` | preferred | produced, not yet processed; may become private |
+| `prefer`, `defer`, `take_deferred`, `split_atom`, `with_held_first` | `SearchOrder` | open | the owner's word for the group; its shape is to be settled from the code |
+| `mask_words`, `open_word`, `decision_words`, `snapshot_decided`, `retained_bytes` | kept, with *open* and *decided* replaced | proposed | level I names |
+| (none) | *extends*, *refinement*, *total* | decided | ours for *extends* and *refinement*; *total* is the source's word |
+
+## The closure
+
+| Old | New | State | Note |
+| --- | --- | --- | --- |
+| narrowing (the operation) | closure | preferred | owed: extensive, monotone, idempotent, proved for consistent pairs |
+| `Narrowing` (the outcome) | open | open | `Closure` was proposed; a type named for an operation's result needs a noun |
+| `Narrowing::Refuted` | `Inconsistent` | preferred | |
+| `Narrowing::Fixed { changed }` | `Closed { refined }` | proposed | *closed* is a property here, not a type |
+| `Subject` (Lean), the subject of a pass | `RefinementOperator` | preferred | owed for each: it loses no member of the family sought |
+| `SubjectStep` | `RefinementOutcome` | preferred | `Unchanged`, `Refined`, `Inconsistent` |
+| `joint` (Lean) | `closure` | proposed | the least common fixed point that extends the input |
+
+## The search and what it seeks
+
+| Old (`walk.rs`, `class.rs`) | New | State | Note |
+| --- | --- | --- | --- |
+| `Walk` | `Search` | decided | |
+| `Visit` | `Candidate` | preferred | total, not yet verified |
+| `Step::Refuted`, `Leaf`, `Split(a)` | `Inconsistent`, `Total`, `Choose(a)` | preferred | |
+| `inspect` | `classify` or `next_step` | proposed | |
+| `Counting`, `Step::Counted`, `Visit::Counted` | removed | decided | ruling 0020, rule 9 |
+| `RegionStatistics` and its fields | `SearchStatistics`; fields follow the rows above | proposed | `splits_since` counts more than choices: see the faults below |
+| `with_narrowed_root` | `with_closed_root` | proposed | |
+| `Class` | `Family` | preferred | a family of interpretations given by a property |
+| `AnswerSetsSought` | `AnswerSets` | preferred | |
+| `Countermodels`, `Countermodel` | `Counterexamples`, `Counterexample` | decided | a candidate is refuted by a counterexample |
+
+## A rule and a program
+
+Sources: Gelfond and Lifschitz (1988, 1991) for normal rules and for literals with strong negation; Lifschitz,
+Tang and Turner (1999) for nested expressions.
+
+| Old | New | State | Note |
+| --- | --- | --- | --- |
+| the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`, `NestedRule`; `Formula` | decided | each comment says what the name denotes |
+| (none) | `NonDisjunctive` | decided | the class of programs |
+| `positive`; `gate_false`, `gateFalse`, `negative`; `gate_true`, `gateTrue`, `doubleNegative` | `PositiveBody`, `NegativeBody`, `NestedBody` | decided | `NestedBody` is ours |
+| `-p` as a second atom | `Literal` at level T; the second atom at level I, with a bridge | decided | |
+| (none) | `ExtendedLiteral`: a literal, or a literal under `not` | decided | a public source is owed |
+| the role of `filter` | `extensional` | preferred | the field's shape is open |
+| `Neg` (Lean, Ferraris) | `dneg` | proposed | default negation |
+| `Body` (Lean) | a name that says "the positive body holds in X" | open | |
+| `Stable` (Lean) | `AnswerSet` | proposed | last, on its own branch |
+| `FrozenReduct` | `Reduct` (the notion), `FerrarisReduct` (this one) | preferred | a trait only when a second reduct exists |
+| `FrozenSubject`, `FrozenPositive…`, `FrozenPreparation…` | open | open | the next group to bring to the owner |
+| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; the identifier for "atoms under default negation" is open |
+
+## Relational operators and reductions
+
+| Old (`operators.rs`, `reduction.rs`) | New | State | Note |
+| --- | --- | --- | --- |
+| `join` | `equijoin` | preferred | |
+| `project` | `head_projection` | preferred | a generalized projection |
+| `least` | `least_fixed_point` | preferred | monotonicity is a stated premise and a Lean lemma |
+| `union`, `filter` | kept | preferred | each contract says rows with duplicates, or sets |
+| `bind`, `rows` | open | open | see the faults below: the Rust and the Lean `Bind` are different operations |
+| `All`, `Any`, `CheckedSum`, `Minimum`, `Reduction`, `Verdict` | kept | decided for `All`, `Any`; proposed for the rest | |
+
+## What leaves the algebra
+
+`Meter`, `Quota`, `Reservation`, `Refusal`, `Stop`, `LocalQuota`, `Cancellation`, `Pool`, `spawn`, `live`,
+`peak`, `pending`, `surrender`. The owner agreed that they do not belong in the algebra and that their names
+may differ by backend. Proposed: a small common contract for work and stopping stays where every backend can
+state it, and each backend owns its mechanisms and their names. **Open**: where the contract lives.
+
+## The public interface and the command line
+
+A first census of the public names of every crate found these with the most effect on a reader. All are
+**proposed**; none was discussed with the owner.
+
+| Old | New | Why |
+| --- | --- | --- |
+| `zetesis_core::Model` | `Interpretation` | construction establishes no modelhood |
+| `SessionModel` (alias) | removed in favor of `AnswerSet` | it names a checked member |
+| `Literal::holds` (`zetesis-solve`, query) | `Literal::atom` | it constructs a literal; it asks no question |
+| `Completion` (`zetesis-solve`) | `SearchTermination` | rule 5 reserves *completion*; only exhaustion establishes coverage |
+
+The census is partial: it marked 163 of about 5,300 Rust entries and 67 of 1,486 Lean declarations. The rest
+is owed before the public interface is called aligned.
+
+## Method
+
+1. **Only the word changes.** Rename in place, in one branch per group, with the Lean, the manual and the
+   statistics labels in the same branch. A client outside the group may keep the old name through an alias
+   for the length of the work; no alias is released.
+2. **The shape changes** (a real type for a literal, the body as three parts, the reduct as a transformation).
+   Write the new definition beside the old one at level T, prove the bridge, move users one at a time, remove
+   the old one when its last user is gone.
+3. The algebra is not forked. Its operations, names and laws with their Lean are settled together, before the
+   backends are reworked.
+4. Every renamed public item gets its entry in [api-changes.md](api-changes.md).
+5. A theorem of the literature enters the list of results only after it was read in its paper (rule 10).
+
+## Order of work
+
+1. The fault in the row binder (below, fault 1): a wrong answer comes before any rename.
+2. Removal of the counted visit.
+3. The glossary page, with the terms of this page and the reserved words.
+4. The algebra's contract: the renames of the first three tables, with the laws owed, the Lean beside them.
+5. The rule and the program at level T, with the bridge; the tight chapter restated on the ladder of rule
+   forms; Fages's theorem as the first entry of the list of results.
+6. The reduct group and the retirement of *frozen*.
+7. The census of public names completed; the public interface and the command line aligned.
+8. `Stable` to `AnswerSet` in the Lean, last.
+
+Engagement of workers, the well-founded model as a first pass and the bench's later steps run beside this
+order; they are not part of it.
+
+## Laws owed
+
+| Operation | Law | Where it is owed |
+| --- | --- | --- |
+| closure | extensive, monotone, idempotent, on consistent pairs | Lean, and a property test |
+| each `RefinementOperator` | it removes no member of the family sought | Lean, per operator |
+| `assign` | the result extends the input or is inconsistent | Lean, and a property test |
+| `least_fixed_point` | the least fixed point exists when the step is monotone | Lean lemma; the premise in the Rust contract |
+| the generating schedule of the binder | it returns the rows of the filter-only schedule | a property test (fault 1) |
+| a bridge | the level I object denotes the level T object, and operations agree | Lean |
+
+## Faults found while the names were read
+
+Reading every name against its definition showed places where the code, the Lean and the manual disagree.
+Each is to be corrected in the branch that touches it, or on its own. Fault 1 was reproduced with the
+program shown. Faults 2 to 9 were found by reading and are confirmed against the code in the branch that
+corrects them.
+
+1. **Wrong answer.** Under the generating schedule the binder does not test the declared range of a slot that
+   a sum or product generates. `p(X,Y,Z) :- X=1..2, Y=1..2, Z=0..2, X+Y=Z.` has the one atom `p(1,1,2)`; the
+   solver derived four. The 0.9.0 release has the fault. It is corrected on its own branch, test first.
+2. `bind` takes a `support` argument that the CPU implementation ignores; every caller passes an empty set.
+   The Lean `Lifted.Bind` depends on the set of atoms; the Rust operation is a fusion of row generation and
+   residual filtering. One of the two descriptions must change.
+3. The manual's execution chapter describes the removed counted-interval route in the present tense; the
+   Lean's `FormulaRegions` introduction describes a clause search that is no longer the candidate producer.
+4. The vocabulary page names six identifiers that do not exist in the code.
+5. The semantics chapter says learned rows have one family and one source; the code has two families and
+   three sources, and that decides where a row may be reused.
+6. `LeafRefinement` says a row of the specialized search flows back to the ledger; the code keeps it in a
+   local cache.
+7. The `zetesis-ferraris` README omits the shifted producers of a disjunctive head.
+8. `splits_since` counts a deferral and a refused copy as a split; the search's termination comment claims
+   that every pushed entry has one more decided atom, which a deferral does not.
+9. The retention window's comment suggests that the newest entry lies outside the window; the code counts it
+   inside.
+
+## Stop rules
+
+- A group of names is brought to the owner once. It is reopened only for a new fact.
+- A departure from the literature's form that Lean's idiom or the implementation forces is written in the
+  glossary with its reason, and left.
+- A rename that cannot keep the whole gate green in one branch is split, not forced.
+- The census is finished when every public name has a mark, not when every name is changed.

@@ -82,3 +82,9 @@ and how it lands.
 | [0012](0012-cleanup-and-optimization.md) | The 0.10.0 cleanup and optimization pass | Accepted | Stage B only |
 | [0013](0013-krml-consumer.md) | KRML as a consumer | Accepted | No |
 | [0014](0014-rulings-check.md) | Shared ruling-card check: standalone repo | Accepted | No |
+| [0015](0015-output-and-receipt-identity.md) | What stays identical: answers, printing, order and receipts | Proposed | No |
+| [0016](0016-rust-api-clean-break.md) | Rust API breaks in 0.10.0: deprecate first or clean break | Proposed | No |
+| [0017](0017-corpus-index-and-linden-import.md) | The corpus index before Stage B, and a curated linden import | Proposed | No |
+| [0018](0018-an-asp-corpus-in-kr-domains-form.md) | An ASP corpus, filed by problem, complete before the 0.10.0 solver work | Confirmed | Measurement interfaces only |
+| [0019](0019-arithmetic-failures-in-a-rule.md) | An arithmetic failure in a rule: omit what has no value, refuse what cannot be held | Confirmed | No |
+| [0020](0020-names-levels-and-the-literature.md) | Names are words of the theory; two levels joined by proofs | Proposed | In 0.10.0 only |
