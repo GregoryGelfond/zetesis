@@ -12,10 +12,8 @@
 //! is already in the snapshot, is not this rule's head, and holds only
 //! integers is a complete lower-stratum domain (Guerin's `num(X)` form):
 //! nothing is narrowed without those complete bounds, so the compiler
-//! declines a missing or growing (recursive) domain. It also declines a rule
-//! whose remainder may divide `i32::MIN` by `-1`: the operators drop a row on
-//! which a test overflows, while a reached overflow refuses the program.
-//! Rules the compiler declines keep the Join cursor.
+//! declines a missing or growing (recursive) domain. Rules the compiler
+//! declines keep the Join cursor.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -269,12 +267,6 @@ pub(crate) fn compile(
         }
     }
     if !saw_domain {
-        return Ok(None);
-    }
-    // The operators retain no row whose remainder overflows, but a reached
-    // overflow refuses the program (ruling 0019, rule 1), so a template that
-    // may divide i32::MIN by -1 keeps the Join cursor, which refuses it there.
-    if template.remainder_may_overflow() {
         return Ok(None);
     }
     let template = template.with_head_slots(&(0..width).collect::<Vec<_>>());

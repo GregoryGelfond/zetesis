@@ -89,9 +89,8 @@ Notable changes by release. Versions follow Semantic Versioning.
   where it lies in every domain declared for the slot, so where the domains
   bind every slot, each through a range, a fact column or a dependent range
   bounded by a slot so bound, it retains the rows of `Schedule::FilterOnly`.
-  A remainder by `-1` is 0 for every dividend, `i32::MIN` included, as only
-  the quotient overflows there, so a remainder test by `-1` accepts every
-  row under both schedules.
+  A remainder test by `-1` accepts every row under both schedules,
+  `i32::MIN` included.
   A fact column with a repeated value gives a row once for each occurrence,
   whichever domain binds the slot; before, a row was retained once where a
   range bound the slot, and where a test produced the slot the number of

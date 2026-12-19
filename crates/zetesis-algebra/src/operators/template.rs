@@ -399,43 +399,6 @@ impl Template {
         self
     }
 
-    /// Whether a row of the template's domains may give a remainder test the
-    /// dividend `i32::MIN` and the divisor `-1`, a remainder that overflows.
-    ///
-    /// [`super::rows`] retains no row on which a test overflows, as it
-    /// retains none on which a test is undefined. A caller that must refuse
-    /// an overflow where it meets one, rather than drop its row, keeps a
-    /// template for which this holds off that path. The answer errs only
-    /// toward `true`: a dependent range is read by its lower bound alone, as
-    /// its upper bound varies with the row, and a slot without a domain may
-    /// take any value.
-    #[must_use]
-    pub fn remainder_may_overflow(&self) -> bool {
-        self.arithmetic.iter().any(|&test| {
-            matches!(test, Arithmetic::RemainderZero { dividend, divisor }
-                if self.may_take(dividend, i32::MIN) && self.may_take(divisor, -1))
-        })
-    }
-
-    /// Whether every domain declared for `slot` may hold `value`, reading a
-    /// dependent range by its lower bound alone.
-    fn may_take(&self, slot: usize, value: i32) -> bool {
-        self.ranges
-            .iter()
-            .filter(|range| range.slot == slot)
-            .all(|range| (range.lo..=range.hi).contains(&value))
-            && self
-                .facts
-                .iter()
-                .filter(|fact| fact.slot == slot)
-                .all(|fact| fact.values.contains(&value))
-            && self
-                .dependent
-                .iter()
-                .filter(|range| range.slot == slot)
-                .all(|range| range.lo <= value)
-    }
-
     fn with_rel(mut self, left: Term, relation: Rel, right: Term) -> Result<Self, TemplateError> {
         self.check_term(left)?;
         self.check_term(right)?;
