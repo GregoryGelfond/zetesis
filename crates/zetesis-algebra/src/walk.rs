@@ -170,7 +170,6 @@ impl<S> Walk<S> {
     pub fn with_narrowed_root(root: Entry<S>) -> Self {
         Self {
             narrowed_root: true,
-            recompute: None,
             ..Self::with_entry(root)
         }
     }

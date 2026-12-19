@@ -10,7 +10,7 @@ use zetesis_algebra::region::Entry;
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
     region::{Narrowing, Region},
-    walk::{Visit, Walk},
+    walk::{RegionStatistics, Visit, Walk},
 };
 
 /// Every visit of a traversal, with a narrowing that never decides anything.
@@ -436,6 +436,37 @@ fn a_refuted_region_is_skipped_with_its_whole_subtree() {
     assert_eq!(statistics.leaves, 4);
     // The root, its two children, and the cut child's subtree of six.
     assert_eq!(statistics.regions, 1 + 2 + 6);
+}
+
+#[test]
+fn splits_since_counts_the_splits_after_its_snapshot() {
+    // Narrowing refutes a region that decides atoms 1 and 2 alike. Before
+    // the first leaf, {1}, three regions split and the one cutting 1 and 2
+    // is refuted; after it two more split, three leaves follow and the one
+    // holding 1 and 2 is refuted. Splits, refutations and leaves all occur
+    // on both sides of the snapshot.
+    let narrow = |entry: &mut Entry<()>| {
+        let region = &entry.region;
+        let alike =
+            (region.is_cut(1) && region.is_cut(2)) || (region.is_held(1) && region.is_held(2));
+        Ok::<_, Stop>(if alike {
+            Narrowing::Refuted
+        } else {
+            Narrowing::Fixed { changed: false }
+        })
+    };
+    let mut traversal = Walk::new(Region::all_open(3));
+    assert!(traversal.next(narrow).unwrap().is_some());
+    let before = traversal.statistics();
+    assert_eq!(
+        (before.regions, before.refuted, before.leaves),
+        (5, 1, 1),
+        "three splits, a refutation and a leaf precede the snapshot"
+    );
+    while traversal.next(narrow).unwrap().is_some() {}
+    let after = traversal.statistics();
+    assert_eq!(after.splits_since(before), 2);
+    assert_eq!(after.splits_since(RegionStatistics::default()), 5);
 }
 
 #[test]
