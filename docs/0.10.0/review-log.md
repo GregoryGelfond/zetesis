@@ -1150,3 +1150,21 @@ Review counts for this branch: 334 caught, 3 slipped so far.
 - No third review. The 21 findings are counted as caught.
 
 Review counts for this branch: 355 caught, 3 slipped so far.
+
+## 31. `perf/clingo6-lessons/wp-09-elenctic-floor`
+
+- `validation/elenctic-version` is a floor: the oracle gate and the
+  contract test admit that release and each later release of the same
+  major version, and refuse a later major version and text that is not a
+  release.
+- One review, of `40f3a8d46`: 1 P2 and 1 P3. No must-fix, so no re-review.
+- P2, a successful oracle run recorded clingo's report only, so with a
+  floor the run no longer said which elenctic judged the contracts: fixed
+  in `21ba6fe37`; the run directory holds elenctic's report.
+- P3, the gate refused a floor file with a blank after the release and
+  the contract test admitted it: fixed in `cb4e80cbf`; both readers take
+  one release followed by at most one newline, and both are tested on the
+  same nine texts.
+- The two findings are counted as caught.
+
+Review counts for this branch: 357 caught, 3 slipped so far.

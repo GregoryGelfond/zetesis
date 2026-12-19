@@ -116,27 +116,77 @@ if [ "$mode" = oracle ] || [ "$mode" = full ]; then
         printf 'Oracle checks require clingo %s; found %s\n' "$pinned_clingo" "$oracle_version" >&2
         exit 2
     fi
-    # elenctic, the contract oracle, must be the pinned release over the
-    # pinned clingo.
+    # Succeed when $1 is a release MAJOR.MINOR.PATCH: three numbers of at
+    # most 18 decimal digits, joined by dots. The shell's signed 64-bit
+    # integers hold every number of 18 digits but not every one of 19.
+    is_release() (
+        case "$1" in
+            # Another character, a dot at either end, an empty number or a
+            # fourth number.
+            *[!0-9.]* | .* | *. | *..* | *.*.*.*) exit 1 ;;
+            *.*.*) ;;
+            *) exit 1 ;;
+        esac
+        IFS=.
+        for number in $1; do
+            [ "${#number}" -le 18 ] || exit 1
+        done
+    )
+    # Succeed when the floor $1 admits the release $2: a release of the
+    # floor's major version whose minor and then patch numbers, compared as
+    # integers, put it at or after the floor.
+    floor_admits() (
+        is_release "$1" && is_release "$2" || exit 1
+        IFS=.
+        # The floor's three numbers become $1 to $3, the release's $4 to $6.
+        set -- $1 $2
+        [ "$4" -eq "$1" ] || exit 1
+        if [ "$5" -eq "$2" ]; then
+            [ "$6" -ge "$3" ]
+        else
+            [ "$5" -gt "$2" ]
+        fi
+    )
+    # elenctic, the contract oracle, must be a release its floor admits, over
+    # the pinned clingo.
     elenctic_version=$(PYTHONDONTWRITEBYTECODE=1 elenctic version) || {
         printf '%s\n' 'Oracle checks require elenctic on PATH.' >&2
         exit 2
     }
-    pinned_elenctic=$(cat -- "$repo_dir/validation/elenctic-version") || {
+    # The floor file holds one release, followed by at most one newline. A
+    # command substitution drops every final newline, so x marks the end.
+    elenctic_floor=$(cat -- "$repo_dir/validation/elenctic-version" && printf x) || {
         printf '%s\n' 'Oracle checks cannot read validation/elenctic-version.' >&2
         exit 2
     }
+    newline='
+'
+    elenctic_floor=${elenctic_floor%x}
+    elenctic_floor=${elenctic_floor%"$newline"}
+    if ! is_release "$elenctic_floor"; then
+        printf "Oracle checks require a release MAJOR.MINOR.PATCH in validation/elenctic-version; found '%s'\n" \
+            "$elenctic_floor" >&2
+        exit 2
+    fi
+    # The word after elenctic's name, when the report names the pinned clingo
+    # as the one elenctic embeds; otherwise nothing, which no floor admits.
     case "$elenctic_version" in
-        "elenctic $pinned_elenctic "*"clingo $pinned_clingo "*) ;;
-        *)
-            printf 'Oracle checks require elenctic %s with clingo %s; found %s\n' \
-                "$pinned_elenctic" "$pinned_clingo" "$elenctic_version" >&2
-            exit 2 ;;
+        "elenctic "*"clingo $pinned_clingo "*)
+            elenctic_release=${elenctic_version#elenctic }
+            elenctic_release=${elenctic_release%% *} ;;
+        *) elenctic_release= ;;
     esac
+    if ! floor_admits "$elenctic_floor" "$elenctic_release"; then
+        printf 'Oracle checks require elenctic %s or a later %s.x release, with clingo %s; found %s\n' \
+            "$elenctic_floor" "${elenctic_floor%%.*}" "$pinned_clingo" "$elenctic_version" >&2
+        exit 2
+    fi
     mkdir -p -- target/oracle-checks
     oracle_records=$(mktemp -d "$repo_dir/target/oracle-checks/run.XXXXXXXX")
     printf '%s\n' "$CLINGO" > "$oracle_records/executable.txt"
     printf '%s\n' "$oracle_version" > "$oracle_records/version.txt"
+    # The floor admits more than one release: record the one that judges.
+    printf '%s\n' "$elenctic_version" > "$oracle_records/elenctic-version.txt"
     printf '%s\n' incomplete > "$oracle_records/status.txt"
     oracle_index=0
     oracle_first_failure=0

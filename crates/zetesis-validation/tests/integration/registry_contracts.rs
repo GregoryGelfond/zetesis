@@ -7,6 +7,8 @@ use serde_json::Value;
 use zetesis_test_support::repository;
 use zetesis_validation::corpus_index;
 
+use crate::support::elenctic::{parse_floor_file, reported_release};
+
 /// Programs whose search elenctic may not finish, each with the reason. Each
 /// is still run: it passes, or every claim it leaves undecided was cut at the
 /// time limit. A claim that fails, or a program that does not load, fails the
@@ -38,18 +40,26 @@ fn pinned(tool: &str) -> String {
 }
 
 #[test]
-// The pins in `validation/` name the releases; the test checks them.
+// `validation/` pins clingo and sets elenctic's floor; the test checks both.
 #[ignore = "requires elenctic: every live program's contract holds"]
 fn every_live_contract_holds_under_elenctic() {
     let root = repository::root().canonicalize().unwrap();
-    let version = Command::new("elenctic").arg("version").output().unwrap();
+    let version = Command::new("elenctic")
+        .arg("version")
+        // elenctic is Python: keep its bytecode out of the installed package.
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .unwrap();
     let version = String::from_utf8(version.stdout).unwrap();
+    let floor_file = std::fs::read_to_string(root.join("validation/elenctic-version")).unwrap();
+    let floor = parse_floor_file(&floor_file).unwrap_or_else(|error| {
+        panic!("validation/elenctic-version holds {floor_file:?}: {error}")
+    });
+    let clingo = pinned("clingo");
     assert!(
-        version.starts_with(&format!("elenctic {} ", pinned("elenctic")))
-            && version.contains(&format!("clingo {} ", pinned("clingo"))),
-        "elenctic {} with clingo {} is required; found {version}",
-        pinned("elenctic"),
-        pinned("clingo"),
+        reported_release(&version, &clingo).is_some_and(|found| floor.admits(found)),
+        "elenctic {floor} or a later {}.x release, with clingo {clingo}, is required; found {version}",
+        floor.major(),
     );
     let index =
         corpus_index::parse(&std::fs::read(root.join(corpus_index::INDEX_PATH)).unwrap()).unwrap();
