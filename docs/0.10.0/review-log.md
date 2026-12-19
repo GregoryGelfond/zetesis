@@ -1182,3 +1182,27 @@ Review counts for this branch: 357 caught, 3 slipped so far.
 - The finding is counted as caught.
 
 Review counts for this branch: 358 caught, 3 slipped so far.
+
+## 33. `perf/clingo6-lessons/wp-08-glossary`
+
+- The manual gains a glossary: each term of answer set programming that
+  the manual, the code and the proof library use, with the source in which
+  its sense was read, and the project's own terms marked.
+- One review, of `7fefbbad9`: 8 P2 and 2 P3. No must-fix, so no re-review.
+- All ten fixed in `7aa04f859`.
+  - P2, six statements were wider than what is proved or defined: the
+    determining-set result holds for rules with at most one head atom; a
+    feasible set is tested against the constraints of the reduct; the
+    reduct of 1988 acts on ground instances; an inconsistent closure
+    includes a constraint forced true; the definition of 1991 gives
+    `p. -p.` an answer set that the solver does not return; inclusion of
+    the well-founded model in a stable model needs one representation on
+    both sides.
+  - P2, `not not L` and `L` differ under replacement in a rule, not in
+    truth value under one interpretation.
+  - P2, three links pointed outside the published manual.
+  - P3, tightness was given by its consequence and not by its condition;
+    the Rust path of `Region` did not resolve.
+- The ten findings are counted as caught.
+
+Review counts for this branch: 368 caught, 3 slipped so far.
