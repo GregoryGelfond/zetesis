@@ -71,6 +71,8 @@ apart. *Decisions* are the answers that confirm, approve or direct: the rename r
 names `NestedRule` and `NonDisjunctive`, the two definitions of a literal, the two levels, the use of the
 literature's results, the statement of the search, `Search`, `is_undefined`, the removal of the counted visit,
 `PartialInterpretation`, `Counterexamples` and its spelling, `NestedBody`, and the two cautions on clarity.
+On *feasible* the owner chose the word; that the constraints are tested on the closure is the library's
+existing definition, kept.
 *Preferences* are the answers of the form "I like": `PositiveBody` and `NegativeBody`, `new`, `Candidate`,
 `RefinementOperator` and `RefinementOutcome`, the relational operators' names, `Family`, `Reduct` with
 `FerrarisReduct`, `Pending`, `extensional`, `feasible`, `determining set`. The ruling records each preference
@@ -122,8 +124,8 @@ bits, a queue) stays an implementation name and is not dressed as a concept.
 
 The project may introduce a term. It does so once, in the glossary, with the words "a term of this project",
 its definition and the nearest term of the literature. The terms introduced so far are *nested literal* and
-`NestedBody`, *dneg-literal* (a literal under default negation), *feasible* (a fixed point that satisfies
-every constraint), *determining set*, *refinement* (a proper extension) and *pending*. The name *extends* for
+`NestedBody`, *dneg-literal* (a literal under default negation), *determining set*, *feasible* (said of a fixed point `z`
+of Γ restricted to a determining set: the closure Γ(`z`), not `z` itself, satisfies every constraint), *refinement* (a proper extension) and *pending*. The name *extends* for
 the order on partial interpretations is also the project's: the sources read call it inclusion, the knowledge
 order or the precision order.
 
@@ -144,9 +146,11 @@ states both effects. A family or set is named in the plural and its member in th
 
 - *satisfies* is the relation between an interpretation and a literal, a body, a rule or a program. No
   operation that changes a value is named with it.
-- *model* is used only where satisfaction is proved. A `PartialModel` is a partial interpretation proved to
-  satisfy the program; the well-founded model is the first case. The object of the search is a
-  `PartialInterpretation`.
+- *model* is used only where a guarantee is proved. The object of the search is a `PartialInterpretation`: it
+  carries no guarantee. `PartialModel` is kept for a partial interpretation with a proved one; the
+  well-founded model is the first case. Which guarantee the type certifies is open: the source's (it can be
+  extended to a total model) is weaker than the one a search can use (every answer set extends it), and the
+  type states the one it proves.
 - *completion* is Clark's completion and nothing else.
 - *closed* is a property of a partial interpretation, not a type.
 - *frozen* is retired as a word for a concept: it names no object of the theory. The interner's use of the
@@ -156,8 +160,11 @@ states both effects. A family or set is named in the plural and its member in th
 ### 6. Two levels joined by proofs
 
 *Level T* states the theory on real types: `Literal` (an atom or its strong negation), `ExtendedLiteral` (a
-literal, or a literal under `not`), a rule's body as `PositiveBody`, `NegativeBody` and `NestedBody`, the
-reduct as a transformation of a program, `AnswerSet`. *Level I* is the representation the implementation
+literal, or a literal under `not`), the body of a rule in the three-part form as `PositiveBody`,
+`NegativeBody` and `NestedBody`, the reduct as a transformation of a program, `AnswerSet`. The three parts
+describe a rule whose body is a conjunction of literals, each under no, one or two default negations. A rule
+with a nested expression in general (a disjunction in a body, a negation of a whole expression) keeps the
+structure of its expression unless a translation to the three-part form is proved. *Level I* is the representation the implementation
 needs: `-p` as a second atom with a consistency condition, lists and masks for sets. A *bridge* is a proved
 statement that a level I object denotes a level T object and that an operation on one is the operation on the
 other. The solver and its Lean are written at level T where that is sensible and at level I where it is truly
@@ -175,7 +182,7 @@ are these.
 | Rule forms, from the least general | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`, `NestedRule`; `Formula` for the general case | the taxonomy by `Producer` |
 | A program without disjunction in a head | `NonDisjunctive` | (new) |
 | The parts of a rule's body | `PositiveBody`, `NegativeBody`, `NestedBody` | `positive`, `gateFalse`, `gateTrue`; `doubleNegative` |
-| Atoms whose meaning is fixed outside the program | `extensional` | the role of `filter`; the field's shape is open |
+| A ground condition whose truth is fixed outside the program, such as a comparison of two terms | `extensional` | the role of `filter`; the field's shape is open |
 | The object of the search | `PartialInterpretation` | `Region` |
 | Its constructor | `new(n)`, `try_new` | `all_open` |
 | Its assertion | `assign(a, true)`, `assign(a, false)` | `hold`, `cut` |
@@ -195,9 +202,12 @@ are these.
 > Close the partial interpretation under the program. If it is inconsistent, it has no answer set. If it is
 > total, verify that it is an answer set. Otherwise choose an open atom and do the same for both refinements.
 
-This sentence is the specification of the search for the code, the Lean and the manual. Learning from
-conflicts, optimization and the division of a search among workers are each stated as a refinement of it that
-keeps its result, with the proof or the argument that it does.
+This sentence is the specification of the search for answer sets, for the code, the Lean and the manual. The
+same search serves a second family: the counterexamples to a candidate, which are the models of the
+candidate's reduct that are proper subsets of it. The general form reads "it has no member of the family
+sought" and "verify that it is a member of the family sought"; that wording is the implementer's. Learning
+from conflicts, optimization and the division of a search among workers are each stated as a refinement of
+the search that keeps its result, with the proof or the argument that it does.
 
 ### 9. The counted visit is removed
 
@@ -251,8 +261,9 @@ Breaking for callers of the 0.9.0 algebra and of every public item renamed, unde
 [0008](0008-preserve-0.9.0.md). The published 0.9.0 release, its tag and `release/0.9` are untouched. The
 renames land in 0.10.0 by the rule that governs its other removals and renames
 ([0012](0012-cleanup-and-optimization.md) rule 5, and [0016](0016-rust-api-clean-break.md) when confirmed).
-The command-line interface and its output keep their meaning; where a printed label changes,
-[0015](0015-output-and-receipt-identity.md) decides whether it may.
+The command-line interface and its output stay under 0008's contract. This ruling gives no permission to
+change a printed label or a JSON key: [0015](0015-output-and-receipt-identity.md) and 0016 are proposed and
+leave that question open, so each such change needs the owner's recorded approval.
 
 ## Implementation notes
 
@@ -269,6 +280,7 @@ The command-line interface and its output keep their meaning; where a printed la
 
 - The owner's confirmation of this ruling as drafted, which makes the preferences of the Decision decisions.
 - A public source for *extended literal* in the sense of the Decision's definition.
+- The guarantee that `PartialModel` certifies (rule 5).
 - The names still open in the table: the order of choices (`SearchOrder`, its shape), the closure's outcome,
   `bind` and `rows`, the group that leaves the algebra for the backends, and the identifier for "the atoms of
   a program under default negation".

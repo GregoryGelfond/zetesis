@@ -26,7 +26,10 @@ Every name in the first three tables is a word of this sentence or of its proof.
 
 Source for the object and its order: Van Gelder, Ross and Schlipf (1991), Definitions 2.4 and 2.6. A partial
 interpretation is a consistent set of literals; it is total when it contains every atom or its negation; the
-order is inclusion.
+order is inclusion. The negation of that definition is falsity, not strong negation: an atom is *false* in a
+partial interpretation when it is decided not to belong to the set sought. At level I the atoms of the search
+are the program's literals, so `p` and `-p` are two atoms, and `{p}. {-p}.` has the empty answer set as the
+total partial interpretation in which both are false. Assigning false to `p` never asserts `-p`.
 
 | Old (`zetesis-algebra`, `region.rs`) | New | State | Note |
 | --- | --- | --- | --- |
@@ -49,11 +52,11 @@ order is inclusion.
 
 | Old | New | State | Note |
 | --- | --- | --- | --- |
-| narrowing (the operation) | closure | preferred | owed: extensive, monotone, idempotent, proved for consistent pairs |
+| narrowing (the operation) | closure | preferred | laws owed: see the table of laws |
 | `Narrowing` (the outcome) | open | open | `Closure` was proposed; a type named for an operation's result needs a noun |
 | `Narrowing::Refuted` | `Inconsistent` | preferred | |
 | `Narrowing::Fixed { changed }` | `Closed { refined }` | proposed | *closed* is a property here, not a type |
-| `Subject` (Lean), the subject of a pass | `RefinementOperator` | preferred | owed for each: it loses no member of the family sought |
+| `Subject` (Lean), the subject of a pass | `RefinementOperator` | preferred | three laws owed for each: see the table of laws |
 | `SubjectStep` | `RefinementOutcome` | preferred | `Unchanged`, `Refined`, `Inconsistent` |
 | `joint` (Lean) | `closure` | proposed | the least common fixed point that extends the input |
 
@@ -81,16 +84,17 @@ Tang and Turner (1999) for nested expressions.
 | --- | --- | --- | --- |
 | the taxonomy by `Producer` | `DefiniteClause`, `HornClause`, `NormalRule`, `ChoiceRule`, `NestedRule`; `Formula` | decided | each comment says what the name denotes |
 | (none) | `NonDisjunctive` | decided | the class of programs |
-| `positive`; `gate_false`, `gateFalse`, `negative`; `gate_true`, `gateTrue`, `doubleNegative` | `PositiveBody`, `NegativeBody`, `NestedBody` | decided | `NestedBody` is ours |
+| `positive`; `gate_false`, `gateFalse`, `negative` | `PositiveBody`, `NegativeBody` | preferred | the three parts describe a body that is a conjunction of literals; a general nested expression keeps its structure |
+| `gate_true`, `gateTrue`, `doubleNegative` | `NestedBody` | decided | ours |
 | `-p` as a second atom | `Literal` at level T; the second atom at level I, with a bridge | decided | |
 | (none) | `ExtendedLiteral`: a literal, or a literal under `not` | decided | a public source is owed |
-| the role of `filter` | `extensional` | preferred | the field's shape is open |
+| the role of `filter` | `extensional` | preferred | a ground condition whose truth is fixed outside the program; the field's shape is open |
 | `Neg` (Lean, Ferraris) | `dneg` | proposed | default negation |
 | `Body` (Lean) | a name that says "the positive body holds in X" | open | |
 | `Stable` (Lean) | `AnswerSet` | proposed | last, on its own branch |
 | `FrozenReduct` | `Reduct` (the notion), `FerrarisReduct` (this one) | preferred | a trait only when a second reduct exists |
 | `FrozenSubject`, `FrozenPositive…`, `FrozenPreparation…` | open | open | the next group to bring to the owner |
-| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; the identifier for "atoms under default negation" is open |
+| seed, carrier, `Accept`, `NegatesWithin` | *determining set*; *feasible* fixed point of Γ restricted to it | preferred | ours; feasibility tests the constraints on the closure Γ(`z`), as `Accept` does; the identifier for "atoms under default negation" is open |
 
 ## Relational operators and reductions
 
@@ -128,8 +132,9 @@ is owed before the public interface is called aligned.
 ## Method
 
 1. **Only the word changes.** Rename in place, in one branch per group, with the Lean, the manual and the
-   statistics labels in the same branch. A client outside the group may keep the old name through an alias
-   for the length of the work; no alias is released.
+   statistics names in the same branch. A printed label or a JSON key is not renamed without the owner's
+   recorded approval (ruling 0020, 0.9.0 compatibility). A client outside the group may keep the old name
+   through an alias for the length of the work; no alias is released.
 2. **The shape changes** (a real type for a literal, the body as three parts, the reduct as a transformation).
    Write the new definition beside the old one at level T, prove the bridge, move users one at a time, remove
    the old one when its last user is gone.
@@ -157,8 +162,9 @@ order; they are not part of it.
 
 | Operation | Law | Where it is owed |
 | --- | --- | --- |
-| closure | extensive, monotone, idempotent, on consistent pairs | Lean, and a property test |
-| each `RefinementOperator` | it removes no member of the family sought | Lean, per operator |
+| closure, when its result is consistent | the result extends the input; a second closure changes nothing; of two inputs with one extending the other, the results stand in the same order when both are consistent | Lean, and a property test |
+| closure, when its result is inconsistent | no member of the family sought extends the input | Lean |
+| each `RefinementOperator` | extensive; monotone; it removes no member of the family sought. The first two are what makes the closure the least common fixed point that extends the input | Lean, per operator |
 | `assign` | the result extends the input or is inconsistent | Lean, and a property test |
 | `least_fixed_point` | the least fixed point exists when the step is monotone | Lean lemma; the premise in the Rust contract |
 | the generating schedule of the binder | it returns the rows of the filter-only schedule | a property test (fault 1) |
