@@ -339,7 +339,7 @@ separate-source-build experiment. Logical task geometry remains fixed. Build the
 one CPU executable in its own target directory outside synchronized source:
 
 ```sh
-cargo +1.97.1 build --release -p zetesis-cli --bin zetesis \
+cargo build --release -p zetesis-cli --bin zetesis \
   --no-default-features --locked --offline
 ```
 
