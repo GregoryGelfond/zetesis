@@ -87,8 +87,7 @@ fn scoreboard_tables(
     let profile = comparison
         .cells
         .first()
-        .map(|cell| profile_name(&cell.profiles[scoreboard.profile].profile))
-        .unwrap_or_default();
+        .map_or_default(|cell| profile_name(&cell.profiles[scoreboard.profile].profile));
     let standing = if scoreboard.compared == 0 {
         "no cell where both passed".to_owned()
     } else {

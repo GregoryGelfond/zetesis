@@ -53,9 +53,9 @@ covers source access and the installed tools.
 Install the pinned tools once:
 
 ```sh
-rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy,llvm-tools-preview
-cargo +1.97.1 install --locked --version '=0.8.7' cargo-llvm-cov
-cargo +1.97.1 install --locked --version '=0.5.4' mdbook
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy,llvm-tools-preview
+cargo +1.100.1 install --locked --version '=0.8.7' cargo-llvm-cov
+cargo +1.100.1 install --locked --version '=0.5.4' mdbook
 ```
 
 Put the Cargo binary directory, normally `~/.cargo/bin`, on `PATH`.
@@ -64,8 +64,8 @@ The `llvm-tools-preview` component supplies the matching `llvm-cov` and
 `llvm-profdata`; rustup may list the component as `llvm-tools`.
 
 By default, coverage finds those executables under
-`$(rustc +1.97.1 --print sysroot)/lib/rustlib/<host>/bin`, deriving the host from
-`rustc +1.97.1 -vV`. Tools installed for another toolchain are not used.
+`$(rustc +1.100.1 --print sysroot)/lib/rustlib/<host>/bin`, deriving the host from
+`rustc +1.100.1 -vV`. Tools installed for another toolchain are not used.
 To supply external LLVM tools, set **both** `LLVM_COV` and `LLVM_PROFDATA` to
 a compatible pair. Setting only one is refused. The report records the selected
 paths and versions; an arbitrary system LLVM installation is not a compatible
@@ -134,8 +134,8 @@ selects, and a campaign whose selection contains no such test.
 ### Check tool selection
 
 ```sh
-rustc +1.97.1 -vV
-cargo +1.97.1 llvm-cov --version
+rustc +1.100.1 -vV
+cargo +1.100.1 llvm-cov --version
 mdbook --version
 (cd proofs && lake --version)
 clingo --version

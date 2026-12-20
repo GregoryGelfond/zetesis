@@ -63,7 +63,6 @@ impl<'a, 'source> NumericAnalysis<'a, 'source> {
 
     /// Reports in non-fact compiled occurrence order. No reports are published
     /// after an analysis stop. Equal source sites do not merge occurrences.
-    #[must_use]
     pub fn rules(self) -> impl ExactSizeIterator<Item = NumericRuleAnalysis<'a>> + 'a {
         self.analysis
             .occurrences

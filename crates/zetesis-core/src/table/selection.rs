@@ -85,7 +85,6 @@ impl<'a> Values<'a> {
     }
 
     /// Original domain order, including repetitions. No term is materialized.
-    #[must_use]
     pub fn iter(self) -> impl ExactSizeIterator<Item = TermRef<'a>> + DoubleEndedIterator + Clone {
         match self.0 {
             ValueSource::Ingress(values) => ValuesIter::Ingress(values.iter()),

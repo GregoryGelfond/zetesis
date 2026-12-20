@@ -38,7 +38,6 @@ impl<'a> Signatures<'a> {
     /// # Panics
     /// Panics if an internal publication invariant is broken: every selected
     /// predicate must belong to the paired immutable vocabulary prefix.
-    #[must_use]
     pub fn iter(self) -> impl ExactSizeIterator<Item = PredicateRef<'a>> + DoubleEndedIterator {
         self.positions.iter().map(move |position| {
             self.read

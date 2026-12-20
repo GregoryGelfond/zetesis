@@ -91,7 +91,7 @@ enum Action {
         /// Actual Lean toolchain bin directory, not an elan shim directory.
         #[arg(long)]
         lean_bin: PathBuf,
-        /// Actual Rust 1.97.1 bin directory, not a rustup shim directory.
+        /// Actual Rust 1.100.1 bin directory, not a rustup shim directory.
         #[arg(long)]
         rust_bin: PathBuf,
     },

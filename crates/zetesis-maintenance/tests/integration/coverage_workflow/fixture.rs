@@ -382,7 +382,7 @@ fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| (*value).into()).collect()
 }
 fn call(profile: &str, arguments: Vec<String>) -> Value {
-    let mut args = strings(&["+1.97.1", "llvm-cov"]);
+    let mut args = strings(&["+1.100.1", "llvm-cov"]);
     args.extend(arguments);
     json!({"args":args,"profile":format!("build-{profile}")})
 }

@@ -72,7 +72,7 @@ pub(crate) fn run(tool: &str, arguments: &[String]) -> Result<(), String> {
                 if mode == "rust-version" {
                     "1.96.0"
                 } else {
-                    "1.97.1"
+                    "1.100.1"
                 }
             );
             Ok(())
@@ -83,7 +83,7 @@ pub(crate) fn run(tool: &str, arguments: &[String]) -> Result<(), String> {
                 if mode == "cargo-version" {
                     "1.96.0"
                 } else {
-                    "1.97.1"
+                    "1.100.1"
                 }
             );
             Ok(())

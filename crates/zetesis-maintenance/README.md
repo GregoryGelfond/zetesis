@@ -43,7 +43,7 @@ change either floor or make a below-floor portable population pass.
 The eleven physical groups contain 59 exact tests; the Rust checker rejects
 selection drift, zero matches and incomplete individual outcomes.
 
-`scripts/maintenance.sh` enters the repository and selects Cargo 1.97.1 before
+`scripts/maintenance.sh` enters the repository and selects Cargo 1.100.1 before
 launching the current source-tree command. Set
 `ZETESIS_MAINTENANCE` to an explicit prebuilt executable for frozen engineering
 checks; it is an executable path, not shell text. Version strings are observations
@@ -109,14 +109,14 @@ and a new empty evidence directory outside the repository:
 ```sh
 proof_evidence=$(mktemp -d "${TMPDIR:-/tmp}/zetesis-proofs.XXXXXXXX")
 lean_bin=$(dirname "$(cd proofs && elan which lean)")
-rust_bin=$(dirname "$(rustup which --toolchain 1.97.1 rustc)")
+rust_bin=$(dirname "$(rustup which --toolchain 1.100.1 rustc)")
 scripts/maintenance.sh proof-capture --repository . --evidence "$proof_evidence" \
   --lean-bin "$lean_bin" --rust-bin "$rust_bin"
 ```
 
 The producer observes Lean 4.33.1's actual platform and commit, runs a clean Lake
 build, strict module checks and the strict axiom audit, and runs the current
-maintenance record regressions with Rust/Cargo 1.97.1. Before execution, it copies
+maintenance record regressions with Rust/Cargo 1.100.1. Before execution, it copies
 the admitted maintenance executable into the external `tools` directory,
 preserves its permissions and records original/frozen paths and equal hashes.
 The frozen copy remains the checker owner if Cargo replaces the original command

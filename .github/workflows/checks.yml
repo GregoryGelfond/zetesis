@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  RUST_TOOLCHAIN: "1.97.1"
+  RUST_TOOLCHAIN: "1.100.1"
   # Fresh hosted jobs do not reuse incremental caches. Keep source/line
   # backtraces without replicating full type-level debug data into every test.
   CARGO_INCREMENTAL: "0"

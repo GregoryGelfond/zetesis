@@ -27,10 +27,7 @@ const HOST_DEFAULTS: [(&str, &str); 1] = [("solve", "memory")];
 
 fn render(command: &Command, depth: usize, out: &mut String) {
     let indent = "  ".repeat(depth);
-    let about = command
-        .get_about()
-        .map(ToString::to_string)
-        .unwrap_or_default();
+    let about = command.get_about().map_or_default(ToString::to_string);
     let _ = writeln!(out, "{indent}command {} | {about}", command.get_name());
     let settings = [
         ("subcommand_required", command.is_subcommand_required_set()),
@@ -168,14 +165,8 @@ fn render_argument(command: &Command, argument: &Arg, depth: usize, out: &mut St
         argument.get_value_terminator().map(ToString::to_string),
         parsed_type(argument),
     );
-    let help = argument
-        .get_help()
-        .map(ToString::to_string)
-        .unwrap_or_default();
-    let long_help = argument
-        .get_long_help()
-        .map(ToString::to_string)
-        .unwrap_or_default();
+    let help = argument.get_help().map_or_default(ToString::to_string);
+    let long_help = argument.get_long_help().map_or_default(ToString::to_string);
     let _ = writeln!(out, "{indent}  help {help:?}");
     let _ = writeln!(out, "{indent}  long {long_help:?}");
 }

@@ -877,8 +877,7 @@ fn decided(support: &Support<'_>, owner_replay: bool, rule_index: usize) -> Vec<
     if owner_replay {
         support
             .certainty()
-            .map(|certainty| certainty.decided(rule_index).collect())
-            .unwrap_or_default()
+            .map_or_default(|certainty| certainty.decided(rule_index).collect())
     } else {
         Vec::new()
     }

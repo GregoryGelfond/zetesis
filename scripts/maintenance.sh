@@ -6,5 +6,5 @@ if [ "${ZETESIS_MAINTENANCE+x}" = x ]; then
 fi
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd -- "$repo_dir"
-exec cargo +1.97.1 run --quiet --locked --manifest-path "$repo_dir/Cargo.toml" \
+exec cargo +1.100.1 run --quiet --locked --manifest-path "$repo_dir/Cargo.toml" \
     --package zetesis-maintenance --bin zetesis-maintenance -- "$@"

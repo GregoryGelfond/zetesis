@@ -27,10 +27,10 @@ Use paths in one pinned local checkout. From the directory containing your
 
 ```sh
 git -C zetesis rev-parse HEAD
-rustup toolchain install 1.97.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 cargo new answer-set-app
 cd answer-set-app
-rustup override set 1.97.1
+rustup override set 1.100.1
 ```
 
 Keep a clean checkout of the full revision printed by `rev-parse`; this fixes

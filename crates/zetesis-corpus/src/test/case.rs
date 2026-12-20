@@ -45,8 +45,7 @@ impl Input {
             .collect();
         let text = files
             .first()
-            .map(|(_, bytes)| String::from_utf8_lossy(bytes).into_owned())
-            .unwrap_or_default();
+            .map_or_default(|(_, bytes)| String::from_utf8_lossy(bytes).into_owned());
         Self {
             id: case.id().to_owned(),
             root: corpus.root().to_path_buf(),

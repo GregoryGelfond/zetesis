@@ -622,11 +622,7 @@ fn heading(f: &mut fmt::Formatter<'_>, comparison: &Comparison, profile: &Value)
 impl fmt::Display for Markdown<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let comparison = self.0;
-        let last = comparison
-            .labels
-            .last()
-            .map(String::as_str)
-            .unwrap_or_default();
+        let last = comparison.labels.last().map_or_default(String::as_str);
         let profile_count = comparison
             .cells
             .first()
@@ -800,8 +796,7 @@ fn scoreboard_tables(
     let profile = comparison
         .cells
         .first()
-        .map(|cell| Profile(&cell.profiles[scoreboard.profile].profile).to_string())
-        .unwrap_or_default();
+        .map_or_default(|cell| Profile(&cell.profiles[scoreboard.profile].profile).to_string());
     write!(
         f,
         "\nAgainst the reference: report {}, profile {} ({profile}; search {}): ",

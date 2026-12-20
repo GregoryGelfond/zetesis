@@ -97,7 +97,7 @@ fn bundled_llvm_versions_preserve_schedule() {
     let result = f.coverage(
         "gate",
         None,
-        &[("COVERAGE_TEST_LLVM_VERSION", "22.1.6-rust-1.97.1-stable")],
+        &[("COVERAGE_TEST_LLVM_VERSION", "22.1.6-rust-1.100.1-stable")],
     );
     assert!(result.status.success());
     f.assert_complete_schedule("gate", None, "91");
@@ -371,7 +371,7 @@ fn book_checks_retain_the_repository_toolchain() {
         .command("scripts/check.sh")
         .arg("book")
         .env_remove("RUSTUP_TOOLCHAIN")
-        .env("CHECK_TEST_BOOK_TOOLCHAIN", "1.97.1-fake-host")
+        .env("CHECK_TEST_BOOK_TOOLCHAIN", "1.100.1-fake-host")
         .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
         .bounded_output();
     assert!(
@@ -517,7 +517,7 @@ fn mock_report_parser_refuses_unsupported_feature_flags() {
         vec!["--workspace"],
     ] {
         let result = Command::new(env!("CARGO_BIN_EXE_zetesis-maintenance-fixture"))
-            .args(["cargo", "+1.97.1", "llvm-cov", "report"])
+            .args(["cargo", "+1.100.1", "llvm-cov", "report"])
             .args(arguments)
             .bounded_output();
         assert!(!result.status.success());
@@ -798,7 +798,7 @@ fn maintenance_selects_the_repository_toolchain() {
         String::from_utf8_lossy(&result.stderr)
     );
     let expected = format!(
-        "cargo +1.97.1 run --quiet --locked --manifest-path {} --package zetesis-maintenance --bin zetesis-maintenance -- proof-record\n",
+        "cargo +1.100.1 run --quiet --locked --manifest-path {} --package zetesis-maintenance --bin zetesis-maintenance -- proof-record\n",
         fixture.root().join("Cargo.toml").display()
     );
     assert_eq!(fixture.read("trace"), expected);

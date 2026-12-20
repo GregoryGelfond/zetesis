@@ -423,7 +423,6 @@ impl<'source> Relation<'source> {
     /// Exactly arity views are returned, each containing `row_count` IDs.
     /// Nullary relations yield no views. Width affects physical storage only;
     /// consumers decode the same logical identifiers without a second owner.
-    #[must_use]
     pub fn columns(&self) -> impl ExactSizeIterator<Item = Column<'_>> {
         self.layout.columns.iter().map(OwnedColumn::view)
     }

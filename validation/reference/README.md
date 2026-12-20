@@ -6,7 +6,7 @@ The supported finite ground language has normal rules, constraints, `not`, `not 
 
 ## Run
 
-Rust 1.97 or newer is required; the package uses edition 2024.
+Rust 1.100 or newer is required; the package uses edition 2024.
 
 ```sh
 cargo test --offline

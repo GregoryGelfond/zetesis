@@ -252,13 +252,13 @@ fn cargo(arguments: &[String]) -> Result<(), String> {
     }
     if arguments
         .get(..2)
-        .is_some_and(|args| args == ["+1.97.1", "test"])
+        .is_some_and(|args| args == ["+1.100.1", "test"])
         && has(arguments, "--ignored")
     {
         // The hardware gate's exact test runs, without instrumentation.
         return physical(arguments);
     }
-    if arguments == ["+1.97.1", "llvm-cov", "--version"] {
+    if arguments == ["+1.100.1", "llvm-cov", "--version"] {
         println!(
             "{}",
             variable("COVERAGE_TEST_CARGO_VERSION", "cargo-llvm-cov 0.8.7")
@@ -267,7 +267,7 @@ fn cargo(arguments: &[String]) -> Result<(), String> {
     }
     if arguments
         .get(..2)
-        .is_none_or(|args| args != ["+1.97.1", "llvm-cov"])
+        .is_none_or(|args| args != ["+1.100.1", "llvm-cov"])
     {
         return fail("unexpected mock Cargo invocation");
     }
@@ -353,16 +353,16 @@ fn execute(role: &str, arguments: &[String]) -> Result<(), String> {
         "rustup" if arguments == ["show", "active-toolchain"] => {
             println!(
                 "{} (overridden by repository toolchain)",
-                variable("CHECK_TEST_BOOK_TOOLCHAIN", "1.97.1-fake-host")
+                variable("CHECK_TEST_BOOK_TOOLCHAIN", "1.100.1-fake-host")
             );
             Ok(())
         }
-        "rustc" if arguments == ["+1.97.1", "--print", "sysroot"] => {
+        "rustc" if arguments == ["+1.100.1", "--print", "sysroot"] => {
             println!("{}", env::var("COVERAGE_TEST_SYSROOT").unwrap());
             Ok(())
         }
-        "rustc" if arguments == ["+1.97.1", "-vV"] => {
-            println!("rustc 1.97.1\nhost: fake-host\nLLVM version: 22.1.6");
+        "rustc" if arguments == ["+1.100.1", "-vV"] => {
+            println!("rustc 1.100.1\nhost: fake-host\nLLVM version: 22.1.6");
             Ok(())
         }
         "llvm" => {
