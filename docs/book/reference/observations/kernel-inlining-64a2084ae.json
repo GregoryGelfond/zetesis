@@ -1,0 +1,1271 @@
+{
+  "what": "The twelve closure kernels the authored-lint audit names, forced inline as one set, against the same code unforced and with #[inline] hints, measured again after the toolchain moved from Rust 1.97.1 to 1.100.1",
+  "source": "64a2084ae",
+  "executables": {
+    "forced": {
+      "build": "64a2084ae as committed",
+      "sha256": "11191fd05ff0e1db59797069d7d0358e55dd16bb98ea03701b0e26d75417a73f",
+      "text_bytes": 12764416
+    },
+    "unforced": {
+      "build": "64a2084ae with each kernel's attribute pair, its #[expect(clippy::inline_always, reason = ...)] with its #[inline(always)], removed (not committed)",
+      "sha256": "720fa9ec92b790ccdfdb4c02424454c01376db53287237da10d224a400a8ce6e",
+      "text_bytes": 12382528
+    },
+    "hint": {
+      "build": "64a2084ae with each kernel's attribute pair replaced by #[inline] (not committed)",
+      "sha256": "e3f01b19c3bfb1101c7478f33ade87434b6f754e7e1d3e448568908fccb85b57",
+      "text_bytes": 12382720
+    }
+  },
+  "text_bytes_instrument": "size -m, Section __text",
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25), cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "build": "git archive of the source, edited as stated for the two experiments; env -u CARGO_PROFILE_RELEASE_LTO -u CARGO_PROFILE_RELEASE_CODEGEN_UNITS cargo build --locked --offline --release -p zetesis-cli --no-default-features --bin zetesis (release profile: lto = \"fat\", codegen-units = 1), each in its own target directory",
+  "source_archive_sha256": "e361cec43faa862ed618bc3727d1c8a1e03545cd0b3577f8ef5715f06425046f",
+  "host": "Mac16,8, Apple M4 Pro (ten performance and four efficiency cores), 48 GiB, macOS 27.2.1 (26B131), AC power",
+  "kernel_code": "each kernel's code is the same as at 1401e88b6; only comments and the expectation reasons changed",
+  "screen": {
+    "population": "the 492 programs of corpus/batches/comprehensive.json and the 6 under examples/",
+    "programs_screened": 498,
+    "cap_seconds": 60,
+    "gate": {
+      "load1": 1.86,
+      "waited_seconds": 436,
+      "ran_out": false
+    },
+    "censored": 12,
+    "stopped_incomplete": 3,
+    "completed_under_50ms": 436,
+    "completed_at_least_50ms": 47,
+    "capture_sha256": "37ccf6f5df5f91c03cf8dd3f2d70fdce12809cf67a04726a55e912cb5c113a0e"
+  },
+  "wall_time": {
+    "instrument": "zetesis-bench (sha256 ac61f684d6f978839b365d5b4d8f80a16d81373f2237356d2e51b30b75cb921e), the timed phase of each case; clingo 5.8.3 qualified every answer in the same commands",
+    "protocol": "one worker, default path, every answer; three rounds of the three executables, the order rotated each round (r1 unforced, hint, forced; r2 hint, forced, unforced; r3 forced, unforced, hint), one command for each round and executable with one timed repetition of each case; each command on AC power after a gate that waits, at most ten minutes, for the one-minute load average to fall below 2 and then proceeds; per-program median of the three timed samples",
+    "bench_argv": [
+      "zetesis-bench",
+      "run",
+      "ROOT",
+      "--workloads",
+      "MANIFEST",
+      "--zetesis",
+      "EXECUTABLE",
+      "--clingo",
+      "CLINGO",
+      "--threads",
+      "1",
+      "--memory",
+      "25769803776",
+      "--warmups",
+      "1",
+      "--repetitions",
+      "1",
+      "--memory-runs",
+      "1",
+      "--timeout-seconds",
+      "120",
+      "--campaign-seconds",
+      "14400",
+      "--sample-bytes",
+      "67108864",
+      "--answer-bytes",
+      "67108864",
+      "--native-report-bytes",
+      "67108864",
+      "--native-atoms",
+      "8388608",
+      "--native-value-nodes",
+      "33554432",
+      "--capture-bytes",
+      "2147483648",
+      "--report-bytes",
+      "4294967296",
+      "--report",
+      "REPORT",
+      "--json"
+    ],
+    "workloads": "a schema-1 workload bundle of the 47 programs whose screen completed in at least 50 ms, each with a contract read from its header: @expect gives the satisfiability; a tag of the optimal scope (@optimal, @cost, @count optimal, @answer-set optimal, @cautious optimal) gives the optimal family, otherwise every answer set; the count of that family and the optimal cost where the header states them; answer-set, cautious, brave and query claims are not carried. clingo's fresh complete family qualifies every answer",
+    "manifest_sha256": "e71bc85f99fe2c8f0c9d94e415cacdd824c807a7b27ce679b7fdc58485ffaceb",
+    "gates": [
+      {
+        "command": "r1-unforced",
+        "load1": 0.9,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r1-hint",
+        "load1": 1.18,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r1-forced",
+        "load1": 1.98,
+        "waited_seconds": 25,
+        "ran_out": false
+      },
+      {
+        "command": "r2-hint",
+        "load1": 1.18,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r2-forced",
+        "load1": 1.2,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r2-unforced",
+        "load1": 6.72,
+        "waited_seconds": 600,
+        "ran_out": true,
+        "excluded": true
+      },
+      {
+        "command": "r2-unforced",
+        "load1": 1.89,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r3-forced",
+        "load1": 1.43,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r3-unforced",
+        "load1": 1.23,
+        "waited_seconds": 0,
+        "ran_out": false,
+        "excluded": true
+      },
+      {
+        "command": "r3-unforced",
+        "load1": 1.23,
+        "waited_seconds": 0,
+        "ran_out": false
+      },
+      {
+        "command": "r3-hint",
+        "load1": 1.22,
+        "waited_seconds": 0,
+        "ran_out": false
+      }
+    ],
+    "excluded_commands": [
+      {
+        "command": "r2-unforced",
+        "run": "first",
+        "gate": {
+          "load1": 6.72,
+          "waited_seconds": 600,
+          "ran_out": true,
+          "utc": "2026-12-20T17:56:11Z"
+        },
+        "timed_phase_utc": [
+          "2026-12-20T18:05:23Z",
+          "2026-12-20T18:10:04Z"
+        ],
+        "load1_in_timed_phase": [
+          4.56,
+          14.96
+        ],
+        "reason": "Rust builds and tests outside this measurement ran on the host from about 17:48 until about 18:24; they were seen in process listings, since the load log had no process column before 18:34",
+        "timed_geomean_ratio_to_r1_unforced": 1.043,
+        "repeat_started_utc": "2026-12-20T18:34:32Z",
+        "repeat_timed_geomean_ratio_to_r1_unforced": 1.0085,
+        "report_sha256": "27487516303e5f4eb48e5f40ea4dc48bace0b19ea1bb11fb0c59c79eb0c47515"
+      },
+      {
+        "command": "r3-unforced",
+        "run": "first",
+        "gate": {
+          "load1": 1.23,
+          "waited_seconds": 0,
+          "ran_out": false,
+          "utc": "2026-12-20T19:17:42Z"
+        },
+        "timed_phase_utc": [
+          "2026-12-20T19:26:41Z",
+          "2026-12-20T19:31:21Z"
+        ],
+        "load1_in_timed_phase": [
+          9.28,
+          25.21
+        ],
+        "reason": "Rust builds and tests outside this measurement ran on the host from about 19:24; the load log shows such a process in 5 of the 9 samples of the timed phase",
+        "timed_geomean_ratio_to_r1_unforced": 1.0951,
+        "repeat_started_utc": "2026-12-20T21:39:57Z",
+        "repeat_timed_geomean_ratio_to_r1_unforced": 0.9993,
+        "report_sha256": "aa91920bcf4ec8f049eec2b55673c1d9b61894f3d65b53a1500a729cca153cbc"
+      }
+    ],
+    "runner_stops": [
+      {
+        "utc": "2026-12-20T18:21:18Z",
+        "during": "the gate before r3-forced, about 9 s in",
+        "load1": 4.67,
+        "why": "Rust builds and tests outside this measurement loaded the host; the first r2-unforced is excluded and repeats in its slot"
+      },
+      {
+        "utc": "2026-12-20T19:41:24Z",
+        "during": "the gate before r3-hint, about 5 s in",
+        "load1": 8.94,
+        "why": "Rust builds and tests outside this measurement loaded the host through the timed phase of the first r3-unforced, which is excluded and repeats in its slot"
+      }
+    ],
+    "load_log": "an extra observation, not in the method of record: the one-minute load average, sampled every 30 s from 17:56 UTC and every 10 s from 21:01, and from 18:34 whether a Rust build or test process ran (cargo, rustc and two cargo subcommands, matched by command line until 19:27 and by process name after); before 17:56 only the gate loads are known. The timed-sample ratios between rounds are geometric means over the 42 programs whose r1 sample takes at least 50 ms; the control, r2-hint to r1-hint, is 0.9971",
+    "load_log_sha256": "cd8e9dacd4e649f37cf6f5577ccb18fd21da936dfad54ac76a372f4a2384c949",
+    "with_excluded_runs": {
+      "what": "the wall ratios with the two excluded first runs in place of their repeats",
+      "forced_wall_total_ratio": 0.9170356406102638,
+      "forced_wall_geomean_ratio": 0.9336518438306987,
+      "hint_wall_total_ratio": 0.9449396646435609,
+      "hint_wall_geomean_ratio": 0.9593322583529947
+    },
+    "commands_whose_gate_ran_out": [],
+    "medians_from_commands_whose_gate_ran_out": {
+      "unforced": [],
+      "hint": [],
+      "forced": []
+    },
+    "commands_log_sha256": "fa1ea819648d2e1d2e8909b0114bfabe2fa7d2eb308bde7612d88db297922fa8",
+    "report_sha256": {
+      "r1-forced.json": "cb372854bd545336694505c9dffaa7ee72baf2b0efde9d753a3499ba7df676c8",
+      "r1-hint.json": "5641d0a24e3cfb0ba9b23eb66337cbe00d69f061a5f079f3f441b0293c449ec2",
+      "r1-unforced.json": "4c772203b68583fb9c0e6150aa96f23796a78187bc224ef80921d18d766f19ac",
+      "r2-forced.json": "1141795eadb73886fcad989fce893c3f13523e5811958aa932ee13985c4f7e25",
+      "r2-hint.json": "fa6587a0622ec35a548cfdc5bc721c3bc98cb74ba01d205717e5ba27e6b35be5",
+      "r2-unforced.json": "7c9ce36830ef29cf270ae5b7b33c48c253f07ba1e8f9ed5a107a56d575067864",
+      "r3-forced.json": "bdb97f8d893bf5d387e8b22fd57671b49934216719175b34f162fec0aca6321a",
+      "r3-hint.json": "3a1af63c52ea9df674be0e9dcb34f8730565234a92c734a64a169f41ba01e9bd",
+      "r3-unforced.json": "8fb64a67b138048946d6c15d3aa1191b8988cc23af76c7d5f06db800a5ecdd8c"
+    }
+  },
+  "instructions": {
+    "instrument": "the \"instructions retired\" line of /usr/bin/time -l, which writes its report to a file with -o (zetesis-bench has no instructions instrument)",
+    "argv": [
+      "zetesis",
+      "solve",
+      "--backend",
+      "cpu",
+      "--oracle",
+      "auto",
+      "--grounder",
+      "auto",
+      "--threads",
+      "1",
+      "--all",
+      "--memory",
+      "25769803776",
+      "--color",
+      "never",
+      "--json",
+      "--stats",
+      "PROGRAM"
+    ],
+    "protocol": "every one of the 498 programs screened once unforced under a 60 s cap; programs whose screen completed in at least 50 ms run three rounds of the three executables from their own directory, the order rotated each round as in the wall-time commands, each program in each round after the same load gate; per-program median",
+    "gate_count": 141,
+    "gates_ran_out_count": 0,
+    "gates_ran_out": [],
+    "raw_capture_sha256": "d89c4507505506d1968b9e72e3118879b470f7aed9bd0bb69afa028341bd775a"
+  },
+  "admission": "a program counts when every run of every executable, in both instruments, completes with equal statistics.search.work (absent where a program runs no search) and equal outcome digests",
+  "outcome_digest": "the SHA-256 of the canonical JSON (keys sorted, no spaces) of the document without its statistics object, which holds every timing and the executable's path",
+  "censored": {
+    "screen_cap_60s": [
+      "corpus/instances/bridge-crossing/variant-01/01-family-of-five.lp",
+      "corpus/instances/graceful-graphs/variant-01/08-petersen.lp",
+      "corpus/instances/hamiltonian-cycle/variant-02/09-rectangle-5-by-9-unsat.lp",
+      "corpus/instances/missionaries-and-cannibals/variant-01/04-four-each-boat-for-two-unsat.lp",
+      "corpus/instances/pigeonhole/variant-01/04-twelve-pigeons-unsat.lp",
+      "corpus/instances/tseitin/variant-01/11-grid-of-side-6-one-odd-unsat.lp",
+      "corpus/instances/tseitin/variant-01/13-complete-on-9-one-odd-unsat.lp",
+      "corpus/instances/tseitin/variant-01/15-brick-wall-of-side-8-one-odd-unsat.lp",
+      "corpus/instances/tseitin/variant-03/07-brick-wall-of-side-8-one-odd-unsat.lp",
+      "corpus/instances/wolf-goat-cabbage/variant-03/03-within-a-long-horizon.lp",
+      "corpus/instances/wolf-goat-cabbage/variant-04/03-up-to-a-long-limit.lp",
+      "corpus/standalone/pigeonhole/ground-13.lp"
+    ]
+  },
+  "stopped_incomplete": {
+    "corpus/instances/graph-colouring/variant-03/03-grid.lp": "exit 3, interrupted",
+    "corpus/instances/graph-colouring/variant-04/03-grid.lp": "exit 3, interrupted",
+    "corpus/instances/maximum-flow/variant-01/02-six-vertices.lp": "exit 3, interrupted"
+  },
+  "not_counted": [],
+  "not_counted_reasons": {},
+  "decision": "recorded for the maintainers' decision on the set under Rust 1.100.1; this record admits nothing",
+  "differences_from_1401e88b6": [
+    "programs: the record screened the 165 programs under examples/ at 1401e88b6; at 64a2084ae six of them remain there, 123 moved into corpus/ (the corpus moved there at 7e152d203), 13 were factored into a domain model and an instance, three gave way to rewrites in the corpus style, one was retired without a replacement, and 19 are not named in the corpus index; this screen took the 492 programs of corpus/batches/comprehensive.json and the six under examples/",
+    "reference: clingo 5.8.3, the version the contributor guide now names, in place of 5.8.2",
+    "host: macOS 27.2.1 (26B131) in place of 26.6.2 (25G83); the same model, chip and memory",
+    "bench: zetesis-bench built from 64a2084ae, given its cases as a schema-1 workload bundle whose contracts are read from the programs' headers; the record does not state how its cases and contracts were given",
+    "bench options: the record does not state them; this measurement used one warmup, one timed repetition and one memory run of each case in each command, a 120 s child timeout and a 14,400 s campaign deadline, and raised the bench's capture and decoding capacities, which are not solver limits, so that the largest documents fit",
+    "runner: the record's separate runner is not in the repository; the screen and the instructions were taken by a separate runner written for this measurement to the stated method",
+    "instructions: /usr/bin/time -l writes its report to a file with -o",
+    "outcome digest: the record does not define it; here it is the SHA-256 of the canonical JSON of the document without statistics",
+    "repeats: the method of record runs each command once after its gate; here two commands whose timed phase ran while Rust builds and tests outside this measurement loaded the host, the first r2-unforced (after its gate ran out at a load of 6.72) and the first r3-unforced (after its gate passed), were run again in their own slots before the next command, and the medians use the repeats; the excluded reports are kept with their digests, and with_excluded_runs gives the wall ratios with them",
+    "start condition: the runner was stopped between commands while such jobs ran; the first repeat started after the host had been free of them for 600 s, and the second repeat, r3-hint and the instructions after 300 s, each with the one-minute load below 2, before the gate of record",
+    "load log: sampled from 17:56 UTC as an extra observation"
+  ],
+  "summary": {
+    "programs_screened": 498,
+    "screens_completed_at_least_50ms": 47,
+    "programs_counted": 47,
+    "hint_instructions_total_ratio": 0.9999522151599255,
+    "hint_instructions_geomean_ratio": 0.9998743530962225,
+    "hint_wall_total_ratio": 0.9889360265480456,
+    "hint_wall_geomean_ratio": 0.9889865251302274,
+    "forced_instructions_total_ratio": 0.94016020233525,
+    "forced_instructions_geomean_ratio": 0.9379680816688657,
+    "forced_wall_total_ratio": 0.9597327920086222,
+    "forced_wall_geomean_ratio": 0.9625122940166895
+  },
+  "programs": [
+    {
+      "path": "corpus/instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat.lp",
+      "sha256": "7c5ed257d11c672a3d003f7c4bf700ee142aa3e6aa61e34dfb43e3a862965adf",
+      "work": 16799440167,
+      "unforced": {
+        "instructions_median": 1182044101760,
+        "wall_seconds_median": 55.101987084,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 1181966520051,
+        "wall_seconds_median": 54.784492666,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 1145027318217,
+        "wall_seconds_median": 54.039916959,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat.lp",
+      "sha256": "d889c1a903843d595dfa25b824c00b69fb167d7f1fc35ab58ab5430d80b190d2",
+      "work": 19066395073,
+      "unforced": {
+        "instructions_median": 1264913097282,
+        "wall_seconds_median": 54.801415375,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 1264714314927,
+        "wall_seconds_median": 54.240778083,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 1229432132838,
+        "wall_seconds_median": 53.533696958,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/vertex-cover/ground-90.lp",
+      "sha256": "2acbf87f7b0a18ca94b43d5cb52e0e8a8410438929532e67c37a3985cb8d3e88",
+      "work": 2723377513,
+      "unforced": {
+        "instructions_median": 451985103462,
+        "wall_seconds_median": 18.71879,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 451929675192,
+        "wall_seconds_median": 18.6899225,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 422737435417,
+        "wall_seconds_median": 18.136533834,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/pigeonhole/variant-01/03-eleven-pigeons-unsat.lp",
+      "sha256": "21c893a1de92b310d8211a561ed6efe0825fcb742fa5f6d8e5ad81775f0678b4",
+      "work": 1644630422,
+      "unforced": {
+        "instructions_median": 220274939363,
+        "wall_seconds_median": 9.049562292,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 220268300876,
+        "wall_seconds_median": 8.715614625,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 202350418814,
+        "wall_seconds_median": 8.546538208,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/draw-poker/variant-01/04-full-houses.lp",
+      "sha256": "a0bad57e1d5d387d7942a523ad50864f0688ecd46403ddeb789b717db1b3df66",
+      "work": 1447831356,
+      "unforced": {
+        "instructions_median": 185890126848,
+        "wall_seconds_median": 7.808649583,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 185879469312,
+        "wall_seconds_median": 7.59185625,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 165863701953,
+        "wall_seconds_median": 7.02329975,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/draw-poker/variant-01/03-four-of-a-kind.lp",
+      "sha256": "3bca165e149d02ad157fd78342f723c1743417dc63b4b52119bd63b194321014",
+      "work": 1401956021,
+      "unforced": {
+        "instructions_median": 186033829492,
+        "wall_seconds_median": 7.758376084,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 185905282333,
+        "wall_seconds_median": 7.602854834,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 165748035947,
+        "wall_seconds_median": 7.041135958,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat.lp",
+      "sha256": "5d70765db47055ab10c717091b5f4690d4174e4b982e2202337db3f617ae865b",
+      "work": 970993045,
+      "unforced": {
+        "instructions_median": 175459608527,
+        "wall_seconds_median": 7.4748955,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 175437914238,
+        "wall_seconds_median": 7.260008125,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 151073384949,
+        "wall_seconds_median": 6.644307917,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat.lp",
+      "sha256": "f3a4e88b8e5e49c69b9e4db3e472817299aa8dd94db8f35ff7f2b8e8228950e7",
+      "work": 1369942761,
+      "unforced": {
+        "instructions_median": 179843145792,
+        "wall_seconds_median": 7.319476375,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 180097367860,
+        "wall_seconds_median": 7.333836541,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 162289510573,
+        "wall_seconds_median": 6.878739542,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat.lp",
+      "sha256": "1c50b10f63ef9d9110980feba9631fa9e74e9af87fb6d13756c3bd64ac3f9f7b",
+      "work": 901918986,
+      "unforced": {
+        "instructions_median": 145442601459,
+        "wall_seconds_median": 6.560807541,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 145431245819,
+        "wall_seconds_median": 6.508283625,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 131197027965,
+        "wall_seconds_median": 6.14782775,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat.lp",
+      "sha256": "ab8247c55c243dfce57c26f6224ee5fef3feb6b11c110aa4fb7ac3e0622e568b",
+      "work": 705110002,
+      "unforced": {
+        "instructions_median": 92073969292,
+        "wall_seconds_median": 3.796421167,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 92197317212,
+        "wall_seconds_median": 3.766818333,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 83192184875,
+        "wall_seconds_median": 3.563058875,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat.lp",
+      "sha256": "72cc16bd028313da3d732def44f991ea9c13e094bfb84168f4a04f7a131f1dbe",
+      "work": 480336110,
+      "unforced": {
+        "instructions_median": 87216185529,
+        "wall_seconds_median": 3.682160667,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 87204567125,
+        "wall_seconds_median": 3.639220625,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 75159230879,
+        "wall_seconds_median": 3.320622791,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat.lp",
+      "sha256": "8d50837dea8b5733179b60404c52358036674c76777769f1a32160f673bf080f",
+      "work": 511372647,
+      "unforced": {
+        "instructions_median": 79400238861,
+        "wall_seconds_median": 3.416446167,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 79389458532,
+        "wall_seconds_median": 3.371954917,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 72576357314,
+        "wall_seconds_median": 3.33686925,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat.lp",
+      "sha256": "2f8779e6f2db9485ce86846b038eb99f5c19a490638ae23d9331c718bc0fe9f9",
+      "work": 446568545,
+      "unforced": {
+        "instructions_median": 72223886262,
+        "wall_seconds_median": 3.289743708,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 72215466094,
+        "wall_seconds_median": 3.206141875,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 65085840398,
+        "wall_seconds_median": 3.121428458,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/06-five-each-boat-for-three.lp",
+      "sha256": "ea80ce0192547d96614238aa4681f11d922027823a30f96c8ea4747e20375652",
+      "work": 408491111,
+      "unforced": {
+        "instructions_median": 54419173224,
+        "wall_seconds_median": 2.907839416,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 54409543422,
+        "wall_seconds_median": 2.89614425,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 48401504820,
+        "wall_seconds_median": 2.751286166,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/draw-poker/variant-01/01-straight-flushes.lp",
+      "sha256": "7c9513b3ad0c91266fe778b79567509d1534304045934d391dbcfbc91632ff68",
+      "work": 482606252,
+      "unforced": {
+        "instructions_median": 61188130092,
+        "wall_seconds_median": 2.6104075,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 61186432120,
+        "wall_seconds_median": 2.540701917,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 55991202453,
+        "wall_seconds_median": 2.410962667,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat.lp",
+      "sha256": "757357ed82d19a9ced16a8b9e6c285bbed29c6996c701594d125b6257cec61c0",
+      "work": 211099729,
+      "unforced": {
+        "instructions_median": 32431725043,
+        "wall_seconds_median": 1.367091541,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 32427750532,
+        "wall_seconds_median": 1.341797584,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 29204424972,
+        "wall_seconds_median": 1.290990375,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/wolf-goat-cabbage/variant-04/01-up-to-nine-crossings.lp",
+      "sha256": "adbcb9fa1f3314d685b259834b76e5ea6cc719a225f09820c19c5f34c5a50af3",
+      "work": 160921656,
+      "unforced": {
+        "instructions_median": 27620856537,
+        "wall_seconds_median": 1.284635375,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 27618438327,
+        "wall_seconds_median": 1.271929625,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 23557361271,
+        "wall_seconds_median": 1.164963,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/draw-poker/variant-01/05-two-royal-flushes.lp",
+      "sha256": "29841df02a24ad8bea196eeed12149048efa85892c8b6a747da8674d2b5c31a2",
+      "work": 243174325,
+      "unforced": {
+        "instructions_median": 31486799928,
+        "wall_seconds_median": 1.241330625,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 31484108983,
+        "wall_seconds_median": 1.2313315,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 28887968709,
+        "wall_seconds_median": 1.180620625,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/vertex-cover/variant-03/01-sparse-60.lp",
+      "sha256": "6b57882f0e578b055019b287b2ef13d0c82b5c0e9408556d7ed95b9b39d900b2",
+      "work": 128419511,
+      "unforced": {
+        "instructions_median": 25223341305,
+        "wall_seconds_median": 1.07336875,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 25214433304,
+        "wall_seconds_median": 1.053853542,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 23461674545,
+        "wall_seconds_median": 1.039642,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat.lp",
+      "sha256": "514c3a6c0faab3f6a235cc02fdeb70218c917cc20748db279ee1e1ada4443ada",
+      "work": 159236664,
+      "unforced": {
+        "instructions_median": 21045450632,
+        "wall_seconds_median": 0.870615,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 21042258087,
+        "wall_seconds_median": 0.865062333,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 19711077861,
+        "wall_seconds_median": 0.827640042,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/03-three-each-within-thirteen-crossings.lp",
+      "sha256": "3870746c100e5f6cfee6ff265475f638e9d998643f87e20825de2037fee0533f",
+      "work": 92047380,
+      "unforced": {
+        "instructions_median": 14457612412,
+        "wall_seconds_median": 0.758287584,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 14453796173,
+        "wall_seconds_median": 0.749835083,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 13184159724,
+        "wall_seconds_median": 0.717826458,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/vertex-cover/ground-60.lp",
+      "sha256": "dd6c4329d4c368dd8166c51beb58ee14a891c84b44cda82b1b42f84e58686a75",
+      "work": 77218518,
+      "unforced": {
+        "instructions_median": 14851651568,
+        "wall_seconds_median": 0.631686917,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 14848436693,
+        "wall_seconds_median": 0.620542,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 13934189285,
+        "wall_seconds_median": 0.613674667,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/same-generation/variant-01/01-random-dag-1k.lp",
+      "sha256": "f8ef7da7627a950e60869bceca374f9ef499123bc320922d1f3a9faef2a5e037",
+      "work": null,
+      "unforced": {
+        "instructions_median": 10742509930,
+        "wall_seconds_median": 0.520998834,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 10743022548,
+        "wall_seconds_median": 0.515946916,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 10744531125,
+        "wall_seconds_median": 0.520223542,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/05-four-each-boat-for-three.lp",
+      "sha256": "d393ae89d76b1e7a2533689003616ecaa6e5e484beba8b5d509e3c637bbc39ad",
+      "work": 43170658,
+      "unforced": {
+        "instructions_median": 6544910449,
+        "wall_seconds_median": 0.342902916,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 6541688939,
+        "wall_seconds_median": 0.337607209,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 5973210856,
+        "wall_seconds_median": 0.324262542,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/mastermind/variant-01/01-six-positions-eight-colours.lp",
+      "sha256": "1e0f04018392a97c61f0ca25fa413c39b1ba97802b616a28e66e8632f7a4d398",
+      "work": 36952281,
+      "unforced": {
+        "instructions_median": 6922250344,
+        "wall_seconds_median": 0.321161125,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 6913735988,
+        "wall_seconds_median": 0.316733709,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 6603301704,
+        "wall_seconds_median": 0.31243475,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/ancestor-count/variant-01/02-random-dag-10k.lp",
+      "sha256": "76f7c019c707da27e1d144b52fa03a66efc1769d2f0f61962e95666431d97897",
+      "work": null,
+      "unforced": {
+        "instructions_median": 6976363381,
+        "wall_seconds_median": 0.317181459,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 6978214661,
+        "wall_seconds_median": 0.31858825,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 6984298270,
+        "wall_seconds_median": 0.315980709,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/transitive-closure/variant-01/07-random-dag-10k.lp",
+      "sha256": "9bc72d478263bdc1cb9906547259a6f773bac52ecd0a9d7e0af5a35c75a7e7ee",
+      "work": null,
+      "unforced": {
+        "instructions_median": 5076045491,
+        "wall_seconds_median": 0.240197166,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 5066740178,
+        "wall_seconds_median": 0.241559458,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 5071736426,
+        "wall_seconds_median": 0.244387833,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/wolf-goat-cabbage/variant-03/01-within-nine-crossings.lp",
+      "sha256": "987c0f2e18f7542c79fbf7498e66474938f7ad6d21f7239c739b60690e89cc27",
+      "work": 26486515,
+      "unforced": {
+        "instructions_median": 4805259735,
+        "wall_seconds_median": 0.227551959,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 4808382913,
+        "wall_seconds_median": 0.224770166,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 4169995864,
+        "wall_seconds_median": 0.209805375,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/01-three-each-in-eleven-crossings.lp",
+      "sha256": "856efef0c270ba05b6e8315430e4d38b2d76fb3ad1b16b662a5de271150e1113",
+      "work": 18923109,
+      "unforced": {
+        "instructions_median": 4481226640,
+        "wall_seconds_median": 0.224930541,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 4479817984,
+        "wall_seconds_median": 0.221719083,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 4241336443,
+        "wall_seconds_median": 0.217472916,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/graph-colouring/variant-03/04-petersen.lp",
+      "sha256": "06c3b303c07c828b6e88ef7c01f01b53c0821691c5cf2c852f72959fce3f6d65",
+      "work": 14717549,
+      "unforced": {
+        "instructions_median": 3260564948,
+        "wall_seconds_median": 0.212747458,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 3260944113,
+        "wall_seconds_median": 0.212518084,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 3135541979,
+        "wall_seconds_median": 0.209325792,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp",
+      "sha256": "74db5da6fd4af50979b643d483dccaaa15033fe8a8d374f4ad21b257db2b4fde",
+      "work": null,
+      "unforced": {
+        "instructions_median": 3156572530,
+        "wall_seconds_median": 0.149454083,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 3156926061,
+        "wall_seconds_median": 0.150545375,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 3160946983,
+        "wall_seconds_median": 0.150841833,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/02-three-each-ten-crossings-unsat.lp",
+      "sha256": "aa249d5d465d5066c6ee7d84f791d71ea185619bc8bf9fe52604ff70ba8acdfe",
+      "work": 9558566,
+      "unforced": {
+        "instructions_median": 2913460481,
+        "wall_seconds_median": 0.141884375,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 2913354717,
+        "wall_seconds_median": 0.141931459,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 2811822492,
+        "wall_seconds_median": 0.140361875,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/ramsey-graphs/variant-02/02-nine-vertices-unsat.lp",
+      "sha256": "86ae2a81f62cd63cac9e81b55ea4b28dc8ef450cb21c0dd23cb75ce07c91e6eb",
+      "work": 26879073,
+      "unforced": {
+        "instructions_median": 2709267571,
+        "wall_seconds_median": 0.137729042,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 2708350482,
+        "wall_seconds_median": 0.136143125,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 2564717661,
+        "wall_seconds_median": 0.1330325,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat.lp",
+      "sha256": "07e63c12bad9b72945f97f280d4b9f1b3c1cdaeb143513cab71aa084cf44884e",
+      "work": 19275090,
+      "unforced": {
+        "instructions_median": 3093580658,
+        "wall_seconds_median": 0.136212125,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 3093262831,
+        "wall_seconds_median": 0.132970625,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 2812804297,
+        "wall_seconds_median": 0.129800333,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/ramsey-graphs/variant-02/01-eight-vertices.lp",
+      "sha256": "98f74650ee65e40d1721c35b1a241e500d9a42969c613a960669c55d06ec76da",
+      "work": 15712189,
+      "unforced": {
+        "instructions_median": 2460231577,
+        "wall_seconds_median": 0.133578875,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 2455401026,
+        "wall_seconds_median": 0.132194,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 2393890410,
+        "wall_seconds_median": 0.130692708,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/labelled-edge-join/variant-01/02-random-dag-10k.lp",
+      "sha256": "ace2a990dc809e0ae159203c17ee2f7e651567f6c77cc0218bf06fe2bf7b2e35",
+      "work": null,
+      "unforced": {
+        "instructions_median": 2722142021,
+        "wall_seconds_median": 0.126659292,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 2718716098,
+        "wall_seconds_median": 0.124782083,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 2719563356,
+        "wall_seconds_median": 0.124909375,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/unreachability/variant-01/02-random-dag-10k.lp",
+      "sha256": "ac292727433d50bd33d1825633c7f2b323febe9ff4ead77194515f38d449527d",
+      "work": null,
+      "unforced": {
+        "instructions_median": 2381557159,
+        "wall_seconds_median": 0.120120667,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 2386649794,
+        "wall_seconds_median": 0.117347583,
+        "wall_median_from": "r3-hint"
+      },
+      "forced": {
+        "instructions_median": 2387649867,
+        "wall_seconds_median": 0.119165375,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/pigeonhole/ground-9.lp",
+      "sha256": "150df6facea7e2ecc6ff1b7f22677b01521cc2e0befdff671f8fcaa264bc6519",
+      "work": 21465793,
+      "unforced": {
+        "instructions_median": 2530631697,
+        "wall_seconds_median": 0.10717,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 2530678036,
+        "wall_seconds_median": 0.105680333,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 2354731951,
+        "wall_seconds_median": 0.101166375,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/satisfiability/variant-02/03-xor-chains.lp",
+      "sha256": "044b516d00fce15ed40f410228c3977f687c87ceecb73f80c8bfcd4896d8c322",
+      "work": 3728601,
+      "unforced": {
+        "instructions_median": 1123518023,
+        "wall_seconds_median": 0.0813135,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 1122761866,
+        "wall_seconds_median": 0.081287875,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 1055538796,
+        "wall_seconds_median": 0.077833209,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/reachability/variant-01/02-random-dag-10k.lp",
+      "sha256": "b969af806ecf3f40045325337af507064d948baf77f43ae0baa70b610b28c84a",
+      "work": null,
+      "unforced": {
+        "instructions_median": 1743047863,
+        "wall_seconds_median": 0.080838167,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 1746839335,
+        "wall_seconds_median": 0.080888166,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 1747599399,
+        "wall_seconds_median": 0.082329083,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/graceful-graphs/variant-01/06-complete-of-five-unsat.lp",
+      "sha256": "9202a598305f058b02350ebc75544a8aa069182c1078f4222e6c1b1126faffb5",
+      "work": 10615659,
+      "unforced": {
+        "instructions_median": 1137682928,
+        "wall_seconds_median": 0.065108959,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 1137079543,
+        "wall_seconds_median": 0.063574833,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 1037197430,
+        "wall_seconds_median": 0.062097666,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/mastermind/variant-01.lp",
+      "sha256": "eef0f510646820eb1c9c892074e65a6237065710d9a69483dbb8dd23d14e9aa6",
+      "work": 5112352,
+      "unforced": {
+        "instructions_median": 1069137252,
+        "wall_seconds_median": 0.063102167,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 1068043302,
+        "wall_seconds_median": 0.062800375,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 1019275606,
+        "wall_seconds_median": 0.064049208,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/two-qbf/variant-01.lp",
+      "sha256": "7070b0664538eabb01ce1171ac9939dc95a282148faf91054ed768c2a7c0bfc0",
+      "work": 9365092,
+      "unforced": {
+        "instructions_median": 908876771,
+        "wall_seconds_median": 0.045544875,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 906214400,
+        "wall_seconds_median": 0.045538,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 879438090,
+        "wall_seconds_median": 0.045620042,
+        "wall_median_from": "r1-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat.lp",
+      "sha256": "76a20f707fed01d9804666bb5f20303870ff2164def71a8f21a21db2f27aef5d",
+      "work": 1699749,
+      "unforced": {
+        "instructions_median": 914464338,
+        "wall_seconds_median": 0.0439625,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 914421232,
+        "wall_seconds_median": 0.043909708,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 914057686,
+        "wall_seconds_median": 0.0439715,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/standalone/n-queens/variant-02.lp",
+      "sha256": "1c5451a6cbafe0f433347b5253fc4876e7c56b0a16f2237b513d9c62ee6142a2",
+      "work": 9237736,
+      "unforced": {
+        "instructions_median": 870367754,
+        "wall_seconds_median": 0.043499458,
+        "wall_median_from": "r3-unforced"
+      },
+      "hint": {
+        "instructions_median": 872278705,
+        "wall_seconds_median": 0.042412792,
+        "wall_median_from": "r2-hint"
+      },
+      "forced": {
+        "instructions_median": 841308812,
+        "wall_seconds_median": 0.042507042,
+        "wall_median_from": "r3-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/missionaries-and-cannibals/variant-01/07-a-given-plan.lp",
+      "sha256": "5147a366988aad9ad030829263213885872d6130190781a171dfa871430c87e1",
+      "work": 1538140,
+      "unforced": {
+        "instructions_median": 731050153,
+        "wall_seconds_median": 0.038052875,
+        "wall_median_from": "r1-unforced"
+      },
+      "hint": {
+        "instructions_median": 730872922,
+        "wall_seconds_median": 0.03803475,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 730550878,
+        "wall_seconds_median": 0.038063042,
+        "wall_median_from": "r2-forced"
+      }
+    },
+    {
+      "path": "corpus/instances/ancestor-count/variant-01/01-random-dag-1k.lp",
+      "sha256": "c6d66fed66fba22660f50f7e31b5f09f63a82db9a24e5f5ea6bf301346d6702e",
+      "work": null,
+      "unforced": {
+        "instructions_median": 640917767,
+        "wall_seconds_median": 0.03076575,
+        "wall_median_from": "r2-unforced"
+      },
+      "hint": {
+        "instructions_median": 640824186,
+        "wall_seconds_median": 0.030809291,
+        "wall_median_from": "r1-hint"
+      },
+      "forced": {
+        "instructions_median": 644167867,
+        "wall_seconds_median": 0.030774041,
+        "wall_median_from": "r2-forced"
+      }
+    }
+  ]
+}

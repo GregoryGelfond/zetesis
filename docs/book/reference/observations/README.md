@@ -2820,6 +2820,186 @@ hints the totals are 0.9976 of the unforced wall time and 0.99994 of its
 instructions. The set is admitted on this measurement; when it reopens is
 stated in the contributor guide.
 
+### Measured again under Rust 1.100.1
+
+The move of the toolchain from Rust 1.97.1 to 1.100.1 reopens the set, as the
+contributor guide states. The set was measured again at `64a2084ae` on 20
+December 2026 on the reference host: a Mac16,8 with the Apple M4 Pro (ten
+performance and four efficiency cores), 48 GiB of memory, macOS 27.2.1
+(26B131), on AC power, Rust 1.100.1. Each kernel's code is the same as at
+`1401e88b6`; only comments and the expectation reasons changed. The
+measurement is recorded for the maintainers' decision on the set; it admits
+nothing by itself.
+
+Each executable is built as above, from a `git archive` of `64a2084ae`.
+
+| Executable | Source | SHA-256 | `__text` (`size -m`) |
+|---|---|---|---:|
+| forced | `64a2084ae` as committed | `11191fd05ff0e1db59797069d7d0358e55dd16bb98ea03701b0e26d75417a73f` | 12,764,416 |
+| unforced | every kernel's attribute pair removed (not committed) | `720fa9ec92b790ccdfdb4c02424454c01376db53287237da10d224a400a8ce6e` | 12,382,528 |
+| hint | every kernel's attribute pair replaced by `#[inline]` (not committed) | `e3f01b19c3bfb1101c7478f33ade87434b6f754e7e1d3e448568908fccb85b57` | 12,382,720 |
+
+The corpus moved into `corpus/` at `7e152d203`. Of the 165 programs the first
+measurement screened, six remain under `examples/`, 123 moved into `corpus/`,
+13 were factored into a domain model and an instance, three gave way to
+rewrites in the corpus style, one was retired without a replacement, and 19
+are not named in the corpus index. The screen therefore took the 492 programs
+of `corpus/batches/comprehensive.json` and the six under `examples/`, 498
+programs, once unforced under a 60 s cap. Twelve reached the cap and are
+censored, among them `corpus/standalone/pigeonhole/ground-13.lp`, the first
+measurement's pigeonhole13, and
+`corpus/instances/bridge-crossing/variant-01/01-family-of-five.lp`, the
+replacement of `examples/family-crossing/integrated.lp`, so the one program the
+first measurement did not count for unequal work could not be tried again.
+Three screens stopped incomplete (exit 3) at a solver limit:
+`corpus/instances/graph-colouring/variant-03/03-grid.lp` and
+`corpus/instances/graph-colouring/variant-04/03-grid.lp` when the incumbent's
+retention ran out of bytes, and
+`corpus/instances/maximum-flow/variant-01/02-six-vertices.lp` when its
+aggregate search index needed more bytes than its limit. 47 screens completed
+in at least 50 ms. A program counts, as before, when every run of every
+executable, in both instruments, completes with equal work receipts and equal
+outcomes. All 47 count; 39 of them run a search.
+
+Wall time is zetesis-bench's timed phase (harness SHA-256
+`ac61f684d6f978839b365d5b4d8f80a16d81373f2237356d2e51b30b75cb921e`, built from
+`64a2084ae`) with the first measurement's protocol: one worker on the default
+path with every answer, three rounds of the three executables with the order
+rotated each round, each command on AC power after the same gate. Two commands
+ran while Rust builds and tests outside this measurement loaded the host, and
+the one-minute load rose to 15.0 and 25.2 in their timed phases: the first run
+of round 2's unforced, whose gate ran out at a load of 6.72 after 600 s, and the
+first run of round 3's unforced, whose gate passed. Each was excluded and run
+again in its own slot before the next command; the medians use the repeats, and
+every gate of a counted command passed. Over the 42 programs that take at least
+50 ms in round 1, the geometric mean of the per-program ratio to round 1's
+unforced sample is 1.0430 and 1.0951 for the excluded runs and 1.0085 and
+0.9993 for their repeats; round 2's hint is 0.9971 of round 1's. With the
+excluded runs in place of the repeats, the forced executable would take 8.3%
+less wall time in total than the unforced. clingo 5.8.3, the version the
+contributor guide now names, in place of 5.8.2, qualified every answer in the
+same commands. Instructions retired are taken as before, by a separate runner
+with the bench's native argv from the program's directory, in three rounds with
+the order rotated, each program in each round after the same gate (none of the
+141 ran out). Both report the median of their three samples. Where the first
+record is silent, or the new state forced a change, the method is this:
+
+- The bench receives the 47 programs as a schema-1 workload bundle. Each
+  contract is read from the program's header: its satisfiability, its family
+  (the optimal answer sets where a tag of the optimal scope appears, otherwise
+  every answer set), and that family's count and the optimal cost where the
+  header states them. clingo's fresh complete family qualifies every answer.
+- Each command runs one warmup, one timed repetition and one memory run of
+  each case, with a 120 s child timeout and a 14,400 s campaign deadline. The
+  bench's capture and decoding capacities, which are not solver limits, are
+  raised so that the largest documents fit: 64 MiB for a sample, an answer and
+  a native report, 8 Mi atom occurrences, 32 Mi value nodes, 2 GiB of captures
+  and a 4 GiB report.
+- The separate runner was written for this measurement, since the first
+  measurement's runner is not in the repository; `/usr/bin/time -l` writes its
+  report to a file with `-o`.
+- The outcome digest is the SHA-256 of the canonical JSON of the document
+  without `statistics`, which holds every timing and the executable's path.
+- The runner was stopped twice between commands while those builds and tests
+  ran. The two repeats, round 3's hint and the instructions each began after
+  the host had been free of them for at least ten minutes (the first repeat) or
+  five (the others), with the one-minute load below 2, and then took the gate
+  of record. From 17:56 UTC a log sampled the one-minute load, and from 18:34
+  whether a Rust build or test process ran.
+
+[kernel-inlining-64a2084ae.json](kernel-inlining-64a2084ae.json) is the
+derived record, with each program's digest, receipt and medians, the excluded
+commands, the differences from the first measurement and the digests of the raw
+captures.
+
+| Program | Wall, unforced → forced (s) | Instructions, unforced → forced | Forced / unforced instructions | Hint / unforced instructions |
+|---|---:|---:|---:|---:|
+| `corpus/instances/hamiltonian-cycle/variant-02/08-rectangle-5-by-7-unsat.lp` | 55.102 → 54.040 | 1,182.04 G → 1,145.03 G | 0.9687 | 0.9999 |
+| `corpus/instances/hamiltonian-cycle/variant-01/08-rectangle-7-by-9-unsat.lp` | 54.801 → 53.534 | 1,264.91 G → 1,229.43 G | 0.9719 | 0.9998 |
+| `corpus/standalone/vertex-cover/ground-90.lp` | 18.719 → 18.137 | 451.99 G → 422.74 G | 0.9353 | 0.9999 |
+| `corpus/instances/pigeonhole/variant-01/03-eleven-pigeons-unsat.lp` | 9.050 → 8.547 | 220.27 G → 202.35 G | 0.9186 | 1.0000 |
+| `corpus/instances/draw-poker/variant-01/04-full-houses.lp` | 7.809 → 7.023 | 185.89 G → 165.86 G | 0.8923 | 0.9999 |
+| `corpus/instances/draw-poker/variant-01/03-four-of-a-kind.lp` | 7.758 → 7.041 | 186.03 G → 165.75 G | 0.8910 | 0.9993 |
+| `corpus/instances/xor-chain/variant-01/04-two-orders-of-22-inputs-unsat.lp` | 7.475 → 6.644 | 175.46 G → 151.07 G | 0.8610 | 0.9999 |
+| `corpus/instances/xor-chain/variant-03/04-two-orders-of-22-inputs-unsat.lp` | 7.319 → 6.879 | 179.84 G → 162.29 G | 0.9024 | 1.0014 |
+| `corpus/instances/xor-chain/variant-02/04-two-orders-of-22-inputs-unsat.lp` | 6.561 → 6.148 | 145.44 G → 131.20 G | 0.9021 | 0.9999 |
+| `corpus/instances/xor-chain/variant-03/03-two-orders-of-21-inputs-unsat.lp` | 3.796 → 3.563 | 92.07 G → 83.19 G | 0.9035 | 1.0013 |
+| `corpus/instances/xor-chain/variant-01/03-two-orders-of-21-inputs-unsat.lp` | 3.682 → 3.321 | 87.22 G → 75.16 G | 0.8618 | 0.9999 |
+| `corpus/instances/tseitin/variant-01/12-complete-on-8-one-odd-unsat.lp` | 3.416 → 3.337 | 79.40 G → 72.58 G | 0.9141 | 0.9999 |
+| `corpus/instances/xor-chain/variant-02/03-two-orders-of-21-inputs-unsat.lp` | 3.290 → 3.121 | 72.22 G → 65.09 G | 0.9012 | 0.9999 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/06-five-each-boat-for-three.lp` | 2.908 → 2.751 | 54.42 G → 48.40 G | 0.8894 | 0.9998 |
+| `corpus/instances/draw-poker/variant-01/01-straight-flushes.lp` | 2.610 → 2.411 | 61.19 G → 55.99 G | 0.9151 | 1.0000 |
+| `corpus/instances/tseitin/variant-01/14-brick-wall-of-side-6-one-odd-unsat.lp` | 1.367 → 1.291 | 32.43 G → 29.20 G | 0.9005 | 0.9999 |
+| `corpus/instances/wolf-goat-cabbage/variant-04/01-up-to-nine-crossings.lp` | 1.285 → 1.165 | 27.62 G → 23.56 G | 0.8529 | 0.9999 |
+| `corpus/instances/draw-poker/variant-01/05-two-royal-flushes.lp` | 1.241 → 1.181 | 31.49 G → 28.89 G | 0.9175 | 0.9999 |
+| `corpus/instances/vertex-cover/variant-03/01-sparse-60.lp` | 1.073 → 1.040 | 25.22 G → 23.46 G | 0.9302 | 0.9996 |
+| `corpus/instances/tseitin/variant-03/06-brick-wall-of-side-6-one-odd-unsat.lp` | 0.871 → 0.828 | 21.05 G → 19.71 G | 0.9366 | 0.9998 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/03-three-each-within-thirteen-crossings.lp` | 0.758 → 0.718 | 14.46 G → 13.18 G | 0.9119 | 0.9997 |
+| `corpus/standalone/vertex-cover/ground-60.lp` | 0.632 → 0.614 | 14.85 G → 13.93 G | 0.9382 | 0.9998 |
+| `corpus/instances/same-generation/variant-01/01-random-dag-1k.lp` | 0.521 → 0.520 | 10.74 G → 10.74 G | 1.0002 | 1.0000 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/05-four-each-boat-for-three.lp` | 0.343 → 0.324 | 6.54 G → 5.97 G | 0.9126 | 0.9995 |
+| `corpus/instances/mastermind/variant-01/01-six-positions-eight-colours.lp` | 0.321 → 0.312 | 6.92 G → 6.60 G | 0.9539 | 0.9988 |
+| `corpus/instances/ancestor-count/variant-01/02-random-dag-10k.lp` | 0.317 → 0.316 | 6.98 G → 6.98 G | 1.0011 | 1.0003 |
+| `corpus/instances/transitive-closure/variant-01/07-random-dag-10k.lp` | 0.240 → 0.244 | 5.08 G → 5.07 G | 0.9992 | 0.9982 |
+| `corpus/instances/wolf-goat-cabbage/variant-03/01-within-nine-crossings.lp` | 0.228 → 0.210 | 4.81 G → 4.17 G | 0.8678 | 1.0006 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/01-three-each-in-eleven-crossings.lp` | 0.225 → 0.217 | 4.48 G → 4.24 G | 0.9465 | 0.9997 |
+| `corpus/instances/graph-colouring/variant-03/04-petersen.lp` | 0.213 → 0.209 | 3.26 G → 3.14 G | 0.9617 | 1.0001 |
+| `corpus/instances/stratified-reachability/variant-01/02-random-dag-10k.lp` | 0.149 → 0.151 | 3.16 G → 3.16 G | 1.0014 | 1.0001 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/02-three-each-ten-crossings-unsat.lp` | 0.142 → 0.140 | 2.91 G → 2.81 G | 0.9651 | 1.0000 |
+| `corpus/instances/ramsey-graphs/variant-02/02-nine-vertices-unsat.lp` | 0.138 → 0.133 | 2.71 G → 2.56 G | 0.9466 | 0.9997 |
+| `corpus/instances/tseitin/variant-01/10-grid-of-side-5-one-odd-unsat.lp` | 0.136 → 0.130 | 3.09 G → 2.81 G | 0.9092 | 0.9999 |
+| `corpus/instances/ramsey-graphs/variant-02/01-eight-vertices.lp` | 0.134 → 0.131 | 2.46 G → 2.39 G | 0.9730 | 0.9980 |
+| `corpus/instances/labelled-edge-join/variant-01/02-random-dag-10k.lp` | 0.127 → 0.125 | 2.72 G → 2.72 G | 0.9991 | 0.9987 |
+| `corpus/instances/unreachability/variant-01/02-random-dag-10k.lp` | 0.120 → 0.119 | 2.38 G → 2.39 G | 1.0026 | 1.0021 |
+| `corpus/standalone/pigeonhole/ground-9.lp` | 0.107 → 0.101 | 2.53 G → 2.35 G | 0.9305 | 1.0000 |
+| `corpus/instances/satisfiability/variant-02/03-xor-chains.lp` | 0.081 → 0.078 | 1.12 G → 1.06 G | 0.9395 | 0.9993 |
+| `corpus/instances/reachability/variant-01/02-random-dag-10k.lp` | 0.081 → 0.082 | 1.74 G → 1.75 G | 1.0026 | 1.0022 |
+| `corpus/instances/graceful-graphs/variant-01/06-complete-of-five-unsat.lp` | 0.065 → 0.062 | 1.14 G → 1.04 G | 0.9117 | 0.9995 |
+| `corpus/standalone/mastermind/variant-01.lp` | 0.063 → 0.064 | 1.07 G → 1.02 G | 0.9534 | 0.9990 |
+| `corpus/standalone/two-qbf/variant-01.lp` | 0.046 → 0.046 | 0.91 G → 0.88 G | 0.9676 | 0.9971 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat.lp` | 0.044 → 0.044 | 0.91 G → 0.91 G | 0.9996 | 1.0000 |
+| `corpus/standalone/n-queens/variant-02.lp` | 0.043 → 0.043 | 0.87 G → 0.84 G | 0.9666 | 1.0022 |
+| `corpus/instances/missionaries-and-cannibals/variant-01/07-a-given-plan.lp` | 0.038 → 0.038 | 0.73 G → 0.73 G | 0.9993 | 0.9998 |
+| `corpus/instances/ancestor-count/variant-01/01-random-dag-1k.lp` | 0.031 → 0.031 | 0.64 G → 0.64 G | 1.0051 | 0.9999 |
+
+Over the 47 programs the forced executable takes 4.0% less wall time in total
+(3.7% less by the geometric mean of the per-program ratios) and retires 6.0%
+fewer instructions in total (6.2% fewer by geometric mean). Its `__text` is
+3.1% larger. With `#[inline]` hints the totals are 0.9889 of the unforced wall
+time and 0.99995 of its instructions: the hint executable retires the unforced
+count within 0.3% on every program, yet takes 1.1% less wall time, which this
+measurement does not explain.
+
+Forcing pays on the 39 programs that run a search. Each retires fewer
+instructions forced, from 0.04% fewer
+(`corpus/instances/missionaries-and-cannibals/variant-01/08-a-given-plan-that-fails-unsat.lp`)
+to 14.7% fewer
+(`corpus/instances/wolf-goat-cabbage/variant-04/01-up-to-nine-crossings.lp`),
+and on 30 of them every forced wall sample is below every unforced one. It does
+not pay on the eight random-DAG programs that run no search (two of
+ancestor-count and one each of labelled-edge-join, reachability,
+same-generation, stratified-reachability, transitive-closure and
+unreachability): together they retire 0.06% more instructions forced (from
+0.09% fewer to 0.51% more) and take 0.15% more wall time. Eight programs take
+more wall time forced, by at most 1.8%: four of those random-DAG programs, the
+standalone mastermind, two-qbf and two missionaries-and-cannibals plans; on
+each, the three forced samples overlap the three unforced ones. The two
+Hamiltonian-cycle programs take 53% of the unforced wall time, and forcing
+saves 2.1% of theirs; it saves 6.2% of the other 45 programs' total.
+
+Four programs have the same code as in the first measurement, apart from
+comments: `corpus/standalone/vertex-cover/ground-60.lp` and `ground-90.lp`,
+`corpus/standalone/pigeonhole/ground-9.lp` and
+`corpus/standalone/mastermind/variant-01.lp`. Their forced instruction ratios
+are within 0.005 of the first measurement's. Forcing now saves 2.9% and 3.1%
+of the two vertex covers' wall time, against 5.4% and 5.7% under Rust 1.97.1,
+and 5.6% of the nine-pigeon program's in both; mastermind, at about 60 ms,
+takes 1.5% more wall time forced, where it took 6.1% less, and its forced and
+unforced samples overlap. The host's macOS and the harness also changed
+between the two measurements. Whether the set stays forced under Rust 1.100.1
+is the maintainers' decision; when it reopens is stated in the contributor
+guide.
+
 ## Keys renamed since these records
 
 The records above keep the spellings of their day. A later record spells these keys as the second column says.
