@@ -1239,4 +1239,20 @@ Review counts for this branch: 368 caught, 3 slipped so far.
 - No third review. The work after the second review was read by the
   integrator. The 8 findings are counted as caught.
 
-Review counts for this branch: 376 caught, 3 slipped so far.
+## 35. The move to Rust 1.100.1
+
+- Branch `perf/clingo6-lessons/wp-10-rust-floor`: the toolchain pin moves
+  from 1.97.1 to 1.100.1 and the minimum from 1.97 to 1.100, with the
+  findings the newer Clippy adds fixed in the code.
+- One review, of `f411c1064`: 2 P2, 1 P3.
+  - P2, the move reopens the forced inlining of the twelve closure
+    kernels, as the contributor guide says, and the branch did not measure
+    it again. The set is measured under 1.100.1 and recorded for the
+    maintainers' decision (`adff1fb16`).
+  - P2, the rerun recipe for the current checkout named the old toolchain
+    (`64a2084ae`).
+  - P3, the changelog did not record the raised minimum (`64a2084ae`).
+- No second review: no finding was a P1. The 3 findings are counted as
+  caught.
+
+Review counts for this branch: 379 caught, 3 slipped so far.
