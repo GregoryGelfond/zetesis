@@ -1065,7 +1065,7 @@ fn capture_with_learned_queue(empty_capacity: bool) -> [u64; 7] {
     assert_eq!(statistics.conflict_explanations.attempts, 1);
     assert_eq!(statistics.conflict_explanations.certified, 1);
     assert_eq!(statistics.conflict_explanations.declined, 0);
-    assert!(scratch.common.learned.is_empty());
+    assert_eq!(scratch.common.learned, [] as [usize; 0]);
     assert_eq!(scratch.common.learned.capacity(), capacity);
     essential_row(&mut scratch, 3, &[(0, true), (1, true)]);
     trace.work
@@ -1099,7 +1099,7 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
     assert_eq!(input.decision_words().0[0] & 3, 3);
     assert_eq!(counts.held, 1);
     assert_eq!(counts.cut, 0);
-    assert!(scratch.common.learned.is_empty());
+    assert_eq!(scratch.common.learned, [] as [usize; 0]);
     assert!(scratch.common.learned.capacity() > 0);
     assert_eq!(counts.conflict_explanations.attempts, 0);
 }

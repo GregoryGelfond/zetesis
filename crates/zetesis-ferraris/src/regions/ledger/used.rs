@@ -359,9 +359,9 @@ impl Ledger {
             }
             replaced
         };
-        for position in 0..rows {
+        for (position, entry) in self.rows.iter().enumerate() {
             capture.event(work).visit()?;
-            let row = &self.rows[position].row;
+            let row = &entry.row;
             let subsumed = row
                 .subsumes(literals, &mut capture.remaining, work)?
                 .ok_or(Refusal::Declined(Decline::Work))?;
@@ -376,10 +376,10 @@ impl Ledger {
                 replaced.insert(position);
             }
         }
-        for position in 0..rows {
+        for (position, entry) in self.rows.iter().enumerate() {
             capture.event(work).visit()?;
             if !replaced.contains(position)
-                && self.rows[position]
+                && entry
                     .row
                     .subsumed_by(literals, &mut capture.remaining, work)?
                     .ok_or(Refusal::Declined(Decline::Work))?

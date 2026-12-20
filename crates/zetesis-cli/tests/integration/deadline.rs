@@ -43,7 +43,10 @@ fn expired_process_deadlines_report_incomplete() {
                 assert_eq!(document["outcome"]["completion"], "interrupted");
                 assert_eq!(document["outcome"]["coverage"], "partial");
                 assert_eq!(document["outcome"]["status"], "incomplete");
-                assert!(document["models"].as_array().unwrap().is_empty());
+                assert_eq!(
+                    document["models"].as_array().unwrap().as_slice(),
+                    [] as [serde_json::Value; 0]
+                );
                 assert!(
                     String::from_utf8(result.stdout)
                         .unwrap()
@@ -94,7 +97,10 @@ fn unrepresentable_process_deadlines_are_refused() {
     assert!(!diagnostics.contains("standard input"));
     let document: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
     assert_eq!(document["outcome"]["error"]["kind"], "time_limit_range");
-    assert!(document["models"].as_array().unwrap().is_empty());
+    assert_eq!(
+        document["models"].as_array().unwrap().as_slice(),
+        [] as [serde_json::Value; 0]
+    );
 }
 
 #[test]
@@ -102,6 +108,6 @@ fn process_deadline_syntax_requires_whole_seconds() {
     for value in ["-1", "NaN", "1.5", "18446744073709551616"] {
         let result = run(Some(value), false, "countermodel");
         assert_eq!(result.status.code(), Some(2));
-        assert!(result.stdout.is_empty());
+        assert_eq!(result.stdout, [] as [u8; 0]);
     }
 }

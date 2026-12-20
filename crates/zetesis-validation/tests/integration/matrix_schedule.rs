@@ -54,7 +54,9 @@ fn every_profile_occupies_every_timed_position() {
             ] {
                 assert_eq!(
                     timed
-                        .chunks_exact(5)
+                        .as_chunks::<5>()
+                        .0
+                        .iter()
                         .filter(|round| round[position].producer == producer)
                         .count(),
                     4
@@ -108,7 +110,9 @@ fn reference_census_precedes_native_census() {
     );
     assert!(
         slots[..30]
-            .chunks_exact(5)
+            .as_chunks::<5>()
+            .0
+            .iter()
             .all(|row| row[0].producer == Producer::Reference)
     );
     assert_eq!(slots.len(), 6 * 5 * 5);
@@ -160,7 +164,9 @@ fn qualification_only_balances_native_positions() {
             for profile in 0..4 {
                 assert_eq!(
                     timed
-                        .chunks_exact(4)
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
                         .filter(|round| round[position].producer == Producer::Native { profile })
                         .count(),
                     2
@@ -224,7 +230,7 @@ fn qualification_plans_schedule_one_census_without_measurements() {
         .slots(10, Some(ReferencePolicy::QualificationOnly))
         .unwrap();
     assert_eq!(slots.len(), 60);
-    for (case, census) in slots.chunks_exact(6).enumerate() {
+    for (case, census) in slots.as_chunks::<6>().0.iter().enumerate() {
         assert!(census.iter().all(|slot| slot.case == case
             && slot.phase == Phase::Qualification
             && slot.round == 0));

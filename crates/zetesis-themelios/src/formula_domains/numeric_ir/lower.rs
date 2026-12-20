@@ -385,16 +385,14 @@ impl<'prepared> Lowering<'_, 'prepared> {
         input: &mut Engine<'_, '_>,
     ) -> Result<(), Error> {
         let predicate = self.predicate(pattern.predicate(), input)?;
-        for column in 0..pattern.terms().len() {
+        let arguments = &self.predicates[predicate].arguments[..pattern.terms().len()];
+        for (column, &argument) in arguments.iter().enumerate() {
             input.work(1)?;
             if let Some(TemplateTerm::Variable(slot)) = pattern.terms().at(column)
                 && slot < slots
             {
                 bindings.try_reserve(1)?;
-                bindings.push(Binding::Positive {
-                    slot,
-                    argument: self.predicates[predicate].arguments[column],
-                });
+                bindings.push(Binding::Positive { slot, argument });
             }
         }
         Ok(())

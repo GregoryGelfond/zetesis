@@ -154,7 +154,10 @@ fn pooled_local_variables_cannot_bind_outer_fields() {
             matches!(error, FormulaFailure::UnsafeVariable { .. }),
             "{error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -203,7 +206,10 @@ fn retained_pooled_conditions_still_obey_their_node_limit() {
         ),
         "{error}"
     );
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]
@@ -230,7 +236,10 @@ fn projected_analysis_has_an_inclusive_node_limit() {
     } if observed == u128::from(upper) && limit == u128::from(upper - 1)),
         "{failure}"
     );
-    assert!(!failure.diagnostics().is_empty());
+    assert_ne!(
+        failure.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]
@@ -296,7 +305,10 @@ fn local_pool_alternatives_do_not_borrow_another_alternatives_binder() {
         matches!(error, FormulaFailure::UnboundArgumentInput { .. }),
         "{error}"
     );
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

@@ -249,7 +249,7 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
     assert_eq!(region, fresh);
     assert_eq!(region.decision(0), Some(true));
     assert_eq!(region.decision(2), Some(true));
-    assert!(scratch.common.witnesses.dirty.is_empty());
+    assert_eq!(scratch.common.witnesses.dirty, [] as [usize; 0]);
     assert!(
         scratch
             .common
@@ -382,7 +382,7 @@ fn associative_scratch_recovers_after_refusal_and_generation_wrap() {
     scratch.queue_dirty(chain);
     assert_eq!(scratch.dirty.len(), 1);
     scratch.clear();
-    assert!(scratch.dirty.is_empty());
+    assert_eq!(scratch.dirty, [] as [usize; 0]);
     assert!(scratch.pending.iter().all(|&word| word == 0));
     assert_eq!(
         Scratch::default().prepare_dirty(usize::MAX),
@@ -749,7 +749,7 @@ fn dirty_masks_keep_capacity_when_subjects_shrink() {
     scratch.queue_dirty(129);
     scratch.clear();
     scratch.prepare_dirty(1).unwrap();
-    assert!(scratch.dirty.is_empty());
+    assert_eq!(scratch.dirty, [] as [usize; 0]);
     assert_eq!(&*scratch.pending, [0, 0, 0]);
     assert_eq!(scratch.pending.as_ptr(), pointer);
     assert_eq!(scratch.retained_bytes(), bytes);

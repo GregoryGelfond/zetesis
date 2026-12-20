@@ -324,7 +324,7 @@ fn new_key_count_refuses_before_storage_admission() {
     );
     assert_eq!(history.entries, 0);
     assert!(history.keys.is_empty());
-    assert!(history.slots.is_empty());
+    assert_eq!(history.slots, [] as [Option<std::num::NonZero<usize>>; 0]);
     assert_eq!(history.keys.capacity(), 0);
     assert_eq!(history.slots.capacity(), 0);
     assert_eq!(stats.retained_bytes, BASE);

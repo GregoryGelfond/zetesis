@@ -233,7 +233,10 @@ fn show_failure_keeps_its_unfiltered_statement_identity() {
     let site = error.site().unwrap();
     assert_eq!(site.statement_id().unwrap().index(), index);
     assert!(site.location().is_none());
-    assert!(error.diagnostics().is_empty());
+    assert_eq!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

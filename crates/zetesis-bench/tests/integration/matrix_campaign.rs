@@ -590,7 +590,7 @@ fn cli_profiles_preserve_their_execution_arguments() {
         .iter()
         .filter(|s| s["capture"].is_object() && s["slot"]["producer"]["solver"] == "native")
         .collect();
-    assert!(!native.is_empty());
+    assert_ne!(native, [] as [&serde_json::Value; 0]);
     for sample in native {
         let arguments = sample["capture"]["arguments"].as_array().unwrap();
         assert!(
@@ -622,7 +622,7 @@ fn cli_profiles_preserve_their_execution_arguments() {
         .iter()
         .filter(|s| s["capture"].is_object() && s["slot"]["producer"]["solver"] == "reference")
         .collect();
-    assert!(!reference.is_empty());
+    assert_ne!(reference, [] as [&serde_json::Value; 0]);
     let native_flag = serde_json::to_value(std::ffi::OsString::from("--formula-joins")).unwrap();
     assert!(reference.iter().all(|sample| {
         !sample["capture"]["arguments"]
@@ -781,7 +781,7 @@ fn a_run_without_clingo_publishes_a_clingo_free_report() {
         "clingo_free"
     );
     let samples = evidence["report"]["samples"].as_array().unwrap();
-    assert!(!samples.is_empty());
+    assert_ne!(samples.as_slice(), [] as [serde_json::Value; 0]);
     assert!(
         samples
             .iter()
@@ -973,7 +973,7 @@ fn a_run_publishes_no_evidence_for_an_invalid_schedule() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("repetitions 1..=41"), "{stderr}");
     assert!(!fixture.report.exists());

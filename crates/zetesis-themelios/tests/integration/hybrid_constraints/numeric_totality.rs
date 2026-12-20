@@ -92,7 +92,10 @@ fn independent_fatal_arithmetic_keeps_its_source_site() {
                 matches!(&error, FormulaFailure::Expansion(ExpansionFailure::Evaluation { error, .. }) if *error == expected)
             );
             let diagnostics = error.diagnostics();
-            assert!(!diagnostics.is_empty());
+            assert_ne!(
+                diagnostics,
+                [] as [themelios_base::diagnostic::Diagnostic; 0]
+            );
             for diagnostic in diagnostics {
                 let span = diagnostic.primary().location.span;
                 let start = usize::try_from(span.start().get()).unwrap();

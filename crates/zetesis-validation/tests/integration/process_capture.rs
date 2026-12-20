@@ -126,15 +126,15 @@ fn exact_output_ceiling_accepts_complete_capture() {
 fn zero_output_ceiling_accepts_empty_streams() {
     let result = capture("exit 0", 0, Duration::from_secs(2));
     assert_eq!(result.stop(), Stop::Completed);
-    assert!(result.stdout().is_empty());
-    assert!(result.stderr().is_empty());
+    assert_eq!(result.stdout(), [] as [u8; 0]);
+    assert_eq!(result.stderr(), [] as [u8; 0]);
 }
 
 #[test]
 fn zero_output_ceiling_refuses_first_byte() {
     let result = capture("printf x", 0, Duration::from_secs(2));
     assert_eq!(result.stop(), Stop::OutputLimit);
-    assert!(result.stdout().is_empty());
+    assert_eq!(result.stdout(), [] as [u8; 0]);
 }
 
 #[test]

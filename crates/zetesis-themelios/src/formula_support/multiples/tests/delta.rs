@@ -299,7 +299,7 @@ fn a_later_zero_divisor_declines_snapshot_selection() {
         assert!(!join.certified_total);
         let selected = collect(&mut join, computation, counters, rule.location);
         // The one new row divides by zero: it yields nothing and is recorded.
-        assert!(selected.values.is_empty());
+        assert_eq!(selected.values, [] as [Vec<zetesis_core::Value>; 0]);
         let zero = join
             .take_family()
             .zero

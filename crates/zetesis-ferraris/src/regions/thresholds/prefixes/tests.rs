@@ -39,7 +39,7 @@ fn nearest_present_prefixes_form_a_forest() {
     assert_eq!(&adjacency[1], &[0, 3]);
     assert_eq!(&adjacency[2], &[0]);
     assert_eq!(&adjacency[3], &[1]);
-    assert!(adjacency[4].is_empty());
+    assert_eq!(adjacency[4], [] as [usize; 0]);
     assert_eq!(adjacency.iter().map(<[usize]>::len).sum::<usize>(), 6);
 }
 
@@ -348,8 +348,8 @@ fn every_refused_prefix_discards_scratch_authority() {
             assert_eq!(receipt(actual.1), receipt(completed.1));
             assert_eq!(region, expected_region);
             assert_eq!(snapshot(&knowledge), snapshot(&expected));
-            assert!(scratch.common.threshold_rows.is_empty());
-            assert!(scratch.common.residual_rows.is_empty());
+            assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
+            assert_eq!(scratch.common.residual_rows, [] as [usize; 0]);
             assert!(
                 scratch
                     .common

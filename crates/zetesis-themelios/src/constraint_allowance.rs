@@ -70,12 +70,12 @@ impl ConstraintAllowance {
         if charges.scalar_bytes != 0 {
             // Per-check allowances do not bound the sum shared by many checks.
             // Saturate at the public receipt's usize extent on every host.
-            let _ =
-                self.0
-                    .scalar_bytes
-                    .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
-                        Some(used.saturating_add(charges.scalar_bytes))
-                    });
+            let _ = self
+                .0
+                .scalar_bytes
+                .try_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
+                    Some(used.saturating_add(charges.scalar_bytes))
+                });
         }
     }
 }
@@ -97,7 +97,7 @@ fn record(counter: &AtomicU64, amount: u64) {
         return;
     }
     // A saturated receipt stays saturated; it never wraps.
-    let _ = counter.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
+    let _ = counter.try_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
         Some(used.saturating_add(amount))
     });
 }

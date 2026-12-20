@@ -329,7 +329,7 @@ impl<'catalog> ModelOrder<'catalog> {
 /// Whether walking the n-occurrence semantic order is expected to cost no
 /// more than sorting `marked` positions: m·⌈log₂(m + 1)⌉ ≥ n.
 const fn walks(marked: usize, count: usize) -> bool {
-    let depth = (usize::BITS - marked.leading_zeros()) as usize;
+    let depth = marked.bit_width() as usize;
     marked.saturating_mul(depth) >= count
 }
 

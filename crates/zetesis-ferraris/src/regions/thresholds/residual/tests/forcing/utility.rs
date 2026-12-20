@@ -30,7 +30,7 @@ fn coprime_complements_need_no_suffix_storage() {
     assert_eq!(closure.known.thresholds[0], before);
     assert!(closure.known.sure.iter().all(|&word| word == 0));
     assert!(closure.known.never.iter().all(|&word| word == 0));
-    assert!(scratch.common.nodes.is_empty());
+    assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
     assert_eq!(scratch.common.residual_suffix.capacity(), 0);
     assert_eq!(scratch.retained_bytes(), 0);
 }
@@ -170,7 +170,7 @@ fn interrupted_utility_checks_publish_no_state() {
             assert_eq!(closure.known.thresholds[0], before);
             assert!(closure.known.sure.iter().all(|&word| word == 0));
             assert!(closure.known.never.iter().all(|&word| word == 0));
-            assert!(closure.lists.nodes.is_empty());
+            assert_eq!(closure.lists.nodes, [] as [(usize, bool); 0]);
             assert_eq!(closure.lists.residual_suffix.capacity(), 0);
             assert!(matches!(
                 closure

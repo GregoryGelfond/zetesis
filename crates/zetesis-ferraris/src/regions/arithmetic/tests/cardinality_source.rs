@@ -302,7 +302,10 @@ fn clause_lower_has_no_eight_atom_pattern_limit() {
     assert_eq!(bounds[0].value, 1);
     assert_eq!(bounds[0].side, BoundSide::Lower);
     assert_eq!(bounds[0].source.kind, Kind::ClauseLower);
-    assert!(bounds[0].guard.is_empty());
+    assert_eq!(
+        bounds[0].guard,
+        [] as [crate::regions::arithmetic::source::Literal; 0]
+    );
     release(bounds, &mut storage);
     assert_eq!(storage.bytes(), 0);
 }

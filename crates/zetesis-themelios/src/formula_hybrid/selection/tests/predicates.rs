@@ -322,7 +322,7 @@ fn prepared_consequences_preserve_every_small_cube() {
             })
             .collect();
         match outcome {
-            ConstraintConsequence::Refuted { .. } => assert!(models.is_empty()),
+            ConstraintConsequence::Refuted { .. } => assert_eq!(models, [] as [usize; 0]),
             ConstraintConsequence::Hold { atom, .. } => {
                 assert!(cube.decision(atom).is_none());
                 assert!(models.iter().all(|mask| mask & (1 << atom) != 0));
@@ -331,7 +331,7 @@ fn prepared_consequences_preserve_every_small_cube() {
                 assert!(cube.decision(atom).is_none());
                 assert!(models.iter().all(|mask| mask & (1 << atom) == 0));
             }
-            ConstraintConsequence::NoConsequence => assert!(!models.is_empty()),
+            ConstraintConsequence::NoConsequence => assert_ne!(models, [] as [usize; 0]),
         }
     }
 }

@@ -121,7 +121,7 @@ impl<'a> Iterator for ShownAtoms<'a> {
 /// holds: two binary searches of `atoms` atoms for each of `signatures`
 /// signatures, each of at most `floor(log2(atoms)) + 1` comparisons.
 fn runs_compare_fewer(signatures: usize, atoms: usize) -> bool {
-    let comparisons = (usize::BITS - atoms.leading_zeros()) as usize;
+    let comparisons = atoms.bit_width() as usize;
     signatures.saturating_mul(2).saturating_mul(comparisons) < atoms
 }
 

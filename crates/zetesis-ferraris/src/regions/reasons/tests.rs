@@ -216,7 +216,7 @@ fn construction_visits_each_directory_entry_once() {
         assert_eq!(work.charged(), 4 + u64::try_from(pages).unwrap());
         assert_eq!(log.directory.len(), pages);
         assert!(log.directory.iter().all(Option::is_none));
-        assert!(log.arena.is_empty());
+        assert_eq!(log.arena, [] as [u32; 0]);
         assert_eq!(peak, log.retained_bytes());
     }
 }
@@ -381,7 +381,7 @@ fn a_fact_past_the_last_is_invalid_inside_its_page() {
         );
         // Only the existing-reason read ran.
         assert_eq!(work.charged(), 1);
-        assert!(log.arena.is_empty());
+        assert_eq!(log.arena, [] as [u32; 0]);
     }
 }
 

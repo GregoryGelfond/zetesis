@@ -202,7 +202,7 @@ fn redirected_process_output_remains_plain() {
             .unwrap();
         assert!(result.status.success());
         assert!(result.stdout.starts_with(b"zetesis "));
-        assert!(result.stderr.is_empty());
+        assert_eq!(result.stderr, [] as [u8; 0]);
         assert!(!result.stdout.contains(&0x1b));
         assert!(!result.stderr.contains(&0x1b));
     }

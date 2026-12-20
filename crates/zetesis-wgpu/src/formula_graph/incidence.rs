@@ -43,7 +43,13 @@ impl Layout {
         let mut entries = 0_u32;
         let mut groups = 0_u32;
         let mut group_edges = 0_u32;
-        for (index, node) in nodes.chunks_exact(4).take(node_count as usize).enumerate() {
+        for (index, node) in nodes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .take(node_count as usize)
+            .enumerate()
+        {
             poll(cancellation)?;
             let operands = match node[0] {
                 0 | 1 => continue,
@@ -242,7 +248,13 @@ impl Layout {
             roots[map] = self.groups;
             roots[map + 1..].fill(u32::MAX);
             let mut group = 0;
-            for (index, node) in nodes.chunks_exact(4).take(node_count as usize).enumerate() {
+            for (index, node) in nodes
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .take(node_count as usize)
+                .enumerate()
+            {
                 poll(cancellation)?;
                 if matches!(node[0], 5 | 6) {
                     roots[map + 1 + index] = group;

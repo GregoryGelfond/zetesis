@@ -71,7 +71,10 @@ fn relative_includes_keep_original_bytes_and_source_qualified_edges() {
         .map(BundleSource::id)
         .chain([SourceId::new(999)])
         .collect();
-    assert!(check_sources_laws(&bundle, &ids).is_empty());
+    assert_eq!(
+        check_sources_laws(&bundle, &ids),
+        [] as [themelios_base::source::SourcesLawViolation; 0]
+    );
     assert!(bundle.name(SourceId::new(999)).is_none());
     assert!(bundle.text(SourceId::new(999)).is_none());
     assert!(bundle.line_index(SourceId::new(999)).is_none());
@@ -192,7 +195,7 @@ fn an_empty_entry_can_use_zero_byte_and_depth_budgets() {
     let bundle = SourceBundle::load(fixture.path("empty.lp"), limits).expect("empty entry");
     assert_eq!(bundle.total_bytes(), 0);
     assert_eq!(bundle.sources().len(), 1);
-    assert!(bundle.sources()[0].includes().is_empty());
+    assert_eq!(bundle.sources()[0].includes(), []);
 }
 
 #[test]
@@ -208,7 +211,7 @@ fn child_parse_failure_preserves_its_original_bytes_and_identity() {
         }) => {
             assert_eq!(source.text(), "bad(.");
             assert_eq!(source.id(), SourceId::new(1));
-            assert!(!diagnostics.is_empty());
+            assert_ne!(diagnostics, [] as [themelios_syntax::SyntaxError; 0]);
             assert!(
                 diagnostics
                     .iter()

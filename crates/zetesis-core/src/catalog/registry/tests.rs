@@ -457,7 +457,7 @@ fn refused_commit_keeps_the_original_prefix() {
             .commit_with(limits(), || Ok::<(), Infallible>(()))
             .unwrap();
         assert_sequence(&owner, &owner.committed, &[5, 1, 9, 7, 3, 11, 0]);
-        assert!(owner.pending.is_empty());
+        assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
     }
 }
 
@@ -510,7 +510,7 @@ fn first_commit_transfers_the_pending_id_buffer() {
     assert_eq!(owner.committed.as_ptr(), pointer);
     assert_eq!(owner.committed.capacity(), capacity);
     assert_sequence(&owner, &owner.committed, &[5, 1, 9]);
-    assert!(owner.pending.is_empty());
+    assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
 }
 
 #[test]

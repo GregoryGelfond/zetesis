@@ -10,7 +10,7 @@ mod fixture;
 
 fn value(weights: &[i32], enabled: &[bool], active: bool) -> i64 {
     assert_eq!(weights.len(), enabled.len());
-    assert!(!weights.is_empty());
+    assert_ne!(weights, [] as [i32; 0]);
     assert!(weights.iter().all(|weight| *weight >= 0));
     if !active {
         return 0;
@@ -38,7 +38,7 @@ fn compile(
     activation: usize,
     keys: &[AggregateElement],
 ) -> Vec<AggregateElement> {
-    assert!(!keys.is_empty());
+    assert_ne!(keys, []);
     assert!(keys.windows(2).all(|pair| pair[0].weight <= pair[1].weight));
     let group = Group {
         priority: 0,

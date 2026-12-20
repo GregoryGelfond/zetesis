@@ -318,7 +318,7 @@ fn correlated_conditions_keep_all_models() {
             models(&theory, &candidate, Limits::default(), &cancellation).unwrap()
         })
         .collect();
-    assert!(!models.is_empty());
+    assert_ne!(models, [] as [usize; 0]);
     for code in 0..27 {
         let before = partial(code, 3);
         let mut after = before.clone();
@@ -597,8 +597,8 @@ fn stopped_residual_closures_do_not_poison_reuse() {
             );
             assert_eq!(actual.0, completed.0);
             assert_eq!(actual.1.work, completed.1.work);
-            assert!(scratch.common.threshold_rows.is_empty());
-            assert!(scratch.common.residual_rows.is_empty());
+            assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
+            assert_eq!(scratch.common.residual_rows, [] as [usize; 0]);
             assert!(
                 scratch
                     .common

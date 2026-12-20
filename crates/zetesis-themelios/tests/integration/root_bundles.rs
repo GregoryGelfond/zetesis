@@ -123,7 +123,10 @@ fn later_roots_supply_global_constants_without_flattening_evidence() {
         bundle_answer_sets(&admitted),
         [BTreeSet::from([numbered("p", &[1]), numbered("p", &[2])])].into()
     );
-    assert!(!admitted.formula_origins().is_empty());
+    assert_ne!(
+        admitted.formula_origins(),
+        [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+    );
     for site in admitted.formula_origins().iter().flatten() {
         let location = site.location().unwrap();
         assert_eq!(

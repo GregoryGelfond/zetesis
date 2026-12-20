@@ -39,8 +39,11 @@ fn formula(
 
 fn located(error: &AdmissionFailure, source: &str) {
     let diagnostics = error.diagnostics();
-    assert!(!diagnostics.is_empty());
-    assert!(!error.to_string().is_empty());
+    assert_ne!(
+        diagnostics,
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
+    assert_ne!(error.to_string(), "");
     for diagnostic in diagnostics {
         let location = diagnostic.primary().location;
         assert_eq!(location.source, SOURCE);
@@ -169,10 +172,13 @@ fn source_raise_and_safety_refusals_keep_original_evidence() {
         .downcast_ref::<EvalError>()
         .unwrap();
     assert!(std::ptr::eq(evaluation_cause, evaluation));
-    assert!(!error.to_string().is_empty());
+    assert_ne!(error.to_string(), "");
     assert_eq!(error.interruption(), None);
     let diagnostics = error.diagnostics();
-    assert!(!diagnostics.is_empty());
+    assert_ne!(
+        diagnostics,
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     for diagnostic in diagnostics {
         assert_eq!(diagnostic.primary().location.source, SOURCE);
         assert!(
@@ -251,7 +257,10 @@ fn core_shape_and_template_limits_remain_actionable_through_formula_admission() 
     } if location.location().unwrap().source == SOURCE));
     assert!(cause.to_string().contains("Templates"), "{cause}");
     assert_eq!(error.to_string(), cause.to_string());
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     for diagnostic in error.diagnostics() {
         assert_eq!(diagnostic.primary().location.source, SOURCE);
         assert!(
@@ -281,10 +290,13 @@ fn constant_refusals_retain_duplicate_or_policy_locations_and_evaluation_causes(
             error,
             ExpansionFailure::DuplicateConstant { .. } | ExpansionFailure::ConstantPolicy { .. }
         ));
-        assert!(!error.to_string().is_empty());
+        assert_ne!(error.to_string(), "");
         assert!(error.source().is_none());
         let diagnostics = error.diagnostics();
-        assert!(!diagnostics.is_empty());
+        assert_ne!(
+            diagnostics,
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         assert!(
             diagnostics
                 .iter()
@@ -298,7 +310,7 @@ fn constant_refusals_retain_duplicate_or_policy_locations_and_evaluation_causes(
     };
     assert!(matches!(error, ExpansionFailure::Evaluation { .. }));
     assert!(error.source().is_some());
-    assert!(!error.to_string().is_empty());
+    assert_ne!(error.to_string(), "");
     assert!(
         error
             .diagnostics()
@@ -330,7 +342,7 @@ fn formula_resource_failures_keep_the_actual_nested_admission_cause() {
     // singleton, conjunction nor disjunction boundary can erase its state cost.
     let source = "{q(1..3)}. p :- #count{X:q(X)}>=2.";
     let admitted = formula(source, &FormulaLimits::default()).unwrap();
-    assert!(!admitted.theory().parts().thresholds().is_empty());
+    assert_ne!(admitted.theory().parts().thresholds(), []);
     let aggregate =
         resource_limits::formula_aggregate(zetesis_ferraris::AggregateErrorKind::StateLimit, 0);
     let error = formula(source, &aggregate).unwrap_err();
@@ -363,7 +375,7 @@ fn formula_resource_failures_keep_the_actual_nested_admission_cause() {
             .downcast_ref::<observation::Error>()
             .is_some()
     );
-    assert!(!error.to_string().is_empty());
+    assert_ne!(error.to_string(), "");
     assert_eq!(error.diagnostics()[0].primary().location.source, SOURCE);
 }
 
@@ -493,7 +505,10 @@ fn bundled_formula_admission_retains_failed_sources_and_moved_owner_identity() {
     );
     assert_eq!(failure.to_string(), cause.to_string());
     assert!(failure.to_string().contains('n'));
-    assert!(!failure.diagnostics().is_empty());
+    assert_ne!(
+        failure.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     for diagnostic in failure.diagnostics() {
         let location = diagnostic.primary().location;
         let source = failure.bundle().get(location.source).unwrap().source();
@@ -562,7 +577,7 @@ fn formula_bundle_alias_failure_keeps_a_downcastable_include_cause() {
             .is_some()
     );
     assert_eq!(failure.to_string(), cause.to_string());
-    assert!(!failure.to_string().is_empty());
+    assert_ne!(failure.to_string(), "");
     for diagnostic in failure.diagnostics() {
         assert!(
             failure

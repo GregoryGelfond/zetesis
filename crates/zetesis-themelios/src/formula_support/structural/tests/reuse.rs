@@ -148,7 +148,7 @@ fn prepared_arguments_preserve_arithmetic_diagnostics() {
     let atoms = compiled_atoms(&actual);
     assert_eq!(atoms, compiled_atoms(&reference));
     assert_eq!(atoms.len(), 7);
-    assert!(atoms_named(&actual, "r").is_empty());
+    assert_eq!(atoms_named(&actual, "r"), [] as [zetesis_core::Atom; 0]);
     for compiled in [&actual, &reference] {
         assert_eq!(
             answer_sets(&compiled.theory, &compiled.atoms),
@@ -671,7 +671,10 @@ fn query_attempt(
     counters.observed = previous;
     counters.detach_test_control();
     assert_eq!(join.lease.bytes(), join.storage_bytes());
-    assert!(join.pattern_captures.is_empty());
+    assert_eq!(
+        join.pattern_captures,
+        [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+    );
     cleared(&join);
     (result, counters.accounting.work - before, observer.0.get())
 }

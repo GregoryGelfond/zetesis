@@ -210,7 +210,7 @@ impl<'a> Used<'a> {
 /// Digit width for a lane of `count` keys: up to a byte, narrower for a
 /// small lane so its digit table stays below its cells.
 fn digit_bits(count: usize) -> u32 {
-    ((usize::BITS - count.leading_zeros()) / 2).clamp(1, 8)
+    (count.bit_width() / 2).clamp(1, 8)
 }
 
 /// Stable passes of `order`, one per digit of keys below `values`, keyed by
@@ -224,7 +224,7 @@ fn sort_lane<E>(
     digits: &mut [u32],
     checked: &mut impl FnMut() -> Result<(), ModelFailure<E>>,
 ) -> Result<(), ModelFailure<E>> {
-    let width = usize::BITS - values.saturating_sub(1).leading_zeros();
+    let width = values.saturating_sub(1).bit_width();
     let mask = (1_u32 << bits) - 1;
     for pass in 0..width.div_ceil(bits) {
         let shift = pass * bits;

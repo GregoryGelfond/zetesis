@@ -80,7 +80,10 @@ fn registered_root_reuses_payload_when_constructed_later() {
         .construct_with(&shape, values.as_slice(), &[0, 0], logical(), PERMIT)
         .unwrap();
     assert_eq!(constructed.id, alias.id);
-    assert!(arena.nodes.kinds.is_empty());
+    assert_eq!(
+        arena.nodes.kinds,
+        [] as [crate::catalog::storage::nodes::Kind; 0]
+    );
 }
 
 #[test]
@@ -507,7 +510,10 @@ fn selecting_an_alias_child_registers_only_the_selected_subtree() {
         .unwrap();
     let first = arena.child_with(&root, 0, PERMIT).unwrap().unwrap();
     assert_eq!(arena.roots.len(), 2);
-    assert!(arena.nodes.kinds.is_empty());
+    assert_eq!(
+        arena.nodes.kinds,
+        [] as [crate::catalog::storage::nodes::Kind; 0]
+    );
     let repeated = arena.child_with(&root, 1, PERMIT).unwrap().unwrap();
     assert_eq!(first.id, repeated.id);
     assert_eq!(arena.roots.len(), 2);

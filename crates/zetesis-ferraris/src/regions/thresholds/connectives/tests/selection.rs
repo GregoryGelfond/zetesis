@@ -307,7 +307,7 @@ fn interrupted_selection_retries_without_partial_ids() {
                     == Step::Unchanged
             );
             assert_eq!(retry.charged(), complete.charged());
-            assert!(scratch.common.witnesses.candidates().is_empty());
+            assert_eq!(scratch.common.witnesses.candidates(), [] as [usize; 0]);
         }
     }
 }

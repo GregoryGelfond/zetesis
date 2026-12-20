@@ -162,7 +162,7 @@ fn empty_key_rejects_foreign_vocabulary_even_with_identical_support() {
             Context::new(&own, &limits, &mut counters, location()),
         )
         .unwrap();
-    assert!(key.slice().is_empty());
+    assert_eq!(key.slice(), []);
 }
 
 /// Each test gets a real completed catalog/query and its exact source IR.
@@ -214,7 +214,7 @@ fn with_completed_family(
             _ => None,
         })
         .unwrap();
-    assert!(aggregate.family_inputs.is_empty());
+    assert_eq!(aggregate.family_inputs, [] as [usize; 0]);
     assert_eq!(aggregate.elements.len(), 1);
     assert!(
         !aggregate.elements[0].required,

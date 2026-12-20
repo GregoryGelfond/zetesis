@@ -457,7 +457,7 @@ fn cancellation_and_deadlines_precede_work_even_for_an_empty_aggregate() {
         assert_eq!(error.kind(), Error::Control(expected));
         assert_eq!(error.statistics().work, 0);
         assert!(nodes.view().is_empty());
-        assert!(nodes.parts().operands().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
     }
 }
 

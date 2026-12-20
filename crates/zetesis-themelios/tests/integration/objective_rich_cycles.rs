@@ -116,7 +116,10 @@ fn cyclic_completion_limits_are_inclusive() {
                 && limit == u128::from(upper - 1)),
             "{resource:?}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -161,7 +164,7 @@ fn recursive_mixed_arithmetic_retains_the_complete_empty_family() {
         assert!(reference::exhaustive(&input).is_empty(), "{source}");
         let guarded = source.replace("V=1/N", "N!=0,V=1/N");
         let guarded = reference::admit(&guarded, &FormulaLimits::default()).unwrap();
-        assert!(guarded.warnings().is_empty());
+        assert_eq!(guarded.warnings(), []);
         assert_eq!(
             reference::exhaustive(&input),
             reference::exhaustive(&guarded)

@@ -154,7 +154,10 @@ fn ignored_shape_limit(resource: AdmissionResource) {
         Records::from([(["p(1)".to_owned(), "q(2)".to_owned()].into(), None,)])
     );
     let error = attempt(1).unwrap_err();
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(
         matches!(error, FormulaFailure::Objective {
         error: AdmissionError::Limit { resource: actual, template: Some(0), actual: 2, limit: 1 }, ..

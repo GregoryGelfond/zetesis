@@ -221,8 +221,8 @@ fn no_selected_descendant_publishes_no_vocabulary() {
     let source = "p(1;2;3).q(4;5).k(7;8).h(X,Y):-p(X),q(X),k(Y).";
     same(source);
     let result = run(source, Some(14), &Bound::default()).result.unwrap();
-    assert!(result.atoms.is_empty());
-    assert!(result.roots.is_empty());
+    assert_eq!(result.atoms, [] as [zetesis_core::Atom; 0]);
+    assert_eq!(result.roots, [] as [usize; 0]);
     assert_eq!(result.nodes.len(), 2);
 }
 

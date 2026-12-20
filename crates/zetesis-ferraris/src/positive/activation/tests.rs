@@ -143,8 +143,8 @@ fn an_unseeded_cycle_does_not_derive_an_atom() {
     let mut effects = Recording::new(0);
     assert_eq!(fixture.drain(&mut effects), Ok(()));
     assert!(fixture.states == original);
-    assert!(fixture.queue.is_empty());
-    assert!(effects.activations.is_empty());
+    assert_eq!(fixture.queue, [] as [usize; 0]);
+    assert_eq!(effects.activations, [] as [(usize, Option<usize>); 0]);
     assert_eq!(fixture.words, [0]);
     assert_eq!(effects.spent, 0);
 }
@@ -156,8 +156,8 @@ fn a_refused_activation_chunk_publishes_neither_state_nor_queue() {
     assert_eq!(fixture.run(&mut effects), Err(Fault::Work));
     assert_eq!(effects.spent, 1); // State inspection fits; the three writes do not.
     assert!(fixture.states[2] == State::Inactive);
-    assert!(fixture.queue.is_empty());
-    assert!(effects.activations.is_empty());
+    assert_eq!(fixture.queue, [] as [usize; 0]);
+    assert_eq!(effects.activations, [] as [(usize, Option<usize>); 0]);
 }
 
 #[test]
@@ -236,6 +236,6 @@ fn atom_publication_preserves_borrowed_word_boundaries() {
         assert!(effects.spent <= maximum);
         assert_eq!(queue, [63, 64, 129]);
         assert!(states.iter().all(|state| *state == State::True));
-        assert!(effects.activations.is_empty());
+        assert_eq!(effects.activations, [] as [(usize, Option<usize>); 0]);
     }
 }

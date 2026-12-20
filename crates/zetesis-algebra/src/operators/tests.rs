@@ -385,7 +385,7 @@ fn overflow_and_undefined_arithmetic_drop_the_row() {
         .with_quotient(0, 1, 2)
         .unwrap();
     let (rows, stats) = run_rows(&template);
-    assert!(rows.is_empty());
+    assert_eq!(rows, [] as [Vec<i32>; 0]);
     assert_eq!(stats.retained, 0);
 }
 
@@ -408,7 +408,7 @@ fn sparse_facts_are_not_a_dense_generating_range() {
     let (filter_rows, filter_stats) = run_rows(&filter_only);
     let (gen_rows, gen_stats) = run_rows(&generating);
     same_bindings(&filter_rows, &gen_rows);
-    assert!(filter_rows.is_empty());
+    assert_eq!(filter_rows, [] as [Vec<i32>; 0]);
     assert!(
         gen_stats.candidates <= 4,
         "generating candidates={}",

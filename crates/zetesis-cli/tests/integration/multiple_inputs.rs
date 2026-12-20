@@ -157,7 +157,7 @@ fn file_arguments_preserve_the_first_input_library_field_and_order() {
     );
     let defaults = Options::try_parse_from(["zetesis"]).unwrap();
     assert_eq!(defaults.input, PathBuf::from("-"));
-    assert!(defaults.additional_inputs.is_empty());
+    assert_eq!(defaults.additional_inputs, [] as [std::path::PathBuf; 0]);
 }
 
 #[test]

@@ -169,7 +169,13 @@ fn shared_interleaved_nodes_have_literal_stable_levels() {
         prepared.roots,
         [5, 7, 0, 4, 6, 7, 8, 0, 2, 4, 6, 1, 7, 3, 5]
     );
-    let outputs: Vec<_> = prepared.nodes.chunks_exact(4).map(|node| node[3]).collect();
+    let outputs: Vec<_> = prepared
+        .nodes
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|node| node[3])
+        .collect();
     assert_eq!(outputs, [0, 2, 1, 3, 4, 5, 0, 6]);
     // Original: 2*8 nodes + 8 edges + 2 atoms + 2 roots + 4 levels.
     assert_eq!(plan.setup, setup_with_projection(32, 2));

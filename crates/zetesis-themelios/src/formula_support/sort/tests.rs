@@ -117,7 +117,7 @@ fn sorting_respects_a_logarithmic_work_bound() {
         )
         .unwrap();
         let count = u64::try_from(count).unwrap();
-        let levels = u64::from(u64::BITS - count.saturating_sub(1).leading_zeros());
+        let levels = u64::from(count.saturating_sub(1).bit_width());
         // Fewer than 2n build/extract sifts, each bounded by the tree height,
         // with two comparisons and one swap per level, plus extraction swaps.
         assert!(counters.accounting.work <= 6 * count * levels + count);

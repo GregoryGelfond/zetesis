@@ -47,7 +47,7 @@ fn list_in_comprehensive(directory: &std::path::Path, ids: &[&str]) {
 /// The exit status and standard error of a `check` that writes no report.
 fn refusal(directory: &std::path::Path) -> (Option<i32>, String) {
     let output = checked(directory);
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     (
         output.status.code(),
         String::from_utf8(output.stderr).unwrap(),
@@ -112,7 +112,7 @@ fn a_refused_corpus_emits_no_verified_report() {
     std::fs::write(directory.path().join("corpus/index.json"), index).unwrap();
     let output = checked(directory.path());
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     assert!(String::from_utf8(output.stderr).unwrap().contains(program));
 }
 
@@ -200,7 +200,7 @@ fn an_existing_report_file_is_not_overwritten() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     assert_eq!(std::fs::read_to_string(&report).unwrap(), "kept");
 }
 
@@ -286,7 +286,7 @@ fn a_deadline_beyond_the_clock_is_refused_before_any_case() {
     // A refusal, not a panic (101), and no case is reported.
     assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("deadline"));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
 }
 
 #[test]
@@ -480,7 +480,7 @@ fn a_generated_program_is_registered_with_its_generator() {
 fn a_taken_program_without_its_upstream_is_refused() {
     let (_, code, stdout, stderr) = add_new(&["--kind", "taken"]);
     assert_eq!(code, Some(2), "a handled refusal, not a panic");
-    assert!(stdout.is_empty());
+    assert_eq!(stdout, "");
     assert!(
         stderr.contains("--upstream is required for this --kind"),
         "{stderr}"
@@ -491,7 +491,7 @@ fn a_taken_program_without_its_upstream_is_refused() {
 fn an_edit_of_an_authored_program_is_refused() {
     let (_, code, stdout, stderr) = add_new(&["--kind", "authored", "--edit", "e"]);
     assert_eq!(code, Some(2), "a handled refusal, not a panic");
-    assert!(stdout.is_empty());
+    assert_eq!(stdout, "");
     assert!(
         stderr.contains("--edit applies to a taken program only"),
         "{stderr}"

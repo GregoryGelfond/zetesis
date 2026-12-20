@@ -122,7 +122,10 @@ fn excluded_head_forms_remain_located_refusals() {
     ] {
         let error = admit(source, &FormulaLimits::default()).expect_err(source);
         assert!(feature(&error, predicted), "{source}: {error:?}");
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -152,7 +155,10 @@ fn generated_heads_do_not_supply_their_own_dependencies_or_hide_unsafe_slots() {
             matches!(error, FormulaFailure::UnsafeVariable { .. }),
             "{source}: {error:?}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 #[test]
@@ -353,7 +359,10 @@ fn generated_instances_preserve_every_duplicate_source_origin() {
             FormulaLimits::default(),
         )
         .unwrap();
-        assert!(!admitted.formula_origins().is_empty());
+        assert_ne!(
+            admitted.formula_origins(),
+            [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+        );
         for origins in admitted.formula_origins() {
             assert_eq!(
                 origins

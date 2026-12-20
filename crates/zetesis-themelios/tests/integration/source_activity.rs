@@ -64,7 +64,7 @@ fn rich_activity_does_not_retain_model_query_nodes() {
         resource_limits::formula_objective(zetesis_objective::AdmissionResource::ConditionNodes, 0);
     let admitted = admit(source, &limits).unwrap();
     assert!(admitted.objectives().templates().is_empty());
-    assert!(admitted.objectives().priorities().is_empty());
+    assert_eq!(admitted.objectives().priorities(), [] as [i32; 0]);
 }
 
 #[test]

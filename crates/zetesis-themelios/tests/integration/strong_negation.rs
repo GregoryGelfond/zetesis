@@ -144,7 +144,13 @@ fn reference(raw: &Json) -> Vec<Record> {
     );
     match raw["Result"].as_str().unwrap() {
         "SATISFIABLE" => assert!(records.iter().all(|(_, costs)| costs.is_none())),
-        "UNSATISFIABLE" => assert!(records.is_empty()),
+        "UNSATISFIABLE" => assert_eq!(
+            records,
+            [] as [(
+                std::vec::Vec<std::string::String>,
+                std::option::Option<std::vec::Vec<i64>>
+            ); 0]
+        ),
         "OPTIMUM FOUND" => records = optimal_witnesses(&raw["Models"], records),
         other => panic!("incomplete reference: {other}"),
     }
@@ -338,7 +344,10 @@ fn signed_atoms_do_not_broaden_unsafe_or_unsupported_value_profiles() {
             "{}: {error:?}",
             case["name"]
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         count += 1;
     }
     assert_eq!(count, 10);

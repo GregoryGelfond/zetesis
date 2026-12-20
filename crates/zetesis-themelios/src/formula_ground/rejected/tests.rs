@@ -158,7 +158,7 @@ fn rejected_flat_rows_need_no_formula_nodes() {
                 .unwrap();
             assert_eq!(builder.nodes.view().len(), 0);
             assert_eq!(builder.catalog.len(), 0);
-            assert!(builder.roots.is_empty());
+            assert_eq!(builder.roots, [] as [usize; 0]);
         },
     );
 }

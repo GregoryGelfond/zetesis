@@ -278,11 +278,11 @@ fn the_default_bounds_strictly_only_for_one_answer() {
     let program = Program::new(PAIRS);
     for (input, config) in program.routes() {
         let (_, _, one) = run(input, config, OptimumSearch::DEFAULT, 1);
-        assert!(!one.strict.is_empty());
+        assert_ne!(one.strict, [] as [bool; 0]);
         assert!(one.strict.iter().all(|&strict| strict), "{config:?}");
         for models in [0, 2] {
             let (_, outcome, several) = run(input, config, OptimumSearch::DEFAULT, models);
-            assert!(!several.strict.is_empty());
+            assert_ne!(several.strict, [] as [bool; 0]);
             assert!(several.strict.iter().all(|&strict| !strict), "{config:?}");
             assert_eq!(several.tie_passes, 0);
             assert_eq!(outcome.incumbent().unwrap().tied_models, 3);
@@ -296,7 +296,7 @@ fn the_inclusive_schedule_installs_no_strict_bound() {
     for (input, config) in program.routes() {
         for models in [0, 1] {
             let (_, outcome, schedule) = run(input, config, OptimumSearch::Inclusive, models);
-            assert!(!schedule.strict.is_empty());
+            assert_ne!(schedule.strict, [] as [bool; 0]);
             assert!(schedule.strict.iter().all(|&strict| !strict), "{config:?}");
             assert_eq!(schedule.tie_passes, 0);
             assert_eq!(outcome.incumbent().unwrap().tied_models, 3);

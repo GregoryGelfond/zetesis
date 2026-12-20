@@ -1668,7 +1668,7 @@ mod tests {
             graph.nodes(),
             &[Node::falsum(), Node::falsum(), Node::implies(1, 1)]
         );
-        assert!(graph.operands().is_empty());
+        assert_eq!(graph.operands(), [] as [usize; 0]);
     }
 
     #[test]
@@ -1683,7 +1683,7 @@ mod tests {
             AdmissionError::Limit
         );
         assert_eq!(transaction.parts().nodes(), &[Node::falsum()]);
-        assert!(transaction.parts().operands().is_empty());
+        assert_eq!(transaction.parts().operands(), [] as [usize; 0]);
         assert_eq!(transaction.parts().occurrences(), 0);
         transaction.commit();
     }
@@ -1916,7 +1916,7 @@ mod tests {
         );
         assert_eq!(transaction.validation_frontier(), 1);
         assert_eq!(transaction.view().len(), 1);
-        assert!(transaction.parts().operands().is_empty());
+        assert_eq!(transaction.parts().operands(), [] as [usize; 0]);
     }
 
     #[test]

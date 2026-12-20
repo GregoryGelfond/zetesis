@@ -183,7 +183,7 @@ fn arithmetic_sizes_follow_the_established_population() {
             assert_ne!(source["base_sha256"], source["derived_sha256"]);
             assert!(workload.contract().is_none());
         } else {
-            assert!(edits.is_empty());
+            assert_eq!(edits.as_slice(), [] as [serde_json::Value; 0]);
             assert_eq!(source["base_sha256"], source["derived_sha256"]);
             assert!(workload.contract().is_some());
         }

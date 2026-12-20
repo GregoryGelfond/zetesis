@@ -538,7 +538,10 @@ fn standalone_predicate_refusal_preserves_actual_receipt_and_poison() {
     ));
     assert_eq!(components.storage_bytes(), before);
     assert_eq!(components.storage_peak_bytes(), before);
-    assert!(components.predicates.is_empty());
+    assert_eq!(
+        components.predicates,
+        [] as [crate::catalog::storage::PredicateId; 0]
+    );
     assert!(matches!(
         components.bind_with(owner.read(), PERMIT),
         Err(TemplateCatalogFailure::Incomplete)

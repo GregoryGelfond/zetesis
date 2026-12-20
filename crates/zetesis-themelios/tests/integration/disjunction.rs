@@ -243,7 +243,10 @@ fn unsafe_disjunct_variables_remain_located_refusals() {
     for case in unsafe_cases {
         let error = admit(case["source"].as_str().unwrap(), &FormulaLimits::default())
             .expect_err(case["name"].as_str().unwrap());
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         assert!(
             matches!(error, FormulaFailure::UnsafeVariable { .. }),
             "{error}"

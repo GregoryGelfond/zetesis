@@ -203,9 +203,9 @@ mod tests {
     fn compile(text: &str) -> crate::SourceMetadata {
         let source = Source::new(SourceId::new(19), text.into()).unwrap();
         let parsed = parse(&source, Dialect::Clingo);
-        assert!(parsed.diagnostics().is_empty());
+        assert_eq!(parsed.diagnostics(), []);
         let raised = themelios_program::raise::raise(&parsed);
-        assert!(raised.diagnostics().is_empty());
+        assert_eq!(raised.diagnostics(), []);
         crate::SourceMetadata::compile(
             raised.program(),
             crate::MetadataLimits::default(),

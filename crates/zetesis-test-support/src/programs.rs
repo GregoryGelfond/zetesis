@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn a_nullary_atom_and_pattern_have_no_arguments() {
         assert_eq!(nullary("a").predicate().arity(), 0);
-        assert!(nullary("a").values().is_empty());
+        assert_eq!(nullary("a").values(), []);
         assert_eq!(nullary_pattern("a").predicate().arity(), 0);
     }
 
@@ -207,9 +207,9 @@ mod tests {
             built.head(),
             Some(&pattern("q", vec![number(2), number(3)]))
         );
-        assert!(built.positive().is_empty());
-        assert!(built.gate_true().is_empty());
-        assert!(built.gate_false().is_empty());
-        assert!(built.filters().is_empty());
+        assert_eq!(built.positive(), []);
+        assert_eq!(built.gate_true(), []);
+        assert_eq!(built.gate_false(), []);
+        assert_eq!(built.filters(), []);
     }
 }

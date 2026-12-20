@@ -370,7 +370,10 @@ fn excluded_endpoints_syntax_and_unsafe_scopes_remain_typed_refusals() {
             case["name"],
             case["native"]
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         count += 1;
     }
     assert_eq!(count, 15);
@@ -503,7 +506,10 @@ fn normalized_bundle_constants_and_duplicate_rules_keep_original_origins() {
     )
     .unwrap();
     assert_eq!(admitted.atoms().len(), 2);
-    assert!(!admitted.formula_origins().is_empty());
+    assert_ne!(
+        admitted.formula_origins(),
+        [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+    );
     for origins in admitted.formula_origins() {
         let sources: BTreeSet<_> = origins
             .iter()

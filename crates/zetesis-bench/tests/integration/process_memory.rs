@@ -92,7 +92,7 @@ fn absent_child_cannot_publish_a_resource_record() {
     let capture = run_finished_helper(directory.path(), &record, &[absent.into_os_string()]);
     assert_eq!(capture.stop(), Stop::Completed, "{capture:?}");
     assert_eq!(capture.exit().unwrap().code, Some(2));
-    assert!(capture.stdout().is_empty());
+    assert_eq!(capture.stdout(), [] as [u8; 0]);
     assert!(
         capture
             .stderr()

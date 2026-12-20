@@ -184,7 +184,7 @@ fn an_unconditional_producer_among_others_publishes_no_disjunction() {
     // Each choice is a disjunction of its atom and the atom's negation.
     assert_eq!(disjunctions(&grounded.theory), 2);
     assert_eq!(disjunctions(&reference.theory), 3);
-    assert!(guarded(&grounded.theory).is_empty());
+    assert_eq!(guarded(&grounded.theory), [] as [usize; 0]);
 }
 
 #[test]

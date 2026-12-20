@@ -173,7 +173,10 @@ fn exact_fallback_after_strengthening_retains_optima() {
         )
         .unwrap();
     assert_eq!(observations.installed, 1);
-    assert!(observations.refusals.is_empty());
+    assert_eq!(
+        observations.refusals,
+        [] as [zetesis_themelios::objective_bound::ObjectiveBoundErrorKind; 0]
+    );
     let first = models.next().unwrap().unwrap();
     let mut answers = BTreeSet::new();
     retain_optimal(&prepared, &first, &mut answers);

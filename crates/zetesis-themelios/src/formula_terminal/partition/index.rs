@@ -120,7 +120,7 @@ pub(super) fn sort<T: Ord>(
     context: &mut Context<'_, '_>,
 ) -> Result<(), FormulaFailure> {
     let count = values.len() as u128;
-    let depth = u128::from(usize::BITS - values.len().leading_zeros());
+    let depth = u128::from(values.len().bit_width());
     context.charge(count * depth)?;
     values.sort_unstable();
     Ok(())

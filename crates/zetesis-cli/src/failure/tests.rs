@@ -295,6 +295,6 @@ fn missing_completion_prevents_a_human_summary() {
             crate::view::human::finish(&mut bytes, progress, crate::ColorMode::Never),
             Err(RunError::CompletionUnavailable)
         ));
-        assert!(bytes.is_empty());
+        assert_eq!(bytes, [] as [u8; 0]);
     }
 }

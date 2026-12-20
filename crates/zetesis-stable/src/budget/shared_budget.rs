@@ -112,7 +112,7 @@ impl SharedBudget {
 
     fn decide(&self) -> Result<(), Incomplete> {
         self.decisions
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |spent| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |spent| {
                 Meter::check_wide_count(u128::from(spent), 1, u128::from(self.limits.max_decisions))
                     .ok()
                     .map(|_| spent + 1)

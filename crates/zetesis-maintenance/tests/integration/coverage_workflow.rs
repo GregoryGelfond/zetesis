@@ -259,7 +259,7 @@ fn concurrent_run_preserves_the_existing_owner() {
     assert_eq!(result.status.code(), Some(2));
     assert_eq!(f.read("target/coverage/status.txt"), "gate-passed\n");
     assert!(f.root().join("target/coverage/.lock").is_dir());
-    assert!(f.calls().is_empty());
+    assert_eq!(f.calls(), [] as [serde_json::Value; 0]);
 }
 #[test]
 fn invalid_coverage_arguments_are_refused() {
@@ -427,7 +427,7 @@ fn workflow_block() -> String {
         block.push_str(line.strip_prefix("          ").unwrap_or(line));
         block.push('\n');
     }
-    assert!(!block.trim().is_empty());
+    assert_ne!(block.trim(), "");
     block
 }
 #[test]

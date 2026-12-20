@@ -139,7 +139,7 @@ fn certified_rows_replace_the_pair_nodes() {
             .collect::<Vec<_>>(),
         vec![4]
     );
-    assert!(native_groups(&reference).is_empty());
+    assert_eq!(native_groups(&reference), [] as [Vec<usize>; 0]);
     let pair_nodes = |compiled: &Compiled| {
         let view = compiled.theory.view();
         (0..view.len())
@@ -161,7 +161,7 @@ fn missing_edges_cannot_be_supplied_by_duplicates() {
     // Both directions of four edges form a triangle with one attached vertex;
     // the absent edges still forbid certifying the four-atom component.
     let source = "{p(1..4)}. :- p(X),p(Y),X!=Y,X+Y<6.";
-    assert!(native_groups(&compile(source)).is_empty());
+    assert_eq!(native_groups(&compile(source)), [] as [Vec<usize>; 0]);
 }
 
 #[test]
@@ -260,7 +260,7 @@ fn pair_collection_keeps_mixed_zero_warnings() {
     let actual = compile(source);
     let reference = without(|| compile(source));
     assert_eq!(native_groups(&actual).len(), 1);
-    assert!(native_groups(&reference).is_empty());
+    assert_eq!(native_groups(&reference), [] as [Vec<usize>; 0]);
     assert!(matches!(
         actual.warnings.as_slice(),
         [crate::FormulaWarning::ZeroDivisor { .. }]

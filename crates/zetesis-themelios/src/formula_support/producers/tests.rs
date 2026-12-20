@@ -100,7 +100,10 @@ fn pool_alternatives_keep_distinct_plan_occurrences() {
     }
     assert_eq!(plan.rules[0], Some(0..1));
     assert_eq!(plan.rules[1], Some(1..2));
-    assert!(!rules[0].origins.is_empty());
+    assert_ne!(
+        rules[0].origins,
+        [] as [crate::program_site::ProgramSite; 0]
+    );
     assert_eq!(rules[0].origins, rules[1].origins);
     assert_eq!(rules[0].location, rules[1].location);
 }

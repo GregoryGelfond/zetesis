@@ -84,6 +84,6 @@ pub(super) fn contains(
     address: usize,
     mut charge: impl FnMut(u128) -> Result<(), FormulaFailure>,
 ) -> Result<bool, FormulaFailure> {
-    charge(u128::from(usize::BITS - addresses.len().leading_zeros()))?;
+    charge(u128::from(addresses.len().bit_width()))?;
     Ok(addresses.binary_search(&address).is_ok())
 }

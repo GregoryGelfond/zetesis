@@ -253,7 +253,7 @@ fn a_cycle_through_a_removed_predicate_is_removed_whole() {
 fn a_positive_flat_source_makes_every_predicate_certain() {
     let certainty = certainty("e(1, 2). e(2, 3). p(X, Y) :- e(X, Y). p(X, Z) :- p(X, Y), e(Y, Z).");
     assert!(certainty.is_all());
-    assert!(certainty.elements().is_empty());
+    assert_eq!(certainty.elements(), []);
 }
 
 /// A count over the certain `c`, read by a rule.
@@ -281,7 +281,7 @@ fn a_count_over_an_uncertain_atom_removes_its_head() {
 
 #[test]
 fn a_count_over_an_uncertain_atom_lists_nothing() {
-    assert!(certainty(COUNTED_OVER_A_CHOICE).elements().is_empty());
+    assert_eq!(certainty(COUNTED_OVER_A_CHOICE).elements(), []);
 }
 
 /// A plain count with one element over the certain `d` and one over the
@@ -313,7 +313,7 @@ fn a_guard_aggregate_removes_its_head() {
 
 #[test]
 fn a_guard_aggregate_lists_nothing() {
-    assert!(certainty(&guarded()).elements().is_empty());
+    assert_eq!(certainty(&guarded()).elements(), []);
 }
 
 #[test]
@@ -335,7 +335,7 @@ fn an_aggregate_reading_its_own_component_is_not_exact() {
     ));
     let predicates: Vec<_> = certainty.predicates().collect();
     assert_eq!(predicates, [("c", 1)]);
-    assert!(certainty.elements().is_empty());
+    assert_eq!(certainty.elements(), []);
 }
 
 #[test]
@@ -370,7 +370,7 @@ fn an_element_waited_for_over_an_uncertain_predicate_is_not_listed() {
         certainty("d(1). {g(X) : d(X)}. {p(N)} :- N = #count { V : p(V); V : g(V) }, N < 3.");
     let predicates: Vec<_> = certainty.predicates().collect();
     assert_eq!(predicates, [("d", 1)]);
-    assert!(certainty.elements().is_empty());
+    assert_eq!(certainty.elements(), []);
 }
 
 #[test]
@@ -385,7 +385,7 @@ fn a_producer_traversed_every_round_lists_no_element() {
     });
     let predicates: Vec<_> = certainty.predicates().collect();
     assert_eq!(predicates, [("c", 1)]);
-    assert!(certainty.elements().is_empty());
+    assert_eq!(certainty.elements(), []);
 }
 
 #[test]

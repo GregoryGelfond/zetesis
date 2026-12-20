@@ -175,7 +175,7 @@ fn a_flat_walk_accounts_its_frame_without_an_allocation() {
     );
     // Entry and depth were read; the refused local frame was not initialized.
     assert_eq!(refused.work, 11);
-    assert!(refused.seen.is_empty());
+    assert_eq!(refused.seen, [] as [usize; 0]);
 }
 
 #[test]
@@ -198,7 +198,7 @@ fn nested_growth_counts_the_still_live_outer_frame() {
     );
     assert_eq!(refused.work, 34);
     assert_eq!(refused.peak, required as u128);
-    assert!(refused.seen.is_empty());
+    assert_eq!(refused.seen, [] as [usize; 0]);
 }
 
 #[test]

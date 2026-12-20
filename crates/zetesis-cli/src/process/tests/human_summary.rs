@@ -63,7 +63,7 @@ fn buffered_human_summary_precedes_statistics() {
     )
     .unwrap();
     assert_eq!(outcome.semantic().completion(), Some(Completion::Exhausted));
-    assert!(output.buffer().is_empty());
+    assert_eq!(output.buffer(), [] as [u8; 0]);
     let text = String::from_utf8(sink.0.borrow().clone()).unwrap();
     let answer = text.find("Answer: 1\np\n").unwrap();
     let timing = text.find("SATISFIABLE\nModels: 1\n\nTime: ").unwrap();
@@ -97,7 +97,7 @@ fn summary_flush_failure_retains_optimality() {
     // The sink accepted the bytes before its flush failed. Acceptance does not
     // justify acknowledging the terminal callback that returned the error.
     let (_, pending) = output.into_parts();
-    assert!(pending.unwrap().is_empty());
+    assert_eq!(pending.unwrap(), [] as [u8; 0]);
     assert_eq!(sink.flushes, 1);
     assert!(
         std::str::from_utf8(&sink.bytes)
@@ -128,7 +128,7 @@ fn successful_process_flush_preserves_publication_failure() {
         Some(Completion::Exhausted)
     );
     assert!(!failure.publication().unwrap().summary);
-    assert!(!output.buffer().is_empty());
+    assert_ne!(output.buffer(), [] as [u8; 0]);
     // The existing final process flush may retry still-pending bytes. Even if
     // that explicit attempt succeeds, the earlier publication failure survives.
     output.get_mut().fail_write = false;

@@ -162,7 +162,10 @@ fn undefined_or_overflowing_guard_values_never_become_boolean_false() {
             ),
             "{source}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

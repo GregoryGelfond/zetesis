@@ -218,7 +218,10 @@ fn parameterized_program_parts_remain_located_refusals() {
             ..
         }))
     ));
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]
@@ -251,7 +254,10 @@ fn each_formula_resource_refuses_without_returning_a_partial_theory() {
             matches!(error, FormulaFailure::Limit { resource, .. } if resource == expected),
             "{error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

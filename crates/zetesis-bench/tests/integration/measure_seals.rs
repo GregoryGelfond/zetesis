@@ -194,7 +194,7 @@ fn a_document_that_names_the_launched_executable_names_its_seal() {
             path: canonical.to_owned()
         }
     );
-    assert!(system.solvers.is_empty());
+    assert_eq!(system.solvers, [] as [zetesis_bench::report::Sealed; 0]);
 }
 
 #[test]

@@ -48,7 +48,7 @@ fn reordered_remainders_omit_undefined_complete_families() {
     let (mut fixture, literals) = fixture(&[0], false, false);
     for permutation in [None, Some(&[0, 1, 2][..]), Some(&[1, 0, 2][..])] {
         let run = execute(&mut fixture, &literals, 3, permutation);
-        assert!(run.result.unwrap().is_empty());
+        assert_eq!(run.result.unwrap(), [] as [Vec<i32>; 0]);
         assert!(run.omitted);
     }
 }
@@ -59,7 +59,7 @@ fn empty_later_relations_do_not_publish_prefix_arithmetic_errors() {
     let (mut fixture, literals) = fixture(&[0], true, true);
     for permutation in [None, Some(&[0, 1, 2][..]), Some(&[1, 0, 2][..])] {
         let run = execute(&mut fixture, &literals, 3, permutation);
-        assert!(run.result.unwrap().is_empty());
+        assert_eq!(run.result.unwrap(), [] as [Vec<i32>; 0]);
         assert!(!run.omitted);
     }
 }

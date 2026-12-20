@@ -41,6 +41,6 @@ fn ordinary_record_encoding_observes_cancellation() {
             Stop::Cancelled
         )))
     ));
-    assert!(output.is_empty());
+    assert_eq!(output, [] as [u8; 0]);
     assert_eq!(atoms.len(), 0);
 }

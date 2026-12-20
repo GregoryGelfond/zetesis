@@ -63,7 +63,10 @@ fn a_flat_source_fragment_is_scanned_once_without_storage_or_evidence() {
             assert_eq!(counters.accounting.work - work, 2);
             assert_eq!(counters.workspace_bytes(), live);
         }
-        assert!(warnings.into_values().is_empty());
+        assert_eq!(
+            warnings.into_values(),
+            [] as [crate::formula_warning::FormulaWarning; 0]
+        );
     });
 }
 

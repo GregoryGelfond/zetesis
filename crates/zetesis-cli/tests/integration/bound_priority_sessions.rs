@@ -234,7 +234,7 @@ fn json_preserves_hidden_optimum_identity() {
                 .map(|&index| reference::canonical(&answer.full_model()[index]))
                 .collect();
             assert_eq!(shown, ["b"]);
-            assert!(answer.shown_terms().is_empty());
+            assert_eq!(answer.shown_terms(), []);
             assert_eq!(answer.costs(), Some([(2, 0), (1, 0)].as_slice()));
             (
                 answer

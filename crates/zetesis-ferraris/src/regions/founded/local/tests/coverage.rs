@@ -183,7 +183,7 @@ fn other_subjects_end_pending_local_collection() {
             .begin_local(&example.owner, true, &mut reset)
             .unwrap();
         assert!(scratch.common.founded.local.collecting);
-        assert!(scratch.common.founded.local.touched.is_empty());
+        assert_eq!(scratch.common.founded.local.touched, [] as [usize; 0]);
         assert_eq!(reset.charged(), touched as u64);
         for node in 0..example.owner.nodes().len() {
             if bit(&never, node) {
@@ -200,7 +200,7 @@ fn other_subjects_end_pending_local_collection() {
             .unwrap();
         assert_eq!(scratch.common.founded.local.passes, 1);
         assert_eq!(scratch.common.founded.atoms[0] & 63, 48);
-        assert!(scratch.common.founded.local.touched.is_empty());
+        assert_eq!(scratch.common.founded.local.touched, [] as [usize; 0]);
     }
 }
 

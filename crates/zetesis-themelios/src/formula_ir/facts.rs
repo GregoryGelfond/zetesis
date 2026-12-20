@@ -562,7 +562,7 @@ mod tests {
         let parsed =
             crate::ParsedSource::new(text.into(), crate::AdmissionOptions::default()).unwrap();
         let raised = themelios_program::raise::raise(parsed.parsed());
-        assert!(raised.diagnostics().is_empty());
+        assert_eq!(raised.diagnostics(), []);
         let fallback = ProgramSite::source(themelios_base::span::Location {
             source: parsed.source().id(),
             span: parsed.source().span(),
@@ -647,7 +647,7 @@ mod tests {
         let expected =
             crate::ParsedSource::new("p(1,2).".into(), crate::AdmissionOptions::default()).unwrap();
         let expected = themelios_program::raise::raise(expected.parsed());
-        assert!(expected.diagnostics().is_empty());
+        assert_eq!(expected.diagnostics(), []);
         assert_eq!(
             receipt.statements[0].get(),
             expected.program().statements().next().unwrap().get()

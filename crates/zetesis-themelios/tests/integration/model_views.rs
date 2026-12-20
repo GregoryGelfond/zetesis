@@ -96,7 +96,7 @@ fn empty_rendering_still_checks_its_retained_work() {
     let preceding = view.observation_statistics();
     assert!(preceding.work > 0);
     assert_eq!(view.shown_atoms().count(), 0);
-    assert!(view.shown_terms().is_empty());
+    assert_eq!(view.shown_terms(), []);
     let limit = preceding.work - 1;
     let error = view
         .render(
@@ -576,7 +576,7 @@ fn default_selection_shows_all_atoms() {
 #[test]
 fn empty_observation_yields_no_terms() {
     let fixture = ObservationFixture::plain(value_model());
-    assert!(fixture.view().shown_terms().is_empty());
+    assert_eq!(fixture.view().shown_terms(), []);
 }
 
 #[test]

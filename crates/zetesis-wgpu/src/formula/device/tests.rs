@@ -430,7 +430,10 @@ fn fitted_compilation(backend: GpuApi) {
         GpuFormulaProfile::new_selected(GpuOptions::default(), GpuSelection { api: backend })
             .unwrap();
     require_profile_device(&profile, backend);
-    assert!(profile.runtime.compiled_sizes().is_empty());
+    assert_eq!(
+        profile.runtime.compiled_sizes(),
+        [] as [crate::kernel::GpuWorkgroupSize; 0]
+    );
     let narrow = narrow_theory();
     let candidates = [Interpretation::new(&narrow, [0]).unwrap()];
     let mut first = GpuFormulaOracle::from_profile(&profile).unwrap();
@@ -514,7 +517,10 @@ fn tight_first_need(backend: GpuApi) {
     let mut tight =
         crate::GpuTightOracle::new_selected(GpuOptions::default(), GpuSelection { api: backend })
             .unwrap();
-    assert!(tight.compiled_sizes().is_empty());
+    assert_eq!(
+        tight.compiled_sizes(),
+        [] as [crate::kernel::GpuWorkgroupSize; 0]
+    );
     tight
         .check_batch(
             &plan,

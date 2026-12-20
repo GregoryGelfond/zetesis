@@ -204,7 +204,7 @@ fn older_epochs_cannot_fill_a_later_tile() {
         2,
     )
     .unwrap();
-    for receipt in input[..15].chunks_exact_mut(5) {
+    for receipt in input[..15].as_chunks_mut::<5>().0 {
         receipt[1] = 2;
     }
     next.decode(

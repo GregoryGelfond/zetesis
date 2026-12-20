@@ -296,7 +296,7 @@ impl Plan {
         self.accounted_bytes =
             accounted_bytes(self.column_bytes, self.transport_bytes, host, max_bytes)?;
         let mut offset = 0;
-        for (record, query) in records.chunks_exact_mut(4).zip(queries) {
+        for (record, query) in records.as_chunks_mut::<4>().0.iter_mut().zip(queries) {
             poll(cancellation)?;
             record.copy_from_slice(&[
                 address(offset / 2)?,
@@ -314,7 +314,9 @@ impl Plan {
                 .get_mut(offset..end)
                 .ok_or_else(|| capacity("relation packing equality population differs"))?;
             for (index, (target, equality)) in targets
-                .chunks_exact_mut(2)
+                .as_chunks_mut::<2>()
+                .0
+                .iter_mut()
                 .zip(query.equalities())
                 .enumerate()
             {
@@ -373,11 +375,13 @@ impl Plan {
         for (index, (record, query)) in input.chunks_exact(stride).zip(queries).enumerate() {
             let work = self.query_work(query)?;
             for (tile, receipt) in record[..receipts]
-                .chunks_exact(RECEIPT_WORDS as usize)
+                .as_chunks::<{ RECEIPT_WORDS as usize }>()
+                .0
+                .iter()
                 .enumerate()
             {
                 poll(cancellation)?;
-                if receipt
+                if *receipt
                     != [
                         RECEIPT_MARKER,
                         self.epoch,

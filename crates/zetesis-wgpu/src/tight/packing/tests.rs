@@ -1056,7 +1056,9 @@ fn threshold_producer_bodies_use_physical_result_addresses() {
         assert_eq!(graph.nodes as usize, theory.nodes().len());
         for record in packed
             .producers
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .take(graph.producers as usize)
         {
             if record[2] != 0 {
@@ -1121,7 +1123,9 @@ fn ordinal_producer_bodies_use_physical_result_addresses() {
         assert_eq!(graph.nodes as usize, theory.nodes().len());
         for record in packed
             .producers
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .take(graph.producers as usize)
         {
             if record[2] != 0 {

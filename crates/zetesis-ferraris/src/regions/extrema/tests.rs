@@ -329,7 +329,7 @@ fn ordinal_indexes_do_not_retain_guard_leaf_products() {
     assert!(index.extrema.incidences.len() <= 2 * count);
     assert_eq!(index.extrema.cuts.len(), count);
     for cut in cuts {
-        assert!(index.atom_operands[cut].is_empty());
+        assert_eq!(index.atom_operands[cut], [] as [usize; 0]);
         assert!(index.parents.iter().all(|parents| !parents.contains(&cut)));
         assert!(index.chains[super::super::chain_position(index.chain_of[cut].unwrap())].ordinal());
     }

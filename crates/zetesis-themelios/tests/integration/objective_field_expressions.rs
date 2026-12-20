@@ -72,7 +72,10 @@ fn eligible_field_overflow_keeps_its_located_failure() {
         ),
         "{source}: {error}"
     );
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

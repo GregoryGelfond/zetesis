@@ -118,7 +118,7 @@ fn model_construction_refusal_retains_its_reason() {
         assert_eq!(interruption["resource"], resource);
         assert_eq!(interruption["limit"], 0);
         assert!(interruption["required"].as_u64().unwrap() > 0);
-        assert!(!interruption["detail"].as_str().unwrap().is_empty());
+        assert_ne!(interruption["detail"].as_str().unwrap(), "");
         assert!(document["statistics"]["model_construction"].is_object());
         assert!(
             document["statistics"]["phase_timings"]["measurements"]["model_construction"]
@@ -476,11 +476,12 @@ fn observations_retain_both_output_channels() {
                 model["model"]["shown"]["terms"],
                 json!([[{"kind":"symbol","value":"a"}]])
             );
-            assert!(
-                !model["model"]["shown"]["atom_indices"]
+            assert_ne!(
+                model["model"]["shown"]["atom_indices"]
                     .as_array()
                     .unwrap()
-                    .is_empty()
+                    .as_slice(),
+                [] as [serde_json::Value; 0]
             );
         }
     }

@@ -537,7 +537,7 @@ fn processed_roots_keep_the_node_and_parent_permits() {
                     scratch.common.nodes,
                     if taught_head { vec![(3, true)] } else { vec![] }
                 );
-                assert!(scratch.common.learned.is_empty());
+                assert_eq!(scratch.common.learned, [] as [usize; 0]);
                 let woke_head = disjunction && limit > 0;
                 assert_eq!(
                     scratch.common.heads,
@@ -587,7 +587,7 @@ fn a_processed_false_body_still_removes_support() {
     assert!(closure.known.atom_never.contains(2));
     assert_eq!(closure.lists.nodes, [(3, false)]);
     assert_eq!(closure.lists.learned, [2]);
-    assert!(closure.lists.heads.is_empty());
+    assert_eq!(closure.lists.heads, [] as [usize; 0]);
     assert!(closure.lists.pending.iter().all(|word| *word == 0));
 }
 

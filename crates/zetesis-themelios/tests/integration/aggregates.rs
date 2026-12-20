@@ -236,7 +236,7 @@ fn shared_choice_guards_preserve_prefix_origins() {
 fn source_count_uses_native_storage_and_retains_all_answers() {
     let source = include_str!("../fixtures/native-count.lp");
     let input = formula(source);
-    assert!(!input.theory().parts().thresholds().is_empty());
+    assert_ne!(input.theory().parts().thresholds(), []);
     assert_eq!(
         models(&input),
         expected(&[

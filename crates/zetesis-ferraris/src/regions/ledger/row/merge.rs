@@ -25,14 +25,14 @@ pub(super) fn union_outputs<Q: Quota + ?Sized>(
         return Ok(Some(false));
     }
     let mut premises = row.conditions();
-    for position in 0..conditions {
+    for right in &other.conditions {
         if !capture_read(remaining, work)? {
             return Ok(None);
         }
         let left = premises
             .next()
             .expect("the row's logical condition count matches its iterator");
-        if left != other.conditions[position] {
+        if left != *right {
             return Ok(Some(false));
         }
     }

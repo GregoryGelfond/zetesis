@@ -117,7 +117,7 @@ fn zero_weight_children_still_require_predecessors() {
             AdmissionError::Edge
         );
         assert_eq!(nodes.view().len(), 2);
-        assert!(nodes.parts().rows().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
     }
 }
 
@@ -130,20 +130,18 @@ fn empty_families_still_validate_numeric_shape() {
             .unwrap_err(),
         AdmissionError::ThresholdShape
     );
-    assert!(nodes.parts().conditions().is_empty());
+    assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
 }
 
 #[test]
 fn empty_families_publish_no_unused_row() {
     let mut nodes = owner();
-    assert!(
-        nodes
-            .push_threshold_family(&[0], &[1], &[], 2, 0)
-            .unwrap()
-            .is_empty()
+    assert_eq!(
+        nodes.push_threshold_family(&[0], &[1], &[], 2, 0).unwrap(),
+        [] as [usize; 0]
     );
-    assert!(nodes.parts().rows().is_empty());
-    assert!(nodes.parts().conditions().is_empty());
+    assert_eq!(nodes.parts().rows(), []);
+    assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
 }
 
 #[test]
@@ -159,8 +157,8 @@ fn family_occurrence_refusal_preserves_all_arenas() {
     );
     assert_eq!(transaction.parts().occurrences(), 3);
     assert_eq!(transaction.parts().operands(), &[0, 1, 0]);
-    assert!(transaction.parts().rows().is_empty());
-    assert!(transaction.parts().numeric_values().is_empty());
+    assert_eq!(transaction.parts().rows(), []);
+    assert_eq!(transaction.parts().numeric_values(), [] as [u64; 0]);
     transaction.commit();
 }
 
@@ -504,9 +502,9 @@ fn appended_storage_rolls_back_on_a_forward_child() {
         AdmissionError::Edge
     );
     assert_eq!(append.parts().nodes().len(), 2);
-    assert!(append.parts().rows().is_empty());
-    assert!(append.parts().thresholds().is_empty());
-    assert!(append.parts().conditions().is_empty());
+    assert_eq!(append.parts().rows(), []);
+    assert_eq!(append.parts().thresholds(), []);
+    assert_eq!(append.parts().conditions(), [] as [usize; 0]);
 }
 
 #[test]
@@ -571,7 +569,7 @@ fn family_growth_cannot_repair_a_raw_prefix_descriptor() {
         AdmissionError::Span
     );
     assert_eq!(nodes.parts().occurrences(), 0);
-    assert!(nodes.parts().thresholds().is_empty());
+    assert_eq!(nodes.parts().thresholds(), []);
 }
 
 #[test]
@@ -595,7 +593,7 @@ fn family_growth_cannot_repair_an_unused_raw_row() {
             .unwrap_err(),
         AdmissionError::Span
     );
-    assert!(nodes.parts().conditions().is_empty());
+    assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
 }
 
 #[test]
@@ -619,7 +617,7 @@ fn append_cannot_repair_a_raw_prefix_descriptor() {
         transaction.append(source.view(), 5, 1).unwrap_err(),
         AdmissionError::Span
     );
-    assert!(transaction.parts().thresholds().is_empty());
+    assert_eq!(transaction.parts().thresholds(), []);
 }
 
 #[test]

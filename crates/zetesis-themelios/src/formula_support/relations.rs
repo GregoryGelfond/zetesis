@@ -304,7 +304,7 @@ impl SupportCatalog {
         counters: &mut Counters,
         location: ProgramSite,
     ) -> Result<(Relations<'_>, SupportAppend<'_>), FormulaFailure> {
-        debug_assert!(self.pending.is_empty());
+        debug_assert_eq!(self.pending, [] as [usize; 0]);
         *self.growth.get_mut() = 0;
         let bytes = self
             .bytes(location)?

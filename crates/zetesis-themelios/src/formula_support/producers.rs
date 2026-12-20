@@ -643,7 +643,7 @@ fn validate_dependency(
     // The upstream graph finds the head's edges by one ordered lookup: at
     // most one comparison per level of a balanced tree over the graph's
     // nodes, each comparison bounded by the name's length.
-    let levels = u128::from(usize::BITS - nodes.len().leading_zeros()) + 1;
+    let levels = u128::from(nodes.len().bit_width()) + 1;
     counters.charge_work(
         levels * (1 + signature.name.as_str().len() as u128),
         limits,

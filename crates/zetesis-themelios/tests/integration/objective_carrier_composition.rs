@@ -39,7 +39,7 @@ fn composed_carrier_limits_are_inclusive() {
         // The fixed symbolic maximum excludes n(1), hence every p(N).
         // Carrier preparation still runs under both inclusive ceilings even
         // though no numeric objective row survives source activity.
-        assert!(input.objectives().priorities().is_empty());
+        assert_eq!(input.objectives().priorities(), [] as [i32; 0]);
         assert_eq!(reference::exhaustive(&input), expected);
         let failure = attempt(upper - 1).unwrap_err();
         assert!(
@@ -49,6 +49,9 @@ fn composed_carrier_limits_are_inclusive() {
             ),
             "{resource:?}: {failure}"
         );
-        assert!(!failure.diagnostics().is_empty());
+        assert_ne!(
+            failure.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }

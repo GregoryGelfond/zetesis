@@ -786,7 +786,7 @@ fn qualify_support_residency_tracks_theory_identity(backend: GpuApi, support: Ti
             .unwrap_err(),
         TightGpuError::Stopped(Stop::Cancelled)
     );
-    assert!(
+    assert_eq!(
         oracle
             .check_batch(
                 &certificate,
@@ -799,8 +799,8 @@ fn qualify_support_residency_tracks_theory_identity(backend: GpuApi, support: Ti
                 },
                 &Cancellation::default()
             )
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [zetesis_wgpu::TightGpuCheck; 0]
     );
     assert_eq!(oracle.activity(), TightGpuActivity::default());
     assert!(oracle.last_batch_stats().is_none());
@@ -991,7 +991,7 @@ fn qualify_prefixes(oracle: &mut GpuTightOracle) {
             &Cancellation::default(),
         )
         .unwrap();
-    assert!(empty.checks().is_empty());
+    assert_eq!(empty.checks(), []);
     assert_eq!(oracle.activity().submissions, 0);
 }
 

@@ -143,7 +143,7 @@ fn source_preparation_retains_input(text: &str, expansion: ExpansionLimits) {
             assert_eq!(retained.id(), id);
             assert_eq!(retained.span(), span);
             assert_eq!(retained.text(), text);
-            assert!(original.diagnostics().is_empty());
+            assert_eq!(original.diagnostics(), []);
             assert_eq!(prepared.original_program(), original.program());
             assert_eq!(
                 format!("{:?}", prepared.original_program()),
@@ -163,7 +163,7 @@ fn source_preparation_retains_input(text: &str, expansion: ExpansionLimits) {
             assert_eq!(retained.text(), text);
             // Recovering a refused input preserves the parsed owner as well.
             let recovered = failure.into_source();
-            assert!(recovered.parsed().diagnostics().is_empty());
+            assert_eq!(recovered.parsed().diagnostics(), []);
             let raised = themelios_program::raise::raise(recovered.parsed());
             assert_eq!(raised.diagnostics(), original.diagnostics());
             assert_eq!(raised.program(), original.program());

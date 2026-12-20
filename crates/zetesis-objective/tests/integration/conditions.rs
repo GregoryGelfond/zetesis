@@ -66,7 +66,7 @@ fn absent_queries_retain_zero_priority_slots() {
     .unwrap();
     assert!(result.score().is_present());
     assert_eq!(result.score().costs(), &[(7, 0)]);
-    assert!(result.contributions().is_empty());
+    assert_eq!(result.contributions(), []);
 }
 
 #[test]

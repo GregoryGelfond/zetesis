@@ -412,7 +412,7 @@ fn opposite_predicate_sign_refuses_without_publication() {
             .error,
         Failure::Read(ReadError::Predicate)
     );
-    assert!(catalog.atoms().is_empty());
+    assert_eq!(catalog.atoms(), [] as [crate::relation::AtomRef<'_>; 0]);
 }
 
 #[test]
@@ -726,7 +726,7 @@ fn clear_starts_a_new_local_extent() {
     catalog.insert(&atom(1, 8), Limits::default()).unwrap();
     catalog.prepare_ordered(Limits::default()).unwrap();
     let receipt = catalog.clear(Limits::default()).unwrap();
-    assert!(catalog.atoms().is_empty());
+    assert_eq!(catalog.atoms(), [] as [crate::relation::AtomRef<'_>; 0]);
     assert!(catalog.ordered().unwrap().is_empty());
     assert!(
         catalog
@@ -801,7 +801,7 @@ fn refused_clear_preserves_the_prepared_extent() {
             ..Limits::default()
         })
         .unwrap();
-    assert!(catalog.atoms().is_empty());
+    assert_eq!(catalog.atoms(), [] as [crate::relation::AtomRef<'_>; 0]);
 }
 
 #[test]
@@ -942,7 +942,7 @@ fn the_first_preparation_is_one_run_over_nothing() {
     }
     catalog.prepare_ordered(Limits::default()).unwrap();
     let runs = catalog.ordered().unwrap();
-    assert!(runs.levels().is_empty());
+    assert_eq!(runs.levels(), [] as [Vec<usize>; 0]);
     assert_eq!(runs.tail(), [1, 2, 0]);
 }
 

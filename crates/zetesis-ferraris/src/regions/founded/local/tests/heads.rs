@@ -116,7 +116,7 @@ fn stopped_partitions_keep_membership_clearable() {
                 .map_err(zetesis_algebra::Failure::into_stop)
                 .unwrap();
             assert!(actual.local.marks.iter().all(|mark| *mark == 0));
-            assert!(actual.local.touched.is_empty());
+            assert_eq!(actual.local.touched, [] as [usize; 0]);
         }
     }
 }

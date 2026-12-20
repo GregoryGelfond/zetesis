@@ -168,7 +168,7 @@ fn stopped_family_publishes_neither_graph_nor_index() {
         assert!(result.is_err());
         assert_eq!(spent, limit);
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().rows().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
         assert_eq!(index.links.len(), 1);
         assert_eq!(index.buckets.len(), 1);
     }
@@ -194,7 +194,7 @@ fn family_dimensions_refuse_before_publication() {
             matches!(result, Err(FormulaFailure::Limit { resource: actual, .. }) if actual == resource)
         );
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().rows().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
         assert_eq!(index.links.len(), 1);
     }
 }
@@ -422,9 +422,9 @@ fn every_ordinal_work_prefix_preserves_graph_and_index() {
         assert!(result.is_err());
         assert_eq!(spent, limit);
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().rows().is_empty());
-        assert!(nodes.parts().conditions().is_empty());
-        assert!(nodes.parts().extremum_cuts().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
+        assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().extremum_cuts(), []);
         assert_eq!((index.links.len(), index.buckets.len()), (1, 1));
     }
     let (result, spent, nodes, _) = bounded_ordinal(work);
@@ -474,7 +474,7 @@ fn ordinal_admission_errors_keep_index_and_formula_lengths() {
             (nodes.view().len(), index.links.len(), index.buckets.len()),
             (1, 1, 1)
         );
-        assert!(nodes.parts().rows().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
     }
 }
 
@@ -502,7 +502,7 @@ fn ordinal_family_dimensions_refuse_before_publication() {
             (nodes.view().len(), index.links.len(), index.buckets.len()),
             (1, 1, 1)
         );
-        assert!(nodes.parts().extremum_cuts().is_empty());
+        assert_eq!(nodes.parts().extremum_cuts(), []);
     }
 }
 

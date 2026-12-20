@@ -166,8 +166,8 @@ fn finish_pending(
         });
     }
     region.snapshot_decided(&mut closure.known.seen);
-    assert!(closure.lists.threshold_rows.is_empty());
-    assert!(closure.lists.residual_rows.is_empty());
+    assert_eq!(closure.lists.threshold_rows, [] as [usize; 0]);
+    assert_eq!(closure.lists.residual_rows, [] as [usize; 0]);
     assert!(
         closure
             .lists

@@ -183,9 +183,9 @@ fn support_attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
         assert_eq!(&*closure.known.never, before[1].as_slice());
         assert_eq!(&*closure.known.atom_sure, before[2].as_slice());
         assert_eq!(&*closure.known.atom_never, before[3].as_slice());
-        assert!(closure.lists.nodes.is_empty());
-        assert!(closure.lists.learned.is_empty());
-        assert!(closure.lists.heads.is_empty());
+        assert_eq!(closure.lists.nodes, [] as [(usize, bool); 0]);
+        assert_eq!(closure.lists.learned, [] as [usize; 0]);
+        assert_eq!(closure.lists.heads, [] as [usize; 0]);
         assert!(closure.lists.pending.iter().all(|word| *word == 0));
     }
     (result, std::mem::take(&mut closure.lists.nodes))
@@ -196,7 +196,7 @@ fn an_open_head_stops_at_its_first_supporter() {
     let mut work = Meter::local(1);
     let (result, learned) = support_attempt(&shared_head(8), &[], &[], &mut work);
     assert!(matches!(result, Ok(Step::Unchanged)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 1);
 }
 
@@ -205,7 +205,7 @@ fn a_held_head_stops_at_its_second_supporter() {
     let mut work = Meter::local(2);
     let (result, learned) = support_attempt(&shared_head(8), &[0], &[], &mut work);
     assert!(matches!(result, Ok(Step::Unchanged)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 2);
 }
 
@@ -232,7 +232,7 @@ fn a_held_unsupported_head_refutes_the_region() {
     let mut work = Meter::local(4);
     let (result, learned) = support_attempt(&shared_head(4), &[0], &[1, 2, 3, 4], &mut work);
     assert!(matches!(result, Ok(Step::Contradiction)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 4);
 }
 
@@ -251,7 +251,7 @@ fn duplicate_producers_remain_distinct_supporters() {
     let mut work = Meter::local(2);
     let (result, learned) = support_attempt(&theory, &[0], &[], &mut work);
     assert!(matches!(result, Ok(Step::Unchanged)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 2);
 }
 
@@ -296,7 +296,7 @@ fn choice_support_prevents_a_spurious_sole_body() {
     let mut work = Meter::local(2);
     let (result, learned) = support_attempt(&theory, &[0], &[], &mut work);
     assert!(matches!(result, Ok(Step::Unchanged)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 2);
 }
 
@@ -310,7 +310,7 @@ fn a_bodyless_sole_support_forces_no_body() {
     let mut work = Meter::local(2);
     let (result, learned) = support_attempt(&theory, &[0], &[1], &mut work);
     assert!(matches!(result, Ok(Step::Unchanged)));
-    assert!(learned.is_empty());
+    assert_eq!(learned, [] as [(usize, bool); 0]);
     assert_eq!(work.charged(), 2);
 }
 
@@ -507,7 +507,7 @@ fn support_saturation_refunds_unvisited_permits() {
         let mut work = Meter::reserved(&mut quota);
         let (result, learned) = support_attempt(&theory, held, &[], &mut work);
         assert!(matches!(result, Ok(Step::Unchanged)));
-        assert!(learned.is_empty());
+        assert_eq!(learned, [] as [(usize, bool); 0]);
         let spent = work.charged();
         work.refund();
         assert_eq!(quota.refunded, 64 - spent);

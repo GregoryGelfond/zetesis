@@ -607,7 +607,7 @@ fn a_defined_outer_binding_does_not_hide_a_local_omission() {
 fn missing_local_facts_leave_an_empty_silent_family() {
     let source = "k(0;1).d(1,1).p(K):-k(K),1=#count{X:d(K,X),1/X=1}.";
     let result = reference::admit(source, &FormulaLimits::default()).unwrap();
-    assert!(result.warnings().is_empty());
+    assert_eq!(result.warnings(), []);
     assert_eq!(
         reference::exhaustive(&result),
         family(&["k(0)", "k(1)", "d(1,1)", "p(1)"])
@@ -674,7 +674,7 @@ fn false_tuple_shape_does_not_hide_a_separate_zero_divisor() {
 fn explicit_outer_guards_exclude_undefined_local_families() {
     let source = "d(0;1).e(0,0).e(1,1).p(K):-d(K),K!=0,#count{1/X:e(K,X)}>0.";
     let result = reference::admit(source, &FormulaLimits::default()).unwrap();
-    assert!(result.warnings().is_empty());
+    assert_eq!(result.warnings(), []);
     assert_eq!(
         reference::exhaustive(&result),
         family(&["d(0)", "d(1)", "e(0,0)", "e(1,1)", "p(1)"])

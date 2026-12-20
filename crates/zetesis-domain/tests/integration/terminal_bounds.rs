@@ -31,7 +31,10 @@ fn work_cutoffs_withhold_partial_certificates() {
         assert_eq!(stop.limit, u128::from(max_work));
         assert_eq!(stop.observed, u128::from(max_work) + 1);
         assert_eq!(result.statistics().work, max_work);
-        assert!(result.definitions().is_empty());
+        assert_eq!(
+            result.definitions(),
+            [] as [&themelios_program::WithProvenance<themelios_program::Statement>; 0]
+        );
         assert!(result.context().is_some());
     }
 }
@@ -93,7 +96,10 @@ fn each_used_population_ceiling_has_a_typed_stop() {
         assert_eq!(stop.resource, resource);
         assert_eq!(stop.limit, 0);
         assert!(stop.observed > stop.limit);
-        assert!(result.definitions().is_empty());
+        assert_eq!(
+            result.definitions(),
+            [] as [&themelios_program::WithProvenance<themelios_program::Statement>; 0]
+        );
     }
 }
 
@@ -166,7 +172,10 @@ fn closed_symbol_boundaries_disqualify_locally_without_evaluating_source() {
     ] {
         let result = terminal::analyze(&program, limits);
         assert_eq!(result.status(), Status::Complete);
-        assert!(result.definitions().is_empty());
+        assert_eq!(
+            result.definitions(),
+            [] as [&themelios_program::WithProvenance<themelios_program::Statement>; 0]
+        );
     }
     let result = terminal::analyze(
         &program,
@@ -196,7 +205,10 @@ fn deep_closed_values_use_bounded_iterative_inspection() {
         },
     );
     assert_eq!(result.status(), Status::Complete);
-    assert!(result.definitions().is_empty());
+    assert_eq!(
+        result.definitions(),
+        [] as [&themelios_program::WithProvenance<themelios_program::Statement>; 0]
+    );
     assert!(
         result.statistics().work < 40,
         "no traversal of the unneeded deep suffix"

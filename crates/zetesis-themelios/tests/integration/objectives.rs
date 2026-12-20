@@ -163,7 +163,10 @@ fn task_allocation_graphs_have_complete_optimal_contracts() {
                 "{path}: full optimal display contract"
             );
         } else {
-            assert!(models.is_empty());
+            assert_eq!(
+                models,
+                [] as [(zetesis_core::Model, zetesis_objective::Score); 0]
+            );
         }
     }
 }
@@ -237,7 +240,10 @@ fn objective_declarations_survive_while_unreachable_priority_slots_disappear() {
     ] {
         let admitted = formula(source);
         assert!(!admitted.objectives().is_present(), "{source}");
-        assert!(admitted.objective_origins().is_empty());
+        assert_eq!(
+            admitted.objective_origins(),
+            [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+        );
         assert_eq!(admitted.objective_declarations().len(), 1);
     }
     let admitted = formula("a. #minimize{0:a;7@2:b}.");

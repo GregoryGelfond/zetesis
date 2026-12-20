@@ -439,7 +439,7 @@ fn cancelled_and_expired_empty_extrema_are_refusals_before_work() {
         assert_eq!(error.kind(), Error::Control(expected));
         assert_eq!(error.statistics().work, 0);
         assert!(nodes.view().is_empty());
-        assert!(nodes.parts().operands().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
     }
 }
 
@@ -529,7 +529,7 @@ fn native_witness_work_refusals_restore_both_buffers() {
     };
     let mut full = prefix();
     let work = compile(&mut full, u64::MAX).unwrap().statistics().work;
-    assert!(!full.parts().operands().is_empty());
+    assert_ne!(full.parts().operands(), [] as [usize; 0]);
     let mut reached_native_row = false;
     for max_work in 0..work {
         let mut nodes = prefix();

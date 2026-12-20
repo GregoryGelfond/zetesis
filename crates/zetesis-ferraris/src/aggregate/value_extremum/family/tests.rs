@@ -174,11 +174,11 @@ fn every_work_refusal_rolls_back_the_family() {
         assert_eq!(error.statistics().work, allowance);
         assert!(attempt.auxiliary_peak_bytes <= peak);
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().operands().is_empty());
-        assert!(nodes.parts().rows().is_empty());
-        assert!(nodes.parts().conditions().is_empty());
-        assert!(nodes.parts().numeric_values().is_empty());
-        assert!(nodes.parts().extremum_cuts().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().rows(), []);
+        assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().numeric_values(), [] as [u64; 0]);
+        assert_eq!(nodes.parts().extremum_cuts(), []);
     }
 }
 
@@ -230,7 +230,7 @@ fn empty_guards_still_validate_conditions() {
             )
             .result;
         if condition == 0 {
-            assert!(result.unwrap().roots().is_empty());
+            assert_eq!(result.unwrap().roots(), [] as [usize; 0]);
         } else {
             assert_eq!(
                 result.unwrap_err().kind(),
@@ -338,11 +338,11 @@ fn non_work_limits_preserve_the_prefix() {
         let error = build(&mut nodes, limits, &Cancellation::default()).unwrap_err();
         assert_eq!(error.kind(), expected);
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().operands().is_empty());
-        assert!(nodes.parts().rows().is_empty());
-        assert!(nodes.parts().conditions().is_empty());
-        assert!(nodes.parts().numeric_values().is_empty());
-        assert!(nodes.parts().extremum_cuts().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().rows(), []);
+        assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().numeric_values(), [] as [u64; 0]);
+        assert_eq!(nodes.parts().extremum_cuts(), []);
     }
 }
 

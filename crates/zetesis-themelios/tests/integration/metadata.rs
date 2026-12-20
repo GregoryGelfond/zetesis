@@ -182,7 +182,7 @@ fn raw_metadata_occurrences_have_their_own_budget_before_deduplication() {
         FormulaLimits::default(),
     )
     .expect("metadata consumes no templates");
-    assert!(accepted.theory().roots().is_empty());
+    assert_eq!(accepted.theory().roots(), [] as [usize; 0]);
     assert_eq!(answer_sets(&accepted).len(), 1);
     assert!(
         admit_formula(

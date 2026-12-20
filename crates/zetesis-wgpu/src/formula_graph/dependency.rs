@@ -147,7 +147,7 @@ pub(crate) fn pack(
     let levels = levels as usize;
     let order = prefix + levels + 1;
     // The offset segment changes from counts to prefix ends, then to starts.
-    for node in nodes.chunks_exact(4).take(node_count as usize) {
+    for node in nodes.as_chunks::<4>().0.iter().take(node_count as usize) {
         poll(cancellation)?;
         let count = roots
             .get_mut(prefix + node[3] as usize + 1)

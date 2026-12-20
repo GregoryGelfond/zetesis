@@ -169,7 +169,10 @@ fn an_exhausted_empty_family_is_a_real_reusable_result() {
             let family = capture(rule, support, computation, &limits, counters).unwrap();
             assert_eq!(family.completions.len(), 0);
             assert_eq!(family.suffixes.len(), 0);
-            assert!(decoded(&family, support, computation, &limits, counters).is_empty());
+            assert_eq!(
+                decoded(&family, support, computation, &limits, counters),
+                [] as [Vec<zetesis_core::Value>; 0]
+            );
         },
     );
 }

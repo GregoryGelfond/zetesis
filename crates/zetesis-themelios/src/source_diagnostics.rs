@@ -116,6 +116,9 @@ mod tests {
             index: LineIndex::of(&source),
             source: &source,
         };
-        assert!(check_sources_laws(&context, &[SourceId::new(0), source.id()]).is_empty());
+        assert_eq!(
+            check_sources_laws(&context, &[SourceId::new(0), source.id()]),
+            [] as [themelios_base::source::SourcesLawViolation; 0]
+        );
     }
 }

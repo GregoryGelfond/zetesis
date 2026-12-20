@@ -258,9 +258,9 @@ fn a_witness_publishes_no_knowledge() {
         scratch.common.possible_sums.is_empty(),
         "partial output is discarded"
     );
-    assert!(scratch.common.nodes.is_empty());
-    assert!(scratch.common.threshold_rows.is_empty());
-    assert!(scratch.common.heads.is_empty());
+    assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+    assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
 }
 
 #[test]
@@ -869,7 +869,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
             .unwrap()
         })
         .collect();
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [usize; 0]);
     for code in 0..27 {
         let mut remainder = code;
         let mut region = Region::all_open(3);
@@ -1061,7 +1061,7 @@ fn logged_possible_sum_hook_retains_both_interval_reasons() {
             closure.threshold_residual(&index, 0, &mut work).unwrap(),
             Step::Unchanged
         ));
-        assert!(closure.lists.nodes.is_empty());
+        assert_eq!(closure.lists.nodes, [] as [(usize, bool); 0]);
         assert!(matches!(
             closure
                 .threshold_possible_sums(&index, 0, &mut work)

@@ -7,7 +7,7 @@ const SOURCE: &str = include_str!("../../tests/fixtures/fixed-constraints/projec
 fn program(source: &str) -> Program {
     let parsed = ParsedSource::new(source.into(), AdmissionOptions::default()).unwrap();
     let raised = raise(parsed.parsed());
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     raised.into_program()
 }
 

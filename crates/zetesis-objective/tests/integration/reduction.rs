@@ -49,7 +49,7 @@ fn empty_reduction_preserves_objective_presence() {
             .unwrap()
             .into_score();
         assert_eq!(score.is_present(), program.is_present());
-        assert!(score.costs().is_empty());
+        assert_eq!(score.costs(), []);
     }
 }
 

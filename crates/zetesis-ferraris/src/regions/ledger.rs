@@ -1371,11 +1371,11 @@ impl Ledger {
             .try_reserve_exact(rows.div_ceil(64))
             .map_err(|_| Stop::Allocation)?;
         replaced.storage_mut().resize(rows.div_ceil(64), 0_u64);
-        for position in 0..rows {
+        for (position, entry) in self.rows.iter().enumerate() {
             if !capture_read(remaining, work)? {
                 return Ok(Compared::Declined);
             }
-            let row = &self.rows[position].row;
+            let row = &entry.row;
             let Some(subsumed) = row.subsumes(literals, remaining, work)? else {
                 return Ok(Compared::Declined);
             };
@@ -1393,17 +1393,14 @@ impl Ledger {
         }
         // A union can dominate a row examined before its outputs were added.
         // Compare the completed proposed row against every other row.
-        for position in 0..rows {
+        for (position, entry) in self.rows.iter().enumerate() {
             if replaced.contains(position) {
                 continue;
             }
             if !capture_read(remaining, work)? {
                 return Ok(Compared::Declined);
             }
-            let Some(dominated) = self.rows[position]
-                .row
-                .subsumed_by(literals, remaining, work)?
-            else {
+            let Some(dominated) = entry.row.subsumed_by(literals, remaining, work)? else {
                 return Ok(Compared::Declined);
             };
             if dominated {

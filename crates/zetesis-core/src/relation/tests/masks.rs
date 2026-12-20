@@ -54,12 +54,12 @@ fn nonzero_unused_tail_bits_are_refused() {
 fn an_empty_relation_requires_an_empty_mask() {
     let signature = predicate(0);
     let relation = Relation::from_atoms(&signature, &[], Limits::default()).unwrap();
-    assert!(
+    assert_eq!(
         relation
             .selection_from_mask(&[], Limits::default())
             .unwrap()
-            .positions()
-            .is_empty()
+            .positions(),
+        [] as [usize; 0]
     );
     assert!(matches!(
         relation.selection_from_mask(&[0], Limits::default()),
@@ -130,7 +130,7 @@ fn zero_masks_still_charge_both_word_scans() {
             },
         )
         .unwrap();
-    assert!(selected.positions().is_empty());
+    assert_eq!(selected.positions(), [] as [usize; 0]);
     assert_eq!(selected.work(), 6);
 }
 

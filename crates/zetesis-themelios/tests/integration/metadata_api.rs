@@ -33,9 +33,9 @@ fn program_in(id: SourceId, text: &str) -> (Source, Program) {
         &source,
         zetesis_themelios::syntax::dialect::Dialect::Clingo,
     );
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = zetesis_themelios::logical::raise::raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     (source, raised.program().clone())
 }
 fn metadata(text: &str) -> SourceMetadata {
@@ -601,7 +601,7 @@ fn native_metadata_displays_its_underlying_failure() {
             MetadataError::Compilation(cause) => cause.to_string(),
             other => panic!("expected a retained normalization or compilation cause: {other}"),
         };
-        assert!(!message.is_empty());
+        assert_ne!(message, "");
         assert_eq!(error.to_string(), message, "{source}");
     }
 }
@@ -691,7 +691,10 @@ fn constructed_metadata_failure_keeps_subject_without_fabricated_diagnostic() {
     let MetadataError::Compilation(cause) = error else {
         panic!("expected metadata compilation refusal: {error}");
     };
-    assert!(cause.diagnostics().is_empty());
+    assert_eq!(
+        cause.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     let FormulaFailure::Expansion(ExpansionFailure::Admission(
         zetesis_themelios::AdmissionFailure::Metadata { location, .. },
     )) = cause

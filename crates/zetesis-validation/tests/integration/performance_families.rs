@@ -269,11 +269,9 @@ fn constraint_controls_reject_sizes_outside_their_bounds() {
         assert_eq!(family.sizes(), first..=last);
         for size in [first, last] {
             let source = family.source(size).unwrap();
-            assert!(
-                parse_str(&source, Dialect::Clingo)
-                    .unwrap()
-                    .diagnostics()
-                    .is_empty()
+            assert_eq!(
+                parse_str(&source, Dialect::Clingo).unwrap().diagnostics(),
+                []
             );
             assert!(family.contract(size).is_ok());
         }

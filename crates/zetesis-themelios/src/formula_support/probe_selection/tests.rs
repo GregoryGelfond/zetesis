@@ -63,7 +63,7 @@ fn empty_selection_finishes_without_row_visits() {
     let mut receipt = completed(&posting, 0);
     receipt.start(&Probe::Indexed(delta::Rows::Posting(&posting)), true);
     assert!(receipt.replay);
-    assert!(replay(&receipt, &posting).is_empty());
+    assert_eq!(replay(&receipt, &posting), [] as [usize; 0]);
 }
 
 #[test]

@@ -18,9 +18,9 @@ fn prepare(text: &str) -> crate::formula::Preparation {
     let source = Source::new(SourceId::new(241), text.into()).unwrap();
     let parsed =
         themelios_syntax::parse::parse(&source, themelios_syntax::dialect::Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = themelios_program::raise::raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     let location = ProgramSite::source(Location {
         source: source.id(),
         span: source.span(),
@@ -276,7 +276,10 @@ fn dependency_projection_is_inapplicable() {
 #[test]
 fn objective_declarations_exclude_partition() {
     let prepared = prepare("p(1). d(X):-p(X). #minimize{}.");
-    assert!(!prepared.program.objective_declarations.is_empty());
+    assert_ne!(
+        prepared.program.objective_declarations,
+        [] as [crate::program_site::ProgramSite; 0]
+    );
     assert!(matches!(
         partition(prepared).unwrap(),
         Partition { terminal: None, .. }

@@ -200,7 +200,7 @@ impl World {
             } => {
                 flags |=
                     2 << 3 | u64::from(depth.is_some()) << 5 | u64::from(host_ns.is_some()) << 6;
-                for (field, n) in bytes[16..56].chunks_exact_mut(8).zip([
+                for (field, n) in bytes[16..56].as_chunks_mut::<8>().0.iter_mut().zip([
                     visited,
                     attempted_splits,
                     published_splits,

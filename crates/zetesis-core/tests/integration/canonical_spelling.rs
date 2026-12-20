@@ -94,7 +94,7 @@ fn constructor_spelling_refuses_unadmitted_frames() {
             ..
         }))
     ));
-    assert!(output.is_empty());
+    assert_eq!(output, "");
 }
 
 #[test]

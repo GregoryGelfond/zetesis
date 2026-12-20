@@ -185,8 +185,8 @@ impl Fixture {
             String::from_utf8_lossy(&result.stderr)
         );
         self.assert_status("incomplete");
-        assert!(self.calls().is_empty());
-        assert!(self.read("target/coverage/floors.tsv").is_empty());
+        assert_eq!(self.calls(), [] as [serde_json::Value; 0]);
+        assert_eq!(self.read("target/coverage/floors.tsv"), "");
     }
     pub(super) fn assert_physical_failure(&self, backend: &str, group: &str) {
         self.assert_status("incomplete");
@@ -218,7 +218,7 @@ impl Fixture {
             ));
             assert!(!log.contains("old physical log"));
             if failed && fields[0] != group {
-                assert!(log.is_empty());
+                assert_eq!(log, "");
             }
         }
         let mut expected = profile_prefix(self.root(), true);

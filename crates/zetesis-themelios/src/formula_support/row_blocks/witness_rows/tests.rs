@@ -367,7 +367,7 @@ fn witness_transport_preserves_empty_results_and_nullary_heads() {
     let empty = run("p(1). q(2). r(1). out(X,Y):-p(X),q(X),r(Y).", 2, None);
     assert_eq!(empty.completions, 0);
     assert_eq!(empty.published, 0);
-    assert!(empty.heads.is_empty());
+    assert_eq!(empty.heads, [] as [zetesis_core::Atom; 0]);
     let ground = run("p(1). q(2). out:-p(X),q(Y).", 2, None);
     assert_eq!(ground.completions, 1);
     assert_eq!(ground.published, 1);
@@ -410,7 +410,7 @@ fn single_generator_empty_and_nullary_rules_keep_serial_witnesses() {
     assert_serial_descriptor(empty);
     let (heads, completions) = original_heads(empty, None);
     assert_eq!(completions, 0);
-    assert!(heads.is_empty());
+    assert_eq!(heads, [] as [zetesis_core::Atom; 0]);
     let ground = "p. q. out:-p,q.";
     assert_serial_descriptor(ground);
     let (heads, completions) = original_heads(ground, None);

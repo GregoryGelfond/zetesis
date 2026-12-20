@@ -322,7 +322,7 @@ fn replace_exact(
         oracle.last_batch_stats().unwrap().incoming_resident_bytes,
         0
     );
-    assert!(
+    assert_eq!(
         oracle
             .check_batch(
                 plan,
@@ -336,8 +336,8 @@ fn replace_exact(
                 },
                 &Cancellation::default()
             )
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [zetesis_wgpu::AggregateGpuReduction; 0]
     );
     assert_eq!(oracle.activity(), AggregateGpuActivity::default());
     assert!(oracle.last_batch_stats().is_none());

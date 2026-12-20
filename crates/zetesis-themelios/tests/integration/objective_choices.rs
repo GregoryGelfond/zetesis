@@ -82,7 +82,7 @@ fn preserves_models(source: &str, expected_groups: usize) {
     let valid: Vec<_> = (0..scores.len())
         .filter(|&mask| holds(input.theory(), mask))
         .collect();
-    assert!(!valid.is_empty());
+    assert_ne!(valid, [] as [usize; 0]);
     for &incumbent in &valid {
         let bound = plan
             .bound(

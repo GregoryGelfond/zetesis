@@ -278,7 +278,7 @@ fn sparse_images_close_a_mandatory_chain_and_refute_a_short_domain() {
         let mut reference = input.clone();
         assert_eq!(outcome, scalar(&groups, &pairs, &mut reference));
         if values == 2 {
-            assert!(admitted_models.is_empty());
+            assert_eq!(admitted_models, [] as [usize; 0]);
             assert_eq!(outcome, Narrowing::Refuted);
         } else {
             let unique = (1 << 0) | (1 << 4) | (1 << 8);

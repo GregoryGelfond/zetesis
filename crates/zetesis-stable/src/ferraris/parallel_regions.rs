@@ -320,7 +320,7 @@ impl LivePhase {
             return;
         }
         if counter
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
                 value.checked_add(amount)
             })
             .is_err()
@@ -2435,7 +2435,7 @@ fn leaf<'a>(
     let candidate = super::regions::leaf_interpretation(original.theory(), region)?;
     shared
         .candidates
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
             (count < shared.limits.max_candidates).then(|| count + 1)
         })
         .map_err(|_| Incomplete::CandidateLimit)?;

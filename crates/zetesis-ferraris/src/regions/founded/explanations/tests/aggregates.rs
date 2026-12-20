@@ -315,7 +315,7 @@ fn empty_numeric_witnesses_are_handled_as_constants() {
         )
         .unwrap()
         .unwrap();
-        assert!(record.conditions.is_empty());
+        assert_eq!(record.conditions, [] as [(usize, bool); 0]);
         assert_sound(&program, &completed, &record, &program.answers());
     }
     for bound in [0, 1] {
@@ -346,7 +346,7 @@ fn nonqualifying_rows_preserve_every_interruption() {
         let record = explain(&program, &completed, 0, limits(), &mut measured)
             .unwrap()
             .unwrap();
-        assert!(record.conditions.is_empty());
+        assert_eq!(record.conditions, [] as [(usize, bool); 0]);
         assert_sound(&program, &completed, &record, &program.answers());
         for failure in [Stop::WorkLimit, Stop::Cancelled, Stop::Deadline] {
             for prefix in 0..measured.charged() {

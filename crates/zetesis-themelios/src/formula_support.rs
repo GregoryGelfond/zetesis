@@ -4170,10 +4170,10 @@ impl<'a, 'source> Join<'a, 'source> {
         for probe in &mut self.probes {
             *probe = None;
         }
-        for index in 0..depth {
+        for (index, probe) in self.probes[..depth].iter_mut().enumerate() {
             let id = prefix.get(index).ok_or_else(|| owner(location))?;
             let end = id.checked_add(1).ok_or_else(|| overflow(location))?;
-            self.probes[index] = Some(Probe::Indexed(delta::Rows::Interval(id..end)));
+            *probe = Some(Probe::Indexed(delta::Rows::Interval(id..end)));
         }
         Ok(())
     }

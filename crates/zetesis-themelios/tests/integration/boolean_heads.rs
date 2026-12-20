@@ -281,7 +281,10 @@ fn exact_formula_budget(resource: FormulaResource) {
         native(&formula(BUDGET_SOURCE))
     );
     let error = attempt(threshold - 1).unwrap_err();
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(
         matches!(error, FormulaFailure::Limit { resource: actual, observed, .. }
         if actual == resource && observed == u128::from(threshold)),
@@ -329,7 +332,10 @@ fn tautologies_preserve_term_work_accounting() {
         native(&formula(BUDGET_SOURCE))
     );
     let error = attempt(threshold - 1).unwrap_err();
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(matches!(
         error,
         FormulaFailure::Expansion(ExpansionFailure::Limit {
@@ -354,7 +360,10 @@ fn duplicate_boolean_heads_retain_original_file_identity() {
         FormulaLimits::default(),
     )
     .unwrap();
-    assert!(!admitted.formula_origins().is_empty());
+    assert_ne!(
+        admitted.formula_origins(),
+        [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+    );
     for origins in admitted.formula_origins() {
         assert_eq!(
             origins

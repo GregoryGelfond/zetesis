@@ -329,7 +329,7 @@ fn clingo_integer_wrapping_is_recorded_as_a_known_reference_difference() {
         .collect();
     assert_eq!(differences.len(), 1);
     let case = &differences[0];
-    assert!(reference_values(case).is_empty());
+    assert_eq!(reference_values(case), [] as [String; 0]);
     assert_eq!(
         rendered(case["source"].as_str().unwrap()),
         case["expected_native"][0].as_str().unwrap()

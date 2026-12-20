@@ -182,7 +182,7 @@ fn staging_checks_complete_actual_capacity_before_initialization() {
         assert_eq!(result.is_ok(), admitted);
         if let Err(error) = result {
             assert_eq!(error.kind(), GpuErrorKind::Capacity);
-            assert!(staging.words().is_empty());
+            assert_eq!(staging.words(), [] as [u32; 0]);
         }
     }
     staging.release();
@@ -230,7 +230,7 @@ fn failed_replacement_releases_the_previous_allocation() {
         .unwrap_err();
     assert_eq!(error.kind(), GpuErrorKind::Allocation);
     assert_eq!(staging.words.capacity(), 0);
-    assert!(staging.words().is_empty());
+    assert_eq!(staging.words(), [] as [u32; 0]);
     staging.reserve_with(4, 4, 4, reserve).unwrap();
     assert_eq!(staging.words(), [0]);
 }
@@ -253,7 +253,7 @@ fn failed_export_exposes_no_prefix_and_allows_complete_retry() {
         )
         .unwrap_err();
     assert_eq!(error.kind(), GpuErrorKind::Seed);
-    assert!(staging.words().is_empty());
+    assert_eq!(staging.words(), [] as [u32; 0]);
     assert!(staging.words.capacity() >= 6);
     for completed in 0..3 {
         let mut polls = 0;
@@ -276,7 +276,7 @@ fn failed_export_exposes_no_prefix_and_allows_complete_retry() {
             )
             .unwrap_err();
         assert_eq!(error.interruption(), Some(Stop::Cancelled));
-        assert!(staging.words().is_empty());
+        assert_eq!(staging.words(), [] as [u32; 0]);
         staging
             .pack(
                 &owner,
@@ -320,7 +320,7 @@ fn reused_empty_carrier_staging_still_checks_every_owner() {
         )
         .unwrap_err();
     assert_eq!(error.kind(), GpuErrorKind::Seed);
-    assert!(staging.words().is_empty());
+    assert_eq!(staging.words(), [] as [u32; 0]);
     staging
         .pack(
             &owner,

@@ -189,7 +189,7 @@ fn a_one_atom_equation_is_a_unit_and_writes_no_row() {
     let attempt = prepared_with_producers(&theory);
     let prepared = attempt.result.unwrap().unwrap();
     assert!(prepared.parity.recognized.equations.is_empty());
-    assert!(prepared.parity.prepared.basis.is_empty());
+    assert_eq!(prepared.parity.prepared.basis, [] as [usize; 0]);
     assert_eq!(prepared.parity.prepared.direct().len(), 2);
     assert_eq!(
         (attempt.parity.rows, attempt.parity.one, attempt.parity.rank),

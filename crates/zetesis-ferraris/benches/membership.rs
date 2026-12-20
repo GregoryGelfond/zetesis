@@ -39,7 +39,7 @@ impl Fixture {
     }
 
     fn stable(universe: usize, atoms: &[usize]) -> Self {
-        assert!(!atoms.is_empty());
+        assert_ne!(atoms, [] as [usize; 0]);
         let nodes = atoms.iter().copied().map(Node::atom).collect();
         let roots = (0..atoms.len()).collect();
         let theory = Theory::new(

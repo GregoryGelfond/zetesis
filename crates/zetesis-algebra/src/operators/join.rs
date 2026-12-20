@@ -422,8 +422,8 @@ mod tests {
     fn empty_sides_yield_empty_sorted_schema() {
         let left = Atoms::empty(2);
         let right = atoms(&[[1, 2], [3, 4]]);
-        assert!(both(&left, &right, &[0], &[0]).is_empty());
-        assert!(both(&right, &left, &[0], &[0]).is_empty());
+        assert_eq!(both(&left, &right, &[0], &[0]), [] as [Vec<i32>; 0]);
+        assert_eq!(both(&right, &left, &[0], &[0]), [] as [Vec<i32>; 0]);
     }
 
     #[test]

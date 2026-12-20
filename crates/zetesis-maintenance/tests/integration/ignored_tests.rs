@@ -496,7 +496,7 @@ fn a_campaign_names_its_package_and_its_targets() {
     assert_eq!(found[0].line, 4);
     assert_eq!(found[0].package, "example");
     assert_eq!(found[0].targets, ["alpha", "beta"]);
-    assert!(found[0].filters.is_empty());
+    assert_eq!(found[0].filters, [] as [String; 0]);
     assert!(found[0].ignored);
 }
 

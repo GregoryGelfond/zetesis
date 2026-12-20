@@ -45,7 +45,7 @@ const CHANGING_ORDER: &str = r#"{"name":"changing_symbol_minimum","source":"a.{b
 fn changing_logical_extrema_preserve_scored_answers() {
     for case in source_cases::cases(CHANGING_ORDER.trim()) {
         let input = admit(&case.source, &FormulaLimits::default()).unwrap();
-        assert!(input.objectives().priorities().is_empty());
+        assert_eq!(input.objectives().priorities(), [] as [i32; 0]);
         assert_eq!(exhaustive(&input), case.records, "{}", case.name);
     }
 }

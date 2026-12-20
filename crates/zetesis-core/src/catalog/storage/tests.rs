@@ -280,7 +280,7 @@ fn canonical_views_exist_exactly_below_their_prefix() {
             let predicate = PredicateRef::new(read, PredicateId(id));
             assert_eq!(predicate.is_some(), id < predicates);
             if let Some(predicate) = predicate {
-                assert!(!predicate.name().is_empty());
+                assert_ne!(predicate.name(), "");
             }
             let term = TermRef::new(read, TermId(id));
             assert_eq!(term.is_some(), read.contains_term(TermId(id)));

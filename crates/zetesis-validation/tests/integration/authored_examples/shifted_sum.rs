@@ -44,7 +44,7 @@ fn shifted_sum_seals_its_complete_default_contract() {
     assert_eq!(contract.family(), examples::Family::All);
     assert_eq!(contract.model_count(), Some(0));
     assert_eq!(contract.cost(), None);
-    assert!(contract.witnesses().is_empty());
+    assert_eq!(contract.witnesses(), [] as [Vec<String>; 0]);
 }
 
 #[test]

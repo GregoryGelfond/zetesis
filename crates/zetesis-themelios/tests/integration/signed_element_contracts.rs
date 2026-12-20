@@ -108,7 +108,7 @@ fn measured_sources() -> Vec<String> {
 
 #[test]
 fn shared_measures_keep_atomic_permission() {
-    for sources in measured_sources().chunks_exact(4) {
+    for sources in measured_sources().as_chunks::<4>().0 {
         for (source, records) in sources.iter().zip([
             expected(&[&[], &["a"]]),
             expected(&[&["a"]]),

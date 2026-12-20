@@ -71,7 +71,7 @@ fn assert_memory_capture(sample: &Sample, direct: &Sample, helper: &Path, child_
     assert!(capture.failure().is_none());
     assert!(capture.cleanup_failure().is_none());
     assert_eq!(capture.stdout(), direct.capture().stdout());
-    assert!(capture.stderr().is_empty());
+    assert_eq!(capture.stderr(), [] as [u8; 0]);
     let memory = sample.memory().unwrap();
     assert!(memory.valid());
     assert_eq!(memory.exit_code, Some(child_exit));
@@ -127,7 +127,7 @@ fn memory_qualification_uses_the_solver_exit_policy() {
             b"UNSATISFIABLE\nModels: 0\nCoverage: exhausted\n"
         );
         assert_memory_capture(&samples[5], &samples[1], helper, native_exit);
-        assert!(report.unresolved_children().is_empty());
+        assert_eq!(report.unresolved_children(), [] as [u32; 0]);
         assert!(
             report
                 .after()

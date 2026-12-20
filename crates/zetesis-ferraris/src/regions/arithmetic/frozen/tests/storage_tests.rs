@@ -46,7 +46,7 @@ fn a_declined_guard_accounts_for_its_temporary_conjuncts() {
     );
     assert_eq!(refused_peak, peak);
     let (result, admitted_peak, admitted_work) = run(peak_limit);
-    assert!(result.unwrap().guards.is_empty());
+    assert_eq!(result.unwrap().guards, [] as [usize; 0]);
     assert_eq!((admitted_peak, admitted_work), (peak, work));
 }
 

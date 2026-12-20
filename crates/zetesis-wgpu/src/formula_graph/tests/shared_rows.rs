@@ -243,7 +243,13 @@ fn live_guards_share_one_dependency_level() {
         )
         .unwrap();
         let tail = shape.nodes as usize * 4;
-        for (index, node) in words.chunks_exact(4).take(shape.nodes as usize).enumerate() {
+        for (index, node) in words
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .take(shape.nodes as usize)
+            .enumerate()
+        {
             if !(7..=9).contains(&node[0]) {
                 continue;
             }

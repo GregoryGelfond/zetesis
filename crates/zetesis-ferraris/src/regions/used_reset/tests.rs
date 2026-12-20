@@ -16,7 +16,7 @@ fn clearing_a_queue_costs_one_visit_whatever_its_length() {
             &mut Event::new(&mut work, &mut remaining, 0, &mut peak),
         )
         .unwrap();
-        assert!(values.is_empty());
+        assert_eq!(values, [] as [u64; 0]);
         assert_eq!(values.capacity(), capacity);
         assert_eq!((work.charged(), remaining), (1, 4));
     }
@@ -237,7 +237,7 @@ fn chain_reset(chains: usize) -> (Narrower, Known<u16>, CommonScratch) {
     let theory = crate::test_support::theory(atoms, nodes, (atoms..atoms + chains).collect());
     let index = Narrower::new(&theory);
     assert_eq!(index.chains.len(), chains);
-    assert!(index.witness_chains.is_empty());
+    assert_eq!(index.witness_chains, [] as [u8; 0]);
     let Width::Compact16(mut known) = index.knowledge().width else {
         panic!("small disjunctions use compact knowledge");
     };

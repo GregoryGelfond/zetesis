@@ -158,7 +158,7 @@ fn incomplete_prefix_failures_disappear_after_relational_rejection() {
         "block".to_owned(),
     ])]);
     let eager = prepare(source).unwrap().ground().unwrap();
-    assert!(eager.warnings().is_empty());
+    assert_eq!(eager.warnings(), []);
     let mut search =
         StableModels::new(eager.theory(), Limits::default(), Cancellation::default()).unwrap();
     let mut eager_answers = BTreeSet::new();
@@ -175,7 +175,7 @@ fn incomplete_prefix_failures_disappear_after_relational_rejection() {
     assert_eq!(eager_answers, expected);
 
     let hybrid = prepare(source).unwrap().ground_hybrid().unwrap();
-    assert!(hybrid.warnings().is_empty());
+    assert_eq!(hybrid.warnings(), []);
     assert_eq!(
         hybrid.streamed_templates(),
         1,

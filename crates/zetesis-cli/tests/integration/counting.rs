@@ -89,7 +89,7 @@ fn cancelled_count_publishes_no_total() {
     );
     assert_eq!(outcome.semantic().complete_answer_count(), None);
     assert!(!outcome.publication().summary());
-    assert!(renderer.into_inner().is_empty());
+    assert_eq!(renderer.into_inner(), [] as [u8; 0]);
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn resource_stopped_count_publishes_no_total() {
     ));
     assert_eq!(outcome.semantic().complete_answer_count(), None);
     assert!(!outcome.publication().summary());
-    assert!(bytes.is_empty());
+    assert_eq!(bytes, [] as [u8; 0]);
 }
 
 #[test]
@@ -128,7 +128,7 @@ fn failed_count_write_preserves_complete_semantic_evidence() {
     assert_eq!(failure.semantic().unwrap().complete_answer_count(), Some(4));
     assert!(!failure.publication().unwrap().summary());
     assert_eq!(failure.publication().unwrap().models(), 0);
-    assert!(renderer.into_inner().bytes().is_empty());
+    assert_eq!(renderer.into_inner().bytes(), [] as [u8; 0]);
 }
 
 #[test]
@@ -189,7 +189,7 @@ fn builtin_count_writes_only_the_integer_with_statistics_separate() {
     .unwrap();
     assert_eq!(output, b"4\n");
     assert_eq!(outcome.semantic().complete_answer_count(), Some(4));
-    assert!(!diagnostics.is_empty());
+    assert_ne!(diagnostics, [] as [u8; 0]);
 }
 
 #[test]
@@ -204,7 +204,7 @@ fn admission_failure_does_not_print_a_count() {
         &Cancellation::default(),
     );
     assert!(result.is_err());
-    assert!(output.is_empty());
+    assert_eq!(output, [] as [u8; 0]);
 }
 
 fn process(source: &str, extra: &[&str]) -> std::process::Output {
@@ -240,7 +240,7 @@ fn count_process_returns_only_complete_totals() {
 fn count_process_deadline_has_no_total() {
     let output = process("{a;b}.", &["--time-limit", "0"]);
     assert_eq!(output.status.code(), Some(3));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     let diagnostic = String::from_utf8(output.stderr).unwrap();
     assert!(
         diagnostic.contains("answer count unavailable:"),
@@ -332,5 +332,5 @@ fn failed_stop_diagnostic_keeps_the_interruption_without_a_count() {
     );
     assert_eq!(failure.semantic().unwrap().complete_answer_count(), None);
     assert!(!failure.publication().unwrap().summary());
-    assert!(renderer.into_inner().is_empty());
+    assert_eq!(renderer.into_inner(), [] as [u8; 0]);
 }

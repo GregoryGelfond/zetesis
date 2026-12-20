@@ -289,7 +289,10 @@ fn global_unsupported_context_clears_all_partial_selection() {
         }
         let result = terminal::analyze(&program, Limits::default());
         assert_eq!(result.status(), Status::Unknown(reason), "{suffix}");
-        assert!(result.definitions().is_empty());
+        assert_eq!(
+            result.definitions(),
+            [] as [&themelios_program::WithProvenance<themelios_program::Statement>; 0]
+        );
         match result.context().unwrap() {
             Context::Part(part) => {
                 assert!(program.parts().any(|original| std::ptr::eq(original, part)));

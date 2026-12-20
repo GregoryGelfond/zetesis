@@ -87,7 +87,10 @@ fn negative_cardinality_deduplicates_equal_concrete_alternatives() {
 }
 #[test]
 fn numeric_aggregate_mismatch_keeps_wide_measures() {
-    assert!(shown("#show.#show X:f(X)=#sum{2147483647,a;1,b}.").is_empty());
+    assert_eq!(
+        shown("#show.#show X:f(X)=#sum{2147483647,a;1,b}."),
+        [] as [String; 0]
+    );
 }
 #[test]
 fn numeric_aggregate_mismatch_preserves_authored_errors() {

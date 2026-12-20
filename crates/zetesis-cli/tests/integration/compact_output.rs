@@ -58,7 +58,7 @@ fn eager_summary_reports_separate_stage_times() {
     assert!(timing.contains(" ms · solving "));
     assert!(timing.ends_with(" ms\n"));
     assert!(!timing.contains("unavailable"));
-    assert!(rendered.diagnostics.is_empty());
+    assert_eq!(rendered.diagnostics, "");
 }
 
 #[test]
@@ -76,7 +76,7 @@ fn automatic_summary_identifies_direct_source_evaluation() {
             .answers
             .contains("Answer: 1\nd(1) p(1)\nSATISFIABLE\nModels: 1")
     );
-    assert!(rendered.diagnostics.is_empty());
+    assert_eq!(rendered.diagnostics, "");
     let timings = rendered.report.phase_timings.unwrap();
     assert!(timings.stages.get(SolveStage::Grounding).is_some());
     assert!(timings.stages.get(SolveStage::Solving).is_some());
@@ -102,7 +102,7 @@ fn lazy_summary_reports_hybrid_work() {
     assert!(timing.starts_with("grounding + solving "));
     assert!(timing.ends_with(" ms\n"));
     assert!(!timing.contains("unavailable"));
-    assert!(rendered.diagnostics.is_empty());
+    assert_eq!(rendered.diagnostics, "");
 }
 
 #[test]
@@ -129,7 +129,7 @@ fn default_summary_does_not_enable_detailed_clocks() {
             .phase_timings
             .is_none()
     );
-    assert!(rendered.diagnostics.is_empty());
+    assert_eq!(rendered.diagnostics, "");
 }
 
 fn human_statistics(color: ColorMode) -> Rendered {

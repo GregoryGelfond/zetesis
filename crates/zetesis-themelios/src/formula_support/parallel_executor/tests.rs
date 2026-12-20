@@ -349,7 +349,7 @@ fn empty_batches_create_no_worker_operation() {
     executor.run(&[] as &[()], &mut slots, |()| {
         panic!("empty batch ran a worker")
     });
-    assert!(slots.is_empty());
+    assert_eq!(slots.as_slice(), []);
 }
 
 #[test]

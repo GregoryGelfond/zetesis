@@ -262,7 +262,12 @@ fn each_input_alternates_the_first_timed_producer() {
             .into_iter()
             .filter(|slot| &slot.case == case && slot.phase == Phase::Timed)
             .collect();
-        let first: Vec<_> = slots.chunks_exact(2).map(|pair| pair[0].producer).collect();
+        let first: Vec<_> = slots
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| pair[0].producer)
+            .collect();
         assert!(first.windows(2).all(|pair| pair[0] != pair[1]));
         assert_eq!(
             first
@@ -428,7 +433,7 @@ fn stalled_producer_retains_deadline_evidence() {
             .chain(report.metadata())
             .any(|capture| capture.stop() == Some(zetesis_validation::process::Stop::Deadline))
     );
-    assert!(report.unresolved_children().is_empty());
+    assert_eq!(report.unresolved_children(), [] as [u32; 0]);
 }
 
 #[test]
@@ -496,7 +501,7 @@ fn the_largest_schedule_preserves_every_authored_round() {
                 .filter(|slot| slot.phase == phase && &slot.case == case)
                 .collect();
             assert_eq!(slots.len(), rounds * 2);
-            for (round, pair) in slots.chunks_exact(2).enumerate() {
+            for (round, pair) in slots.as_chunks::<2>().0.iter().enumerate() {
                 assert_eq!(pair[0].round, round);
                 assert_eq!(pair[1].round, round);
                 assert_ne!(pair[0].producer, pair[1].producer);
@@ -961,12 +966,17 @@ fn queens_pairs_alternate_each_variants_first_producer() {
             .filter(|slot| slot.case == *case && slot.phase == Phase::Timed)
             .collect();
         assert_eq!(pairs.len(), 42);
-        for (round, pair) in pairs.chunks_exact(2).enumerate() {
+        for (round, pair) in pairs.as_chunks::<2>().0.iter().enumerate() {
             assert_eq!(pair[0].round, round);
             assert_eq!(pair[1].round, round);
             assert_ne!(pair[0].producer, pair[1].producer);
         }
-        let first: Vec<_> = pairs.chunks_exact(2).map(|pair| pair[0].producer).collect();
+        let first: Vec<_> = pairs
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| pair[0].producer)
+            .collect();
         assert!(first.windows(2).all(|window| window[0] != window[1]));
     }
 }

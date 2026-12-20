@@ -488,7 +488,7 @@ fn domain_narrowing_keeps_a_reached_zero_divisor_warning() {
         &narrowed,
     );
     assert_eq!(on.work.get().domain_excluded_values, Some(2));
-    assert!(narrowed.warnings().is_empty());
+    assert_eq!(narrowed.warnings(), []);
     let mixed = ground(
         "d(0..2). p(X) :- d(X), 1/X = 1.",
         JoinStrategy::Indexed,

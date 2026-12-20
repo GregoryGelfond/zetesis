@@ -774,7 +774,7 @@ fn anchors_resolve_foreign_keys_to_local_source_rows() {
                         super::super::AnchorRow::Present(2)
                     ));
                 } else {
-                    assert!(observed.is_empty());
+                    assert_eq!(observed, [] as [Vec<Option<zetesis_core::Value>>; 0]);
                     assert!(matches!(
                         rows.join.anchor.as_ref().unwrap().row,
                         super::super::AnchorRow::Absent

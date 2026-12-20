@@ -244,7 +244,10 @@ fn independent_normal_sessions(resources: &ExecutionResources, device: GpuApi) {
         resources,
         AnswerSelection::All,
     );
-    assert!(stopped.records.is_empty());
+    assert_eq!(
+        stopped.records,
+        [] as [crate::session_resources_gpu::Record; 0]
+    );
     assert_eq!(stopped.outcome.verified_models(), 0);
     assert_eq!(stopped.outcome.completion(), Some(Completion::Interrupted));
     assert_eq!(
@@ -463,7 +466,10 @@ fn independent_profile_sessions(device: GpuApi) {
             &retained,
             AnswerSelection::Optimal,
         );
-        assert!(stopped.records.is_empty());
+        assert_eq!(
+            stopped.records,
+            [] as [crate::session_resources_gpu::Record; 0]
+        );
         assert_eq!(stopped.outcome.verified_models(), 0);
         assert_eq!(stopped.outcome.completion(), Some(Completion::Interrupted));
         assert_eq!(

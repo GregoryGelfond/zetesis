@@ -778,7 +778,7 @@ mod physical {
             matches!(error, super::RunError::Output(ref cause) if cause.kind() == std::io::ErrorKind::BrokenPipe)
         );
         assert!(!std::str::from_utf8(&output).unwrap().contains("Answer:"));
-        assert!(broken.bytes().is_empty());
+        assert_eq!(broken.bytes(), [] as [u8; 0]);
     }
 
     fn qualify_optimization_stop(backend: GpuApi) {

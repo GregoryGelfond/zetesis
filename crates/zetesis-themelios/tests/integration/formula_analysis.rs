@@ -55,7 +55,10 @@ fn empty_and_exact_structure_ceilings_are_inclusive() {
         assert!(matches!(error, FormulaFailure::Limit {
             resource, observed, limit, ..
         } if resource == expected && observed == limit + 1));
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

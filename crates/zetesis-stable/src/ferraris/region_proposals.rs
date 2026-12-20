@@ -625,7 +625,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// Reserve one hand, if the slate has one left.
     fn reserve_hand(&self) -> bool {
         self.hands
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |reserved| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |reserved| {
                 (reserved < self.hand_limit).then_some(reserved + 1)
             })
             .is_ok()
@@ -642,7 +642,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// once, or its producer's failure stops the slate.
     fn reserve_output_slot(&self) -> bool {
         self.output_slots
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |reserved| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |reserved| {
                 (reserved < self.maximum).then_some(reserved + 1)
             })
             .is_ok()

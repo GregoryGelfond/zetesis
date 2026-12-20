@@ -110,7 +110,7 @@ fn original_bounds_cross_the_connective_boundary() {
             assert!(!region.is_open(4));
             assert_eq!(region.is_held(4), positive);
             assert!((0..4).all(|atom| region.is_open(atom)));
-            assert!(scratch.common.threshold_rows.is_empty());
+            assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
             assert!(
                 scratch
                     .common
@@ -173,7 +173,7 @@ fn original_narrowing_keeps_every_compatible_model() {
                         .is_model()
                 })
                 .collect();
-            assert!(!models.is_empty());
+            assert_ne!(models, [] as [usize; 0]);
             for code in 0..243 {
                 let before = region(code);
                 let mut after = before.clone();

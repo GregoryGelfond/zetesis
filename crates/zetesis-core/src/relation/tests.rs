@@ -221,7 +221,7 @@ fn empty_equalities_preserve_the_input() {
     let input = relation.selection(&[1], Limits::default()).unwrap();
     let query = relation.query(&[], Limits::default()).unwrap();
     assert!(query.is_possible());
-    assert!(query.equalities().is_empty());
+    assert_eq!(query.equalities(), []);
     assert_eq!(
         relation
             .select(&query, &input, Limits::default())
@@ -241,12 +241,12 @@ fn missing_dictionary_values_select_nothing() {
         .query(&[(0, TermRef::from(&Value::Number(8)))], Limits::default())
         .unwrap();
     assert!(!query.is_possible());
-    assert!(
+    assert_eq!(
         relation
             .select(&query, &input, Limits::default())
             .unwrap()
-            .positions()
-            .is_empty()
+            .positions(),
+        [] as [usize; 0]
     );
 }
 
@@ -275,12 +275,12 @@ fn repeated_columns_remain_conjunctive() {
         query.equalities()[0].value_id(),
         query.equalities()[1].value_id()
     );
-    assert!(
+    assert_eq!(
         relation
             .select(&query, &input, Limits::default())
             .unwrap()
-            .positions()
-            .is_empty()
+            .positions(),
+        [] as [usize; 0]
     );
 }
 

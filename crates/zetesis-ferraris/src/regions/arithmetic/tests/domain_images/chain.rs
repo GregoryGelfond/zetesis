@@ -103,7 +103,7 @@ fn mandatory_images_expose_the_unique_chain_assignment() {
 #[test]
 fn mandatory_images_refute_a_chain_one_value_too_short() {
     let owner = chain(3, 2);
-    assert!(all_original_models(&owner).is_empty());
+    assert_eq!(all_original_models(&owner), [] as [usize; 0]);
     let images = Images::prepare(&owner);
     let mut region = Region::all_open(owner.atom_count());
     assert!(matches!(

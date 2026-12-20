@@ -556,7 +556,7 @@ fn a_negated_fact_stops_a_recursive_count() {
     // set: no row of the rule derives a head, so the count proposes nothing.
     let source = "stop. {p(N)} :- N = #count { V : p(V) }, not stop.";
     let compiled = compile_within(source, 16).unwrap();
-    assert!(heads(&compiled, "p(").is_empty());
+    assert_eq!(heads(&compiled, "p("), [] as [String; 0]);
     assert_eq!(answer_sets(&compiled), sets(&["stop"]));
     assert!(out_of_rounds(&without_decided_negation(|| {
         compile_within(source, 16)
@@ -567,12 +567,12 @@ fn a_negated_fact_stops_a_recursive_count() {
 fn a_deferred_assignment_is_omitted_where_its_decided_negation_fails() {
     // The count is 2. `not e(2)` fails where `e(2)` is a fact, so the rule
     // supports no head; with `e(1)` it supports `n(2)`, which is certain.
-    assert!(
+    assert_eq!(
         heads(
             &compile("c(1..2). e(2). n(N) :- N = #count { X : c(X) }, not e(N)."),
             "n("
-        )
-        .is_empty()
+        ),
+        [] as [String; 0]
     );
     assert_eq!(
         heads(
@@ -761,7 +761,7 @@ fn an_exact_assignment_omits_the_instance_undefined_at_its_one_value() {
         "p(Y) :- N = #count { X : c(X) }, Y = 6/(N-3).",
         &["c(1) c(2) c(3)", "c(1) c(2) c(3) a"],
     );
-    assert!(heads(&compiled, "p(").is_empty());
+    assert_eq!(heads(&compiled, "p("), [] as [String; 0]);
     assert_eq!(heads(&written, "p("), ["p(-2)", "p(-3)", "p(-6)"]);
 }
 
@@ -783,7 +783,7 @@ fn a_rule_reading_an_exact_head_is_omitted_where_that_value_is_undefined() {
         "z(X) :- n(N), X = 6/(N-3).",
         &["c(1) c(2) c(3) n(3)"],
     );
-    assert!(heads(&compiled, "z(").is_empty());
+    assert_eq!(heads(&compiled, "z("), [] as [String; 0]);
     assert_eq!(heads(&written, "z("), ["z(-2)", "z(-3)", "z(-6)"]);
 }
 
@@ -796,7 +796,7 @@ fn a_reader_of_a_reader_follows_the_exact_head() {
         "z(X) :- m(N), X = 6/(N-2).",
         &["c(1) c(2) n(2) m(2)"],
     );
-    assert!(heads(&compiled, "z(").is_empty());
+    assert_eq!(heads(&compiled, "z("), [] as [String; 0]);
     assert_eq!(heads(&written, "z("), ["z(-3)", "z(-6)"]);
 }
 
@@ -823,8 +823,8 @@ fn a_choice_body_reading_an_exact_head_is_omitted_at_an_undefined_value() {
     let (compiled, written) = omitting(source, "{y} :- n(N), 6/(N-2) > 1.", &["c(1) c(2) n(2)"]);
     assert_eq!(heads(&compiled, "n("), ["n(2)"]);
     assert_eq!(heads(&written, "n("), ["n(0)", "n(1)", "n(2)"]);
-    assert!(heads(&compiled, "y").is_empty());
-    assert!(heads(&written, "y").is_empty());
+    assert_eq!(heads(&compiled, "y"), [] as [String; 0]);
+    assert_eq!(heads(&written, "y"), [] as [String; 0]);
 }
 
 #[test]
@@ -874,7 +874,7 @@ fn an_assignment_left_with_several_values_is_omitted_where_each_is_undefined() {
             "c(1) c(2) c(3) d(1) d(2)",
         ],
     );
-    assert!(heads(&compiled, "z(").is_empty());
+    assert_eq!(heads(&compiled, "z("), [] as [String; 0]);
     assert_eq!(heads(&written, "z("), ["z(-1)", "z(-2)", "z(-10)"]);
 }
 
@@ -948,7 +948,7 @@ fn a_held_back_assignment_omits_the_instance_undefined_at_its_remaining_value() 
         "{p(Y)} :- N = #count { V : p(V); V : f(V) }, N < 2, Y = 6/(N-1).",
         &["f(3)"],
     );
-    assert!(heads(&compiled, "p(").is_empty());
+    assert_eq!(heads(&compiled, "p("), [] as [String; 0]);
     assert_eq!(heads(&written, "p("), ["p(-6)"]);
 }
 
@@ -961,7 +961,7 @@ fn a_rule_reading_a_held_back_head_is_omitted_where_its_value_is_undefined() {
         z(Y) :- p(N), Y = 6/(N-1).";
     let (compiled, written) =
         omitting(source, "z(Y) :- p(N), Y = 6/(N-1).", &["f(1)", "f(1) p(1)"]);
-    assert!(heads(&compiled, "z(").is_empty());
+    assert_eq!(heads(&compiled, "z("), [] as [String; 0]);
     assert_eq!(heads(&written, "z("), ["z(-6)"]);
 }
 

@@ -228,7 +228,10 @@ fn no_reference_answer_set_holds_an_unnamed_atom() {
 #[test]
 fn an_atom_outside_the_support_is_not_named_under_negation() {
     let source = "d(1). p(X) :- d(X), not q(X).";
-    assert!(atoms_named(&compile(source), "q").is_empty());
+    assert_eq!(
+        atoms_named(&compile(source), "q"),
+        [] as [zetesis_core::Atom; 0]
+    );
     assert_eq!(atoms_named(&reference(source), "q").len(), 1);
     // The literal is true: the head has an unconditional root.
     assert_eq!(atoms_named(&compile(source), "p").len(), 1);
@@ -257,8 +260,14 @@ fn a_fixed_atom_under_double_negation_is_true() {
 #[test]
 fn an_atom_outside_the_support_drops_its_instance_under_double_negation() {
     let source = "d(1). p(X) :- d(X), not not q(X).";
-    assert!(atoms_named(&compile(source), "p").is_empty());
-    assert!(atoms_named(&compile(source), "q").is_empty());
+    assert_eq!(
+        atoms_named(&compile(source), "p"),
+        [] as [zetesis_core::Atom; 0]
+    );
+    assert_eq!(
+        atoms_named(&compile(source), "q"),
+        [] as [zetesis_core::Atom; 0]
+    );
 }
 
 #[test]
