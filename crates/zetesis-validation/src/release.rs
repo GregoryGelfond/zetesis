@@ -39,6 +39,11 @@ impl fmt::Display for Release {
 /// integers, which hold every number of 18 digits but not every one of 19.
 pub const DIGITS: usize = 18;
 
+/// The most bytes a floor file holds: three numbers of at most [`DIGITS`]
+/// digits, the two dots between them and a newline. A reader that takes one
+/// byte more can refuse a longer file without reading the rest of it.
+pub const MAX_FLOOR_FILE_BYTES: usize = 3 * DIGITS + 2 + 1;
+
 /// Text that is not three numbers of at most [`DIGITS`] decimal digits,
 /// joined by dots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,8 +92,10 @@ fn number(numeral: &str) -> Result<u64, ParseReleaseError> {
 /// The floor that `text`, the content of a floor file such as
 /// `validation/cargo-llvm-cov-version`, holds: one release, followed by at
 /// most one newline. The coverage gate and the elenctic contract test read
-/// their floor files with this function; the oracle gate's shell reads
-/// `validation/elenctic-version` by the same rule.
+/// no more of their floor files than one byte past
+/// [`MAX_FLOOR_FILE_BYTES`], and parse what they read with this function;
+/// the oracle gate's shell reads `validation/elenctic-version` by the same
+/// rule.
 ///
 /// # Errors
 ///

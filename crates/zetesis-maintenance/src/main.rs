@@ -211,14 +211,24 @@ fn oracle_runs(root: &std::path::Path, records: &std::path::Path) -> Result<Vec<
     .into_bytes())
 }
 fn text(path: &std::path::Path) -> Result<String, Error> {
-    String::from_utf8(inventory::read(path, 16_777_216)?)
+    bounded_text(path, 16_777_216)
+}
+/// The UTF-8 text of the file at `path`, refused above `limit` bytes.
+fn bounded_text(path: &std::path::Path, limit: usize) -> Result<String, Error> {
+    String::from_utf8(inventory::read(path, limit)?)
         .map_err(|_| Error::Invalid(format!("invalid UTF-8: {}", path.display())))
 }
-/// The floor release the floor file at `path` holds.
+/// The floor release the floor file at `path` holds. The read stops one byte
+/// past the longest floor file, so a longer one is refused by its length,
+/// and a refusal shows no more of a file than a floor file holds.
 fn release_floor(path: &std::path::Path) -> Result<Release, Error> {
-    let source = text(path)?;
+    let shown = path.display();
+    let source = match bounded_text(path, release::MAX_FLOOR_FILE_BYTES) {
+        Err(error @ Error::Limit { .. }) => Err(Error::Invalid(format!("{shown}: {error}"))),
+        read => read,
+    }?;
     release::parse_floor_file(&source)
-        .map_err(|error| Error::Invalid(format!("{}: {error}; found {source:?}", path.display())))
+        .map_err(|error| Error::Invalid(format!("{shown}: {error}; found {source:?}")))
 }
 /// Render one view of the proof sources observed under `directory`.
 fn proof_inventory(directory: &std::path::Path, view: InventoryView) -> Result<Vec<u8>, Error> {

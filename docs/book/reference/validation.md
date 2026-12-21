@@ -136,7 +136,9 @@ admits: `cargo-llvm-cov-version` for the coverage gate and `elenctic-version`
 for the oracle gate. The file holds one release, followed by at most one
 newline, and no other white space. A release MAJOR.MINOR.PATCH is three
 numbers of at most 18 decimal digits, joined by dots; the oracle gate's shell
-compares them as signed 64-bit integers, which hold every such number.
+compares them as signed 64-bit integers, which hold every such number. A
+floor file is thus at most 57 bytes long, and the coverage gate refuses a
+longer one by its length, without reading the rest.
 
 A floor admits itself and each later release of its major version, comparing
 the major, minor and patch numbers in turn as integers, so that 1.10.0 follows

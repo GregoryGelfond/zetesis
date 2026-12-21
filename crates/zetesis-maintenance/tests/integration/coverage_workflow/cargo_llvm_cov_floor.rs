@@ -7,9 +7,23 @@ use super::Fixture;
 use super::subprocess::Output;
 use serde_json::Value;
 use std::fs;
+use zetesis_validation::release::DIGITS;
 
 /// The floor file, as the gate names it.
 const FLOOR_FILE: &str = "validation/cargo-llvm-cov-version";
+
+/// The longest floor file: three numbers of the most digits a number may
+/// have, joined by dots, and a newline.
+fn longest_floor_file() -> String {
+    let number = "0".repeat(DIGITS);
+    format!("{number}.{number}.{number}\n")
+}
+
+/// The gate's refusal of a floor file longer than the longest one.
+fn length_refusal() -> String {
+    let longest = longest_floor_file().len();
+    format!("Maintenance: FAIL: {FLOOR_FILE}: file bytes exceeds {longest}\n")
+}
 
 /// Run the coverage gate with `floor` in the floor file and cargo-llvm-cov
 /// reporting `banner`; the other stand-ins report admitted tools.
@@ -135,4 +149,37 @@ fn the_coverage_gate_refuses_a_missing_floor_file() {
     let stderr = String::from_utf8_lossy(&result.stderr);
     assert!(stderr.contains(FLOOR_FILE), "{stderr}");
     fixture.assert_preflight_failure(&result);
+}
+
+/// The gate reads as much of a floor file as the longest one holds.
+#[test]
+fn the_coverage_gate_admits_the_longest_floor_file() {
+    admitted(&longest_floor_file(), "0.8.7");
+}
+
+#[test]
+fn the_coverage_gate_refuses_a_floor_file_longer_than_the_longest() {
+    let (fixture, result) = gate(&(longest_floor_file() + "\n"), "cargo-llvm-cov 0.8.7");
+    assert_refused(&fixture, &result, &length_refusal());
+}
+
+/// The gate reads no more of a floor file than the longest one and a byte,
+/// so it parses none of the numbers past that.
+#[test]
+fn the_coverage_gate_refuses_a_floor_file_of_many_numbers_by_its_length() {
+    let (fixture, result) = gate(&"0.".repeat(1 << 15), "cargo-llvm-cov 0.8.7");
+    assert_refused(&fixture, &result, &length_refusal());
+}
+
+#[test]
+fn a_floor_file_refusal_shows_at_most_the_longest_floor_file() {
+    let (_, result) = gate(&"x".repeat(1 << 15), "cargo-llvm-cov 0.8.7");
+    assert_eq!(result.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    let more = "x".repeat(longest_floor_file().len() + 1);
+    assert!(
+        !stderr.contains(&more),
+        "the refusal shows {} bytes",
+        stderr.len()
+    );
 }
