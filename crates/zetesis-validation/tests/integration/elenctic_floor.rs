@@ -1,7 +1,8 @@
 //! The floor by which the opt-in contract test admits elenctic: a release of
 //! the floor's major version, at or after the floor, over the pinned clingo.
 
-use crate::support::elenctic::{Release, parse_floor_file, reported_release};
+use crate::support::elenctic::reported_release;
+use zetesis_validation::release::{Release, parse_floor_file};
 
 /// The release `text` names.
 fn release(text: &str) -> Release {

@@ -368,12 +368,16 @@ Unlisted GPU paths still require their own physical qualification.
 After both reports are written, the gate checks both floors even if the first
 fails. `target/coverage/floors.tsv` retains each profile's exit status;
 `target/coverage/status.txt` remains incomplete unless both floors pass.
+Coverage requires cargo-llvm-cov 0.8.7, the floor in
+`validation/cargo-llvm-cov-version`, or a later release that the
+[floor rule](docs/book/reference/validation.md#release-floors) admits;
+`toolchain.json` records the release found.
 Run `scripts/check.sh book` for the checked manual. It requires mdBook 0.5.4;
 Lean uses the toolchain pinned under `proofs`. External comparisons require
 clingo 5.8.3 on `PATH` and its absolute executable path in `CLINGO`, as described
 in the tool setup guide. That release is the text of `validation/clingo-version`.
 They also require elenctic on `PATH`: release 1.1.0, the floor in
-`validation/elenctic-version`, or a later release of its major version.
+`validation/elenctic-version`, or a later release that the floor rule admits.
 Tests should exercise semantics and failure boundaries,
 including property and adversarial cases; do not mirror the implementation or
 weaken gates to accommodate a feature.

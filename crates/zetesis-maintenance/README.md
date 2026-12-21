@@ -49,7 +49,9 @@ launching the current source-tree command. Set
 checks; it is an executable path, not shell text. Version strings are observations
 supplied by the caller, not evidence that this library executed those tools.
 Coverage metadata requires the actual cargo-llvm-cov version observation and
-validates its pin; a direct library caller cannot omit that observation.
+admits it by the floor in `validation/cargo-llvm-cov-version`, which the
+command reads; a direct library caller cannot omit that observation or the
+floor, and the record names the release found.
 `inventory::sources` hashes the declared Cargo/Rust/WGSL boundary; this is not a
 complete dependency or source-to-binary seal. `inventory::authored` lists the
 maintained Rust sources for the repository audits in this crate's tests: the

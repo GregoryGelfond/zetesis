@@ -15,6 +15,7 @@ use zetesis_maintenance::{
         preservation::{self, Allowances, Loss, Record, Verdict},
     },
 };
+use zetesis_validation::release::{self, Release};
 
 #[derive(Parser)]
 #[command(
@@ -141,6 +142,9 @@ enum Action {
         rustc_version: String,
         #[arg(long)]
         cargo_llvm_cov_version: String,
+        /// The file that holds the floor admitting cargo-llvm-cov.
+        #[arg(long)]
+        cargo_llvm_cov_floor: PathBuf,
         #[arg(long)]
         llvm_cov: PathBuf,
         #[arg(long)]
@@ -207,8 +211,24 @@ fn oracle_runs(root: &std::path::Path, records: &std::path::Path) -> Result<Vec<
     .into_bytes())
 }
 fn text(path: &std::path::Path) -> Result<String, Error> {
-    String::from_utf8(inventory::read(path, 16_777_216)?)
+    bounded_text(path, 16_777_216)
+}
+/// The UTF-8 text of the file at `path`, refused above `limit` bytes.
+fn bounded_text(path: &std::path::Path, limit: usize) -> Result<String, Error> {
+    String::from_utf8(inventory::read(path, limit)?)
         .map_err(|_| Error::Invalid(format!("invalid UTF-8: {}", path.display())))
+}
+/// The floor release the floor file at `path` holds. The read stops one byte
+/// past the longest floor file, so a longer one is refused by its length,
+/// and a refusal shows no more of a file than a floor file holds.
+fn release_floor(path: &std::path::Path) -> Result<Release, Error> {
+    let shown = path.display();
+    let source = match bounded_text(path, release::MAX_FLOOR_FILE_BYTES) {
+        Err(error @ Error::Limit { .. }) => Err(Error::Invalid(format!("{shown}: {error}"))),
+        read => read,
+    }?;
+    release::parse_floor_file(&source)
+        .map_err(|error| Error::Invalid(format!("{shown}: {error}; found {source:?}")))
 }
 /// Render one view of the proof sources observed under `directory`.
 fn proof_inventory(directory: &std::path::Path, view: InventoryView) -> Result<Vec<u8>, Error> {
@@ -373,6 +393,7 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
             floor,
             rustc_version,
             cargo_llvm_cov_version,
+            cargo_llvm_cov_floor,
             llvm_cov,
             llvm_cov_version,
             llvm_profdata,
@@ -388,6 +409,7 @@ fn execute(action: Action, output: &mut impl Write) -> Result<(), Error> {
                 floor: &floor,
                 filter: &project_filter,
                 physical: physical_stage(physical_backend, physical_table.as_deref()),
+                cargo_llvm_cov_floor: release_floor(&cargo_llvm_cov_floor)?,
                 observation: Observation {
                     rustc: &rustc_version,
                     cargo_llvm_cov: &cargo_llvm_cov_version,

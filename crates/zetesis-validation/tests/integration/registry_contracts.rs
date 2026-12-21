@@ -1,13 +1,16 @@
 //! Opt-in check of every live corpus program's contract by elenctic, which
 //! defines what a contract means, as clingo is the oracle for answer sets.
 
-use std::process::Command;
+use std::{fs::File, io::Read as _, process::Command};
 
 use serde_json::Value;
 use zetesis_test_support::repository;
-use zetesis_validation::corpus_index;
+use zetesis_validation::{
+    corpus_index,
+    release::{MAX_FLOOR_FILE_BYTES, parse_floor_file},
+};
 
-use crate::support::elenctic::{parse_floor_file, reported_release};
+use crate::support::elenctic::reported_release;
 
 /// Programs whose search elenctic may not finish, each with the reason. Each
 /// is still run: it passes, or every claim it leaves undecided was cut at the
@@ -51,7 +54,14 @@ fn every_live_contract_holds_under_elenctic() {
         .output()
         .unwrap();
     let version = String::from_utf8(version.stdout).unwrap();
-    let floor_file = std::fs::read_to_string(root.join("validation/elenctic-version")).unwrap();
+    // One byte past the longest floor file is enough to refuse a longer one,
+    // and bounds what the refusal shows.
+    let mut floor_file = String::new();
+    File::open(root.join("validation/elenctic-version"))
+        .unwrap()
+        .take(u64::try_from(MAX_FLOOR_FILE_BYTES + 1).unwrap())
+        .read_to_string(&mut floor_file)
+        .unwrap();
     let floor = parse_floor_file(&floor_file).unwrap_or_else(|error| {
         panic!("validation/elenctic-version holds {floor_file:?}: {error}")
     });

@@ -59,7 +59,10 @@ cargo +1.100.1 install --locked --version '=0.5.4' mdbook
 ```
 
 Put the Cargo binary directory, normally `~/.cargo/bin`, on `PATH`.
-Coverage requires cargo-llvm-cov 0.8.7 and the book requires mdBook 0.5.4.
+Coverage requires cargo-llvm-cov 0.8.7 or a later 0.x release: the text of
+`validation/cargo-llvm-cov-version` is its floor, and the
+[floor rule](#release-floors) admits releases. The command above installs the
+floor release, as CI does. The book requires mdBook 0.5.4.
 The `llvm-tools-preview` component supplies the matching `llvm-cov` and
 `llvm-profdata`; rustup may list the component as `llvm-tools`.
 
@@ -103,16 +106,11 @@ elenctic defines what a corpus contract means, as clingo defines the answer
 sets. Its campaign judges the contract of every live program in the corpus
 registry except a named few, each listed with its reason in the test's output.
 
-`validation/elenctic-version` holds elenctic's floor, 1.1.0: one release,
-followed by at most one newline, and no other white space. A release
-MAJOR.MINOR.PATCH is three numbers of at most 18 decimal digits, joined by
-dots; the shell's signed 64-bit integers hold every such number. The gate
-admits the floor and each later release of the same major version, comparing
-the major, minor and patch numbers in turn as integers, so that 1.10.0 follows
-1.2.0; the campaign's test reads the file and admits releases by the same
-rules. A later major release may change what a contract means. The gate
-refuses to start when `elenctic version` names any other release, text that is
-not a release, or another clingo, and when the floor file holds anything else.
+`validation/elenctic-version` holds elenctic's floor, 1.1.0. The gate admits
+elenctic by the [floor rule](#release-floors), and the campaign's test reads the
+file and admits releases by the same rule; a later major release may change
+what a contract means. The gate also refuses to start when `elenctic version`
+names another clingo than the pinned release.
 
 Its 16 independent Cargo campaigns retain arguments, exit statuses and the
 harness's report of the tests each ran under a fresh `target/oracle-checks/run.*`
@@ -130,6 +128,29 @@ within a crate's `integration` target, test-name filters naming the modules it
 runs. zetesis-maintenance's portable `ignored_tests` check refuses an ignore
 whose reason names no resource, a `requires clingo:` test that no campaign
 selects, and a campaign whose selection contains no such test.
+
+### Release floors
+
+A floor file in `validation/` names the earliest release of a tool that a gate
+admits: `cargo-llvm-cov-version` for the coverage gate and `elenctic-version`
+for the oracle gate. The file holds one release, followed by at most one
+newline, and no other white space. A release MAJOR.MINOR.PATCH is three
+numbers of at most 18 decimal digits, joined by dots; the oracle gate's shell
+compares them as signed 64-bit integers, which hold every such number. A
+floor file is thus at most 57 bytes long, and the coverage gate refuses a
+longer one by its length, without reading the rest.
+
+A floor admits itself and each later release of its major version, comparing
+the major, minor and patch numbers in turn as integers, so that 1.10.0 follows
+1.2.0. A floor of major version 0 thus admits every later 0.x release. A
+later major release may change what the tool's output means. A gate refuses
+to start when the tool names any other release or text that is not a release,
+and when its floor file holds anything else. The coverage gate reads the
+release from the one line `cargo-llvm-cov MAJOR.MINOR.PATCH` that
+`cargo llvm-cov --version` prints, ending in one newline; it refuses other
+white space around that line. A floor admits more than one release, so each
+run records the release it found: the coverage gate in
+`target/coverage/toolchain.json`, the oracle gate in `elenctic-version.txt`.
 
 ### Check tool selection
 

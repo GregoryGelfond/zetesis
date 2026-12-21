@@ -53,11 +53,12 @@ esac
 # code.
 support_sources='/crates/zetesis-(test|theory|clingo|reference)-support/'
 
-tool_version=$(cargo +1.100.1 llvm-cov --version)
-if [ "$tool_version" != 'cargo-llvm-cov 0.8.7' ]; then
-    printf 'Expected cargo-llvm-cov 0.8.7; found %s\n' "$tool_version" >&2
-    exit 2
-fi
+# The metadata step admits this release by the floor in
+# validation/cargo-llvm-cov-version, before anything is instrumented. It
+# admits the one newline that ends the banner, and no other white space; a
+# command substitution drops every final newline, so x marks the end.
+tool_version=$(cargo +1.100.1 llvm-cov --version && printf x)
+tool_version=${tool_version%x}
 if { [ -n "${LLVM_COV:-}" ] && [ -z "${LLVM_PROFDATA:-}" ]; } ||
    { [ -z "${LLVM_COV:-}" ] && [ -n "${LLVM_PROFDATA:-}" ]; }; then
     printf '%s\n' 'Set both LLVM_COV and LLVM_PROFDATA, or neither.' >&2
@@ -76,6 +77,7 @@ profdata_version=$("$LLVM_PROFDATA" --version)
 set -- coverage-metadata --mode "$mode" --floor "$floor" \
     --project-filter "$support_sources" \
     --rustc-version "$rust_version" --cargo-llvm-cov-version "$tool_version" \
+    --cargo-llvm-cov-floor validation/cargo-llvm-cov-version \
     --llvm-cov "$LLVM_COV" \
     --llvm-cov-version "$cov_version" --llvm-profdata "$LLVM_PROFDATA" \
     --llvm-profdata-version "$profdata_version"
@@ -88,8 +90,8 @@ write_report() {
     destination=$1
     shift
     mkdir -p -- "$destination"
-    # In 0.8.7, report rejects build-feature flags despite listing them in help.
-    # The separate instrumented directories retain each feature configuration.
+    # Report takes no build-feature flags: each instrumented directory keeps
+    # its own configuration, and releases 0.8.7 and 0.9.3 refuse those flags.
     cargo +1.100.1 llvm-cov report "$@" --locked \
         --ignore-filename-regex "$support_sources" --json \
         --output-path "$destination/coverage.json"

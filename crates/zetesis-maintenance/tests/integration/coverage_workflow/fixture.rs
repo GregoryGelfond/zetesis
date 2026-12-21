@@ -53,6 +53,11 @@ impl Fixture {
             "validation/elenctic-version",
             include_bytes!("../../../../../validation/elenctic-version").as_slice(),
         );
+        // The coverage gate reads cargo-llvm-cov's floor from this file.
+        fixture.write(
+            "validation/cargo-llvm-cov-version",
+            include_bytes!("../../../../../validation/cargo-llvm-cov-version").as_slice(),
+        );
         // The reviewed selections the hardware gate reads from the source tree.
         fixture.write(
             "crates/zetesis-maintenance/src/coverage/physical-selection.txt",
