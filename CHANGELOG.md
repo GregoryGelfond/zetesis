@@ -137,6 +137,20 @@ Notable changes by release. Versions follow Semantic Versioning.
   `p((-2147483647-1)\(-1)).` and `#const c=(-2147483647-1)\(-1). p(c).`
   derive `p(0)`, where they were refused for overflow; `p(X/(-1))` there and
   `p((-2147483647-1)/(-1)).` are still refused.
+- `<`, `<=`, `>` and `>=` between two variables compare values in term order
+  in a rule whose body reads the rule's own predicate and otherwise holds
+  only positive atoms with variable arguments. Support completion could
+  compare them in the order the catalog stores values, which can differ from
+  term order when neither value is a number, `#inf` or `#sup`: it held
+  `a < "a"` and `(1,2) < f(1,2)` false, and `f(1,2) < g(1)` true.
+  `edge(a,b). edge(b,"s"). reach(X,Y) :- edge(X,Y).
+  reach(X,Z) :- reach(X,Y), edge(Y,Z), X < Z.` lost `reach(a,"s")`. With
+  `edge("s",b). edge(b,a).` instead, the default grounder's answer set held
+  `reach("s",a)`, which `"s" < a` excludes, and the eager and lazy grounders
+  refused a program that reads that atom. Release 0.9.0 has this defect.
+  Each such comparison is charged one unit of work for each step of the
+  term-order comparison, as the row-at-a-time join charges it, so a rule of
+  this kind can meet a work limit sooner.
 
 ## 0.9.0 — 2026-11-30
 
