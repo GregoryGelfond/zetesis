@@ -1408,14 +1408,14 @@ fn residual(
         Relation::Eq => Some(left == right),
         Relation::Neq => Some(left != right),
         Relation::Lt | Relation::Le | Relation::Gt | Relation::Ge => {
-            // Catalog identity order is not term order. Forward the existing
-            // structural comparison permits, including an unneeded-suffix stop.
+            // Neither identity nor storage order is term order. Compare in ASP
+            // term order, as the Join cursor does, one unit before each step.
             let (Some(left), Some(right)) =
                 (terms.get(left, resources)?, terms.get(right, resources)?)
             else {
                 return Ok(None);
             };
-            let ord = left.compare_ref_with(right, || account(1))?;
+            let ord = left.compare_terms_with(right, || account(1))?;
             Some(match compare.relation {
                 Relation::Lt => ord.is_lt(),
                 Relation::Le => ord.is_le(),
