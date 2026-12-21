@@ -69,12 +69,11 @@ fn cases() -> [(&'static str, Models); 3] {
     ]
 }
 
-/// The comparison rows on which completed support completion fell back from an
-/// integer comparison to the general evaluator.
+/// The work of the completed support completion phases.
 #[derive(Default)]
-struct SupportFallbacks(Cell<Option<u64>>);
+struct SupportWork(Cell<Option<GroundingWork>>);
 
-impl GroundingObserver for SupportFallbacks {
+impl GroundingObserver for SupportWork {
     fn enter(&self) {}
     fn exit(&self) {}
     fn details_enabled(&self) -> bool {
@@ -88,25 +87,25 @@ impl GroundingObserver for SupportFallbacks {
         work: GroundingWork,
     ) {
         if phase == GroundingPhase::SupportCompletion && outcome == GroundingOutcome::Completed {
-            let fallbacks = work
-                .integer_comparison_declines
-                .expect("detailed observation");
-            self.0.set(Some(self.0.get().unwrap_or(0) + fallbacks));
+            self.0
+                .set(Some(self.0.get().unwrap_or_default().checked_sum(work)));
         }
     }
 }
 
-/// The unique answer set exact source evaluation selects, or none.
-fn source_models(source: &str, observer: Option<&dyn GroundingObserver>) -> Models {
+/// The unique answer set exact source evaluation selects, or none, and the
+/// work of its support completion.
+fn source_models(source: &str) -> (Models, GroundingWork) {
+    let observer = SupportWork::default();
     let prepared = prepare(source).unwrap_or_else(|error| panic!("{source}: {error}"));
     let admitted = prepared
-        .try_source_with_observer(observer)
+        .try_source_with_observer(Some(&observer))
         .unwrap_or_else(|error| panic!("{source}: {error}"));
     let SourceAdmission::Admitted(admitted) = admitted else {
         panic!("{source}: a positive stratified source enters exact source evaluation");
     };
     let atoms = admitted.atom_catalog().atoms();
-    admitted
+    let models = admitted
         .selected_positions()
         .into_iter()
         .map(|positions| {
@@ -115,13 +114,15 @@ fn source_models(source: &str, observer: Option<&dyn GroundingObserver>) -> Mode
                 .map(|&position| canonical(atoms.at(position).expect("catalog position")))
                 .collect()
         })
-        .collect()
+        .collect();
+    let work = observer.0.get().expect("completed support completion");
+    (models, work)
 }
 
 #[test]
 fn source_evaluation_orders_recursive_comparisons_by_term_order() {
     for (source, models) in cases() {
-        assert_eq!(source_models(source, None), models, "{source}");
+        assert_eq!(source_models(source).0, models, "{source}");
     }
 }
 
@@ -138,10 +139,27 @@ fn support_completion_joins_recursive_orderings_by_columns() {
     // with the general evaluator once its integer form declines; the columnar
     // join compares the joined columns.
     for (source, _) in cases() {
-        let observer = SupportFallbacks::default();
-        source_models(source, Some(&observer));
-        assert_eq!(observer.0.get(), Some(0), "{source}");
+        let (_, work) = source_models(source);
+        assert_eq!(work.integer_comparison_declines, Some(0), "{source}");
     }
+}
+
+#[test]
+fn columnar_orderings_charge_each_comparison_step() {
+    // The two sources differ only in the argument where the compared functions
+    // first differ; the count serves as in the third case. To reach the last
+    // argument, term order passes seven equal ones, charging at least one unit
+    // of work for each, as the Join cursor does.
+    let rules = "n(N):-N=#count{X:pair(X,_)}.r(X,Y):-pair(X,Y).r(Y,X):-r(X,Y),pair(X,Y),X<Y.";
+    let production = |facts: &str| {
+        let source = [facts, rules].concat();
+        let (_, work) = source_models(&source);
+        assert_eq!(work.integer_comparison_declines, Some(0), "{source}");
+        work.support_production_work.expect("production work")
+    };
+    let first = production("pair(f(1,0,0,0,0,0,0,0),f(2,0,0,0,0,0,0,0)).");
+    let last = production("pair(f(0,0,0,0,0,0,0,1),f(0,0,0,0,0,0,0,2)).");
+    assert!(last >= first + 7, "{last} < {first} + 7");
 }
 
 #[test]
