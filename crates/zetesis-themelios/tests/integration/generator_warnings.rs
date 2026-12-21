@@ -79,7 +79,7 @@ fn empty_generators_leave_no_arithmetic_family() {
             &FormulaLimits::default(),
         )
         .unwrap();
-        assert!(admitted.warnings().is_empty());
+        assert_eq!(admitted.warnings(), []);
         assert!(
             admitted
                 .atoms()

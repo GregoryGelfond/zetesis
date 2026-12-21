@@ -244,8 +244,11 @@ fn metadata_publication_attempt(additional: Option<u64>) -> (u64, bool) {
     assert_eq!(builder.metadata.atoms.len(), before);
     assert_eq!(builder.metadata.origins.len(), origins_before);
     assert_eq!(builder.nodes.view().len(), nodes_before);
-    assert!(builder.roots.is_empty());
-    assert!(builder.origins.is_empty());
+    assert_eq!(builder.roots, [] as [usize; 0]);
+    assert_eq!(
+        builder.origins,
+        [] as [Vec<crate::program_site::ProgramSite>; 0]
+    );
     (spent, true)
 }
 

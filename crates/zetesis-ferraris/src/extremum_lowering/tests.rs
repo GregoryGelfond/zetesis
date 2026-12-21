@@ -132,7 +132,7 @@ fn constant_cuts_validate_every_rank_before_emitting() {
     let mut sink = Boolean::new(&[]);
     assert_eq!(lower(cut, &mut sink), Err(Error::Invalid));
     assert_eq!(sink.work, 6);
-    assert!(sink.constants.is_empty());
+    assert_eq!(sink.constants, [] as [bool; 0]);
 }
 
 #[test]

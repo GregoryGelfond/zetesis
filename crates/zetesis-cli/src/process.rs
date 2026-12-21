@@ -16,7 +16,6 @@ use zetesis_themelios::SourceBundle;
 /// With `ZETESIS_THREAD_AUDIT` set, the most solver threads live at once, the
 /// main thread included, are reported on standard error as
 /// `zetesis-thread-audit: peak=<n>` on exit; `--threads` bounds that count.
-#[must_use]
 pub fn entry() -> ExitCode {
     let status = run();
     if std::env::var_os("ZETESIS_THREAD_AUDIT").is_some() {

@@ -82,7 +82,7 @@ fn keys_keep_source_order_across_cache_growth() {
             )
             .unwrap()
             .unwrap();
-        assert!(!positions(&second).is_empty());
+        assert_ne!(positions(&second), [] as [usize; 0]);
         assert_eq!(
             support
                 .expression_keys

@@ -93,9 +93,9 @@ fn empty_shown_payload_rechecks_the_inclusive_ceiling() {
             ..Default::default()
         };
         let record = decode(table_form, &raw, 2, &mut counts).unwrap();
-        assert!(record.atoms.is_empty());
-        assert!(record.shown_indices.is_empty());
-        assert!(record.shown_terms.is_empty());
+        assert_eq!(record.atoms, [] as [zetesis_core::Atom; 0]);
+        assert_eq!(record.shown_indices, [] as [usize; 0]);
+        assert_eq!(record.shown_terms, [] as [zetesis_core::Value; 0]);
         assert!(record.costs.is_none());
         assert_eq!(counts.shown, 2);
         assert!(matches!(

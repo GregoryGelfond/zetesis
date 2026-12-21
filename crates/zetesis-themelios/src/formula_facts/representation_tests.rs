@@ -256,8 +256,8 @@ fn a_failed_run_reservation_keeps_all_retained_buffers_leased() {
             "allocation {fail_at}"
         );
         assert!(arena.blocks.is_empty());
-        assert!(arena.evidence.is_empty());
-        assert!(arena.ends.is_empty());
+        assert_eq!(arena.evidence, [] as [crate::program_site::ProgramSite; 0]);
+        assert_eq!(arena.ends, [] as [usize; 0]);
         assert!(arena.run_columns.iter().all(Vec::is_empty));
         drop(arena);
         assert_eq!(counters.workspace_bytes(), 0);

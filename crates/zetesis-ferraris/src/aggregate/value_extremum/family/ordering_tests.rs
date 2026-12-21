@@ -150,10 +150,10 @@ fn ordered_refusal_rolls_back_each_work_prefix() {
         assert_eq!(error.kind(), AggregateErrorKind::WorkLimit);
         assert_eq!(error.statistics().work, max_work);
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().rows().is_empty());
-        assert!(nodes.parts().conditions().is_empty());
-        assert!(nodes.parts().numeric_values().is_empty());
-        assert!(nodes.parts().extremum_cuts().is_empty());
+        assert_eq!(nodes.parts().rows(), []);
+        assert_eq!(nodes.parts().conditions(), [] as [usize; 0]);
+        assert_eq!(nodes.parts().numeric_values(), [] as [u64; 0]);
+        assert_eq!(nodes.parts().extremum_cuts(), []);
     }
 }
 

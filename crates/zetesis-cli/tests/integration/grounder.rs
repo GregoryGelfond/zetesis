@@ -144,7 +144,7 @@ fn lazy_device_selection_preserves_source_diagnostics() {
         );
         assert_eq!(error.to_string(), baseline.to_string());
         assert!(!std::str::from_utf8(&output).unwrap().contains("Answer:"));
-        assert!(diagnostics.is_empty());
+        assert_eq!(diagnostics, [] as [u8; 0]);
     }
 }
 

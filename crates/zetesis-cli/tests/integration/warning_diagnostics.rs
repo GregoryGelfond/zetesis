@@ -84,7 +84,10 @@ fn json_models_remain_separate_from_admission_warnings() {
     let (output, diagnostics) = solve(SOURCE, &options);
     let document: serde_json::Value = serde_json::from_slice(&output).unwrap();
     assert_eq!(document["outcome"]["completion"], "exhausted");
-    assert!(!document["models"].as_array().unwrap().is_empty());
+    assert_ne!(
+        document["models"].as_array().unwrap().as_slice(),
+        [] as [serde_json::Value; 0]
+    );
     assert!(!output.contains(&0x1b));
     assert!(!String::from_utf8(output).unwrap().contains(WARNING));
     assert_eq!(diagnostics.matches(WARNING).count(), 1);

@@ -69,7 +69,9 @@ fn covering(windows: usize) -> Theory {
         });
     }
     let roots = constraints
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|three| {
             transaction
                 .push(NodeView::And(three), usize::MAX, usize::MAX)

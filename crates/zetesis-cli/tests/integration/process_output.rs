@@ -56,7 +56,7 @@ fn invalid_stdin_identifies_its_source() {
         "{diagnostic}"
     );
     assert!(diagnostic.contains("valid UTF-8"), "{diagnostic}");
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn missing_files_report_loading_failure() {
         "{diagnostic}"
     );
     assert!(diagnostic.contains("missing.lp"), "{diagnostic}");
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
 }
 
 #[test]

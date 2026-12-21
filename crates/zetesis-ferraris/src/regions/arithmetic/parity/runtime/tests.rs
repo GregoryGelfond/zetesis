@@ -238,7 +238,7 @@ fn every_small_region_keeps_all_equation_models() {
                     );
                     assert_eq!(result.statistics.work, work.charged());
                     match result.result.unwrap() {
-                        SubjectStep::Refuted => assert!(expected.is_empty()),
+                        SubjectStep::Refuted => assert_eq!(expected, [] as [usize; 0]),
                         step => {
                             assert!(
                                 expected

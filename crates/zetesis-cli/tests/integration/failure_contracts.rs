@@ -295,7 +295,7 @@ fn process_rejects_non_utf8_and_excessive_stdin_without_claiming_unsat() {
         child.stdin.take().unwrap().write_all(input).unwrap();
         let output = child.wait_with_output().unwrap();
         assert_eq!(output.status.code(), Some(2));
-        assert!(output.stdout.is_empty());
+        assert_eq!(output.stdout, [] as [u8; 0]);
         let error = String::from_utf8(output.stderr).unwrap();
         assert!(error.contains(expected), "{error}");
         assert!(!error.contains("UNSATISFIABLE"));

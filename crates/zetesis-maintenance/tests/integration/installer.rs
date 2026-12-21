@@ -66,7 +66,7 @@ for package in $packages; do
 done
 "#;
 
-const RUSTC: &str = "#!/bin/sh\nprintf '%s\\n' 'rustc 1.97.1' 'host: test-host'\n";
+const RUSTC: &str = "#!/bin/sh\nprintf '%s\\n' 'rustc 1.100.1' 'host: test-host'\n";
 
 const UNAME: &str = r#"#!/bin/sh
 set -eu

@@ -40,7 +40,7 @@ fn an_earlier_false_comparison_excludes_the_substitution() {
     // warning is kept, and the native family is the reference's.
     let input = reference::admit(FALSE_FILTER_SOURCE, &FormulaLimits::default())
         .expect("the excluded substitution reaches no operation");
-    assert!(input.warnings().is_empty());
+    assert_eq!(input.warnings(), []);
     assert_eq!(reference::exhaustive(&input), excluded[0].records);
 }
 

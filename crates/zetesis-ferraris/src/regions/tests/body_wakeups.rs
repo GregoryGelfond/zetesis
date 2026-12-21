@@ -66,8 +66,8 @@ fn close(
             .unwrap(),
         Narrowing::Fixed { .. }
     ));
-    assert!(scratch.common.nodes.is_empty());
-    assert!(scratch.common.heads.is_empty());
+    assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
     assert!(scratch.common.pending.iter().all(|word| *word == 0));
 }
 
@@ -169,10 +169,10 @@ fn a_false_body_event_owns_its_support_wakeup() {
             .teach_operands(subject, &index, 4, &mut work)
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap();
-        assert!(closure.lists.heads.is_empty());
+        assert_eq!(closure.lists.heads, [] as [usize; 0]);
     }
     assert!(matches!(closure.never(4), Step::Unchanged));
-    assert!(closure.lists.nodes.is_empty());
+    assert_eq!(closure.lists.nodes, [] as [(usize, bool); 0]);
 }
 
 /// A closed parent's private state and a fresh state must give the same
@@ -306,8 +306,8 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
                     .unwrap(),
                 Narrowing::Fixed { .. }
             ));
-            assert!(scratch.common.nodes.is_empty());
-            assert!(scratch.common.heads.is_empty());
+            assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+            assert_eq!(scratch.common.heads, [] as [usize; 0]);
         },
         |region, _| assert!(region.is_open(2)),
     );

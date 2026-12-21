@@ -14,7 +14,7 @@ use zetesis_themelios::{
 fn raised(text: &str) -> Program {
     let parsed = ParsedSource::new(text.into(), AdmissionOptions::default()).unwrap();
     let raised = raise(parsed.parsed());
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     raised.into_program()
 }
 

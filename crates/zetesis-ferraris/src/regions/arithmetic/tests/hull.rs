@@ -112,7 +112,7 @@ fn full_allowed_tables_need_no_equation() {
     for support_len in 0..=8 {
         let allowed: Vec<_> = (0..1usize << support_len).collect();
         let hull = proposal(support_len, &allowed);
-        assert!(hull.equations().is_empty());
+        assert_eq!(hull.equations(), []);
         assert!(hull.exact);
     }
 }
@@ -232,7 +232,7 @@ fn a_complete_span_does_not_reeliminate_later_patterns() {
         Ok::<_, ()>(())
     })
     .unwrap();
-    assert!(hull.equations().is_empty());
+    assert_eq!(hull.equations(), []);
     assert!(hull.exact);
     // Rank reaches three at pattern four. Patterns five through seven still
     // update the count, but no longer reduce against the completed basis.

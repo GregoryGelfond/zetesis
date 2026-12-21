@@ -172,7 +172,10 @@ fn value_ranges_recursive_growth_and_overflow_have_typed_refusals() {
         assert!(
             matches!(failure, FormulaFailure::Limit { resource:actual, .. } if actual == resource)
         );
-        assert!(!failure.diagnostics().is_empty());
+        assert_ne!(
+            failure.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
     assert!(matches!(
         admit("d(2147483647).p(X+1):-d(X).", &FormulaLimits::default()),

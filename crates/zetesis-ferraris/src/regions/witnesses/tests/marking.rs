@@ -77,7 +77,7 @@ fn marking_keeps_the_complete_receipt_without_collecting_nodes() {
                 let initialization = if fresh { index.parents.len() as u64 } else { 0 };
                 assert_eq!(work.charged(), collected_work.charged() + initialization);
                 assert_eq!(marked.leaves.capacity(), 0);
-                assert!(marked.prepared().is_empty());
+                assert_eq!(marked.prepared(), [] as [usize; 0]);
                 let bytes = marked.seen.capacity() * size_of::<u32>()
                     + marked.frames.capacity() * size_of::<super::super::Frame>();
                 assert_eq!(marked.retained_bytes(), bytes as u128);
@@ -186,7 +186,7 @@ fn marking_discards_prior_membership_and_collected_results() {
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap();
         assert_marks(&scratch, &index, &[roots[0], 0, 1]);
-        assert!(scratch.prepared().is_empty());
+        assert_eq!(scratch.prepared(), [] as [usize; 0]);
         assert_eq!(scratch.leaves.capacity(), capacity);
         let reset = if rollover {
             index.parents.len() as u64

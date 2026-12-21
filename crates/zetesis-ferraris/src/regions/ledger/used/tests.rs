@@ -256,7 +256,7 @@ fn core_transfer_refusal_never_retains_a_partial_row() {
             ledger.finish_used_capture(capture, result, &mut work, &mut counts),
             Err(Failure::Stopped(Stop::WorkLimit))
         );
-        assert!(ledger.rows.is_empty());
+        assert_eq!(ledger.rows, [] as [crate::regions::ledger::Entry; 0]);
         assert_eq!(counts.certified, 0);
         assert_eq!(ledger.conflict_remaining, tier);
     }
@@ -282,7 +282,7 @@ fn every_publication_prefix_preserves_old_owner_and_exact_optional_balance() {
             .unwrap();
         assert_eq!(work.charged(), allowed);
         assert_eq!(ledger.conflict_remaining, tier);
-        assert!(ledger.rows.is_empty());
+        assert_eq!(ledger.rows, [] as [crate::regions::ledger::Entry; 0]);
         assert_eq!(ledger.rows.capacity(), 0);
         assert_eq!(counts.certified, 0);
         assert_eq!(counts.declined, 1);
@@ -332,7 +332,7 @@ fn bytes_are_admitted_before_entry_owner_growth() {
         .unwrap();
     assert_eq!(work.charged(), 4);
     assert_eq!(ledger.rows.capacity(), 0);
-    assert!(ledger.rows.is_empty());
+    assert_eq!(ledger.rows, [] as [crate::regions::ledger::Entry; 0]);
     assert_eq!(counts.declined, 1);
 }
 
@@ -551,7 +551,7 @@ fn tag_admission_fits_the_token_and_requested_words_exactly() {
     let mut work = Meter::local(u64::MAX);
     capture.admit_initialized(130, &mut work).unwrap();
     assert_eq!(work.charged(), 1);
-    assert!(capture.initialized.words_mut().is_empty());
+    assert_eq!(capture.initialized.words_mut().as_slice(), [] as [u64; 0]);
     assert_eq!(capture.initialized.allocated_bytes(), 3 * 8);
     assert_eq!(capture.peak, exact);
 }

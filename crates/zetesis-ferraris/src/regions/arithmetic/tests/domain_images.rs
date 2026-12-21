@@ -232,7 +232,7 @@ fn upper_only_and_guarded_groups_supply_no_unconditional_witness() {
             ]
         });
         let images = Images::prepare(&owner);
-        assert!(images.groups.is_empty());
+        assert_eq!(images.groups, [] as [zetesis_algebra::words::Words<u64>; 0]);
         let mut region = Region::all_open(4);
         assert!(region.cut(0));
         assert!(region.cut(1));

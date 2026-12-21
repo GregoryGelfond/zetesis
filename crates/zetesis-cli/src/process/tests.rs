@@ -113,7 +113,7 @@ fn failed_buffered_write_is_not_retried_on_drop() {
     assert_eq!(status, ExitCode::from(2));
     assert_eq!(sink.writes, 1);
     assert_eq!(sink.flushes, 0);
-    assert!(sink.bytes.is_empty());
+    assert_eq!(sink.bytes, [] as [u8; 0]);
 }
 
 #[test]

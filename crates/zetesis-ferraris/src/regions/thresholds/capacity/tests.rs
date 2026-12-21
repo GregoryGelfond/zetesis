@@ -181,7 +181,7 @@ fn capacity_preserves_every_compatible_original_model() {
                         .is_model()
                 })
                 .collect();
-            assert!(!models.is_empty());
+            assert_ne!(models, [] as [usize; 0]);
             for mut code in 0..729 {
                 let mut region = Region::all_open(6);
                 for atom in 0..6 {

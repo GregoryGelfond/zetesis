@@ -220,7 +220,7 @@ fn omitted_continuations_keep_their_warning() {
     );
     assert_eq!(shared.warnings, reference.warnings);
     for compiled in [&shared, &reference] {
-        assert!(outputs(&compiled_atoms(compiled), "q").is_empty());
+        assert_eq!(outputs(&compiled_atoms(compiled), "q"), [] as [Vec<i32>; 0]);
     }
 }
 
@@ -242,7 +242,7 @@ fn empty_continuations_publish_no_support() {
     let source = "d(a).d(b). {p}. q(N,R) :- d(_), N=#count{1:p}, R=2..1.";
     let (shared, _) = completion(source, true);
     assert_eq!(shared, completion(source, false).0);
-    assert!(outputs(&shared, "q").is_empty());
+    assert_eq!(outputs(&shared, "q"), [] as [Vec<i32>; 0]);
     same_formula(source);
 }
 

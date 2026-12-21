@@ -176,7 +176,7 @@ fn cli_publishes_the_record_it_summarizes() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(output.stderr.is_empty());
+    assert_eq!(output.stderr, [] as [u8; 0]);
     assert_eq!(
         output.stdout,
         format!(
@@ -220,7 +220,7 @@ fn cli_version_refusal_preserves_the_prior_record() {
     let fixture = Fixture::new("lean-version");
     let output = fixture.cli();
     assert_eq!(output.status.code(), Some(1));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     assert_eq!(
         output.stderr,
         b"Maintenance: FAIL: proof capture Kernel: wrong pinned Lean identity\n"

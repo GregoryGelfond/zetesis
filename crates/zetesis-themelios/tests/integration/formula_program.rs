@@ -112,7 +112,7 @@ fn observations(owner: &AdmittedFormula, names: &BTreeSet<String>) -> Vec<Symbol
 fn raised_formula_preserves_source_semantics() {
     let parsed = ParsedSource::new(SOURCE.into(), AdmissionOptions::default()).unwrap();
     let raised = raise(parsed.parsed());
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     let program = Arc::new(raised.into_program());
     let typed = prepare(Arc::clone(&program)).ground().unwrap();
     let source = formula(SOURCE);
@@ -405,5 +405,8 @@ fn assert_retained_program(error: &FormulaFailure, original: &std::sync::Weak<Pr
     };
     assert!(Arc::ptr_eq(program, &original.upgrade().unwrap()));
     assert!(error.site().unwrap().location().is_none());
-    assert!(error.diagnostics().is_empty());
+    assert_eq!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }

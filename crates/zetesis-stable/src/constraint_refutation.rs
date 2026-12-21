@@ -130,7 +130,7 @@ impl ConstraintRefuter {
 
     fn increment(&self, counter: &AtomicU64) {
         if counter
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
                 value.checked_add(1)
             })
             .is_err()

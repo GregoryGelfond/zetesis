@@ -397,7 +397,7 @@ fn conditional_outer_reads_mark_objective_consumers() {
         assert_eq!(plan.steps.len(), 1);
         assert_eq!(plan.steps[0].literal, 0);
         assert_eq!(plan.steps[0].produced, 0);
-        assert!(plan.steps[0].required(&body).is_empty());
+        assert_eq!(plan.steps[0].required(&body), [] as [usize; 0]);
     });
 }
 
@@ -516,7 +516,7 @@ fn nonbinding_tuple_keys_mark_objective_consumers() {
             assert!(plan.consumers, "{negation:?}, reversed={reversed}");
             assert_eq!(plan.steps.len(), 1, "a comparison is not a producer");
             assert_eq!(plan.steps[0].produced, 0);
-            assert!(plan.steps[0].required(&body).is_empty());
+            assert_eq!(plan.steps[0].required(&body), [] as [usize; 0]);
         }
     }
 }
@@ -610,7 +610,7 @@ fn nonbinding_local_reads_do_not_alias_outer_slots() {
             .map(Option::unwrap)
             .unwrap();
         assert!(!plan.consumers);
-        assert!(plan.steps[0].required(&body).is_empty());
+        assert_eq!(plan.steps[0].required(&body), [] as [usize; 0]);
     });
 }
 
@@ -655,9 +655,9 @@ fn parsed_nonbinding_reads_preserve_outer_scope() {
         let source = Source::new(SourceId::new(113), text.into()).unwrap();
         let parsed =
             themelios_syntax::parse::parse(&source, themelios_syntax::dialect::Dialect::Clingo);
-        assert!(parsed.diagnostics().is_empty());
+        assert_eq!(parsed.diagnostics(), []);
         let raised = themelios_program::raise::raise(&parsed);
-        assert!(raised.diagnostics().is_empty());
+        assert_eq!(raised.diagnostics(), []);
         let Statement::Rule(rule) = raised.program().statements().next().unwrap().get() else {
             unreachable!()
         };
@@ -667,7 +667,7 @@ fn parsed_nonbinding_reads_preserve_outer_scope() {
         let plan = compiled.bindings.as_ref().unwrap();
         assert_eq!(plan.consumers, consumed, "{text}");
         assert_eq!(plan.steps.len(), 1, "the comparison adds no producer");
-        assert!(plan.steps[0].required(&compiled.body).is_empty());
+        assert_eq!(plan.steps[0].required(&compiled.body), [] as [usize; 0]);
     }
 }
 
@@ -680,9 +680,9 @@ fn multiple_aggregates_require_conservative_eligibility() {
     .unwrap();
     let parsed =
         themelios_syntax::parse::parse(&source, themelios_syntax::dialect::Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = themelios_program::raise::raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     let mut budget = Budget::new(ExpansionLimits::default(), 100);
     let mut catalog = SupportCatalog::default();
     let mut counters = Counters::default();

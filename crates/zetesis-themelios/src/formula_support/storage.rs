@@ -238,7 +238,7 @@ impl StorageLease {
         }
         self.workspace
             .0
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
                 used.checked_sub(self.bytes)?.checked_add(bytes)
             })
             .map_err(|used| FormulaFailure::Limit {
@@ -872,7 +872,7 @@ mod tests {
             .unwrap();
             assert_eq!(lease.bytes(), header);
             assert_eq!(counters.accounting.work, before);
-            assert!(values.is_empty());
+            assert_eq!(values, [] as [(); 0]);
         });
     }
 

@@ -454,7 +454,7 @@ mod tests {
             )
         );
         assert_eq!(nodes.view().len(), 1);
-        assert!(nodes.parts().operands().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
         assert_eq!(
             insert(&mut index, &mut nodes, NodeView::And(&[0, 0, 0]), 2, 3).unwrap(),
             (1, true)

@@ -219,7 +219,7 @@ fn all_tiny_cuts_match_full_closure() {
                 actual.atoms, expected.atoms,
                 "seeds={false_seeds} cuts={cut_atoms}"
             );
-            assert!(actual.local.touched.is_empty());
+            assert_eq!(actual.local.touched, [] as [usize; 0]);
         }
     }
     assert!(actual.local.passes > 0);
@@ -250,7 +250,7 @@ fn replay_under_marked_producers_matches_full_closure() {
                 actual.atoms, expected.atoms,
                 "seeds={false_seeds} cuts={cut_atoms}"
             );
-            assert!(actual.local.touched.is_empty());
+            assert_eq!(actual.local.touched, [] as [usize; 0]);
         }
     }
     // Some of these closures were local replays, not full passes.
@@ -434,7 +434,7 @@ fn every_stopped_prefix_requires_full_retry() {
                 .unwrap();
             assert_eq!(actual.local.passes, 0);
             assert_eq!(actual.atoms, expected.atoms);
-            assert!(actual.local.touched.is_empty());
+            assert_eq!(actual.local.touched, [] as [usize; 0]);
         }
     }
 }
@@ -558,12 +558,12 @@ fn a_refuted_siblings_marks_are_reset_before_inherited_collection() {
     // A sibling records its false inputs, then is refuted before its pass.
     let (sibling, _) = example.masks(4, 0);
     example.start(&mut actual, &sibling);
-    assert!(!actual.local.touched.is_empty());
+    assert_ne!(actual.local.touched, [] as [usize; 0]);
     actual
         .begin_local(&example.owner, true, &mut Meter::local(u64::MAX))
         .unwrap();
     assert!(actual.local.collecting);
-    assert!(actual.local.touched.is_empty());
+    assert_eq!(actual.local.touched, [] as [usize; 0]);
     assert!(actual.local.marks.iter().all(|&mark| mark == 0));
     for node in 0..example.owner.nodes().len() {
         if bit(&never, node) {
@@ -714,7 +714,7 @@ fn a_refuted_sibling_does_not_force_the_next_full_pass() {
         close(&mut refuted, &mut known.clone(), &mut scratch),
         Narrowing::Refuted
     ));
-    assert!(!scratch.common.founded.local.touched.is_empty());
+    assert_ne!(scratch.common.founded.local.touched, [] as [usize; 0]);
     // Its sibling inherits the same completed parent and replays locally: one
     // changed replay publishes the cuts, then one local confirmation.
     let mut sibling = parent.clone();

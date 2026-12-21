@@ -31,7 +31,7 @@ fn native_ordering_stops_before_preparation() {
         .commit_with(limits(), || Ok::<_, Infallible>(()))
         .unwrap();
     assert_sequence(&owner, &owner.committed, &[0]);
-    assert!(owner.pending.is_empty());
+    assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
 }
 
 #[test]

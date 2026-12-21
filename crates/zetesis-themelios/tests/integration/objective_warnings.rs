@@ -180,7 +180,7 @@ fn guarded_objective_fields_emit_no_warning() {
         &FormulaLimits::default(),
     )
     .unwrap();
-    assert!(admitted.warnings().is_empty());
+    assert_eq!(admitted.warnings(), []);
     assert_eq!(admitted.objectives().templates().len(), 1);
 }
 
@@ -191,7 +191,7 @@ fn outer_objective_guards_exclude_undefined_local_families() {
         &FormulaLimits::default(),
     )
     .unwrap();
-    assert!(admitted.warnings().is_empty());
+    assert_eq!(admitted.warnings(), []);
     assert_eq!(admitted.objectives().templates().len(), 1);
 }
 

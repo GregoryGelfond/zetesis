@@ -247,7 +247,7 @@ fn grouped_guards_preserve_scalar_frozen_truth() {
                 )
                 .unwrap();
                 if !grouped.parts().thresholds().is_empty() {
-                    assert!(!scalar.parts().thresholds().is_empty());
+                    assert_ne!(scalar.parts().thresholds(), []);
                     native_cases += 1;
                 }
                 compare_truth(&grouped, &scalar);
@@ -467,7 +467,7 @@ fn returned_roots_remain_live_during_remapping() {
             let canonical = builder
                 .intern_appended(&family.appended.suffix, location())
                 .unwrap();
-            assert!(!canonical.slice().is_empty());
+            assert_ne!(canonical.slice(), [] as [usize; 0]);
             drop(canonical);
             assert_eq!(
                 before

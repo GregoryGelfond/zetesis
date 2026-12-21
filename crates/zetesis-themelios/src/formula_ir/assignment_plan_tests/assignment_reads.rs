@@ -64,7 +64,10 @@ fn outer_slots_follow_the_order_of_their_names() {
 
 #[test]
 fn a_body_without_reads_has_no_continuation_inputs() {
-    assert!(continuation_inputs("h :- N=#count{}, s(Z), s(X), s(Y).").is_empty());
+    assert_eq!(
+        continuation_inputs("h :- N=#count{}, s(Z), s(X), s(Y)."),
+        [] as [usize; 0]
+    );
 }
 
 #[test]

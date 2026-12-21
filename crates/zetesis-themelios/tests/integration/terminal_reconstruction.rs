@@ -62,7 +62,7 @@ fn independent_answers_do_not_inherit_derived_truth() {
         .unwrap();
     assert_eq!(names(&first), ["receipt(1)", "seed(1)"]);
     assert_eq!(names(&second), ["receipt(2)", "seed(2)"]);
-    assert!(names(&empty).is_empty());
+    assert_eq!(names(&empty), [] as [String; 0]);
     assert_eq!(cursor.statistics().completed, 3);
 }
 

@@ -25,7 +25,7 @@ fn checks_retain_their_scratch_allocations() {
     let values = workspace.values.as_ptr();
     let supported = workspace.supported.as_ptr();
     let retained = workspace.retained_bytes();
-    assert!(!workspace.values.is_empty());
+    assert_ne!(workspace.values, [] as [u8; 0]);
     assert!(!workspace.supported.is_empty());
     for candidate in [&absent, &present, &absent, &present] {
         workspace

@@ -29,6 +29,8 @@ Notable changes by release. Versions follow Semantic Versioning.
 
 ### Compatibility and limits
 
+- The minimum Rust version is 1.100, raised from 1.97. The repository pins
+  1.100.1.
 - `zetesis_cli::Options` and `zetesis_cli::RunError` are `#[non_exhaustive]`,
   a break accepted for 0.10.0 so that later options and failures are additive.
   Build `Options` with `Options::try_parse_from` and set its public fields

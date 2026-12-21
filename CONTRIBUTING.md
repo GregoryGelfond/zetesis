@@ -321,8 +321,8 @@ maintainers accept it, as an unsafe call is. It reopens, with the whole set it
 was admitted with, when a kernel's code changes beyond its comments and its
 expectation's reason, or when the toolchain or the release profile changes.
 [The closure kernels the audit names](docs/book/reference/observations/README.md#forced-inlining-of-the-closure-kernels)
-are one such set, measured under Rust 1.97.1 and the release profile (fat LTO,
-one codegen unit).
+are one such set, measured under Rust 1.100.1 and the release profile (fat
+LTO, one codegen unit).
 
 Use `scripts/check.sh portable` for portable Rust tests, lint, strict docs
 and benchmark correctness, including the two maintained standalone Rust packages.

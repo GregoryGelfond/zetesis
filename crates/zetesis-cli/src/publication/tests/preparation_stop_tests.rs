@@ -61,5 +61,5 @@ fn output_failure_retains_the_preparation_stop() {
     assert_eq!(semantic.verified_models(), 0);
     assert_eq!(failure.publication().unwrap().models(), 0);
     assert!(!failure.publication().unwrap().summary());
-    assert!(output.bytes().is_empty());
+    assert_eq!(output.bytes(), [] as [u8; 0]);
 }

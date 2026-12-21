@@ -130,7 +130,6 @@ impl<'a> Directives<'a> {
         }
     }
     /// Iterate without cloning any predicate payload.
-    #[must_use]
     pub fn iter(self) -> impl ExactSizeIterator<Item = LocatedDirective<'a>> + DoubleEndedIterator {
         self.entries.iter().map(move |entry| self.bind(entry))
     }

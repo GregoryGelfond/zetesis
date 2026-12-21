@@ -119,8 +119,8 @@ fn assignment_rank_quotients_preserve_arbitrary_frozen_worlds() {
         let scalar = ground(scalar, None, None).unwrap();
         assert_eq!(shared.atoms.atoms(), scalar.atoms.atoms());
         // Check the execution representation as well as semantic agreement.
-        assert!(!shared.theory.parts().extremum_cuts().is_empty());
-        assert!(scalar.theory.parts().extremum_cuts().is_empty());
+        assert_ne!(shared.theory.parts().extremum_cuts(), []);
+        assert_eq!(scalar.theory.parts().extremum_cuts(), []);
         let wide_disjunctions = |theory: &zetesis_ferraris::Theory| {
             (0..theory.nodes().len())
                 .filter(|&index| matches!(theory.view().node(index).unwrap(), NodeView::Or(row) if row.len() > 2))
@@ -180,7 +180,7 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
         assert_eq!(theory.atom_count(), 2);
         // Native cuts must recover the unit; no flat Boolean witness may
         // restore the deduction on their behalf.
-        assert!(!theory.parts().extremum_cuts().is_empty());
+        assert_ne!(theory.parts().extremum_cuts(), []);
         assert!((0..theory.nodes().len()).all(|index| {
             !matches!(theory.view().node(index).unwrap(), NodeView::Or(row) if row.len() > 2)
         }));
@@ -226,7 +226,7 @@ fn scalar_source_extrema_use_native_cuts() {
             let mut scalar = testing::prepare(&source);
             scalar.limits.aggregate.max_states = 0;
             let scalar = ground(scalar, None, None).unwrap();
-            assert!(scalar.theory.parts().extremum_cuts().is_empty());
+            assert_eq!(scalar.theory.parts().extremum_cuts(), []);
             assert_eq!(admitted.atoms.atoms(), scalar.atoms.atoms());
             let worlds = 1usize << admitted.theory.atom_count();
             let world = |theory: &zetesis_ferraris::Theory, bits: usize| {

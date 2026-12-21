@@ -184,7 +184,10 @@ fn json_observation_failure_keeps_models_empty_and_diagnostics_separate() {
     let result = process(&included_source(), &["--json", "--color", "always"]);
     assert_eq!(result.status.code(), Some(2));
     let document: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
-    assert!(document["models"].as_array().unwrap().is_empty());
+    assert_eq!(
+        document["models"].as_array().unwrap().as_slice(),
+        [] as [serde_json::Value; 0]
+    );
     assert_eq!(document["outcome"]["status"], "failed");
     assert_eq!(document["outcome"]["error"]["kind"], "observation");
     let diagnostics = String::from_utf8(result.stderr).unwrap();

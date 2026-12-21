@@ -917,7 +917,7 @@ fn radix_sort_keys(
     if len <= 1 || arity == 0 {
         return Ok(order);
     }
-    let bytes = (usize::BITS - bound.saturating_sub(1).leading_zeros()).div_ceil(8);
+    let bytes = bound.saturating_sub(1).bit_width().div_ceil(8);
     let mut scratch = Vector::new(resources)?;
     scratch.resize(len, 0, resources)?;
     let _counts = if bytes > 0 {

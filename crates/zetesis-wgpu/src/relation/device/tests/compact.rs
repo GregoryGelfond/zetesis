@@ -12,8 +12,10 @@ fn packed<T: Copy + Into<u32>>(values: &[T], bits: u32) -> Vec<u32> {
     )
     .unwrap();
     bytes
-        .chunks_exact(4)
-        .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|word| u32::from_le_bytes(*word))
         .collect()
 }
 
@@ -42,7 +44,7 @@ fn packed_cell_roundtrip_preserves_identifiers() {
 fn unused_payload_lanes_are_zero() {
     assert_eq!(packed(&[0_u8, 1, 254, 255, 13], 8)[1] >> 8, 0);
     assert_eq!(packed(&[0_u16, 65_535, 256], 16)[1] >> 16, 0);
-    assert!(packed::<u8>(&[], 8).is_empty());
+    assert_eq!(packed::<u8>(&[], 8), [] as [u32; 0]);
 }
 
 #[test]
@@ -60,8 +62,10 @@ fn uploaded_headers_address_the_original_columns() {
     )
     .unwrap();
     let words: Vec<_> = target
-        .chunks_exact(4)
-        .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|word| u32::from_le_bytes(*word))
         .collect();
     assert_eq!(&words[..4], [4, 8, 5, 8]);
     for (column, values) in relation.columns().enumerate() {

@@ -51,7 +51,7 @@ run_group() {
     status="$hardware_dir/$backend-$group-status.txt"
     printf '%s\n' incomplete > "$status"
     # Workspace feature unification, as the coverage gate keeps it.
-    if CARGO_TERM_COLOR=never cargo +1.97.1 test --locked --workspace --all-features \
+    if CARGO_TERM_COLOR=never cargo +1.100.1 test --locked --workspace --all-features \
         "$@" > "$log" 2>&1; then
         cat "$log"
     else

@@ -86,7 +86,7 @@ fn all_small_masks_match_the_queued_seed_schedule() {
         let selected = actual.body_nodes.clone();
         let seed_start = actual.projected.as_ref().unwrap().seed_start;
         let seeds = selected[seed_start..].to_vec();
-        assert!(!seeds.is_empty());
+        assert_ne!(seeds, [] as [usize; 0]);
         assert!(
             actual.projected.as_ref().unwrap().initial[..seed_start]
                 .iter()

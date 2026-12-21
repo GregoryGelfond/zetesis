@@ -352,7 +352,10 @@ fn maximizing_literal_and_evaluated_minimum_have_distinct_typed_source_refusals(
                 }
             ));
         }
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [zetesis_themelios::base::diagnostic::Diagnostic; 0]
+        );
     }
     let source = "v(-2147483647-1).v(1). #maximize{W@1,k:v(W),W!=(-2147483647-1)}.";
     let (report, text, _) = solve(source, &options(0));

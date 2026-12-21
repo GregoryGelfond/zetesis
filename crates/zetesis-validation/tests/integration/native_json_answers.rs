@@ -617,7 +617,10 @@ fn empty_full_interpretation_remains_satisfiable() {
 fn unsatisfiable_report_contains_no_full_interpretations() {
     let answer = parse(&document(Vec::new())).unwrap();
     assert!(!answer.satisfiable());
-    assert!(answer.full_model_symbols(0).unwrap().is_empty());
+    assert_eq!(
+        answer.full_model_symbols(0).unwrap(),
+        [] as [Vec<String>; 0]
+    );
 }
 
 #[test]

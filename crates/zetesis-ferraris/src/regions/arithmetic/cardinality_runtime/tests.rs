@@ -365,7 +365,10 @@ fn entry_cancellation_precedes_any_quota_request() {
     assert_eq!(attempt.statistics.work, 0);
     assert_eq!(account.calls, 0);
     assert!(!known.snapshot.initialized());
-    assert!(known.sums.is_empty());
+    assert_eq!(
+        known.sums,
+        [] as [crate::regions::arithmetic::cardinality_runtime::PairSums; 0]
+    );
 }
 
 #[test]
@@ -424,7 +427,10 @@ fn no_families_still_publishes_a_complete_snapshot() {
         run(&system, &mut input, &mut known).result,
         Ok(SubjectStep::Unchanged)
     );
-    assert!(known.sums.is_empty());
+    assert_eq!(
+        known.sums,
+        [] as [crate::regions::arithmetic::cardinality_runtime::PairSums; 0]
+    );
     assert_eq!(known.snapshot.old_masks(), input.decision_words());
 }
 
@@ -449,5 +455,8 @@ fn prepared_refutation_does_not_initialize_lineage_state() {
     );
     assert_eq!(known.retained_bytes(), before);
     assert!(!known.snapshot.initialized());
-    assert!(known.sums.is_empty());
+    assert_eq!(
+        known.sums,
+        [] as [crate::regions::arithmetic::cardinality_runtime::PairSums; 0]
+    );
 }

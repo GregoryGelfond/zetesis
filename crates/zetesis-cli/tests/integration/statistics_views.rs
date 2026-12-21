@@ -181,7 +181,7 @@ fn batched_cpu_completion_does_not_claim_device_work() {
     .unwrap();
     let semantic = outcome.semantic();
     let execution = semantic.formula_execution().unwrap();
-    assert!(execution.adapter.is_empty());
+    assert_eq!(execution.adapter, "");
     assert!(execution.completion.entered > 0);
     assert_eq!(
         semantic.completion(),

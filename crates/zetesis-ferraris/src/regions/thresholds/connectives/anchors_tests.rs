@@ -27,7 +27,7 @@ fn chain(leaves: &[usize]) -> Chain {
 fn no_unit_rows_have_no_anchor_storage() {
     for rows in [vec![], vec![row(&[], &[])], vec![row(&[0, 1], &[2, 1])]] {
         let keys = anchor_keys(&rows).unwrap();
-        assert!(keys.is_empty());
+        assert_eq!(keys, [] as [usize; 0]);
         assert_eq!(keys.capacity(), 0);
         // The prepare branch returns before calling chain_anchors.
         assert!(
@@ -161,7 +161,7 @@ fn a_shared_parent_with_a_different_minimum_is_excluded() {
             .unwrap(),
         [1]
     );
-    assert!(anchors.rows(0, &mut work).unwrap().is_empty());
+    assert_eq!(anchors.rows(0, &mut work).unwrap(), [] as [usize; 0]);
     assert_eq!(anchors.rows(1, &mut work).unwrap(), [0]);
     assert_eq!(chains[0].ordinary_leaves(), [0, 2, 1]);
     assert_eq!(chains[1].ordinary_leaves(), [2, 1]);
@@ -210,14 +210,14 @@ fn repeated_anchors_preserve_both_owner_orders() {
             .unwrap(),
         [2, 3]
     );
-    assert!(anchors.rows(1, &mut work).unwrap().is_empty());
-    assert!(anchors.rows(4, &mut work).unwrap().is_empty());
-    assert!(
+    assert_eq!(anchors.rows(1, &mut work).unwrap(), [] as [usize; 0]);
+    assert_eq!(anchors.rows(4, &mut work).unwrap(), [] as [usize; 0]);
+    assert_eq!(
         anchors
             .chains(9, &mut work)
             .map_err(zetesis_algebra::Failure::into_stop)
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [usize; 0]
     );
 }
 
@@ -249,12 +249,12 @@ fn rebuilding_does_not_reuse_another_owners_chain_anchor() {
             .unwrap(),
         [0]
     );
-    assert!(
+    assert_eq!(
         first
             .chains(40, &mut work)
             .map_err(zetesis_algebra::Failure::into_stop)
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [usize; 0]
     );
     assert_eq!(
         second
@@ -263,12 +263,12 @@ fn rebuilding_does_not_reuse_another_owners_chain_anchor() {
             .unwrap(),
         [0]
     );
-    assert!(
+    assert_eq!(
         second
             .chains(3, &mut work)
             .map_err(zetesis_algebra::Failure::into_stop)
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [usize; 0]
     );
     assert_eq!(first.rows(0, &mut work).unwrap(), [0]);
     assert_eq!(second.rows(0, &mut work).unwrap(), [0]);

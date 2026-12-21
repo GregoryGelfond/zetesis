@@ -265,7 +265,7 @@ fn mask_scans_consume_work_for_empty_selections() {
             )
             .is_err()
     );
-    assert!(
+    assert_eq!(
         result
             .selection(
                 0,
@@ -275,8 +275,8 @@ fn mask_scans_consume_work_for_empty_selections() {
                 }
             )
             .unwrap()
-            .positions()
-            .is_empty()
+            .positions(),
+        [] as [usize; 0]
     );
 }
 

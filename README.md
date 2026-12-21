@@ -5,7 +5,7 @@
 [![CI](https://github.com/GregoryGelfond/zetesis/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/GregoryGelfond/zetesis/actions/workflows/checks.yml)
 [![Latest source release](https://img.shields.io/github/v/release/GregoryGelfond/zetesis?label=source&style=flat-square)](https://github.com/GregoryGelfond/zetesis/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-![Rust 1.97+](https://img.shields.io/badge/rust-1.97%2B-orange?style=flat-square)
+![Rust 1.100+](https://img.shields.io/badge/rust-1.100%2B-orange?style=flat-square)
 [![0.9.0 workspace line coverage: 94.13% (macOS)](https://img.shields.io/badge/0.9.0%20workspace%20coverage-94.13%25%20%28macOS%29-brightgreen?style=flat-square)](docs/book/reference/cpu-0.9.0-release.md#qualification-and-remaining-scope)
 
 **[Read the zetesis Book](https://gregorygelfond.github.io/zetesis/book/)**
@@ -43,7 +43,7 @@ Clone the source, then install the pinned toolchain and executables:
 ```sh
 git clone https://github.com/GregoryGelfond/zetesis.git
 cd zetesis
-rustup toolchain install 1.97.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 ./scripts/install.sh
 export PATH="$HOME/.local/bin:$PATH"
 zetesis --help

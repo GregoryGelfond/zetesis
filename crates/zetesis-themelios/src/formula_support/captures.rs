@@ -42,7 +42,10 @@ fn structural_scratch_survives_join_backtracking() {
                 counters,
             )
             .unwrap();
-            assert!(join.pattern_captures.is_empty());
+            assert_eq!(
+                join.pattern_captures,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             assert_eq!(join.pattern_captures.capacity(), 0);
             // Only matching runs under this allowance. Every other source and
             // join preparation charge has already been admitted independently.
@@ -76,7 +79,10 @@ fn structural_scratch_survives_join_backtracking() {
             }
             output.sort();
             assert_eq!(output, [["1", "1"], ["1", "2"], ["2", "1"], ["2", "2"]]);
-            assert!(join.pattern_captures.is_empty());
+            assert_eq!(
+                join.pattern_captures,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             assert_eq!(
                 join.pattern_captures.capacity() * size_of::<(usize, TermRef<'_>)>(),
                 expected_bytes

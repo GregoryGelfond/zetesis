@@ -165,7 +165,7 @@ fn default_renderers_consume_the_same_typed_views() {
     publish(source, &mut human).unwrap();
     publish(source, &mut json).unwrap();
     assert_eq!(human.observed.answers, json.observed.answers);
-    assert!(!human.renderer.into_inner().is_empty());
+    assert_ne!(human.renderer.into_inner(), [] as [u8; 0]);
     let encoded: serde_json::Value = serde_json::from_slice(&json.renderer.into_inner()).unwrap();
     assert_eq!(encoded["models"].as_array().unwrap().len(), 4);
 }

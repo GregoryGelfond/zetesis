@@ -245,7 +245,7 @@ mod tests {
         let parsed =
             crate::ParsedSource::new(text.into(), crate::AdmissionOptions::default()).unwrap();
         let raised = themelios_program::raise::raise(parsed.parsed());
-        assert!(raised.diagnostics().is_empty());
+        assert_eq!(raised.diagnostics(), []);
         // The outer statements are constructed, so no parsed coordinate can
         // supply the keyed-rewrite identity exercised here.
         let program = Program::of(

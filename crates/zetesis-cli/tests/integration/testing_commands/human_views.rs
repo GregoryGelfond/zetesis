@@ -49,7 +49,7 @@ fn backend_report_preserves_recorded_case_identity() {
     )
     .unwrap();
     assert_eq!(result, Completion::Passed);
-    assert!(diagnostics.is_empty());
+    assert_eq!(diagnostics, [] as [u8; 0]);
     let text = String::from_utf8(output).unwrap();
     for fixture in [
         "tight-choice-hidden-atoms",
@@ -130,7 +130,7 @@ fn unlaunched_backend_case_is_recorded_without_a_completed_case_claim() {
     assert!(text.contains("cancelled"), "{text}");
     assert!(text.contains("Selected ms:\nunavailable\n"), "{text}");
     assert!(!text.contains("Cases completed"));
-    assert!(!diagnostics.is_empty());
+    assert_ne!(diagnostics, [] as [u8; 0]);
 }
 
 #[test]

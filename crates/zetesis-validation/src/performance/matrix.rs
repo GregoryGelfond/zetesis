@@ -209,7 +209,6 @@ impl Report {
         &self.after
     }
     /// Retained executable version/help captures outside solve observations.
-    #[must_use]
     pub fn metadata(&self) -> impl ExactSizeIterator<Item = &Capture> {
         self.metadata.iter().map(|capture| &capture.0)
     }

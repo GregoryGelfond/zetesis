@@ -405,7 +405,7 @@ fn minimized_and_off_keep_the_same_complete_candidate_family() {
             assert_eq!(family, expected, "{core:?}");
         }
     }
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [usize; 0]);
 }
 
 #[test]

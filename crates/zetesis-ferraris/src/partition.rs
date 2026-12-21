@@ -272,7 +272,6 @@ impl Plan {
     }
 
     /// Derived intervals in supplied group order, including empty groups.
-    #[must_use]
     pub fn consequences(&self) -> impl ExactSizeIterator<Item = Consequence<'_>> {
         self.groups.iter().map(|group| Consequence {
             members: &self.members[group.start..group.end],

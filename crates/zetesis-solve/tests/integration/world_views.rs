@@ -225,7 +225,7 @@ fn full_identity_survives_identical_empty_displays() {
                 &Cancellation::default(),
             )
             .unwrap();
-        assert!(display.text().is_empty());
+        assert_eq!(display.text(), "");
     }
 }
 

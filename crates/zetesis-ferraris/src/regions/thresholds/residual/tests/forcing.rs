@@ -61,8 +61,8 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
         };
         assert_eq!(known.thresholds[0].known, target);
         assert_eq!(known.thresholds[0].possible, target);
-        assert!(scratch.common.nodes.is_empty());
-        assert!(scratch.common.residual_rows.is_empty());
+        assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+        assert_eq!(scratch.common.residual_rows, [] as [usize; 0]);
     }
 }
 
@@ -376,7 +376,7 @@ fn suffix_storage_is_metered_and_does_not_cross_owners_or_siblings() {
         + scratch.common.residual_suffix.capacity() as u128 * size_of::<i128>() as u128;
     assert_eq!(scratch.retained_bytes(), expected);
     scratch.common.prepare(0);
-    assert!(scratch.common.residual_suffix.is_empty());
+    assert_eq!(scratch.common.residual_suffix, [] as [i128; 0]);
     assert_eq!(scratch.retained_bytes(), expected);
     for target in [15, 16, 15] {
         let theory = interval(3, &[(0, 6), (1, 10), (2, 15)], [target, target + 1]);

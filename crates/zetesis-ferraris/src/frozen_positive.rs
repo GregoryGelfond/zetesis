@@ -365,9 +365,9 @@ impl FrozenPositiveWorkspace {
             tick(meter)?;
             self.words.storage_mut().push(0);
         }
-        for atom in 0..atoms {
+        for state in &mut self.states[..atoms] {
             tick(meter)?;
-            self.states[atom] = State::Awaiting(1);
+            *state = State::Awaiting(1);
         }
         for node in 0..theory.nodes().len() {
             tick(meter)?;

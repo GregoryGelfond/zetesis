@@ -865,7 +865,7 @@ fn only_an_engaging_schedule_retains_the_update_inputs() {
     let (narrow, _) = prepared(&certificate, crate::GpuWorkgroupSize::Threads64);
     assert!(!engages(narrow.strided_depth, narrow.levels));
     assert_eq!(narrow.largest_producers, 0);
-    assert!(narrow.owners.is_empty());
+    assert_eq!(narrow.owners, [] as [(u32, u32); 0]);
     assert_eq!(narrow.owner_bytes, 0);
 }
 

@@ -315,7 +315,7 @@ fn publication_stop_before_first_record_keeps_unclassified_search() {
             stop.observation().unwrap().kind(),
             ErrorKind::Stopped(Stop::Cancelled)
         ));
-        assert!(output.is_empty());
+        assert_eq!(output, [] as [u8; 0]);
         progress.stop = Some(stop);
         let phases = super::Recorder::new(false);
         let mut renderer = crate::view::builtin::Builtin::new(&mut output, &options);

@@ -164,7 +164,7 @@ fn missing_constructor_identity_is_an_empty_domain() {
         let (selected, attempts) = run(&source, true);
         let (reference, _) = run(&source, false);
         assert!(attempts > 0);
-        assert!(selected.rows.is_empty());
+        assert_eq!(selected.rows, [] as [Vec<String>; 0]);
         assert_eq!(selected.rows, reference.rows);
         assert_eq!(selected.receipt.join_rows, Some(2));
         assert_eq!(reference.receipt.join_rows, Some(2 + 2 * 20));
@@ -181,7 +181,7 @@ fn incomplete_shapes_keep_the_matcher_route() {
         let (reference, _) = run(source, false);
         assert_eq!(attempts, 0);
         assert_eq!(selected.rows, reference.rows);
-        assert!(!selected.rows.is_empty());
+        assert_ne!(selected.rows, [] as [Vec<String>; 0]);
         assert_eq!(selected.receipt.join_rows, reference.receipt.join_rows);
     }
 }

@@ -328,6 +328,9 @@ fn eligibility_cache_separates_source_aggregates_and_outer_bindings() {
         assert!(
             matches!(error, FormulaFailure::Limit { resource: actual, .. } if actual == resource)
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }

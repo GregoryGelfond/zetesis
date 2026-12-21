@@ -55,8 +55,10 @@ fn mixed_width_upload_preserves_appended_rows() {
     )
     .unwrap();
     let words: Vec<_> = target
-        .chunks_exact(4)
-        .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|word| u32::from_le_bytes(*word))
         .collect();
     // The narrow column following the promoted one starts after its full
     // halfword payload, including the last odd row's padding.

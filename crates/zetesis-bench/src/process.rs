@@ -19,7 +19,6 @@ const OUTPUT_BUFFER_BYTES: usize = 8 * 1024;
 /// publication or output error. SIGINT and SIGTERM cancel
 /// a run, which then publishes its cancelled positions. Standard
 /// output is flushed before returning; a flush failure is an output error.
-#[must_use]
 pub fn entry() -> ExitCode {
     let command = match parsed() {
         Ok(command) => command,

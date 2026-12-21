@@ -178,7 +178,7 @@ pub(super) fn coefficient(value: i128, location: ProgramSite) -> Result<i64, For
         FormulaFailure::Limit {
             resource: FormulaResource::BindingCoefficientBits,
             limit: u128::from(i64::BITS),
-            observed: u128::from(u128::BITS - magnitude.leading_zeros() + 1),
+            observed: u128::from(magnitude.bit_width() + 1),
             location,
         }
     })

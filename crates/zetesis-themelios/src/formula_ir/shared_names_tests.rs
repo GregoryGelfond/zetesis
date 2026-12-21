@@ -16,9 +16,9 @@ fn objective_scopes_share_canonical_predicate_text() {
     .unwrap();
     let parsed =
         themelios_syntax::parse::parse(&source, themelios_syntax::dialect::Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = themelios_program::raise::raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     let mut budget = Budget::new(ExpansionLimits::default(), 100);
     let mut catalog = SupportCatalog::default();
     let mut counters = Counters::default();

@@ -36,7 +36,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
     for positive in [false, true] {
         let theory = disconnected(positive);
         let index = Narrower::new(&theory);
-        assert!(!index.witness_chains.is_empty());
+        assert_ne!(index.witness_chains, [] as [u8; 0]);
         // Only the disconnected component has shared roles. Clearing those
         // roles supplies the existing flat-route control for the same theory.
         let mut flat = index.clone();
@@ -64,7 +64,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
         assert!((0..4).chain(5..69).all(|atom| actual.is_open(atom)));
         // One anchor and its direct flat parents are sufficient. In particular
         // no candidate/cone materialization is performed for this bridge.
-        assert!(scratch.common.witnesses.candidates().is_empty());
+        assert_eq!(scratch.common.witnesses.candidates(), [] as [usize; 0]);
         assert!(
             result.1.work <= reference.1.work + 8,
             "positive={positive}: actual={:?}, flat={:?}",
@@ -173,7 +173,7 @@ fn compound_anchors_keep_their_self_candidate() {
 #[test]
 fn flat_theories_need_no_geometry_probes() {
     let index = Narrower::new(&witness(true, true));
-    assert!(index.witness_chains.is_empty());
+    assert_eq!(index.witness_chains, [] as [u8; 0]);
     let mut work = crate::regions::Meter::local(0);
     assert!(
         !super::super::needs_ancestor_discovery(&index, 0, &mut work)
@@ -309,6 +309,6 @@ fn native_requirement_authentication_collects_no_cone_result() {
         );
         // This operation consumes membership marks only. Replacing its adapter
         // with the collecting cone preserves truth but fails this route check.
-        assert!(scratch.common.witnesses.prepared().is_empty());
+        assert_eq!(scratch.common.witnesses.prepared(), [] as [usize; 0]);
     }
 }

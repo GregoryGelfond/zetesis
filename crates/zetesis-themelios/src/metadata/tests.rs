@@ -11,9 +11,9 @@ fn source(text: &str) -> (SourceProgram, Location) {
         span: source.span(),
     };
     let parsed = parse(&source, Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     (raised.program().clone(), location)
 }
 

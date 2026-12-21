@@ -82,7 +82,10 @@ fn presence_completion_respects_inclusive_limits() {
         });
         assert_eq!(exhaustive(&attempt(upper).unwrap()), expected);
         let error = attempt(upper - 1).unwrap_err();
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         assert!(
             matches!(error, FormulaFailure::Limit {resource: actual, observed, limit, ..}
             if actual == resource && observed == u128::from(upper) && limit == u128::from(upper - 1))
@@ -116,7 +119,10 @@ fn distinct_carriers_share_the_storage_allowance() {
 fn excluded_weights_do_not_hide_endpoint_refusals() {
     let source = "b.{a}.n(N):-N=#max{(-2147483647-1):a;foo:b}.#maximize{X@7:n(X)}.";
     let error = admit(source, &FormulaLimits::default()).unwrap_err();
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(
         matches!(
             error,

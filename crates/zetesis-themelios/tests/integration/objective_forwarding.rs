@@ -274,7 +274,10 @@ fn exact_limits(source: &str) {
                 if actual == resource && observed > limit),
             "{error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         assert_eq!(
             exhaustive(&admit(source, &resource_limits::formula(resource, lower)).unwrap()),
             exhaustive(&reference),

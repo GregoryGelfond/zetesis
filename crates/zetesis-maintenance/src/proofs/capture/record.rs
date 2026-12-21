@@ -143,9 +143,9 @@ pub(super) fn construct_record(
             "capture": "Each command declares its log layout. stdout_then_stderr retains raw stdout followed by raw stderr. json_stdout_and_stderr stores those exact UTF-8 streams reversibly, with the raw concatenation digest. Separate byte lengths are recorded. Unix timestamps are seconds since 1970-01-01 UTC."
         },
         "tool_sha256": tools.hashes(maintenance)?,
-        "rust_toolchain": "1.97.1",
+        "rust_toolchain": "1.100.1",
         "assurance_tool": concat!("zetesis-maintenance ", env!("CARGO_PKG_VERSION"), ": retained record consistency; not Lean kernel execution"),
-        "command_environment": { "CARGO_BUILD_JOBS": "1", "CARGO_NET_OFFLINE": "true", "RUSTUP_TOOLCHAIN": "1.97.1" },
+        "command_environment": { "CARGO_BUILD_JOBS": "1", "CARGO_NET_OFFLINE": "true", "RUSTUP_TOOLCHAIN": "1.100.1" },
         "capture_limits": { "polling_deadline_seconds": runner.command_limits.timeout.as_secs_f64(), "retained_output_bytes": runner.command_limits.max_output_bytes, "cleanup_seconds": runner.command_limits.cleanup_timeout.as_secs_f64(), "cleanup_retry_seconds": 2 },
         "commands": runner.commands,
         "transitive_axioms": axioms,

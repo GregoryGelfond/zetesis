@@ -155,7 +155,7 @@ fn bound(count: usize) -> Result<u64, Refusal> {
     if count < 2 {
         return Ok(0);
     }
-    let levels = usize::BITS - (count - 1).leading_zeros();
+    let levels = (count - 1).bit_width();
     u64::try_from(count)
         .ok()
         .and_then(|n| n.checked_mul(u64::from(levels) + 1))

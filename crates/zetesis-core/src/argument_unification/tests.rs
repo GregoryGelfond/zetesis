@@ -73,7 +73,7 @@ fn bound_variables_need_no_trail_capacity() {
         ),
         Ok(true)
     );
-    assert!(changes.is_empty());
+    assert_eq!(changes, [] as [usize; 0]);
     assert_eq!(changes.capacity(), 0);
 }
 

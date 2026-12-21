@@ -743,7 +743,7 @@ fn empty_family_still_validates_and_appends_nothing() {
         &Cancellation::default(),
     )
     .unwrap();
-    assert!(family.roots().is_empty());
+    assert_eq!(family.roots(), [] as [usize; 0]);
     assert_eq!(family.appended_nodes(), 0);
     assert_eq!(snapshot(&nodes), snapshot(&original));
     assert_eq!(
@@ -813,6 +813,6 @@ fn cancellation_and_deadlines_do_not_produce_empty_success() {
         assert_eq!(error.kind(), Error::Control(expected));
         assert_eq!(error.statistics().work, 0);
         assert!(nodes.view().is_empty());
-        assert!(nodes.parts().operands().is_empty());
+        assert_eq!(nodes.parts().operands(), [] as [usize; 0]);
     }
 }

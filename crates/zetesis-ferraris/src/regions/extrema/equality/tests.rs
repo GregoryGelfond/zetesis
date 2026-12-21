@@ -97,8 +97,8 @@ fn unmatched_collision_members_do_not_form_a_class() {
     let boolean = push_committed(&mut nodes, NodeView::Or(&[0, 1, 6, 7]));
     let theory = finish(nodes, 8, vec![]);
     let index = Narrower::new(&theory);
-    assert!(members(&index, native).is_empty());
-    assert!(members(&index, boolean).is_empty());
+    assert_eq!(members(&index, native), [] as [usize; 0]);
+    assert_eq!(members(&index, boolean), [] as [usize; 0]);
     assert_eq!(index.equal_extrema.retained_bytes(), 0);
 }
 

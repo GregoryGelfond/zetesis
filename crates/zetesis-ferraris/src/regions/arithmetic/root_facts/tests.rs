@@ -102,7 +102,10 @@ fn cycles_and_unsupported_sources_do_not_supply_facts() {
         vec![left, right, choice, negative_body, disjunctive_body]
     });
     let facts = checked(&owner);
-    assert!(facts.steps.is_empty());
+    assert_eq!(
+        facts.steps,
+        [] as [crate::regions::arithmetic::root_facts::Step; 0]
+    );
     assert_eq!(&*facts.words, [0]);
 }
 

@@ -202,21 +202,23 @@ fn the_audit_finds_calls_and_imports_but_not_counted_pools_or_tests() {
             (3, "scope")
         ]
     );
-    assert!(
-        calls("use rayon::{Scope, ThreadPool, ThreadPoolBuildError};\nfn f(p: &ThreadPool) { p.install(|| ()); p.in_place_scope(|_| ()); }\n")
-            .is_empty()
+    assert_eq!(
+        calls(
+            "use rayon::{Scope, ThreadPool, ThreadPoolBuildError};\nfn f(p: &ThreadPool) { p.install(|| ()); p.in_place_scope(|_| ()); }\n"
+        ),
+        [] as [(usize, &str); 0]
     );
-    assert!(
+    assert_eq!(
         calls(
             "fn f() {}\n#[cfg(test)]\nmod tests {\n    fn g() { std::thread::spawn(|| ()); }\n}\n"
-        )
-        .is_empty()
+        ),
+        [] as [(usize, &str); 0]
     );
-    assert!(
+    assert_eq!(
         calls(
             "#[cfg(all(test, unix))]\nmod tests {\n    fn g() { std::thread::scope(|_| ()); }\n}\n"
-        )
-        .is_empty()
+        ),
+        [] as [(usize, &str); 0]
     );
     assert_eq!(
         test_modules("crates/a/src/b.rs", "#[cfg(test)]\nmod c;\nmod d;\n"),

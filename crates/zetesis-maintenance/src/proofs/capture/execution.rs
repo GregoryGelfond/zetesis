@@ -180,7 +180,7 @@ pub(super) fn command_environment(tools: &Tools) -> Result<BTreeMap<String, OsSt
         ("PATH".into(), std::env::join_paths(paths)?),
         ("CARGO_BUILD_JOBS".into(), "1".into()),
         ("CARGO_NET_OFFLINE".into(), "true".into()),
-        ("RUSTUP_TOOLCHAIN".into(), "1.97.1".into()),
+        ("RUSTUP_TOOLCHAIN".into(), "1.100.1".into()),
         ("ELAN_TOOLCHAIN".into(), "leanprover/lean4:v4.33.1".into()),
     ]);
     // These are the only inherited settings forwarded through env -i. Compiler
@@ -268,7 +268,7 @@ pub(super) fn check_assurance_tools(
         "rustc-version",
     )?;
     require(
-        std::str::from_utf8(&rustc_version)?.starts_with("rustc 1.97.1 "),
+        std::str::from_utf8(&rustc_version)?.starts_with("rustc 1.100.1 "),
         "wrong Rust toolchain",
     )?;
     let cargo_version = runner.run(
@@ -278,7 +278,7 @@ pub(super) fn check_assurance_tools(
         "cargo-version",
     )?;
     require(
-        std::str::from_utf8(&cargo_version)?.starts_with("cargo 1.97.1 "),
+        std::str::from_utf8(&cargo_version)?.starts_with("cargo 1.100.1 "),
         "wrong Cargo toolchain",
     )?;
     runner.run(

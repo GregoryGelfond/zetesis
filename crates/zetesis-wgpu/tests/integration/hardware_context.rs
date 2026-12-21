@@ -130,11 +130,11 @@ fn compose(backend: GpuApi) {
     assert_eq!(checks[1].verdict(), &FormulaVerdict::NoProperSubset);
     assert!(!formula.last_batch_stats().unwrap().theory_uploaded);
     check_timing_sample(timing_enabled, formula.reported_compute_time());
-    assert!(
+    assert_eq!(
         formula
             .propagate_batch(&theory, &[], FormulaLimits::default())
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [zetesis_wgpu::FormulaCheck; 0]
     );
     assert_eq!(formula.reported_compute_time(), None);
 }

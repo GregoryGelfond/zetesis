@@ -141,7 +141,7 @@ fn matches(conditions: &[(usize, bool)], mask: usize) -> bool {
 }
 
 fn assert_sound(program: &Program, completed: &Completed, record: &Explanation, answers: &[usize]) {
-    assert!(!record.unsupported.is_empty());
+    assert_ne!(record.unsupported, [] as [usize; 0]);
     for &(atom, value) in &record.conditions {
         assert!(atom < program.owner.atom_count());
         assert!(bit(

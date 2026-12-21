@@ -684,7 +684,7 @@ fn later_reference_mismatch_disables_only_its_own_cell() {
         }
     }
     assert!(report.faults().is_empty());
-    assert!(report.unresolved_children().is_empty());
+    assert_eq!(report.unresolved_children(), [] as [u32; 0]);
 }
 
 #[test]
@@ -767,7 +767,7 @@ fn failed_reference_census_keeps_native_answers_unqualified() {
             }
         }
         assert!(report.faults().is_empty());
-        assert!(report.unresolved_children().is_empty());
+        assert_eq!(report.unresolved_children(), [] as [u32; 0]);
         report.publish().unwrap();
         let published: Value = serde_json::from_slice(&fs::read(&fixture.report).unwrap()).unwrap();
         assert_eq!(published["passed"], false);
@@ -872,7 +872,7 @@ fn cancelled_matrix_retains_the_active_position() {
     assert!(observed);
     assert!(report.accounted());
     assert!(!report.passed());
-    assert!(report.unresolved_children().is_empty());
+    assert_eq!(report.unresolved_children(), [] as [u32; 0]);
     let attempted: Vec<_> = report
         .samples()
         .iter()

@@ -155,7 +155,13 @@ fn checker_failure_retains_unyielded_incumbent_ties() {
         },
     );
     require_external_error(capture.error.as_ref().unwrap());
-    assert!(capture.answers.is_empty());
+    assert_eq!(
+        capture.answers,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<zetesis_objective::Score>
+        ); 0]
+    );
     assert_eq!(capture.outcome.verified_models(), 2);
     assert_eq!(capture.outcome.retained_models(), 2);
     assert_eq!(
@@ -196,7 +202,13 @@ fn protocol_failure_retains_uncommitted_candidates() {
             actual: 1
         })
     ));
-    assert!(capture.answers.is_empty());
+    assert_eq!(
+        capture.answers,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<zetesis_objective::Score>
+        ); 0]
+    );
     assert_eq!(capture.outcome.verified_models(), 0);
     assert_eq!(capture.outcome.candidate_progress(), 2);
     assert_eq!(

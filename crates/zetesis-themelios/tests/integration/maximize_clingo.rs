@@ -124,7 +124,10 @@ fn eligible_minimum_integer_is_a_located_compatibility_refusal() {
             ),
             "{source}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -145,7 +148,10 @@ fn minimum_integer_literal_retains_the_pinned_frontends_located_refusal() {
             ),
             "{source}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

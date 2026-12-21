@@ -71,7 +71,7 @@ fn both_constructors_start_with_the_same_zero_capacity() {
         assert_eq!(bytes.current, 0);
         let mut peak = 0;
         let empty = bytes.reserve::<u8>(0, 0, &mut peak).unwrap();
-        assert!(empty.is_empty());
+        assert_eq!(empty, [] as [u8; 0]);
         bytes.release(empty).unwrap();
         assert_eq!(bytes.current, 0);
         assert_eq!(peak, 0);

@@ -306,7 +306,13 @@ fn root_refutation_absorbs_before_parallel_production() {
     // preparation. It must settle without starting the producer frontier.
     let owner = admitted(":-.");
     let expected = scalar_records(&owner);
-    assert!(expected.is_empty());
+    assert_eq!(
+        expected,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<std::vec::Vec<(i32, i64)>>
+        ); 0]
+    );
     for (_, config, mut execution) in harnesses(producing(config())) {
         let actual = run(&owner, &config, &Cancellation::default(), &mut execution);
         assert!(actual.error.is_none());
@@ -320,7 +326,7 @@ fn root_refutation_absorbs_before_parallel_production() {
         assert!(regions.parity.root_refuted);
         assert_eq!(regions.counts.regions, 0);
         assert!(regions.frontier.is_none());
-        assert!(execution.proposed.is_empty());
+        assert_eq!(execution.proposed, [] as [Vec<Vec<usize>>; 0]);
     }
 }
 
@@ -640,7 +646,13 @@ fn bounded_execution_cannot_prove_optimality() {
         }
         if kind == 3 {
             assert_eq!(execution.snapshots.last().unwrap().0.pending, 3);
-            assert!(capture.answers.is_empty());
+            assert_eq!(
+                capture.answers,
+                [] as [(
+                    zetesis_core::Model,
+                    std::option::Option<zetesis_objective::Score>
+                ); 0]
+            );
         }
     }
 }
@@ -655,7 +667,13 @@ fn stopped_checker_preserves_uncommitted_proposals() {
         };
         let capture = run(&owner, &config(), &Cancellation::default(), &mut execution);
         assert!(capture.error.is_none());
-        assert!(capture.answers.is_empty());
+        assert_eq!(
+            capture.answers,
+            [] as [(
+                zetesis_core::Model,
+                std::option::Option<zetesis_objective::Score>
+            ); 0]
+        );
         assert_eq!(capture.outcome.verified_models(), 0);
         assert_eq!(capture.outcome.completion(), Some(Completion::Interrupted));
         assert_eq!(
@@ -684,7 +702,13 @@ fn malformed_checker_shape_prevents_answer_delivery() {
             actual: 2
         })
     ));
-    assert!(capture.answers.is_empty());
+    assert_eq!(
+        capture.answers,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<zetesis_objective::Score>
+        ); 0]
+    );
     assert_eq!(capture.outcome.verified_models(), 0);
     assert_eq!(capture.outcome.completion(), None);
     assert_eq!(execution.snapshots.last().unwrap().0.pending, 3);
@@ -722,7 +746,13 @@ fn cancellation_after_decisive_verdicts_commits_nothing() {
     };
     let capture = run(&owner, &config(), &Cancellation::default(), &mut execution);
     assert!(capture.error.is_none());
-    assert!(capture.answers.is_empty());
+    assert_eq!(
+        capture.answers,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<zetesis_objective::Score>
+        ); 0]
+    );
     assert_eq!(capture.outcome.completion(), Some(Completion::Interrupted));
     assert_eq!(capture.outcome.verified_models(), 0);
     let (batch, _, _) = execution.snapshots.last().unwrap();
@@ -741,7 +771,13 @@ fn a_verdict_contradicting_the_original_model_is_incomplete() {
     };
     let capture = run(&owner, &config(), &Cancellation::default(), &mut execution);
     assert!(capture.error.is_none());
-    assert!(capture.answers.is_empty());
+    assert_eq!(
+        capture.answers,
+        [] as [(
+            zetesis_core::Model,
+            std::option::Option<zetesis_objective::Score>
+        ); 0]
+    );
     assert_eq!(
         capture.outcome.interruption(),
         Some(Interruption::Countermodel(Incomplete::InvalidWitness))

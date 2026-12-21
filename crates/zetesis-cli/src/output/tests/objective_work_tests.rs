@@ -111,7 +111,7 @@ fn projected_refusal_keeps_native_report_completion_and_work() {
     let [optimum] = checked.records() else {
         panic!("the unique optimum must be published")
     };
-    assert!(optimum.full_model().is_empty());
+    assert_eq!(optimum.full_model(), []);
     assert_eq!(optimum.costs(), Some(&[(0, 0)][..]));
     assert_eq!(checked.costs(), Some(&[(0, 0)][..]));
 }

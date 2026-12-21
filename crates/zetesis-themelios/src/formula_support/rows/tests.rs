@@ -740,7 +740,13 @@ fn support_lending_preserves_selected_row_order() {
     let owned = selected_support(true, u64::MAX);
     let lent = selected_support(false, u64::MAX);
     assert!(!owned.failed && !lent.failed);
-    assert!(!owned.rows.is_empty());
+    assert_ne!(
+        owned.rows,
+        [] as [(
+            std::vec::Vec<std::option::Option<zetesis_core::Value>>,
+            bool
+        ); 0]
+    );
     assert_eq!(lent.rows, owned.rows);
 }
 

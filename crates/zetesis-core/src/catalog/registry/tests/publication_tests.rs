@@ -117,7 +117,7 @@ fn every_growth_stop_preserves_the_committed_prefix() {
             .commit_with(limits(), || Ok::<_, Infallible>(()))
             .unwrap();
         assert_sequence(&owner, &owner.committed, &[0, 1, 2, 3, 4]);
-        assert!(owner.pending.is_empty());
+        assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
     }
 }
 
@@ -194,7 +194,7 @@ fn refused_publication_growth_retries_the_same_suffix() {
         .commit_with(limits(), || Ok::<_, Infallible>(()))
         .unwrap();
     assert_sequence(&owner, &owner.committed, &[0, 1, 2, 3, 4]);
-    assert!(owner.pending.is_empty());
+    assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
     validate(&owner);
 }
 
@@ -228,7 +228,7 @@ fn refused_term_ordering_keeps_its_exact_work_and_unpublished_suffix() {
         .commit_with(limits(), || Ok::<_, Infallible>(()))
         .unwrap();
     assert_sequence(&owner, &owner.committed, &[0, 1, 2, 3, 4]);
-    assert!(owner.pending.is_empty());
+    assert_eq!(owner.pending, [] as [crate::catalog::storage::AtomId; 0]);
     validate(&owner);
 }
 

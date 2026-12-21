@@ -155,7 +155,7 @@ fn conditional_activation_cannot_be_dropped() {
         plan(&source).restriction(),
         &values(plan(&source).restriction(), candidate, None)
     ));
-    assert!(!names.is_empty());
+    assert_ne!(names, [] as [String; 0]);
 }
 
 #[test]
@@ -443,7 +443,7 @@ fn bundle_plans_retain_resolvable_premise_origins() {
             .source()
             .slice(origin.location().expect("parsed source").span)
             .unwrap();
-        assert!(!text.is_empty());
+        assert_ne!(text, "");
         sources.insert(origin.location().expect("parsed source").source);
     }
     assert_eq!(sources.len(), 2);

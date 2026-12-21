@@ -60,7 +60,10 @@ fn source_eligibility_limits_are_inclusive() {
             assert!(
                 matches!(failure, FormulaFailure::Limit { resource: actual, observed, limit, .. } if actual == resource && observed == u128::from(upper) && limit == u128::from(upper - 1))
             );
-            assert!(!failure.diagnostics().is_empty());
+            assert_ne!(
+                failure.diagnostics(),
+                [] as [themelios_base::diagnostic::Diagnostic; 0]
+            );
             assert_eq!(reference::exhaustive(&attempt(upper).unwrap()), expected);
         }
     }
@@ -123,7 +126,7 @@ fn absent_rows_retain_no_query_capacity() {
         resource_limits::formula_objective(zetesis_objective::AdmissionResource::ConditionNodes, 0);
     let input = reference::admit("a.b.c.p:-a,b,c.#minimize{1:not p}.", &limits).unwrap();
     assert!(input.objectives().templates().is_empty());
-    assert!(input.objectives().priorities().is_empty());
+    assert_eq!(input.objectives().priorities(), [] as [i32; 0]);
     let records = reference::exhaustive(&input);
     assert_eq!(records.len(), 1);
     assert_eq!(records.iter().next().unwrap().1, None);

@@ -264,7 +264,10 @@ fn partial_source_families_keep_their_warning() {
     let counts = same_truth(source);
     assert_eq!(counts.certified, 1);
     let (compiled, _) = compile(source, true);
-    assert!(!compiled.warnings.is_empty());
+    assert_ne!(
+        compiled.warnings,
+        [] as [crate::formula_warning::FormulaWarning; 0]
+    );
 }
 
 #[test]

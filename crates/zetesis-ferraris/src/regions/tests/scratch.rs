@@ -180,9 +180,9 @@ fn pending_masks_reuse_storage_across_word_boundaries() {
     // Resetting for a smaller subject must clear the still-queued high bits,
     // retaining the existing capacity rather than truncating their storage.
     scratch.common.prepare(1);
-    assert!(scratch.common.heads.is_empty());
-    assert!(scratch.common.threshold_rows.is_empty());
-    assert!(scratch.common.residual_rows.is_empty());
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
+    assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
+    assert_eq!(scratch.common.residual_rows, [] as [usize; 0]);
     assert_eq!(&*scratch.common.pending, [0, 0, 0]);
     assert_eq!(&*scratch.common.pending_thresholds, [0, 0, 0]);
     assert_eq!(&*scratch.common.pending_residuals, [0, 0, 0]);

@@ -357,7 +357,12 @@ impl Graph {
         // Depths are preparation scratch. A scheduled theory's header word 3
         // holds each node's position in the level order instead, which the
         // update route's queued set is indexed by; a serial one holds zero.
-        for header in nodes.chunks_exact_mut(4).take(self.nodes as usize) {
+        for header in nodes
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .take(self.nodes as usize)
+        {
             poll(cancellation)?;
             header[3] = 0;
         }
@@ -813,7 +818,7 @@ pub(super) fn decode(
     let mut nodes_evaluated = 0_u64;
     let mut work = 0_u64;
     let mut slowest_update_path: Option<u64> = None;
-    for (world, row) in words.chunks_exact(RESULT_WORDS).enumerate() {
+    for (world, row) in words.as_chunks::<RESULT_WORDS>().0.iter().enumerate() {
         poll(cancellation)?;
         if row[0] != plan.epoch || row[1] as usize != world || row[5] != graph.result_marker() {
             return Err(fail());

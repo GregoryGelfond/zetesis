@@ -172,7 +172,7 @@ fn strategic_companies_default_contract_lists_every_strategic_set() {
 fn strategic_companies_default_holding_has_controlled_companies() {
     // Without a control rule the minimality would be a covering's alone.
     let (_, control) = DEFAULT.holding();
-    assert!(!control.is_empty());
+    assert_ne!(control, [] as [(u32, u32); 0]);
 }
 
 #[test]

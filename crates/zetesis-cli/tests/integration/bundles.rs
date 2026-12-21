@@ -134,7 +134,7 @@ fn syntax_failure_exposes_each_original_diagnostic() {
     fixture.write("entry.lp", MALFORMED_CHOICE);
     let result = process(&fixture, &["--color", "never"]);
     assert_eq!(result.status.code(), Some(2));
-    assert!(result.stdout.is_empty());
+    assert_eq!(result.stdout, [] as [u8; 0]);
     let text = String::from_utf8(result.stderr).unwrap();
     assert_eq!(text.matches("error[syntax::").count(), 3, "{text}");
     assert!(text.contains("entry.lp:1:"), "{text}");
@@ -214,7 +214,10 @@ fn json_syntax_failure_remains_machine_readable() {
     let result = process(&fixture, &["--json", "--color", "always"]);
     assert_eq!(result.status.code(), Some(2));
     let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
-    assert!(report["models"].as_array().unwrap().is_empty());
+    assert_eq!(
+        report["models"].as_array().unwrap().as_slice(),
+        [] as [serde_json::Value; 0]
+    );
     assert_eq!(report["outcome"]["error"]["kind"], "bundle_load");
     assert!(String::from_utf8_lossy(&result.stderr).contains("error[syntax::"));
     assert!(!result.stdout.contains(&0x1b));

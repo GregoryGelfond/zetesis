@@ -436,7 +436,7 @@ fn exact_construction_and_check_limits_do_not_turn_partial_work_into_acceptance(
     ] {
         let error = TightPlan::compile(&source, limits, &cancellation).unwrap_err();
         assert_eq!(error, TightError::Limit(resource));
-        assert!(!error.to_string().is_empty());
+        assert_ne!(error.to_string(), "");
     }
     let candidate = interpretation(&source, 3);
     let checked = certified

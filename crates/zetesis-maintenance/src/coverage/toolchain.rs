@@ -22,9 +22,9 @@ pub struct Tool<'a> {
 /// Version observations; no tool is executed by metadata construction.
 #[derive(Clone, Copy, Debug)]
 pub struct Observation<'a> {
-    /// Pinned `rustc +1.97.1 -vV` output.
+    /// Pinned `rustc +1.100.1 -vV` output.
     pub rustc: &'a str,
-    /// Complete observed `cargo +1.97.1 llvm-cov --version` output.
+    /// Complete observed `cargo +1.100.1 llvm-cov --version` output.
     pub cargo_llvm_cov: &'a str,
     /// Observed LLVM coverage executable.
     pub llvm_cov: Tool<'a>,
@@ -61,7 +61,7 @@ fn tools(observation: Observation<'_>) -> Result<Value, Error> {
         .captures(observation.rustc)
         .ok_or_else(|| Error::Invalid("pinned rustc did not report its LLVM version".into()))?;
     let llvm = &captures[1];
-    let rust_build = format!("{llvm}-rust-1.97.1-stable");
+    let rust_build = format!("{llvm}-rust-1.100.1-stable");
     let mut result = serde_json::Map::new();
     for (name, tool) in [
         ("LLVM_COV", observation.llvm_cov),

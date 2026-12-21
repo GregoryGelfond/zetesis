@@ -106,7 +106,7 @@ fn ordinary_certified_models_optimum_ties_and_hidden_displays_match_explicit_red
             if workers > 1 {
                 let e = r.formula_execution.unwrap();
                 assert_eq!(e.gpu_candidates, 0);
-                assert!(e.adapter.is_empty());
+                assert_eq!(e.adapter, "");
                 assert_eq!(e.pending_candidates, 0);
                 assert_eq!(e.queued_models, 0);
                 assert_eq!(e.completion.entered, s.candidates);

@@ -19,7 +19,7 @@ fn rows_preserve_order_and_duplicate_occurrences() {
 fn no_rows_has_one_boundary_and_no_entries() {
     let adjacency = Adjacency::build(0, std::iter::empty()).unwrap();
     assert_eq!(adjacency.offsets, [0]);
-    assert!(adjacency.entries.is_empty());
+    assert_eq!(adjacency.entries, [] as [usize; 0]);
     assert_eq!(adjacency.len(), 0);
     assert_eq!(adjacency.iter().count(), 0);
 }

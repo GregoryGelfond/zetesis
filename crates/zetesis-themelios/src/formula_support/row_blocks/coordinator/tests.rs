@@ -252,7 +252,7 @@ fn worker_refusal_retains_actual_work_without_spending_its_grant() {
     assert_eq!(report.substitutions, baseline.substitutions + 3 + 1);
     assert_eq!(report.expansion.term_work, 6 + 1);
     assert_eq!(report.alive, 0);
-    assert!(report.rows.is_empty());
+    assert_eq!(report.rows, [] as [std::ops::Range<usize>; 0]);
     let ceiling = u128::from(FormulaLimits::default().max_work);
     assert!(matches!(report.failure, Some(FormulaFailure::Limit {
         resource: FormulaResource::Work, limit, observed, location: site,
@@ -308,7 +308,7 @@ fn logical_failure_stops_retries_of_later_partition_refusals() {
         assert!(!report.panicked);
         assert!(matches!(report.failure,
             Some(FormulaFailure::UnadmittedTerm { location: site }) if site == given_site()));
-        assert!(report.rows.is_empty());
+        assert_eq!(report.rows, [] as [std::ops::Range<usize>; 0]);
         assert_eq!(report.started, 0b111);
         // All three initial receipts settle. Only the first refusal retries;
         // the original logical failure at block 1 prevents a retry of block 2.

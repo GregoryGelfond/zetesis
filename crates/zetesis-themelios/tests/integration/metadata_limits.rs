@@ -25,9 +25,9 @@ fn input() -> (Source, Program, Location) {
         &source,
         zetesis_themelios::syntax::dialect::Dialect::Clingo,
     );
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let raised = zetesis_themelios::logical::raise::raise(&parsed);
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     let location = Location {
         source: source.id(),
         span: source.span(),
@@ -111,11 +111,11 @@ fn every_incomplete_input_budget_refuses_the_policy() {
                         location.location().expect("parsed source").source,
                         source.id()
                     );
-                    assert!(
-                        !source
+                    assert_ne!(
+                        source
                             .slice(location.location().expect("parsed source").span)
-                            .unwrap()
-                            .is_empty()
+                            .unwrap(),
+                        ""
                     );
                 }
                 Err(error) => panic!("{resource:?}/{limit}: {error}"),
@@ -167,7 +167,7 @@ fn every_incomplete_template_budget_refuses_the_policy() {
                     );
                     let origin = error.location().unwrap();
                     assert_eq!(origin.source, source.id());
-                    assert!(!source.slice(origin.span).unwrap().is_empty());
+                    assert_ne!(source.slice(origin.span).unwrap(), "");
                     assert_eq!(error.statistics().work, 0, "no evaluation was started");
                 }
                 Err(error) => panic!("{resource:?}/{limit}: {error}"),

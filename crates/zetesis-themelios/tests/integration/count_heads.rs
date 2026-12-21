@@ -351,7 +351,10 @@ fn duplicate_included_count_groups_retain_each_source_origin() {
         FormulaLimits::default(),
     )
     .unwrap();
-    assert!(!admitted.formula_origins().is_empty());
+    assert_ne!(
+        admitted.formula_origins(),
+        [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+    );
     for origins in admitted.formula_origins() {
         assert_eq!(
             origins

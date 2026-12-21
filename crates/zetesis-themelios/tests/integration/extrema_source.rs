@@ -48,11 +48,9 @@ fn empty_assignments_use_real_extrema_and_respect_assignment_cache_limits() {
             resource_limits::formula(FormulaResource::AggregateCacheRows, 0),
             resource_limits::formula(FormulaResource::AggregateCacheRoots, 0),
         ] {
-            assert!(
-                !admit(&source, &limits)
-                    .unwrap_err()
-                    .diagnostics()
-                    .is_empty()
+            assert_ne!(
+                admit(&source, &limits).unwrap_err().diagnostics(),
+                [] as [themelios_base::diagnostic::Diagnostic; 0]
             );
         }
     }
@@ -64,11 +62,11 @@ fn unresolved_numeric_endpoints_remain_located_refusals() {
         "p :- #max {-2147483648,k:not p} != -2147483648.",
         "m(M) :- M = #max {2147483647,k}.",
     ] {
-        assert!(
-            !admit(source, &FormulaLimits::default())
+        assert_ne!(
+            admit(source, &FormulaLimits::default())
                 .unwrap_err()
-                .diagnostics()
-                .is_empty()
+                .diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
         );
     }
 }

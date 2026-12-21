@@ -352,7 +352,10 @@ fn checked_arithmetic_preserves_failure_provenance() {
             ),
             "{error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

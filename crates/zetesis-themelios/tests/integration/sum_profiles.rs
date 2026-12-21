@@ -36,11 +36,11 @@ fn ignored_weights_do_not_relax_scope_or_resource_checks() {
         "n(N) :- N = #sum { foo,X }.",
         "n(N) :- N = #sum+ { 2,X : p(Y) }.",
     ] {
-        assert!(
-            !admit(source, &FormulaLimits::default())
+        assert_ne!(
+            admit(source, &FormulaLimits::default())
                 .unwrap_err()
-                .diagnostics()
-                .is_empty()
+                .diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
         );
     }
     for function in ["sum", "sum+"] {
@@ -51,11 +51,9 @@ fn ignored_weights_do_not_relax_scope_or_resource_checks() {
             resource_limits::formula(FormulaResource::AggregateCacheRoots, 0),
             resource_limits::formula(FormulaResource::Work, 0),
         ] {
-            assert!(
-                !admit(&source, &limits)
-                    .unwrap_err()
-                    .diagnostics()
-                    .is_empty()
+            assert_ne!(
+                admit(&source, &limits).unwrap_err().diagnostics(),
+                [] as [themelios_base::diagnostic::Diagnostic; 0]
             );
         }
     }

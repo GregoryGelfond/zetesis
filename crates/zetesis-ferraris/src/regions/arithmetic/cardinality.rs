@@ -119,10 +119,7 @@ fn check_pair<Q: Quota + ?Sized>(
     words::xor_assign(left, right, &mut || budget.charge(1))?;
     let remaining = words::first(left, &mut |work| budget.charge(work))?;
     budget.charge(1)?;
-    if remaining.is_some() {
-        return Ok(false);
-    }
-    Ok(true)
+    Ok(remaining.is_none())
 }
 
 fn union_side<Q: Quota + ?Sized>(

@@ -234,7 +234,7 @@ fn aggregate_families_do_not_cross_support_snapshots() {
             _ => None,
         })
         .unwrap();
-    assert!(aggregate.family_inputs.is_empty());
+    assert_eq!(aggregate.family_inputs, [] as [usize; 0]);
     let limits = preparation.limits;
     let location = preparation.location;
     let mut counters = Counters::resume(

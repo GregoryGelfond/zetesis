@@ -128,7 +128,7 @@ fn parent_refutation_visits_only_its_prefix() {
             // consequent after that refutation, even with a fresh work permit.
             let known = compact_mut(&mut knowledge);
             assert!((2..9).all(|atom| !known.sure.contains(atom)));
-            assert!(scratch.common.nodes.is_empty());
+            assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
         }
     }
 }
@@ -180,7 +180,7 @@ fn downward_refutation_omits_support_wakeups() {
     .map_err(zetesis_algebra::Failure::into_stop);
     assert!(result == Ok(Step::Contradiction));
     assert_eq!(work.charged(), 2);
-    assert!(scratch.common.heads.is_empty());
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
     assert!(scratch.common.pending.iter().all(|word| *word == 0));
 }
 
@@ -257,7 +257,7 @@ fn atom_refutation_stops_before_later_occurrences() {
     .unwrap();
     assert!(result == Step::Contradiction);
     assert_eq!(scratch.common.nodes, [(0, true)]);
-    assert!(scratch.common.heads.is_empty());
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
     assert!(!compact_mut(&mut knowledge).sure.contains(2));
 }
 
@@ -290,7 +290,7 @@ fn root_refutation_stops_seeding() {
     assert_eq!(result, crate::Narrowing::Refuted);
     assert_eq!(receipt.work, 0);
     assert_eq!(scratch.common.nodes, [(0, false)]);
-    assert!(scratch.common.heads.is_empty());
+    assert_eq!(scratch.common.heads, [] as [usize; 0]);
     assert!(!compact_mut(&mut knowledge).sure.contains(1));
 }
 

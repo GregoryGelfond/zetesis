@@ -359,7 +359,10 @@ fn observation_fault_names_the_original_directive() {
             .kind(),
         observation::ErrorKind::Evaluation(observation::EvaluationError::Undefined)
     ));
-    assert!(fault.diagnostics().is_empty());
+    assert_eq!(
+        fault.diagnostics(),
+        [] as [zetesis_themelios::base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

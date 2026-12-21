@@ -121,8 +121,8 @@ fn witness_orders<C: super::super::ReadingClass>(
                     // from split ranking, including open child atoms.
                     let ranks = vec![usize::from(root.is_none()); 4];
                     assert_eq!(evidence(&knowledge), (witnessed, neutral, root, ranks));
-                    assert!(scratch.common.nodes.is_empty());
-                    assert!(scratch.common.learned.is_empty());
+                    assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+                    assert_eq!(scratch.common.learned, [] as [usize; 0]);
                 }
             }
         }
@@ -246,8 +246,8 @@ fn retired_parents_keep_their_read_permit() {
                         assert!(result == Ok(Step::Unchanged));
                     }
                     assert_eq!(evidence(&knowledge), before);
-                    assert!(scratch.common.nodes.is_empty());
-                    assert!(scratch.common.learned.is_empty());
+                    assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
+                    assert_eq!(scratch.common.learned, [] as [usize; 0]);
                 }
             }
         }

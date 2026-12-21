@@ -298,7 +298,7 @@ fn dead_families_publish_no_formula_vocabulary() {
     assert_eq!(counts.atoms, 0);
     assert_eq!(counts.groups, 0);
     assert_eq!(counts.published, 0);
-    assert!(fragment.atoms.is_empty());
+    assert_eq!(fragment.atoms, [] as [zetesis_core::Atom; 0]);
     assert_eq!(fragment.nodes, 2, "only the initialized Boolean constants");
     assert_eq!(fragment.roots, 0);
 }

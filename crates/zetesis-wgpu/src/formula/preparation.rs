@@ -297,7 +297,12 @@ fn finalize_outputs(
     cancellation: &Cancellation,
 ) -> Result<(), GpuError> {
     let mut output = shape.atoms;
-    for node in nodes.chunks_exact_mut(4).take(shape.nodes as usize) {
+    for node in nodes
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .take(shape.nodes as usize)
+    {
         poll(cancellation)?;
         if node[0] == 1 {
             node[3] = node[1];

@@ -53,7 +53,7 @@ esac
 # code.
 support_sources='/crates/zetesis-(test|theory|clingo|reference)-support/'
 
-tool_version=$(cargo +1.97.1 llvm-cov --version)
+tool_version=$(cargo +1.100.1 llvm-cov --version)
 if [ "$tool_version" != 'cargo-llvm-cov 0.8.7' ]; then
     printf 'Expected cargo-llvm-cov 0.8.7; found %s\n' "$tool_version" >&2
     exit 2
@@ -64,13 +64,13 @@ if { [ -n "${LLVM_COV:-}" ] && [ -z "${LLVM_PROFDATA:-}" ]; } ||
     exit 2
 fi
 if [ -z "${LLVM_COV:-}" ]; then
-    sysroot=$(rustc +1.97.1 --print sysroot)
-    host=$(rustc +1.97.1 -vV | sed -n 's/^host: //p')
+    sysroot=$(rustc +1.100.1 --print sysroot)
+    host=$(rustc +1.100.1 -vV | sed -n 's/^host: //p')
     LLVM_COV="$sysroot/lib/rustlib/$host/bin/llvm-cov"
     LLVM_PROFDATA="$sysroot/lib/rustlib/$host/bin/llvm-profdata"
 fi
 export LLVM_COV LLVM_PROFDATA
-rust_version=$(rustc +1.97.1 -vV)
+rust_version=$(rustc +1.100.1 -vV)
 cov_version=$("$LLVM_COV" --version)
 profdata_version=$("$LLVM_PROFDATA" --version)
 set -- coverage-metadata --mode "$mode" --floor "$floor" \
@@ -90,10 +90,10 @@ write_report() {
     mkdir -p -- "$destination"
     # In 0.8.7, report rejects build-feature flags despite listing them in help.
     # The separate instrumented directories retain each feature configuration.
-    cargo +1.97.1 llvm-cov report "$@" --locked \
+    cargo +1.100.1 llvm-cov report "$@" --locked \
         --ignore-filename-regex "$support_sources" --json \
         --output-path "$destination/coverage.json"
-    cargo +1.97.1 llvm-cov report "$@" --locked \
+    cargo +1.100.1 llvm-cov report "$@" --locked \
         --ignore-filename-regex "$support_sources" --html --output-dir "$destination"
 }
 
@@ -116,7 +116,7 @@ run_physical_group() {
     # Keep workspace feature unification and the existing instrumented target.
     # A run that defers its report never cleans, so the portable profile is
     # retained; no CLI-CPU data enters this stage.
-    if CARGO_TERM_COLOR=never cargo +1.97.1 llvm-cov --workspace --all-features \
+    if CARGO_TERM_COLOR=never cargo +1.100.1 llvm-cov --workspace --all-features \
         "$@" > "$physical_log" 2>&1; then
         cat "$physical_log"
     else
@@ -160,16 +160,16 @@ run_profile() {
     export CARGO_LLVM_COV_TARGET_DIR="$coverage_dir/build-$profile"
     mkdir -p -- "$report_dir"
     # Full cleaning also removes artifacts from deleted or renamed test targets.
-    cargo +1.97.1 llvm-cov clean --locked
+    cargo +1.100.1 llvm-cov clean --locked
     if [ "$profile" = workspace ]; then
-        cargo +1.97.1 llvm-cov --workspace "$@" --locked --no-report
+        cargo +1.100.1 llvm-cov --workspace "$@" --locked --no-report
         if [ -n "$backend" ]; then
             write_report "$report_dir/portable"
             run_physical
         fi
         set --
     else
-        cargo +1.97.1 llvm-cov "$@" --locked --no-report
+        cargo +1.100.1 llvm-cov "$@" --locked --no-report
         set -- --package zetesis-cli --package zetesis-solve --package zetesis-engine --package zetesis
     fi
     write_report "$report_dir" "$@"
@@ -185,7 +185,7 @@ if [ "$mode" = gate ]; then
     # Both reports already exist. Retain both independent floor verdicts even
     # when the workspace population has not met its unchanged floor.
     workspace_floor_exit=0
-    if cargo +1.97.1 llvm-cov report --locked \
+    if cargo +1.100.1 llvm-cov report --locked \
         --ignore-filename-regex "$support_sources" --fail-under-lines "$floor"; then
         :
     else
@@ -194,7 +194,7 @@ if [ "$mode" = gate ]; then
     printf 'workspace\t%s\n' "$workspace_floor_exit" >> "$coverage_dir/floors.tsv"
     export CARGO_LLVM_COV_TARGET_DIR="$coverage_dir/build-cli-cpu"
     cpu_floor_exit=0
-    if cargo +1.97.1 llvm-cov report --package zetesis-cli --package zetesis-solve --package zetesis-engine --package zetesis --locked \
+    if cargo +1.100.1 llvm-cov report --package zetesis-cli --package zetesis-solve --package zetesis-engine --package zetesis --locked \
         --ignore-filename-regex "$support_sources" --fail-under-lines "$floor"; then
         :
     else

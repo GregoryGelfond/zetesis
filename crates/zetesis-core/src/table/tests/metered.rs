@@ -196,7 +196,7 @@ fn local_work_refusal_requests_no_caller_charge() {
         })
     );
     assert_eq!(failure.work, 0);
-    assert!(!amounts.is_empty());
+    assert_ne!(amounts, [] as [usize; 0]);
     assert!(amounts.into_iter().all(|amount| amount == 0));
 }
 

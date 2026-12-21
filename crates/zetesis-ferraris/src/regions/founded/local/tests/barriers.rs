@@ -161,7 +161,7 @@ fn all_live_heads_affected_keeps_the_full_fallback() {
             .unwrap();
         assert_eq!(actual.local.passes, 0);
         assert_eq!(actual.atoms[0], 0);
-        assert!(actual.local.touched.is_empty());
+        assert_eq!(actual.local.touched, [] as [usize; 0]);
     }
 }
 
@@ -226,7 +226,7 @@ fn stopped_filtered_replay_requires_a_complete_retry() {
                 .unwrap();
             assert_eq!(actual.local.passes, 0);
             assert_eq!(actual.atoms, expected.atoms);
-            assert!(actual.local.touched.is_empty());
+            assert_eq!(actual.local.touched, [] as [usize; 0]);
         }
     }
 }

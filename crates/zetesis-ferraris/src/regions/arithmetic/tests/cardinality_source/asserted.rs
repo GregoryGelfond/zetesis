@@ -51,7 +51,10 @@ fn nested_mixed_bounds_agree_with_original_truth() {
                 owner.view().node(bound.source.node).unwrap(),
                 NodeView::Threshold(_)
             ));
-            assert!(bound.guard.is_empty());
+            assert_eq!(
+                bound.guard,
+                [] as [crate::regions::arithmetic::source::Literal; 0]
+            );
             let live = storage.bytes();
             assert!(
                 cardinality_source::check(&owner, &owner, bound, &mut storage, &mut meter).unwrap()
@@ -212,7 +215,10 @@ fn asserted_count_support_has_no_eight_atom_parity_limit() {
     for bound in &bounds {
         assert_eq!(&*bound.support, [u64::MAX, u64::MAX, 1, 0]);
         assert_eq!(bound.cardinality, 129);
-        assert!(bound.guard.is_empty());
+        assert_eq!(
+            bound.guard,
+            [] as [crate::regions::arithmetic::source::Literal; 0]
+        );
         assert!(
             cardinality_source::check(&owner, &owner, bound, &mut storage, &mut meter).unwrap()
         );

@@ -73,7 +73,10 @@ fn scoped_local_variables_cannot_bind_objective_fields() {
             matches!(error, FormulaFailure::UnsafeVariable { .. }),
             "{source}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -238,7 +241,10 @@ fn scoped_formula_limits_are_inclusive() {
             if actual == resource && observed == u128::from(upper) && limit == u128::from(upper - 1)),
             "{resource:?}: {failure}"
         );
-        assert!(!failure.diagnostics().is_empty());
+        assert_ne!(
+            failure.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -249,7 +255,10 @@ fn scoped_aggregate_nodes_keep_typed_refusals() {
     let error = reference::admit(source, &limits).unwrap_err();
     assert!(matches!(error, FormulaFailure::Aggregate { error, .. }
         if error.kind() == zetesis_ferraris::AggregateErrorKind::NodeLimit));
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

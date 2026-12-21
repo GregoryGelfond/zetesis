@@ -220,7 +220,7 @@ fn undefined_arithmetic_and_expansion_limits_remain_refusals() {
         assert!(
             matches!(result, Err(RunError::FormulaAdmission(FormulaFailure::Limit {resource:actual,..})) if actual==resource)
         );
-        assert!(output.is_empty());
+        assert_eq!(output, "");
     }
 }
 
@@ -261,7 +261,7 @@ fn formula_work_admission_is_inclusive() {
         BTreeSet::from([BTreeSet::from(["a", "c"]), BTreeSet::from(["b", "c"])])
     );
     let (result, output) = attempt(low - 1);
-    assert!(output.is_empty());
+    assert_eq!(output, "");
     assert!(
         matches!(result,Err(RunError::FormulaAdmission(FormulaFailure::Limit{resource:FormulaResource::Work,observed,limit,location})) if observed==u128::from(low) && limit==u128::from(low-1) && location.location().unwrap().source==zetesis_themelios::AdmissionOptions::default().source_id)
     );
@@ -308,7 +308,7 @@ fn support_byte_limit_is_inclusive() {
         BTreeSet::from([BTreeSet::from(["a"]), BTreeSet::from(["b"])])
     );
     let (result, output) = attempt(low - 1);
-    assert!(output.is_empty());
+    assert_eq!(output, "");
     assert!(
         matches!(result,Err(RunError::FormulaAdmission(FormulaFailure::Limit{resource:FormulaResource::SupportBytes,observed,limit,..})) if observed==u128::from(low) && limit==u128::from(low-1))
     );

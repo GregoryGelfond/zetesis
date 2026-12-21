@@ -203,7 +203,7 @@ fn comparison_does_not_overwrite_retained_evidence() {
     let mut output = Vec::new();
     let error = execute(&command, &mut output).unwrap_err();
     assert!(matches!(error, Error::Io(ref error) if error.kind() == io::ErrorKind::AlreadyExists));
-    assert!(output.is_empty());
+    assert_eq!(output, [] as [u8; 0]);
     assert_eq!(std::fs::read(path).unwrap(), evidence);
 }
 
@@ -238,7 +238,7 @@ fn incompatible_workloads_refuse_before_publication() {
         execute(&command, &mut output),
         Err(Error::Comparison(ReadError::Compare(ViewError::Cells { label }))) if label == "after"
     ));
-    assert!(output.is_empty());
+    assert_eq!(output, [] as [u8; 0]);
     assert!(!directory.path().join("comparison.json").exists());
 }
 

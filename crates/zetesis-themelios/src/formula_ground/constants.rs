@@ -322,8 +322,11 @@ fn guard_evidence_admission_precedes_copy_work() {
                 builder.counters.accounting.work - before,
                 atom_hit + 3 * implication + 3 + 4
             );
-            assert!(builder.roots.is_empty());
-            assert!(builder.origins.is_empty());
+            assert_eq!(builder.roots, [] as [usize; 0]);
+            assert_eq!(
+                builder.origins,
+                [] as [Vec<crate::program_site::ProgramSite>; 0]
+            );
             assert_eq!(builder.origin_count, 0);
         });
     }
@@ -598,7 +601,7 @@ fn initialization_obeys_operand_ceiling() {
                     );
                     assert_eq!(builder.nodes.view().len(), 1);
                     assert_eq!(builder.nodes.parts().occurrences(), 0);
-                    assert!(builder.nodes.parts().operands().is_empty());
+                    assert_eq!(builder.nodes.parts().operands(), [] as [usize; 0]);
                 }
             });
         }

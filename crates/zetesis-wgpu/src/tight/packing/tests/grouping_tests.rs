@@ -65,7 +65,9 @@ fn groups_preserve_every_original_producer_occurrence() {
         );
         for (word, range) in bounds.windows(2).enumerate() {
             let actual: Vec<_> = packed.producers[range[0] as usize * 4..range[1] as usize * 4]
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|row| (row[0] as usize, (row[2] != 0).then_some(row[1] as usize)))
                 .collect();
             let expected: Vec<_> = certificate
@@ -96,7 +98,7 @@ fn grouped_masks_equal_original_enabled_support() {
             let start = packed.producers[offset + word] as usize;
             let end = packed.producers[offset + word + 1] as usize;
             let mut actual = 0u32;
-            for producer in packed.producers[start * 4..end * 4].chunks_exact(4) {
+            for producer in packed.producers[start * 4..end * 4].as_chunks::<4>().0 {
                 if producer[2] == 0 || truth(producer[1] as usize) {
                     actual |= 1 << (producer[0] % 32);
                 }

@@ -153,7 +153,7 @@ fn pattern_rows_preserve_correlated_aliases() {
         include_str!("../../../../tests/fixtures/pattern-rows/repeated-occurrences.lp"),
     ] {
         let (selected, reference) = compare(source);
-        assert!(!selected.bindings.is_empty());
+        assert_ne!(selected.bindings, [] as [(bool, Vec<String>); 0]);
         assert!(selected.receipt.join_rows < reference.receipt.join_rows);
     }
 }
@@ -226,12 +226,9 @@ fn empty_pattern_rows_authenticate_source_occurrences() {
         .iter()
         .position(Option::is_some)
         .unwrap();
-    assert!(
-        pattern_rows.entries[entry]
-            .as_ref()
-            .unwrap()
-            .positions
-            .is_empty()
+    assert_eq!(
+        pattern_rows.entries[entry].as_ref().unwrap().positions,
+        [] as [usize; 0]
     );
     let foreign = foreign
         .snapshot(&limits, &mut counters, rule.location)

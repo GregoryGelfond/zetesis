@@ -397,18 +397,21 @@ fn retained_preparation_failure(error: &FormulaBundleFailure, entry: &str, child
     assert_eq!(error.bundle().sources()[0].source().text(), entry);
     assert_eq!(error.bundle().sources()[1].source().text(), child);
     let diagnostics = error.diagnostics();
-    assert!(!diagnostics.is_empty());
+    assert_ne!(
+        diagnostics,
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     for diagnostic in diagnostics {
         let location = diagnostic.primary().location;
-        assert!(
-            !error
+        assert_ne!(
+            error
                 .bundle()
                 .get(location.source)
                 .unwrap()
                 .source()
                 .slice(location.span)
-                .unwrap()
-                .is_empty()
+                .unwrap(),
+            ""
         );
     }
     // The bundle wrapper preserves the typed cause and its ordinary human view.

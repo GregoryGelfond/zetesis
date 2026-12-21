@@ -229,7 +229,7 @@ fn an_existing_report_is_refused_before_any_process_runs() {
     std::fs::write(repository.root().join("report.json"), "kept").unwrap();
     let output = measure(&repository, &run, &["--report", "report.json"]);
     assert_eq!(output.status.code(), Some(2));
-    assert!(repository.log().is_empty());
+    assert_eq!(repository.log(), [] as [String; 0]);
 }
 
 #[test]

@@ -148,7 +148,7 @@ fn mixed_source_rows_retain_warnings_and_complete_costs() {
         &FormulaLimits::default(),
     )
     .unwrap();
-    assert!(guarded.warnings().is_empty());
+    assert_eq!(guarded.warnings(), []);
     assert_eq!(exhaustive(&input), exhaustive(&guarded));
 }
 
@@ -164,7 +164,10 @@ fn source_carriers_bound_retained_values() {
     assert!(
         matches!(error, FormulaFailure::Limit { resource: FormulaResource::ObjectivePresenceEntries, observed, .. } if observed == u128::from(ENTRIES))
     );
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(admit(source, &limits(ENTRIES)).is_ok());
 }
 
@@ -298,6 +301,9 @@ fn completed_carriers_respect_grounding_work_limits() {
         assert!(
             matches!(error, FormulaFailure::Limit { resource: actual, observed, limit, .. } if actual == resource && observed == u128::from(upper) && limit == u128::from(upper - 1))
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }

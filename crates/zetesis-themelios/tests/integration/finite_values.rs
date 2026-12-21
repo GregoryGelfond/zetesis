@@ -194,9 +194,9 @@ fn open_tuple_chains_refuse_whole_value_targets() {
             &source,
             zetesis_themelios::syntax::dialect::Dialect::Clingo,
         );
-        assert!(parsed.diagnostics().is_empty());
+        assert_eq!(parsed.diagnostics(), []);
         let raised = zetesis_themelios::logical::raise::raise(&parsed);
-        assert!(raised.diagnostics().is_empty());
+        assert_eq!(raised.diagnostics(), []);
         let error =
             limited(text, ExpansionLimits::default(), &FormulaLimits::default()).unwrap_err();
         let FormulaFailure::Expansion(ExpansionFailure::Admission(AdmissionFailure::Profile {

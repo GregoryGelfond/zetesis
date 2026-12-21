@@ -351,7 +351,6 @@ impl<'a> Key<'a> {
     /// # Panics
     /// Panics if internal admission produces a variable in this closed key.
     /// Public constructors admit constants only.
-    #[must_use]
     pub fn iter(self) -> impl ExactSizeIterator<Item = TermRef<'a>> + DoubleEndedIterator {
         self.0.iter().map(closed_term)
     }
@@ -395,7 +394,6 @@ impl<'a> Tuples<'a> {
     /// # Panics
     /// Panics if an internally admitted key range is outside its components,
     /// as described by [`Self::at`].
-    #[must_use]
     pub fn iter(self) -> impl ExactSizeIterator<Item = Tuple<Key<'a>>> + DoubleEndedIterator {
         self.0
             .data
@@ -448,7 +446,6 @@ impl Group {
     /// # Panics
     /// Panics if the internal vocabulary pairing or closed guard coordinates
     /// violate the invariants established by admission.
-    #[must_use]
     pub fn guards(&self) -> impl ExactSizeIterator<Item = Guard<TermRef<'_>>> {
         self.view().guards()
     }
@@ -539,7 +536,6 @@ impl<'a> GroupRef<'a> {
     /// # Panics
     /// Panics if an internally admitted term guard does not name a constant,
     /// as described by [`Self::guard`].
-    #[must_use]
     pub fn guards(self) -> impl ExactSizeIterator<Item = Guard<TermRef<'a>>> {
         self.data
             .guards

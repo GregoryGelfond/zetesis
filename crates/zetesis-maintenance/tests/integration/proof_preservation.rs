@@ -699,7 +699,7 @@ fn the_command_prints_the_preserved_count() {
 #[track_caller]
 fn failure(result: crate::support::process::Output) -> String {
     assert_eq!(result.status.code(), Some(1));
-    assert!(result.stdout.is_empty());
+    assert_eq!(result.stdout, [] as [u8; 0]);
     String::from_utf8(result.stderr).unwrap()
 }
 #[test]

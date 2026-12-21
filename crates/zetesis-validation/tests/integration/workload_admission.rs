@@ -241,7 +241,10 @@ fn generated_workloads_are_identified_by_family_size_and_bytes() {
         format!("{:x}", Sha256::digest(source.as_bytes()))
     );
     assert_eq!(encoded["default_contract"]["model_count"], 1);
-    assert!(encoded["sources"].as_array().unwrap().is_empty());
+    assert_eq!(
+        encoded["sources"].as_array().unwrap().as_slice(),
+        [] as [serde_json::Value; 0]
+    );
     assert!(encoded.get("manifest_sha256").is_none());
 }
 

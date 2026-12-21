@@ -98,7 +98,7 @@ fn parallel_workers_publish_only_the_requested_answer() {
 fn default_configuration_precedes_the_models() {
     let (_, models, diagnostics) = tiny_auto_run(&[]);
     assert!(models.contains("Backend: CPU"));
-    assert!(diagnostics.is_empty());
+    assert_eq!(diagnostics, "");
     assert!(!diagnostics.contains("Answer:"));
 }
 
@@ -164,7 +164,10 @@ fn finite_expansion_is_automatic_and_respects_its_own_limits() {
         })
     ));
     assert!(error.error().site().is_some());
-    assert!(!error.error().diagnostics().is_empty());
+    assert_ne!(
+        error.error().diagnostics(),
+        [] as [zetesis_themelios::base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]
@@ -231,7 +234,7 @@ fn process_includes_configuration_in_the_human_view() {
     let errors = String::from_utf8(result.stderr).unwrap();
     assert!(output.contains("Answer: 1\n"));
     assert!(output.contains("Backend: CPU"));
-    assert!(errors.is_empty());
+    assert_eq!(errors, "");
     assert!(!errors.contains("Answer:"));
 }
 
@@ -277,7 +280,7 @@ fn a_front_without_its_sibling_refuses_its_device_inventory() {
         .output()
         .unwrap();
     assert_eq!(result.status.code(), Some(2));
-    assert!(result.stdout.is_empty());
+    assert_eq!(result.stdout, [] as [u8; 0]);
     let errors = String::from_utf8(result.stderr).unwrap();
     assert!(errors.contains("this install's GPU executable"), "{errors}");
     assert!(errors.contains("could not be run"), "{errors}");

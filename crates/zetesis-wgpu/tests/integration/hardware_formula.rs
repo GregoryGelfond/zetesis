@@ -1109,7 +1109,7 @@ fn qualify_resources(backend: GpuApi, node_kernel: BinaryNodeKernel) {
             .unwrap();
         assert_eq!(result[0].verdict(), &FormulaVerdict::NoProperSubset);
     }
-    assert!(
+    assert_eq!(
         oracle
             .propagate_batch(
                 &graph,
@@ -1121,8 +1121,8 @@ fn qualify_resources(backend: GpuApi, node_kernel: BinaryNodeKernel) {
                     ..FormulaLimits::default()
                 }
             )
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        [] as [zetesis_wgpu::FormulaCheck; 0]
     );
     assert!(oracle.last_batch_stats().is_none());
     assert_clears_residency(&mut oracle, &graph, &inputs);
@@ -1278,6 +1278,6 @@ fn qualify_prefixes(oracle: &mut GpuFormulaOracle) {
             &Cancellation::default(),
         )
         .unwrap();
-    assert!(empty.checks().is_empty());
+    assert_eq!(empty.checks(), []);
     assert_eq!(oracle.last_submission_candidates(), None);
 }

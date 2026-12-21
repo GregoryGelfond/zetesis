@@ -599,9 +599,9 @@ impl Store {
         if locator.predicate != predicate {
             return Ok(false);
         }
-        for index in 0..arity {
+        for (index, column) in columns.arguments[..arity].iter().enumerate() {
             work.step()?;
-            if columns.arguments[index][locator.row] != argument(index) {
+            if column[locator.row] != argument(index) {
                 return Ok(false);
             }
         }

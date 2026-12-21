@@ -93,7 +93,7 @@ fn ordinary_cpu_pools_preserve_complete_ordered_answers_and_optimum_ties() {
                         .map(|o| (o.score.costs(), o.tied_models))
                 );
                 let execution = actual.0.formula_execution.unwrap();
-                assert!(execution.adapter.is_empty());
+                assert_eq!(execution.adapter, "");
                 assert_eq!(
                     (
                         execution.gpu_batches,

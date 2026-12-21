@@ -148,7 +148,10 @@ fn positive_sessions_return_the_literal_least_families() {
                 "source={source}, workers={workers}"
             );
             let (reference, events) = collect(&owner, config(workers, Oracle::Countermodel));
-            assert!(events.membership.is_empty());
+            assert_eq!(
+                events.membership,
+                [] as [crate::positive_sessions::Membership; 0]
+            );
             assert!(
                 reference
                     .outcome()
@@ -454,7 +457,10 @@ fn arithmetic_refutation_precedes_positive_certificate_selection() {
         let (view, observations) = collect(&owner, config(workers, Oracle::Auto));
         assert!(family(&view).is_empty());
         assert!(view.outcome().unsatisfiable());
-        assert!(observations.membership.is_empty());
+        assert_eq!(
+            observations.membership,
+            [] as [crate::positive_sessions::Membership; 0]
+        );
         let statistics = view.outcome().countermodel_statistics().unwrap();
         let regions = statistics.regions.unwrap();
         assert!(statistics.certified.is_none());

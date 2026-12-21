@@ -347,7 +347,7 @@ fn a_repeated_unit_is_kept_once() {
     assert_eq!(prepared.units, expected);
     assert_eq!(prepared.direct(), expected);
     assert_eq!(prepared.rank(), 2);
-    assert!(prepared.basis.is_empty());
+    assert_eq!(prepared.basis, [] as [usize; 0]);
 }
 
 #[test]
@@ -355,8 +355,11 @@ fn contradicting_units_refute_the_root_and_publish_none() {
     let (rows, prepared, _, bytes) =
         completed_after(2, &[(0, true), (1, false), (0, false)], &[(3, true)]);
     assert!(prepared.root_refuted);
-    assert!(prepared.units.is_empty());
-    assert!(prepared.basis.is_empty());
+    assert_eq!(
+        prepared.units,
+        [] as [crate::regions::arithmetic::rows::Unit; 0]
+    );
+    assert_eq!(prepared.basis, [] as [usize; 0]);
     assert_eq!(prepared.rank(), 0, "a refuted root counts no unit");
     assert!(prepared.index.is_none());
     assert_eq!(rows[0].words[0], 3, "no unit was added to a row");
@@ -396,7 +399,10 @@ fn a_row_its_units_contradict_refutes_the_root() {
     // The row `a0 = 0` after the unit `a0 = 1` reads `0 = 1`.
     let (_, prepared, _, bytes) = completed_after(1, &[(0, true)], &[(1, false)]);
     assert!(prepared.root_refuted);
-    assert!(prepared.units.is_empty());
+    assert_eq!(
+        prepared.units,
+        [] as [crate::regions::arithmetic::rows::Unit; 0]
+    );
     assert_eq!(prepared.rank(), 0, "the refuting row is no pivot");
     assert!(prepared.index.is_none());
     assert_eq!(bytes, prepared.retained_bytes());
@@ -487,7 +493,7 @@ fn a_refusal_while_adding_units_leaves_every_row_whole() {
         .into_iter()
         .filter(|&pattern| agrees(pattern, &given))
         .collect();
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [usize; 0]);
     for limit in 0..needed {
         let cancellation = Cancellation::default();
         let mut setup_work = Meter::local(1_000);
@@ -541,9 +547,9 @@ fn every_small_two_row_system_preserves_its_solutions() {
                 let (rows, prepared, _, _) = completed(atom_count, &specifications);
                 assert_eq!(models(atom_count, &rows, &[0, 1]), expected);
                 if prepared.root_refuted {
-                    assert!(expected.is_empty());
+                    assert_eq!(expected, [] as [usize; 0]);
                 } else {
-                    assert!(!expected.is_empty());
+                    assert_ne!(expected, [] as [usize; 0]);
                     assert_eq!(models(atom_count, &rows, &prepared.basis), expected);
                     for unit in prepared.units {
                         assert!(
@@ -589,7 +595,10 @@ fn a_derived_contradiction_absorbs_before_the_index() {
     let prepared = prepare(&mut rows, 2, &mut storage, &mut budget).unwrap();
     assert!(prepared.root_refuted);
     assert!(prepared.index.is_none());
-    assert!(prepared.units.is_empty());
+    assert_eq!(
+        prepared.units,
+        [] as [crate::regions::arithmetic::rows::Unit; 0]
+    );
     assert_eq!(prepared.counts.incidences, 0);
     assert_eq!(rows[2].words[0], 2);
     assert_eq!(budget.work(), needed);
@@ -599,7 +608,7 @@ fn a_derived_contradiction_absorbs_before_the_index() {
 fn empty_owner_rows_can_refute_without_coordinates() {
     let (_, prepared, _, _) = completed(0, &[(0, true)]);
     assert!(prepared.root_refuted);
-    assert!(prepared.basis.is_empty());
+    assert_eq!(prepared.basis, [] as [usize; 0]);
     assert!(prepared.index.is_none());
 }
 

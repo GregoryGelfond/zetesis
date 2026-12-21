@@ -672,7 +672,7 @@ fn empty_relations_remove_every_supplied_value() {
             &Cancellation::default(),
         )
         .unwrap();
-    assert!(actual.words().is_empty());
+    assert_eq!(actual.words(), [] as [u32; 0]);
     for variable in 0..2 {
         assert!(actual.domain(variable).unwrap().next().is_none());
     }

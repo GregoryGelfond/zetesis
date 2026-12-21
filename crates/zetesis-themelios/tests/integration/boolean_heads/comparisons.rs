@@ -64,7 +64,7 @@ fn a_false_link_decides_a_chain_head_beside_an_undefined_one() {
     // requirement and no answer set remains. Nothing is omitted, so no
     // warning is kept.
     let admitted = formula("d(0).2<1<1/X:-d(X).");
-    assert!(admitted.warnings().is_empty());
+    assert_eq!(admitted.warnings(), []);
     assert_eq!(native(&admitted), expected(&[]));
 }
 

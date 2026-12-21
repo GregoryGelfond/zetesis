@@ -97,7 +97,7 @@ fn bundled_llvm_versions_preserve_schedule() {
     let result = f.coverage(
         "gate",
         None,
-        &[("COVERAGE_TEST_LLVM_VERSION", "22.1.6-rust-1.97.1-stable")],
+        &[("COVERAGE_TEST_LLVM_VERSION", "22.1.6-rust-1.100.1-stable")],
     );
     assert!(result.status.success());
     f.assert_complete_schedule("gate", None, "91");
@@ -259,7 +259,7 @@ fn concurrent_run_preserves_the_existing_owner() {
     assert_eq!(result.status.code(), Some(2));
     assert_eq!(f.read("target/coverage/status.txt"), "gate-passed\n");
     assert!(f.root().join("target/coverage/.lock").is_dir());
-    assert!(f.calls().is_empty());
+    assert_eq!(f.calls(), [] as [serde_json::Value; 0]);
 }
 #[test]
 fn invalid_coverage_arguments_are_refused() {
@@ -371,7 +371,7 @@ fn book_checks_retain_the_repository_toolchain() {
         .command("scripts/check.sh")
         .arg("book")
         .env_remove("RUSTUP_TOOLCHAIN")
-        .env("CHECK_TEST_BOOK_TOOLCHAIN", "1.97.1-fake-host")
+        .env("CHECK_TEST_BOOK_TOOLCHAIN", "1.100.1-fake-host")
         .env("CHECK_TEST_TRACE", fixture.root().join("trace"))
         .bounded_output();
     assert!(
@@ -427,7 +427,7 @@ fn workflow_block() -> String {
         block.push_str(line.strip_prefix("          ").unwrap_or(line));
         block.push('\n');
     }
-    assert!(!block.trim().is_empty());
+    assert_ne!(block.trim(), "");
     block
 }
 #[test]
@@ -517,7 +517,7 @@ fn mock_report_parser_refuses_unsupported_feature_flags() {
         vec!["--workspace"],
     ] {
         let result = Command::new(env!("CARGO_BIN_EXE_zetesis-maintenance-fixture"))
-            .args(["cargo", "+1.97.1", "llvm-cov", "report"])
+            .args(["cargo", "+1.100.1", "llvm-cov", "report"])
             .args(arguments)
             .bounded_output();
         assert!(!result.status.success());
@@ -798,7 +798,7 @@ fn maintenance_selects_the_repository_toolchain() {
         String::from_utf8_lossy(&result.stderr)
     );
     let expected = format!(
-        "cargo +1.97.1 run --quiet --locked --manifest-path {} --package zetesis-maintenance --bin zetesis-maintenance -- proof-record\n",
+        "cargo +1.100.1 run --quiet --locked --manifest-path {} --package zetesis-maintenance --bin zetesis-maintenance -- proof-record\n",
         fixture.root().join("Cargo.toml").display()
     );
     assert_eq!(fixture.read("trace"), expected);

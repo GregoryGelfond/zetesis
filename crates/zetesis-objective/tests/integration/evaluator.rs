@@ -368,7 +368,7 @@ fn absent_inactive_zero_and_cancelled_objectives_remain_distinguishable() {
     assert_eq!(zero.score().costs(), &[(7, 0)]);
     assert_eq!(cancellation.score().costs(), &[(7, 0)]);
     assert_eq!(inactive.score().costs(), &[(7, 0)]);
-    assert!(inactive.contributions().is_empty());
+    assert_eq!(inactive.contributions(), []);
     assert_eq!(cancellation.contributions().len(), 2);
 }
 

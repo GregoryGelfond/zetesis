@@ -190,7 +190,7 @@ pub(super) fn decode(
         return Err(malformed());
     }
     let mut results = reserve(plan.worlds as usize)?;
-    for (world, record) in words.chunks_exact(RESULT_WORDS).enumerate() {
+    for (world, record) in words.as_chunks::<RESULT_WORDS>().0.iter().enumerate() {
         poll(cancellation)?;
         let paired = masks[world * plan.stride as usize];
         if record[0] != plan.epoch
@@ -239,7 +239,9 @@ fn evaluation(
     let mut expected = true;
     for guard in numeric
         .guards
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .take(numeric.guard_count as usize)
     {
         poll(cancellation)?;

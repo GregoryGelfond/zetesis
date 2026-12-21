@@ -95,8 +95,8 @@ impl Fixture {
         let attempt = self.original(&mut scratch, limit, failure);
         assert_eq!(attempt.result, Err(Failure::Refused(failure)));
         assert_eq!(attempt.statistics.work, limit);
-        assert!(!scratch.common.threshold_rows.is_empty());
-        assert!(!scratch.common.residual_rows.is_empty());
+        assert_ne!(scratch.common.threshold_rows, [] as [usize; 0]);
+        assert_ne!(scratch.common.residual_rows, [] as [usize; 0]);
         scratch
     }
 
@@ -249,8 +249,8 @@ fn original_capacities(scratch: &NarrowingScratch) -> [usize; 6] {
 }
 
 fn queues_cleared(scratch: &NarrowingScratch) {
-    assert!(scratch.common.threshold_rows.is_empty());
-    assert!(scratch.common.residual_rows.is_empty());
+    assert_eq!(scratch.common.threshold_rows, [] as [usize; 0]);
+    assert_eq!(scratch.common.residual_rows, [] as [usize; 0]);
     for pending in [
         &scratch.common.pending_thresholds,
         &scratch.common.pending_residuals,

@@ -30,7 +30,7 @@ programs live.
 ## Install with the script
 
 ```sh
-rustup toolchain install 1.97.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 ./scripts/install.sh
 export PATH="$HOME/.local/bin:$PATH"
 zetesis --help

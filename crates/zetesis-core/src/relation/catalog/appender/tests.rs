@@ -148,7 +148,7 @@ fn refused_row_preserves_the_successful_prefix() {
         assert_eq!(append.catalog.len(), 1);
         assert_eq!(columns(append.catalog, &owner), before);
         assert_eq!(append.catalog.layout.dictionary.len(), 1);
-        assert!(append.plan.ids.is_empty());
+        assert_eq!(append.plan.ids, [] as [u32; 0]);
         assert!(append.plan.added.is_empty());
         assert_eq!(error.retained_bytes, append.catalog.retained_bytes());
         let retry = append

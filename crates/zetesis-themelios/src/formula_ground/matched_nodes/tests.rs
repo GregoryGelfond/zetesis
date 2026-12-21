@@ -65,7 +65,7 @@ fn pair(source: &str, hybrid: bool) -> (GroundingWork, route::Visits) {
     let (shared, after, visits) = compile(source, true, hybrid);
     let (reference, before, skipped) = compile(source, false, hybrid);
     same(&shared, &reference);
-    assert!(skipped.literals.is_empty());
+    assert_eq!(skipped.literals, [] as [(usize, usize, bool); 0]);
     assert_eq!(before.row_atoms, Some(0));
     assert_eq!(after.atoms_inserted, before.atoms_inserted);
     assert_eq!(after.nodes_inserted, before.nodes_inserted);
@@ -177,7 +177,7 @@ fn the_producer_route_keeps_its_compiled_groups_unrecorded() {
         crate::formula_ground::producer::testing::scoped(true, || pair(source, false));
     assert!(producer.reused > 0, "compiled producer groups are reached");
     assert_eq!(work.row_atoms, Some(0));
-    assert!(visits.literals.is_empty());
+    assert_eq!(visits.literals, [] as [(usize, usize, bool); 0]);
 }
 
 #[test]

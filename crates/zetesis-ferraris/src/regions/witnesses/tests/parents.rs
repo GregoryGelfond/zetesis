@@ -85,7 +85,7 @@ fn absorbing_truth_prunes_a_branch_but_opposite_truth_stays_actionable() {
                 .map_err(zetesis_algebra::Failure::into_stop)
                 .unwrap();
             if value == disjunction {
-                assert!(selected.candidates().is_empty());
+                assert_eq!(selected.candidates(), [] as [usize; 0]);
                 assert!(!selected.visited(roots[kind][1]));
                 assert!(!selected.visited(roots[kind][2]));
             } else {
@@ -112,7 +112,7 @@ fn pruning_does_not_read_or_retain_the_discarded_ancestor_tail() {
         })
         .map_err(zetesis_algebra::Failure::into_stop)
         .unwrap();
-    assert!(selected.candidates().is_empty());
+    assert_eq!(selected.candidates(), [] as [usize; 0]);
     assert!(filtered.charged() < complete.charged());
     assert_eq!(selected.candidates.capacity(), 0);
     assert!(!selected.visited(roots[0][1]) && !selected.visited(roots[1][1]));

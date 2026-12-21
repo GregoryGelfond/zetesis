@@ -216,7 +216,10 @@ fn syntax_refusal_preserves_dependency_diagnostics_and_source_identity() {
         FormulaFailure::Expansion(ExpansionFailure::Admission(AdmissionFailure::Syntax(_)))
     ));
     let diagnostics = error.diagnostics();
-    assert!(!diagnostics.is_empty());
+    assert_ne!(
+        diagnostics,
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(
         diagnostics
             .iter()

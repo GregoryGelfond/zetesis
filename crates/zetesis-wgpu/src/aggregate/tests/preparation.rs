@@ -36,7 +36,9 @@ fn numerical_preparation_preserves_neutral_keys() {
         assert_eq!(
             plan.numeric
                 .tuples
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|record| signed(record[0]))
                 .collect::<Vec<_>>(),
             expected
@@ -44,7 +46,9 @@ fn numerical_preparation_preserves_neutral_keys() {
         assert!(
             plan.numeric
                 .tuples
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .all(|record| record[1] == 1)
         );
     }

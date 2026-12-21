@@ -266,7 +266,10 @@ fn definition_cycles_are_explicit_and_not_resolved_as_bare_symbols() {
             ExpansionLimits::default(),
         )
         .expect_err("constant cycle");
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
         match error {
             ExpansionFailure::ConstantCycle { names, .. } => {
                 assert_eq!(names.first(), names.last());
@@ -452,7 +455,7 @@ fn valid_closed_structures_do_not_make_an_empty_fact_product_nonempty() {
             ExpansionLimits::default(),
         )
         .unwrap();
-        assert!(input.theory().roots().is_empty());
+        assert_eq!(input.theory().roots(), [] as [usize; 0]);
         assert_eq!(input.source().unwrap().text(), source);
     }
 }
@@ -523,7 +526,7 @@ fn plain_rules_preserve_their_explicit_consequences() {
         .formula_origins()
         .iter()
         .flat_map(|sites| {
-            assert!(!sites.is_empty());
+            assert_ne!(sites.as_slice(), []);
             sites.iter().map(|site| {
                 expanded
                     .source()

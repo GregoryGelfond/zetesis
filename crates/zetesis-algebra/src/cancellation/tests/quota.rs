@@ -217,7 +217,7 @@ fn zero_grants_and_invalid_bounded_grants_preserve_distinct_local_stops() {
         Meter::reserved(&mut zero).tick(),
         Err(Failure::Stopped(Stop::WorkLimit))
     );
-    assert!(zero.refunds.is_empty());
+    assert_eq!(zero.refunds, [] as [u64; 0]);
     let mut excessive = Account::new([Ok(257)]);
     let mut meter = Meter::reserved(&mut excessive);
     assert_eq!(
@@ -301,7 +301,7 @@ fn a_panicking_bounded_operation_does_not_refund_unknown_work() {
     }));
     assert!(result.is_err());
     assert_eq!(account.requests, [256]);
-    assert!(account.refunds.is_empty());
+    assert_eq!(account.refunds, [] as [u64; 0]);
 }
 
 #[test]
@@ -315,7 +315,7 @@ fn a_bounded_overflow_refuses_before_requesting_or_executing() {
         Err(Failure::Stopped(Stop::WorkLimit))
     );
     assert_eq!(meter.charged(), u64::MAX);
-    assert!(account.requests.is_empty());
+    assert_eq!(account.requests, [] as [u64; 0]);
 }
 
 #[test]
@@ -331,7 +331,7 @@ fn bounded_topups_request_only_representable_grants_at_the_counter_limit() {
         Err(Failure::Stopped(Stop::WorkLimit))
     );
     assert_eq!(account.requests, [4]);
-    assert!(account.refunds.is_empty());
+    assert_eq!(account.refunds, [] as [u64; 0]);
 }
 
 /// Controlled replacements exercise the ownership view returned to Meter,
@@ -492,7 +492,7 @@ fn a_zero_bound_does_not_request_replacement() {
     assert_eq!((meter.charged(), meter.remaining()), (0, 0));
     meter.refund();
     assert!(account.request.is_none());
-    assert!(account.account.requests.is_empty());
+    assert_eq!(account.account.requests, [] as [u64; 0]);
     assert_eq!(account.account.refunds, [0]);
 }
 

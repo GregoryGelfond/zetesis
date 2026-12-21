@@ -203,7 +203,7 @@ fn an_expect_its_exception_names_is_accepted() {
     let found = located(
         "struct Record {\n    #[expect(clippy::struct_field_names, reason = \"schema\")]\n    field_name: u8,\n}",
     );
-    assert!(violations(&found, &[INTERFACE]).is_empty());
+    assert_eq!(violations(&found, &[INTERFACE]), [] as [String; 0]);
 }
 
 #[test]
@@ -342,7 +342,10 @@ fn quoted_attributes_are_not_authored_suppressions() {
         const RAW: &str = r#"#[cfg_attr(test, expect(dead_code))]"#;
         #[doc = "#[allow(dead_code)]"] fn f() {}
     "##;
-    assert!(lint_attributes::suppressions(source).unwrap().is_empty());
+    assert_eq!(
+        lint_attributes::suppressions(source).unwrap(),
+        [] as [crate::authored_lints::lint_attributes::Suppression; 0]
+    );
 }
 
 #[test]

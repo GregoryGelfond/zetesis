@@ -596,7 +596,7 @@ mod tests {
             (result, before, work.statistics())
         });
         assert_eq!(result, Ok(()));
-        assert!(selected.is_empty());
+        assert_eq!(selected, [] as [usize; 0]);
         assert_eq!(after, before);
     }
 

@@ -173,7 +173,10 @@ fn a_nullary_fact_is_one_product() {
 fn empty_products_preserve_logical_alternative_charges() {
     let source = input(vec![range(2, 1), range(1, 100)]);
     let mut budget = family_budget(0);
-    assert!(heads(&source, &mut budget).is_empty());
+    assert_eq!(
+        heads(&source, &mut budget),
+        [] as [Vec<zetesis_core::Value>; 0]
+    );
     assert_eq!(budget.usage().templates, 0);
     assert_eq!(budget.usage().values, 100);
     assert_eq!(budget.usage().scalar_bytes, 0);
@@ -486,7 +489,7 @@ fn formula_admission_keeps_expanded_analysis_and_root_evidence() {
     assert_eq!(admitted.expansion_usage().templates, 4);
     assert_eq!(admitted.expansion_usage().values, 12);
     let first = admitted.formula_origins().first().unwrap();
-    assert!(!first.is_empty());
+    assert_ne!(first.as_slice(), []);
     assert!(
         admitted
             .formula_origins()
@@ -494,7 +497,7 @@ fn formula_admission_keeps_expanded_analysis_and_root_evidence() {
             .all(|origins| origins == first)
     );
     for origins in admitted.formula_origins() {
-        assert!(!origins.is_empty());
+        assert_ne!(origins.as_slice(), []);
         for origin in origins {
             let original = origin.location().expect("parsed fact keeps its source");
             assert_eq!(

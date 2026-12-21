@@ -238,7 +238,10 @@ fn local_choice_frames_do_not_shift_the_normal_rule_mapping() {
     assert_eq!(rules.len(), 2);
     assert_eq!(rules[0].occurrence, 0);
     assert_eq!(rules[0].body, NumericBody::Unsupported);
-    assert!(rules[0].comparisons.is_empty());
+    assert_eq!(
+        rules[0].comparisons,
+        [] as [zetesis_themelios::NumericComparison; 0]
+    );
     assert_ne!(rules[0].site.statement_id(), rules[1].site.statement_id());
     assert_eq!(rules[1].occurrence, 1);
     assert!(!rules[1].normal_head);

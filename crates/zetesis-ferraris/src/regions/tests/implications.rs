@@ -238,7 +238,7 @@ fn implication_parent_keeps_two_charged_visits() {
                 events.push((1, true));
             }
             assert_eq!(lists.common.nodes, events);
-            assert!(lists.common.heads.is_empty());
+            assert_eq!(lists.common.heads, [] as [usize; 0]);
             assert!(lists.common.pending.iter().all(|word| *word == 0));
             assert_eq!(quota.calls, (limit + 1).min(2));
         }
@@ -296,7 +296,7 @@ fn implication_events_preserve_frozen_boundaries() {
                     vec![(2, true)]
                 }
             );
-            assert!(lists.common.heads.is_empty());
+            assert_eq!(lists.common.heads, [] as [usize; 0]);
             assert!(lists.common.pending.iter().all(|word| *word == 0));
         }
     }

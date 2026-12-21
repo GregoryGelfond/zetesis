@@ -28,7 +28,7 @@ fn quiet_information_never_touches_the_writer() {
             work: 8,
         })
         .unwrap();
-    assert!(writer.bytes().is_empty());
+    assert_eq!(writer.bytes(), [] as [u8; 0]);
 }
 
 #[test]

@@ -57,7 +57,10 @@ fn part_refusals_are_unlocated_through_both_doors() {
     for door in [Door::Program(&program), Door::Parsed(&source)] {
         let fault = Solver::default().lower(door).unwrap_err();
         assert!(matches!(fault.refused(), Refused::Part(_)));
-        assert!(fault.diagnostics().is_empty());
+        assert_eq!(
+            fault.diagnostics(),
+            [] as [zetesis_themelios::base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 
@@ -113,5 +116,8 @@ fn a_constructed_script_refusal_invents_no_location() {
     assert_eq!(fault.locus(), Locus::Program);
     assert!(matches!(fault.refused(), Refused::Statement(statement)
         if statement.get() == &Statement::from(script)));
-    assert!(fault.diagnostics().is_empty());
+    assert_eq!(
+        fault.diagnostics(),
+        [] as [zetesis_themelios::base::diagnostic::Diagnostic; 0]
+    );
 }

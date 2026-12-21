@@ -39,7 +39,7 @@ impl SlateId {
     #[must_use]
     pub fn first(theory: &Theory) -> Option<Self> {
         let stream = STREAMS
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
                 next.checked_add(1)
             })
             .ok()?;

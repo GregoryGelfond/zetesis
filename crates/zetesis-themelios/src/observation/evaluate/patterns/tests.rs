@@ -319,7 +319,7 @@ fn generated_capture_refuses_before_binding_an_unfunded_slot() {
         }
     ));
     assert!(!binding.is_bound(0));
-    assert!(undo.is_empty());
+    assert_eq!(undo, [] as [usize; 0]);
     assert_eq!(context.work.local_bytes, 0);
 }
 

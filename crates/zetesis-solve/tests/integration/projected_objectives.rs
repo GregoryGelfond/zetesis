@@ -184,7 +184,10 @@ fn projected_preparation_preserves_every_optimal_tie() {
             assert_eq!(answer.score().unwrap().costs(), [(0, 1)]);
             assert!(actual.insert(answer.interpretation().clone()));
         }
-        assert!(observations.projected.is_empty());
+        assert_eq!(
+            observations.projected,
+            [] as [zetesis_themelios::objective_bound::ObjectiveReadSetError; 0]
+        );
         assert_eq!(observations.legacy, 0);
         assert_eq!(actual, expected);
         let outcome = session.outcome().unwrap();
@@ -329,7 +332,10 @@ fn sparse_choice_bounds_preserve_every_optimal_tie() {
             assert_eq!(answer.score().unwrap().costs(), [(0, 1)]);
             assert!(actual.insert(answer.interpretation().clone()));
         }
-        assert!(observations.refusals.projected.is_empty());
+        assert_eq!(
+            observations.refusals.projected,
+            [] as [zetesis_themelios::objective_bound::ObjectiveReadSetError; 0]
+        );
         assert_eq!(observations.refusals.legacy, 0);
         assert_eq!(observations.choice_refusals, 0);
         assert!(observations.installed > 0);

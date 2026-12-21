@@ -48,7 +48,7 @@ fn counted_rules_keep_unequal_element_multiplicities() {
 fn raising_preserves_the_original_program_parts() {
     let source = source("1{#true}1. #program step(t). 1{#false}1. #program base. 1{#true;#true}1.");
     let parsed = parse(&source, Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let actual = raise(&parsed, &mut metadata::Builder::default()).unwrap();
     let expected = raise_program(&parsed).into_program();
     assert_eq!(actual, expected);
@@ -60,7 +60,7 @@ fn raising_preserves_the_original_program_parts() {
 fn metadata_matches_collection_from_the_program() {
     let source = source("#show z/0. #defined a/0. 1{#true}1. #show. #show z/0. #show 7.");
     let parsed = parse(&source, Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let mut actual = metadata::Builder::default();
     let program = raise(&parsed, &mut actual).unwrap();
     let mut expected = metadata::Builder::default();
@@ -75,9 +75,9 @@ fn metadata_matches_collection_from_the_program() {
 fn raise_diagnostics_precede_metadata_admission() {
     let source = source("#show z/0. 1{#true}1. p(2147483648).");
     let parsed = parse(&source, Dialect::Clingo);
-    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(parsed.diagnostics(), []);
     let expected = raise_program(&parsed).diagnostics().to_vec();
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [themelios_program::raise::LowerError; 0]);
     let mut metadata = metadata::Builder::default();
     let error = raise(&parsed, &mut metadata).unwrap_err();
     let FormulaFailure::Expansion(ExpansionFailure::Admission(AdmissionFailure::Raise(actual))) =

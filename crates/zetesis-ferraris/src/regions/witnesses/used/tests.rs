@@ -78,7 +78,7 @@ fn reset_charges_only_pending_work_and_preserves_marks() {
     assert_eq!(scratch.generation, 4);
     assert!(scratch.stack.is_empty() && scratch.frames.is_empty());
     assert!(scratch.leaves.is_empty() && scratch.candidates.is_empty());
-    assert!(scratch.dirty.is_empty());
+    assert_eq!(scratch.dirty, [] as [usize; 0]);
     assert_eq!(&*scratch.pending, &[0]);
     // One truncation for each of the five nonempty queues, then one pending
     // word; entries are plain data, so a queue clears in one operation.

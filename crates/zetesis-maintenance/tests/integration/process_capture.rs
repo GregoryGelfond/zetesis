@@ -13,7 +13,7 @@ fn arguments_remain_literal() {
         .bounded_output();
     assert!(result.status.success());
     assert_eq!(result.stdout, argument.as_bytes());
-    assert!(result.stderr.is_empty());
+    assert_eq!(result.stderr, [] as [u8; 0]);
 }
 
 #[test]
@@ -34,7 +34,7 @@ fn environment_removals_are_preserved() {
         .env_remove("PATH")
         .bounded_output();
     assert_eq!(result.status.code(), Some(1));
-    assert!(result.stdout.is_empty());
+    assert_eq!(result.stdout, [] as [u8; 0]);
 }
 
 #[test]

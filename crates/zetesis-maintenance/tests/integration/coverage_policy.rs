@@ -316,7 +316,7 @@ fn metadata_over(
         filter: coverage::SUPPORT_SOURCES,
         physical,
         observation: Observation {
-            rustc: "rustc 1.97.1\nhost: fixture\nLLVM version: 22.1.6",
+            rustc: "rustc 1.100.1\nhost: fixture\nLLVM version: 22.1.6",
             cargo_llvm_cov,
             llvm_cov: tool,
             llvm_profdata: tool,
@@ -339,7 +339,7 @@ fn metadata_refuses_a_filter_other_than_the_support_sources() {
             filter,
             physical: None,
             observation: Observation {
-                rustc: "rustc 1.97.1\nhost: fixture\nLLVM version: 22.1.6",
+                rustc: "rustc 1.100.1\nhost: fixture\nLLVM version: 22.1.6",
                 cargo_llvm_cov: "cargo-llvm-cov 0.8.7",
                 llvm_cov: tool,
                 llvm_profdata: tool,
@@ -351,16 +351,16 @@ fn metadata_refuses_a_filter_other_than_the_support_sources() {
 
 #[test]
 fn llvm_version_requires_the_pinned_build() {
-    for version in ["22.1.6", "22.1.6-rust-1.97.1-stable"] {
+    for version in ["22.1.6", "22.1.6-rust-1.100.1-stable"] {
         metadata(&format!("LLVM version {version}"), false).unwrap();
     }
     for version in [
         "22.1.5",
-        "22.1.5-rust-1.97.1-stable",
+        "22.1.5-rust-1.100.1-stable",
         "22.1.6-rust-1.96.0-stable",
-        "22.1.6-rust-1.97.1-nightly",
+        "22.1.6-rust-1.100.1-nightly",
         "22.1.6-custom",
-        "22.1.6-rust-1.97.1-stable-extra",
+        "22.1.6-rust-1.100.1-stable-extra",
         "22.1.6 trailing text",
     ] {
         assert!(metadata(&format!("LLVM version {version}"), false).is_err());

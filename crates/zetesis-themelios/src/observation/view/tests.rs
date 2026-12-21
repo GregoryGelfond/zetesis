@@ -19,7 +19,7 @@ fn work_refusal_preserves_the_complete_accepted_prefix() {
     cancellation.cancel();
     assert_eq!(buffer.step(1), Err(ViewError::Stopped(Stop::Cancelled)));
     assert_eq!(buffer.work, u64::MAX);
-    assert!(buffer.text.is_empty());
+    assert_eq!(buffer.text, "");
 }
 
 #[test]
@@ -35,11 +35,11 @@ fn byte_refusal_retains_encoding_work_before_any_output() {
     );
     assert_eq!(buffer.text("a"), Err(ViewError::Bytes));
     assert_eq!(buffer.work, 2);
-    assert!(buffer.text.is_empty());
+    assert_eq!(buffer.text, "");
     assert_eq!(buffer.text.capacity(), 0);
     assert_eq!(buffer.text("a"), Err(ViewError::Work));
     assert_eq!(buffer.work, 2);
-    assert!(buffer.text.is_empty());
+    assert_eq!(buffer.text, "");
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn symbol_depth_refusal_retains_only_the_opening_prefix() {
         refused.symbol(&super::Symbol::Infimum),
         Err(ViewError::Work)
     );
-    assert!(refused.text.is_empty());
+    assert_eq!(refused.text, "");
     assert_eq!(refused.work, 0);
 }
 

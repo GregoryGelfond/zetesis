@@ -354,7 +354,10 @@ fn bundle_origins_do_not_multiply_activity() {
             vec![]
         };
         assert_eq!(complete, expected, "{rule}");
-        assert!(!admitted.formula_origins().is_empty());
+        assert_ne!(
+            admitted.formula_origins(),
+            [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+        );
         let sources: std::collections::BTreeSet<_> = admitted
             .formula_origins()
             .iter()

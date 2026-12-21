@@ -324,7 +324,7 @@ fn opaque_events_after_publication_preserve_completions() {
             .accepted()
         })
         .collect();
-    assert!(!answers.is_empty());
+    assert_ne!(answers, [] as [usize; 0]);
     for region in &endpoints {
         let retained: Vec<_> = answers
             .iter()

@@ -124,7 +124,7 @@ fn prepare(
             assert_eq!(theory.parts().rows().len(), 1);
             assert_eq!(theory.parts().thresholds().len(), row.guards.len());
         }
-        Representation::BooleanDp => assert!(theory.parts().thresholds().is_empty()),
+        Representation::BooleanDp => assert_eq!(theory.parts().thresholds(), []),
     }
     theory
 }

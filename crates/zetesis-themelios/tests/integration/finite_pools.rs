@@ -514,7 +514,10 @@ fn include_origins_survive_duplicate_rules_and_choice_groups() {
             FormulaLimits::default(),
         )
         .unwrap();
-        assert!(!admitted.formula_origins().is_empty());
+        assert_ne!(
+            admitted.formula_origins(),
+            [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+        );
         for origins in admitted.formula_origins() {
             let sources: BTreeSet<_> = origins
                 .iter()
@@ -672,7 +675,10 @@ fn empty_alternatives_never_erase_required_source_safety() {
             matches!(error, FormulaFailure::UnsafeVariable { .. }),
             "{source}: {error}"
         );
-        assert!(!error.diagnostics().is_empty());
+        assert_ne!(
+            error.diagnostics(),
+            [] as [themelios_base::diagnostic::Diagnostic; 0]
+        );
     }
 }
 

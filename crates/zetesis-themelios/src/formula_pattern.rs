@@ -568,7 +568,10 @@ mod tests {
                 resource: ExpansionResource::ScalarBytes, observed, ..
             }) if observed == 2 * size_of::<(usize, TermRef<'_>)>() as u128)
             );
-            assert!(scratch.delta.is_empty());
+            assert_eq!(
+                scratch.delta,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             assert_eq!(scratch.delta.capacity(), 0);
             assert_eq!(incoming, [None, None]);
         });
@@ -633,7 +636,10 @@ mod tests {
                     )
                     .unwrap()
             );
-            assert!(!scratch.delta.is_empty());
+            assert_ne!(
+                scratch.delta,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             let bytes = scratch.lease.bytes();
             let cancellation = zetesis_algebra::Cancellation::default();
             *counters = std::mem::take(counters).with_cancellation(Some(&cancellation));
@@ -654,7 +660,10 @@ mod tests {
                     ..
                 }
             ));
-            assert!(scratch.delta.is_empty());
+            assert_eq!(
+                scratch.delta,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             assert_eq!(
                 scratch.lease.bytes(),
                 bytes,
@@ -705,7 +714,10 @@ mod tests {
                     ..
                 }
             ));
-            assert!(scratch.delta.is_empty());
+            assert_eq!(
+                scratch.delta,
+                [] as [(usize, zetesis_core::catalog::TermRef<'_>); 0]
+            );
             assert_eq!(scratch.delta.capacity(), 0);
             assert!(
                 scratch

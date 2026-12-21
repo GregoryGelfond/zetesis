@@ -25,7 +25,7 @@ const SOURCE: &str = include_str!("../fixtures/program-admission.lp");
 fn raised(text: &str) -> Program {
     let parsed = ParsedSource::new(text.into(), AdmissionOptions::default()).unwrap();
     let raised = raise(parsed.parsed());
-    assert!(raised.diagnostics().is_empty());
+    assert_eq!(raised.diagnostics(), []);
     raised.into_program()
 }
 
@@ -289,7 +289,10 @@ fn constructed_failures_need_no_source_location() {
         [&Origin::Constructed]
     );
     assert!(error.site().unwrap().location().is_none());
-    assert!(error.diagnostics().is_empty());
+    assert_eq!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

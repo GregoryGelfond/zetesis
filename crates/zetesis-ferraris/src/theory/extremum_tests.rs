@@ -103,7 +103,7 @@ fn endpoint_and_empty_families_still_validate_every_child() {
                 .unwrap_err(),
             AdmissionError::Edge
         );
-        assert!(transaction.parts().rows().is_empty());
+        assert_eq!(transaction.parts().rows(), []);
     }
 }
 
@@ -274,7 +274,7 @@ fn ordinal_occurrence_refusal_keeps_every_arena() {
         AdmissionError::Limit
     );
     assert_eq!(transaction.appended_payload_bytes(), before);
-    assert!(transaction.parts().extremum_cuts().is_empty());
+    assert_eq!(transaction.parts().extremum_cuts(), []);
 }
 
 #[test]
@@ -468,7 +468,10 @@ fn cut_rollback_restores_numeric_validation_evidence() {
     }
     assert_eq!(parts.pending_numeric_validation_work(), pending);
     assert_eq!(parts.numeric.rows.len(), 1);
-    assert!(parts.numeric.cuts.is_empty());
+    assert_eq!(
+        parts.numeric.cuts,
+        [] as [crate::theory::numeric::ExtremumCutDescriptor; 0]
+    );
 }
 
 #[test]

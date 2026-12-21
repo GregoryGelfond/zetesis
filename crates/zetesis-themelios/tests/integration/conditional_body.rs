@@ -38,7 +38,10 @@ fn cases() -> Vec<Json> {
 }
 
 fn refusal(error: &FormulaFailure, expected: &str) {
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
     assert!(
         error
             .diagnostics()

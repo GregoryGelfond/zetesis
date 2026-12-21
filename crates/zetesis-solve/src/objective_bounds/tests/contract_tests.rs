@@ -107,7 +107,10 @@ fn equal_atom_counts_do_not_authorize_a_bound_from_a_different_theory() {
     assert!(preparation.plan().is_some());
     assert_eq!(original.theory().nodes(), nodes);
     assert_eq!(observations.mismatches, 1);
-    assert!(observations.restrictions.is_empty());
+    assert_eq!(
+        observations.restrictions,
+        [] as [zetesis_stable::Incomplete; 0]
+    );
     let previous = observations.clone();
     bounds
         .improve(

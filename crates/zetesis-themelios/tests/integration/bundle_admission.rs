@@ -54,7 +54,7 @@ fn base_sections_preserve_included_rules() {
     let admitted = bundle_fixtures::admit(&fixture).unwrap();
     assert_eq!(bundle_answer_sets(&admitted), explicit("p. q. r."));
     for origins in admitted.formula_origins() {
-        assert!(!origins.is_empty());
+        assert_ne!(origins.as_slice(), []);
         for site in origins {
             let location = site.location().unwrap();
             let text = admitted
@@ -187,7 +187,10 @@ fn lexical_aliases_preserve_the_native_refusal_contract() {
         }
         other => panic!("expected alias refusal: {other}"),
     }
-    assert!(!error.diagnostics().is_empty());
+    assert_ne!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[cfg(unix)]

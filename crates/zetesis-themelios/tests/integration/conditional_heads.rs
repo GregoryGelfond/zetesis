@@ -125,9 +125,12 @@ fn original_occurrences_keep_their_source() {
     let source = "{q}.a:q;b.";
     let admitted = formula(source);
     assert_eq!(admitted.source().expect("source input").text(), source);
-    assert!(!admitted.formula_origins().is_empty());
+    assert_ne!(
+        admitted.formula_origins(),
+        [] as [Vec<zetesis_themelios::ProgramSite>; 0]
+    );
     for origins in admitted.formula_origins() {
-        assert!(!origins.is_empty());
+        assert_ne!(origins.as_slice(), []);
         for origin in origins {
             assert!(
                 admitted

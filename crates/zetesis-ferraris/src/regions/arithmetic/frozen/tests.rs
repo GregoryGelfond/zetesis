@@ -1050,7 +1050,7 @@ fn a_guard_cut_at_the_root_needs_no_probe() {
     assert_eq!(attempt.statistics.guards, 1);
     assert_eq!(attempt.statistics.probes, 4);
     assert_eq!(attempt.statistics.saturation_units, 0);
-    assert!(preparation.units().is_empty());
+    assert_eq!(preparation.units(), [] as [usize; 0]);
     assert_eq!(attempt.statistics.parity.rows, 1);
     // Only the four pattern probes that run are leased: no unit probe for a
     // guard the root already cuts, none for the patterns its clauses forbid.

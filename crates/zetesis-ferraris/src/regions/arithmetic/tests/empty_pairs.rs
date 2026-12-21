@@ -264,7 +264,7 @@ fn empty_and_nonempty_pair_owners_release_their_exact_storage() {
         if let Some(index) = &index {
             assert_eq!(index[0], [1]);
             assert_eq!(index[1], [0]);
-            assert!(index[2].is_empty());
+            assert_eq!(index[2], [] as [usize; 0]);
         } else {
             assert_eq!(storage.bytes(), size_of::<Option<Adjacency>>() as u128);
         }

@@ -481,7 +481,7 @@ fn connected_order_preserves_undefined_division() {
     for permutation in [None, Some(&[0, 1, 2][..])] {
         let run = execute(&mut fixture, &literals, 3, permutation);
         assert!(run.declines > 0);
-        assert!(run.result.unwrap().is_empty());
+        assert_eq!(run.result.unwrap(), [] as [Vec<i32>; 0]);
         assert!(run.omitted);
     }
 }

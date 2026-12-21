@@ -107,7 +107,7 @@ fn a_classically_negated_atom_is_shown_negative() {
 #[test]
 fn an_inconsistent_program_has_the_empty_family() {
     let family = collect("a. :- a.", AnswerSelection::All, ShownLimits::default()).unwrap();
-    assert!(family.answer_sets().is_empty());
+    assert_eq!(family.answer_sets(), []);
     assert!(family.displays().is_empty());
 }
 

@@ -160,7 +160,13 @@ fn native_theory(bound: i128) -> Theory {
 
 fn physical_truth(words: &[u32], count: u32, atoms: usize, frozen: Option<&[bool]>) -> Vec<bool> {
     let mut values = Vec::new();
-    for (index, node) in words.chunks_exact(4).take(count as usize).enumerate() {
+    for (index, node) in words
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .take(count as usize)
+        .enumerate()
+    {
         let value = match node[0] {
             0 => false,
             1 => atoms & (1 << node[1]) != 0,
@@ -400,7 +406,7 @@ fn ordinal_packing_rejects_unadmitted_output_capacity() {
             .kind(),
         GpuErrorKind::Capacity
     );
-    assert!(words.is_empty());
+    assert_eq!(words, [] as [u32; 0]);
 }
 
 #[test]
@@ -423,7 +429,7 @@ fn ordinal_shape_scan_and_packing_preserve_cancellation() {
             .interruption(),
         Some(zetesis_algebra::Stop::Cancelled)
     );
-    assert!(words.is_empty());
+    assert_eq!(words, [] as [u32; 0]);
 }
 
 // A mathematical reading of the wire, independent of the shader's limb

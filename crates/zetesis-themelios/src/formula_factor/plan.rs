@@ -438,7 +438,7 @@ fn copy_expression(
     rule: &RuleIr,
     expression: &Expression,
 ) -> Result<Expression, FormulaFailure> {
-    let (limits, counters) = (builder.limits, &mut builder.counters);
+    let (limits, counters) = (builder.limits, &mut *builder.counters);
     expression.copy(
         || counters.work(limits, rule.location),
         builder.budget,
@@ -488,7 +488,7 @@ fn copy_literal(
             )
         }
         LiteralIr::Compare(comparison) | LiteralIr::ArgumentCheck(comparison) => {
-            let (limits, counters) = (builder.limits, &mut builder.counters);
+            let (limits, counters) = (builder.limits, &mut *builder.counters);
             let comparison = comparison.copy(
                 || counters.work(limits, rule.location),
                 builder.budget,

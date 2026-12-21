@@ -31,7 +31,7 @@ fn complete_small_fixtures_preserve_the_larger_safe_sample() {
     f.join(Some(0), vec![], 4096).unwrap();
     assert_eq!(f.records.len(), 2);
     f.join(Some(1), vec![], 4096).unwrap();
-    assert!(f.records.is_empty());
+    assert_eq!(f.records, [] as [i32; 0]);
     f.join(Some(5), vec![1; 5], 4096).unwrap();
     assert_eq!((f.seen, f.records.len()), (Some(178), 0));
 }
@@ -45,7 +45,7 @@ fn overflow_loses_only_the_unrepresentable_population() {
         batches.join(Some(1), vec![batch], 10).unwrap();
     }
     assert_eq!(worlds.seen, None);
-    assert!(worlds.records.is_empty());
+    assert_eq!(worlds.records, [] as [i32; 0]);
     assert_eq!(batches.seen, Some(3));
     assert_eq!(batches.records, [9, 0, 1]);
 }

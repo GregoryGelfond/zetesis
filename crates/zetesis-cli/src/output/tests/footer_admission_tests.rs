@@ -47,7 +47,7 @@ fn checked_footer(outcome: &PublicationOutcome) -> serde_json::Value {
 fn checked_footer_records(outcome: &PublicationOutcome, records: &[u8]) -> serde_json::Value {
     let expected_prefix = [PREFIX, records].concat();
     let expected = summary(&Ok(progress(outcome)), FIXTURE_BYTES).unwrap();
-    assert!(!expected.is_empty());
+    assert_ne!(expected, [] as [u8; 0]);
     for maximum in 0..expected.len() {
         let mut sink = Vec::new();
         let mut document = Document::new(&mut sink, true).unwrap();

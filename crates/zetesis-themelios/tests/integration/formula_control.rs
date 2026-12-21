@@ -186,7 +186,10 @@ fn assert_stopped(error: &FormulaFailure, program: &Arc<Program>, reason: Stop) 
         panic!("a stopped canonical operation retains its original owner");
     };
     assert!(Arc::ptr_eq(retained, program));
-    assert!(error.diagnostics().is_empty());
+    assert_eq!(
+        error.diagnostics(),
+        [] as [themelios_base::diagnostic::Diagnostic; 0]
+    );
 }
 
 #[test]

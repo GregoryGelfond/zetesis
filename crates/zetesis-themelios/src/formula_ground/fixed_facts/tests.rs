@@ -290,7 +290,7 @@ fn stopped_fact_collection_publishes_no_formula() {
             })
         ));
         assert!(builder.nodes.view().is_empty());
-        assert!(builder.roots.is_empty());
+        assert_eq!(builder.roots, [] as [usize; 0]);
         assert_eq!(builder.catalog.len(), 0);
     });
 }
