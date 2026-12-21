@@ -283,15 +283,14 @@ fn metal_selection_refuses_vulkan_substitution() {
     }
 }
 
-/// The release `text` names.
-fn release(text: &str) -> Release {
-    text.parse()
-        .unwrap_or_else(|error| panic!("{text:?}: {error}"))
+/// The floor that `text`, a floor file's content, holds; a release alone is
+/// one.
+fn floor_of(text: &str) -> Release {
+    parse_floor_file(text).unwrap_or_else(|error| panic!("{text:?}: {error}"))
 }
 
 fn committed_floor() -> Release {
-    parse_floor_file(CARGO_LLVM_COV_FLOOR)
-        .unwrap_or_else(|error| panic!("{CARGO_LLVM_COV_FLOOR:?}: {error}"))
+    floor_of(CARGO_LLVM_COV_FLOOR)
 }
 
 /// The banner of the committed floor's own release.
@@ -545,7 +544,7 @@ fn unknown_test_boundaries_cannot_hide_missing_outcomes() {
 /// The metadata under cargo-llvm-cov's `floor` of a run whose
 /// `cargo llvm-cov --version` printed `banner`.
 fn admission(floor: &str, banner: &str) -> Result<serde_json::Value, zetesis_maintenance::Error> {
-    metadata_under(release(floor), "LLVM version 22.1.6", None, banner)
+    metadata_under(floor_of(floor), "LLVM version 22.1.6", None, banner)
 }
 
 /// The metadata under cargo-llvm-cov's `floor` refused `banner` by that floor,
@@ -705,23 +704,28 @@ fn installed_release(text: &str, prefix: &str, suffix: &str) -> Release {
         .filter_map(|line| line.trim().strip_prefix(prefix)?.strip_suffix(suffix))
         .collect();
     assert_eq!(found.len(), 1, "{prefix}RELEASE{suffix}: {found:?}");
-    release(found[0])
+    found[0]
+        .parse()
+        .unwrap_or_else(|error| panic!("{prefix}{}{suffix}: {error}", found[0]))
 }
 
+/// The workflow and the tool setup guide each install one release.
 #[test]
-fn the_workflow_installs_a_cargo_llvm_cov_the_floor_admits() {
-    let installed = installed_release(WORKFLOW, "tool: cargo-llvm-cov@", "");
-    assert!(committed_floor().admits(installed), "{installed}");
-}
-
-#[test]
-fn the_tool_setup_installs_a_cargo_llvm_cov_the_floor_admits() {
-    let installed = installed_release(
-        GUIDE,
-        "cargo +1.100.1 install --locked --version '=",
-        "' cargo-llvm-cov",
-    );
-    assert!(committed_floor().admits(installed), "{installed}");
+fn each_install_of_cargo_llvm_cov_is_of_a_release_the_floor_admits() {
+    for (text, prefix, suffix) in [
+        (WORKFLOW, "tool: cargo-llvm-cov@", ""),
+        (
+            GUIDE,
+            "cargo +1.100.1 install --locked --version '=",
+            "' cargo-llvm-cov",
+        ),
+    ] {
+        let installed = installed_release(text, prefix, suffix);
+        assert!(
+            committed_floor().admits(installed),
+            "{prefix}{installed}{suffix}"
+        );
+    }
 }
 
 #[test]

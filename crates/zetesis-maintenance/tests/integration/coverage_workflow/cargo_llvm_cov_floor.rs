@@ -40,6 +40,12 @@ fn assert_refused(fixture: &Fixture, result: &Output, refusal: &str) {
     fixture.assert_preflight_failure(result);
 }
 
+/// The gate under `floor` refused cargo-llvm-cov `release`, naming both.
+fn assert_release_refused(floor: &str, release: &str) {
+    let (fixture, result) = gate(floor, &format!("cargo-llvm-cov {release}"));
+    assert_refused(&fixture, &result, &release_refusal(floor, release));
+}
+
 /// The gate's refusal under `floor` of cargo-llvm-cov reporting `release`.
 fn release_refusal(floor: &str, release: &str) -> String {
     let major = floor.split('.').next().unwrap();
@@ -70,16 +76,14 @@ fn a_coverage_run_records_the_cargo_llvm_cov_it_ran() {
 
 #[test]
 fn the_coverage_gate_refuses_a_cargo_llvm_cov_before_its_floor() {
-    let (fixture, result) = gate("0.8.7", "cargo-llvm-cov 0.8.6");
-    assert_refused(&fixture, &result, &release_refusal("0.8.7", "0.8.6"));
+    assert_release_refused("0.8.7", "0.8.6");
 }
 
 /// A gate that kept a release of its own would admit the floor of the
 /// committed file here.
 #[test]
 fn the_coverage_gate_reads_its_floor_from_the_floor_file() {
-    let (fixture, result) = gate("0.8.8", "cargo-llvm-cov 0.8.7");
-    assert_refused(&fixture, &result, &release_refusal("0.8.8", "0.8.7"));
+    assert_release_refused("0.8.8", "0.8.7");
 }
 
 /// The policy tests read the floor file by the same rule.
