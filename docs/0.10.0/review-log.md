@@ -1273,4 +1273,14 @@ Review counts for this branch: 368 caught, 3 slipped so far.
 - Open: the oracle gate's shell reads `validation/elenctic-version` whole
   and shows it whole in a refusal.
 
+## 37. Term order in the columnar join
+
+- Branch `perf/clingo6-lessons/wp-12-join-order`: support completion's
+  columnar join decides `<`, `<=`, `>` and `>=` in term order, where it
+  used storage order.
+- One review, of `d6912a546`: no finding.
+- The defect is in code of 2026-11-20, older than this log, so it is
+  not counted as a slip. A census of the concepts that zetesis and
+  themelios both hold found it.
+
 Review counts for this branch: 381 caught, 3 slipped so far.

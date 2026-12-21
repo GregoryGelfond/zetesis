@@ -34,6 +34,25 @@ and `main` that are not part of a work package.
   ([0008](../rulings/0008-preserve-0.9.0.md)).
 - The changelog lists the fix under 0.10.0.
 
+## A second wrong answer of 0.9.0 is fixed here
+
+- 0.9.0 and `main` compare two values in the catalog's storage
+  order, not in term order, where a rule reads its own head
+  predicate, its body otherwise holds only positive atoms with
+  variable arguments, and `<`, `<=`, `>` or `>=` relates two
+  variables. The orders differ only when neither value is a number,
+  `#inf` or `#sup`.
+  `edge(a,b). edge(b,"s"). reach(X,Y) :- edge(X,Y).
+  reach(X,Z) :- reach(X,Y), edge(Y,Z), X < Z.` loses `reach(a,"s")`,
+  which clingo 5.8.3 derives.
+- The fault is in code of 2026-11-20 (`d5ef744a8`), an ancestor of
+  `v0.9.0` and not of `v0.8.0`.
+- The fix is on the 0.10.0 line (`d6912a546`), and the changelog
+  lists it under 0.10.0. The 0.9.0 release is untouched
+  ([0008](../rulings/0008-preserve-0.9.0.md)). No 0.9.1 is planned
+  for it; that follows the direction given for the first fault and
+  is not yet confirmed for this one.
+
 ## A remainder by -1 has the value 0
 
 - 0.9.0 and `main` refuse `X \ Y` at the least 32-bit integer and
