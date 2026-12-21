@@ -59,25 +59,28 @@ impl FromStr for Release {
     type Err = ParseReleaseError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        let numbers: Option<Vec<u64>> = text.split('.').map(number).collect();
-        match numbers.as_deref() {
-            Some(&[major, minor, patch]) => Ok(Self {
-                major,
-                minor,
-                patch,
+        // Splitting stops at a fourth piece, which refuses the text: nothing
+        // after it is split or kept.
+        let mut numerals = text.split('.');
+        let mut next = || numerals.next().map(number);
+        match (next(), next(), next(), next()) {
+            (Some(major), Some(minor), Some(patch), None) => Ok(Self {
+                major: major?,
+                minor: minor?,
+                patch: patch?,
             }),
             _ => Err(ParseReleaseError),
         }
     }
 }
 
-/// The value of a numeral of at most [`DIGITS`] decimal digits, or `None` for
-/// other text, including a sign, which `u64`'s own parser accepts.
-fn number(numeral: &str) -> Option<u64> {
+/// The value of a numeral of at most [`DIGITS`] decimal digits; other text,
+/// including a sign, which `u64`'s own parser accepts, is refused.
+fn number(numeral: &str) -> Result<u64, ParseReleaseError> {
     if numeral.len() <= DIGITS && numeral.bytes().all(|byte| byte.is_ascii_digit()) {
-        numeral.parse().ok()
+        numeral.parse().map_err(|_| ParseReleaseError)
     } else {
-        None
+        Err(ParseReleaseError)
     }
 }
 
