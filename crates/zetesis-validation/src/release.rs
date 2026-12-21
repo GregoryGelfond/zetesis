@@ -82,8 +82,10 @@ fn number(numeral: &str) -> Option<u64> {
 }
 
 /// The floor that `text`, the content of a floor file such as
-/// `validation/elenctic-version`, holds: one release, followed by at most one
-/// newline. The oracle gate reads elenctic's floor file by the same rule.
+/// `validation/cargo-llvm-cov-version`, holds: one release, followed by at
+/// most one newline. The coverage gate and the elenctic contract test read
+/// their floor files with this function; the oracle gate's shell reads
+/// `validation/elenctic-version` by the same rule.
 ///
 /// # Errors
 ///

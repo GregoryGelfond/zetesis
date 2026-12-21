@@ -2,6 +2,7 @@
 use crate::support::git::git;
 use crate::support::process as subprocess;
 use subprocess::Command;
+mod cargo_llvm_cov_floor;
 mod elenctic_floor;
 mod fixture;
 use fixture::{BACKENDS, Fixture, groups_of, table_path, vulkan_groups};

@@ -2,9 +2,12 @@
 use std::{fmt::Write as _, path::Path};
 use zetesis_backend::GpuApi;
 use zetesis_maintenance::coverage::{self, Floor, Metadata, Mode, Observation, Physical, Tool};
+use zetesis_validation::release::{Release, parse_floor_file};
 
 const TABLE: &str = include_str!("../../src/coverage/physical-selection.txt");
 const VULKAN_TABLE: &str = include_str!("../../src/coverage/physical-selection-vulkan.txt");
+/// cargo-llvm-cov's committed floor, which admits the release it names.
+const CARGO_LLVM_COV_FLOOR: &str = include_str!("../../../../validation/cargo-llvm-cov-version");
 fn output(tests: &[String], library: bool) -> String {
     let mut value = String::new();
     for test in tests {
@@ -280,11 +283,27 @@ fn metal_selection_refuses_vulkan_substitution() {
     }
 }
 
+/// The release `text` names.
+fn release(text: &str) -> Release {
+    text.parse()
+        .unwrap_or_else(|error| panic!("{text:?}: {error}"))
+}
+
+fn committed_floor() -> Release {
+    parse_floor_file(CARGO_LLVM_COV_FLOOR)
+        .unwrap_or_else(|error| panic!("{CARGO_LLVM_COV_FLOOR:?}: {error}"))
+}
+
+/// The banner of the committed floor's own release.
+fn floor_banner() -> String {
+    format!("cargo-llvm-cov {}", committed_floor())
+}
+
 fn metadata(
     version: &str,
     physical: bool,
 ) -> Result<serde_json::Value, zetesis_maintenance::Error> {
-    metadata_with_cargo(version, physical, "cargo-llvm-cov 0.8.7")
+    metadata_with_cargo(version, physical, &floor_banner())
 }
 
 fn metadata_with_cargo(
@@ -304,6 +323,17 @@ fn metadata_over(
     physical: Option<Physical<'_>>,
     cargo_llvm_cov: &str,
 ) -> Result<serde_json::Value, zetesis_maintenance::Error> {
+    metadata_under(committed_floor(), version, physical, cargo_llvm_cov)
+}
+
+/// The metadata under cargo-llvm-cov's `floor` of a run that observed
+/// `cargo_llvm_cov`.
+fn metadata_under(
+    cargo_llvm_cov_floor: Release,
+    version: &str,
+    physical: Option<Physical<'_>>,
+    cargo_llvm_cov: &str,
+) -> Result<serde_json::Value, zetesis_maintenance::Error> {
     let digest = "a".repeat(64);
     let tool = Tool {
         path: Path::new("/fixture/llvm"),
@@ -315,6 +345,7 @@ fn metadata_over(
         floor: "91",
         filter: coverage::SUPPORT_SOURCES,
         physical,
+        cargo_llvm_cov_floor,
         observation: Observation {
             rustc: "rustc 1.100.1\nhost: fixture\nLLVM version: 22.1.6",
             cargo_llvm_cov,
@@ -332,15 +363,17 @@ fn metadata_refuses_a_filter_other_than_the_support_sources() {
         sha256: &digest,
         version: "LLVM version 22.1.6",
     };
+    let banner = floor_banner();
     for filter in ["", "/crates/zetesis-test-support/", "/crates/"] {
         let refused = coverage::metadata(Metadata {
             mode: Mode::Gate,
             floor: "91",
             filter,
             physical: None,
+            cargo_llvm_cov_floor: committed_floor(),
             observation: Observation {
                 rustc: "rustc 1.100.1\nhost: fixture\nLLVM version: 22.1.6",
-                cargo_llvm_cov: "cargo-llvm-cov 0.8.7",
+                cargo_llvm_cov: &banner,
                 llvm_cov: tool,
                 llvm_profdata: tool,
             },
@@ -509,20 +542,109 @@ fn unknown_test_boundaries_cannot_hide_missing_outcomes() {
     assert!(coverage::physical_result(&output, &group).is_err());
 }
 
-#[test]
-fn coverage_version_requires_a_current_observation() {
-    for observation in [
-        "",
-        "0.8.7",
-        "cargo-llvm-cov 0.9.1",
-        "cargo-llvm-cov 0.8.7\nextra",
-    ] {
-        assert!(metadata_with_cargo("LLVM version 22.1.6", false, observation).is_err());
+/// The metadata under cargo-llvm-cov's `floor` of a run whose
+/// `cargo llvm-cov --version` printed `banner`.
+fn admission(floor: &str, banner: &str) -> Result<serde_json::Value, zetesis_maintenance::Error> {
+    metadata_under(release(floor), "LLVM version 22.1.6", None, banner)
+}
+
+/// The metadata under cargo-llvm-cov's `floor` refused `banner` by that floor,
+/// not by another of its checks.
+fn assert_refused(floor: &str, banner: &str) {
+    match admission(floor, banner) {
+        Ok(_) => panic!("floor {floor} admitted {banner:?}"),
+        Err(error) => assert!(
+            error
+                .to_string()
+                .starts_with("coverage requires cargo-llvm-cov "),
+            "floor {floor}, banner {banner:?}: {error}"
+        ),
     }
-    let record =
-        metadata_with_cargo("LLVM version 22.1.6", false, "cargo-llvm-cov 0.8.7\n").unwrap();
-    assert_eq!(record["cargo_llvm_cov"], "0.8.7");
-    assert_eq!(record["cargo_llvm_cov_observation"], "cargo-llvm-cov 0.8.7");
+}
+
+/// The floor itself, a later patch and a later minor release are admitted.
+#[test]
+fn a_cargo_llvm_cov_floor_admits_a_release_at_or_after_it() {
+    for found in ["0.8.7", "0.8.8", "0.9.3"] {
+        let banner = format!("cargo-llvm-cov {found}");
+        if let Err(error) = admission("0.8.7", &banner) {
+            panic!("{found}: {error}");
+        }
+    }
+}
+
+/// The last pair shows that the request's floor decides, not a release the
+/// check keeps of its own.
+#[test]
+fn a_cargo_llvm_cov_floor_refuses_an_earlier_release() {
+    for (floor, found) in [("0.8.7", "0.8.6"), ("0.8.7", "0.7.9"), ("0.8.8", "0.8.7")] {
+        assert_refused(floor, &format!("cargo-llvm-cov {found}"));
+    }
+}
+
+/// A later major release may change the populations the reports measure.
+#[test]
+fn a_cargo_llvm_cov_floor_refuses_a_later_major_release() {
+    assert_refused("0.8.7", "cargo-llvm-cov 1.0.0");
+}
+
+#[test]
+fn a_banner_that_names_no_cargo_llvm_cov_release_is_refused() {
+    for banner in [
+        "",
+        "0.9.3",
+        "cargo-llvm-cov",
+        "cargo-llvm-cov 0.9",
+        "cargo-llvm-cov v0.9.3",
+        "cargo-llvm 0.9.3",
+    ] {
+        assert_refused("0.8.7", banner);
+    }
+}
+
+#[test]
+fn a_banner_with_text_after_its_release_is_refused() {
+    for banner in [
+        "cargo-llvm-cov 0.9.3 extra",
+        "cargo-llvm-cov 0.9.3\nextra",
+        "cargo-llvm-cov 0.9.3-beta",
+    ] {
+        assert_refused("0.8.7", banner);
+    }
+}
+
+/// Leading zeros count; without the bound, each would be admitted as 0.9.3.
+#[test]
+fn a_cargo_llvm_cov_number_of_more_than_18_digits_is_refused() {
+    for banner in [
+        "cargo-llvm-cov 0.0000000000000000009.3",
+        "cargo-llvm-cov 0.9.0000000000000000003",
+    ] {
+        assert_refused("0.8.7", banner);
+    }
+}
+
+/// The floor admits more than one release, so the record names the one that
+/// ran, and the default filters as that release defines them.
+#[test]
+fn the_record_names_the_cargo_llvm_cov_release_found() {
+    let record = admission("0.8.7", "cargo-llvm-cov 0.9.3\n").unwrap();
+    assert_eq!(record["cargo_llvm_cov"], "0.9.3");
+    assert_eq!(record["cargo_llvm_cov_observation"], "cargo-llvm-cov 0.9.3");
+    assert_eq!(
+        record["default_filename_filters"],
+        "cargo-llvm-cov 0.9.3 src/report.rs::ignore_filename_regex"
+    );
+}
+
+#[test]
+fn a_cargo_llvm_cov_refusal_names_the_floor_and_the_banner() {
+    let error = admission("0.8.7", "cargo-llvm-cov 0.8.6").unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "coverage requires cargo-llvm-cov 0.8.7 or a later 0.x release; \
+         found \"cargo-llvm-cov 0.8.6\""
+    );
 }
 
 #[test]
@@ -544,12 +666,7 @@ fn a_physical_stage_refuses_another_backends_selection() {
     for (api, table) in [(GpuApi::Metal, VULKAN_TABLE), (GpuApi::Vulkan, TABLE)] {
         let physical = Physical { api, table };
         assert!(
-            metadata_over(
-                "LLVM version 22.1.6",
-                Some(physical),
-                "cargo-llvm-cov 0.8.7"
-            )
-            .is_err(),
+            metadata_over("LLVM version 22.1.6", Some(physical), &floor_banner()).is_err(),
             "{api:?}"
         );
     }
@@ -559,12 +676,7 @@ fn a_physical_stage_refuses_another_backends_selection() {
 fn each_physical_stage_names_its_backend() {
     for (api, table) in [(GpuApi::Metal, TABLE), (GpuApi::Vulkan, VULKAN_TABLE)] {
         let physical = Physical { api, table };
-        let record = metadata_over(
-            "LLVM version 22.1.6",
-            Some(physical),
-            "cargo-llvm-cov 0.8.7",
-        )
-        .unwrap();
+        let record = metadata_over("LLVM version 22.1.6", Some(physical), &floor_banner()).unwrap();
         let label = api.label();
         assert_eq!(record["workspace_execution"], format!("portable+{label}"));
         assert_eq!(
@@ -576,4 +688,57 @@ fn each_physical_stage_names_its_backend() {
         assert!(scope.starts_with(&format!("59 exact {} tests: ", api.name())));
         assert!(scope.contains(&format!("complete CPU/{} answer families", api.name())));
     }
+}
+
+/// The workflow that runs the coverage gate.
+const WORKFLOW: &str = include_str!("../../../../.github/workflows/checks.yml");
+/// The tool setup guide.
+const GUIDE: &str = include_str!("../../../../docs/book/reference/validation.md");
+/// The contributor guide.
+const CONTRIBUTING: &str = include_str!("../../../../CONTRIBUTING.md");
+
+/// The release between `prefix` and `suffix` on the one line of `text` that
+/// holds them, its white space trimmed.
+fn installed_release(text: &str, prefix: &str, suffix: &str) -> Release {
+    let found: Vec<&str> = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix(prefix)?.strip_suffix(suffix))
+        .collect();
+    assert_eq!(found.len(), 1, "{prefix}RELEASE{suffix}: {found:?}");
+    release(found[0])
+}
+
+#[test]
+fn the_workflow_installs_a_cargo_llvm_cov_the_floor_admits() {
+    let installed = installed_release(WORKFLOW, "tool: cargo-llvm-cov@", "");
+    assert!(committed_floor().admits(installed), "{installed}");
+}
+
+#[test]
+fn the_tool_setup_installs_a_cargo_llvm_cov_the_floor_admits() {
+    let installed = installed_release(
+        GUIDE,
+        "cargo +1.100.1 install --locked --version '=",
+        "' cargo-llvm-cov",
+    );
+    assert!(committed_floor().admits(installed), "{installed}");
+}
+
+#[test]
+fn the_tool_setup_names_the_cargo_llvm_cov_floor() {
+    let floor = committed_floor();
+    let sentence = format!(
+        "Coverage requires cargo-llvm-cov {floor} or a later {}.x release",
+        floor.major()
+    );
+    assert!(GUIDE.contains(&sentence), "{sentence}");
+}
+
+#[test]
+fn contributing_names_the_cargo_llvm_cov_floor() {
+    let sentence = format!(
+        "Coverage requires cargo-llvm-cov {}, the floor in",
+        committed_floor()
+    );
+    assert!(CONTRIBUTING.contains(&sentence), "{sentence}");
 }
