@@ -88,8 +88,8 @@ write_report() {
     destination=$1
     shift
     mkdir -p -- "$destination"
-    # In 0.8.7, report rejects build-feature flags despite listing them in help.
-    # The separate instrumented directories retain each feature configuration.
+    # Report takes no build-feature flags: each instrumented directory keeps
+    # its own configuration, and releases 0.8.7 and 0.9.3 refuse those flags.
     cargo +1.100.1 llvm-cov report "$@" --locked \
         --ignore-filename-regex "$support_sources" --json \
         --output-path "$destination/coverage.json"
