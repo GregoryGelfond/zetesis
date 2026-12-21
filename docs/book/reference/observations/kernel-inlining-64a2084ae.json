@@ -299,7 +299,6 @@
   },
   "not_counted": [],
   "not_counted_reasons": {},
-  "decision": "recorded for the maintainers' decision on the set under Rust 1.100.1; this record admits nothing",
   "differences_from_1401e88b6": [
     "programs: the record screened the 165 programs under examples/ at 1401e88b6; at 64a2084ae six of them remain there, 123 moved into corpus/ (the corpus moved there at 7e152d203), 13 were factored into a domain model and an instance, three gave way to rewrites in the corpus style, one was retired without a replacement, and 19 are not named in the corpus index; this screen took the 492 programs of corpus/batches/comprehensive.json and the six under examples/",
     "reference: clingo 5.8.3, the version the contributor guide now names, in place of 5.8.2",

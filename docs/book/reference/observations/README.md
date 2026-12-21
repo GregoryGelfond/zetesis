@@ -2827,9 +2827,8 @@ contributor guide states. The set was measured again at `64a2084ae` on 20
 December 2026 on the reference host: a Mac16,8 with the Apple M4 Pro (ten
 performance and four efficiency cores), 48 GiB of memory, macOS 27.2.1
 (26B131), on AC power, Rust 1.100.1. Each kernel's code is the same as at
-`1401e88b6`; only comments and the expectation reasons changed. The
-measurement is recorded for the maintainers' decision on the set; it admits
-nothing by itself.
+`1401e88b6`; only comments and the expectation reasons changed. Gregory
+Gelfond re-admitted the set on this measurement on 20 December 2026.
 
 Each executable is built as above, from a `git archive` of `64a2084ae`.
 
@@ -2996,9 +2995,8 @@ of the two vertex covers' wall time, against 5.4% and 5.7% under Rust 1.97.1,
 and 5.6% of the nine-pigeon program's in both; mastermind, at about 60 ms,
 takes 1.5% more wall time forced, where it took 6.1% less, and its forced and
 unforced samples overlap. The host's macOS and the harness also changed
-between the two measurements. Whether the set stays forced under Rust 1.100.1
-is the maintainers' decision; when it reopens is stated in the contributor
-guide.
+between the two measurements. When the set reopens is stated in the
+contributor guide.
 
 ## Keys renamed since these records
 
