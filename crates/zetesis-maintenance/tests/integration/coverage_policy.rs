@@ -612,6 +612,41 @@ fn a_banner_with_text_after_its_release_is_refused() {
     }
 }
 
+/// cargo-llvm-cov ends its one line with a newline, as 0.8.7 and 0.9.3 do.
+#[test]
+fn a_banner_ending_in_one_newline_is_admitted() {
+    if let Err(error) = admission("0.8.7", "cargo-llvm-cov 0.9.3\n") {
+        panic!("{error}");
+    }
+}
+
+#[test]
+fn a_banner_after_white_space_is_refused() {
+    assert_refused("0.8.7", " cargo-llvm-cov 0.9.3");
+}
+
+#[test]
+fn a_banner_followed_by_a_space_is_refused() {
+    assert_refused("0.8.7", "cargo-llvm-cov 0.9.3 ");
+}
+
+#[test]
+fn a_banner_followed_by_a_tab_is_refused() {
+    assert_refused("0.8.7", "cargo-llvm-cov 0.9.3\t");
+}
+
+/// The banner is one line, so only one newline ends it.
+#[test]
+fn a_banner_ending_in_two_newlines_is_refused() {
+    assert_refused("0.8.7", "cargo-llvm-cov 0.9.3\n\n");
+}
+
+/// No release ends its line with a carriage return.
+#[test]
+fn a_banner_ending_in_a_carriage_return_is_refused() {
+    assert_refused("0.8.7", "cargo-llvm-cov 0.9.3\r\n");
+}
+
 /// Leading zeros count; without the bound, each would be admitted as 0.9.3.
 #[test]
 fn a_cargo_llvm_cov_number_of_more_than_18_digits_is_refused() {

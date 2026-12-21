@@ -46,12 +46,13 @@ fn assert_release_refused(floor: &str, release: &str) {
     assert_refused(&fixture, &result, &release_refusal(floor, release));
 }
 
-/// The gate's refusal under `floor` of cargo-llvm-cov reporting `release`.
+/// The gate's refusal under `floor` of cargo-llvm-cov reporting `release`:
+/// it shows what the tool printed, the newline that ends the line included.
 fn release_refusal(floor: &str, release: &str) -> String {
     let major = floor.split('.').next().unwrap();
     format!(
         "Maintenance: FAIL: coverage requires cargo-llvm-cov {floor} or a later \
-         {major}.x release; found \"cargo-llvm-cov {release}\"\n"
+         {major}.x release; found \"cargo-llvm-cov {release}\\n\"\n"
     )
 }
 
@@ -77,6 +78,17 @@ fn a_coverage_run_records_the_cargo_llvm_cov_it_ran() {
 #[test]
 fn the_coverage_gate_refuses_a_cargo_llvm_cov_before_its_floor() {
     assert_release_refused("0.8.7", "0.8.6");
+}
+
+/// A command substitution would drop both newlines, and with them the sign
+/// that the tool printed more than its one line.
+#[test]
+fn the_coverage_gate_refuses_a_banner_ending_in_two_newlines() {
+    // The stand-in, like cargo-llvm-cov, ends what it prints with a newline.
+    let (fixture, result) = gate("0.8.7", "cargo-llvm-cov 0.8.7\n");
+    let refusal = "Maintenance: FAIL: coverage requires cargo-llvm-cov 0.8.7 or a \
+                   later 0.x release; found \"cargo-llvm-cov 0.8.7\\n\\n\"\n";
+    assert_refused(&fixture, &result, refusal);
 }
 
 /// A gate that kept a release of its own would admit the floor of the

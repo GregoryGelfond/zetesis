@@ -106,15 +106,20 @@ fn physical_scope(api: zetesis_backend::GpuApi) -> String {
         "59 exact {name} tests: native aggregate reduction, tight and formula oracles, their overlapping checks matching synchronous ones, ordinary formula CLI paths with partial coverage and writer errors, complete-world-view collection, bounded relation equality filtering with 8/16/32-bit column transport, shared-context composition with compute-pass timestamps attributed to their own batches, contention and shared failure handling, a stop during an overlapping check's production observing its submission and a panic there invalidating the context, caller-supplied session resources with policy and observer failures, observed complete collection on supplied contexts, explicit formula profiles with independent oracle state, compilation identity and each fitted workgroup size compiled once at its first dispatch (a refused compilation failing its check), fixed sizes compiled with their kernel, primitives selecting over a prefetched adapter enumeration as their independent constructors do, and combined language-consumer families with scored observations and optimum ties. Cooperative device control, interrupted preparation reuse and actual submission receipts are included, alongside completed-support table joins with actual GPU candidates and complete CPU/{name} answer families, and the quantified series' families through the batched completion with each residual root's inner preparation. Ordinary automatic membership sessions check complete tight families, the general device route for non-tight theories, and tight work refusal before dispatch. An ordinary session grows its adaptive candidate slates during steady enumeration, and an enumeration proposes its next slate while the device checks the current one, on each device route, with the CPU family. Terminal sessions check complete reconstruction from device-verified base answers. Hybrid device sessions check original acceptance, objective ties, constraint failures, queued cancellation and reconstruction after streamed host constraints. Unlisted tests and {other} are not selected."
     )
 }
-/// The release that `banner`, the output of `cargo llvm-cov --version`, names,
-/// when `floor` admits it.
-fn admitted_release(floor: Release, banner: &str) -> Result<&str, Error> {
+/// The banner that `output`, the complete output of `cargo llvm-cov
+/// --version`, holds, and the release it names, when `floor` admits that
+/// release. The banner is one line, `cargo-llvm-cov MAJOR.MINOR.PATCH`,
+/// followed by the newline that 0.8.7 and 0.9.3 print or by nothing; any
+/// other white space refuses the output.
+fn admitted_banner(floor: Release, output: &str) -> Result<(&str, &str), Error> {
+    let banner = output.strip_suffix('\n').unwrap_or(output);
     banner
         .strip_prefix("cargo-llvm-cov ")
         .filter(|text| text.parse().is_ok_and(|found| floor.admits(found)))
+        .map(|release| (banner, release))
         .ok_or_else(|| {
             Error::Invalid(format!(
-                "coverage requires cargo-llvm-cov {floor} or a later {}.x release; found {banner:?}",
+                "coverage requires cargo-llvm-cov {floor} or a later {}.x release; found {output:?}",
                 floor.major()
             ))
         })
@@ -135,8 +140,10 @@ pub fn metadata(request: Metadata<'_>) -> Result<Value, Error> {
     ] {
         super::input_bytes(value.len())?;
     }
-    let banner = request.observation.cargo_llvm_cov.trim();
-    let version = admitted_release(request.cargo_llvm_cov_floor, banner)?;
+    let (banner, version) = admitted_banner(
+        request.cargo_llvm_cov_floor,
+        request.observation.cargo_llvm_cov,
+    )?;
     Floor::parse(request.floor)?.admit(request.mode)?;
     require(
         request.filter == SUPPORT_SOURCES,

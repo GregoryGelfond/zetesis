@@ -143,8 +143,11 @@ the major, minor and patch numbers in turn as integers, so that 1.10.0 follows
 1.2.0. A floor of major version 0 thus admits every later 0.x release. A
 later major release may change what the tool's output means. A gate refuses
 to start when the tool names any other release or text that is not a release,
-and when its floor file holds anything else. A floor admits more than one
-release, so each run records the release it found: the coverage gate in
+and when its floor file holds anything else. The coverage gate reads the
+release from the one line `cargo-llvm-cov MAJOR.MINOR.PATCH` that
+`cargo llvm-cov --version` prints, ending in one newline; it refuses other
+white space around that line. A floor admits more than one release, so each
+run records the release it found: the coverage gate in
 `target/coverage/toolchain.json`, the oracle gate in `elenctic-version.txt`.
 
 ### Check tool selection

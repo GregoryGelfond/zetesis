@@ -54,8 +54,11 @@ esac
 support_sources='/crates/zetesis-(test|theory|clingo|reference)-support/'
 
 # The metadata step admits this release by the floor in
-# validation/cargo-llvm-cov-version, before anything is instrumented.
-tool_version=$(cargo +1.100.1 llvm-cov --version)
+# validation/cargo-llvm-cov-version, before anything is instrumented. It
+# admits the one newline that ends the banner, and no other white space; a
+# command substitution drops every final newline, so x marks the end.
+tool_version=$(cargo +1.100.1 llvm-cov --version && printf x)
+tool_version=${tool_version%x}
 if { [ -n "${LLVM_COV:-}" ] && [ -z "${LLVM_PROFDATA:-}" ]; } ||
    { [ -z "${LLVM_COV:-}" ] && [ -n "${LLVM_PROFDATA:-}" ]; }; then
     printf '%s\n' 'Set both LLVM_COV and LLVM_PROFDATA, or neither.' >&2
