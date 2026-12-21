@@ -1255,4 +1255,22 @@ Review counts for this branch: 368 caught, 3 slipped so far.
 - No second review: no finding was a P1. The 3 findings are counted as
   caught.
 
-Review counts for this branch: 379 caught, 3 slipped so far.
+## 36. A floor for cargo-llvm-cov
+
+- Branch `perf/clingo6-lessons/wp-11-coverage-floor`: the coverage gate
+  admits cargo-llvm-cov by a floor, as the oracle gate admits elenctic,
+  and both read their floor by one library rule.
+- One review, of `8c63f862d`: 1 P2, 1 P3.
+  - P2, the gate trimmed the version banner, so it admitted a banner with
+    white space around it that the exact check had refused. It now removes
+    only the newline that ends the banner (`bfa146d47`).
+  - P3, the floor file was read without a bound of its grammar, the parse
+    collected every number of a malformed file, and a refusal showed the
+    whole file. The read stops one byte past the longest floor file and
+    the parse at a fourth number (`b169ce764`, `5a900107d`).
+- No second review: no finding was a P1. The 2 findings are counted as
+  caught.
+- Open: the oracle gate's shell reads `validation/elenctic-version` whole
+  and shows it whole in a refusal.
+
+Review counts for this branch: 381 caught, 3 slipped so far.

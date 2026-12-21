@@ -4,6 +4,7 @@ use crate::{Error, files, require};
 use regex::Regex;
 use serde_json::{Value, json};
 use std::{path::Path, sync::LazyLock};
+use zetesis_validation::release::Release;
 
 static RUST_LLVM: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^LLVM version: ([0-9]+\.[0-9]+\.[0-9]+)$").unwrap());
@@ -53,6 +54,9 @@ pub struct Metadata<'a> {
     /// The physical stage, when physical tests are selected; absence means
     /// portable only.
     pub physical: Option<Physical<'a>>,
+    /// The floor that admits the observed cargo-llvm-cov, as
+    /// `validation/cargo-llvm-cov-version` holds it.
+    pub cargo_llvm_cov_floor: Release,
     /// Versions and hashes observed at the command boundary.
     pub observation: Observation<'a>,
 }
@@ -102,10 +106,29 @@ fn physical_scope(api: zetesis_backend::GpuApi) -> String {
         "59 exact {name} tests: native aggregate reduction, tight and formula oracles, their overlapping checks matching synchronous ones, ordinary formula CLI paths with partial coverage and writer errors, complete-world-view collection, bounded relation equality filtering with 8/16/32-bit column transport, shared-context composition with compute-pass timestamps attributed to their own batches, contention and shared failure handling, a stop during an overlapping check's production observing its submission and a panic there invalidating the context, caller-supplied session resources with policy and observer failures, observed complete collection on supplied contexts, explicit formula profiles with independent oracle state, compilation identity and each fitted workgroup size compiled once at its first dispatch (a refused compilation failing its check), fixed sizes compiled with their kernel, primitives selecting over a prefetched adapter enumeration as their independent constructors do, and combined language-consumer families with scored observations and optimum ties. Cooperative device control, interrupted preparation reuse and actual submission receipts are included, alongside completed-support table joins with actual GPU candidates and complete CPU/{name} answer families, and the quantified series' families through the batched completion with each residual root's inner preparation. Ordinary automatic membership sessions check complete tight families, the general device route for non-tight theories, and tight work refusal before dispatch. An ordinary session grows its adaptive candidate slates during steady enumeration, and an enumeration proposes its next slate while the device checks the current one, on each device route, with the CPU family. Terminal sessions check complete reconstruction from device-verified base answers. Hybrid device sessions check original acceptance, objective ties, constraint failures, queued cancellation and reconstruction after streamed host constraints. Unlisted tests and {other} are not selected."
     )
 }
+/// The banner that `output`, the complete output of `cargo llvm-cov
+/// --version`, holds, and the release it names, when `floor` admits that
+/// release. The banner is one line, `cargo-llvm-cov MAJOR.MINOR.PATCH`,
+/// followed by the newline that 0.8.7 and 0.9.3 print or by nothing; any
+/// other white space refuses the output.
+fn admitted_banner(floor: Release, output: &str) -> Result<(&str, &str), Error> {
+    let banner = output.strip_suffix('\n').unwrap_or(output);
+    banner
+        .strip_prefix("cargo-llvm-cov ")
+        .filter(|text| text.parse().is_ok_and(|found| floor.admits(found)))
+        .map(|release| (banner, release))
+        .ok_or_else(|| {
+            Error::Invalid(format!(
+                "coverage requires cargo-llvm-cov {floor} or a later {}.x release; found {output:?}",
+                floor.major()
+            ))
+        })
+}
 /// Compose the established metadata schema from explicit validated observations.
 /// # Errors
-/// Refuses invalid policy, an altered physical selection or one of another
-/// backend, incompatible LLVM version strings or malformed executable identities.
+/// Refuses invalid policy, a cargo-llvm-cov its floor does not admit, an
+/// altered physical selection or one of another backend, incompatible LLVM
+/// version strings or malformed executable identities.
 /// This does not attest tool execution.
 pub fn metadata(request: Metadata<'_>) -> Result<Value, Error> {
     for value in [
@@ -117,14 +140,10 @@ pub fn metadata(request: Metadata<'_>) -> Result<Value, Error> {
     ] {
         super::input_bytes(value.len())?;
     }
-    let cargo_version = request.observation.cargo_llvm_cov.trim();
-    require(
-        cargo_version == "cargo-llvm-cov 0.8.7",
-        "observed cargo-llvm-cov version does not match 0.8.7",
+    let (banner, version) = admitted_banner(
+        request.cargo_llvm_cov_floor,
+        request.observation.cargo_llvm_cov,
     )?;
-    let version = cargo_version
-        .strip_prefix("cargo-llvm-cov ")
-        .ok_or_else(|| Error::Invalid("invalid cargo-llvm-cov banner".into()))?;
     Floor::parse(request.floor)?.admit(request.mode)?;
     require(
         request.filter == SUPPORT_SOURCES,
@@ -150,10 +169,10 @@ pub fn metadata(request: Metadata<'_>) -> Result<Value, Error> {
     let api = request.physical.map(|physical| physical.api);
     Ok(json!({
         "mode":request.mode.label(),"committed_floor":request.floor,
-        "rustc":request.observation.rustc.trim(),"cargo_llvm_cov":version,"cargo_llvm_cov_observation":cargo_version,"llvm_tools":tools(request.observation)?,
+        "rustc":request.observation.rustc.trim(),"cargo_llvm_cov":version,"cargo_llvm_cov_observation":banner,"llvm_tools":tools(request.observation)?,
         "primary":"workspace --all-features","supplemental":"--package zetesis-cli --package zetesis-solve --package zetesis-engine --package zetesis --no-default-features",
         "floor_profiles":["workspace","cli-cpu"],
-        "default_filename_filters":"cargo-llvm-cov 0.8.7 src/report.rs::ignore_filename_regex",
+        "default_filename_filters":format!("cargo-llvm-cov {version} src/report.rs::ignore_filename_regex"),
         "project_added_filename_filters":[request.filter],"profiles_merged":false,
         "profile_merge_scope":"profiles_merged describes floor profiles; raw execution profiles combine only within their own floor profile",
         "workspace_execution":api.map_or_else(|| "portable".to_owned(), |api| format!("portable+{}", api.label())),

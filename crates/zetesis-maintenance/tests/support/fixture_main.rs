@@ -259,9 +259,17 @@ fn cargo(arguments: &[String]) -> Result<(), String> {
         return physical(arguments);
     }
     if arguments == ["+1.100.1", "llvm-cov", "--version"] {
+        // Unless a test names another, the stand-in is the floor release.
+        let floor = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/cargo-llvm-cov-version"
+        ));
         println!(
             "{}",
-            variable("COVERAGE_TEST_CARGO_VERSION", "cargo-llvm-cov 0.8.7")
+            variable(
+                "COVERAGE_TEST_CARGO_VERSION",
+                &format!("cargo-llvm-cov {floor}")
+            )
         );
         return Ok(());
     }
