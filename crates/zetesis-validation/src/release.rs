@@ -1,0 +1,93 @@
+//! Releases `MAJOR.MINOR.PATCH` of external tools and the floor rule that
+//! admits them: a floor admits each release of its own major version at or
+//! after it, comparing the major, minor and patch numbers in turn as integers.
+
+use std::{fmt, str::FromStr};
+
+/// A release number `MAJOR.MINOR.PATCH`, ordered by its numbers in turn.
+// The derived order compares the fields in their declared order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Release {
+    major: u64,
+    minor: u64,
+    patch: u64,
+}
+
+impl Release {
+    /// Whether this release, as a floor, admits `found`: a release of the
+    /// same major version, at or after the floor.
+    #[must_use]
+    pub fn admits(self, found: Self) -> bool {
+        found.major == self.major && found >= self
+    }
+
+    /// The major version, the first of the three numbers.
+    #[must_use]
+    pub fn major(self) -> u64 {
+        self.major
+    }
+}
+
+impl fmt::Display for Release {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
+/// The most decimal digits a number of a release may have, leading zeros
+/// included. The oracle gate's shell compares the numbers as signed 64-bit
+/// integers, which hold every number of 18 digits but not every one of 19.
+pub const DIGITS: usize = 18;
+
+/// Text that is not three numbers of at most [`DIGITS`] decimal digits,
+/// joined by dots.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ParseReleaseError;
+
+impl fmt::Display for ParseReleaseError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "not a release MAJOR.MINOR.PATCH of numbers of at most {DIGITS} decimal digits"
+        )
+    }
+}
+
+impl std::error::Error for ParseReleaseError {}
+
+impl FromStr for Release {
+    type Err = ParseReleaseError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let numbers: Option<Vec<u64>> = text.split('.').map(number).collect();
+        match numbers.as_deref() {
+            Some(&[major, minor, patch]) => Ok(Self {
+                major,
+                minor,
+                patch,
+            }),
+            _ => Err(ParseReleaseError),
+        }
+    }
+}
+
+/// The value of a numeral of at most [`DIGITS`] decimal digits, or `None` for
+/// other text, including a sign, which `u64`'s own parser accepts.
+fn number(numeral: &str) -> Option<u64> {
+    if numeral.len() <= DIGITS && numeral.bytes().all(|byte| byte.is_ascii_digit()) {
+        numeral.parse().ok()
+    } else {
+        None
+    }
+}
+
+/// The floor that `text`, the content of a floor file such as
+/// `validation/elenctic-version`, holds: one release, followed by at most one
+/// newline. The oracle gate reads elenctic's floor file by the same rule.
+///
+/// # Errors
+///
+/// Refuses other white space and text that is not a release.
+pub fn parse_floor_file(text: &str) -> Result<Release, ParseReleaseError> {
+    text.strip_suffix('\n').unwrap_or(text).parse()
+}

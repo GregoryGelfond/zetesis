@@ -5,9 +5,9 @@ use std::process::Command;
 
 use serde_json::Value;
 use zetesis_test_support::repository;
-use zetesis_validation::corpus_index;
+use zetesis_validation::{corpus_index, release::parse_floor_file};
 
-use crate::support::elenctic::{parse_floor_file, reported_release};
+use crate::support::elenctic::reported_release;
 
 /// Programs whose search elenctic may not finish, each with the reason. Each
 /// is still run: it passes, or every claim it leaves undecided was cut at the

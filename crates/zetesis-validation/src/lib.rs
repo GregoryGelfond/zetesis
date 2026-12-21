@@ -12,6 +12,7 @@ pub mod examples;
 pub mod files;
 pub mod performance;
 pub mod process;
+pub mod release;
 pub mod residual_evidence;
 pub mod selected;
 pub mod tags;
