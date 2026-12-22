@@ -61,7 +61,7 @@ fn required_bound_closes_the_frozen_candidate_without_splitting() {
             let truth = evaluation.result.unwrap();
             assert!(truth.is_model());
             let narrower = Narrower::new(&theory);
-            let mut region = PartialInterpretation::all_open(3);
+            let mut region = PartialInterpretation::new(3);
             let outcome = narrower
                 .narrow_frozen_known(
                     FrozenSubject::new(&theory, truth.truth()),

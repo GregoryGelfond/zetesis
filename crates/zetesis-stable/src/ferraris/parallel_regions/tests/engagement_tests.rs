@@ -66,7 +66,7 @@ fn cold_arithmetic_scratch_work(theory: &Theory) -> u64 {
         assert_eq!(meter.charged(), parity.statistics.work);
         meter.charged()
     };
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut parity = parity_system.knowledge();
     let mut retained = NarrowingScratch::default();
     inspect(&mut region, &mut parity, &mut retained);

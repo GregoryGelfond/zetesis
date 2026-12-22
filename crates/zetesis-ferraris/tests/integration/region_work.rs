@@ -83,7 +83,7 @@ fn run(
     cancellation: &Cancellation,
     charge: impl FnMut() -> Result<(), Refusal>,
 ) -> (NarrowingAttempt<Failure<Refusal>>, PartialInterpretation) {
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut quota = PerRead { charge };
     let mut meter = Meter::reserved(&mut quota);
     let attempt = if let Some(truth) = frozen {
@@ -128,7 +128,7 @@ fn metered_narrowing_matches_local_wrappers() {
             permits += 1;
             Ok(())
         });
-        let mut local_region = PartialInterpretation::all_open(theory.atom_count());
+        let mut local_region = PartialInterpretation::new(theory.atom_count());
         let local = if let Some(mask) = frozen {
             let mut knowledge = narrower.frozen_knowledge();
             narrower.narrow_frozen_known(

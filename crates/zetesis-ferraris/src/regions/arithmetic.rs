@@ -677,7 +677,7 @@ fn seed_root<Q: Quota + ?Sized>(
         return Ok(None);
     }
     let baseline = storage.bytes() - size_of::<PartialInterpretation>() as u128;
-    let mut root = PartialInterpretation::try_all_open_with(
+    let mut root = PartialInterpretation::try_new_with(
         theory.atom_count(),
         budget,
         &mut |budget, work| budget.charge(work),
@@ -693,16 +693,16 @@ fn seed_root<Q: Quota + ?Sized>(
         budget,
     )?;
     for unit in &parity.prepared.units {
-        // Select the operation, then execute PartialInterpretation::decide's open-atom path:
+        // Select the operation, then execute PartialInterpretation::assign's open-atom path:
         // bounds (1), locate (3), held/cut tests (4), polarity (1), OR (1),
         // and successful result (1). Distinct atoms remain open here.
         budget.charge(1)?;
         let hold = unit.value;
         budget.charge(11)?;
         let applied = if hold {
-            root.hold(unit.atom)
+            root.assign(unit.atom, true)
         } else {
-            root.cut(unit.atom)
+            root.assign(unit.atom, false)
         };
         assert!(applied, "units name distinct admitted atoms");
     }

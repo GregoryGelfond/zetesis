@@ -55,7 +55,7 @@ impl Program {
     }
 
     fn closed(&self) -> (PartialInterpretation, Knowledge, NarrowingScratch) {
-        let mut region = PartialInterpretation::all_open(self.owner.atom_count());
+        let mut region = PartialInterpretation::new(self.owner.atom_count());
         let mut knowledge = self.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         assert!(matches!(
@@ -68,7 +68,7 @@ impl Program {
 
     fn candidates(&self, force_recomputation: bool) -> (BTreeSet<usize>, usize) {
         let mut pending = vec![(
-            PartialInterpretation::all_open(self.owner.atom_count()),
+            PartialInterpretation::new(self.owner.atom_count()),
             self.index.knowledge(),
         )];
         let mut scratch = NarrowingScratch::default();
@@ -87,7 +87,7 @@ impl Program {
                 pending.push((held, knowledge));
             } else {
                 let mask = (0..self.owner.atom_count())
-                    .filter(|&atom| region.is_held(atom))
+                    .filter(|&atom| region.is_true(atom))
                     .fold(0, |mask, atom| mask | (1 << atom));
                 assert!(candidates.insert(mask));
             }
@@ -160,11 +160,11 @@ fn unchanged_knowledge_omits_repeated_passes() {
         assert_eq!(scratch.common.founded.passes, 1);
     }
     let mut child = region;
-    assert!(child.hold(0));
+    assert!(child.assign(0, true));
     let mut inherited = knowledge.clone();
     let mut other_worker = NarrowingScratch::default();
     program.close(&mut child, &mut inherited, &mut other_worker);
-    assert!(child.is_held(0) && child.is_held(1));
+    assert!(child.is_true(0) && child.is_true(1));
     assert_eq!(other_worker.common.founded.passes, 0);
     assert_eq!(other_worker.common.founded.retained_bytes(), 0);
     assert_eq!(inherited.retained_bytes(), bytes);
@@ -175,10 +175,10 @@ fn a_held_atom_can_invalidate_completed_foundation() {
     let program = Program::new(negative_seed());
     let (mut child, mut knowledge, mut scratch) = program.closed();
     assert_eq!(scratch.common.founded.passes, 1);
-    assert!(child.hold(2));
+    assert!(child.assign(2, true));
     let (result, _) = program.close(&mut child, &mut knowledge, &mut scratch);
     assert_eq!(result, Narrowing::Fixed { changed: true });
-    assert!(child.is_cut(0) && child.is_cut(1) && child.is_held(2));
+    assert!(child.is_false(0) && child.is_false(1) && child.is_true(2));
     // The first changed pass cuts the cycle; a second pass completes after
     // ordinary propagation incorporates those cuts and their false nodes.
     assert_eq!(scratch.common.founded.passes, 3);
@@ -193,9 +193,9 @@ fn recycled_siblings_receive_only_parent_authority() {
     for held in [true, false, true] {
         let mut child = parent.clone();
         if held {
-            child.hold(2);
+            child.assign(2, true);
         } else {
-            child.cut(2);
+            child.assign(2, false);
         }
         recycled.clone_from(&knowledge);
         let before = scratch.common.founded.passes;
@@ -205,9 +205,9 @@ fn recycled_siblings_receive_only_parent_authority() {
         } else {
             assert_eq!(scratch.common.founded.passes, before);
         }
-        assert_eq!(child.decision(0), Some(!held));
-        assert_eq!(child.decision(1), Some(!held));
-        assert_eq!(child.decision(2), Some(held));
+        assert_eq!(child.value(0), Some(!held));
+        assert_eq!(child.value(1), Some(!held));
+        assert_eq!(child.value(2), Some(held));
         assert!(completed(&knowledge) && completed(&recycled));
     }
 }
@@ -217,13 +217,13 @@ fn foreign_worker_scratch_supplies_no_completion() {
     let first = Program::new(seeded_cycle());
     let (mut first_region, first_known, mut scratch) = first.closed();
     let second = Program::new(cycle());
-    let mut second_region = PartialInterpretation::all_open(2);
+    let mut second_region = PartialInterpretation::new(2);
     let mut recycled = first_known.clone();
     recycled.clone_from(&second.index.knowledge());
     assert!(!completed(&recycled));
     let before = scratch.common.founded.passes;
     second.close(&mut second_region, &mut recycled, &mut scratch);
-    assert!(second_region.is_cut(0) && second_region.is_cut(1));
+    assert!(second_region.is_false(0) && second_region.is_false(1));
     assert_eq!(scratch.common.founded.passes, before + 2);
     assert!(
         scratch
@@ -237,10 +237,10 @@ fn foreign_worker_scratch_supplies_no_completion() {
     // Restoring the first subject's inherited knowledge needs no support
     // values from a worker whose last completed pass belonged to the second.
     recycled.clone_from(&first_known);
-    first_region.hold(0);
+    first_region.assign(0, true);
     let before = scratch.common.founded.passes;
     first.close(&mut first_region, &mut recycled, &mut scratch);
-    assert!(first_region.is_held(0) && first_region.is_held(1));
+    assert!(first_region.is_true(0) && first_region.is_true(1));
     assert_eq!(scratch.common.founded.passes, before);
     // The new narrowing discards foreign projection authority even though
     // inherited completion itself survives and needs no foundation pass.
@@ -294,7 +294,7 @@ fn refused_passes_do_not_publish_completion() {
     let program = Program::new(negative_seed());
     let (parent, inherited, mut scratch) = program.closed();
     let mut expected = parent.clone();
-    expected.hold(2);
+    expected.assign(2, true);
     let mut expected_known = inherited.clone();
     let (expected_result, statistics) =
         program.close(&mut expected, &mut expected_known, &mut scratch);
@@ -304,7 +304,7 @@ fn refused_passes_do_not_publish_completion() {
             let (_, _, mut scratch) = program.closed();
             let before = scratch.common.founded.passes;
             let mut input = parent.clone();
-            input.hold(2);
+            input.assign(2, true);
             let mut partial = inherited.clone();
             let attempt = program.attempt(
                 &mut input,
@@ -324,7 +324,7 @@ fn refused_passes_do_not_publish_completion() {
             // Failed knowledge is discarded. Scratch retains capacity only;
             // a complete retry starts from the parent's successful knowledge.
             let mut retry = parent.clone();
-            retry.hold(2);
+            retry.assign(2, true);
             partial.clone_from(&inherited);
             let (actual, _) = program.close(&mut retry, &mut partial, &mut scratch);
             assert_eq!(actual, expected_result);

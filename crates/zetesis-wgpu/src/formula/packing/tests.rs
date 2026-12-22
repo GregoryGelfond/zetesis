@@ -314,7 +314,7 @@ fn result_records_validate_epoch_world_status_and_exact_charged_work() {
             result[0].verdict(),
             &FormulaVerdict::Residual(
                 reason,
-                zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2)
+                zetesis_algebra::partial_interpretation::PartialInterpretation::new(2)
             )
         );
         assert!(decode(&[1, 0, 2, 0, 26, MAGIC, 0, 0], &bounded, &[3], &control).is_err());
@@ -324,7 +324,7 @@ fn result_records_validate_epoch_world_status_and_exact_charged_work() {
         decode(&[1, 0, 3, 1, 164, MAGIC, 0, 0], &fixed, &[3], &control).unwrap()[0].verdict(),
         &FormulaVerdict::Residual(
             ResidualReason::FixedPoint,
-            zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2)
+            zetesis_algebra::partial_interpretation::PartialInterpretation::new(2)
         )
     );
 }
@@ -554,8 +554,8 @@ fn residual_geometry_is_bound_to_the_exact_candidate_and_terminal() {
     let FormulaVerdict::Residual(ResidualReason::RoundLimit, r) = good[1].verdict() else {
         panic!("expected handed-over root")
     };
-    assert_eq!(r.decision(0), Some(false));
-    assert_eq!(r.decision(1), Some(true));
+    assert_eq!(r.value(0), Some(false));
+    assert_eq!(r.value(1), Some(true));
     for (i, v) in [
         (6, 0b10),  // held outside M and both decisions on one atom
         (7, 0),     // outside atom left open
@@ -655,8 +655,10 @@ fn projected_polarities_survive_both_wire_and_host_word_boundaries() {
         panic!("residual")
     };
     assert_eq!(root.len(), 66);
-    assert!(root.is_held(31) && root.is_held(32) && root.is_held(64));
-    assert!(root.is_cut(30) && root.is_cut(33) && root.is_open(63) && root.is_open(65));
+    assert!(root.is_true(31) && root.is_true(32) && root.is_true(64));
+    assert!(
+        root.is_false(30) && root.is_false(33) && root.is_undefined(63) && root.is_undefined(65)
+    );
     words[6 + 2] |= 1 << 2;
     assert_eq!(
         decode(
@@ -673,8 +675,8 @@ fn projected_polarities_survive_both_wire_and_host_word_boundaries() {
 
 #[test]
 fn a_host_polarity_swap_is_a_readback_error_even_for_a_full_candidate() {
-    let mut swapped = zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2);
-    assert!(swapped.cut(0) && swapped.hold(1));
+    let mut swapped = zetesis_algebra::partial_interpretation::PartialInterpretation::new(2);
+    assert!(swapped.assign(0, false) && swapped.assign(1, true));
     assert_eq!(
         verify_materialized(
             &swapped,

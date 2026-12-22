@@ -18,8 +18,8 @@ const DOUBLE_ALIAS: &str = include_str!(
 fn positive_cuts_keep_completed_evidence() {
     let owner = hybrid(SIMPLE);
     let mut checker = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.cut(atom(&owner, "p")));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(atom(&owner, "p"), false));
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Clean]);
     let (full, _) = scan(&owner, &region, None);
@@ -42,18 +42,18 @@ fn positive_cuts_keep_completed_evidence() {
 fn positive_cuts_leave_held_anchors_available() {
     let owner = hybrid(ROWS);
     let mut checker = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut held = None;
     let mut cut = None;
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() == "p" {
             match atom.values().get(0).unwrap().descriptor() {
                 zetesis_core::ValueNodeRef::Number(1) => {
-                    assert!(region.cut(position));
+                    assert!(region.assign(position, false));
                     cut = Some(position);
                 }
                 zetesis_core::ValueNodeRef::Number(16) => {
-                    assert!(region.hold(position));
+                    assert!(region.assign(position, true));
                     held = Some(position);
                 }
                 _ => {}
@@ -109,8 +109,8 @@ fn positive_cuts_preserve_later_default_read_effects() {
             })
             .unwrap();
         assert!(positive_read < default_read);
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-        assert!(region.cut(atom(&owner, "p")));
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+        assert!(region.assign(atom(&owner, "p"), false));
         synchronized(&mut checker, &region);
         assert_eq!(state(&checker).scans, [expected]);
     }
@@ -128,14 +128,14 @@ fn positive_cuts_do_not_reuse_generated_rules() {
             .iter()
             .any(|literal| crate::formula_binding_cursor::target(literal).is_some())
     );
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let p = owner
         .atom_catalog()
         .atoms()
         .iter()
         .position(|atom| atom.predicate().name() == "p")
         .unwrap();
-    assert!(region.cut(p));
+    assert!(region.assign(p, false));
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Full]);
 }
@@ -144,7 +144,7 @@ fn positive_cuts_do_not_reuse_generated_rules() {
 fn untracked_positive_cuts_keep_the_complete_scan() {
     let owner = hybrid(ROWS);
     let mut checker = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let cuts: Vec<_> = owner
         .atom_catalog()
         .atoms()
@@ -156,18 +156,18 @@ fn untracked_positive_cuts_keep_the_complete_scan() {
         .collect();
     assert_eq!(cuts.len(), DELTA_ATOMS + 1);
     for cut in cuts {
-        assert!(region.cut(cut));
+        assert!(region.assign(cut, false));
     }
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Full]);
 }
 
 fn region(atoms: usize, mut encoding: usize) -> PartialInterpretation {
-    let mut region = PartialInterpretation::all_open(atoms);
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         match encoding % 3 {
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => {}
         }
         encoding /= 3;
@@ -210,10 +210,10 @@ fn monotone_decisions_match_complete_region_scans() {
             for later in 0..encodings {
                 let next = region(atoms, later);
                 if !(0..atoms).all(|atom| {
-                    old.decision(atom)
-                        .is_none_or(|held| next.decision(atom) == Some(held))
+                    old.value(atom)
+                        .is_none_or(|held| next.value(atom) == Some(held))
                 }) || !(0..atoms)
-                    .any(|atom| old.decision(atom).is_none() && next.decision(atom).is_some())
+                    .any(|atom| old.value(atom).is_none() && next.value(atom).is_some())
                 {
                     continue;
                 }
@@ -237,7 +237,7 @@ fn monotone_decisions_match_complete_region_scans() {
                             changed
                                 .as_slice()
                                 .iter()
-                                .all(|&atom| next.decision(atom) == Some(true))
+                                .all(|&atom| next.value(atom) == Some(true))
                         );
                         scan(&owner, &next, Some(changed.as_slice())).0
                     }

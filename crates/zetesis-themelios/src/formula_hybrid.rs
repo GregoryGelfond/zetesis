@@ -1367,8 +1367,8 @@ fn body(
                     })?
                     .position();
                 match negation {
-                    DefaultNegation::Not => region.is_cut(position),
-                    DefaultNegation::None | DefaultNegation::NotNot => region.is_held(position),
+                    DefaultNegation::Not => region.is_false(position),
+                    DefaultNegation::None | DefaultNegation::NotNot => region.is_true(position),
                 }
             }
         };
@@ -1430,7 +1430,7 @@ mod tests {
             checker
                 .consequence_region(
                     owner.core_theory(),
-                    &zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(1),
+                    &zetesis_algebra::partial_interpretation::PartialInterpretation::new(1),
                     &zetesis_algebra::Cancellation::default(),
                     crate::ConstraintRegionPass::First,
                 )
@@ -1445,7 +1445,7 @@ mod tests {
         let mut checker = owner
             .checker(crate::ConstraintCheckLimits::default())
             .unwrap();
-        let region = zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(
+        let region = zetesis_algebra::partial_interpretation::PartialInterpretation::new(
             owner.atom_catalog().atoms().len(),
         );
         for _ in 0..2 {

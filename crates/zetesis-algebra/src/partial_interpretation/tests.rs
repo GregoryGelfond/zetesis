@@ -6,10 +6,10 @@ use super::PartialInterpretation;
 
 #[test]
 fn resetting_a_region_reuses_equal_length_masks_and_replaces_the_universe() {
-    let mut source = PartialInterpretation::all_open(65);
-    assert!(source.hold(64) && source.cut(2));
-    let mut target = PartialInterpretation::all_open(127);
-    assert!(target.hold(120));
+    let mut source = PartialInterpretation::new(65);
+    assert!(source.assign(64, true) && source.assign(2, false));
+    let mut target = PartialInterpretation::new(127);
+    assert!(target.assign(120, true));
     let held = target.held.as_ptr();
     let cut = target.cut.as_ptr();
 
@@ -18,7 +18,7 @@ fn resetting_a_region_reuses_equal_length_masks_and_replaces_the_universe() {
     assert_eq!(target.held.as_ptr(), held);
     assert_eq!(target.cut.as_ptr(), cut);
 
-    let smaller = PartialInterpretation::all_open(1);
+    let smaller = PartialInterpretation::new(1);
     target.clone_from(&smaller);
     assert_eq!(target, smaller);
 }

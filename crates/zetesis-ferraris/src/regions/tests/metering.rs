@@ -45,7 +45,7 @@ fn per_read(theory: &Theory, limit: u64) -> Run {
 fn reserved(theory: &Theory, limit: u64, batch: u64) -> (Run, Allowance) {
     let narrower = Narrower::new(theory);
     let mut knowledge = narrower.knowledge();
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut allowance = Allowance {
         remaining: limit,
         batch,
@@ -192,7 +192,7 @@ fn a_fixed_ceiling_stops_at_the_per_read_point() {
         let (outcome, work, region) = per_read(&theory, limit);
         let narrower = Narrower::new(&theory);
         let mut knowledge = narrower.knowledge();
-        let mut ceiling_region = PartialInterpretation::all_open(theory.atom_count());
+        let mut ceiling_region = PartialInterpretation::new(theory.atom_count());
         let ceiling = narrower.narrow_known(
             crate::OriginalSubject::new(&theory, None),
             &mut ceiling_region,

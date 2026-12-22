@@ -24,7 +24,7 @@ pub(super) fn copy_root<Q: Quota + ?Sized>(
     budget: &mut Budget<'_, '_, Q>,
 ) -> Result<PartialInterpretation, BudgetError<Q::Error>> {
     let baseline = storage.bytes();
-    let mut region = PartialInterpretation::try_all_open_with(
+    let mut region = PartialInterpretation::try_new_with(
         atoms,
         budget,
         &mut |budget, work| budget.charge(work),
@@ -52,9 +52,9 @@ fn copy_decisions<Q: Quota + ?Sized>(
             &mut |(budget, region), atom| {
                 budget.charge(12)?;
                 let applied = if value {
-                    region.hold(atom)
+                    region.assign(atom, true)
                 } else {
-                    region.cut(atom)
+                    region.assign(atom, false)
                 };
                 assert!(applied, "a copied disjoint decision selects an open atom");
                 Ok(())

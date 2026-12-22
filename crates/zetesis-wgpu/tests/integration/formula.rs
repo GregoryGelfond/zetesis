@@ -207,11 +207,11 @@ fn group_support(conjunction: bool, ids: &[usize], output: usize, domains: &mut 
 
 // The reference projection uses the scalar oracle's semantic atom prefix.
 fn project(atoms: usize, domains: &[u8]) -> PartialInterpretation {
-    let mut root = PartialInterpretation::all_open(atoms);
+    let mut root = PartialInterpretation::new(atoms);
     for (atom, &domain) in domains[..atoms].iter().enumerate() {
         match domain {
-            1 => assert!(root.cut(atom)),
-            2 => assert!(root.hold(atom)),
+            1 => assert!(root.assign(atom, false)),
+            2 => assert!(root.assign(atom, true)),
             3 => {}
             _ => panic!("an unresolved atom must have a nonempty Boolean domain"),
         }
@@ -224,13 +224,13 @@ fn check_residual_witnesses(theory: &Theory, candidate: usize, root: &PartialInt
     assert_eq!(root.len(), theory.atom_count());
     for atom in 0..root.len() {
         if candidate & (1 << atom) == 0 {
-            assert!(root.is_cut(atom));
+            assert!(root.is_false(atom));
         }
     }
     for inner in 0..1usize << theory.atom_count() {
         if inner != candidate && inner & !candidate == 0 && model(theory, inner, Some(&mask)) {
             for atom in 0..root.len() {
-                if let Some(held) = root.decision(atom) {
+                if let Some(held) = root.value(atom) {
                     assert_eq!(
                         held,
                         inner & (1 << atom) != 0,
@@ -424,10 +424,7 @@ fn empty_queries_and_inactive_composites_do_not_forge_stability() {
         );
         assert_eq!(
             propagate_with(&empty, 0, 0, node_kernel),
-            FormulaVerdict::Residual(
-                ResidualReason::RoundLimit,
-                PartialInterpretation::all_open(0)
-            )
+            FormulaVerdict::Residual(ResidualReason::RoundLimit, PartialInterpretation::new(0))
         );
     }
     let theory = Theory::new(
@@ -448,8 +445,8 @@ fn empty_queries_and_inactive_composites_do_not_forge_stability() {
     .unwrap();
     // Bare not not p supplies no reduct support for p; its false inner not-p
     // connective must be disabled. The proper empty subset remains possible.
-    let mut only_empty = PartialInterpretation::all_open(1);
-    assert!(only_empty.cut(0));
+    let mut only_empty = PartialInterpretation::new(1);
+    assert!(only_empty.assign(0, false));
     for node_kernel in BinaryNodeKernel::ALL {
         assert_eq!(
             propagate_with(&theory, 1, 16, node_kernel),

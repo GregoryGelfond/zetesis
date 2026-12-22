@@ -6,10 +6,10 @@ use zetesis_ferraris::{
 };
 
 fn narrow(theory: &Theory) -> NarrowingAttempt {
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
-    assert!(region.hold(6));
-    assert!(region.cut(0));
-    assert!(region.cut(3));
+    let mut region = PartialInterpretation::new(theory.atom_count());
+    assert!(region.assign(6, true));
+    assert!(region.assign(0, false));
+    assert!(region.assign(3, false));
     let narrower = Narrower::new(theory);
     narrower.narrow_known(
         OriginalSubject::new(theory, None),

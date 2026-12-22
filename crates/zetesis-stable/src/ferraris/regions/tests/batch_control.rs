@@ -103,7 +103,7 @@ fn cancelled_narrowing<Q: Quota>(quota: Q, cancellation: &Cancellation) -> (Inco
         },
         &Conditions::<(Theory, Narrower)>::default(),
         &mut zetesis_algebra::partial_interpretation::Entry::new(
-            PartialInterpretation::all_open(theory.atom_count()),
+            PartialInterpretation::new(theory.atom_count()),
             CandidateKnowledge::default(),
         ),
         &mut zetesis_ferraris::NarrowingScratch::default(),

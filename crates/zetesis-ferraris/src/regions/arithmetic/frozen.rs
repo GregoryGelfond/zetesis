@@ -383,7 +383,7 @@ fn build<Q: Quota + ?Sized>(
     let open_guards = proposals
         .guards
         .iter()
-        .filter(|&&guard| query.region.is_open(guard))
+        .filter(|&&guard| query.region.is_undefined(guard))
         .count() as u64;
     probing
         .lease
@@ -404,7 +404,7 @@ fn build<Q: Quota + ?Sized>(
             // A guard the root already cuts needs no probe: its clauses hold
             // there unconditionally. An open guard is probed held; one whose
             // narrowing reaches the candidate, or is refuted, is a unit.
-            if query.region.is_open(guard) {
+            if query.region.is_undefined(guard) {
                 let refuted = probe.run(
                     &[(guard, true)],
                     None,
@@ -418,7 +418,7 @@ fn build<Q: Quota + ?Sized>(
                     || query
                         .candidate
                         .atoms()
-                        .all(|atom| probe.region().is_held(atom));
+                        .all(|atom| probe.region().is_true(atom));
                 if !reaches {
                     continue;
                 }

@@ -10,7 +10,7 @@ fn fixture() -> HybridFormula {
 
 fn completed(owner: &HybridFormula) -> crate::ConstraintChecker<'_> {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -27,8 +27,8 @@ fn irrelevant_decisions_reuse_a_completed_scan() {
     let owner = fixture();
     let mut retained = completed(&owner);
     let mut rescanned = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(atom(&owner, "r")));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(atom(&owner, "r"), true));
     // Emulate the former finish boundary with equally warmed preparation.
     rescanned
         .prepared
@@ -57,8 +57,8 @@ fn irrelevant_decisions_reuse_a_completed_scan() {
 fn relevant_decisions_wake_a_completed_scan() {
     let owner = fixture();
     let mut checker = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(atom(&owner, "p")));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(atom(&owner, "p"), true));
     assert!(
         matches!(pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { atom: selected, .. } if selected == atom(&owner, "q"))
@@ -72,22 +72,22 @@ fn changed_bound_detects_unit(reopen: bool) {
     let p = atom(&owner, "p");
     let q = atom(&owner, "q");
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut old = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(old.cut(p));
+    let mut old = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(old.assign(p, false));
     if reopen {
-        assert!(old.hold(q));
+        assert!(old.assign(q, true));
     }
     assert_eq!(
         pass(&mut checker, &old, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
     assert!(state(&checker).valid && state(&checker).scans[0] == Scan::Clean);
-    let mut next = PartialInterpretation::all_open(old.len());
+    let mut next = PartialInterpretation::new(old.len());
     let expected = if reopen {
-        assert!(next.hold(q));
+        assert!(next.assign(q, true));
         p
     } else {
-        assert!(next.hold(p));
+        assert!(next.assign(p, true));
         q
     };
     assert!(
@@ -122,12 +122,12 @@ fn default_negated_dependencies_wake_across_closures() {
     ] {
         let owner = hybrid(source);
         let mut checker = completed(&owner);
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let q = atom(&owner, "q");
         assert!(if hold_q {
-            region.hold(q)
+            region.assign(q, true)
         } else {
-            region.cut(q)
+            region.assign(q, false)
         });
         let consequence = pass(&mut checker, &region, ConstraintRegionPass::First);
         let ConstraintConsequence::Hold { atom: selected, .. } = consequence else {
@@ -143,7 +143,7 @@ fn a_new_first_retires_an_unapplied_batch() {
         "../../../../../tests/fixtures/streamed-consequences/two-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert!(matches!(first, ConstraintConsequence::Cut { .. }));
     let before = checker.statistics().substitutions;
@@ -160,7 +160,7 @@ fn invalidation(
     action: impl FnOnce(&HybridFormula, &mut crate::ConstraintChecker<'_>, &PartialInterpretation),
 ) {
     let owner = fixture();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut checker = completed(&owner);
     action(&owner, &mut checker, &region);
     assert!(!state(&checker).valid);
@@ -245,8 +245,8 @@ fn inactive_continuation_errors_invalidate_completed_scans() {
 fn refutations_invalidate_completed_scans() {
     invalidation(|owner, checker, region| {
         let mut violating = region.clone();
-        assert!(violating.hold(atom(owner, "p")));
-        assert!(violating.hold(atom(owner, "q")));
+        assert!(violating.assign(atom(owner, "p"), true));
+        assert!(violating.assign(atom(owner, "q"), true));
         assert!(matches!(
             pass(checker, &violating, ConstraintRegionPass::First),
             ConstraintConsequence::Refuted { .. }
@@ -267,7 +267,7 @@ fn no_consequence_renews_only_the_finished_closure_allowance() {
             ..ConstraintCheckLimits::default()
         })
         .unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -297,7 +297,7 @@ fn inactive_continuation_does_not_renew_preparation_allowance() {
     let owner = fixture();
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let before = checker.statistics();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let error = checker
         .consequence_region(
             owner.core_theory(),

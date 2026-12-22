@@ -191,9 +191,9 @@ fn dropping_the_bound_class_keeps_theory_rows() {
 #[test]
 fn bound_core_width_refusal_uses_only_its_own_allowance() {
     let mut ledger = super::Ledger::default();
-    let mut region = crate::PartialInterpretation::all_open(65);
+    let mut region = crate::PartialInterpretation::new(65);
     for atom in 0..18 {
-        assert!(region.cut(atom));
+        assert!(region.assign(atom, false));
     }
     let mut counts = crate::BoundLearningStatistics::default();
     let mut quota = unlimited();

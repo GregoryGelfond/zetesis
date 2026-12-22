@@ -120,7 +120,7 @@ fn acyclic_bridges_delay_cuts_without_changing_the_fixed_point() {
     );
     assert_eq!(&*global.common.founded.atoms, [0]);
     let global_before = global.common.founded.passes;
-    let mut left = PartialInterpretation::all_open(5);
+    let mut left = PartialInterpretation::new(5);
     let mut right = left.clone();
     let mut left_scratch = NarrowingScratch::default();
     let left_result = program
@@ -131,7 +131,7 @@ fn acyclic_bridges_delay_cuts_without_changing_the_fixed_point() {
         .0;
     assert_eq!(left_result, right_result);
     assert_eq!(left, right);
-    assert!((0..5).all(|atom| left.is_cut(atom)));
+    assert!((0..5).all(|atom| left.is_false(atom)));
     assert!(left_scratch.common.founded.passes > global.common.founded.passes - global_before);
 }
 
@@ -147,15 +147,15 @@ fn every_partial_region_matches_global_saturation() {
         let program = Program::new(owner);
         let atoms = program.owner.atom_count();
         for encoded in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
-            let mut left = PartialInterpretation::all_open(atoms);
+            let mut left = PartialInterpretation::new(atoms);
             let mut decisions = encoded;
             for atom in 0..atoms {
                 match decisions % 3 {
                     1 => {
-                        left.cut(atom);
+                        left.assign(atom, false);
                     }
                     2 => {
-                        left.hold(atom);
+                        left.assign(atom, true);
                     }
                     _ => {}
                 }
@@ -185,7 +185,7 @@ fn family(program: &Program, global: bool) -> BTreeSet<usize> {
         NarrowingScratch::default()
     };
     let mut pending = vec![(
-        PartialInterpretation::all_open(program.owner.atom_count()),
+        PartialInterpretation::new(program.owner.atom_count()),
         program.index.knowledge(),
     )];
     let mut candidates = BTreeSet::new();
@@ -203,7 +203,7 @@ fn family(program: &Program, global: bool) -> BTreeSet<usize> {
             pending.push((held, known));
         } else {
             let mask = (0..program.owner.atom_count())
-                .filter(|&atom| region.is_held(atom))
+                .filter(|&atom| region.is_true(atom))
                 .fold(0, |mask, atom| mask | (1 << atom));
             assert!(candidates.insert(mask));
         }

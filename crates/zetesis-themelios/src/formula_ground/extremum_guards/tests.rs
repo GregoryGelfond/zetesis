@@ -185,7 +185,7 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
             !matches!(theory.view().node(index).unwrap(), NodeView::Or(row) if row.len() > 2)
         }));
         let narrower = Narrower::new(theory);
-        let mut region = PartialInterpretation::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::new(theory.atom_count());
         let outcome = narrower
             .narrow_known(
                 OriginalSubject::new(theory, None),
@@ -204,7 +204,7 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
                 "b" => false,
                 other => panic!("unexpected atom {other}"),
             };
-            assert_eq!(region.decision(index), Some(expected), "{source}");
+            assert_eq!(region.value(index), Some(expected), "{source}");
         }
     }
 }

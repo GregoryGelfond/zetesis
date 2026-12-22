@@ -124,14 +124,14 @@ fn foreign_body_cannot_borrow_prepared_occurrences() {
 }
 
 fn region(count: usize, mut code: usize) -> PartialInterpretation {
-    let mut region = PartialInterpretation::all_open(count);
+    let mut region = PartialInterpretation::new(count);
     for atom in 0..count {
         match code % 3 {
             1 => {
-                assert!(region.hold(atom));
+                assert!(region.assign(atom, true));
             }
             2 => {
-                assert!(region.cut(atom));
+                assert!(region.assign(atom, false));
             }
             _ => {}
         }
@@ -316,7 +316,7 @@ fn prepared_consequences_preserve_every_small_cube() {
         let models: Vec<_> = (0usize..8)
             .filter(|mask| {
                 (0..3).all(|atom| {
-                    cube.decision(atom)
+                    cube.value(atom)
                         .is_none_or(|held| held == (mask & (1 << atom) != 0))
                 }) && !(mask & (1 << p) != 0 && mask & (1 << negative) == 0 && mask & (1 << q) == 0)
             })
@@ -324,11 +324,11 @@ fn prepared_consequences_preserve_every_small_cube() {
         match outcome {
             ConstraintConsequence::Refuted { .. } => assert_eq!(models, [] as [usize; 0]),
             ConstraintConsequence::Hold { atom, .. } => {
-                assert!(cube.decision(atom).is_none());
+                assert!(cube.value(atom).is_none());
                 assert!(models.iter().all(|mask| mask & (1 << atom) != 0));
             }
             ConstraintConsequence::Cut { atom, .. } => {
-                assert!(cube.decision(atom).is_none());
+                assert!(cube.value(atom).is_none());
                 assert!(models.iter().all(|mask| mask & (1 << atom) == 0));
             }
             ConstraintConsequence::NoConsequence => assert_ne!(models, [] as [usize; 0]),

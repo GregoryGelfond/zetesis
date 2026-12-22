@@ -415,10 +415,7 @@ fn a_split_counts_its_gain_before_its_children_are_queued() {
     let knowledge = CountermodelKnowledge::fresh(&Narrower::new(&theory));
     let cut_knowledge = knowledge.clone();
     let mut pending = Some(InnerEntry::new(
-        Entry::new(
-            PartialInterpretation::all_open(theory.atom_count()),
-            knowledge,
-        ),
+        Entry::new(PartialInterpretation::new(theory.atom_count()), knowledge),
         &cell,
     ));
     shared
@@ -442,10 +439,10 @@ fn a_split_counts_its_gain_before_its_children_are_queued() {
     assert_eq!(cell.outstanding.load(Ordering::Acquire), 2);
     let newest = shared.inner.take_local(1).unwrap();
     assert!(
-        newest.entry.region.is_cut(0),
+        newest.entry.region.is_false(0),
         "the cut child is served first"
     );
-    assert!(shared.inner.take_local(1).unwrap().entry.region.is_held(0));
+    assert!(shared.inner.take_local(1).unwrap().entry.region.is_true(0));
 }
 
 #[test]
@@ -457,10 +454,7 @@ fn a_refused_split_publishes_nothing_and_withdraws_its_gain() {
     let truth = vec![true; theory.nodes().len()];
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 1).unwrap());
     let knowledge = CountermodelKnowledge::fresh(&Narrower::new(&theory));
-    let mut entry = Entry::new(
-        PartialInterpretation::all_open(theory.atom_count()),
-        knowledge,
-    );
+    let mut entry = Entry::new(PartialInterpretation::new(theory.atom_count()), knowledge);
     entry.prefer(1);
     let region = entry.region.clone();
     let knowledge_before = format!("{:?}", entry.state);
@@ -507,7 +501,7 @@ fn a_decided_querys_queued_region_is_dropped_unnarrowed() {
     assert!(cell.absorb(candidate.try_clone().unwrap()));
     let entry = InnerEntry::new(
         Entry::new(
-            PartialInterpretation::all_open(theory.atom_count()),
+            PartialInterpretation::new(theory.atom_count()),
             CountermodelKnowledge::fresh(&Narrower::new(&theory)),
         ),
         &cell,

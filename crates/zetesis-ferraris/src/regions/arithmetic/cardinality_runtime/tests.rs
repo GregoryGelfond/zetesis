@@ -85,13 +85,13 @@ fn run(
 
 fn region(atoms: usize, held: usize, cut: usize) -> PartialInterpretation {
     assert_eq!(held & cut, 0);
-    let mut region = PartialInterpretation::all_open(atoms);
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         if held & (1 << atom) != 0 {
-            assert!(region.hold(atom));
+            assert!(region.assign(atom, true));
         }
         if cut & (1 << atom) != 0 {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
     region
@@ -101,13 +101,13 @@ fn value(bound: &Bound, region: &PartialInterpretation) -> u64 {
     let active = bound
         .guard
         .iter()
-        .all(|literal| region.decision(literal.atom) == Some(literal.positive));
+        .all(|literal| region.value(literal.atom) == Some(literal.positive));
     let count: u64 = (0..region.len())
         .filter(|&atom| {
             bound.support.contains(atom)
                 && match bound.side {
-                    BoundSide::Lower => region.decision(atom) == Some(true),
-                    BoundSide::Upper => region.decision(atom) != Some(false),
+                    BoundSide::Lower => region.value(atom) == Some(true),
+                    BoundSide::Upper => region.value(atom) != Some(false),
                 }
         })
         .count()
@@ -208,14 +208,14 @@ fn a_guard_only_decision_updates_each_pair_occurrence() {
         .iter()
         .map(|occurrence| occurrence.value)
         .collect();
-    let mut input = PartialInterpretation::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
         SubjectStep::Unchanged
     );
     assert_eq!(known.sums, vec![PairSums { lower: 1, upper: 2 }; 4]);
-    input.hold(2);
+    input.assign(2, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
         SubjectStep::Unchanged
@@ -240,14 +240,14 @@ fn multiple_new_atoms_do_not_duplicate_an_occurrence() {
             bound(3, &[0, 1], BoundSide::Upper, 2, &[]),
         ],
     );
-    let mut input = PartialInterpretation::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
         SubjectStep::Unchanged
     );
-    input.hold(0);
-    input.hold(1);
+    input.assign(0, true);
+    input.assign(1, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
         SubjectStep::Unchanged
@@ -353,7 +353,7 @@ fn entry_cancellation_precedes_any_quota_request() {
     };
     let mut meter = Meter::reserved(&mut account);
     let mut known = system.knowledge();
-    let mut input = PartialInterpretation::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let attempt = system.inspect_reserved(
         &mut input,
         &mut known,
@@ -381,9 +381,9 @@ fn detected_lineage_misuse_is_not_a_semantic_verdict() {
         Ok(SubjectStep::Unchanged)
     );
     for mut input in [
-        PartialInterpretation::all_open(3),
+        PartialInterpretation::new(3),
         region(3, 0, 1),
-        PartialInterpretation::all_open(4),
+        PartialInterpretation::new(4),
     ] {
         let mut attempted = known.clone();
         assert_eq!(
@@ -403,7 +403,7 @@ fn retained_bytes_count_the_actual_owned_capacities() {
         known.retained_bytes(),
         size_of::<CardinalityKnowledge>() as u128
     );
-    run(&system, &mut PartialInterpretation::all_open(3), &mut known)
+    run(&system, &mut PartialInterpretation::new(3), &mut known)
         .result
         .unwrap();
     assert_eq!(size_of::<PairSums>(), 2 * size_of::<u64>());
@@ -454,7 +454,7 @@ fn prepared_refutation_does_not_initialize_lineage_state() {
     let mut known = system.knowledge();
     let before = known.retained_bytes();
     assert_eq!(
-        run(&system, &mut PartialInterpretation::all_open(2), &mut known).result,
+        run(&system, &mut PartialInterpretation::new(2), &mut known).result,
         Ok(SubjectStep::Refuted)
     );
     assert_eq!(known.retained_bytes(), before);

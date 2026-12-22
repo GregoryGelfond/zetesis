@@ -133,7 +133,7 @@ fn other_subjects_end_pending_local_collection() {
         assert!(touched > 0);
         let foreign = theory(9, vec![Node::atom(0)], vec![]);
         let index = Narrower::new(&foreign);
-        let mut region = PartialInterpretation::all_open(9);
+        let mut region = PartialInterpretation::new(9);
         let mut quota = Allowance {
             remaining: u64::MAX,
             failure: Stop::WorkLimit,

@@ -86,7 +86,7 @@ fn compact(knowledge: &mut Knowledge) -> &mut Known<u16> {
 fn delayed(theory: &Theory, index: &Narrower) -> (PartialInterpretation, Knowledge) {
     let mut without = index.clone();
     without.thresholds.connectives = None;
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut known = without.knowledge();
     let result = close(
         theory,
@@ -96,7 +96,7 @@ fn delayed(theory: &Theory, index: &Narrower) -> (PartialInterpretation, Knowled
         &mut NarrowingScratch::default(),
     );
     assert_ne!(result.0, Narrowing::Refuted);
-    assert!((0..theory.atom_count()).all(|atom| region.is_open(atom)));
+    assert!((0..theory.atom_count()).all(|atom| region.is_undefined(atom)));
     (region, known)
 }
 

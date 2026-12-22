@@ -70,7 +70,7 @@ fn frozen_subject_retains_original_preparation() {
     // knowledge and region while deliberately reusing the worker scratch.
     let attempt = crate::test_support::stop_narrowing(&index.narrow_frozen_known_reserved(
         FrozenSubject::new(&foreign, &[true, true, true]),
-        &mut PartialInterpretation::all_open(3),
+        &mut PartialInterpretation::new(3),
         &mut index.frozen_knowledge(),
         &mut scratch,
         &Cancellation::default(),
@@ -110,7 +110,7 @@ fn restriction_decisions_invalidate_original_completion() {
         &mut zetesis_algebra::Meter::reserved(&mut Allowance(u64::MAX)),
     ));
     assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!(region.is_held(2));
+    assert!(region.is_true(2));
     assert!(
         completed(&original_known),
         "the original has not seen the decision yet"
@@ -121,7 +121,7 @@ fn restriction_decisions_invalidate_original_completion() {
     // immutable preparation survives; its prior region completion must not.
     let (result, _) = program.close(&mut region, &mut original_known, &mut scratch);
     assert_eq!(result, Narrowing::Fixed { changed: true });
-    assert!(region.is_cut(0) && region.is_cut(1) && region.is_held(2));
+    assert!(region.is_false(0) && region.is_false(1) && region.is_true(2));
     assert!(scratch.common.founded.passes > before);
     assert!(completed(&original_known));
     assert_original_preparation(&program, &scratch);

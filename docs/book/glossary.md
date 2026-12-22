@@ -78,7 +78,9 @@ established.
 **Partial interpretation.** A consistent set of literals over the atoms of a program, each atom either
 stated true, stated false, or neither (VGRS 1991, Definition 2.4). The negation here is falsity, not
 classical negation. An atom that is neither is *undefined*. *In the code:*
-`zetesis_algebra::partial_interpretation::PartialInterpretation`, whose atoms are *held* (true), *cut* (false) or *open* (undefined).
+`zetesis_algebra::partial_interpretation::PartialInterpretation`: `value` gives an atom's value, `is_true`,
+`is_false` and `is_undefined` test it, and `assign` asserts one. Older names and comments call it a *region*
+and its true, false and undefined atoms *held*, *cut* and *open*.
 
 **Total.** Said of a partial interpretation that states every atom true or false (VGRS 1991, Definition 2.4).
 A total partial interpretation denotes one interpretation, the set of the atoms it states true, and each

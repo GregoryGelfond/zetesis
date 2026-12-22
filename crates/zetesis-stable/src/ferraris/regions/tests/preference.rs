@@ -99,10 +99,7 @@ fn closed_with(
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, limit);
     let mut counts = RegionCounts::default();
-    let mut entry = Entry::new(
-        PartialInterpretation::all_open(3),
-        CandidateKnowledge::default(),
-    );
+    let mut entry = Entry::new(PartialInterpretation::new(3), CandidateKnowledge::default());
     let mut scratch = NarrowingScratch::default();
     // Preference accounting uses the measured policy independently of the
     // process environment; three open atoms are below its learned-search floor.
@@ -178,11 +175,11 @@ fn a_restriction_still_propagates_before_split_selection() {
     };
     let (result, entry, _, _) = closed(&conditions, u64::MAX);
     assert_eq!(result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!(entry.region.is_held(1));
+    assert!(entry.region.is_true(1));
     assert!(
         entry
             .split_atom()
-            .is_some_and(|atom| entry.region.is_open(atom))
+            .is_some_and(|atom| entry.region.is_undefined(atom))
     );
 }
 
@@ -195,7 +192,7 @@ fn joint_closure_charges_one_composed_preference_scan() {
         let narrower = Narrower::new(subject);
         let attempt = narrower.narrow_known(
             OriginalSubject::new(subject, None),
-            &mut PartialInterpretation::all_open(3),
+            &mut PartialInterpretation::new(3),
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default(),
             RegionLimits::default(),
@@ -396,10 +393,7 @@ fn active_restrictions_keep_primary_preference() {
     };
     let narrower = Narrower::new(&original);
     for (conditions, expected) in [(Conditions::default(), 1), (restriction, 0), (bound, 2)] {
-        let mut entry = Entry::new(
-            PartialInterpretation::all_open(3),
-            CandidateKnowledge::default(),
-        );
+        let mut entry = Entry::new(PartialInterpretation::new(3), CandidateKnowledge::default());
         let mut allowance = budget(&cancellation, u64::MAX);
         let result = narrow(
             opened.parts.reading(&original, &narrower).unwrap(),
@@ -423,12 +417,12 @@ fn installed_split(
     decided: Option<(usize, bool)>,
     cancellation: &Cancellation,
 ) -> Option<usize> {
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     if let Some((atom, held)) = decided {
         assert!(if held {
-            region.hold(atom)
+            region.assign(atom, true)
         } else {
-            region.cut(atom)
+            region.assign(atom, false)
         });
     }
     let mut entry = Entry::new(region, CandidateKnowledge::default());

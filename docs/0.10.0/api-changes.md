@@ -192,6 +192,41 @@ been counted. Under the default branch order, with no atom preference and a
 narrowing that defers no region, the leaves come in increasing binary order,
 atom 0 the low bit.
 
+### The search takes the names of record
+
+Decided by Gregory Gelfond in
+[ruling 0020](../rulings/0020-names-levels-and-the-literature.md), confirmed on
+2026-12-19; the [table of names](names.md) gives each name's source and state.
+
+The algebra's names for the object of the search become words of the theory.
+Only names change: each signature keeps its shape, and no answer, statistic,
+printed label or JSON key changes. Replace each old name by the new one.
+
+#### `region::Region` is `partial_interpretation::PartialInterpretation`
+
+- The module `zetesis_algebra::region` is `zetesis_algebra::partial_interpretation`;
+  `Entry` and `Narrowing` move with it.
+- `Region` is `PartialInterpretation`, and `zetesis_ferraris` re-exports it as
+  `PartialInterpretation` in place of `Region`. Every signature and field of the
+  0.9.0 surface that names the type names the new one: the 18 items of
+  `zetesis-ferraris` that take, return or hold a `Region` (among them
+  `ClosedQuery::region`, `Narrower::narrow_known` and
+  `RootPreparation::take_seeded_root`), `StableModels::begin_regional_pass` of
+  `zetesis-stable`, and `ConstraintChecker::check_region` and
+  `consequence_region` of `zetesis-themelios`.
+- The constructors `all_open(n)`, `try_all_open` and `try_all_open_with` are
+  `new(n)`, `try_new` and `try_new_with`.
+- The assertions `hold(a)` and `cut(a)` are `assign(a, true)` and
+  `assign(a, false)`. The result is the same: `false`, with nothing changed,
+  when the atom has the opposite value or is out of range.
+- The queries `decision`, `is_held`, `is_cut` and `is_open` are `value`,
+  `is_true`, `is_false` and `is_undefined`.
+
+The other methods keep their 0.9.0 names (`len`, `is_empty`, `highest_open`,
+`held`, `open`, `decided`, `split`, `mask_words`, `open_word`, `open_in`,
+`decided_since`, `snapshot_decided`, `decision_words`, `retained_bytes`): their
+new names are proposed, open, or decided for a later change.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

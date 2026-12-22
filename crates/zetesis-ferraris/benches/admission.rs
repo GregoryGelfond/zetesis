@@ -258,10 +258,10 @@ fn verify_narrower(theory: &Theory, conjunction: bool) {
         narrower.work(),
         u64::try_from(theory.nodes().len() + theory.parts().occurrences()).unwrap()
     );
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     if !conjunction {
         for atom in 0..theory.atom_count() - 1 {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
     let result = narrower

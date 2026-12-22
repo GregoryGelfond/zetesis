@@ -55,7 +55,7 @@ impl injection::Worker for SourceWorker<'_> {
     ) -> Result<ConstraintConsequence, Incomplete> {
         assert!(theory.same_instance(&self.0.theory));
         assert_eq!(pass, Pass::First);
-        assert!(region.is_open(0));
+        assert!(region.is_undefined(0));
         let site = ProgramSite::program();
         match self.0.reply {
             Reply::Fail => Err(Incomplete::ConstraintRefutation),
@@ -119,10 +119,7 @@ struct Attempt {
 fn run(theory: &Theory, reply: Reply, mut counts: RegionCounts) -> Attempt {
     let cancellation = Cancellation::default();
     let narrower = Narrower::new(theory);
-    let mut entry = Entry::new(
-        PartialInterpretation::all_open(1),
-        CandidateKnowledge::default(),
-    );
+    let mut entry = Entry::new(PartialInterpretation::new(1), CandidateKnowledge::default());
     let mut budget = Budget {
         quota: RecordingQuota::default(),
         limits: SearchLimits {
@@ -239,7 +236,7 @@ fn late_cumulative_overflow_precedes_the_publication_debit_and_mutation() {
         );
         assert_eq!(attempt.decision_calls, 0, "a consequence is not a split");
         assert_eq!(attempt.region, prefix.region);
-        assert!(attempt.region.is_open(0));
+        assert!(attempt.region.is_undefined(0));
         assert_eq!(attempt.source.preparations, 1);
         assert_eq!(attempt.source.checks, 1);
         assert_eq!(attempt.source.refuted, 0);

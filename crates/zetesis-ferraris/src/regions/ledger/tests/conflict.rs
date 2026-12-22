@@ -130,9 +130,9 @@ fn the_conflict_attempt_cap_declines_further_rows() {
 #[test]
 fn full_core_width_refusal_allocates_no_literal_storage() {
     let mut ledger = Ledger::default();
-    let mut region = crate::PartialInterpretation::all_open(65);
+    let mut region = crate::PartialInterpretation::new(65);
     for atom in 0..18 {
-        assert!(region.hold(atom));
+        assert!(region.assign(atom, true));
     }
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
@@ -165,8 +165,8 @@ fn full_core_discovery_obeys_its_source_allowance() {
         conflict_remaining: 1,
         ..Ledger::default()
     };
-    let mut region = crate::PartialInterpretation::all_open(65);
-    assert!(region.hold(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(64, true));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -191,9 +191,9 @@ fn full_core_discovery_obeys_its_source_allowance() {
 #[test]
 fn full_core_copy_refusal_retains_its_allocation_peak() {
     let mut ledger = Ledger::default();
-    let mut region = crate::PartialInterpretation::all_open(65);
-    assert!(region.hold(0));
-    assert!(region.cut(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(0, true));
+    assert!(region.assign(64, false));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: 3,
@@ -223,9 +223,9 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
         conflict_remaining: 3,
         ..Ledger::default()
     };
-    let mut region = crate::PartialInterpretation::all_open(65);
-    assert!(region.hold(0));
-    assert!(region.cut(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(0, true));
+    assert!(region.assign(64, false));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -250,12 +250,12 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
 #[test]
 fn packed_full_core_keeps_signed_literal_identity() {
     let mut ledger = Ledger::default();
-    let mut region = crate::PartialInterpretation::all_open(130);
+    let mut region = crate::PartialInterpretation::new(130);
     for (atom, value) in [(0, true), (63, false), (64, true), (129, false)] {
         assert!(if value {
-            region.hold(atom)
+            region.assign(atom, true)
         } else {
-            region.cut(atom)
+            region.assign(atom, false)
         });
     }
     let mut counts = crate::ConflictLearningStatistics::default();

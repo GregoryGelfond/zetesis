@@ -9,12 +9,12 @@ fn candidate(
     other_held: Option<bool>,
 ) -> (crate::HybridFormula, PartialInterpretation) {
     let owner = crate::test_support::hybrid(source);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() != "p" {
             match other_held {
-                Some(true) => assert!(region.hold(position)),
-                Some(false) => assert!(region.cut(position)),
+                Some(true) => assert!(region.assign(position, true)),
+                Some(false) => assert!(region.assign(position, false)),
                 None => {}
             }
         }

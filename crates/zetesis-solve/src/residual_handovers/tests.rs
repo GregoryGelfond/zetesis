@@ -33,8 +33,8 @@ fn retry_preserves_an_incomplete_attempt_and_commits_the_slate_once() {
 fn open_atom_sum_counts_only_semantic_bits_across_word_boundaries() {
     let mut stats = ResidualHandoverStatistics::default();
     stats.begin(0, false);
-    let mut root = PartialInterpretation::all_open(65);
-    assert!(root.cut(0) && root.hold(64));
+    let mut root = PartialInterpretation::new(65);
+    assert!(root.assign(0, false) && root.assign(64, true));
     stats.decoded(ResidualReason::WorkLimit, open_atoms(&root));
     stats.decoded(ResidualReason::RoundLimit, 0);
     let attempt = stats.last_attempt.unwrap();
@@ -121,10 +121,10 @@ fn joined_work_belongs_to_each_original_decoded_slot() {
         let mut roots = vec![];
         stats.begin(ticket.slate().sequence(), false);
         for (slot, candidate) in candidates.iter().enumerate() {
-            let mut root = PartialInterpretation::all_open(2);
+            let mut root = PartialInterpretation::new(2);
             for atom in 0..2 {
                 if !candidate.contains(atom) {
-                    assert!(root.cut(atom));
+                    assert!(root.assign(atom, false));
                 }
             }
             let reason = if slot == 0 {

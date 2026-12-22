@@ -281,14 +281,14 @@ fn propagated_decisions_are_seen(frozen: bool) {
         .unwrap();
     assert!(evaluation.is_model());
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(130);
+    let mut region = PartialInterpretation::new(130);
     if frozen {
         for atom in (0..130).filter(|atom| !candidate_atoms.contains(atom)) {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
-    assert!(region.hold(0));
-    assert!(region.cut(128));
+    assert!(region.assign(0, true));
+    assert!(region.assign(128, false));
     let expected = if frozen {
         [u64::MAX, u64::MAX, 3]
     } else {
@@ -368,11 +368,11 @@ pub(in crate::regions) fn shortening(written: u32, now: u32) -> u64 {
 /// The region over four atoms that `code` spells in base three, one digit per
 /// atom from the least significant: open, cut or held.
 pub(super) fn partial_region(mut code: usize) -> crate::PartialInterpretation {
-    let mut region = crate::PartialInterpretation::all_open(4);
+    let mut region = crate::PartialInterpretation::new(4);
     for atom in 0..4 {
         match code % 3 {
-            1 => assert!(region.cut(atom)),
-            2 => assert!(region.hold(atom)),
+            1 => assert!(region.assign(atom, false)),
+            2 => assert!(region.assign(atom, true)),
             _ => {}
         }
         code /= 3;

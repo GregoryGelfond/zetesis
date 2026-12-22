@@ -25,10 +25,10 @@ fn input(bytes: u64) -> (Theory, Ledger, PartialInterpretation) {
             ..LearningLimits::DEFAULT.with_used_conflict_cores(bytes)
         },
     ));
-    let mut region = PartialInterpretation::all_open(3);
-    assert!(region.hold(0));
-    assert!(region.cut(1));
-    assert!(region.hold(2));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(0, true));
+    assert!(region.assign(1, false));
+    assert!(region.assign(2, true));
     (theory, ledger, region)
 }
 

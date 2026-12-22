@@ -2368,7 +2368,7 @@ fn checked_heads<Q: Quota + ?Sized>(
     let mut written = 0;
     for read in 0..checked.len() {
         work.tick()?;
-        if !region.is_cut(checked[read]) {
+        if !region.is_false(checked[read]) {
             checked[written] = checked[read];
             written += 1;
         }
@@ -2398,7 +2398,7 @@ impl LaneReader<'_> {
         work.tick()?;
         Ok(self.open_index.get(&atom).map_or_else(
             || {
-                if self.region.is_held(atom) {
+                if self.region.is_true(atom) {
                     u64::MAX
                 } else {
                     0
@@ -2580,7 +2580,7 @@ fn evaluate_constant<Q: Quota + ?Sized>(
         }
         let get = |child: u32| values.get(&(child as usize)).copied().unwrap_or(false);
         let value = match shape.kind(node) {
-            Kind::Atom(atom) => region.is_held(atom as usize),
+            Kind::Atom(atom) => region.is_true(atom as usize),
             Kind::False => false,
             Kind::Implies => !get(row[0]) || get(row[1]),
             Kind::And => {

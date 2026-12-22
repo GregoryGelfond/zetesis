@@ -72,6 +72,15 @@ Notable changes by release. Versions follow Semantic Versioning.
   `engagement_delay_ns`. zetesis-validation reads schemas 1 to 4, so
   documents of earlier executables can still be compared. The change is
   accepted for 0.10.0; see `docs/0.10.0/api-changes.md`.
+- The algebra's search takes the names of record of ruling 0020:
+  `zetesis_algebra::region::Region` is
+  `zetesis_algebra::partial_interpretation::PartialInterpretation`, which
+  `zetesis_ferraris` re-exports, with `new`, `try_new` and `try_new_with` for
+  `all_open`, `try_all_open` and `try_all_open_with`, `assign(a, true)` and
+  `assign(a, false)` for `hold(a)` and `cut(a)`, and `value`, `is_true`,
+  `is_false` and `is_undefined` for `decision`, `is_held`, `is_cut` and
+  `is_open`. A break decided for 0.10.0; no answer or output changes. See
+  `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 

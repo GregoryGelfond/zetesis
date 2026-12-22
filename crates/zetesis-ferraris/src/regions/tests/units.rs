@@ -727,9 +727,13 @@ fn inherited<C: super::super::ReadingClass>(
     fresh: impl Fn() -> Knowledge<C>,
 ) {
     for wide in [false, true] {
-        let mut parent = PartialInterpretation::all_open(3);
+        let mut parent = PartialInterpretation::new(3);
         let disjunction = index.chains[0].disjunction;
-        assert!(if first { parent.hold(2) } else { parent.cut(2) });
+        assert!(if first {
+            parent.assign(2, true)
+        } else {
+            parent.assign(2, false)
+        });
         let fresh = fresh();
         let fresh = if wide { native(&fresh) } else { fresh };
         let mut knowledge = fresh.clone();
@@ -738,9 +742,9 @@ fn inherited<C: super::super::ReadingClass>(
         let mut child = parent.clone();
         for atom in 0..2 {
             assert!(if disjunction {
-                child.cut(atom)
+                child.assign(atom, false)
             } else {
-                child.hold(atom)
+                child.assign(atom, true)
             });
         }
         let mut from_fresh = child.clone();

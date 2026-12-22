@@ -646,7 +646,7 @@ impl<'source> Incremental<'source> {
             counters.work(limits, decision.site)?;
             self.next += 1;
             self.queued[decision.atom] = None;
-            match region.decision(decision.atom) {
+            match region.value(decision.atom) {
                 Some(held) if held == decision.held => {}
                 Some(_) => {
                     return Ok(Some(ConstraintConsequence::Refuted {
@@ -672,7 +672,7 @@ impl<'source> Incremental<'source> {
             let mut applied = true;
             for decision in &self.pending {
                 counters.work(limits, decision.site)?;
-                applied &= region.decision(decision.atom) == Some(decision.held);
+                applied &= region.value(decision.atom) == Some(decision.held);
             }
             // Delivery alone proves nothing about the caller's next region.
             // Authenticate the delivered prefix as well as skipped units before

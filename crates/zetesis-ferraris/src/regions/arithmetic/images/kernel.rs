@@ -85,7 +85,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
                         return Ok(Narrowing::Refuted);
                     }
                     budget.charge(11)?; // this coordinate is known open
-                    assert!(region.cut(target));
+                    assert!(region.assign(target, false));
                     counts.cuts += 1;
                     budget.charge(1)?;
                     round_changed = true;

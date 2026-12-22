@@ -71,11 +71,11 @@ fn borrowed_bounds_preserve_each_small_original_model() {
             })
             .collect();
         for mut code in 0..81 {
-            let mut input = PartialInterpretation::all_open(4);
+            let mut input = PartialInterpretation::new(4);
             for atom in 0..4 {
                 match code % 3 {
-                    1 => assert!(input.hold(atom)),
-                    2 => assert!(input.cut(atom)),
+                    1 => assert!(input.assign(atom, true)),
+                    2 => assert!(input.assign(atom, false)),
                     _ => (),
                 }
                 code /= 3;
@@ -114,7 +114,7 @@ fn borrowed_bounds_preserve_each_small_original_model() {
 fn borrowed_bounds_preserve_every_optional_prefix_and_live_owner() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2), (1, 2)]);
     let prepared = prepared(&owner);
-    let input = PartialInterpretation::all_open(3);
+    let input = PartialInterpretation::new(3);
     let before = input.clone();
     let complete = finish(&owner, &prepared, &input);
     exact(&complete);
@@ -176,7 +176,7 @@ fn borrowed_bounds_preserve_every_optional_prefix_and_live_owner() {
 fn borrowed_bounds_decline_absence_and_reject_unowned_state() {
     let owner = fixture(3, &[], &[]);
     let prepared = prepared(&owner);
-    let input = PartialInterpretation::all_open(3);
+    let input = PartialInterpretation::new(3);
     let absent = finish(&owner, &prepared, &input);
     exact(&absent);
     assert!(absent.result.unwrap().is_none());
@@ -225,8 +225,13 @@ fn borrowed_bounds_do_not_promote_guards_or_upper_rows_to_mandatory() {
             ]
         });
         let prepared = prepared(&owner);
-        let mut input = PartialInterpretation::all_open(4);
-        assert!(input.cut(0) && input.cut(1) && input.cut(3) && input.hold(2));
+        let mut input = PartialInterpretation::new(4);
+        assert!(
+            input.assign(0, false)
+                && input.assign(1, false)
+                && input.assign(3, false)
+                && input.assign(2, true)
+        );
         let attempt = finish(&owner, &prepared, &input);
         exact(&attempt);
         assert!(attempt.result.unwrap().is_none());

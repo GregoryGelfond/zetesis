@@ -28,7 +28,7 @@ fn an_original_parity_unit_does_not_enter_the_frozen_query() {
     )
     .unwrap();
     assert_eq!(opened.statistics.parity.units, 1);
-    assert!(opened.root.unwrap().is_held(0));
+    assert!(opened.root.unwrap().is_true(0));
 
     let candidate = Interpretation::new(&theory, [0]).unwrap();
     let index = built(&theory);

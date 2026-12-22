@@ -117,7 +117,7 @@ impl Saturation {
     /// What the root's first closure charges.
     fn closure_work(&self) -> u64 {
         let narrower = Narrower::new(&self.theory);
-        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::new(self.theory.atom_count());
         let mut knowledge = narrower.frozen_knowledge();
         let cancellation = Cancellation::default();
         let mut budget = budget(&cancellation, u64::MAX);
@@ -139,7 +139,7 @@ impl Saturation {
     /// The query root closed by the frozen narrowing, with its knowledge.
     fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Countermodels>) {
         let narrower = Narrower::new(&self.theory);
-        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::new(self.theory.atom_count());
         let mut knowledge = narrower.frozen_knowledge();
         let mut scratch = NarrowingScratch::default();
         let cancellation = Cancellation::default();
@@ -157,7 +157,7 @@ impl Saturation {
             &mut meter,
         );
         assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-        assert!(root.is_held(self.current));
+        assert!(root.is_true(self.current));
         (narrower, root, knowledge)
     }
 
@@ -541,7 +541,9 @@ fn the_parity_tier_refutes_a_region_that_contradicts_a_basis_row() {
     let (narrower, root, knowledge) = fixture.closed();
     let preparation = fixture.preparation(&narrower, &root, &knowledge);
     let mut region = root.clone();
-    assert!(region.cut(fixture.valid) && region.hold(2) && region.cut(3));
+    assert!(
+        region.assign(fixture.valid, false) && region.assign(2, true) && region.assign(3, false)
+    );
     let (frozen_only, _, _) = narrow(&fixture, &narrower, &region, None);
     assert_ne!(frozen_only, Narrowing::Refuted);
     let (with_rows, _, counts) = narrow(&fixture, &narrower, &region, Some(&preparation));
@@ -555,13 +557,13 @@ fn the_parity_tier_forces_the_last_open_atom_of_a_row() {
     let (narrower, root, knowledge) = fixture.closed();
     let preparation = fixture.preparation(&narrower, &root, &knowledge);
     let mut region = root.clone();
-    assert!(region.cut(fixture.valid) && region.hold(2));
+    assert!(region.assign(fixture.valid, false) && region.assign(2, true));
     let (frozen_only, entry, _) = narrow(&fixture, &narrower, &region, None);
     assert_ne!(frozen_only, Narrowing::Refuted);
-    assert!(entry.region.is_open(3));
+    assert!(entry.region.is_undefined(3));
     let (with_rows, entry, _) = narrow(&fixture, &narrower, &region, Some(&preparation));
     assert_eq!(with_rows, Narrowing::Fixed { changed: true });
-    assert!(entry.region.is_held(3));
+    assert!(entry.region.is_true(3));
 }
 
 #[test]
@@ -570,7 +572,7 @@ fn inner_knowledge_clones_its_arithmetic_slots_with_the_frozen_state() {
     let (narrower, root, knowledge) = fixture.closed();
     let preparation = fixture.preparation(&narrower, &root, &knowledge);
     let mut region = root.clone();
-    assert!(region.cut(fixture.valid) && region.hold(2));
+    assert!(region.assign(fixture.valid, false) && region.assign(2, true));
     let (_, entry, _) = narrow(&fixture, &narrower, &region, Some(&preparation));
     assert!(entry.state.parity.is_some());
     assert!(entry.state.cardinality.is_some());
@@ -590,7 +592,11 @@ fn a_served_region_narrows_with_the_queries_preparation() {
     let cancellation = Cancellation::default();
     for (prepared, expected_refuted) in [(None, 0), (Some(&preparation), 1)] {
         let mut region = root.clone();
-        assert!(region.cut(fixture.valid) && region.hold(2) && region.cut(3));
+        assert!(
+            region.assign(fixture.valid, false)
+                && region.assign(2, true)
+                && region.assign(3, false)
+        );
         let mut entry = Entry::new(region, CountermodelKnowledge::fresh(&narrower));
         let mut query_budget = budget(&cancellation, u64::MAX);
         let mut statistics = Statistics::default();
@@ -637,8 +643,12 @@ fn a_residual_query_prepares_from_its_own_root() {
         )
         .result
         .unwrap();
-    let mut residual = PartialInterpretation::all_open(fixture.theory.atom_count());
-    assert!(residual.cut(fixture.valid) && residual.hold(2) && residual.cut(3));
+    let mut residual = PartialInterpretation::new(fixture.theory.atom_count());
+    assert!(
+        residual.assign(fixture.valid, false)
+            && residual.assign(2, true)
+            && residual.assign(3, false)
+    );
     let mut query_budget = budget(&cancellation, u64::MAX);
     let mut statistics = Statistics::default();
     let witness = ReductQuery::new(&index)

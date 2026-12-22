@@ -124,7 +124,7 @@ fn unmapped_rows_remain_eligible() {
         prepared.source.location,
     )
     .unwrap();
-    let region = PartialInterpretation::all_open(0);
+    let region = PartialInterpretation::new(0);
     let selection = Selection {
         predicates: None,
         rows: &rows,
@@ -249,8 +249,8 @@ fn region_selection_preserves_unsorted_dense_ids() {
         let mut saw_supported = false;
         let mut saw_unsupported = false;
         for held in 0..atoms.len() {
-            let mut region = PartialInterpretation::all_open(atoms.len());
-            assert!(region.hold(held));
+            let mut region = PartialInterpretation::new(atoms.len());
+            assert!(region.assign(held, true));
             let selection = Selection {
                 predicates: None,
                 rows,
@@ -447,8 +447,8 @@ fn resolved_rows_keep_original_occurrence_positions() {
     let order = [1, 0, 1];
     let relation =
         Relation::from_catalog_refs(predicate, atoms, &order, Limits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(source.positions[0].unwrap()));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(source.positions[0].unwrap(), true));
     let selection = Selection {
         predicates: None,
         rows,
@@ -502,7 +502,7 @@ fn equal_foreign_occurrences_refuse_resolution() {
             .iter()
             .any(|source| source.atoms.iter().eq(atoms.iter()))
     );
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let selection = Selection {
         predicates: None,
         rows,
@@ -539,7 +539,7 @@ fn source_resolution_retains_refused_work_prefixes() {
     let rows = prepared.rows.as_ref().unwrap();
     let last = rows.predicates.len() - 1;
     let atoms = rows.predicates[last].atoms;
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let selection = Selection {
         predicates: None,
         rows,

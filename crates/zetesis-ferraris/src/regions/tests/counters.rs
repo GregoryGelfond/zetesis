@@ -200,7 +200,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     let theory = shared_occurrences();
     let narrower = Narrower::new(&theory);
     let mut parent = narrower.knowledge();
-    let mut parent_region = PartialInterpretation::all_open(4);
+    let mut parent_region = PartialInterpretation::new(4);
     let cancellation = Cancellation::default();
     let attempt = narrower.narrow_known(
         crate::OriginalSubject::new(&theory, None),
@@ -338,7 +338,7 @@ fn chain_counts_cross_the_smallest_width_without_truncation() {
         let mut knowledge = narrower.knowledge();
         assert_eq!(narrower.counter_bound, atoms);
         assert_bound_width(&knowledge, atoms);
-        let mut region = PartialInterpretation::all_open(atoms);
+        let mut region = PartialInterpretation::new(atoms);
         narrower
             .narrow_known(
                 crate::OriginalSubject::new(&theory, None),
@@ -351,7 +351,7 @@ fn chain_counts_cross_the_smallest_width_without_truncation() {
             .result
             .unwrap();
         assert_eq!(counts(&knowledge)[0], [atoms]);
-        assert!((0..atoms).all(|atom| region.is_held(atom)));
+        assert!((0..atoms).all(|atom| region.is_true(atom)));
     }
 }
 
@@ -376,8 +376,8 @@ fn atom_counts_include_every_node_occurrence() {
         assert_eq!(narrower.counter_bound, occurrences);
         assert_bound_width(&knowledge, occurrences);
         assert_eq!(counts(&knowledge)[1], [occurrences]);
-        let mut region = PartialInterpretation::all_open(1);
-        assert!(region.hold(0));
+        let mut region = PartialInterpretation::new(1);
+        assert!(region.assign(0, true));
         narrower
             .narrow_known(
                 crate::OriginalSubject::new(&theory, None),

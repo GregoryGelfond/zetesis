@@ -89,11 +89,11 @@ fn known_node_signs_hold_in_every_stable_completion() {
 
     let mut observed = [[false; 2]; 2];
     for pattern in 0..9 {
-        let mut region = PartialInterpretation::all_open(2);
+        let mut region = PartialInterpretation::new(2);
         for (atom, decision) in [pattern % 3, pattern / 3].into_iter().enumerate() {
             match decision {
-                1 => assert!(region.hold(atom)),
-                2 => assert!(region.cut(atom)),
+                1 => assert!(region.assign(atom, true)),
+                2 => assert!(region.assign(atom, false)),
                 _ => {}
             }
         }
@@ -152,9 +152,9 @@ fn a_countermodel_operand_sign_is_local_to_its_branch() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(3);
-    assert!(region.hold(0));
-    assert!(region.cut(2));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(0, true));
+    assert!(region.assign(2, false));
     let mut parent = index.knowledge();
     let mut scratch = NarrowingScratch::default();
     crate::test_support::close(&theory, &index, &mut region, &mut parent, &mut scratch);
@@ -250,8 +250,8 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         .collect::<Vec<_>>();
     assert_eq!(stable, [0, 3]);
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(3);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(0, true));
     let mut ordinary = index.knowledge();
     let (ordinary_step, _) = crate::test_support::close(
         &theory,
@@ -335,7 +335,7 @@ fn both_concrete_factories_execute_the_same_unmasked_readings() {
     let mut original = index.knowledge();
     let mut frozen = index.frozen_knowledge();
     assert_eq!(original.retained_bytes(), frozen.retained_bytes());
-    let mut original_region = PartialInterpretation::all_open(1);
+    let mut original_region = PartialInterpretation::new(1);
     let mut frozen_region = original_region.clone();
     let mut scratch = NarrowingScratch::default();
     let cancellation = Cancellation::default();

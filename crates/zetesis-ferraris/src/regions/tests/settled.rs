@@ -82,16 +82,16 @@ fn witness_orders<C: super::super::ReadingClass>(
                     1 => counters::compact32(&fresh),
                     _ => counters::native(&fresh),
                 };
-                let mut region = PartialInterpretation::all_open(4);
+                let mut region = PartialInterpretation::new(4);
                 let mut scratch = NarrowingScratch::default();
                 let mut witnessed = false;
                 let mut neutral = 0;
                 for (position, atom) in order.into_iter().enumerate() {
                     let value = values & (1 << atom) != 0;
                     assert!(if value {
-                        region.hold(atom)
+                        region.assign(atom, true)
                     } else {
-                        region.cut(atom)
+                        region.assign(atom, false)
                     });
                     if !witnessed {
                         if value == disjunction {

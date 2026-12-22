@@ -66,9 +66,9 @@ fn the_alias_pair_falls_by_support_beside_a_loop_cut_by_the_closure() {
     let owner = loop_beside_alias();
     let index = Narrower::new(&owner);
     let producers = marked(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_count());
-    region.cut(0);
-    region.cut(1);
+    let mut region = PartialInterpretation::new(owner.atom_count());
+    region.assign(0, false);
+    region.assign(1, false);
     let attempt = index.narrow_known(
         OriginalSubject::new(&owner, Some(&producers)),
         &mut region,
@@ -78,7 +78,7 @@ fn the_alias_pair_falls_by_support_beside_a_loop_cut_by_the_closure() {
         &Cancellation::default(),
     );
     assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!((2..6).all(|atom| region.is_cut(atom)));
+    assert!((2..6).all(|atom| region.is_false(atom)));
     assert_eq!(producers.founded_cycles.get(), Some(&true));
 }
 
@@ -120,7 +120,7 @@ fn an_unfounded_loop_falls_with_the_alias_it_holds() {
     let owner = loop_holding_an_alias();
     let index = Narrower::new(&owner);
     let producers = marked(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_count());
+    let mut region = PartialInterpretation::new(owner.atom_count());
     let attempt = index.narrow_known(
         OriginalSubject::new(&owner, Some(&producers)),
         &mut region,
@@ -130,5 +130,5 @@ fn an_unfounded_loop_falls_with_the_alias_it_holds() {
         &Cancellation::default(),
     );
     assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!((0..4).all(|atom| region.is_cut(atom)));
+    assert!((0..4).all(|atom| region.is_false(atom)));
 }

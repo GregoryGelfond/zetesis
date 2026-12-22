@@ -92,10 +92,10 @@ fn repeated_conditions_preserve_extreme_witnesses() {
         let mut nodes = owner(2);
         let cut = cuts(&mut nodes, &[0, 1, 0], &[1, 2, 3], 5, &[guard])[0];
         let theory = finish(nodes, 2, vec![cut]);
-        let mut region = PartialInterpretation::all_open(2);
+        let mut region = PartialInterpretation::new(2);
         assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
-        assert_eq!(region.decision(0), Some(true));
-        assert_eq!(region.decision(1), None);
+        assert_eq!(region.value(0), Some(true));
+        assert_eq!(region.value(1), None);
     }
 }
 
@@ -119,9 +119,9 @@ fn compound() -> Theory {
 fn composite_witness_units_survive_native_cuts() {
     let theory = compound();
     for original in [None, Some(1)] {
-        let mut region = PartialInterpretation::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         assert_ne!(close(&theory, &mut region, original), Narrowing::Refuted);
-        assert_eq!(region.decision(0), Some(true));
+        assert_eq!(region.value(0), Some(true));
     }
 }
 
@@ -137,10 +137,10 @@ fn ordered_cuts_propagate_without_choosing_a_witness() {
         let roots = cuts(&mut nodes, &[0, 1, 2], &[1, 2, 3], 5, &guards);
         let observed = push_committed(&mut nodes, NodeView::Implies(roots[1], 3));
         let theory = finish(nodes, 4, vec![roots[0], observed]);
-        let mut region = PartialInterpretation::all_open(4);
+        let mut region = PartialInterpretation::new(4);
         assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
-        assert_eq!(region.decision(3), Some(true));
-        assert!((0..3).all(|atom| region.decision(atom).is_none()));
+        assert_eq!(region.value(3), Some(true));
+        assert!((0..3).all(|atom| region.value(atom).is_none()));
     }
 }
 
@@ -164,9 +164,9 @@ fn equal_witness_cuts_transfer_between_different_rows() {
     let observed = push_committed(&mut nodes, NodeView::Implies(second, 3));
     let theory = finish(nodes, 4, vec![first, observed]);
     for original in [None, Some(9)] {
-        let mut region = PartialInterpretation::all_open(4);
+        let mut region = PartialInterpretation::new(4);
         assert_ne!(close(&theory, &mut region, original), Narrowing::Refuted);
-        assert_eq!(region.decision(3), Some(true));
+        assert_eq!(region.value(3), Some(true));
     }
 }
 
@@ -183,11 +183,11 @@ fn equal_compound_witnesses_transfer_to_boolean_chains() {
     )[0];
     let observed = push_committed(&mut nodes, NodeView::Implies(either, 2));
     let theory = finish(nodes, 3, vec![cut, observed]);
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
-    assert_eq!(region.decision(2), Some(true));
-    assert_eq!(region.decision(0), None);
-    assert_eq!(region.decision(1), None);
+    assert_eq!(region.value(2), Some(true));
+    assert_eq!(region.value(0), None);
+    assert_eq!(region.value(1), None);
 }
 
 #[test]
@@ -207,9 +207,9 @@ fn unit_rows_receive_native_cut_witnesses() {
     transaction.commit();
     let observed = push_committed(&mut nodes, NodeView::Implies(thresholds.start, 3));
     let theory = finish(nodes, 4, vec![cut, observed]);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
-    assert_eq!(region.decision(3), Some(true));
+    assert_eq!(region.value(3), Some(true));
 }
 
 #[test]
@@ -239,7 +239,7 @@ fn endpoint_cuts_respect_empty_extrema() {
     }
     let theory = finish(nodes, 1, required);
     assert_ne!(
-        close(&theory, &mut PartialInterpretation::all_open(1), None),
+        close(&theory, &mut PartialInterpretation::new(1), None),
         Narrowing::Refuted
     );
 }
@@ -249,12 +249,12 @@ fn native_closure_preserves_arbitrary_frozen_models() {
     let theory = compound();
     let cancellation = Cancellation::default();
     for code in 0..27 {
-        let mut before = PartialInterpretation::all_open(3);
+        let mut before = PartialInterpretation::new(3);
         let mut choices = code;
         for atom in 0..3 {
             match choices % 3 {
-                1 => assert!(before.hold(atom)),
-                2 => assert!(before.cut(atom)),
+                1 => assert!(before.assign(atom, true)),
+                2 => assert!(before.assign(atom, false)),
                 _ => {}
             }
             choices /= 3;
@@ -268,7 +268,7 @@ fn native_closure_preserves_arbitrary_frozen_models() {
             for inner in 0..8 {
                 if (0..3).any(|atom| {
                     before
-                        .decision(atom)
+                        .value(atom)
                         .is_some_and(|value| value != (inner & (1 << atom) != 0))
                 }) {
                     continue;
@@ -295,7 +295,7 @@ fn native_closure_preserves_arbitrary_frozen_models() {
                         "outer={outer},inner={inner},code={code}"
                     );
                     for atom in 0..3 {
-                        if let Some(value) = after.decision(atom) {
+                        if let Some(value) = after.value(atom) {
                             assert_eq!(
                                 value,
                                 inner & (1 << atom) != 0,
@@ -346,7 +346,7 @@ fn failed_native_closure_reuses_only_clean_scratch() {
     let index = Narrower::new(&theory);
     let cancellation = Cancellation::default();
     let mut scratch = NarrowingScratch::default();
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     let result = index.narrow_known(
         OriginalSubject::new(&theory, None),
         &mut region,
@@ -356,7 +356,7 @@ fn failed_native_closure_reuses_only_clean_scratch() {
         &cancellation,
     );
     assert_eq!(result.result, Err(Stop::WorkLimit));
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -368,7 +368,7 @@ fn failed_native_closure_reuses_only_clean_scratch() {
         )
         .result
         .unwrap();
-    assert_eq!(region.decision(0), Some(true));
+    assert_eq!(region.value(0), Some(true));
 }
 
 #[test]
@@ -391,11 +391,11 @@ fn fingerprint_collisions_do_not_establish_equality() {
     )[0];
     let observed = push_committed(&mut nodes, NodeView::Implies(second, 8));
     let theory = finish(nodes, 9, vec![first, observed]);
-    let mut region = PartialInterpretation::all_open(9);
-    assert!(region.cut(8));
+    let mut region = PartialInterpretation::new(9);
+    assert!(region.assign(8, false));
     assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
-    assert_eq!(region.decision(3), None);
-    assert_eq!(region.decision(4), None);
+    assert_eq!(region.value(3), None);
+    assert_eq!(region.value(4), None);
     let model = Interpretation::new(&theory, [3]).unwrap();
     assert!(models(&theory, &model, Limits::default(), &Cancellation::default()).unwrap());
 }
@@ -415,7 +415,7 @@ fn an_ordinal_cut_is_weighed_as_the_disjunction_it_is() {
     )[0];
     let theory = finish(nodes, 4, vec![cut]);
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut known = index.knowledge();
     let narrow = |region: &mut PartialInterpretation, known: &mut crate::Knowledge| {
         let narrowing = index
@@ -433,7 +433,7 @@ fn an_ordinal_cut_is_weighed_as_the_disjunction_it_is() {
     };
     narrow(&mut region, &mut known);
     assert!(!known.shortened());
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     narrow(&mut region, &mut known);
     assert!(known.shortened());
     let weight = |atom| {

@@ -70,7 +70,7 @@ fn mandatory_images_expose_the_unique_chain_assignment() {
         let models = all_original_models(&owner);
         assert_eq!(models, [expected]);
 
-        let mut region = PartialInterpretation::all_open(owner.atom_count());
+        let mut region = PartialInterpretation::new(owner.atom_count());
         assert!(matches!(
             boolean_root(&owner, &mut region),
             Narrowing::Fixed { .. }
@@ -85,7 +85,7 @@ fn mandatory_images_expose_the_unique_chain_assignment() {
         assert!(models.iter().all(|&model| contains(&region, model)));
         for position in 0..length {
             let possible: Vec<_> = (position * values..(position + 1) * values)
-                .filter(|&atom| !region.is_cut(atom))
+                .filter(|&atom| !region.is_false(atom))
                 .collect();
             assert_eq!(possible, [position * values + position]);
         }
@@ -106,7 +106,7 @@ fn mandatory_images_refute_a_chain_one_value_too_short() {
     let owner = chain(3, 2);
     assert_eq!(all_original_models(&owner), [] as [usize; 0]);
     let images = Images::prepare(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_count());
+    let mut region = PartialInterpretation::new(owner.atom_count());
     assert!(matches!(
         boolean_root(&owner, &mut region),
         Narrowing::Fixed { .. }

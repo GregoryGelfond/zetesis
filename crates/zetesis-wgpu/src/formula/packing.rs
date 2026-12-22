@@ -590,7 +590,7 @@ fn decode_root(
     let other = actual
         .checked_sub(root_mask_bytes(plan.atoms) + ROOT_STAGING_BYTES)
         .ok_or_else(invalid)?;
-    let mut region = PartialInterpretation::try_all_open_with(
+    let mut region = PartialInterpretation::try_new_with(
         atoms,
         &mut (),
         &mut |(), _| cancellation.poll(),
@@ -608,12 +608,12 @@ fn decode_root(
     for (word, (&yes, &no)) in held.iter().zip(cut).enumerate() {
         cancellation.poll().map_err(GpuError::interrupted)?;
         for bit in zetesis_algebra::words::Words::<u32>::bits(yes) {
-            if !region.hold(word * 32 + bit) {
+            if !region.assign(word * 32 + bit, true) {
                 return Err(invalid());
             }
         }
         for bit in zetesis_algebra::words::Words::<u32>::bits(no) {
-            if !region.cut(word * 32 + bit) {
+            if !region.assign(word * 32 + bit, false) {
                 return Err(invalid());
             }
         }

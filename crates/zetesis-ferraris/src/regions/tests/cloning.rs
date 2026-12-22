@@ -32,9 +32,9 @@ fn narrow(
 }
 
 fn refuted(theory: &Theory, narrower: &Narrower) -> Knowledge {
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
-    assert!(region.cut(0));
-    assert!(region.cut(1));
+    let mut region = PartialInterpretation::new(theory.atom_count());
+    assert!(region.assign(0, false));
+    assert!(region.assign(1, false));
     let mut knowledge = narrower.knowledge();
     assert_eq!(
         narrow(theory, narrower, &mut region, &mut knowledge, u64::MAX)
@@ -91,7 +91,7 @@ fn overwriting_refuted_knowledge_restores_fresh_prefixes() {
             reused.clone_from(&source);
             same_knowledge(&reused, &source);
             let mut expected = source.clone();
-            let mut reused_region = PartialInterpretation::all_open(theory.atom_count());
+            let mut reused_region = PartialInterpretation::new(theory.atom_count());
             let mut expected_region = reused_region.clone();
             assert_eq!(
                 narrow(
@@ -120,7 +120,7 @@ fn reused_siblings_start_from_the_same_parent() {
     let theory = shared_occurrences();
     let narrower = Narrower::new(&theory);
     let mut parent = narrower.knowledge();
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     narrow(&theory, &narrower, &mut region, &mut parent, u64::MAX).unwrap();
     let (cut, held) = region.split(0);
     let saved_parent = parent.clone();

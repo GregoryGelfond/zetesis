@@ -102,9 +102,7 @@ impl InjectedWorker for Worker<'_> {
         cancellation.poll()?;
         self.0.observations.lock().unwrap().push(Observation {
             pass,
-            decisions: (0..region.len())
-                .map(|atom| region.decision(atom))
-                .collect(),
+            decisions: (0..region.len()).map(|atom| region.value(atom)).collect(),
         });
         (self.0.callback)(region, pass, cancellation)
     }
@@ -152,7 +150,7 @@ fn require_first(
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
     cancellation.poll()?;
-    Ok(match region.decision(0) {
+    Ok(match region.value(0) {
         None => ConstraintConsequence::Hold {
             atom: 0,
             site: ProgramSite::program(),
@@ -172,16 +170,16 @@ fn cascade(
     cancellation.poll()?;
     // The external original constraints are :- not a. and :- b,c.
     Ok(
-        if region.is_cut(0) || (region.is_held(1) && region.is_held(2)) {
+        if region.is_false(0) || (region.is_true(1) && region.is_true(2)) {
             ConstraintConsequence::Refuted {
                 site: ProgramSite::program(),
             }
-        } else if region.is_open(0) {
+        } else if region.is_undefined(0) {
             ConstraintConsequence::Hold {
                 atom: 0,
                 site: ProgramSite::program(),
             }
-        } else if region.is_held(1) && region.is_open(2) {
+        } else if region.is_true(1) && region.is_undefined(2) {
             ConstraintConsequence::Cut {
                 atom: 2,
                 site: ProgramSite::program(),

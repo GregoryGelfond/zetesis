@@ -112,13 +112,13 @@ impl Images {
                     return Ok(Narrowing::Refuted);
                 }
                 for (target, forbidden) in self.forbidden.iter().enumerate() {
-                    if region.is_cut(target) {
+                    if region.is_false(target) {
                         continue;
                     }
                     if possible
                         .is_subset_of(Words::new(&forbidden[..]), &mut || budget.charge(1))?
                     {
-                        if !region.cut(target) {
+                        if !region.assign(target, false) {
                             return Ok(Narrowing::Refuted);
                         }
                         round_changed = true;
@@ -174,12 +174,12 @@ fn checked_mandatory_sources_remove_an_unsupported_target() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2), (1, 2)]);
     let images = Images::prepare(&owner);
     assert_eq!(images.groups.len(), 1);
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     assert_eq!(
         images.narrow(&owner, &mut region).unwrap(),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(2));
+    assert!(region.is_false(2));
     assert_eq!(region.open().collect::<Vec<_>>(), [0, 1]);
 }
 
@@ -187,29 +187,29 @@ fn checked_mandatory_sources_remove_an_unsupported_target() {
 fn a_held_source_remains_a_possible_image_witness() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2)]);
     let images = Images::prepare(&owner);
-    let mut region = PartialInterpretation::all_open(3);
-    assert!(region.cut(0));
-    assert!(region.hold(1));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(0, false));
+    assert!(region.assign(1, true));
     assert_eq!(
         images.narrow(&owner, &mut region).unwrap(),
         Narrowing::Fixed { changed: false }
     );
-    assert!(region.is_open(2));
+    assert!(region.is_undefined(2));
 }
 
 #[test]
 fn an_empty_mandatory_group_or_unsupported_held_target_refutes() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2), (1, 2)]);
     let images = Images::prepare(&owner);
-    let mut empty = PartialInterpretation::all_open(3);
-    assert!(empty.cut(0));
-    assert!(empty.cut(1));
+    let mut empty = PartialInterpretation::new(3);
+    assert!(empty.assign(0, false));
+    assert!(empty.assign(1, false));
     assert_eq!(
         images.narrow(&owner, &mut empty).unwrap(),
         Narrowing::Refuted
     );
-    let mut held = PartialInterpretation::all_open(3);
-    assert!(held.hold(2));
+    let mut held = PartialInterpretation::new(3);
+    assert!(held.assign(2, true));
     assert_eq!(
         images.narrow(&owner, &mut held).unwrap(),
         Narrowing::Refuted
@@ -237,11 +237,11 @@ fn upper_only_and_guarded_groups_supply_no_unconditional_witness() {
         });
         let images = Images::prepare(&owner);
         assert_eq!(images.groups, [] as [zetesis_algebra::words::Words<u64>; 0]);
-        let mut region = PartialInterpretation::all_open(4);
-        assert!(region.cut(0));
-        assert!(region.cut(1));
-        assert!(region.cut(3));
-        assert!(region.hold(2));
+        let mut region = PartialInterpretation::new(4);
+        assert!(region.assign(0, false));
+        assert!(region.assign(1, false));
+        assert!(region.assign(3, false));
+        assert!(region.assign(2, true));
         assert_eq!(
             images.narrow(&owner, &mut region).unwrap(),
             Narrowing::Fixed { changed: false },
@@ -267,12 +267,12 @@ fn padded_supports_and_exact_owner_identity_are_preserved() {
     let owner = fixture(130, &[vec![0, 64, 129]], &[(0, 128), (64, 128), (129, 128)]);
     let images = Images::prepare(&owner);
     assert_eq!(images.groups[0].len(), 3);
-    let mut region = PartialInterpretation::all_open(130);
+    let mut region = PartialInterpretation::new(130);
     assert_eq!(
         images.narrow(&owner, &mut region).unwrap(),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(128));
+    assert!(region.is_false(128));
     assert_eq!(region.open().count(), 129);
     let other = fixture(130, &[vec![0, 64, 129]], &[(0, 128), (64, 128), (129, 128)]);
     assert!(matches!(
@@ -282,7 +282,7 @@ fn padded_supports_and_exact_owner_identity_are_preserved() {
 }
 
 fn contains(region: &PartialInterpretation, interpretation: usize) -> bool {
-    (0..region.len()).all(|atom| match region.decision(atom) {
+    (0..region.len()).all(|atom| match region.value(atom) {
         Some(value) => (interpretation & (1 << atom) != 0) == value,
         None => true,
     })
@@ -300,18 +300,18 @@ fn scalar(
             let possible: Vec<_> = group
                 .iter()
                 .copied()
-                .filter(|&a| !region.is_cut(a))
+                .filter(|&a| !region.is_false(a))
                 .collect();
             if possible.is_empty() {
                 return Narrowing::Refuted;
             }
             for target in 0..region.len() {
-                if !region.is_cut(target)
+                if !region.is_false(target)
                     && possible.iter().all(|&source| {
                         pairs.contains(&(source, target)) || pairs.contains(&(target, source))
                     })
                 {
-                    if !region.cut(target) {
+                    if !region.assign(target, false) {
                         return Narrowing::Refuted;
                     }
                     round_changed = true;
@@ -355,14 +355,14 @@ fn every_small_pair_relation_preserves_all_original_models() {
             })
             .collect();
         for mut code in 0..81 {
-            let mut before = PartialInterpretation::all_open(4);
+            let mut before = PartialInterpretation::new(4);
             for atom in 0..4 {
                 match code % 3 {
                     1 => {
-                        assert!(before.hold(atom));
+                        assert!(before.assign(atom, true));
                     }
                     2 => {
-                        assert!(before.cut(atom));
+                        assert!(before.assign(atom, false));
                     }
                     _ => {}
                 }
@@ -396,12 +396,12 @@ fn overlapping_mandatory_groups_do_not_assume_independent_values() {
     let groups = [vec![0, 1], vec![1, 2]];
     let owner = fixture(4, &groups, &[(0, 3), (1, 3)]);
     let images = Images::prepare(&owner);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     assert_eq!(
         images.narrow(&owner, &mut region).unwrap(),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(3));
+    assert!(region.is_false(3));
     let mut evaluation = EvaluationWorkspace::default();
     for mask in 0..16 {
         let candidate = world(&owner, mask);

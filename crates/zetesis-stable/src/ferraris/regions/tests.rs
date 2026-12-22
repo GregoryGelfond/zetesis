@@ -225,7 +225,7 @@ fn cycle_root_work(theory: &Theory, outer_checks: bool) -> u64 {
     let extraction =
         zetesis_ferraris::producers(theory, RegionLimits::default(), &cancellation).unwrap();
     let narrower = Narrower::new(theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut scratch = NarrowingScratch::default();
     let prepared = RootPreparation::prepare_reserved(
         theory,

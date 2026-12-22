@@ -57,10 +57,10 @@ impl SlateDevice for RegionalDevice {
         self.roots = slate.candidates()[offset..]
             .iter()
             .map(|candidate| {
-                let mut root = PartialInterpretation::all_open(atoms);
+                let mut root = PartialInterpretation::new(atoms);
                 for a in 0..atoms {
                     if !candidate.contains(a) {
-                        assert!(root.cut(a));
+                        assert!(root.assign(a, false));
                     }
                 }
                 root

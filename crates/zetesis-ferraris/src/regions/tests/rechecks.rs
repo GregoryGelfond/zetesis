@@ -67,11 +67,11 @@ fn held_head_work(bodies: usize) -> u64 {
     let theory = shared_head(bodies);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
-    region.hold(0);
+    let mut region = PartialInterpretation::new(theory.atom_count());
+    region.assign(0, true);
     // Keep the surviving witnesses last so each recheck needs the full scan.
     for body in 1..=bodies - 2 {
-        region.cut(body);
+        region.assign(body, false);
     }
     let (narrowing, statistics) = narrow(
         &theory,
@@ -104,7 +104,7 @@ fn a_support_that_falls_after_a_recheck_is_rechecked() {
     let narrower = Narrower::new(&theory);
     let mut scratch = NarrowingScratch::default();
     let mut knowledge = narrower.knowledge();
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     // The first narrowing rechecks the head: two producers support it.
     narrow(
         &theory,
@@ -114,11 +114,11 @@ fn a_support_that_falls_after_a_recheck_is_rechecked() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(0), None);
+    assert_eq!(region.value(0), None);
     // Both bodies then fail, with the same scratch: the head loses its
     // support and must be rechecked again, and so cut.
-    region.cut(1);
-    region.cut(2);
+    region.assign(1, false);
+    region.assign(2, false);
     let (narrowing, _) = narrow(
         &theory,
         &producers,
@@ -128,7 +128,7 @@ fn a_support_that_falls_after_a_recheck_is_rechecked() {
         &mut scratch,
     );
     assert_eq!(narrowing, Narrowing::Fixed { changed: true });
-    assert_eq!(region.decision(0), Some(false));
+    assert_eq!(region.value(0), Some(false));
 }
 
 /// Isolate one support reduction from the surrounding formula propagation.
@@ -319,11 +319,11 @@ fn a_newly_held_head_rechecks_its_sole_support() {
     let theory = shared_head(3);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    region.cut(1);
-    region.cut(2);
+    region.assign(1, false);
+    region.assign(2, false);
     narrow(
         &theory,
         &producers,
@@ -332,9 +332,9 @@ fn a_newly_held_head_rechecks_its_sole_support() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(0), None);
-    assert_eq!(region.decision(3), None);
-    region.hold(0);
+    assert_eq!(region.value(0), None);
+    assert_eq!(region.value(3), None);
+    region.assign(0, true);
     narrow(
         &theory,
         &producers,
@@ -343,7 +343,7 @@ fn a_newly_held_head_rechecks_its_sole_support() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(3), Some(true));
+    assert_eq!(region.value(3), Some(true));
 }
 
 #[test]
@@ -351,10 +351,10 @@ fn later_support_withdrawal_forces_the_remaining_body() {
     let theory = shared_head(3);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    region.hold(0);
+    region.assign(0, true);
     narrow(
         &theory,
         &producers,
@@ -363,9 +363,9 @@ fn later_support_withdrawal_forces_the_remaining_body() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(3), None);
-    region.cut(1);
-    region.cut(2);
+    assert_eq!(region.value(3), None);
+    region.assign(1, false);
+    region.assign(2, false);
     narrow(
         &theory,
         &producers,
@@ -374,7 +374,7 @@ fn later_support_withdrawal_forces_the_remaining_body() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(3), Some(true));
+    assert_eq!(region.value(3), Some(true));
 }
 
 #[test]
@@ -399,10 +399,10 @@ fn a_new_competing_head_rechecks_remaining_support() {
     );
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    region.hold(0);
+    region.assign(0, true);
     narrow(
         &theory,
         &producers,
@@ -411,9 +411,9 @@ fn a_new_competing_head_rechecks_remaining_support() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(1), None);
-    assert_eq!(region.decision(2), None);
-    region.hold(1);
+    assert_eq!(region.value(1), None);
+    assert_eq!(region.value(2), None);
+    region.assign(1, true);
     narrow(
         &theory,
         &producers,
@@ -422,7 +422,7 @@ fn a_new_competing_head_rechecks_remaining_support() {
         &mut knowledge,
         &mut scratch,
     );
-    assert_eq!(region.decision(2), Some(true));
+    assert_eq!(region.value(2), Some(true));
 }
 
 #[test]
@@ -520,11 +520,11 @@ fn sibling_support_prefixes_never_cross_branches() {
     let theory = shared_head(4);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut parent = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    region.hold(0);
-    region.cut(1);
+    region.assign(0, true);
+    region.assign(1, false);
     narrow(
         &theory,
         &producers,
@@ -537,8 +537,8 @@ fn sibling_support_prefixes_never_cross_branches() {
     assert!(matches!(original_progress, Progress::Small(_)));
     let mut child = parent.clone();
     let mut left = region.clone();
-    left.cut(2);
-    left.cut(3);
+    left.assign(2, false);
+    left.assign(3, false);
     narrow(
         &theory,
         &producers,
@@ -547,7 +547,7 @@ fn sibling_support_prefixes_never_cross_branches() {
         &mut child,
         &mut scratch,
     );
-    assert_eq!(left.decision(4), Some(true));
+    assert_eq!(left.value(4), Some(true));
     assert_eq!(super::compact(&parent).support_progress, original_progress);
     assert_ne!(super::compact(&child).support_progress, original_progress);
 
@@ -556,8 +556,8 @@ fn sibling_support_prefixes_never_cross_branches() {
     child.clone_from(&parent);
     assert_eq!(super::compact(&child).support_progress, original_progress);
     let mut right = region.clone();
-    right.cut(3);
-    right.cut(4);
+    right.assign(3, false);
+    right.assign(4, false);
     narrow(
         &theory,
         &producers,
@@ -566,10 +566,10 @@ fn sibling_support_prefixes_never_cross_branches() {
         &mut child,
         &mut scratch,
     );
-    assert_eq!(right.decision(2), Some(true));
+    assert_eq!(right.value(2), Some(true));
     let mut fresh = region;
-    fresh.cut(3);
-    fresh.cut(4);
+    fresh.assign(3, false);
+    fresh.assign(4, false);
     narrow(
         &theory,
         &producers,
@@ -579,7 +579,7 @@ fn sibling_support_prefixes_never_cross_branches() {
         &mut scratch,
     );
     for atom in 0..theory.atom_count() {
-        assert_eq!(right.decision(atom), fresh.decision(atom));
+        assert_eq!(right.value(atom), fresh.value(atom));
     }
 }
 
@@ -607,10 +607,10 @@ fn retained_witnesses_recheck_competing_heads_and_choices() {
     );
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    region.hold(0);
+    region.assign(0, true);
     narrow(
         &theory,
         &producers,
@@ -623,10 +623,10 @@ fn retained_witnesses_recheck_competing_heads_and_choices() {
         super::compact(&knowledge).support_progress,
         Progress::Small(_)
     ));
-    assert_eq!(region.decision(1), None);
-    assert_eq!(region.decision(2), None);
-    region.hold(1);
-    region.cut(2);
+    assert_eq!(region.value(1), None);
+    assert_eq!(region.value(2), None);
+    region.assign(1, true);
+    region.assign(2, false);
     let (outcome, _) = narrow(
         &theory,
         &producers,
@@ -636,9 +636,9 @@ fn retained_witnesses_recheck_competing_heads_and_choices() {
         &mut scratch,
     );
     assert!(matches!(outcome, Narrowing::Fixed { .. }));
-    assert_eq!(region.decision(0), Some(true));
-    assert_eq!(region.decision(1), Some(true));
-    assert_eq!(region.decision(2), Some(false));
+    assert_eq!(region.value(0), Some(true));
+    assert_eq!(region.value(1), Some(true));
+    assert_eq!(region.value(2), Some(false));
     let Progress::Small(rows) = &super::compact(&knowledge).support_progress else {
         unreachable!();
     };

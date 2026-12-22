@@ -187,13 +187,13 @@ fn compare_children<C: zetesis_algebra::Class>(
 ) {
     let mut inherited = index.class_knowledge::<C>();
     finish(&mut parent, &mut inherited);
-    assert!(parent.is_open(atom));
+    assert!(parent.is_undefined(atom));
     for held in [false, true] {
         let mut child = parent.clone();
         if held {
-            child.hold(atom);
+            child.assign(atom, true);
         } else {
-            child.cut(atom);
+            child.assign(atom, false);
         }
         let mut fresh = child.clone();
         let mut known = inherited.clone();
@@ -213,12 +213,12 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        PartialInterpretation::all_open(4),
+        PartialInterpretation::new(4),
         0,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
         |region, held| {
-            assert_eq!(region.decision(1), Some(!held));
-            assert_eq!(region.decision(2), Some(!held));
+            assert_eq!(region.value(1), Some(!held));
+            assert_eq!(region.value(2), Some(!held));
         },
     );
 }
@@ -227,8 +227,8 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
 fn inherited_failed_bodies_need_no_replayed_event() {
     let theory = aliased_bodies();
     let (index, producers) = prepare(&theory);
-    let mut parent = PartialInterpretation::all_open(4);
-    parent.hold(0);
+    let mut parent = PartialInterpretation::new(4);
+    parent.assign(0, true);
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
@@ -236,8 +236,8 @@ fn inherited_failed_bodies_need_no_replayed_event() {
         3,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
         |region, _| {
-            assert_eq!(region.decision(1), Some(false));
-            assert_eq!(region.decision(2), Some(false));
+            assert_eq!(region.value(1), Some(false));
+            assert_eq!(region.value(2), Some(false));
         },
     );
 }
@@ -263,15 +263,15 @@ fn body_failure_combines_with_competing_head_support() {
         vec![5, 6, 8, 9],
     );
     let (index, producers) = prepare(&theory);
-    let mut parent = PartialInterpretation::all_open(3);
-    parent.hold(1);
+    let mut parent = PartialInterpretation::new(3);
+    parent.assign(1, true);
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
         parent,
         2,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
-        |region, held| assert_eq!(region.decision(0), Some(!held)),
+        |region, held| assert_eq!(region.value(0), Some(!held)),
     );
 }
 
@@ -290,7 +290,7 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        PartialInterpretation::all_open(4),
+        PartialInterpretation::new(4),
         1,
         |region, known| {
             assert!(matches!(
@@ -310,7 +310,7 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
             assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
             assert_eq!(scratch.common.heads, [] as [usize; 0]);
         },
-        |region, _| assert!(region.is_open(2)),
+        |region, _| assert!(region.is_undefined(2)),
     );
 }
 
@@ -343,8 +343,8 @@ fn refused_body_propagation_keeps_exact_work_receipts() {
     // Compare every refusal against the same cold classification premise as
     // the complete baseline, even after a retry populates its own cache.
     let cold_producers = producers.clone();
-    let mut input = PartialInterpretation::all_open(4);
-    input.hold(0);
+    let mut input = PartialInterpretation::new(4);
+    input.assign(0, true);
     let mut expected = input.clone();
     let mut expected_known = index.knowledge();
     let mut scratch = NarrowingScratch::default();
@@ -358,7 +358,7 @@ fn refused_body_propagation_keeps_exact_work_receipts() {
     );
     attempt.result.unwrap();
     let statistics = attempt.statistics;
-    assert_eq!(expected.decision(1), Some(false));
+    assert_eq!(expected.value(1), Some(false));
     for failure in [Stop::WorkLimit, Stop::Cancelled, Stop::Deadline] {
         for limit in 0..statistics.work {
             let producers = cold_producers.clone();

@@ -1842,13 +1842,13 @@ impl Narrower {
         // decisions, the split's and those made here, are then all seen.
         let mut changed = false;
         for atom in closure.lists.learned.drain(..) {
-            let was_open = region.is_open(atom);
+            let was_open = region.is_undefined(atom);
             let decided = if closure.known.atom_sure.contains(atom) {
                 statistics.held += u64::from(was_open);
-                region.hold(atom)
+                region.assign(atom, true)
             } else {
                 statistics.cut += u64::from(was_open);
-                region.cut(atom)
+                region.assign(atom, false)
             };
             debug_assert!(decided, "a learned atom agrees with the region");
             changed |= was_open;

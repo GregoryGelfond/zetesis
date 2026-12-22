@@ -229,10 +229,10 @@ fn shared_plan_does_not_share_candidate_progress() {
     ));
     let mut first = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let mut second = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut held = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(held.hold(atom(&owner, "p")));
-    let mut cut = PartialInterpretation::all_open(held.len());
-    assert!(cut.cut(atom(&owner, "p")));
+    let mut held = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(held.assign(atom(&owner, "p"), true));
+    let mut cut = PartialInterpretation::new(held.len());
+    assert!(cut.assign(atom(&owner, "p"), false));
     assert!(matches!(
         pass(&mut first, &held, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -254,7 +254,7 @@ fn discarded_candidate_state_keeps_one_plan_admission() {
         "../../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut counters = Counters::default();
     let plan = prepare(&mut checker, &mut counters);
     let prepared = checker.prepared.as_mut().unwrap();

@@ -24,9 +24,9 @@ fn with_held_row(
     prepared
         .prepare_selection(owner.core(), &mut counters)
         .unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for position in 0..owner.atom_catalog().atoms().len() {
-        assert!(region.hold(position));
+        assert!(region.assign(position, true));
     }
     let index = prepared.index.unwrap().lookup();
     let selection = Selection {
@@ -281,9 +281,9 @@ fn positive_row_evidence_cannot_replace_model_truth() {
     prepared
         .prepare_selection(owner.core(), &mut counters)
         .unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for position in 0..owner.atom_catalog().atoms().len() {
-        assert!(region.hold(position));
+        assert!(region.assign(position, true));
     }
     let index = prepared.index.unwrap().lookup();
     let selection = Selection {
@@ -388,7 +388,7 @@ fn unmapped_rows_keep_missing_owner_failures() {
         prepared.source.location,
     )
     .unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let selection = Selection {
         predicates: None,
         rows: &source_rows,

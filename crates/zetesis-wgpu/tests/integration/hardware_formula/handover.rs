@@ -14,7 +14,7 @@ pub(super) fn check_coverage(
     assert_eq!(region.len(), theory.atom_count());
     for atom in 0..region.len() {
         if !candidate.contains(atom) {
-            assert!(region.is_cut(atom));
+            assert!(region.is_false(atom));
         }
     }
     let control = Cancellation::default();
@@ -70,7 +70,7 @@ pub(super) fn check_subset_cut(oracle: &mut GpuFormulaOracle) {
         };
         assert_eq!(*actual, reason);
         assert_eq!(results[0].statistics().rounds, rounds);
-        assert_eq!(root.decision(0), decision);
+        assert_eq!(root.value(0), decision);
         check_coverage(candidate, root, &all, false);
     }
 }

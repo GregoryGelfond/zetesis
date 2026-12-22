@@ -149,12 +149,12 @@ fn add(ledger: &mut Ledger, conditions: &[(usize, bool)], outputs: &[(usize, boo
 }
 
 fn region(decisions: &[(usize, bool)]) -> PartialInterpretation {
-    let mut result = PartialInterpretation::all_open(5);
+    let mut result = PartialInterpretation::new(5);
     for &(atom, value) in decisions {
         assert!(if value {
-            result.hold(atom)
+            result.assign(atom, true)
         } else {
-            result.cut(atom)
+            result.assign(atom, false)
         });
     }
     result
@@ -162,8 +162,8 @@ fn region(decisions: &[(usize, bool)]) -> PartialInterpretation {
 
 fn compatible(region: &PartialInterpretation, mask: usize) -> bool {
     (0..5).all(|atom| {
-        (!region.is_held(atom) || mask & (1 << atom) != 0)
-            && (!region.is_cut(atom) || mask & (1 << atom) == 0)
+        (!region.is_true(atom) || mask & (1 << atom) != 0)
+            && (!region.is_false(atom) || mask & (1 << atom) == 0)
     })
 }
 
@@ -288,7 +288,7 @@ fn matching_conditions_cut_open_unsupported_atoms() {
     let mut child = region(&[(2, false), (3, true)]);
     let (result, counts) = program.close(&mut child, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.cut, 2);
     assert_eq!(counts.support_explanations.refuted, 0);
@@ -313,14 +313,14 @@ fn all_partial_regions_preserve_every_original_answer() {
     let mut matched = 0;
     let mut forced = 0;
     for mut code in 0..243 {
-        let mut initial = PartialInterpretation::all_open(5);
+        let mut initial = PartialInterpretation::new(5);
         for atom in 0..5 {
             match code % 3 {
                 1 => {
-                    assert!(initial.cut(atom));
+                    assert!(initial.assign(atom, false));
                 }
                 2 => {
-                    assert!(initial.hold(atom));
+                    assert!(initial.assign(atom, true));
                 }
                 _ => {}
             }

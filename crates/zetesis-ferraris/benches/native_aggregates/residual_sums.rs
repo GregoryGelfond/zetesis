@@ -64,12 +64,12 @@ impl Fixture {
         .unwrap();
         let index = Narrower::new(&theory);
         let knowledge = index.knowledge();
-        let mut region = PartialInterpretation::all_open(atoms);
+        let mut region = PartialInterpretation::new(atoms);
         if let Some(value) = first {
             if value {
-                assert!(region.hold(0));
+                assert!(region.assign(0, true));
             } else {
-                assert!(region.cut(0));
+                assert!(region.assign(0, false));
             }
         }
         Self {
@@ -123,14 +123,14 @@ impl Fixture {
             if expected
                 && (0..atoms).all(|atom| {
                     self.region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == selected.binary_search(&atom).is_ok())
                 })
             {
                 assert_ne!(outcome, Narrowing::Refuted);
                 assert!((0..atoms).all(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == selected.binary_search(&atom).is_ok())
                 }));
             }

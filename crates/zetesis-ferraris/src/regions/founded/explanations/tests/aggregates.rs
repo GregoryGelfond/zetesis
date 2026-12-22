@@ -39,15 +39,15 @@ fn ordinary_closure_reuses_native_aggregate_explanations() {
             );
             (attempt.result.unwrap(), attempt.statistics)
         };
-        let mut first = PartialInterpretation::all_open(4);
-        assert!(first.cut(2) && first.cut(3));
+        let mut first = PartialInterpretation::new(4);
+        assert!(first.assign(2, false) && first.assign(3, false));
         let (result, captured) = close(&mut first, &mut program.index.knowledge(), &mut scratch);
         assert!(matches!(result, Narrowing::Fixed { .. }));
         assert_eq!(captured.support_explanations.certified, 1);
         assert_eq!(scratch.learning.explanations.len(), 1);
         let passes = scratch.common.founded.passes;
-        let mut sibling = PartialInterpretation::all_open(4);
-        assert!(sibling.hold(0) && sibling.cut(2) && sibling.cut(3));
+        let mut sibling = PartialInterpretation::new(4);
+        assert!(sibling.assign(0, true) && sibling.assign(2, false) && sibling.assign(3, false));
         let (result, reused) = close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
         assert_eq!(result, Narrowing::Refuted);
         assert_eq!(reused.support_explanations.refuted, 1);

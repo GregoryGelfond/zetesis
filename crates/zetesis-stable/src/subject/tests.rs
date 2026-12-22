@@ -43,8 +43,8 @@ impl Subject<AnswerSetsSought> for Script<'_> {
         let result = match self.action {
             Action::Unchanged => Ok(SubjectStep::Unchanged),
             Action::Hold { atom, after } => {
-                if after.is_none_or(|other| region.is_held(other)) && region.is_open(atom) {
-                    assert!(region.hold(atom));
+                if after.is_none_or(|other| region.is_true(other)) && region.is_undefined(atom) {
+                    assert!(region.assign(atom, true));
                     counts.held = 1;
                     counts.propagations = 1;
                     Ok(SubjectStep::Changed)
@@ -109,7 +109,7 @@ fn run_optional(
             })
         })
         .collect();
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     let result = joint(
         eager,
         &mut late,
@@ -156,8 +156,8 @@ fn a_late_change_reenters_eager_before_the_next_late_subject() {
             (2, Pass::Continue),
         ]
     );
-    assert!(observed.region.is_held(0) && observed.region.is_held(1));
-    assert!(observed.region.is_open(2));
+    assert!(observed.region.is_true(0) && observed.region.is_true(1));
+    assert!(observed.region.is_undefined(2));
     assert_eq!(observed.counts.work, 5);
     assert_eq!(observed.counts.held, 2);
     assert_eq!(observed.counts.propagations, 2);

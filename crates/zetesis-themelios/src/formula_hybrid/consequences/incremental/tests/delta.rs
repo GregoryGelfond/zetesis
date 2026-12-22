@@ -82,7 +82,7 @@ fn synchronized(checker: &mut crate::ConstraintChecker<'_>, region: &PartialInte
 /// A checker of `owner` after a clean first pass over the all-open region.
 fn completed(owner: &HybridFormula) -> crate::ConstraintChecker<'_> {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -116,15 +116,15 @@ fn bounded_unions_match_complete_region_scans() {
         assert!(atoms <= 4);
         let mut eligible_changes = 0;
         for encoding in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
-            let mut old = PartialInterpretation::all_open(atoms);
+            let mut old = PartialInterpretation::new(atoms);
             let mut digits = encoding;
             for atom in 0..atoms {
                 match digits % 3 {
                     1 => {
-                        assert!(old.hold(atom));
+                        assert!(old.assign(atom, true));
                     }
                     2 => {
-                        assert!(old.cut(atom));
+                        assert!(old.assign(atom, false));
                     }
                     _ => {}
                 }
@@ -139,9 +139,9 @@ fn bounded_unions_match_complete_region_scans() {
                 let mut valid = true;
                 for changed in 0..atoms {
                     if subset & (1 << changed) != 0 {
-                        valid &= old.decision(changed).is_none();
+                        valid &= old.value(changed).is_none();
                         if valid {
-                            assert!(next.hold(changed));
+                            assert!(next.assign(changed, true));
                         }
                     }
                 }
@@ -189,7 +189,7 @@ fn an_anchor_reduces_actual_source_visits() {
         "../../../../../tests/fixtures/streamed-consequences/delta/late-anchor.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -204,7 +204,7 @@ fn an_anchor_reduces_actual_source_visits() {
                     == zetesis_core::ValueNodeRef::Number(16)
         })
         .unwrap();
-    assert!(region.hold(changed));
+    assert!(region.assign(changed, true));
     synchronized(&mut checker, &region);
     assert_eq!(
         state(&checker).scans,
@@ -223,7 +223,7 @@ fn several_anchors_reduce_actual_source_visits() {
         "../../../../../tests/fixtures/streamed-consequences/delta/late-anchor.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -235,7 +235,7 @@ fn several_anchors_reduce_actual_source_visits() {
                 zetesis_core::ValueNodeRef::Number(15 | 16)
             )
         {
-            assert!(region.hold(position));
+            assert!(region.assign(position, true));
         }
     }
     synchronized(&mut checker, &region);
@@ -256,14 +256,14 @@ fn deferred_deltas_survive_draining_other_units() {
         "../../../../../tests/fixtures/streamed-consequences/delta/deferred.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
     let r = atom(&owner, "r");
-    assert!(region.hold(atom(&owner, "q")));
-    assert!(region.hold(r));
+    assert!(region.assign(atom(&owner, "q"), true));
+    assert!(region.assign(r, true));
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert_eq!(
         state(&checker).scans[1],
@@ -278,7 +278,7 @@ fn deferred_deltas_survive_draining_other_units() {
         let ConstraintConsequence::Cut { atom, .. } = unit else {
             panic!("expected queued cut")
         };
-        assert!(region.cut(atom));
+        assert!(region.assign(atom, false));
     }
     assert!(
         matches!(pass(&mut checker, &region, ConstraintRegionPass::Continue),
@@ -297,14 +297,14 @@ fn deferred_distinct_changes_accumulate_anchors() {
         "../../../../../tests/fixtures/streamed-consequences/delta/deferred.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
     let r = atom(&owner, "r");
-    assert!(region.hold(atom(&owner, "q")));
-    assert!(region.hold(r));
+    assert!(region.assign(atom(&owner, "q"), true));
+    assert!(region.assign(r, true));
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert_eq!(
         state(&checker).scans[1],
@@ -312,7 +312,7 @@ fn deferred_distinct_changes_accumulate_anchors() {
     );
     // The next pass drains an earlier rule's pending unit, but it must first
     // accumulate this second relevant change into the deferred rule's state.
-    assert!(region.hold(atom(&owner, "s")));
+    assert!(region.assign(atom(&owner, "s"), true));
     let second = pass(&mut checker, &region, ConstraintRegionPass::Continue);
     let Scan::PositiveDelta(changed) = state(&checker).scans[1] else {
         panic!("both deferred changes must be retained")
@@ -322,7 +322,7 @@ fn deferred_distinct_changes_accumulate_anchors() {
         let ConstraintConsequence::Cut { atom, .. } = unit else {
             panic!("expected queued cut")
         };
-        assert!(region.cut(atom));
+        assert!(region.assign(atom, false));
     }
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::Continue),
@@ -348,15 +348,15 @@ fn enabling_nonpositive_occurrences_decline_anchors() {
     ] {
         let owner = hybrid(source);
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         assert_eq!(
             pass(&mut checker, &region, ConstraintRegionPass::First),
             ConstraintConsequence::NoConsequence
         );
         assert!(if held {
-            region.hold(atom(&owner, "p"))
+            region.assign(atom(&owner, "p"), true)
         } else {
-            region.cut(atom(&owner, "p"))
+            region.assign(atom(&owner, "p"), false)
         });
         synchronized(&mut checker, &region);
         assert_eq!(state(&checker).scans, [Scan::Full]);
@@ -369,7 +369,7 @@ fn generated_rules_decline_anchors() {
         "../../../../../tests/fixtures/streamed-consequences/generated-negative.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -386,7 +386,7 @@ fn generated_rules_decline_anchors() {
         .iter()
         .position(|atom| atom.predicate().name() == "p")
         .unwrap();
-    assert!(region.hold(p));
+    assert!(region.assign(p, true));
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Full]);
     assert_eq!(
@@ -401,7 +401,7 @@ fn repeated_occurrences_retain_one_delta() {
         "../../../../../tests/fixtures/streamed-consequences/delta/alias-unit.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -412,7 +412,7 @@ fn repeated_occurrences_retain_one_delta() {
         .iter()
         .position(|atom| atom.predicate().name() == "p")
         .unwrap();
-    assert!(region.hold(p));
+    assert!(region.assign(p, true));
     synchronized(&mut checker, &region);
     assert_eq!(
         state(&checker).scans,
@@ -440,14 +440,14 @@ fn several_positive_atoms_retain_all_anchors() {
         "../../../../../tests/fixtures/streamed-consequences/delta/repeated-pivots.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() == "p" {
-            assert!(region.hold(position));
+            assert!(region.assign(position, true));
         }
     }
     synchronized(&mut checker, &region);
@@ -459,7 +459,7 @@ fn several_positive_atoms_retain_all_anchors() {
         changed
             .as_slice()
             .iter()
-            .all(|&atom| region.decision(atom) == Some(true))
+            .all(|&atom| region.value(atom) == Some(true))
     );
     assert_eq!(
         scan(&owner, &region, Some(changed.as_slice())).0,
@@ -482,7 +482,7 @@ fn overflowing_predicate_changes_keep_the_complete_scan() {
         "../../../../../tests/fixtures/streamed-consequences/delta/late-anchor.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -498,7 +498,7 @@ fn overflowing_predicate_changes_keep_the_complete_scan() {
         .collect();
     assert_eq!(changes.len(), DELTA_ATOMS + 1);
     for atom in changes {
-        assert!(region.hold(atom));
+        assert!(region.assign(atom, true));
     }
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Full]);
@@ -514,7 +514,7 @@ fn overflowing_deferred_changes_keep_the_complete_scan() {
         "../../../../../tests/fixtures/streamed-consequences/delta/late-anchor.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -530,7 +530,7 @@ fn overflowing_deferred_changes_keep_the_complete_scan() {
         .collect();
     assert_eq!(changes.len(), DELTA_ATOMS + 1);
     for (index, &atom) in changes.iter().enumerate() {
-        assert!(region.hold(atom));
+        assert!(region.assign(atom, true));
         // Each pass sees one predicate change, but a deferred rule owes the
         // union since its last completed negative scan, not only the last pass.
         synchronized(&mut checker, &region);
@@ -550,13 +550,13 @@ fn mixed_positive_and_negative_changes_keep_the_complete_scan() {
         "../../../../../tests/fixtures/streamed-consequences/two-positive-negative.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
-    assert!(region.hold(atom(&owner, "p")));
-    assert!(region.cut(atom(&owner, "r")));
+    assert!(region.assign(atom(&owner, "p"), true));
+    assert!(region.assign(atom(&owner, "r"), false));
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Full]);
     assert!(
@@ -570,7 +570,7 @@ fn interrupted_anchor_unions_retire_their_premise() {
     let owner = hybrid(include_str!(
         "../../../../../tests/fixtures/streamed-consequences/delta/late-anchor.lp"
     ));
-    let old = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let old = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut next = old.clone();
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() == "p"
@@ -579,7 +579,7 @@ fn interrupted_anchor_unions_retire_their_premise() {
                 zetesis_core::ValueNodeRef::Number(15 | 16)
             )
         {
-            assert!(next.hold(position));
+            assert!(next.assign(position, true));
         }
     }
     let warmed = || {
@@ -633,7 +633,7 @@ fn an_anchor_keeps_structural_pattern_matching() {
         "../../../../../tests/fixtures/streamed-consequences/delta/structural-anchor.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -650,7 +650,7 @@ fn an_anchor_keeps_structural_pattern_matching() {
                 )
         })
         .unwrap();
-    assert!(region.hold(other));
+    assert!(region.assign(other, true));
     synchronized(&mut checker, &region);
     assert_eq!(
         state(&checker).scans,

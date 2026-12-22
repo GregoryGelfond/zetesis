@@ -66,7 +66,7 @@ fn a_carrier_without_producers_still_matches() {
     let result = attempt.result.unwrap();
     let counts = attempt.statistics;
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
 }

@@ -350,10 +350,10 @@ fn narrow_holding(
 ) -> zetesis_algebra::partial_interpretation::Narrowing {
     use zetesis_algebra::partial_interpretation::PartialInterpretation;
     use zetesis_ferraris::{Narrower, NarrowingScratch, OriginalSubject, RegionLimits};
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     for atom in 0..theory.atom_count() {
         if held & (1 << atom) != 0 {
-            assert!(region.hold(atom));
+            assert!(region.assign(atom, true));
         }
     }
     let narrower = Narrower::new(theory);

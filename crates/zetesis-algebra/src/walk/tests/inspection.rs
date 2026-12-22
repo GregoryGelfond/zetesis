@@ -5,12 +5,12 @@ use super::super::{Step, inspect};
 use crate::partial_interpretation::{Entry, Narrowing, PartialInterpretation};
 
 fn region(mut ternary: usize, atoms: usize) -> PartialInterpretation {
-    let mut region = PartialInterpretation::all_open(atoms);
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         match ternary % 3 {
             0 => {}
-            1 => assert!(region.cut(atom)),
-            2 => assert!(region.hold(atom)),
+            1 => assert!(region.assign(atom, false)),
+            2 => assert!(region.assign(atom, true)),
             _ => unreachable!(),
         }
         ternary /= 3;
@@ -38,7 +38,7 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
     // region with no open atom is a leaf, whether or not narrowing changed it.
     for code in 0..27 {
         let entry = Entry::new(region(code, 3), ());
-        let highest_open = (0..3).rev().find(|&atom| entry.region.is_open(atom));
+        let highest_open = (0..3).rev().find(|&atom| entry.region.is_undefined(atom));
         let expected = highest_open.map_or(Step::Leaf, Step::Split);
         for changed in [false, true] {
             assert_eq!(
@@ -52,8 +52,8 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
 
 #[test]
 fn inspection_uses_the_existing_open_preference() {
-    let mut entry = Entry::new(PartialInterpretation::all_open(5), ());
-    assert!(entry.region.cut(3));
+    let mut entry = Entry::new(PartialInterpretation::new(5), ());
+    assert!(entry.region.assign(3, false));
     entry.prefer(1);
     for changed in [false, true] {
         assert_eq!(
@@ -63,7 +63,7 @@ fn inspection_uses_the_existing_open_preference() {
         );
     }
     // Deciding the preference changes the interval, not the policy's fallback.
-    assert!(entry.region.hold(1));
+    assert!(entry.region.assign(1, true));
     assert_eq!(
         inspect(&entry, Narrowing::Fixed { changed: true }),
         Step::Split(4)

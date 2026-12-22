@@ -206,7 +206,7 @@ fn requirements_cross_a_missing_middle_guard() {
         assert!(index.thresholds.has_relations());
         let mut without = index.clone();
         without.thresholds.relations = None;
-        let mut baseline = PartialInterpretation::all_open(6);
+        let mut baseline = PartialInterpretation::new(6);
         close(
             &theory,
             &without,
@@ -215,10 +215,10 @@ fn requirements_cross_a_missing_middle_guard() {
             &mut NarrowingScratch::default(),
         );
         assert!(
-            baseline.is_open(5),
+            baseline.is_undefined(5),
             "the endpoint needs cross-row transport"
         );
-        let mut region = PartialInterpretation::all_open(6);
+        let mut region = PartialInterpretation::new(6);
         let mut knowledge = index.knowledge();
         assert_eq!(
             close(
@@ -231,8 +231,8 @@ fn requirements_cross_a_missing_middle_guard() {
             .0,
             Narrowing::Fixed { changed: true }
         );
-        assert!(!region.is_open(5));
-        assert_eq!(region.is_held(5), positive);
+        assert!(!region.is_undefined(5));
+        assert_eq!(region.is_true(5), positive);
         for state in snapshot(&knowledge).1 {
             if positive {
                 assert_eq!(state.lower, 2);
@@ -246,8 +246,8 @@ fn requirements_cross_a_missing_middle_guard() {
 fn decide_shared(region: &mut PartialInterpretation, mut code: usize) {
     for atom in 0..3 {
         match code % 3 {
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => {}
         }
         code /= 3;
@@ -260,7 +260,7 @@ fn inherited_bounds_are_closed_and_branch_local() {
         let theory = gap_theory(positive);
         let index = Narrower::new(&theory);
         let mut parent = index.knowledge();
-        let mut root = PartialInterpretation::all_open(6);
+        let mut root = PartialInterpretation::new(6);
         let mut scratch = NarrowingScratch::default();
         close(&theory, &index, &mut root, &mut parent, &mut scratch);
         let before = snapshot(&parent);
@@ -315,7 +315,7 @@ fn assert_pending_rows(scratch: &NarrowingScratch, rows: usize) {
 fn every_refused_prefix_discards_scratch_authority() {
     let theory = gap_theory(false);
     let index = Narrower::new(&theory);
-    let mut expected_region = PartialInterpretation::all_open(6);
+    let mut expected_region = PartialInterpretation::new(6);
     let mut expected = index.knowledge();
     let completed = close(
         &theory,
@@ -329,7 +329,7 @@ fn every_refused_prefix_discards_scratch_authority() {
         for ceiling in 0..completed.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut PartialInterpretation::all_open(6),
+                &mut PartialInterpretation::new(6),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -341,7 +341,7 @@ fn every_refused_prefix_discards_scratch_authority() {
             assert_eq!(attempt.result, Err(failure));
             assert_eq!(attempt.statistics.work, ceiling);
             assert_pending_rows(&scratch, index.thresholds.rows.len());
-            let mut region = PartialInterpretation::all_open(6);
+            let mut region = PartialInterpretation::new(6);
             let mut knowledge = index.knowledge();
             let actual = close(&theory, &index, &mut region, &mut knowledge, &mut scratch);
             assert_eq!(actual.0, completed.0);
@@ -393,7 +393,7 @@ fn frozen_closure_never_consumes_prefix_relations() {
                 .map(|node| evaluated.node_truth(node).unwrap())
                 .collect();
             for code in 0..27 {
-                let mut region = PartialInterpretation::all_open(6);
+                let mut region = PartialInterpretation::new(6);
                 decide_shared(&mut region, code);
                 let mut baseline_region = region.clone();
                 let mut knowledge = index.frozen_knowledge();

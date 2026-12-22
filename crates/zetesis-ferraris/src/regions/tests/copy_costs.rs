@@ -119,10 +119,7 @@ fn traverse(
         knowledge,
         receipt: Rc::clone(&receipt),
     };
-    let mut traversal = Walk::with_state(
-        PartialInterpretation::all_open(theory.atom_count()),
-        measured,
-    );
+    let mut traversal = Walk::with_state(PartialInterpretation::new(theory.atom_count()), measured);
     let cancellation = Cancellation::default();
     let mut scratch = crate::NarrowingScratch::default();
     let mut leaves = BTreeSet::new();
@@ -147,9 +144,9 @@ fn traverse(
     {
         let Visit::Leaf(region, _) = visit;
         let first_free = theory.atom_count() - FREE_ATOMS;
-        assert!((0..first_free).all(|atom| region.is_held(atom)));
+        assert!((0..first_free).all(|atom| region.is_true(atom)));
         let code = (0..FREE_ATOMS).fold(0, |code, bit| {
-            code | (usize::from(region.decision(first_free + bit).unwrap()) << bit)
+            code | (usize::from(region.value(first_free + bit).unwrap()) << bit)
         });
         assert!(leaves.insert(code), "every complete leaf occurs once");
     }

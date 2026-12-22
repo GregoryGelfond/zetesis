@@ -41,7 +41,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
         // roles supplies the existing flat-route control for the same theory.
         let mut flat = index.clone();
         flat.witness_chains.clear();
-        let mut expected = PartialInterpretation::all_open(69);
+        let mut expected = PartialInterpretation::new(69);
         let reference = close(
             &theory,
             &flat,
@@ -49,7 +49,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
             &mut flat.knowledge(),
             &mut NarrowingScratch::default(),
         );
-        let mut actual = PartialInterpretation::all_open(69);
+        let mut actual = PartialInterpretation::new(69);
         let mut scratch = NarrowingScratch::default();
         let result = close(
             &theory,
@@ -60,8 +60,8 @@ fn unrelated_shared_components_keep_flat_discovery() {
         );
         assert_eq!(result.0, reference.0);
         assert_eq!(actual, expected);
-        assert_eq!(actual.decision(4), Some(positive));
-        assert!((0..4).chain(5..69).all(|atom| actual.is_open(atom)));
+        assert_eq!(actual.value(4), Some(positive));
+        assert!((0..4).chain(5..69).all(|atom| actual.is_undefined(atom)));
         // One anchor and its direct flat parents are sufficient. In particular
         // no candidate/cone materialization is performed for this bridge.
         assert_eq!(scratch.common.witnesses.candidates(), [] as [usize; 0]);
@@ -141,7 +141,7 @@ fn mixed_cut_anchors_keep_dynamic_discovery() {
                 .map_err(zetesis_algebra::Failure::into_stop)
                 .unwrap()
         );
-        let mut region = PartialInterpretation::all_open(5);
+        let mut region = PartialInterpretation::new(5);
         let result = close(
             &theory,
             &index,
@@ -150,8 +150,8 @@ fn mixed_cut_anchors_keep_dynamic_discovery() {
             &mut NarrowingScratch::default(),
         );
         assert_ne!(result.0, Narrowing::Refuted);
-        assert_eq!(region.decision(4), Some(true));
-        assert!((0..4).all(|atom| region.is_open(atom)));
+        assert_eq!(region.value(4), Some(true));
+        assert!((0..4).all(|atom| region.is_undefined(atom)));
     }
 }
 
@@ -271,7 +271,7 @@ fn native_requirement_authentication_collects_no_cone_result() {
         assert_eq!(index.thresholds.rows.len(), 1);
         let mut without = index.clone();
         without.thresholds.connectives = None;
-        let mut region = PartialInterpretation::all_open(5);
+        let mut region = PartialInterpretation::new(5);
         let mut knowledge = without.knowledge();
         close(
             &theory,
@@ -280,7 +280,7 @@ fn native_requirement_authentication_collects_no_cone_result() {
             &mut knowledge,
             &mut NarrowingScratch::default(),
         );
-        assert!((0..5).all(|atom| region.is_open(atom)));
+        assert!((0..5).all(|atom| region.is_undefined(atom)));
         let Width::Compact16(known) = &mut knowledge.width else {
             panic!("the small witness uses compact counters");
         };

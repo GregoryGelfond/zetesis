@@ -177,9 +177,9 @@ impl InjectedWorker for Worker<'_> {
         cancellation.poll()?;
         let refuted = match self.0.condition {
             Condition::Pass | Condition::PanicOnDrop { fail_check: false } => false,
-            Condition::ForbidHeld(atom) => region.is_held(atom),
-            Condition::Require(atom) => region.is_cut(atom),
-            Condition::ForbidPair(left, right) => region.is_held(left) && region.is_held(right),
+            Condition::ForbidHeld(atom) => region.is_true(atom),
+            Condition::Require(atom) => region.is_false(atom),
+            Condition::ForbidPair(left, right) => region.is_true(left) && region.is_true(right),
             Condition::FailCheck | Condition::PanicOnDrop { fail_check: true } => {
                 return Err(Incomplete::ConstraintRefutation);
             }

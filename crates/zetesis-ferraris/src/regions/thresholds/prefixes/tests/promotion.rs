@@ -63,7 +63,7 @@ impl Fixture {
         assert!(index.thresholds.has_relations());
         let mut without = index.clone();
         without.thresholds.relations = None;
-        let mut region = PartialInterpretation::all_open(6);
+        let mut region = PartialInterpretation::new(6);
         let mut knowledge = index.knowledge();
         assert_ne!(
             narrow(
@@ -76,7 +76,7 @@ impl Fixture {
             .0,
             Narrowing::Refuted
         );
-        assert!((0..6).all(|atom| region.is_open(atom)));
+        assert!((0..6).all(|atom| region.is_undefined(atom)));
         Self {
             theory,
             index,
@@ -165,9 +165,9 @@ fn finish_pending(
     }
     for atom in closure.lists.learned.drain(..) {
         assert!(if closure.known.atom_sure.contains(atom) {
-            region.hold(atom)
+            region.assign(atom, true)
         } else {
-            region.cut(atom)
+            region.assign(atom, false)
         });
     }
     region.snapshot_decided(&mut closure.known.seen);
@@ -242,13 +242,13 @@ fn promoted_residual_keeps_closed_split_knowledge() {
     assert!(!fixture.finish(true, &mut left_region, &mut left));
     assert!(!fixture.finish(false, &mut right_region, &mut right));
     assert_eq!(left_region, right_region);
-    assert_eq!(left_region.decision(5), Some(true));
-    assert!((0..5).all(|atom| left_region.is_open(atom)));
+    assert_eq!(left_region.value(5), Some(true));
+    assert!((0..5).all(|atom| left_region.is_undefined(atom)));
     assert_same_choice(&fixture.index, &left_region, &left, &right);
 
     // Different forcing cursors must also remain interchangeable after a split.
-    assert!(left_region.cut(0));
-    assert!(right_region.cut(0));
+    assert!(left_region.assign(0, false));
+    assert!(right_region.assign(0, false));
     for (region, knowledge) in [
         (&mut left_region, &mut left),
         (&mut right_region, &mut right),
@@ -264,8 +264,8 @@ fn promoted_residual_keeps_closed_split_knowledge() {
             .0,
             Narrowing::Refuted
         );
-        assert_eq!(region.decision(1), Some(true));
-        assert_eq!(region.decision(2), Some(true));
+        assert_eq!(region.value(1), Some(true));
+        assert_eq!(region.value(2), Some(true));
     }
     assert_eq!(left_region, right_region);
     assert_same_choice(&fixture.index, &left_region, &left, &right);
@@ -275,7 +275,7 @@ fn promoted_residual_keeps_closed_split_knowledge() {
 fn promoted_residual_keeps_transfer_contradictions() {
     let fixture = Fixture::new();
     let mut region = fixture.region.clone();
-    assert!(region.cut(5));
+    assert!(region.assign(5, false));
     // No single-row forcing establishes the conflict. The complete prefix
     // relation must carry A's lower 3 to C, or C's upper 3 back to A.
     let mut without = fixture.index.clone();
@@ -292,7 +292,7 @@ fn promoted_residual_keeps_transfer_contradictions() {
         .0,
         Narrowing::Refuted
     );
-    assert!((0..5).all(|atom| region.is_open(atom)));
+    assert!((0..5).all(|atom| region.is_undefined(atom)));
     for promoted in [false, true] {
         assert!(fixture.finish(promoted, &mut region.clone(), &mut knowledge.clone()));
     }

@@ -634,8 +634,8 @@ fn qualify_next_generation(oracle: &mut GpuFormulaOracle) {
         if rounds == 1 {
             let root = residual_root(&checks[0], ResidualReason::RoundLimit);
             assert_eq!(root.len(), 2);
-            assert_eq!(root.decision(0), Some(true));
-            assert_eq!(root.decision(1), Some(false));
+            assert_eq!(root.value(0), Some(true));
+            assert_eq!(root.value(1), Some(false));
         } else {
             assert_eq!(checks[0].verdict(), &FormulaVerdict::NoProperSubset);
         }
@@ -734,7 +734,7 @@ fn qualify_incidence_fallback(oracle: &mut GpuFormulaOracle) {
     }
     let root = residual_root(&results[3], ResidualReason::WorkLimit);
     assert_eq!(root.len(), 2);
-    assert!(root.is_open(0) && root.is_open(1));
+    assert!(root.is_undefined(0) && root.is_undefined(1));
     assert_eq!(
         oracle.compiled_profile().kernel_options().propagation,
         requested
@@ -912,8 +912,8 @@ fn qualify_bidirectional_propagation(oracle: &mut GpuFormulaOracle) {
         if let Some(reason) = residual {
             let root = residual_root(&checks[0], reason);
             assert_eq!(root.len(), 2);
-            assert_eq!(root.decision(0), Some(true));
-            assert_eq!(root.decision(1), Some(false));
+            assert_eq!(root.value(0), Some(true));
+            assert_eq!(root.value(1), Some(false));
         } else {
             assert_eq!(checks[0].verdict(), &FormulaVerdict::NoProperSubset);
         }
@@ -998,7 +998,7 @@ fn qualify_subset_strides(oracle: &mut GpuFormulaOracle) {
                         None
                     };
                     assert_eq!(
-                        root.decision(atom),
+                        root.value(atom),
                         decision,
                         "atom={atom}, available={available:?}"
                     );
@@ -1050,7 +1050,7 @@ fn qualify_resources(backend: GpuApi, node_kernel: BinaryNodeKernel) {
         // The asserted root is a semantic atom and is held during setup.
         let root = residual_root(&results[1], expected);
         assert_eq!(root.len(), 1);
-        assert_eq!(root.decision(0), Some(true));
+        assert_eq!(root.value(0), Some(true));
         assert_eq!(results[1].statistics().rounds, 0);
         assert_eq!(results[1].statistics().work, 7);
         assert_eq!(results[0].statistics().work, 6);

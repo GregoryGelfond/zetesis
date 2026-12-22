@@ -228,7 +228,7 @@ impl Worker<'_> {
                 match consequence {
                     ConstraintConsequence::Hold { atom, .. }
                     | ConstraintConsequence::Cut { atom, .. }
-                        if !region.is_open(atom) =>
+                        if !region.is_undefined(atom) =>
                     {
                         Err(Incomplete::InvalidRegionConsequence)
                     }

@@ -784,7 +784,7 @@ fn open_recording(
             arithmetic
                 .as_mut()
                 .and_then(|prepared| prepared.owner.take_seeded_root())
-                .unwrap_or_else(|| PartialInterpretation::all_open(theory.atom_count())),
+                .unwrap_or_else(|| PartialInterpretation::new(theory.atom_count())),
         )
     };
     Ok(Opened {
@@ -1305,13 +1305,13 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
     if restrictions.is_empty() && filter.is_none() {
         return Ok(true);
     }
-    let mut region = PartialInterpretation::all_open(candidate.theory().atom_count());
+    let mut region = PartialInterpretation::new(candidate.theory().atom_count());
     for atom in 0..candidate.theory().atom_count() {
         budget.tick()?;
         if candidate.contains(atom) {
-            region.hold(atom);
+            region.assign(atom, true);
         } else {
-            region.cut(atom);
+            region.assign(atom, false);
         }
     }
     for (theory, narrower) in restrictions.iter() {
@@ -1548,9 +1548,9 @@ impl<'a> ReductQuery<'a> {
             return Err(Incomplete::WrongTheory);
         }
         let root = root.unwrap_or_else(|| {
-            let mut full = PartialInterpretation::all_open(theory.atom_count());
+            let mut full = PartialInterpretation::new(theory.atom_count());
             for atom in (0..theory.atom_count()).filter(|&atom| !candidate.contains(atom)) {
-                full.cut(atom);
+                full.assign(atom, false);
             }
             full
         });
@@ -1611,7 +1611,7 @@ impl<'a> ReductQuery<'a> {
                 Ok(Some(Visit::Leaf(region, _))) => {
                     // The candidate models its own reduct and is no
                     // countermodel; every other leaf is a proper subset.
-                    if candidate.atoms().all(|atom| region.is_held(atom)) {
+                    if candidate.atoms().all(|atom| region.is_true(atom)) {
                         continue;
                     }
                     let subset = leaf_interpretation(theory, &region)?;
@@ -1674,7 +1674,7 @@ impl<'a> ReductQuery<'a> {
             walk::Step::Leaf => {
                 let region = &entry.region;
                 counts.leaves += 1;
-                if candidate.atoms().all(|atom| region.is_held(atom)) {
+                if candidate.atoms().all(|atom| region.is_true(atom)) {
                     return Ok(Served::Empty);
                 }
                 let subset = leaf_interpretation(theory, region)?;
@@ -1925,7 +1925,11 @@ fn prepare_at_root<Q: Quota>(
     let Some(installed) = preparation.map(Box::new) else {
         return Ok((None, closed.narrowing));
     };
-    if !installed.units().iter().all(|&atom| entry.region.cut(atom)) {
+    if !installed
+        .units()
+        .iter()
+        .all(|&atom| entry.region.assign(atom, false))
+    {
         return Ok((Some(installed), Narrowing::Refuted));
     }
     let narrowed = narrow_inner(

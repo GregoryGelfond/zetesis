@@ -84,11 +84,11 @@ fn a_generator_precedes_its_downstream_choice() {
     let theory = upstream();
     let order = prepare(&theory).result.unwrap().unwrap();
     assert!(order.ranks[1] < order.ranks[0]);
-    let mut region = PartialInterpretation::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(choose(&order, &theory, &region), Some(1));
-    assert!(region.cut(1));
+    assert!(region.assign(1, false));
     assert_eq!(choose(&order, &theory, &region), Some(0));
-    assert!(region.hold(0));
+    assert!(region.assign(0, true));
     assert_eq!(choose(&order, &theory, &region), None);
 }
 
@@ -116,11 +116,11 @@ fn ordinary_singleton_producers_remove_pure_marks() {
         (marked(&order, 0), marked(&order, 1), marked(&order, 2)),
         (true, false, true)
     );
-    let mut region = PartialInterpretation::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     assert_eq!(choose(&order, &theory, &region), Some(0));
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     assert_eq!(choose(&order, &theory, &region), Some(2));
-    assert!(region.cut(2));
+    assert!(region.assign(2, false));
     assert_eq!(choose(&order, &theory, &region), Some(1));
 }
 
@@ -240,7 +240,7 @@ fn every_small_dependency_graph_has_correct_components() {
         // Ties inside one component must be resolved by semantic atom identity.
         if selected == 63 {
             assert_eq!(
-                choose(&order, &theory, &PartialInterpretation::all_open(3)),
+                choose(&order, &theory, &PartialInterpretation::new(3)),
                 Some(0)
             );
         }
@@ -271,7 +271,7 @@ fn unused_formulas_preserve_dependency_precedence() {
     let order = prepare(&theory).result.unwrap().unwrap();
     assert!(order.ranks[1] < order.ranks[0]);
     assert_eq!(
-        choose(&order, &theory, &PartialInterpretation::all_open(3)),
+        choose(&order, &theory, &PartialInterpretation::new(3)),
         Some(1)
     );
 }
@@ -290,7 +290,7 @@ fn an_order_refuses_an_unrelated_same_shape_owner() {
             .preferred(
                 &narrower,
                 &other,
-                &PartialInterpretation::all_open(2),
+                &PartialInterpretation::new(2),
                 &known,
                 &mut work
             )
@@ -302,7 +302,7 @@ fn an_order_refuses_an_unrelated_same_shape_owner() {
             .preferred(
                 &narrower,
                 &theory,
-                &PartialInterpretation::all_open(3),
+                &PartialInterpretation::new(3),
                 &known,
                 &mut work
             )
@@ -615,7 +615,7 @@ fn a_refused_selection_publishes_no_partial_winner() {
         let attempt = crate::test_support::stop_preference(&order.preferred_atom_reserved(
             &narrower,
             &theory,
-            &PartialInterpretation::all_open(2),
+            &PartialInterpretation::new(2),
             &narrower.knowledge(),
             &Cancellation::default(),
             &mut zetesis_algebra::Meter::reserved(&mut quota),

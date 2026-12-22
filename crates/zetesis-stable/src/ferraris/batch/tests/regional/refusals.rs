@@ -101,15 +101,15 @@ fn malformed_region_lists_are_refused_before_any_candidate_check() {
         (vec![BatchVerdict::Residual], subset_roots(1), 2, 1),
         (
             all_regional(),
-            vec![(0, PartialInterpretation::all_open(1))],
+            vec![(0, PartialInterpretation::new(1))],
             2,
             1,
         ),
         (
             all_regional(),
             vec![
-                (1, PartialInterpretation::all_open(1)),
-                (0, PartialInterpretation::all_open(1)),
+                (1, PartialInterpretation::new(1)),
+                (0, PartialInterpretation::new(1)),
             ],
             2,
             0,
@@ -118,7 +118,7 @@ fn malformed_region_lists_are_refused_before_any_candidate_check() {
             all_regional(),
             vec![
                 (0, subset_roots(1).remove(0).1),
-                (0, PartialInterpretation::all_open(1)),
+                (0, PartialInterpretation::new(1)),
             ],
             2,
             1,
@@ -126,8 +126,8 @@ fn malformed_region_lists_are_refused_before_any_candidate_check() {
         (
             all_regional(),
             vec![
-                (0, PartialInterpretation::all_open(0)),
-                (1, PartialInterpretation::all_open(1)),
+                (0, PartialInterpretation::new(0)),
+                (1, PartialInterpretation::new(1)),
             ],
             2,
             0,
@@ -135,8 +135,8 @@ fn malformed_region_lists_are_refused_before_any_candidate_check() {
         (
             all_regional(),
             vec![
-                (0, PartialInterpretation::all_open(1)),
-                (1, PartialInterpretation::all_open(1)),
+                (0, PartialInterpretation::new(1)),
+                (1, PartialInterpretation::new(1)),
             ],
             2,
             0,

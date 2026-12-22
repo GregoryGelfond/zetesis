@@ -9,8 +9,8 @@ type RegionEntry = Entry<Packet>;
 type RegionFrontier = Frontier<RegionEntry, Refused>;
 
 fn root() -> RegionEntry {
-    let mut entry = Entry::new(PartialInterpretation::all_open(3), packet(11));
-    assert!(entry.region.hold(2));
+    let mut entry = Entry::new(PartialInterpretation::new(3), packet(11));
+    assert!(entry.region.assign(2, true));
     entry.prefer(0);
     entry
 }
@@ -20,7 +20,7 @@ fn represented<'a>(entries: impl IntoIterator<Item = &'a RegionEntry>) -> Vec<us
     let mut values = Vec::new();
     for entry in entries {
         for value in 0..(1_usize << entry.region.len()) {
-            if (0..entry.region.len()).all(|atom| match entry.region.decision(atom) {
+            if (0..entry.region.len()).all(|atom| match entry.region.value(atom) {
                 Some(held) => (value & (1 << atom) != 0) == held,
                 None => true,
             }) {
@@ -99,8 +99,8 @@ fn admitted_children_partition_the_parent_in_existing_queue_order() {
         .unwrap();
     let held = frontier.take_local(0).unwrap();
     let cut = frontier.steal(1).unwrap();
-    assert!(held.region.is_held(0));
-    assert!(cut.region.is_cut(0));
+    assert!(held.region.is_true(0));
+    assert!(cut.region.is_false(0));
     assert_eq!(held.state.bytes.as_ptr(), state_pointer);
     assert_eq!(held.state.id, 11);
     assert_eq!(cut.state.id, 12);
@@ -122,7 +122,7 @@ fn one_queued_child_and_the_held_hand_keep_the_partition() {
             ([cut], held)
         })
         .unwrap();
-    assert!(held.region.is_held(0));
+    assert!(held.region.is_true(0));
     assert_eq!(
         frontier.termination.unresolved(),
         2,
@@ -130,7 +130,7 @@ fn one_queued_child_and_the_held_hand_keep_the_partition() {
     );
     assert_eq!(frontier.statistics().unwrap().regions, 1);
     let cut = frontier.take_local(0).unwrap();
-    assert!(cut.region.is_cut(0));
+    assert!(cut.region.is_false(0));
     assert_eq!(represented([&cut, &held]), expected);
 }
 
@@ -182,11 +182,11 @@ fn a_refused_shared_home_return_keeps_queued_and_in_hand_coverage() {
     let (error, returned) = result.unwrap_err();
     assert_eq!(error, Refused::Injected);
     assert_eq!(returned.state.bytes.as_ptr(), state_pointer);
-    assert!(returned.region.is_held(0));
+    assert!(returned.region.is_true(0));
     assert_eq!(frontier.statistics(), receipt);
     assert_eq!(frontier.termination.unresolved(), 2);
     let queued = frontier.take_local(0).unwrap();
-    assert!(queued.region.is_cut(0));
+    assert!(queued.region.is_false(0));
     assert_eq!(represented([&queued, &returned]), expected);
     assert!(!frontier.termination.has_ended());
 }

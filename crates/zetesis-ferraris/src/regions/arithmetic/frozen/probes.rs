@@ -119,9 +119,9 @@ impl<'a> Probe<'a> {
             self.retired.clone_from(self.knowledge);
             let consistent = decisions.iter().all(|&(atom, held)| {
                 if held {
-                    self.region.hold(atom)
+                    self.region.assign(atom, true)
                 } else {
-                    self.region.cut(atom)
+                    self.region.assign(atom, false)
                 }
             });
             (consistent, copying)

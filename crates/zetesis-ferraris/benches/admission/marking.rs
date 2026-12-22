@@ -115,7 +115,7 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 let theory = theory(shape, width, disjunction);
                 let narrower = Narrower::new(&theory);
                 let mut scratch = NarrowingScratch::default();
-                let mut verified = PartialInterpretation::all_open(theory.atom_count());
+                let mut verified = PartialInterpretation::new(theory.atom_count());
                 let attempt = narrower.narrow_known(
                     OriginalSubject::new(&theory, None),
                     &mut verified,
@@ -127,8 +127,8 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 let outcome = attempt.result.unwrap();
                 let receipt = attempt.statistics;
                 assert_eq!(outcome, Narrowing::Fixed { changed: true });
-                assert_eq!(verified.decision(width), Some(true));
-                assert!((0..width).all(|atom| verified.is_open(atom)));
+                assert_eq!(verified.value(width), Some(true));
+                assert!((0..width).all(|atom| verified.is_undefined(atom)));
                 let connective = if disjunction { "or_true" } else { "and_false" };
                 let label = format!("{}/{connective}/{width}", shape.label());
                 eprintln!("native_requirement_cones {label}: {receipt:?}");
@@ -137,7 +137,7 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                     bencher.iter_batched(
                         || {
                             (
-                                PartialInterpretation::all_open(theory.atom_count()),
+                                PartialInterpretation::new(theory.atom_count()),
                                 narrower.knowledge(),
                             )
                         },

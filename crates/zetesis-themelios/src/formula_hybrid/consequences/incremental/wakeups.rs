@@ -94,7 +94,7 @@ pub(super) fn classify(
                     )? {
                         relevant = true;
                         let (negation, _) = literal_atom(literal).expect("an atom occurrence");
-                        match region.decision(position) {
+                        match region.value(position) {
                             // Disabling one read cannot create a violation or
                             // unit. Keep inspecting: an alias later in this
                             // body can read the same atom with another polarity.

@@ -63,7 +63,7 @@ impl Fixture {
     ) -> NarrowingAttempt<Failure<Stop>> {
         self.index.narrow_known_reserved(
             OriginalSubject::new(&self.theory, None),
-            &mut PartialInterpretation::all_open(5),
+            &mut PartialInterpretation::new(5),
             &mut self.index.knowledge(),
             scratch,
             &Cancellation::default(),
@@ -115,7 +115,7 @@ impl Fixture {
             cancellation,
             events: Vec::new(),
         };
-        let mut region = PartialInterpretation::all_open(5);
+        let mut region = PartialInterpretation::new(5);
         let mut knowledge = self.index.frozen_knowledge();
         let attempt = self.index.narrow_frozen_known_reserved(
             FrozenSubject::new(&self.theory, &self.truth),
@@ -339,7 +339,7 @@ fn frozen_entry_cancellation_precedes_original_queue_clearing() {
     );
     assert_eq!(actual.attempt.statistics, NarrowingStatistics::default());
     assert_eq!(actual.events, [Event::Refund(0)]);
-    assert_eq!(actual.region, PartialInterpretation::all_open(5));
+    assert_eq!(actual.region, PartialInterpretation::new(5));
     assert_eq!(scratch.retained_bytes(), retained);
     assert_eq!(
         (

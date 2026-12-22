@@ -7,7 +7,7 @@ fn values(region: &PartialInterpretation) -> Vec<usize> {
         .filter(|value| {
             (0..region.len()).all(|atom| {
                 region
-                    .decision(atom)
+                    .value(atom)
                     .is_none_or(|held| (value & (1 << atom) != 0) == held)
             })
         })

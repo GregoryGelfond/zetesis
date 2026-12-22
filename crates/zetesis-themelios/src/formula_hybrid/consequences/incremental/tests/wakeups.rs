@@ -26,7 +26,7 @@ fn numbered(owner: &HybridFormula, name: &str, column: usize, value: i32) -> usi
 
 fn completed(owner: &HybridFormula) -> crate::ConstraintChecker<'_> {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -54,7 +54,7 @@ fn changed_group(
         &state.plan.dependencies,
         &changes,
         prepared,
-        &PartialInterpretation::all_open(state.queued.len()),
+        &PartialInterpretation::new(state.queued.len()),
         counters,
     )
     .map(|scan| scan != Scan::Clean)
@@ -66,8 +66,8 @@ fn nonmatching_changes_skip_the_source_scan() {
         let owner = hybrid(source);
         let mut retained = completed(&owner);
         let mut rescanned = completed(&owner);
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-        assert!(region.hold(numbered(&owner, "h", 1, irrelevant)));
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+        assert!(region.assign(numbered(&owner, "h", 1, irrelevant), true));
         // Same warmed owners and valid masks; force only this rule's scan.
         rescanned
             .prepared
@@ -97,8 +97,8 @@ fn matching_nested_changes_wake_the_source_scan() {
     for (source, matching) in [(CONSTRUCTOR, 0), (CONSTRUCTOR, 3), (NESTED, 0)] {
         let owner = hybrid(source);
         let mut checker = completed(&owner);
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-        assert!(region.hold(numbered(&owner, "h", 1, matching)));
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+        assert!(region.assign(numbered(&owner, "h", 1, matching), true));
         let expected = numbered(&owner, "q", 0, matching);
         assert!(
             matches!(pass(&mut checker, &region, ConstraintRegionPass::First), ConstraintConsequence::Cut { atom, .. } if atom == expected)
@@ -115,14 +115,14 @@ fn repeated_variables_conservatively_wake() {
     let mut checker = completed(&owner);
     let mismatch = numbered(&owner, "h", 1, 1);
     assert!(changed_group(&checker, &[mismatch], &mut Counters::default()).unwrap());
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(mismatch));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(mismatch, true));
     // The ordinary matcher, not read-set refinement, rejects the unequal pair.
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
     );
-    assert!(region.hold(numbered(&owner, "h", 1, 0)));
+    assert!(region.assign(numbered(&owner, "h", 1, 0), true));
     let q = numbered(&owner, "q", 0, 0);
     assert!(
         matches!(pass(&mut checker, &region, ConstraintRegionPass::First), ConstraintConsequence::Cut { atom, .. } if atom == q)
@@ -180,12 +180,12 @@ fn default_polarities_retain_relevant_dependencies() {
         let mut checker = completed(&owner);
         let irrelevant = numbered(&owner, "p", 0, 2);
         assert!(!changed_group(&checker, &[irrelevant], &mut Counters::default()).unwrap());
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let relevant = numbered(&owner, "p", 0, 1);
         assert!(if held {
-            region.hold(relevant)
+            region.assign(relevant, true)
         } else {
-            region.cut(relevant)
+            region.assign(relevant, false)
         });
         let q = atom(&owner, "q");
         assert!(
@@ -219,8 +219,8 @@ fn strong_negation_retains_its_separate_dependency() {
                 && atom.values().get(0).unwrap().descriptor() == ValueNodeRef::Number(1)
         })
         .unwrap();
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.cut(negative));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(negative, false));
     let q = atom(&owner, "q");
     assert!(
         matches!(pass(&mut checker, &region, ConstraintRegionPass::First), ConstraintConsequence::Cut { atom, .. } if atom == q)
@@ -270,8 +270,8 @@ fn cancelled_refinement_accepts_no_reads() {
 fn a_failed_wakeup_pass_discards_completed_evidence() {
     let owner = hybrid(CONSTRUCTOR);
     let mut checker = completed(&owner);
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(numbered(&owner, "h", 1, 2)));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(numbered(&owner, "h", 1, 2), true));
     checker.limits.max_work = 1;
     let before = checker.statistics().work;
     let error = checker

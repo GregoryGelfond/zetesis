@@ -82,14 +82,14 @@ fn closed_parent<'a>(
     narrower: &Narrower,
     frozen: Option<&'a [bool]>,
 ) -> (PartialInterpretation, QueryKnowledge<'a>) {
-    let mut region = PartialInterpretation::all_open(ATOMS);
+    let mut region = PartialInterpretation::new(ATOMS);
     if frozen.is_some() {
         for atom in (0..ATOMS).filter(|atom| !CANDIDATE.contains(atom)) {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
-    assert!(region.hold(0));
-    assert!(region.cut(128));
+    assert!(region.assign(0, true));
+    assert!(region.assign(128, false));
     let mut knowledge = query_knowledge(narrower, frozen);
     let (outcome, _) = narrow(
         theory,
@@ -104,7 +104,7 @@ fn closed_parent<'a>(
 }
 
 fn decisions(region: &PartialInterpretation) -> Vec<Option<bool>> {
-    (0..ATOMS).map(|atom| region.decision(atom)).collect()
+    (0..ATOMS).map(|atom| region.value(atom)).collect()
 }
 
 fn children_match_fresh(theory: &Theory, frozen: Option<&[bool]>) {
@@ -161,7 +161,7 @@ fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
     )
     .unwrap();
     assert_eq!(outcome, Narrowing::Fixed { changed: true });
-    assert!(child.is_held(64) && child.is_held(129));
+    assert!(child.is_true(64) && child.is_true(129));
     let before = child.clone();
     let (outcome, statistics) = narrow(
         theory,
@@ -182,7 +182,7 @@ fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
     let (mut carried, _) = parent.split(63);
-    assert!(carried.cut(129));
+    assert!(carried.assign(129, false));
     let mut fresh = carried.clone();
     let carried_outcome = narrow(
         theory,

@@ -144,7 +144,7 @@ impl Narrower {
         while position < decided.len() && decided.len() > 1 {
             work.poll()?;
             let core_bytes = temporary.live;
-            let mut trial = PartialInterpretation::try_all_open_with(
+            let mut trial = PartialInterpretation::try_new_with(
                 context.theory().atom_count(),
                 &mut (&mut *work, &mut *temporary),
                 &mut |(work, _), amount| work.bounded(amount, || ((), amount)),
@@ -156,9 +156,9 @@ impl Narrower {
             for &(atom, value) in decided[..position].iter().chain(&decided[position + 1..]) {
                 work.tick()?;
                 if !(if value {
-                    trial.hold(atom)
+                    trial.assign(atom, true)
                 } else {
-                    trial.cut(atom)
+                    trial.assign(atom, false)
                 }) {
                     return Err(Stop::InvalidProgram.into());
                 }

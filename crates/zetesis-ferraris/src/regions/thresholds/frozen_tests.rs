@@ -51,12 +51,12 @@ fn world(theory: &Theory, mask: usize) -> Interpretation {
 }
 
 fn region(code: usize) -> PartialInterpretation {
-    let mut result = PartialInterpretation::all_open(3);
+    let mut result = PartialInterpretation::new(3);
     let mut digits = code;
     for atom in 0..3 {
         match digits % 3 {
-            1 => assert!(result.hold(atom)),
-            2 => assert!(result.cut(atom)),
+            1 => assert!(result.assign(atom, true)),
+            2 => assert!(result.assign(atom, false)),
             _ => {}
         }
         digits /= 3;
@@ -68,9 +68,9 @@ fn agrees(region: &PartialInterpretation, mask: usize) -> bool {
     let mut probe = region.clone();
     (0..3).all(|atom| {
         if mask & (1 << atom) != 0 {
-            probe.hold(atom)
+            probe.assign(atom, true)
         } else {
-            probe.cut(atom)
+            probe.assign(atom, false)
         }
     })
 }

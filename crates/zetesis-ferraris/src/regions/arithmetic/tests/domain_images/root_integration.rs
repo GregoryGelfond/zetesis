@@ -88,7 +88,7 @@ fn both_root_image_policies_publish_the_same_checked_cut() {
         prior
             .seeded_root
             .as_ref()
-            .is_none_or(|root| !root.is_cut(2))
+            .is_none_or(|root| !root.is_false(2))
     );
     let whole = run(&theory, WHOLE, limits());
     let transaction = run(&theory, TRANSACTION, limits());
@@ -102,7 +102,7 @@ fn both_root_image_policies_publish_the_same_checked_cut() {
     let whole = whole.result.unwrap().unwrap();
     let transaction = transaction.result.unwrap().unwrap();
     assert_eq!(shape(&whole), shape(&transaction));
-    assert!(whole.seeded_root.as_ref().unwrap().is_cut(2));
+    assert!(whole.seeded_root.as_ref().unwrap().is_false(2));
 }
 
 #[test]

@@ -72,7 +72,7 @@ fn shared_narrowing_never_executes_an_unleased_read() {
     };
     let narrower = Narrower::new(&theory);
     let mut entry = Entry::new(
-        PartialInterpretation::all_open(theory.atom_count()),
+        PartialInterpretation::new(theory.atom_count()),
         CandidateKnowledge::default(),
     );
     let mut counts = RegionCounts::default();

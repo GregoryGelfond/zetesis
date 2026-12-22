@@ -9,21 +9,21 @@ fn fives(bounds: [i128; 2]) -> Theory {
 #[test]
 fn fitting_coefficient_ends_after_one_charged_term() {
     let theory = fives([17, 22]);
-    let mut region = PartialInterpretation::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     // The width is exactly 5. The lattice contains 20; reading one coefficient
     // proves intersection without a modulo test or visiting the other seven.
     assert_eq!(closed_refutation_work(&theory, &mut region), 2);
-    assert!((0..8).all(|atom| region.is_open(atom)));
+    assert!((0..8).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn narrower_interval_retains_the_exact_progression_test() {
     let theory = fives([17, 21]);
-    let mut region = PartialInterpretation::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     // Width 4 does not satisfy the sufficient test, but 20 still lies inside
     // the interval. The existing charged remainder test supplies this witness.
     assert_eq!(closed_refutation_work(&theory, &mut region), 3);
-    assert!((0..8).all(|atom| region.is_open(atom)));
+    assert!((0..8).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
@@ -37,7 +37,7 @@ fn the_exclusive_endpoint_does_not_supply_a_witness() {
             close(
                 &theory,
                 &index,
-                &mut PartialInterpretation::all_open(8),
+                &mut PartialInterpretation::new(8),
                 &mut index.knowledge(),
                 &mut NarrowingScratch::default(),
             )
@@ -55,11 +55,11 @@ fn a_decided_unit_cannot_hide_a_residual_contradiction() {
     let theory = interval(9, &terms, [17, 18]);
     let index = Narrower::new(&theory);
     for value in [false, true] {
-        let mut region = PartialInterpretation::all_open(9);
+        let mut region = PartialInterpretation::new(9);
         if value {
-            assert!(region.hold(0));
+            assert!(region.assign(0, true));
         } else {
-            assert!(region.cut(0));
+            assert!(region.assign(0, false));
         }
         // Mandatory closure must consume the decision before arithmetic:
         // neither 5*k nor 1+5*k can be 17. The decided unit is no witness.
@@ -84,17 +84,17 @@ fn the_first_open_coefficient_after_a_decided_tail_can_finish() {
         .collect();
     let theory = interval(9, &terms, [17, 22]);
     for value in [false, true] {
-        let mut region = PartialInterpretation::all_open(9);
+        let mut region = PartialInterpretation::new(9);
         if value {
-            assert!(region.hold(0));
+            assert!(region.assign(0, true));
         } else {
-            assert!(region.cut(0));
+            assert!(region.assign(0, false));
         }
         // Charge the row, the decided unit, and one open coefficient. No
         // separate tail probe precedes this same ordered term traversal.
         assert_eq!(closed_refutation_work(&theory, &mut region), 3);
-        assert_eq!(region.decision(0), Some(value));
-        assert!((1..9).all(|atom| region.is_open(atom)));
+        assert_eq!(region.value(0), Some(value));
+        assert!((1..9).all(|atom| region.is_undefined(atom)));
     }
 }
 
@@ -113,7 +113,7 @@ fn grouped_unit_occurrences_do_not_supply_a_unit_witness() {
         close(
             &theory,
             &index,
-            &mut PartialInterpretation::all_open(8),
+            &mut PartialInterpretation::new(8),
             &mut index.knowledge(),
             &mut NarrowingScratch::default(),
         )
@@ -129,20 +129,20 @@ fn fitting_grouped_coefficients_keep_i128_width() {
         .collect();
     let weight = 2 * i128::from(u64::MAX);
     let theory = interval(4, &terms, [weight + 1, 2 * weight + 1]);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     assert_eq!(closed_refutation_work(&theory, &mut region), 2);
-    assert!((0..4).all(|atom| region.is_open(atom)));
+    assert!((0..4).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn negative_lower_requirements_remain_with_mandatory_closure() {
     let theory = fives([-2, 3]);
-    let mut region = PartialInterpretation::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     // Nonnegative contributions already satisfy the negative lower bound.
     // The ordinary upper requirement excludes every weight-5 contribution;
     // arithmetic has no residual interval and visits no coefficient.
     assert_eq!(closed_refutation_work(&theory, &mut region), 1);
-    assert!((0..8).all(|atom| region.is_cut(atom)));
+    assert!((0..8).all(|atom| region.is_false(atom)));
 }
 
 #[test]
@@ -150,7 +150,7 @@ fn a_stopped_width_witness_preserves_closed_state_and_can_retry() {
     let theory = fives([17, 22]);
     let index = Narrower::new(&theory);
     let mut knowledge = index.knowledge();
-    let mut region = PartialInterpretation::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     assert_ne!(
         close(
             &theory,

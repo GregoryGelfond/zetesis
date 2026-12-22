@@ -68,7 +68,7 @@ fn a_partial_gcd_witness_avoids_the_unread_tail() {
 fn a_large_complement_gcd_retains_productive_forcing() {
     let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 10)], [17, 18]);
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -81,8 +81,8 @@ fn a_large_complement_gcd_retains_productive_forcing() {
         .0,
         Narrowing::Refuted
     );
-    assert!(region.is_held(0) && region.is_held(1));
-    assert!(region.is_open(2) && region.is_open(3));
+    assert!(region.is_true(0) && region.is_true(1));
+    assert!(region.is_undefined(2) && region.is_undefined(3));
     assert!(scratch.common.residual_suffix.capacity() >= 5);
 }
 
@@ -93,8 +93,12 @@ fn decided_coefficients_supply_neither_utility_witness() {
         let target = 16 + i128::from(held);
         let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
-        let mut region = PartialInterpretation::all_open(4);
-        assert!(if held { region.hold(0) } else { region.cut(0) });
+        let mut region = PartialInterpretation::new(4);
+        assert!(if held {
+            region.assign(0, true)
+        } else {
+            region.assign(0, false)
+        });
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(
@@ -107,7 +111,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
             .0,
             Narrowing::Refuted
         );
-        assert!(region.is_held(1) && region.is_held(2) && region.is_cut(3));
+        assert!(region.is_true(1) && region.is_true(2) && region.is_false(3));
         assert!(scratch.common.residual_suffix.capacity() >= 5);
 
         // A decided odd coefficient cannot reduce the open even complement's
@@ -119,8 +123,12 @@ fn decided_coefficients_supply_neither_utility_witness() {
             [target, target + 1],
         );
         let index = Narrower::new(&theory);
-        let mut region = PartialInterpretation::all_open(5);
-        assert!(if held { region.hold(1) } else { region.cut(1) });
+        let mut region = PartialInterpretation::new(5);
+        assert!(if held {
+            region.assign(1, true)
+        } else {
+            region.assign(1, false)
+        });
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(
@@ -133,8 +141,8 @@ fn decided_coefficients_supply_neither_utility_witness() {
             .0,
             Narrowing::Refuted
         );
-        assert!(region.is_held(0) && region.is_held(2));
-        assert!(region.is_open(3) && region.is_open(4));
+        assert!(region.is_true(0) && region.is_true(2));
+        assert!(region.is_undefined(3) && region.is_undefined(4));
         assert!(scratch.common.residual_suffix.capacity() >= 6);
     }
 }

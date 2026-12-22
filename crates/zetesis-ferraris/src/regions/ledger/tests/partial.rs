@@ -27,16 +27,16 @@ fn an_open_absence_condition_uses_atom_events() {
         &mut NarrowingScratch::default(),
     );
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(without_row.decision(2), None);
-    assert_eq!(without_row.decision(4), None);
+    assert_eq!(without_row.value(2), None);
+    assert_eq!(without_row.value(4), None);
 
     let (_, mut scratch) = program.captured();
     let mut narrowed = initial;
     let (result, counts) =
         program.close(&mut narrowed, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), Some(true));
-    assert_eq!(narrowed.decision(4), Some(true));
+    assert_eq!(narrowed.value(2), Some(true));
+    assert_eq!(narrowed.value(4), Some(true));
     assert_eq!(counts.support_explanations.forced, 1);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.cut, 0);
@@ -56,16 +56,16 @@ fn an_open_presence_condition_uses_atom_events() {
         &mut NarrowingScratch::default(),
     );
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(without_row.decision(3), None);
-    assert_eq!(without_row.decision(4), None);
+    assert_eq!(without_row.value(3), None);
+    assert_eq!(without_row.value(4), None);
 
     let (_, mut scratch) = program.captured();
     let mut narrowed = initial;
     let (result, counts) =
         program.close(&mut narrowed, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(3), Some(false));
-    assert_eq!(narrowed.decision(4), Some(false));
+    assert_eq!(narrowed.value(3), Some(false));
+    assert_eq!(narrowed.value(4), Some(false));
     assert_eq!(counts.support_explanations.forced, 1);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.cut, 0);
@@ -82,7 +82,7 @@ fn a_later_opposite_condition_prevents_premise_forcing() {
     let (result, counts) =
         program.close(&mut narrowed, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), None);
+    assert_eq!(narrowed.value(2), None);
     assert_eq!(counts.support_explanations.forced, 0);
     assert_eq!(counts.support_explanations.matched, 0);
 }
@@ -95,8 +95,8 @@ fn two_open_conditions_force_neither_premise() {
     let (result, counts) =
         program.close(&mut narrowed, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), None);
-    assert_eq!(narrowed.decision(3), None);
+    assert_eq!(narrowed.value(2), None);
+    assert_eq!(narrowed.value(3), None);
     assert_eq!(counts.support_explanations.forced, 0);
     assert_eq!(counts.support_explanations.matched, 0);
 }
@@ -110,8 +110,8 @@ fn an_open_condition_needs_a_held_unsupported_output() {
         let (result, counts) =
             program.close(&mut narrowed, &mut program.index.knowledge(), &mut scratch);
         assert!(matches!(result, Narrowing::Fixed { .. }));
-        assert!(!narrowed.is_held(0) && !narrowed.is_held(1));
-        assert_eq!(narrowed.decision(open), None);
+        assert!(!narrowed.is_true(0) && !narrowed.is_true(1));
+        assert_eq!(narrowed.value(open), None);
         assert_eq!(counts.support_explanations.forced, 0);
         assert_eq!(counts.support_explanations.matched, 0);
     }
@@ -126,7 +126,7 @@ fn a_foreign_owner_cannot_force_a_partial_premise() {
     let (result, counts) =
         foreign.close(&mut narrowed, &mut foreign.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), None);
+    assert_eq!(narrowed.value(2), None);
     assert_eq!(counts.support_explanations.forced, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
 }
@@ -148,7 +148,7 @@ fn an_inventory_free_visit_cannot_force_a_partial_premise() {
     let result = attempt.result.unwrap();
     let counts = attempt.statistics;
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), None);
+    assert_eq!(narrowed.value(2), None);
     assert_eq!(counts.support_explanations.work, 0);
     assert_eq!(counts.support_explanations.forced, 0);
     assert_eq!(scratch.learning.explanations.len(), 1);
@@ -158,7 +158,7 @@ fn an_inventory_free_visit_cannot_force_a_partial_premise() {
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
     assert_eq!(counts.support_explanations.forced, 1);
-    assert_eq!(original.decision(2), Some(true));
+    assert_eq!(original.value(2), Some(true));
 }
 
 #[test]
@@ -207,7 +207,7 @@ fn a_frozen_visit_cannot_force_a_partial_premise() {
     let counts = attempt.statistics;
     assert_eq!(actual, expected);
     for atom in 0..5 {
-        assert_eq!(with_row.decision(atom), without_row.decision(atom));
+        assert_eq!(with_row.value(atom), without_row.value(atom));
     }
     assert_eq!(counts.support_explanations.work, 0);
     assert_eq!(counts.support_explanations.forced, 0);

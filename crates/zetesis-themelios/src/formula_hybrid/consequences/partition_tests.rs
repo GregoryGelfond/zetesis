@@ -95,13 +95,13 @@ fn scan(owner: &HybridFormula, region: &PartialInterpretation, delta: &[usize]) 
 }
 
 fn held_inputs(owner: &HybridFormula) -> (PartialInterpretation, Vec<usize>, usize) {
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut changed = Vec::new();
     let mut q = None;
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         match atom.predicate().name() {
             "p" => {
-                assert!(region.hold(position));
+                assert!(region.assign(position, true));
                 changed.push(position);
             }
             "q" => q = Some(position),

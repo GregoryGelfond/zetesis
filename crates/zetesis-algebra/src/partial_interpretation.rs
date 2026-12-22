@@ -77,9 +77,10 @@ impl PartialInterpretation {
             + (self.held.len() + self.cut.len()) as u128 * size_of::<u64>() as u128
     }
 
-    /// The region in which every atom is open: every candidate lies in it.
+    /// The partial interpretation of `atoms` atoms in which every atom is
+    /// undefined: every candidate agrees with it.
     #[must_use]
-    pub fn all_open(atoms: usize) -> Self {
+    pub fn new(atoms: usize) -> Self {
         Self::with_masks(
             atoms,
             &mut (),
@@ -89,16 +90,16 @@ impl PartialInterpretation {
         .unwrap_or_else(|never| match never {})
     }
 
-    /// The all-open region, with fallible reservation of its two masks.
+    /// [`Self::new`], with fallible reservation of its two masks.
     /// No partially initialized region escapes an allocation refusal.
     ///
     /// # Errors
     /// Returns [`Stop::Allocation`] if either mask cannot be reserved.
-    pub fn try_all_open(atoms: usize) -> Result<Self, Stop> {
-        Self::try_all_open_with(atoms, &mut (), &mut |(), _| Ok(()), &mut |(), _| Ok(()))
+    pub fn try_new(atoms: usize) -> Result<Self, Stop> {
+        Self::try_new_with(atoms, &mut (), &mut |(), _| Ok(()), &mut |(), _| Ok(()))
     }
 
-    /// Construct an all-open region with fallible work and storage admission.
+    /// Construct [`Self::new`] with fallible work and storage admission.
     ///
     /// `before` admits each logical word operation before it executes. Each
     /// mask initializes a three-word vector header, two words per appended zero
@@ -116,7 +117,7 @@ impl PartialInterpretation {
     /// # Errors
     /// Preserves either callback's error. Failed mask reservation returns
     /// [`Stop::Allocation`] converted into `E`.
-    pub fn try_all_open_with<C, E: From<Stop>>(
+    pub fn try_new_with<C, E: From<Stop>>(
         atoms: usize,
         context: &mut C,
         before: &mut impl FnMut(&mut C, u64) -> Result<(), E>,
@@ -177,17 +178,14 @@ impl PartialInterpretation {
     pub fn is_empty(&self) -> bool {
         self.atoms == 0
     }
-    /// Hold an atom in every candidate; `false` when the atom is cut or
-    /// outside the region.
-    pub fn hold(&mut self, atom: usize) -> bool {
-        self.decide(atom, true)
-    }
-    /// Cut an atom from every candidate; `false` when the atom is held or
-    /// outside the region.
-    pub fn cut(&mut self, atom: usize) -> bool {
-        self.decide(atom, false)
-    }
-    fn decide(&mut self, atom: usize, value: bool) -> bool {
+    /// Assign `value` to `atom`: make it true in every candidate when `value`
+    /// is `true`, and false in every candidate otherwise. An assignment never
+    /// overwrites. It returns `true` when the atom now has `value`: it was
+    /// undefined, or it had `value` already. It returns `false`, and changes
+    /// nothing, when the atom has the opposite value, so the assignment is
+    /// inconsistent, and also when `atom` is not below [`Self::len`], an
+    /// error of use that this result does not tell apart.
+    pub fn assign(&mut self, atom: usize, value: bool) -> bool {
         if atom >= self.atoms {
             return false;
         }
@@ -205,9 +203,10 @@ impl PartialInterpretation {
         }
         true
     }
-    /// The atom's decision: held, cut, or open; `None` outside the region too.
+    /// The value of `atom`: `Some(true)` when it is true, `Some(false)` when
+    /// it is false, and `None` when it is undefined or not below [`Self::len`].
     #[must_use]
-    pub fn decision(&self, atom: usize) -> Option<bool> {
+    pub fn value(&self, atom: usize) -> Option<bool> {
         if atom >= self.atoms {
             return None;
         }
@@ -220,19 +219,20 @@ impl PartialInterpretation {
             None
         }
     }
-    /// Whether every candidate holds the atom.
+    /// Whether `atom` is true: every candidate contains it.
     #[must_use]
-    pub fn is_held(&self, atom: usize) -> bool {
-        self.decision(atom) == Some(true)
+    pub fn is_true(&self, atom: usize) -> bool {
+        self.value(atom) == Some(true)
     }
-    /// Whether no candidate holds the atom.
+    /// Whether `atom` is false: no candidate contains it.
     #[must_use]
-    pub fn is_cut(&self, atom: usize) -> bool {
-        self.decision(atom) == Some(false)
+    pub fn is_false(&self, atom: usize) -> bool {
+        self.value(atom) == Some(false)
     }
-    /// Whether the atom is open: some candidates hold it and some do not.
+    /// Whether `atom`, below [`Self::len`], is undefined: some candidates
+    /// contain it and some do not.
     #[must_use]
-    pub fn is_open(&self, atom: usize) -> bool {
+    pub fn is_undefined(&self, atom: usize) -> bool {
         atom < self.atoms && {
             let (word, bit) = Words::<u64>::locate(atom);
             (self.held[word] | self.cut[word]) & bit == 0
@@ -358,7 +358,7 @@ impl PartialInterpretation {
         // a non-atom bit or leave a narrowing's knowledge out of step with the
         // region's decision (a reader's seen-mask already covers a decided atom).
         assert!(
-            self.is_open(atom),
+            self.is_undefined(atom),
             "a region is split on one of its open atoms"
         );
         let (word, bit) = Words::<u64>::locate(atom);
@@ -428,7 +428,7 @@ impl<S> Entry<S> {
 
     /// Prefer an open atom for the next split; a decided atom is not retained.
     pub fn prefer(&mut self, atom: usize) {
-        self.policy.preferred = self.region.is_open(atom);
+        self.policy.preferred = self.region.is_undefined(atom);
         self.policy.atom = atom;
     }
 
@@ -448,7 +448,7 @@ impl<S> Entry<S> {
     #[must_use]
     pub fn split_atom(&self) -> Option<usize> {
         Some(self.policy.atom)
-            .filter(|&atom| self.policy.preferred && self.region.is_open(atom))
+            .filter(|&atom| self.policy.preferred && self.region.is_undefined(atom))
             .or_else(|| self.region.highest_open())
     }
 

@@ -67,7 +67,7 @@ fn refused_narrowing(
         cancellation: &cancellation,
         statistics: SearchStatistics::default(),
     };
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let attempt = BudgetQuota::narrow(&mut budget, |cancellation, meter| {
         narrower.narrow_known_reserved(
             OriginalSubject::new(&theory, None),

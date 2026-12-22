@@ -24,7 +24,7 @@ fn index() -> Narrower {
 fn entry() -> Entry {
     let mut knowledge = CandidateKnowledge::default();
     knowledge.permanent(0, &index()).unwrap();
-    Entry::new(PartialInterpretation::all_open(2), knowledge)
+    Entry::new(PartialInterpretation::new(2), knowledge)
 }
 
 /// An entry's header and owned payload, computed from its parts rather than
@@ -104,7 +104,7 @@ fn a_returned_region_counts_its_new_knowledge_capacity() {
     let frontier = RegionFrontier::measured(1, entry()).unwrap();
     let initial = receipts(&frontier);
     let mut hand = frontier.take_local(0).unwrap();
-    assert!(hand.region.hold(1));
+    assert!(hand.region.assign(1, true));
     // Restrictions added while a region was pending acquire fresh knowledge
     // only when it is narrowed, outside the frontier's ownership.
     hand.state.permanent(1, &index()).unwrap();
@@ -132,7 +132,7 @@ fn receipts_follow_entries_across_steals_and_deques() {
 
 #[test]
 fn the_peak_is_the_maximum_of_the_counter_history() {
-    let root = Entry::new(PartialInterpretation::all_open(6), entry().state);
+    let root = Entry::new(PartialInterpretation::new(6), entry().state);
     let frontier = RegionFrontier::measured(2, root).unwrap();
     let mut history = vec![1usize];
     let mut hand = frontier.take_local(0).unwrap();

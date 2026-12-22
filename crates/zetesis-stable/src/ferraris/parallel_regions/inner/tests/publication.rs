@@ -8,7 +8,7 @@ fn values(region: &PartialInterpretation) -> Vec<usize> {
         .filter(|value| {
             (0..region.len()).all(|atom| {
                 region
-                    .decision(atom)
+                    .value(atom)
                     .is_none_or(|held| (value & (1 << atom) != 0) == held)
             })
         })
@@ -24,7 +24,7 @@ fn refused_parent_and_peer_partition_the_query_before_retirement() {
     let truth = vec![true; theory.nodes().len()];
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 2).unwrap());
     let root = Entry::new(
-        PartialInterpretation::all_open(theory.atom_count()),
+        PartialInterpretation::new(theory.atom_count()),
         CountermodelKnowledge::fresh(&Narrower::new(&theory)),
     );
     let (mut parent, peer) = root.split_with(0, |state| (state.clone(), state));

@@ -192,12 +192,12 @@ fn prepared_structures_preserve_partial_signed_bodies() {
     let mut cut = false;
     let mut unchanged = false;
     for encoding in 0..27 {
-        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let mut digits = encoding;
         for atom in atoms {
             match digits % 3 {
-                1 => assert!(region.hold(atom)),
-                2 => assert!(region.cut(atom)),
+                1 => assert!(region.assign(atom, true)),
+                2 => assert!(region.assign(atom, false)),
                 _ => {}
             }
             digits /= 3;

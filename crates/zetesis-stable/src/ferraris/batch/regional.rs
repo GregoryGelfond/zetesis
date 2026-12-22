@@ -103,7 +103,7 @@ fn validate_roots(
         // Every atom outside this interpretation must already be cut.
         if *slot != index
             || root.len() != candidate.theory().atom_count()
-            || !(0..root.len()).all(|atom| candidate.contains(atom) || root.is_cut(atom))
+            || !(0..root.len()).all(|atom| candidate.contains(atom) || root.is_false(atom))
         {
             return Err(BatchError::Shape {
                 expected,

@@ -91,7 +91,7 @@ pub(super) fn run() {
     ] {
         let theory = theory(representation, &control);
         let narrower = Narrower::new(&theory);
-        let mut region = PartialInterpretation::all_open(4);
+        let mut region = PartialInterpretation::new(4);
         let attempt = narrower.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,
@@ -114,7 +114,7 @@ pub(super) fn run() {
                 model_count += 1;
                 assert_ne!(outcome, Narrowing::Refuted);
                 for atom in 0..4 {
-                    if let Some(value) = region.decision(atom) {
+                    if let Some(value) = region.value(atom) {
                         assert_eq!(value, mask & (1 << atom) != 0);
                     }
                 }
@@ -124,7 +124,7 @@ pub(super) fn run() {
             "boundary_probe representation={} outcome={outcome:?} decisions={:?} \
              preferred={:?} propagation={statistics:?} checked_models={model_count}",
             representation.label(),
-            (0..4).map(|atom| region.decision(atom)).collect::<Vec<_>>(),
+            (0..4).map(|atom| region.value(atom)).collect::<Vec<_>>(),
             attempt.preferred.or_else(|| region.highest_open()),
         );
     }

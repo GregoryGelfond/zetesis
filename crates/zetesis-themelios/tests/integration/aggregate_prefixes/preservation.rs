@@ -55,12 +55,12 @@ fn interpretation(theory: &Theory, mask: usize) -> Interpretation {
 }
 
 fn partial_region(count: usize, mut code: usize) -> PartialInterpretation {
-    let mut region = PartialInterpretation::all_open(count);
+    let mut region = PartialInterpretation::new(count);
     for atom in 0..count {
         match code % 3 {
             0 => {}
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => unreachable!(),
         }
         code /= 3;
@@ -72,7 +72,7 @@ fn partial_region(count: usize, mut code: usize) -> PartialInterpretation {
 fn compatible(region: &PartialInterpretation, count: usize, mask: usize) -> bool {
     (0..count).all(|atom| {
         region
-            .decision(atom)
+            .value(atom)
             .is_none_or(|value| value == (mask & (1 << atom) != 0))
     })
 }

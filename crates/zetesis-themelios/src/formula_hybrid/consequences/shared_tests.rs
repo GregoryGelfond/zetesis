@@ -81,12 +81,12 @@ fn shared_queries_preserve_signed_region_consequences() {
         let atoms = owner.atom_catalog().atoms().len();
         assert!(atoms <= 4);
         for encoding in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
-            let mut region = PartialInterpretation::all_open(atoms);
+            let mut region = PartialInterpretation::new(atoms);
             let mut digits = encoding;
             for atom in 0..atoms {
                 match digits % 3 {
-                    1 => assert!(region.hold(atom)),
-                    2 => assert!(region.cut(atom)),
+                    1 => assert!(region.assign(atom, true)),
+                    2 => assert!(region.assign(atom, false)),
                     _ => {}
                 }
                 digits /= 3;
@@ -107,10 +107,10 @@ fn shared_prefixes_reduce_charged_work() {
     let owner = hybrid(include_str!(
         "../../../tests/fixtures/streamed-consequences/independent-prefixes.lp"
     ));
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for (atom, value) in owner.atom_catalog().atoms().iter().enumerate() {
         if value.arguments().get(0).unwrap().descriptor() == zetesis_core::ValueNodeRef::Number(1) {
-            assert!(region.hold(atom));
+            assert!(region.assign(atom, true));
         }
     }
     let old = run(&owner, &region, false);
@@ -127,7 +127,7 @@ fn two_forced_open_occurrences_skip_the_join() {
     let owner = hybrid(include_str!(
         "../../../tests/fixtures/streamed-consequences/two-positive.lp"
     ));
-    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let shared = run(&owner, &region, true);
     let old = run(&owner, &region, false);
     assert!(!shared.refuted);
@@ -149,10 +149,10 @@ fn generated_rules_retain_mode_traversal() {
             .iter()
             .any(|literal| crate::formula_binding_cursor::target(literal).is_some())
     );
-    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for (atom, value) in owner.atom_catalog().atoms().iter().enumerate() {
         if value.predicate().name() == "p" {
-            assert!(region.hold(atom));
+            assert!(region.assign(atom, true));
         }
     }
     let shared = run(&owner, &region, true);

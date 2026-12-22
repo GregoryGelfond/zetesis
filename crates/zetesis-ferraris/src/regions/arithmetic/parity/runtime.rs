@@ -410,7 +410,7 @@ fn apply<Q: Quota + ?Sized>(
         charge(work, 2)?; // the two initialized consequence fields
         let (atom, value) = *consequence;
         let decision = work.bounded(9, || {
-            let decision = region.decision(atom);
+            let decision = region.value(atom);
             // Admitted coordinate: bound test1, locate3, held AND/test2;
             // optionally cut AND/test2; then the returned decision tag1.
             (decision, if decision == Some(true) { 7 } else { 9 })
@@ -456,12 +456,12 @@ fn publish<Q: Quota + ?Sized>(
         .expect("a polarity count is bounded by original atoms");
     // The open-coordinate PartialInterpretation mutation costs 11: bounds1, locate3, two
     // AND/tests4, polarity choice1, OR1 and result tag1. The caller selects
-    // hold/cut1 and writes the two already checked receipt fields2.
+    // the assigned value1 and writes the two already checked receipt fields2.
     charge(work, 14)?;
     let accepted = if value {
-        region.hold(atom)
+        region.assign(atom, true)
     } else {
-        region.cut(atom)
+        region.assign(atom, false)
     };
     assert!(
         accepted,

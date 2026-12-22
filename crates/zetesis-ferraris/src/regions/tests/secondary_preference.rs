@@ -76,7 +76,7 @@ fn close(
 fn closed(theory: &Theory) -> (Narrower, PartialInterpretation, Knowledge) {
     let index = Narrower::new(theory);
     let mut known = index.knowledge();
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     close(theory, &index, &mut region, &mut known);
     (index, region, known)
 }
@@ -265,7 +265,7 @@ fn choice_priority_precedes_both_degrees() {
 fn equal_secondary_degrees_prefer_the_lowest_open_atom() {
     let source = theory(3, vec![], vec![]);
     let (index, mut region, mut known) = closed(&source);
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     close(&source, &index, &mut region, &mut known);
     let attempt =
         crate::test_support::stop_preference(&known.preferred_atom_with_secondary_reserved(
@@ -287,7 +287,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut walk = Walk::with_state(PartialInterpretation::all_open(4), index.knowledge());
+    let mut walk = Walk::with_state(PartialInterpretation::new(4), index.knowledge());
     let mut actual = BTreeSet::new();
     let mut scratch = NarrowingScratch::default();
     while let Some(visit) = walk
@@ -383,11 +383,11 @@ fn filtered_rankings_match_all_small_score_orderings() {
             let secondary = digits(second);
             let secondary_known = counts(secondary);
             for state in 0..27 {
-                let mut region = PartialInterpretation::all_open(3);
+                let mut region = PartialInterpretation::new(3);
                 for (atom, value) in digits(state).into_iter().enumerate() {
                     match value {
-                        1 => assert!(region.hold(atom)),
-                        2 => assert!(region.cut(atom)),
+                        1 => assert!(region.assign(atom, true)),
+                        2 => assert!(region.assign(atom, false)),
                         _ => {}
                     }
                 }
@@ -444,7 +444,7 @@ fn filtered_rankings_match_all_small_score_orderings() {
 fn increasing_primary_degrees_never_read_secondary_counts() {
     let primary = counts([0, 1, 2]);
     let secondary = counts([2, 1, 0]);
-    let region = PartialInterpretation::all_open(3);
+    let region = PartialInterpretation::new(3);
     let attempt =
         crate::test_support::stop_preference(&primary.preferred_atom_with_secondary_reserved(
             &region,
@@ -461,7 +461,7 @@ fn increasing_primary_degrees_never_read_secondary_counts() {
 fn replacing_a_primary_winner_discards_its_cached_secondary() {
     let primary = counts([0, 0, 1]);
     let secondary = counts([0, 2, 0]);
-    let region = PartialInterpretation::all_open(3);
+    let region = PartialInterpretation::new(3);
     let attempt =
         crate::test_support::stop_preference(&primary.preferred_atom_with_secondary_reserved(
             &region,

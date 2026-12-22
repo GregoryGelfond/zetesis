@@ -20,12 +20,12 @@ fn limits(core: ConflictCore) -> LearningLimits {
 }
 
 fn region(atoms: usize, decisions: &[(usize, bool)]) -> PartialInterpretation {
-    let mut region = PartialInterpretation::all_open(atoms);
+    let mut region = PartialInterpretation::new(atoms);
     for &(atom, value) in decisions {
         assert!(if value {
-            region.hold(atom)
+            region.assign(atom, true)
         } else {
-            region.cut(atom)
+            region.assign(atom, false)
         });
     }
     region
@@ -871,16 +871,16 @@ fn original_implication_row(scratch: &mut NarrowingScratch) {
     let mut work = Meter::local(u64::MAX);
     for code in 0..81 {
         let mut remaining = code;
-        let mut input = PartialInterpretation::all_open(4);
+        let mut input = PartialInterpretation::new(4);
         for atom in 0..4 {
             match remaining % 3 {
-                1 => assert!(input.hold(atom)),
-                2 => assert!(input.cut(atom)),
+                1 => assert!(input.assign(atom, true)),
+                2 => assert!(input.assign(atom, false)),
                 _ => (),
             }
             remaining /= 3;
         }
-        let expected = match (input.decision(0), input.decision(1)) {
+        let expected = match (input.value(0), input.value(1)) {
             (Some(true), _) => Deduction::ForceOutputs,
             (None, Some(false)) => Deduction::Require {
                 atom: 0,
@@ -1093,7 +1093,7 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Full));
     let mut input = region(2, &[(0, true)]);
     let mut scratch = NarrowingScratch::default();
-    assert!(input.is_open(1));
+    assert!(input.is_undefined(1));
     let (verdict, counts) = close(&index, &owner, &mut input, &mut scratch);
     assert_eq!(verdict, Narrowing::Fixed { changed: true });
     assert_eq!(input.decision_words().0[0] & 3, 3);

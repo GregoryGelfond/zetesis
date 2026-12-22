@@ -47,14 +47,14 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
             assert_eq!(closure.known.never.contains(condition), !truth);
             assert!(closure.lists.nodes.contains(&(condition, truth)));
         }
-        let mut region = PartialInterpretation::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         let mut knowledge = index.knowledge();
         assert_ne!(
             close(&theory, &index, &mut region, &mut knowledge, &mut scratch).0,
             Narrowing::Refuted
         );
         for (condition, truth) in expected.into_iter().enumerate() {
-            assert_eq!(region.decision(condition), Some(truth));
+            assert_eq!(region.value(condition), Some(truth));
         }
         let Width::Compact16(known) = &knowledge.width else {
             unreachable!();
@@ -70,7 +70,7 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
 fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
     let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 10)], [17, 18]);
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -83,16 +83,16 @@ fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
         .0,
         Narrowing::Refuted
     );
-    assert!(region.is_held(0));
-    assert!(region.is_held(1));
-    assert!(region.is_open(2));
-    assert!(region.is_open(3));
+    assert!(region.is_true(0));
+    assert!(region.is_true(1));
+    assert!(region.is_undefined(2));
+    assert!(region.is_undefined(3));
     assert!(scratch.common.residual_suffix.capacity() >= 5);
     // A two-condition interval admitting both individual coefficients does not
     // force a choice merely because only one coefficient fits its width.
     let theory = interval(2, &[(0, 2), (1, 3)], [2, 4]);
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_ne!(
         close(
             &theory,
@@ -104,7 +104,7 @@ fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
         .0,
         Narrowing::Refuted
     );
-    assert!(region.is_open(0) && region.is_open(1));
+    assert!(region.is_undefined(0) && region.is_undefined(1));
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn wide_intervals_skip_complement_storage() {
         [17, 22],
     );
     let index = Narrower::new(&theory);
-    let mut region = PartialInterpretation::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -128,7 +128,7 @@ fn wide_intervals_skip_complement_storage() {
         .0,
         Narrowing::Refuted
     );
-    assert!((0..8).all(|atom| region.is_open(atom)));
+    assert!((0..8).all(|atom| region.is_undefined(atom)));
     assert_eq!(scratch.common.residual_suffix.capacity(), 0);
 }
 
@@ -196,7 +196,7 @@ fn correlated_forced_conditions_return_through_the_boolean_queues() {
         close(
             &theory,
             &index,
-            &mut PartialInterpretation::all_open(2),
+            &mut PartialInterpretation::new(2),
             &mut index.knowledge(),
             &mut scratch
         )
@@ -263,7 +263,7 @@ fn inherited_enumeration_matches_independent_complete_families() {
                         == target
                 })
                 .collect();
-            let mut pending = vec![(PartialInterpretation::all_open(atoms), index.knowledge())];
+            let mut pending = vec![(PartialInterpretation::new(atoms), index.knowledge())];
             let mut scratch = NarrowingScratch::default();
             let mut actual = Vec::new();
             while let Some((mut region, mut knowledge)) = pending.pop() {
@@ -272,15 +272,15 @@ fn inherited_enumeration_matches_independent_complete_families() {
                 {
                     continue;
                 }
-                if let Some(atom) = (0..atoms).find(|&atom| region.is_open(atom)) {
+                if let Some(atom) = (0..atoms).find(|&atom| region.is_undefined(atom)) {
                     let mut held = region.clone();
-                    assert!(held.hold(atom));
-                    assert!(region.cut(atom));
+                    assert!(held.assign(atom, true));
+                    assert!(region.assign(atom, false));
                     pending.push((region, knowledge.clone()));
                     pending.push((held, knowledge));
                 } else {
                     let mask = (0..atoms)
-                        .filter(|&atom| region.is_held(atom))
+                        .filter(|&atom| region.is_true(atom))
                         .fold(0, |mask, atom| mask | (1 << atom));
                     assert!(
                         crate::check(
@@ -309,7 +309,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
     let completed = close(
         &theory,
         &index,
-        &mut PartialInterpretation::all_open(3),
+        &mut PartialInterpretation::new(3),
         &mut index.knowledge(),
         &mut scratch,
     );
@@ -319,7 +319,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
         for limit in 0..completed.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut PartialInterpretation::all_open(3),
+                &mut PartialInterpretation::new(3),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -330,7 +330,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
             ));
             assert_eq!(attempt.result, Err(failure));
             assert_eq!(attempt.statistics.work, limit);
-            let mut region = PartialInterpretation::all_open(3);
+            let mut region = PartialInterpretation::new(3);
             let retried = close(
                 &theory,
                 &index,
@@ -339,7 +339,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
                 &mut scratch,
             );
             assert_eq!(retried, completed);
-            assert!(region.is_held(0) && region.is_held(1) && region.is_cut(2));
+            assert!(region.is_true(0) && region.is_true(1) && region.is_false(2));
             assert!(scratch.common.nodes.is_empty() && scratch.common.residual_rows.is_empty());
             assert!(
                 scratch
@@ -381,7 +381,7 @@ fn suffix_storage_is_metered_and_does_not_cross_owners_or_siblings() {
     for target in [15, 16, 15] {
         let theory = interval(3, &[(0, 6), (1, 10), (2, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
-        let mut region = PartialInterpretation::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         assert_ne!(
             close(
                 &theory,
@@ -393,9 +393,9 @@ fn suffix_storage_is_metered_and_does_not_cross_owners_or_siblings() {
             .0,
             Narrowing::Refuted
         );
-        assert_eq!(region.is_held(2), target == 15);
-        assert_eq!(region.is_held(0), target == 16);
-        assert_eq!(region.is_held(1), target == 16);
+        assert_eq!(region.is_true(2), target == 15);
+        assert_eq!(region.is_true(0), target == 16);
+        assert_eq!(region.is_true(1), target == 16);
     }
 }
 

@@ -565,7 +565,7 @@ fn body(
             .position()
         };
         let required = negation != DefaultNegation::Not;
-        match region.decision(atom) {
+        match region.value(atom) {
             Some(held) if held != required => return Ok(ConstraintConsequence::NoConsequence),
             Some(_) => {}
             None if open.is_some() => return Ok(ConstraintConsequence::NoConsequence),

@@ -115,7 +115,7 @@ fn copy_region(
 ) -> Result<PartialInterpretation, BudgetError> {
     let baseline = storage.bytes();
     let mut context = (budget, baseline);
-    let mut region = PartialInterpretation::try_all_open_with(
+    let mut region = PartialInterpretation::try_new_with(
         input.len(),
         &mut context,
         &mut |(budget, _), count| budget.charge(count),
@@ -134,9 +134,9 @@ fn copy_region(
                 // decision's eleven units.
                 budget.charge(12)?;
                 let accepted = if value {
-                    region.hold(atom)
+                    region.assign(atom, true)
                 } else {
-                    region.cut(atom)
+                    region.assign(atom, false)
                 };
                 assert!(
                     accepted,

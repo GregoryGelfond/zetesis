@@ -62,7 +62,7 @@ fn required_witness_checks_stop_after_two_open_leaves() {
             .begin(index.parents.len(), &mut Meter::local(u64::MAX))
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap();
-        let mut region = PartialInterpretation::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::new(theory.atom_count());
         let attempt = index.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,
@@ -74,7 +74,7 @@ fn required_witness_checks_stop_after_two_open_leaves() {
         let outcome = attempt.result.unwrap();
         let statistics = attempt.statistics;
         assert_ne!(outcome, Narrowing::Refuted);
-        assert!((0..theory.atom_count()).all(|atom| region.is_open(atom)));
+        assert!((0..theory.atom_count()).all(|atom| region.is_undefined(atom)));
         assert!(scratch.common.witnesses.visited(0) && scratch.common.witnesses.visited(1));
         assert!(!scratch.common.witnesses.visited(tail));
         assert_eq!(scratch.common.witnesses.leaves.capacity(), 0);

@@ -202,11 +202,11 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
             {
                 continue;
             }
-            let mut region = PartialInterpretation::all_open(3);
+            let mut region = PartialInterpretation::new(3);
             if inner & 2 == 0 {
-                assert!(region.cut(1));
+                assert!(region.assign(1, false));
             } else {
-                assert!(region.hold(1));
+                assert!(region.assign(1, true));
             }
             let outcome = index
                 .narrow_frozen_known(
@@ -221,7 +221,7 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
                 .unwrap();
             assert_ne!(outcome, Narrowing::Refuted, "M={outer}, J={inner}");
             for atom in 0..3 {
-                if let Some(value) = region.decision(atom) {
+                if let Some(value) = region.value(atom) {
                     assert_eq!(value, inner & (1 << atom) != 0, "M={outer}, J={inner}");
                 }
             }

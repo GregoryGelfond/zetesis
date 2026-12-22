@@ -92,7 +92,7 @@ fn a_recorded_worker_cancellation_supersedes_requested_models() {
     record_source_failure(
         &session,
         &fixture,
-        &PartialInterpretation::all_open(fixture.owner.atom_catalog().atoms().len()),
+        &PartialInterpretation::new(fixture.owner.atom_catalog().atoms().len()),
         &cancelled,
     );
     assert!(
@@ -141,7 +141,7 @@ fn a_recorded_worker_failure_supersedes_requested_models() {
     record_source_failure(
         &session,
         &fixture,
-        &PartialInterpretation::all_open(expected + 1),
+        &PartialInterpretation::new(expected + 1),
         &fixture.cancellation,
     );
     let error = session
@@ -219,7 +219,7 @@ fn a_construction_stop_precedes_a_later_source_worker_failure() {
     record_source_failure(
         &session,
         &fixture,
-        &PartialInterpretation::all_open(fixture.owner.atom_catalog().atoms().len() + 1),
+        &PartialInterpretation::new(fixture.owner.atom_catalog().atoms().len() + 1),
         &fixture.cancellation,
     );
     assert!(

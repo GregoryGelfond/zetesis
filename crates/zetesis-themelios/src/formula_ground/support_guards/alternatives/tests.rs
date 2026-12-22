@@ -302,7 +302,7 @@ fn producers(builder: &mut Builder<'_, '_, '_>, atoms: [usize; 5], shape: Shape)
 
 fn closed(theory: &Theory) -> PartialInterpretation {
     let narrower = zetesis_ferraris::Narrower::new(theory);
-    let mut region = PartialInterpretation::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let outcome = narrower
         .narrow_known(
             zetesis_ferraris::OriginalSubject::new(theory, None),
@@ -332,9 +332,9 @@ fn common_condition_is_forced_before_an_alternative() {
         assert!(added > 0, "{shape:?}");
         let before = closed(&baseline.result.unwrap().0);
         let after = closed(&candidate.result.unwrap().0);
-        assert!(before.is_held(3) && before.is_open(2), "{shape:?}");
-        assert!(after.is_held(2), "{shape:?}");
-        assert!(after.is_open(0) && after.is_open(1), "{shape:?}");
+        assert!(before.is_true(3) && before.is_undefined(2), "{shape:?}");
+        assert!(after.is_true(2), "{shape:?}");
+        assert!(after.is_undefined(0) && after.is_undefined(1), "{shape:?}");
     }
 }
 
@@ -413,8 +413,8 @@ fn an_opaque_disjunction_does_not_force_its_operands() {
     assert_eq!(added, 1);
     let (theory, _) = attempt.result.unwrap();
     let region = closed(&theory);
-    assert!(region.is_held(3));
-    assert!(region.is_open(0) && region.is_open(1));
+    assert!(region.is_true(3));
+    assert!(region.is_undefined(0) && region.is_undefined(1));
 }
 
 #[test]

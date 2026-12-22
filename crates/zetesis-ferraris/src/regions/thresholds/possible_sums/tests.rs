@@ -66,7 +66,7 @@ fn an_unattainable_value_with_unit_gcd_refutes() {
         close(
             &theory,
             &index,
-            &mut PartialInterpretation::all_open(4),
+            &mut PartialInterpretation::new(4),
             &mut index.knowledge(),
             &mut scratch,
         )
@@ -819,7 +819,7 @@ fn scratch_is_accounted_and_contains_no_sibling_authority() {
         let result = close(
             &theory,
             &index,
-            &mut PartialInterpretation::all_open(4),
+            &mut PartialInterpretation::new(4),
             &mut index.knowledge(),
             &mut scratch,
         );
@@ -872,11 +872,11 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
     assert_ne!(expected, [] as [usize; 0]);
     for code in 0..27 {
         let mut remainder = code;
-        let mut region = PartialInterpretation::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         for atom in 0..3 {
             match remainder % 3 {
-                1 => assert!(region.hold(atom)),
-                2 => assert!(region.cut(atom)),
+                1 => assert!(region.assign(atom, true)),
+                2 => assert!(region.assign(atom, false)),
                 _ => {}
             }
             remainder /= 3;
@@ -887,7 +887,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
             .filter(|&mask| {
                 (0..3).all(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == (mask & (1 << atom) != 0))
                 })
             })
@@ -904,7 +904,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
             assert_ne!(outcome, Narrowing::Refuted);
             assert!((0..3).all(|atom| {
                 region
-                    .decision(atom)
+                    .value(atom)
                     .is_none_or(|value| value == (mask & (1 << atom) != 0))
             }));
         }

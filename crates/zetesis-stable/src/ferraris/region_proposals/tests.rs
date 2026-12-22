@@ -170,7 +170,7 @@ impl Driver {
             match step(&slate, &mut entry) {
                 Step::Split(atom) => {
                     let mut published = entry.region.clone();
-                    assert!(published.cut(atom));
+                    assert!(published.assign(atom, false));
                     let _hand = slate
                         .copy_and_hand_over(index, &mut Some(entry), atom, reserve_regions)
                         .unwrap();
@@ -264,7 +264,7 @@ impl SlateFill<'_, '_> {
 
 fn open(atoms: usize) -> Entry {
     Entry::new(
-        PartialInterpretation::all_open(atoms),
+        PartialInterpretation::new(atoms),
         CandidateKnowledge::default(),
     )
 }
@@ -511,8 +511,8 @@ fn a_split_keeps_the_newer_child_in_hand_and_publishes_the_older() {
     let hand = slate
         .copy_and_hand_over(0, &mut Some(root), atom, reserve_regions)
         .unwrap();
-    assert!(hand.region.is_held(0));
-    assert!(slate.frontier.take_local(0).unwrap().region.is_cut(0));
+    assert!(hand.region.is_true(0));
+    assert!(slate.frontier.take_local(0).unwrap().region.is_false(0));
     assert_eq!(slate.frontier.termination.unresolved(), 2);
     assert_eq!(hands(&slate), 1, "the newer child kept the parent's hand");
 }
@@ -937,7 +937,7 @@ impl InjectedWorker for PanicOnDecidedWorker {
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         assert!(
-            (0..theory.atom_count()).all(|atom| region.decision(atom).is_none()),
+            (0..theory.atom_count()).all(|atom| region.value(atom).is_none()),
             "injected producer failure"
         );
         Ok(RegionFeasibility::NotRefuted)
@@ -1035,7 +1035,7 @@ fn retain_panicking_checkers(search: &mut StableModels) {
                 .check(
                     &mut workspace.filter,
                     &search.theory,
-                    &PartialInterpretation::all_open(search.theory.atom_count()),
+                    &PartialInterpretation::new(search.theory.atom_count()),
                     &search.cancellation,
                     &mut None,
                 )
@@ -1091,7 +1091,7 @@ fn proposals_split_on_the_original_choice_head_first() {
     assert_eq!(output.len(), 1);
     let pending = proposals.frontier.queue(0);
     assert!(!pending.is_empty());
-    assert!(pending.iter().all(|entry| !entry.region.is_open(0)));
+    assert!(pending.iter().all(|entry| !entry.region.is_undefined(0)));
 }
 
 /// `a0 <- a2`, `a1 <- a0`, `a2 <- a1` beside two atomic choices: the root's
