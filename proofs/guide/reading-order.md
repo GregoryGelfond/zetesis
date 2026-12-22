@@ -113,22 +113,26 @@ completes the verdict, and an interrupted check gives none.
 ### 5. The search
 
 A region is the set of interpretations between a lower and an upper bound. A
-walk enumerates the members of a class: the answer sets sought, which are the
-answer sets of the theory that satisfy the walk's restrictions, or the
-countermodels of a candidate, which are its proper subsets that satisfy the
-reduct. A coverage tree records a finished walk. Each node splits its region on
-an atom or narrows it, and each leaf is refuted or holds one accepted
-interpretation, so the accepted leaves are exactly the members of the class in
-the root's region. A model of the theory is an answer set exactly when a tree
-for its countermodels accepts no leaf (form 8). Narrowing keeps every member of
-the walk's class, and the algebra states the narrowing of a family of subjects
-as a closure operator on regions. A complete walk establishes the members of
-its class in its root's region, and no more. The world view, the family of
-every answer set of the theory, is established when the candidates hold every
-answer set of the theory, each candidate is classified exactly and each
-accepted candidate is kept.
+consistent region, whose lower bound lies within its upper bound, is a partial
+interpretation, each atom true, false or undefined; a region that is not
+consistent holds no interpretation. A walk enumerates the members of a class:
+the answer sets sought, which are the answer sets of the theory that satisfy the
+walk's restrictions, or the countermodels of a candidate, which are its proper
+subsets that satisfy the reduct. A coverage tree records a finished walk. Each
+node splits its region on an atom or narrows it, and each leaf is refuted or
+holds one accepted interpretation, so the accepted leaves are exactly the
+members of the class in the root's region. A model of the theory is an answer
+set exactly when a tree for its countermodels accepts no leaf (form 8).
+Narrowing keeps every member of the walk's class, and the algebra states the
+narrowing of a family of refinement operators as a closure operator on regions.
+A complete walk establishes the members of its class in its root's region, and
+no more. The world view, the family of every answer set of the theory, is
+established when the candidates hold every answer set of the theory, each
+candidate is classified exactly and each accepted candidate is kept.
 
-[Search](../Zetesis/Search.lean), [Frontier](../Zetesis/Frontier.lean),
+[Search](../Zetesis/Search.lean),
+[PartialInterpretation](../Zetesis/PartialInterpretation.lean),
+[Frontier](../Zetesis/Frontier.lean),
 [Bounds](../Zetesis/Bounds.lean), [RegionBounds](../Zetesis/RegionBounds.lean),
 [GateRestrictions](../Zetesis/GateRestrictions.lean),
 [FormulaBounds](../Zetesis/FormulaBounds.lean),

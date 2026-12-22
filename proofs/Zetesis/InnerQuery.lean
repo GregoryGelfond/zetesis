@@ -7,7 +7,7 @@ import Zetesis.ReductRegions
 A candidate's membership query is a coverage tree over `ReductRegions.query M`.
 When the parallel walk publishes a long query, its pending regions sit in
 several workers' queues, and each server visits the region it took. That is a
-frontier walk of the query tree, whoever holds its regions: `Pending.Walk`
+frontier walk of the query tree, whoever holds its regions: `Pending.Search`
 covers it, and a region taken by another worker is a step like any other.
 
 This module composes the frontier law with the query's characterization. A
@@ -34,8 +34,8 @@ variable {α : Type u}
 no countermodel proves the classical model stable. -/
 theorem exhausted_walk_stable (M : Atoms α) (T : Theory α) (original : Models M T)
     (tree : CoverageTree (Countermodel M T) (query M))
-    (walk : Pending.Walk [⟨query M, tree⟩] [] [] []) : Stable M T := by
-  have empty : tree.outputs = [] := (Pending.Walk.exhausted tree walk).1.symm.eq_nil
+    (walk : Pending.Search [⟨query M, tree⟩] [] [] []) : Stable M T := by
+  have empty : tree.outputs = [] := (Pending.Search.exhausted tree walk).1.symm.eq_nil
   exact (stable_iff_no_countermodel M T original tree).2 empty
 
 /-- A countermodel emitted by any walk of the query tree from its root, whether
@@ -43,7 +43,7 @@ or not the frontier is empty, refutes stability. -/
 theorem emitted_refutes (M : Atoms α) (T : Theory α)
     (tree : CoverageTree (Countermodel M T) (query M))
     {frontier : List (Pending (Countermodel M T))} {emitted : List (Atoms α)}
-    (walk : Pending.Walk [⟨query M, tree⟩] [] frontier emitted)
+    (walk : Pending.Search [⟨query M, tree⟩] [] frontier emitted)
     {J : Atoms α} (mem : J ∈ emitted) : ¬ Stable M T := by
   have law := walk.perm
   have inTree : J ∈ tree.outputs := by
@@ -57,7 +57,7 @@ theorem emitted_refutes (M : Atoms α) (T : Theory α)
 schedule that produced them. -/
 theorem exhausted_walk_decides (M : Atoms α) (T : Theory α) (original : Models M T)
     (tree : CoverageTree (Countermodel M T) (query M)) {emitted : List (Atoms α)}
-    (walk : Pending.Walk [⟨query M, tree⟩] [] [] emitted) :
+    (walk : Pending.Search [⟨query M, tree⟩] [] [] emitted) :
     Stable M T ↔ emitted = [] := by
   constructor
   · intro stable

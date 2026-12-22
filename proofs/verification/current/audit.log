@@ -98,14 +98,14 @@
 'Zetesis.Algebra.inside_trans' does not depend on any axioms
 'Zetesis.Algebra.inside_antisymm' depends on axioms: [propext, Quot.sound]
 'Zetesis.Algebra.narrow_to_inside' depends on axioms: [propext, Quot.sound]
-'Zetesis.Algebra.Subject.sound_of_narrower' does not depend on any axioms
-'Zetesis.Algebra.Subject.apply_sound' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_extensive' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_monotone' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_sound' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_members_iff' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_refuted_iff' does not depend on any axioms
-'Zetesis.Algebra.Subject.cohort_empty' depends on axioms: [Quot.sound]
+'Zetesis.Algebra.RefinementOperator.sound_of_narrower' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.apply_sound' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_extensive' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_monotone' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_sound' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_members_iff' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_refuted_iff' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.cohort_empty' depends on axioms: [Quot.sound]
 'Zetesis.Algebra.joint_least' does not depend on any axioms
 'Zetesis.Algebra.joint_most_precise_bound' does not depend on any axioms
 'Zetesis.Algebra.joint_extensive' does not depend on any axioms
@@ -116,7 +116,7 @@
 'Zetesis.Algebra.joint_more_subjects' depends on axioms: [propext, Quot.sound]
 'Zetesis.Algebra.ideal_contains' does not depend on any axioms
 'Zetesis.Algebra.ideal_inside' does not depend on any axioms
-'Zetesis.Algebra.Subject.narrow_ideal' does not depend on any axioms
+'Zetesis.Algebra.RefinementOperator.narrow_ideal' does not depend on any axioms
 'Zetesis.Algebra.ideal_closed' depends on axioms: [propext, Quot.sound]
 'Zetesis.Algebra.joint_sound' depends on axioms: [propext, Quot.sound]
 'Zetesis.Algebra.Reaches.inside' does not depend on any axioms
@@ -1040,8 +1040,8 @@
 'Zetesis.Pending.outputs_append' depends on axioms: [propext]
 'Zetesis.Pending.outputs_cons' depends on axioms: [propext]
 'Zetesis.Pending.Step.perm' depends on axioms: [propext]
-'Zetesis.Pending.Walk.perm' depends on axioms: [propext]
-'Zetesis.Pending.Walk.exhausted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Pending.Search.perm' depends on axioms: [propext]
+'Zetesis.Pending.Search.exhausted' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.Pending.outputs_perm' depends on axioms: [propext, Quot.sound]
 'Zetesis.Pending.outputs_defer' depends on axioms: [propext, Quot.sound]
 'Zetesis.GatePositions.rank_fold_eq_blocks' depends on axioms: [propext]
@@ -1669,6 +1669,14 @@
 'Zetesis.ParametricReduct.satisfies_original' does not depend on any axioms
 'Zetesis.ParametricReduct.satisfies_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ParametricReduct.countermodel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Region.consistent_of_contains' does not depend on any axioms
+'Zetesis.Region.contains_none_of_not_consistent' does not depend on any axioms
+'Zetesis.PartialInterpretation.ofInterpretation_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PartialInterpretation.toRegion_consistent' does not depend on any axioms
+'Zetesis.PartialInterpretation.toRegion_contains_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PartialInterpretation.ofRegion_toRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PartialInterpretation.toRegion_ofRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PartialInterpretation.extends_iff_inside' does not depend on any axioms
 'Zetesis.PartitionCapacities.count_append' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.PartitionCapacities.count_members' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.PartitionCapacities.capacity_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

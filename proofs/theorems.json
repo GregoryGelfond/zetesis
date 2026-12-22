@@ -482,307 +482,307 @@
   {
     "name": "Zetesis.Algebra.inside_refl",
     "file": "Zetesis/Algebra.lean",
-    "line": 103
+    "line": 104
   },
   {
     "name": "Zetesis.Algebra.inside_trans",
     "file": "Zetesis/Algebra.lean",
-    "line": 107
+    "line": 108
   },
   {
     "name": "Zetesis.Algebra.inside_antisymm",
     "file": "Zetesis/Algebra.lean",
-    "line": 114
+    "line": 115
   },
   {
     "name": "Zetesis.Algebra.narrow_to_inside",
     "file": "Zetesis/Algebra.lean",
-    "line": 125
+    "line": 126
   },
   {
-    "name": "Zetesis.Algebra.Subject.sound_of_narrower",
+    "name": "Zetesis.Algebra.RefinementOperator.sound_of_narrower",
     "file": "Zetesis/Algebra.lean",
-    "line": 186
+    "line": 188
   },
   {
-    "name": "Zetesis.Algebra.Subject.apply_sound",
+    "name": "Zetesis.Algebra.RefinementOperator.apply_sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 215
+    "line": 217
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_extensive",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_extensive",
     "file": "Zetesis/Algebra.lean",
-    "line": 233
+    "line": 235
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_monotone",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_monotone",
     "file": "Zetesis/Algebra.lean",
-    "line": 243
+    "line": 245
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_sound",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 255
+    "line": 257
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_members_iff",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_members_iff",
     "file": "Zetesis/Algebra.lean",
-    "line": 267
+    "line": 269
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_refuted_iff",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_refuted_iff",
     "file": "Zetesis/Algebra.lean",
-    "line": 289
+    "line": 291
   },
   {
-    "name": "Zetesis.Algebra.Subject.cohort_empty",
+    "name": "Zetesis.Algebra.RefinementOperator.cohort_empty",
     "file": "Zetesis/Algebra.lean",
-    "line": 305
+    "line": 307
   },
   {
     "name": "Zetesis.Algebra.joint_least",
     "file": "Zetesis/Algebra.lean",
-    "line": 332
+    "line": 334
   },
   {
     "name": "Zetesis.Algebra.joint_most_precise_bound",
     "file": "Zetesis/Algebra.lean",
-    "line": 338
+    "line": 340
   },
   {
     "name": "Zetesis.Algebra.joint_extensive",
     "file": "Zetesis/Algebra.lean",
-    "line": 345
+    "line": 347
   },
   {
     "name": "Zetesis.Algebra.joint_closed",
     "file": "Zetesis/Algebra.lean",
-    "line": 359
+    "line": 361
   },
   {
     "name": "Zetesis.Algebra.joint_monotone",
     "file": "Zetesis/Algebra.lean",
-    "line": 371
+    "line": 373
   },
   {
     "name": "Zetesis.Algebra.joint_of_closed",
     "file": "Zetesis/Algebra.lean",
-    "line": 376
+    "line": 378
   },
   {
     "name": "Zetesis.Algebra.joint_idempotent",
     "file": "Zetesis/Algebra.lean",
-    "line": 384
+    "line": 387
   },
   {
     "name": "Zetesis.Algebra.joint_more_subjects",
     "file": "Zetesis/Algebra.lean",
-    "line": 390
+    "line": 393
   },
   {
     "name": "Zetesis.Algebra.ideal_contains",
     "file": "Zetesis/Algebra.lean",
-    "line": 404
+    "line": 407
   },
   {
     "name": "Zetesis.Algebra.ideal_inside",
     "file": "Zetesis/Algebra.lean",
-    "line": 409
+    "line": 412
   },
   {
-    "name": "Zetesis.Algebra.Subject.narrow_ideal",
+    "name": "Zetesis.Algebra.RefinementOperator.narrow_ideal",
     "file": "Zetesis/Algebra.lean",
-    "line": 414
+    "line": 417
   },
   {
     "name": "Zetesis.Algebra.ideal_closed",
     "file": "Zetesis/Algebra.lean",
-    "line": 421
+    "line": 425
   },
   {
     "name": "Zetesis.Algebra.joint_sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 434
+    "line": 439
   },
   {
     "name": "Zetesis.Algebra.Reaches.inside",
     "file": "Zetesis/Algebra.lean",
-    "line": 453
+    "line": 458
   },
   {
     "name": "Zetesis.Algebra.Reaches.sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 460
+    "line": 465
   },
   {
     "name": "Zetesis.Algebra.Reaches.snoc",
     "file": "Zetesis/Algebra.lean",
-    "line": 467
+    "line": 472
   },
   {
     "name": "Zetesis.Algebra.Reaches.below_closed",
     "file": "Zetesis/Algebra.lean",
-    "line": 475
+    "line": 480
   },
   {
     "name": "Zetesis.Algebra.Reaches.eq_joint",
     "file": "Zetesis/Algebra.lean",
-    "line": 494
+    "line": 499
   },
   {
     "name": "Zetesis.Algebra.Reaches.terminal_agreement",
     "file": "Zetesis/Algebra.lean",
-    "line": 502
+    "line": 507
   },
   {
     "name": "Zetesis.Algebra.iterate_reaches",
     "file": "Zetesis/Algebra.lean",
-    "line": 523
+    "line": 528
   },
   {
     "name": "Zetesis.Algebra.iterate_inside",
     "file": "Zetesis/Algebra.lean",
-    "line": 530
+    "line": 535
   },
   {
     "name": "Zetesis.Algebra.iterate_stabilizes",
     "file": "Zetesis/Algebra.lean",
-    "line": 542
+    "line": 548
   },
   {
     "name": "Zetesis.Algebra.fair_iteration_reaches_joint",
     "file": "Zetesis/Algebra.lean",
-    "line": 575
+    "line": 581
   },
   {
     "name": "Zetesis.Algebra.countP_lt",
     "file": "Zetesis/Algebra.lean",
-    "line": 597
+    "line": 604
   },
   {
     "name": "Zetesis.Algebra.unheld_le",
     "file": "Zetesis/Algebra.lean",
-    "line": 647
+    "line": 654
   },
   {
     "name": "Zetesis.Algebra.admitted_le",
     "file": "Zetesis/Algebra.lean",
-    "line": 655
+    "line": 662
   },
   {
     "name": "Zetesis.Algebra.openness_lt",
     "file": "Zetesis/Algebra.lean",
-    "line": 665
+    "line": 672
   },
   {
     "name": "Zetesis.Algebra.refines_wf",
     "file": "Zetesis/Algebra.lean",
-    "line": 702
+    "line": 709
   },
   {
     "name": "Zetesis.Algebra.fair_iteration_reaches_joint_of_atoms",
     "file": "Zetesis/Algebra.lean",
-    "line": 709
+    "line": 716
   },
   {
     "name": "Zetesis.Algebra.decides_mono",
     "file": "Zetesis/Algebra.lean",
-    "line": 771
+    "line": 779
   },
   {
     "name": "Zetesis.Algebra.guardedLower_sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 901
+    "line": 910
   },
   {
     "name": "Zetesis.Algebra.guardedUpper_sound",
     "file": "Zetesis/Algebra.lean",
-    "line": 923
+    "line": 932
   },
   {
     "name": "Zetesis.Algebra.guardedLower_mono",
     "file": "Zetesis/Algebra.lean",
-    "line": 944
+    "line": 953
   },
   {
     "name": "Zetesis.Algebra.guardedUpper_antitone",
     "file": "Zetesis/Algebra.lean",
-    "line": 967
+    "line": 976
   },
   {
     "name": "Zetesis.Algebra.foldVerdict_absorbed",
     "file": "Zetesis/Algebra.lean",
-    "line": 1023
+    "line": 1032
   },
   {
     "name": "Zetesis.Algebra.foldVerdict_complete",
     "file": "Zetesis/Algebra.lean",
-    "line": 1040
+    "line": 1049
   },
   {
     "name": "Zetesis.Algebra.foldVerdict_empty",
     "file": "Zetesis/Algebra.lean",
-    "line": 1056
+    "line": 1065
   },
   {
     "name": "Zetesis.Algebra.foldVerdict_undecided",
     "file": "Zetesis/Algebra.lean",
-    "line": 1071
+    "line": 1080
   },
   {
     "name": "Zetesis.Algebra.foldVerdict_without_absorber",
     "file": "Zetesis/Algebra.lean",
-    "line": 1086
+    "line": 1095
   },
   {
     "name": "Zetesis.Algebra.any_true_eq_false_iff",
     "file": "Zetesis/Algebra.lean",
-    "line": 1137
+    "line": 1146
   },
   {
     "name": "Zetesis.Algebra.inner_verdict",
     "file": "Zetesis/Algebra.lean",
-    "line": 1155
+    "line": 1164
   },
   {
     "name": "Zetesis.Algebra.countermodelVerdict_accepts",
     "file": "Zetesis/Algebra.lean",
-    "line": 1172
+    "line": 1181
   },
   {
     "name": "Zetesis.Algebra.answerSetVerdict_accepts",
     "file": "Zetesis/Algebra.lean",
-    "line": 1201
+    "line": 1210
   },
   {
     "name": "Zetesis.Algebra.answer_sets_nested",
     "file": "Zetesis/Algebra.lean",
-    "line": 1215
+    "line": 1224
   },
   {
     "name": "Zetesis.Algebra.countermodel_outputs_empty_iff",
     "file": "Zetesis/Algebra.lean",
-    "line": 1222
+    "line": 1231
   },
   {
     "name": "Zetesis.Algebra.countermodel_verdict_independent",
     "file": "Zetesis/Algebra.lean",
-    "line": 1240
+    "line": 1249
   },
   {
     "name": "Zetesis.Algebra.contains_decideAll",
     "file": "Zetesis/Algebra.lean",
-    "line": 1265
+    "line": 1274
   },
   {
     "name": "Zetesis.Algebra.entailed_by_refutations",
     "file": "Zetesis/Algebra.lean",
-    "line": 1292
+    "line": 1301
   },
   {
     "name": "Zetesis.Algebra.saturation_unit",
     "file": "Zetesis/Algebra.lean",
-    "line": 1319
+    "line": 1328
   },
   {
     "name": "Zetesis.AlgebraicRows.contribution_of_holds",
@@ -5090,12 +5090,12 @@
     "line": 77
   },
   {
-    "name": "Zetesis.Pending.Walk.perm",
+    "name": "Zetesis.Pending.Search.perm",
     "file": "Zetesis/Frontier.lean",
     "line": 112
   },
   {
-    "name": "Zetesis.Pending.Walk.exhausted",
+    "name": "Zetesis.Pending.Search.exhausted",
     "file": "Zetesis/Frontier.lean",
     "line": 123
   },
@@ -8073,6 +8073,46 @@
     "name": "Zetesis.ParametricReduct.countermodel_iff",
     "file": "Zetesis/ParametricReduct.lean",
     "line": 122
+  },
+  {
+    "name": "Zetesis.Region.consistent_of_contains",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 52
+  },
+  {
+    "name": "Zetesis.Region.contains_none_of_not_consistent",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 58
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.ofInterpretation_total",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 109
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.toRegion_consistent",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 116
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.toRegion_contains_iff",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 131
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.ofRegion_toRegion",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 156
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.toRegion_ofRegion",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 173
+  },
+  {
+    "name": "Zetesis.PartialInterpretation.extends_iff_inside",
+    "file": "Zetesis/PartialInterpretation.lean",
+    "line": 194
   },
   {
     "name": "Zetesis.PartitionCapacities.count_append",

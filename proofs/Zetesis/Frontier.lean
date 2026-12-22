@@ -99,29 +99,29 @@ theorem Step.perm {frontier frontier' : List (Pending valid)}
     exact List.Perm.refl _
 
 /-- Any number of steps, in any interleaving of workers. -/
-inductive Walk :
+inductive Search :
     List (Pending valid) → List (Atoms α) → List (Pending valid) → List (Atoms α) → Prop
   | done (frontier : List (Pending valid)) (emitted : List (Atoms α)) :
-      Walk frontier emitted frontier emitted
+      Search frontier emitted frontier emitted
   | step {frontier emitted frontier' emitted' frontier'' emitted''}
       (first : Step frontier emitted frontier' emitted')
-      (rest : Walk frontier' emitted' frontier'' emitted'') :
-      Walk frontier emitted frontier'' emitted''
+      (rest : Search frontier' emitted' frontier'' emitted'') :
+      Search frontier emitted frontier'' emitted''
 
-/-- The permutation law holds along a whole walk. -/
-theorem Walk.perm {frontier frontier' : List (Pending valid)}
+/-- The permutation law holds along a whole search. -/
+theorem Search.perm {frontier frontier' : List (Pending valid)}
     {emitted emitted' : List (Atoms α)}
-    (walk : Walk frontier emitted frontier' emitted') :
+    (walk : Search frontier emitted frontier' emitted') :
     (emitted ++ outputs frontier).Perm (emitted' ++ outputs frontier') := by
   induction walk with
   | done _ _ => exact List.Perm.refl _
   | step first _ ih => exact first.perm.trans ih
 
-/-- A walk from the root that empties the frontier has emitted the tree's
+/-- A search from the root that empties the frontier has emitted the tree's
 accepted leaves in some order, each once: exactly the valid seeds of the root
-region, by `mem_outputs_iff` and `outputs_nodup`. The order is the walk's. -/
-theorem Walk.exhausted {c : Region α} (tree : CoverageTree valid c)
-    {emitted : List (Atoms α)} (walk : Walk [⟨c, tree⟩] [] [] emitted) :
+region, by `mem_outputs_iff` and `outputs_nodup`. The order is the search's. -/
+theorem Search.exhausted {c : Region α} (tree : CoverageTree valid c)
+    {emitted : List (Atoms α)} (walk : Search [⟨c, tree⟩] [] [] emitted) :
     emitted.Perm tree.outputs ∧ (∀ z, z ∈ emitted ↔ c.Contains z ∧ valid z) ∧ emitted.Nodup := by
   have law : ([] ++ outputs [⟨c, tree⟩]).Perm (emitted ++ outputs []) := walk.perm
   simp only [outputs, List.flatMap_cons, List.flatMap_nil, List.append_nil,
@@ -140,9 +140,9 @@ theorem outputs_perm {frontier frontier' : List (Pending valid)}
 
 /-- Deferring a pending region, moving it to the far end of the frontier with
 no step, keeps the leaves the frontier holds, up to order: the walk's deferral
-(`Entry::defer` in `Walk`, `requeue_oldest` in the work-stealing frontier)
+(`Entry::defer` in `Search`, `requeue_oldest` in the work-stealing frontier)
 changes which region a later step takes, never the family, and so composes with
-`Walk.perm`. That a deferred region is returned to the frontier unchanged, or
+`Search.perm`. That a deferred region is returned to the frontier unchanged, or
 narrowed by a `narrowed` step first, is the Rust obligation.
 
 Proof. Moving the head to the end is a rotation, a permutation. -/

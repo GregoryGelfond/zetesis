@@ -2540,7 +2540,7 @@ included, so those and the regions it visited partition the query's root, and
 each published region is one pending node of the query's coverage tree.
 [`InnerQuery.exhausted_walk_stable`, `emitted_refutes` and
 `exhausted_walk_decides`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/InnerQuery.lean)
-compose `Pending.Walk.exhausted` with `ReductRegions.stable_iff_no_countermodel`:
+compose `Pending.Search.exhausted` with `ReductRegions.stable_iff_no_countermodel`:
 a walk of the query tree that empties its frontier without emitting a leaf
 proves stability, any emitted leaf refutes it, and an emptied walk's verdict is
 whether it emitted one, whoever held each region. The Rust obligations are the
@@ -2561,7 +2561,7 @@ Unit tests drive one schedule by hand through each verdict and stop, and catch
 a gain counted after its children are visible, a published leaf resolved at
 publication, and a refused validation counted as resolved.
 
-`Pending.Step.perm` and `Pending.Walk.exhausted` describe the abstract preservation
+`Pending.Step.perm` and `Pending.Search.exhausted` describe the abstract preservation
 and exhaustion laws; the atomic count, the queue and gate protocols (including the gate's idle count) and absence
 of lost ownership remain Rust refinement obligations. Depth-first local order
 retains at most one older sibling per ancestor plus the newest children. Each
@@ -2578,14 +2578,14 @@ returned parents therefore remain the pending partition at this boundary.
 `Region.split_partition` and `split_disjoint` justify a successful split, including
 a slate with one queued child and the other in hand. The refused boundary makes
 no further coverage-tree step: it corresponds to the identity case
-`Pending.Walk.done`, after any already completed sound narrowing. Rust must still
+`Pending.Search.done`, after any already completed sound narrowing. Rust must still
 establish exact ownership, fresh-atom selection, queue order, counter updates,
 capacity admission and receipt preservation; the abstract laws do not verify them.
 
 After a typed terminal stop is committed, a non-resumable concurrent schedule may
 explicitly abandon the returned owner and its remaining queues. This cleanup is
 not a `Pending.Step.refuted`, and an empty container after cleanup does not meet
-`Pending.Walk.exhausted`'s premise of a covered walk to an empty frontier. Served
+`Pending.Search.exhausted`'s premise of a covered walk to an empty frontier. Served
 queries must record their stop before abandonment/retirement, so neither query
 count teardown nor a released queue supplies `InnerQuery.exhausted_walk_stable`.
 The scalar walk's retry and surrender contract instead retains the parent after
@@ -2651,7 +2651,7 @@ work, diagnostics and the retained source checker remain separately owned.
 The frozen adapter performs its existing single narrowing/selection attempt
 and publishes preference only after accounting; it has no candidate components.
 These concrete sequencing and ownership claims require Rust validation, not
-just the abstract Subject laws.
+just the abstract `RefinementOperator` laws.
 
 At that joint fixed point, the `Knowledge` preference operations select once,
 ranking the original theory's atomic choice heads first and then the unknown-parent
@@ -2690,7 +2690,7 @@ The session's `zetesis_solve::Original` retains the immutable input identity
 against which its results were established; their `original` fields and
 accessors retain that association. `zetesis_themelios::ProgramOriginal`
 identifies retained program, part or statement evidence. Neither is the
-algebraic `Subject C` below. Renaming these owner APIs supplies no additional
+algebraic `RefinementOperator C` below. Renaming these owner APIs supplies no additional
 membership, coverage or refinement theorem.
 
 [`Algebra`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Algebra.lean) names the objects that candidate generation and the
@@ -2707,7 +2707,7 @@ Rust `Entry` relates to Lean `Pending`, while a concrete `Frontier` must realize
 the pending-partition invariant of a Lean walk. The tables state those relations
 and their remaining obligations explicitly.
 
-`Algebra.Subject.cohort_extensive`, `cohort_monotone` and `cohort_sound`
+`Algebra.RefinementOperator.cohort_extensive`, `cohort_monotone` and `cohort_sound`
 lift existing subjects pointwise to a finite indexed family of regions.
 Each position retains its own class and subject; `cohort_members_iff` preserves
 exactly that position's class members, and `cohort_refuted_iff` keeps refutation
@@ -2723,16 +2723,16 @@ to these pointwise applications remain implementation obligations.
 
 | Rust declaration (kind) | Lean declaration (kind) | Relation and remaining obligations |
 | --- | --- | --- |
-| `zetesis_algebra::partial_interpretation::PartialInterpretation` (struct) | `Zetesis.Region` (structure) | For a fixed finite atom carrier, the held mask denotes lower and the real atoms not cut denote upper; the owner must establish disjointness, bounds, padding and the corresponding interpretation identity. This relates the concrete interval to Region, not its storage layout. |
+| `zetesis_algebra::partial_interpretation::PartialInterpretation` (struct) | `Zetesis.PartialInterpretation` (structure), and through `PartialInterpretation.toRegion` `Zetesis.Region` (structure) | For a fixed finite atom carrier, `value` denotes the Lean `value`: the mask of true atoms denotes lower and the real atoms that are not false denote upper; the owner must establish disjointness, bounds, padding and the corresponding interpretation identity. `toRegion_consistent`, `ofRegion_toRegion`, `toRegion_ofRegion` and `extends_iff_inside` relate the Lean partial interpretation to the consistent regions and their order. This relates the concrete interval to Region, not its storage layout. |
 | `zetesis_algebra::partial_interpretation::PartialInterpretation::split` (method) | `Zetesis.Region.split_partition` (theorem) | Splitting on a fresh open atom produces false and true children partitioning the parent interval; freshness, matching carrier identity and preservation of concrete masks are Rust obligations. |
 | `zetesis_algebra::class::Class` (trait) | `Zetesis.Algebra.Class` (abbrev) | The sealed Rust trait separates classes of search; runtime theory, candidate and restriction identities instantiate the Lean membership predicate, which is not stored or proved by the marker trait. |
 | `zetesis_algebra::class::AnswerSetsSought` (enum) | `Zetesis.Algebra.AnswerSetsSought` (def) | The candidate marker denotes answer sets of the authenticated theory satisfying the current restrictions; the marker alone does not authenticate any particular theory, restriction generation or accepted member. |
 | `zetesis_algebra::class::Countermodels` (enum) | `Zetesis.Algebra.Countermodels` (def) | The frozen marker denotes proper-subset reduct countermodels for the authenticated theory and candidate; those identities and independent reduct membership remain concrete obligations. |
-| `zetesis_stable::refinement_operator::RefinementOperator` (private trait) | `Zetesis.Algebra.Subject` (structure) | A fixed-class Rust subject must realize sound, monotone, decision-adding narrowing. An eager closure and one streamed late consequence have different completion meanings; the trait supplies neither the law nor interpretation authentication. |
+| `zetesis_stable::refinement_operator::RefinementOperator` (private trait) | `Zetesis.Algebra.RefinementOperator` (structure) | A fixed-class Rust refinement operator must realize sound, monotone, decision-adding narrowing. An eager closure and one streamed late consequence have different completion meanings; the trait supplies neither the law nor interpretation authentication. |
 | `zetesis_stable::refinement_operator::joint` (private function) | `Zetesis.Algebra.joint` (def) | Completed eager/late iteration must realize the common closure for a fixed authenticated subject family. Learned rows, bounds, restrictions and declined allowances can change that family; fixed-family order independence does not cover those changes, and stopped prefixes are not agreement. |
-| `zetesis_algebra::search::Search` (struct) | `Zetesis.Pending.Walk` (inductive) | The runtime traversal must realize pending coverage and accepted-leaf steps of the Lean walk; scheduling and splitting do not provide the semantic leaf decision, and stopping does not establish exhaustion. |
+| `zetesis_algebra::search::Search` (struct) | `Zetesis.Pending.Search` (inductive) | The runtime traversal must realize pending coverage and accepted-leaf steps of the Lean search; scheduling and splitting do not provide the semantic leaf decision, and stopping does not establish exhaustion. |
 | `zetesis_algebra::partial_interpretation::Entry` (struct) | `Zetesis.Pending` (structure) | An Entry owns a concrete interval, lineage state and split preference, while Pending carries the interval and a coverage subtree. Their relation is a coverage invariant, not field or layout equality. |
-| `zetesis_algebra::search::frontier::Frontier` (struct) | `Zetesis.Pending.Walk.exhausted` (theorem) | For stable search instantiated with Entry, queued and active ownership together must realize the Lean pending partition. Only resolved complete coverage yields the theorem; closing or abandoning workers is not exhaustion. |
+| `zetesis_algebra::search::frontier::Frontier` (struct) | `Zetesis.Pending.Search.exhausted` (theorem) | For stable search instantiated with Entry, queued and active ownership together must realize the Lean pending partition. Only resolved complete coverage yields the theorem; closing or abandoning workers is not exhaustion. |
 | `zetesis_algebra::words::Words` (struct, re-export) | `Zetesis.Refinement.PackedInterpretations.pack` (def) | Words is storage-transparent and has no logical universe. Its 64-bit interpretation instances are related to pack under the owners' carrier, length, bounds and zero-padding invariants; this is not identification of the entire generic lane/storage owner with a 64-bit packing function. |
 | `zetesis_algebra::words::storage::Words::half32` (method) | `Zetesis.Refinement.PackedInterpretations.half32` (def) | For an in-bounds half index in a 64-bit backing word, low-half-first extraction denotes the Lean numeric 32-bit half. Matching the byte round trip, logical export length and padding remain concrete obligations; other u32/u64 method families are separate instances. |
 
@@ -2807,9 +2807,9 @@ sum and ceiling decisions; they do not establish device layout or execution.
 ### From the object laws to an execution
 
 `Zetesis.Algebra.inside_refl`, `inside_trans` and `inside_antisymm` describe the
-region precision order. A Subject is a monotone inflationary map of that poset,
-or a pointed endofunctor of its thin category; `Subject.sound_of_narrower`,
-`Subject.apply_sound` and `Subject.narrow_ideal` relate it to the abstraction of
+region precision order. A `RefinementOperator` is a monotone inflationary map of that poset,
+or a pointed endofunctor of its thin category; `RefinementOperator.sound_of_narrower`,
+`RefinementOperator.apply_sound` and `RefinementOperator.narrow_ideal` relate it to the abstraction of
 its class members under the stated Galois insertion. The common `joint` closure
 is an idempotent monad on that thin category, with the closed regions as its
 algebras; an individual streamed progress step need not be idempotent. The `joint_closed`, `joint_least`,
@@ -2824,9 +2824,9 @@ applies; the marker trait alone cannot establish that correspondence.
 `zetesis_algebra::search::inspect` classifies a narrowed entry without proving
 membership or consuming it, and a chosen atom must still be fresh when split.
 `Zetesis.CoverageTree.mem_outputs_iff` supplies the accepted-leaf coverage law;
-`Zetesis.Pending.Step.perm` and `Zetesis.Pending.Walk.exhausted` describe pending
+`Zetesis.Pending.Step.perm` and `Zetesis.Pending.Search.exhausted` describe pending
 ownership and exhaustion. A walk unfolds a covering tree;
-`Zetesis.Algebra.Subject.node`, `LeafVerdict`, `LeafVerdict.node`,
+`Zetesis.Algebra.RefinementOperator.node`, `LeafVerdict`, `LeafVerdict.node`,
 `answerSetVerdict` and `countermodelVerdict` keep the semantic leaf decision
 separate from the schedule. An interrupted leaf decision stays undecided.
 Scalar, parallel, slate and served-query schedules
@@ -2902,7 +2902,7 @@ them.
 The support cut (`FormulaBounds.unsupported_cut_with_choices`) and the objective
 bound's own lower-bound reasoning
 (`RequiredChoiceCosts.lower_bound_preserves_answer_sets_strict`) still require
-their full Subject correspondence. `StreamedSubjects` constructs the elementary
+their full `RefinementOperator` correspondence. `StreamedSubjects` constructs the elementary
 subjects of authenticated original constraints and relates completed scans to
 closure; its concrete cursor refinement remains separate. The
 approximation-fixpoint reading is a frame,
@@ -2921,7 +2921,7 @@ original program or the reduct used to check membership.
 | --- | --- | --- |
 | [`GateRestrictions.answer_set_avoids`, `suffix_region_rejected`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/GateRestrictions.lean) | The closure route's source-derived gate restrictions and seed-region skipping, removed with that route | None now; the law remains as a statement. |
 | [`Bounds.narrowed_contains_accepted`, `lower_constraint_refutes`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Bounds.lean) | The closure route's `Candidates::bounded`, removed with that route | None now; the law remains as a statement. |
-| [The `split` constructor of `Search.CoverageTree`, `Region.split_partition`, `Region.split_disjoint`, `CoverageTree.mem_outputs_iff`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Search.lean), [`Bounds.conflicting_atom_refutes`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Bounds.lean) | `zetesis_algebra::walk::Walk`, the scalar walk used for candidates and proper-subset queries: a region is narrowed by the caller's narrowing, refuted, offered as one candidate when decided, or split on the atom its narrowing preferred or else its highest open atom into the out and in regions; each caller supplies its original-theory or frozen-reduct narrowing. Under several workers the formula route walks the same tree in `zetesis_stable`'s parallel regions, a second implementation of the same law: each worker takes its newest region from a deque and idle workers steal older regions from peers | That the Rust split chooses a fresh atom and forms the two regions of the law, in the traversal and in the parallel walk alike, and that the leaf order is the counter's order when no atom is preferred and one worker walks are Rust obligations; with several workers, [`Pending.Step.perm`, `Pending.Walk.exhausted`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Frontier.lean) is the law: the frontier of pending regions, whoever holds each, and the leaves emitted are together a permutation of the tree's outputs after every step in any interleaving, so a walk that empties the frontier emits every accepted leaf once, in the schedule's order; that the workers' deque removals, transfers and active regions form one frontier of the tree is the Rust obligation; the tree's leaves are exactly the accepted seeds only because each leaf seed is checked in full. |
+| [The `split` constructor of `Search.CoverageTree`, `Region.split_partition`, `Region.split_disjoint`, `CoverageTree.mem_outputs_iff`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Search.lean), [`Bounds.conflicting_atom_refutes`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Bounds.lean) | `zetesis_algebra::walk::Walk`, the scalar walk used for candidates and proper-subset queries: a region is narrowed by the caller's narrowing, refuted, offered as one candidate when decided, or split on the atom its narrowing preferred or else its highest open atom into the out and in regions; each caller supplies its original-theory or frozen-reduct narrowing. Under several workers the formula route walks the same tree in `zetesis_stable`'s parallel regions, a second implementation of the same law: each worker takes its newest region from a deque and idle workers steal older regions from peers | That the Rust split chooses a fresh atom and forms the two regions of the law, in the traversal and in the parallel walk alike, and that the leaf order is the counter's order when no atom is preferred and one worker walks are Rust obligations; with several workers, [`Pending.Step.perm`, `Pending.Search.exhausted`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/Frontier.lean) is the law: the frontier of pending regions, whoever holds each, and the leaves emitted are together a permutation of the tree's outputs after every step in any interleaving, so a walk that empties the frontier emits every accepted leaf once, in the schedule's order; that the workers' deque removals, transfers and active regions form one frontier of the tree is the Rust obligation; the tree's leaves are exactly the accepted seeds only because each leaf seed is checked in full. |
 | [`TightPlans.stable_supported`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/TightPlans.lean) | A candidate the complete tight certificate finds with an unsupported present atom is rejected as `Check::Unsupported` without a reduct query; the candidate without that atom is the law's witness | The plan's coverage of the theory's producers is established by its construction, not yet by a proved refinement of that construction; the Rust check's evaluation of producer bodies remains executable evidence. |
 | [`DisjunctiveSupport.answer_set_supported`, `answer_set_supported_with_choices`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/DisjunctiveSupport.lean) | Necessary ordinary sole-head support and enabled atomic-choice support | Extraction must cover every asserted root, coalesce repeated ordinary head atoms and recognize exact atomic choices in either operand order using semantic atom identity. Choice bodies remain arbitrary original formulas; they supply permission, not a self-premise. The original theory remains the reduct subject. This is necessary support, not ranked sufficiency. The retained binary recognizer is refined by `AtomicChoice.atom_meaning_iff`; native recognizer refinement, complete Rust DAG extraction, Boolean encoding and bounded failure remain unproved. |
 | [`CertainAtoms.fixed_satisfies`, `fixed_reduct`, `fixed_stable`, `top_conj`, `top_disj`, `derived_forced`, `derived_kept`, `derived_stable`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/CertainAtoms.lean) | `zetesis_themelios::formula_support::certain`: the certain predicates of a prepared program, installed in the support catalog before its first snapshot. `formula_ground::fixed_facts` emits a positive occurrence of a supported atom of a certain predicate as true in a body and in the condition of a choice element or conditional disjunct, as it does an explicit fact; a true conjunct is left out and a true disjunct settles its disjunction. Before a theory is sealed, `fixed_atoms_are_derived` requires every producer of an atom read as true through its certain predicate to be an unconditional ordinary root, and an explicit fact to have one. `formula_assignment::collect` and final grounding treat as required the tuples of a listed assignment element, one whose condition holds certain atoms and decided literals only, in a producer whose every traversal reads that element's relations complete: one traversed once, or one held back until they are | `derived_stable` is the law the substitution uses: a theory that derives the fixed atoms and an emitted theory that keeps its atom formulas and, for each rule, an implication with the same consequent over some of the same atoms, have the same answer sets. The laws cover binary formulas, a derivation through implications whose antecedent is a conjunction of derived atoms, and substitution at any occurrence. Three premises are Rust obligations. That each atom read as true is derived in the original theory: the root check establishes this for rules without aggregates, given that an unconditional root stands for an instance whose positive body atoms were all read as true and that support completion derives an atom after the atoms its first derivation reads; neither is proved. That emission keeps a rule for every rule: the retained roots. That completed support, the classification and the component schedule's traversals over complete relations are as the module states: argued and tested. Aggregates are outside the formula language, so the required tuples, the exact assignment emitted as its one value, the rule instances it no longer emits and the certainty of its head rest on the argument in the module and on tests; the emitted theory then names fewer atoms than the theory before it, which no law relates. Heads and objective queries are not substituted; a negative occurrence is substituted only where the next row's decision applies. |
@@ -2981,7 +2981,7 @@ unblocked witnesses: a sole remaining supporter may later become blocked too.
 `known_blocked_no_support`, `known_choice_blocked_no_support`,
 `unsupported_cut_with_choices` and the sole-support laws establish their semantic
 consequences. They do not verify the Rust cursor or define a complete support
-Subject. Exact row identities and bounds,
+`RefinementOperator`. Exact row identities and bounds,
 complete prefix coverage, independent cloning and parent restoration, metered
 initialization, typed interruption and actual-capacity receipts remain executable
 representation obligations. No continuation state is used for frozen-reduct or
@@ -3106,7 +3106,7 @@ they do not certify stable models. Read `Frontier` with a proposal family that
 contains every still-required stable interpretation. Necessary support cuts may
 exclude other classical models, so classical truth alone is not the proposal
 coverage predicate. `FormulaBounds` supplies the preservation premises for
-these cuts and decided classical leaves. `Pending.Walk.perm` accounts for leaves
+these cuts and decided classical leaves. `Pending.Search.perm` accounts for leaves
 emitted so far together with those still held by the frontier. The producers'
 frontier is their deques together with the region each producer holds: a split
 publishes one child and keeps the other in hand, a steal or a return to a deque
@@ -3792,7 +3792,7 @@ the least one; it does not choose one disjunctive head. `body_upper_sound` justi
 with candidate-valid false masks. `body_upper_mono` establishes the relaxation's
 order property: shrinking possible atoms and adding false marks cannot make an
 impossible body possible. It does not assert monotonicity of an arbitrary closed
-set selected by a computation. A founded Subject still needs an explicitly
+set selected by a computation. A founded `RefinementOperator` still needs an explicitly
 related regional result and closure computation. Rust must additionally establish
 complete extraction, native aggregate relaxation, flattened-incidence correspondence,
 completed closure, valid cached acyclicity and exact interruption/accounting.
@@ -4330,7 +4330,7 @@ Rows prepared from the original theory are consequences for its answer sets.
 The frozen countermodel walk uses rows proved for its own candidate and reduct.
 The default candidate schedules omit per-region parity and cardinality
 inspections after root preparation. When composing these inspections, the
-common Subject driver orders parity, cardinality and streamed constraints after
+common `RefinementOperator` driver orders parity, cardinality and streamed constraints after
 the eager subjects. A changed late subject restarts eager propagation. The source
 adapter retains its own first-call marker so its first visit starts a source pass.
 
@@ -4528,7 +4528,7 @@ selected by an ordered scan is itself a monotone closure.
 instances, successful scalar results for every instance, complete scan coverage
 and no consequence throughout that scan. A failed or unvisited scalar, an empty
 pending queue or a partial scan cannot establish closure. `grouped_joint_eq`
-shows that packaging the completed family as a Subject preserves the joint
+shows that packaging the completed family as a `RefinementOperator` preserves the joint
 region; it does not equate intermediate states, costs or failure prefixes.
 These are original-model laws, inherited by sought answer sets through class
 inclusion, never transported to a frozen reduct by relabeling. Rust still must

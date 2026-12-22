@@ -254,7 +254,7 @@ zetesis-series --report "A1=$A1" --report "B1=$B1" \
 
 The [parallel region walk](../architecture/execution.md) keeps pending, local and
 active regions in the unfinished frontier until they are refuted, split or
-checked. `Pending.Step.perm`, `Pending.Walk.exhausted` and `WorkPermits` provide
+checked. `Pending.Step.perm`, `Pending.Search.exhausted` and `WorkPermits` provide
 abstract preservation, exhaustion and work-conservation laws. As the
 [Lean correspondence](../lean/correspondence.md) states, atomic memory ordering,
 mutex/condition-variable progress, ownership transfer and cancellation receipts

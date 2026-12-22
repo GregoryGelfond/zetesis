@@ -79,8 +79,10 @@ established.
 stated true, stated false, or neither (VGRS 1991, Definition 2.4). The negation here is falsity, not
 classical negation. An atom that is neither is *undefined*. *In the code:*
 `zetesis_algebra::partial_interpretation::PartialInterpretation`: `value` gives an atom's value, `is_true`,
-`is_false` and `is_undefined` test it, and `assign` asserts one. Older names and comments call it a *region*
-and its true, false and undefined atoms *held*, *cut* and *open*.
+`is_false` and `is_undefined` test it, and `assign` asserts one. In the Lean library it is
+`PartialInterpretation`, and `PartialInterpretation.toRegion` gives the region of the search that denotes it.
+Older names and comments call it a *region* and its true, false and undefined atoms *held*, *cut* and
+*open*.
 
 **Total.** Said of a partial interpretation that states every atom true or false (VGRS 1991, Definition 2.4).
 A total partial interpretation denotes one interpretation, the set of the atoms it states true, and each
@@ -174,6 +176,12 @@ the code:* `Semantics.Accept` in the Lean library.
 
 **Pending.** Said of a partial interpretation that the search produced and did not yet process. **A term of
 this project.**
+
+**Refinement operator.** A map that takes a partial interpretation to one that extends it, or to
+*inconsistent*, and removes no member of the family sought: every member that agrees with the input agrees
+with the result. The closure applies a family of them up to a common fixed point. **A term of this
+project**; older text says *subject*. *In the code:* `Algebra.RefinementOperator` in the Lean library,
+which also requires it to be monotone, and the private trait `RefinementOperator` of `zetesis-stable`.
 
 ## Words this manual avoids
 

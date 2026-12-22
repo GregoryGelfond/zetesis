@@ -4,8 +4,10 @@
 //! values: true, false or undefined (Van Gelder, Ross and Schlipf 1991,
 //! Definition 2.4). It represents the candidates that agree with it: the
 //! sets of atoms that contain every true atom and no false one. In the Lean
-//! it is a `Region` of `Search.lean` whose lower set is the true atoms and
-//! whose upper set is the atoms that are not false. [`crate::search::Search`]
+//! it is `PartialInterpretation` of `PartialInterpretation.lean`, whose
+//! `toRegion` is the `Region` of `Search.lean` with the true atoms as its
+//! lower set and the atoms that are not false as its upper set; that this
+//! type denotes it is an implementation obligation. [`crate::search::Search`]
 //! covers one by applying the caller's narrowing and splitting undefined
 //! atoms.
 

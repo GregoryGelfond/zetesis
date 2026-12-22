@@ -57,7 +57,7 @@ fresh replay of `r` computes, holds only admitted atoms too.
 Proof outline: the closed region lies inside the joint fixed point
 (`Algebra.joint_least`), so an atom the fixed point holds is held by the closed
 region, hence admitted there, hence admitted by the fixed point. -/
-theorem replay_consistent {C : Algebra.Class α} {family : List (Algebra.Subject C)}
+theorem replay_consistent {C : Algebra.Class α} {family : List (Algebra.RefinementOperator C)}
     {r q : Region α} (closed : Algebra.Closed family q) (inside : Inside q r)
     (consistent : Consistent q) : Consistent (Algebra.joint family r) := by
   have bound : Inside q (Algebra.joint family r) := Algebra.joint_least closed inside

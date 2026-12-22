@@ -200,6 +200,7 @@ import Zetesis.Frontier
 import Zetesis.AxisFolds
 import Zetesis.AlgebraicRows
 import Zetesis.Algebra
+import Zetesis.PartialInterpretation
 import Zetesis.StreamedSubjects
 import Zetesis.InnerQuery
 import Zetesis.KeptCertificates
