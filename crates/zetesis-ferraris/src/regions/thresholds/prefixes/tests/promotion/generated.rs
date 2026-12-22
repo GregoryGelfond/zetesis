@@ -7,8 +7,8 @@ use crate::{Interpretation, Limits, models};
 
 use super::{
     AdmissionLimits, FormulaNodes, FormulaParts, Knowledge, Meter, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, Region, Theory, Width, assert_same_choice, finish_pending,
-    narrow,
+    NarrowingScratch, Node, NodeView, PartialInterpretation, Theory, Width, assert_same_choice,
+    finish_pending, narrow,
 };
 
 #[derive(Debug)]
@@ -100,8 +100,8 @@ impl Case {
         Theory::new(6, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap()
     }
 
-    fn region(&self) -> Region {
-        let mut region = Region::all_open(6);
+    fn region(&self) -> PartialInterpretation {
+        let mut region = PartialInterpretation::all_open(6);
         for atom in 0..5 {
             if self.decisions & (1 << atom) != 0 {
                 assert!(if self.selected & (1 << atom) != 0 {
@@ -176,7 +176,12 @@ fn schedules(index: &Narrower, knowledge: &Knowledge) -> Vec<(Vec<usize>, Option
     result
 }
 
-fn branches(theory: &Theory, index: &Narrower, region: &Region, inherited: &Knowledge) {
+fn branches(
+    theory: &Theory,
+    index: &Narrower,
+    region: &PartialInterpretation,
+    inherited: &Knowledge,
+) {
     let Some(atom) = inherited
         .preferred_atom(
             index,

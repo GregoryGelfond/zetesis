@@ -108,7 +108,7 @@ fn wait_for_work(shared: &Shared, index: usize, timeout: Duration) -> Option<Ent
 /// The candidate region a worker took, where only candidate regions exist.
 fn region(work: Work) -> Entry {
     match work {
-        Work::Region(entry) => entry,
+        Work::PartialInterpretation(entry) => entry,
         Work::Published(..) => panic!("no query was published"),
     }
 }
@@ -675,7 +675,7 @@ impl crate::constraint_refutation::tests::injection::Worker for RefuseChildrenWo
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<crate::RegionFeasibility, Incomplete> {
         cancellation.poll()?;

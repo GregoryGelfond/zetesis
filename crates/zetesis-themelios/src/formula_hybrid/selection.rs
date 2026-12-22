@@ -11,7 +11,7 @@ pub(super) use predicates::RulePredicates;
 
 use crate::ProgramSite;
 use themelios_program::program::DefaultNegation;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_core::{
     AtomLookup, AtomRow, Model,
     catalog::Atoms,
@@ -284,7 +284,7 @@ pub(super) struct Selection<'a, 'source> {
     pub(super) index: AtomLookup<'a, 'source>,
     /// Present when this filter also serves one prepared source body.
     pub(super) predicates: Option<&'a RulePredicates<'source>>,
-    pub(super) region: &'a Region,
+    pub(super) region: &'a PartialInterpretation,
 }
 
 impl Selection<'_, '_> {

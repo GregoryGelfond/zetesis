@@ -202,7 +202,7 @@ See [support API](src/support.rs) and [complete small-family controls](tests/int
 
 ## Narrowing regions by the theory's readings
 
-A `Region` (`zetesis_algebra::region`) holds some atoms in every candidate, cuts
+A `PartialInterpretation` (`zetesis_algebra::partial_interpretation`) holds some atoms in every candidate, cuts
 some from every candidate and leaves the rest open; here it decides over the
 theory's atoms. Under a region every node of the DAG has
 two readings: *sure* when every candidate of the region satisfies it and
@@ -299,7 +299,7 @@ narrowing for proper-subset queries.
 Carried knowledge requires the same narrower, theory, producer set and frozen
 truth, and a region contained in the ancestor for which that knowledge was
 closed. These preconditions are not checked; sibling or foreign knowledge
-cannot be reused. The packed `Region` API replaces the old `decisions()`
+cannot be reused. The packed `PartialInterpretation` API replaces the old `decisions()`
 history with `decided()`'s ascending `(atom, value)` pairs, and `split` consumes
 its parent. `snapshot_decided` copies only the available destination prefix;
 the narrower supplies all `region.len().div_ceil(64)` words.

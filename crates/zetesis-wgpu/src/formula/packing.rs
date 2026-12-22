@@ -3,16 +3,16 @@
 use super::{FormulaCheck, FormulaLimits, FormulaStatistics, FormulaVerdict, ResidualReason};
 use crate::{GpuError, GpuErrorKind};
 use zetesis_algebra::reduction::{CheckedSum, Reduction};
-use zetesis_algebra::{MeterBytes, region::Region};
+use zetesis_algebra::{MeterBytes, partial_interpretation::PartialInterpretation};
 use zetesis_ferraris::{Interpretation, Theory};
 
 pub(super) const PARAM_BYTES: u64 = 64;
 pub(super) const HEADER_WORDS: usize = 6;
 pub(super) const MAGIC: u32 = 0x4652_5031;
 
-// Decode constructs one Region at a time. Its mask payload stays with the
+// Decode constructs one PartialInterpretation at a time. Its mask payload stays with the
 // output row, while the same allowance for construction headers serves every row.
-const ROOT_STAGING_BYTES: u64 = (size_of::<Region>() + size_of::<Vec<u64>>()) as u64;
+const ROOT_STAGING_BYTES: u64 = (size_of::<PartialInterpretation>() + size_of::<Vec<u64>>()) as u64;
 
 fn root_mask_bytes(atoms: u32) -> u64 {
     u64::from(atoms.div_ceil(u64::BITS)) * size_of::<[u64; 2]>() as u64
@@ -302,7 +302,8 @@ impl Plan {
         let transport = sum(&[PARAM_BYTES, seeds, masks, domains, results, results])?;
         let host_results = mul(u64::from(count), std::mem::size_of::<FormulaCheck>() as u64)?;
         // All worlds may return a residual simultaneously. The output Vec
-        // carries each Region header; each such Region owns two boxed u64 masks.
+        // carries each PartialInterpretation header; each such
+        // PartialInterpretation owns two boxed u64 masks.
         let root_payload = mul(u64::from(count), root_mask_bytes(shape.atoms))?;
         let root_staging = if count == 0 { 0 } else { ROOT_STAGING_BYTES };
         let accounted = sum(&[
@@ -571,7 +572,7 @@ fn decode_root(
     held: &[u32],
     cut: &[u32],
     cancellation: &zetesis_algebra::Cancellation,
-) -> Result<Region, GpuError> {
+) -> Result<PartialInterpretation, GpuError> {
     use zetesis_algebra::Stop;
     let atoms = plan.atoms as usize;
     for (word, ((&present, &yes), &no)) in candidate.iter().zip(held).zip(cut).enumerate() {
@@ -589,7 +590,7 @@ fn decode_root(
     let other = actual
         .checked_sub(root_mask_bytes(plan.atoms) + ROOT_STAGING_BYTES)
         .ok_or_else(invalid)?;
-    let mut region = Region::try_all_open_with(
+    let mut region = PartialInterpretation::try_all_open_with(
         atoms,
         &mut (),
         &mut |(), _| cancellation.poll(),
@@ -624,7 +625,7 @@ fn decode_root(
 // Verify operation polarity and the 32-bit wire → 64-bit host representation
 // independently of the decision publication loop.
 fn verify_materialized(
-    region: &Region,
+    region: &PartialInterpretation,
     held: &[u32],
     cut: &[u32],
     cancellation: &zetesis_algebra::Cancellation,

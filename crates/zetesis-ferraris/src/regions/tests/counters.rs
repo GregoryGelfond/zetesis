@@ -4,8 +4,8 @@ use std::mem::size_of;
 
 use super::partial_region;
 use crate::{
-    AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node, Region,
-    RegionLimits, Theory,
+    AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node,
+    PartialInterpretation, RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Class};
 
@@ -104,7 +104,7 @@ pub(super) fn same_knowledge<C: Class>(left: &Knowledge<C>, right: &Knowledge<C>
 
 fn compare_widths<C: Class>(
     fresh: &Knowledge<C>,
-    apply: impl Fn(&mut Region, &mut Knowledge<C>) -> crate::NarrowingAttempt,
+    apply: impl Fn(&mut PartialInterpretation, &mut Knowledge<C>) -> crate::NarrowingAttempt,
 ) {
     assert_eq!(
         matches!(fresh.width, Width::Compact16(_)),
@@ -117,7 +117,7 @@ fn compare_widths<C: Class>(
         let mut intermediate = compact32(fresh);
         let mut intermediate_region = compact_region.clone();
         let mut native = native(fresh);
-        let close = |region: &mut Region, knowledge: &mut Knowledge<C>| {
+        let close = |region: &mut PartialInterpretation, knowledge: &mut Knowledge<C>| {
             let attempt = apply(region, knowledge);
             (attempt.result, attempt.statistics, attempt.preferred)
         };
@@ -200,7 +200,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     let theory = shared_occurrences();
     let narrower = Narrower::new(&theory);
     let mut parent = narrower.knowledge();
-    let mut parent_region = Region::all_open(4);
+    let mut parent_region = PartialInterpretation::all_open(4);
     let cancellation = Cancellation::default();
     let attempt = narrower.narrow_known(
         crate::OriginalSubject::new(&theory, None),
@@ -213,7 +213,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     attempt.result.unwrap();
     let before = native(&parent);
     let mut child = parent.clone();
-    let mut entry = zetesis_algebra::region::Entry::new(parent_region, ());
+    let mut entry = zetesis_algebra::partial_interpretation::Entry::new(parent_region, ());
     if let Some(atom) = attempt.preferred {
         entry.prefer(atom);
     }
@@ -338,7 +338,7 @@ fn chain_counts_cross_the_smallest_width_without_truncation() {
         let mut knowledge = narrower.knowledge();
         assert_eq!(narrower.counter_bound, atoms);
         assert_bound_width(&knowledge, atoms);
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         narrower
             .narrow_known(
                 crate::OriginalSubject::new(&theory, None),
@@ -376,7 +376,7 @@ fn atom_counts_include_every_node_occurrence() {
         assert_eq!(narrower.counter_bound, occurrences);
         assert_bound_width(&knowledge, occurrences);
         assert_eq!(counts(&knowledge)[1], [occurrences]);
-        let mut region = Region::all_open(1);
+        let mut region = PartialInterpretation::all_open(1);
         assert!(region.hold(0));
         narrower
             .narrow_known(

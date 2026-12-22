@@ -1,12 +1,13 @@
 //! A closed subject needs revisiting only after a later subject changes its input.
 
 use super::super::{
-    CandidateKnowledge, CandidateReading, Conditions, Narrower, Region, RegionCounts, narrow,
+    CandidateKnowledge, CandidateReading, Conditions, Narrower, PartialInterpretation,
+    RegionCounts, narrow,
 };
 use super::{NARROWING_ATTEMPTS, budget, enumeration, theory};
 use crate::ferraris::conditions::Bound;
 use crate::{Cancellation, Limits};
-use zetesis_algebra::region::Entry;
+use zetesis_algebra::partial_interpretation::Entry;
 use zetesis_ferraris::{Interpretation, Narrowing, NarrowingScratch, Node, Theory};
 
 /// `b <- a` and the choice of c. The first root makes a either a fact or a choice.
@@ -40,7 +41,11 @@ fn satisfies(theory: &Theory, mask: usize) -> bool {
 }
 
 /// Independent satisfaction and reduct checks agree with complete traversal.
-fn assert_family(original: &Theory, conditions: &Conditions<(Theory, Narrower)>, region: &Region) {
+fn assert_family(
+    original: &Theory,
+    conditions: &Conditions<(Theory, Narrower)>,
+    region: &PartialInterpretation,
+) {
     let admitted = |mask: &usize| {
         satisfies(original, *mask)
             && conditions
@@ -98,11 +103,17 @@ fn assert_family(original: &Theory, conditions: &Conditions<(Theory, Narrower)>,
     assert_eq!(actual, stable);
 }
 
-fn close(original: &Theory, conditions: &Conditions<(Theory, Narrower)>) -> (Region, usize) {
+fn close(
+    original: &Theory,
+    conditions: &Conditions<(Theory, Narrower)>,
+) -> (PartialInterpretation, usize) {
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
     let narrower = Narrower::new(original);
-    let mut entry = Entry::new(Region::all_open(3), CandidateKnowledge::default());
+    let mut entry = Entry::new(
+        PartialInterpretation::all_open(3),
+        CandidateKnowledge::default(),
+    );
     let mut counts = RegionCounts::default();
     let mut scratch = NarrowingScratch::default();
     let before = NARROWING_ATTEMPTS.get();

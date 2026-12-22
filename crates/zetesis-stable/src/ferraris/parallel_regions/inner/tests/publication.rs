@@ -3,7 +3,7 @@
 use super::*;
 use crate::ferraris::conditions::CountermodelKnowledge;
 
-fn values(region: &Region) -> Vec<usize> {
+fn values(region: &PartialInterpretation) -> Vec<usize> {
     (0..1_usize << region.len())
         .filter(|value| {
             (0..region.len()).all(|atom| {
@@ -24,7 +24,7 @@ fn refused_parent_and_peer_partition_the_query_before_retirement() {
     let truth = vec![true; theory.nodes().len()];
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 2).unwrap());
     let root = Entry::new(
-        Region::all_open(theory.atom_count()),
+        PartialInterpretation::all_open(theory.atom_count()),
         CountermodelKnowledge::fresh(&Narrower::new(&theory)),
     );
     let (mut parent, peer) = root.split_with(0, |state| (state.clone(), state));

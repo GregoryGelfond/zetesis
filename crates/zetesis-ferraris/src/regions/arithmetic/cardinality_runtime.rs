@@ -7,7 +7,7 @@
 
 use std::mem::size_of;
 
-use zetesis_algebra::region::{Region, SubjectStep};
+use zetesis_algebra::partial_interpretation::{PartialInterpretation, SubjectStep};
 use zetesis_algebra::words::Words;
 use zetesis_algebra::{Cancellation, Failure, Meter, Quota};
 
@@ -115,7 +115,7 @@ impl CardinalitySystem {
     /// Every outcome returns its performed work and refunds unused grants once.
     pub fn inspect_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut CardinalityKnowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -138,7 +138,7 @@ impl CardinalitySystem {
 
     fn inspect<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut CardinalityKnowledge,
         scratch: &mut ArithmeticScratch,
         work: &mut Meter<'_, Q>,
@@ -182,7 +182,7 @@ impl CardinalitySystem {
     fn inspect_selected<Q: Quota + ?Sized>(
         &self,
         families: &Families,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut CardinalityKnowledge,
         touched: &[u64],
         work: &mut Meter<'_, Q>,

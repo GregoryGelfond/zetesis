@@ -7,7 +7,8 @@ use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, AggregateComparison, AggregateElement, AggregateFamilyLimits, AggregateGuard,
     FormulaNodes, FormulaParts, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch,
-    Node, NodeView, OriginalSubject, Region, RegionLimits, Theory, append_aggregate_family, models,
+    Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
+    append_aggregate_family, models,
 };
 
 #[derive(Clone, Copy)]
@@ -90,7 +91,7 @@ pub(super) fn run() {
     ] {
         let theory = theory(representation, &control);
         let narrower = Narrower::new(&theory);
-        let mut region = Region::all_open(4);
+        let mut region = PartialInterpretation::all_open(4);
         let attempt = narrower.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,

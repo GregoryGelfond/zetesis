@@ -4,7 +4,7 @@ mod preservation;
 
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
-    Narrower, Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits,
+    Narrower, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits,
 };
 use zetesis_reference_support::formula;
 
@@ -14,7 +14,7 @@ fn observer(source: &str, native_guards: usize) -> Option<bool> {
     // otherwise satisfy this regression through connective propagation alone.
     assert_eq!(program.theory().parts().thresholds().len(), native_guards);
     let narrower = Narrower::new(program.theory());
-    let mut region = Region::all_open(program.atoms().len());
+    let mut region = PartialInterpretation::all_open(program.atoms().len());
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(program.theory(), None),

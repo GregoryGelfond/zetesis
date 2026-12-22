@@ -110,7 +110,10 @@ pub enum FormulaVerdict {
     /// Original roots hold, and sound propagation refutes every proper subset.
     NoProperSubset,
     /// Original roots hold. The returned region contains the remaining proper-subset queries.
-    Residual(ResidualReason, zetesis_algebra::region::Region),
+    Residual(
+        ResidualReason,
+        zetesis_algebra::partial_interpretation::PartialInterpretation,
+    ),
 }
 
 /// Charged work and completed sweeps for one candidate.

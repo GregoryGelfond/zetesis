@@ -8,7 +8,7 @@ use super::super::{Meter, NarrowingState, Step, support::Progress};
 
 use crate::{
     AdmissionLimits, Narrower, Narrowing, NarrowingScratch, NarrowingStatistics, Node,
-    OriginalSubject, Producers, Region, RegionLimits, Theory,
+    OriginalSubject, PartialInterpretation, Producers, RegionLimits, Theory,
 };
 
 /// Atom 0 with one producer per body atom `1..=bodies`, `a ← b_i`, each body
@@ -45,7 +45,7 @@ fn narrow(
     theory: &Theory,
     producers: &Producers,
     narrower: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut crate::Knowledge,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
@@ -67,7 +67,7 @@ fn held_head_work(bodies: usize) -> u64 {
     let theory = shared_head(bodies);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     region.hold(0);
     // Keep the surviving witnesses last so each recheck needs the full scan.
     for body in 1..=bodies - 2 {
@@ -104,7 +104,7 @@ fn a_support_that_falls_after_a_recheck_is_rechecked() {
     let narrower = Narrower::new(&theory);
     let mut scratch = NarrowingScratch::default();
     let mut knowledge = narrower.knowledge();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     // The first narrowing rechecks the head: two producers support it.
     narrow(
         &theory,
@@ -319,7 +319,7 @@ fn a_newly_held_head_rechecks_its_sole_support() {
     let theory = shared_head(3);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
     region.cut(1);
@@ -351,7 +351,7 @@ fn later_support_withdrawal_forces_the_remaining_body() {
     let theory = shared_head(3);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
     region.hold(0);
@@ -399,7 +399,7 @@ fn a_new_competing_head_rechecks_remaining_support() {
     );
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
     region.hold(0);
@@ -520,7 +520,7 @@ fn sibling_support_prefixes_never_cross_branches() {
     let theory = shared_head(4);
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut parent = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
     region.hold(0);
@@ -607,7 +607,7 @@ fn retained_witnesses_recheck_competing_heads_and_choices() {
     );
     let producers = producers(&theory);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut knowledge = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
     region.hold(0);

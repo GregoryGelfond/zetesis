@@ -2,7 +2,7 @@
 //!
 //! A receipt counts initialized array representation bytes and the returned
 //! clone's nonempty backing allocations. It does not intercept an allocator or
-//! measure memory-bus traffic. Inline headers, Region masks, shared indexes,
+//! measure memory-bus traffic. Inline headers, `PartialInterpretation` masks, shared indexes,
 //! measurement storage and allocator metadata are outside this receipt.
 
 use std::{cell::RefCell, collections::BTreeSet, mem::size_of, rc::Rc};
@@ -12,7 +12,7 @@ use zetesis_algebra::{
     walk::{RegionStatistics, Visit, Walk},
 };
 
-use crate::{AdmissionLimits, Narrower, Node, Region, RegionLimits, Theory};
+use crate::{AdmissionLimits, Narrower, Node, PartialInterpretation, RegionLimits, Theory};
 
 use super::super::{Width, counters::Count};
 use super::{Knowledge, Known, counters::native};
@@ -119,7 +119,10 @@ fn traverse(
         knowledge,
         receipt: Rc::clone(&receipt),
     };
-    let mut traversal = Walk::with_state(Region::all_open(theory.atom_count()), measured);
+    let mut traversal = Walk::with_state(
+        PartialInterpretation::all_open(theory.atom_count()),
+        measured,
+    );
     let cancellation = Cancellation::default();
     let mut scratch = crate::NarrowingScratch::default();
     let mut leaves = BTreeSet::new();

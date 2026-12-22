@@ -5,7 +5,8 @@ use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Knowledge, Narrower,
-    Narrowing, NarrowingScratch, Node, OriginalSubject, Producers, Region, RegionLimits, Theory,
+    Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 
 use super::super::{Context, Meter, NarrowingState, Step};
@@ -48,7 +49,7 @@ fn close(
     theory: &Theory,
     index: &Narrower,
     producers: &Producers,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) {
@@ -179,10 +180,10 @@ fn a_false_body_event_owns_its_support_wakeup() {
 /// complete region and knowledge for both children of the next split.
 fn compare_children<C: zetesis_algebra::Class>(
     index: &Narrower,
-    mut parent: Region,
+    mut parent: PartialInterpretation,
     atom: usize,
-    mut finish: impl FnMut(&mut Region, &mut Knowledge<C>),
-    check: impl Fn(&Region, bool),
+    mut finish: impl FnMut(&mut PartialInterpretation, &mut Knowledge<C>),
+    check: impl Fn(&PartialInterpretation, bool),
 ) {
     let mut inherited = index.class_knowledge::<C>();
     finish(&mut parent, &mut inherited);
@@ -212,7 +213,7 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        Region::all_open(4),
+        PartialInterpretation::all_open(4),
         0,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
         |region, held| {
@@ -226,7 +227,7 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
 fn inherited_failed_bodies_need_no_replayed_event() {
     let theory = aliased_bodies();
     let (index, producers) = prepare(&theory);
-    let mut parent = Region::all_open(4);
+    let mut parent = PartialInterpretation::all_open(4);
     parent.hold(0);
     let mut scratch = NarrowingScratch::default();
     compare_children(
@@ -262,7 +263,7 @@ fn body_failure_combines_with_competing_head_support() {
         vec![5, 6, 8, 9],
     );
     let (index, producers) = prepare(&theory);
-    let mut parent = Region::all_open(3);
+    let mut parent = PartialInterpretation::all_open(3);
     parent.hold(1);
     let mut scratch = NarrowingScratch::default();
     compare_children(
@@ -289,7 +290,7 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        Region::all_open(4),
+        PartialInterpretation::all_open(4),
         1,
         |region, known| {
             assert!(matches!(
@@ -342,7 +343,7 @@ fn refused_body_propagation_keeps_exact_work_receipts() {
     // Compare every refusal against the same cold classification premise as
     // the complete baseline, even after a retry populates its own cache.
     let cold_producers = producers.clone();
-    let mut input = Region::all_open(4);
+    let mut input = PartialInterpretation::all_open(4);
     input.hold(0);
     let mut expected = input.clone();
     let mut expected_known = index.knowledge();

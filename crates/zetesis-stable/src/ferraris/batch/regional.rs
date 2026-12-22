@@ -2,7 +2,7 @@
 
 use std::convert::Infallible;
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Interpretation;
 
 use super::{
@@ -46,7 +46,7 @@ impl StableModels {
         &'s mut self,
         ticket: SlateTicket,
         mut provisional: Vec<BatchVerdict>,
-        mut roots: Vec<(usize, Region)>,
+        mut roots: Vec<(usize, PartialInterpretation)>,
         completion: &mut CompletionExecutor,
     ) -> Result<RegionalPass<'s>, BatchError<Infallible>> {
         let requested = completion.take_observation_request();
@@ -84,7 +84,7 @@ impl StableModels {
 fn validate_roots(
     candidates: &[Interpretation],
     tags: &[BatchVerdict],
-    roots: &[(usize, Region)],
+    roots: &[(usize, PartialInterpretation)],
 ) -> Result<(), BatchError<Infallible>> {
     let wanted = tags
         .iter()
@@ -99,7 +99,7 @@ fn validate_roots(
     }
     for (prefix, (index, (slot, root))) in wanted.zip(roots).enumerate() {
         let candidate = &candidates[index];
-        // Region's constructor preserves disjoint masks and clear padding.
+        // PartialInterpretation's constructor preserves disjoint masks and clear padding.
         // Every atom outside this interpretation must already be cut.
         if *slot != index
             || root.len() != candidate.theory().atom_count()

@@ -5,8 +5,8 @@ use crate::test_support::theory;
 use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
-    Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, Producers, Region, RegionLimits,
-    Theory,
+    Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 
 /// Free choices `e` and `f` (atoms 0 and 1) and a pair `a`, `b` (atoms 2 and
@@ -44,10 +44,14 @@ fn producers(theory: &Theory) -> Producers {
 
 /// Narrow the region holding and cutting the given atoms; return the verdict,
 /// the narrowed region and whether the theory kept a positive cycle.
-fn narrowed(theory: &Theory, held: &[usize], cut: &[usize]) -> (Narrowing, Region, Option<bool>) {
+fn narrowed(
+    theory: &Theory,
+    held: &[usize],
+    cut: &[usize],
+) -> (Narrowing, PartialInterpretation, Option<bool>) {
     let producers = producers(theory);
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     for &atom in held {
         region.hold(atom);
     }
@@ -250,11 +254,11 @@ fn unmarked(theory: &Theory, limits: RegionLimits) -> Result<super::super::Extra
 
 /// Every way to leave open, hold or cut each of the two choices, with at most
 /// one of the three derived atoms held.
-fn regions() -> Vec<Region> {
+fn regions() -> Vec<PartialInterpretation> {
     let mut regions = Vec::new();
     for choices in 0..9 {
         for derived in [None, Some(2), Some(3), Some(4)] {
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::all_open(5);
             for (atom, state) in [(0, choices % 3), (1, choices / 3)] {
                 match state {
                     1 => {
@@ -280,8 +284,8 @@ fn regions() -> Vec<Region> {
 fn close(
     (theory, narrower): (&Theory, &Narrower),
     (producers, scratch): (&Producers, &mut NarrowingScratch),
-    mut region: Region,
-) -> Option<Region> {
+    mut region: PartialInterpretation,
+) -> Option<PartialInterpretation> {
     let attempt = narrower.narrow_known(
         OriginalSubject::new(theory, Some(producers)),
         &mut region,
@@ -366,7 +370,7 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
         let producers = producers(&theory);
         let narrower = Narrower::new(&theory);
         for decisions in 0..4_usize {
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::all_open(5);
             let mut knowledge = narrower.knowledge();
             let mut scratch = NarrowingScratch::default();
             let mut stepwise = Some(());
@@ -391,7 +395,7 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
                     break;
                 }
             }
-            let mut decided = Region::all_open(5);
+            let mut decided = PartialInterpretation::all_open(5);
             for atom in 0..2 {
                 if decisions & (1 << atom) == 0 {
                     decided.cut(atom);
@@ -866,7 +870,7 @@ fn mixed_body_marking_preserves_the_complete_answer_family() {
             if accepted {
                 expected.push(mask);
             }
-            let mut region = Region::all_open(4);
+            let mut region = PartialInterpretation::all_open(4);
             for atom in 0..4 {
                 if mask & (1 << atom) == 0 {
                     region.cut(atom);

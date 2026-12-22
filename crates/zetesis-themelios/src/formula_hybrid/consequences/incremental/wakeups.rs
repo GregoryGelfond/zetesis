@@ -56,7 +56,7 @@ pub(super) fn classify(
     dependencies: &[usize],
     changes: &[Change],
     prepared: &PreparedConstraints<'_>,
-    region: &zetesis_algebra::region::Region,
+    region: &zetesis_algebra::partial_interpretation::PartialInterpretation,
     counters: &mut Counters,
 ) -> Result<super::Scan, FormulaFailure> {
     let mut groups = dependencies.iter();

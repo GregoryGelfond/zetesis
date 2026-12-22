@@ -12,8 +12,8 @@ use criterion::{BatchSize, BenchmarkId, Criterion, Throughput};
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, FormulaNodes, FormulaParts, Interpretation, Knowledge, Limits, Narrower,
-    Narrowing, NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
-    models,
+    Narrowing, NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation,
+    RegionLimits, Theory, models,
 };
 
 struct Fixture {
@@ -22,7 +22,7 @@ struct Fixture {
     bound: i128,
     theory: Theory,
     index: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     knowledge: Knowledge,
 }
 
@@ -64,7 +64,7 @@ impl Fixture {
         .unwrap();
         let index = Narrower::new(&theory);
         let knowledge = index.knowledge();
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         if let Some(value) = first {
             if value {
                 assert!(region.hold(0));

@@ -24,7 +24,7 @@ fn with_held_row(
     prepared
         .prepare_selection(owner.core(), &mut counters)
         .unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     for position in 0..owner.atom_catalog().atoms().len() {
         assert!(region.hold(position));
     }
@@ -85,7 +85,7 @@ fn with_held_row(
         rule,
         &row.values,
         proof,
-        Candidate::Region(owner.core_theory(), &region),
+        Candidate::PartialInterpretation(owner.core_theory(), &region),
         index,
         &computation,
         &prepared.limits,
@@ -281,7 +281,7 @@ fn positive_row_evidence_cannot_replace_model_truth() {
     prepared
         .prepare_selection(owner.core(), &mut counters)
         .unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     for position in 0..owner.atom_catalog().atoms().len() {
         assert!(region.hold(position));
     }
@@ -388,7 +388,7 @@ fn unmapped_rows_keep_missing_owner_failures() {
         prepared.source.location,
     )
     .unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let selection = Selection {
         predicates: None,
         rows: &source_rows,
@@ -441,7 +441,7 @@ fn unmapped_rows_keep_missing_owner_failures() {
             &rule.body,
             &row.values,
             row.positives.as_ref(),
-            Candidate::Region(owner.core_theory(), &region),
+            Candidate::PartialInterpretation(owner.core_theory(), &region),
             Some(index.lookup()),
             None,
             Context::new(&computation, &prepared.limits, &mut counters, rule.location)

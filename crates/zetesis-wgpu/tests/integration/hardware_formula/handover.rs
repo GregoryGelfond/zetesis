@@ -1,12 +1,12 @@
 //! A residual atom region must retain every proper-subset reduct model.
 use super::*;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
 /// `universe` is the fixture's complete list of interpretations, including
 /// the candidate. The frozen truth test is independent of the GPU masks.
 pub(super) fn check_coverage(
     candidate: &Interpretation,
-    region: &Region,
+    region: &PartialInterpretation,
     universe: &[Interpretation],
     full_root_stable: bool,
 ) {

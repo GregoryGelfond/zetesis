@@ -117,7 +117,7 @@ impl Saturation {
     /// What the root's first closure charges.
     fn closure_work(&self) -> u64 {
         let narrower = Narrower::new(&self.theory);
-        let mut root = Region::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
         let mut knowledge = narrower.frozen_knowledge();
         let cancellation = Cancellation::default();
         let mut budget = budget(&cancellation, u64::MAX);
@@ -137,9 +137,9 @@ impl Saturation {
     }
 
     /// The query root closed by the frozen narrowing, with its knowledge.
-    fn closed(&self) -> (Narrower, Region, Knowledge<Countermodels>) {
+    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Countermodels>) {
         let narrower = Narrower::new(&self.theory);
-        let mut root = Region::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
         let mut knowledge = narrower.frozen_knowledge();
         let mut scratch = NarrowingScratch::default();
         let cancellation = Cancellation::default();
@@ -165,7 +165,7 @@ impl Saturation {
     fn preparation(
         &self,
         narrower: &Narrower,
-        root: &Region,
+        root: &PartialInterpretation,
         knowledge: &Knowledge<Countermodels>,
     ) -> FrozenPreparation {
         let producers = producers(
@@ -288,7 +288,7 @@ fn shared_inputs() -> Vec<Vec<(usize, bool)>> {
 fn narrow(
     fixture: &Saturation,
     narrower: &Narrower,
-    region: &Region,
+    region: &PartialInterpretation,
     preparation: Option<&FrozenPreparation>,
 ) -> (Narrowing, Entry<CountermodelKnowledge>, RegionCounts) {
     let mut entry = Entry::new(region.clone(), CountermodelKnowledge::fresh(narrower));
@@ -637,7 +637,7 @@ fn a_residual_query_prepares_from_its_own_root() {
         )
         .result
         .unwrap();
-    let mut residual = Region::all_open(fixture.theory.atom_count());
+    let mut residual = PartialInterpretation::all_open(fixture.theory.atom_count());
     assert!(residual.cut(fixture.valid) && residual.hold(2) && residual.cut(3));
     let mut query_budget = budget(&cancellation, u64::MAX);
     let mut statistics = Statistics::default();

@@ -4,7 +4,7 @@
 use crate::regions::{Context, Meter, NarrowingState, NarrowingStatistics, Step, Width};
 use crate::{
     AdmissionLimits, FormulaNodes, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, NodeView, Region, Theory,
+    Node, NodeView, PartialInterpretation, Theory,
 };
 
 use super::{assert_closed_equivalent, close as narrow};
@@ -12,7 +12,7 @@ use super::{assert_closed_equivalent, close as narrow};
 struct Fixture {
     theory: Theory,
     index: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     knowledge: Knowledge,
     endpoints: [usize; 2],
 }
@@ -63,7 +63,7 @@ impl Fixture {
         assert!(index.thresholds.has_relations());
         let mut without = index.clone();
         without.thresholds.relations = None;
-        let mut region = Region::all_open(6);
+        let mut region = PartialInterpretation::all_open(6);
         let mut knowledge = index.knowledge();
         assert_ne!(
             narrow(
@@ -108,7 +108,12 @@ impl Fixture {
 
     /// Enter the existing closure directly: the public narrowing wrapper clears
     /// scratch first and would erase the pending schedules this test compares.
-    fn finish(&self, promoted: bool, region: &mut Region, knowledge: &mut Knowledge) -> bool {
+    fn finish(
+        &self,
+        promoted: bool,
+        region: &mut PartialInterpretation,
+        knowledge: &mut Knowledge,
+    ) -> bool {
         let [initial, extended] = self.endpoints;
         let Width::Compact16(before) = &knowledge.width else {
             panic!("the small prefix fixture uses compact counters");
@@ -132,7 +137,7 @@ impl Fixture {
 fn finish_pending(
     theory: &Theory,
     index: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) -> bool {
@@ -185,7 +190,12 @@ fn finish_pending(
     false
 }
 
-fn assert_same_choice(index: &Narrower, region: &Region, left: &Knowledge, right: &Knowledge) {
+fn assert_same_choice(
+    index: &Narrower,
+    region: &PartialInterpretation,
+    left: &Knowledge,
+    right: &Knowledge,
+) {
     assert_closed_equivalent(index, left, right);
     let (Width::Compact16(left_known), Width::Compact16(right_known)) = (&left.width, &right.width)
     else {

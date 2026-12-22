@@ -9,7 +9,7 @@ mod streaming;
 use crate::{
     AdmissionLimits, AggregateComparison, AggregateExtremum, AggregateFamilyLimits,
     AggregateLimits, FormulaNodes, FormulaParts, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
     ValueExtremumElement, ValueExtremumGuard, append_value_extremum_family_refs,
     append_value_extremum_refs, models,
 };
@@ -120,9 +120,9 @@ fn theory(preparation: Preparation, repeated_condition: bool) -> Theory {
     Theory::new(4, nodes.into_parts(), roots, limits).unwrap()
 }
 
-fn close(theory: &Theory) -> (Narrowing, Region) {
+fn close(theory: &Theory) -> (Narrowing, PartialInterpretation) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(theory, None),
@@ -137,7 +137,11 @@ fn close(theory: &Theory) -> (Narrowing, Region) {
     (outcome, region)
 }
 
-fn check_models(theory: &Theory, repeated_condition: bool, closure: &(Narrowing, Region)) {
+fn check_models(
+    theory: &Theory,
+    repeated_condition: bool,
+    closure: &(Narrowing, PartialInterpretation),
+) {
     let cancellation = Cancellation::default();
     for mask in 0_u32..16 {
         let candidate =
@@ -212,21 +216,22 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
     let narrower = Narrower::new(&theory);
     let mut known = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    let mut region = Region::all_open(3);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            narrower
-                .narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
+    let mut region = PartialInterpretation::all_open(3);
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        narrower
+            .narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
     assert_ne!(
         close(&mut region, &mut known, &mut scratch),
         Narrowing::Refuted
@@ -268,7 +273,7 @@ fn associative_units_preserve_every_original_and_frozen_model() {
     let cancellation = Cancellation::default();
     let mut scratch = NarrowingScratch::default();
     for code in 0..27 {
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         let mut choices = code;
         for atom in 0..3 {
             match choices % 3 {
@@ -408,7 +413,7 @@ fn shared_conjunctions_retain_the_dual_unit_consequence() {
     .unwrap();
     let theory = Theory::new(3, parts, vec![5, 7], AdmissionLimits::default()).unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(1));
     let outcome = index
         .narrow_known(
@@ -448,7 +453,7 @@ fn opaque_and_expanded_native_bridges_both_survive() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(5);
+    let mut region = PartialInterpretation::all_open(5);
     let outcome = index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -539,7 +544,7 @@ fn compound_cuts_transport_boolean_witnesses() {
         for transfer in [Transfer::BooleanToNative, Transfer::NativeToBoolean] {
             let theory = mixed_cut(disjunction, transfer);
             let index = Narrower::new(&theory);
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::all_open(5);
             let outcome = index
                 .narrow_known(
                     OriginalSubject::new(&theory, None),
@@ -580,7 +585,7 @@ fn compound_cut_inference_preserves_original_models() {
                 .collect();
             let mut scratch = NarrowingScratch::default();
             for code in 0..243 {
-                let mut before = Region::all_open(5);
+                let mut before = PartialInterpretation::all_open(5);
                 let mut choices = code;
                 for atom in 0..5 {
                     match choices % 3 {
@@ -641,7 +646,7 @@ fn compound_cut_inference_leaves_arbitrary_frozen_worlds_sound() {
                 let evaluation =
                     workspace.evaluate(&candidate, EvaluationLimits::default(), &cancellation);
                 let truth = evaluation.result.unwrap();
-                let mut after = Region::all_open(5);
+                let mut after = PartialInterpretation::all_open(5);
                 let outcome = index
                     .narrow_frozen_known(
                         FrozenSubject::new(&theory, truth.truth()),
@@ -708,7 +713,7 @@ fn a_native_upper_bound_refutes_its_smaller_boolean_conjunction() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(5);
+    let mut region = PartialInterpretation::all_open(5);
     let outcome = index
         .narrow_known(
             OriginalSubject::new(&theory, None),

@@ -7,7 +7,7 @@ use crate::regions::{Known, NarrowingStatistics, Width};
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FormulaParts,
     FrozenSubject, Interpretation, Knowledge, Narrower, Narrowing, NarrowingScratch, Node,
-    NodeView, OriginalSubject, Region, RegionLimits, Theory, Threshold,
+    NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory, Threshold,
 };
 
 use super::super::{Row, State};
@@ -206,7 +206,7 @@ fn requirements_cross_a_missing_middle_guard() {
         assert!(index.thresholds.has_relations());
         let mut without = index.clone();
         without.thresholds.relations = None;
-        let mut baseline = Region::all_open(6);
+        let mut baseline = PartialInterpretation::all_open(6);
         close(
             &theory,
             &without,
@@ -218,7 +218,7 @@ fn requirements_cross_a_missing_middle_guard() {
             baseline.is_open(5),
             "the endpoint needs cross-row transport"
         );
-        let mut region = Region::all_open(6);
+        let mut region = PartialInterpretation::all_open(6);
         let mut knowledge = index.knowledge();
         assert_eq!(
             close(
@@ -243,7 +243,7 @@ fn requirements_cross_a_missing_middle_guard() {
     }
 }
 
-fn decide_shared(region: &mut Region, mut code: usize) {
+fn decide_shared(region: &mut PartialInterpretation, mut code: usize) {
     for atom in 0..3 {
         match code % 3 {
             1 => assert!(region.hold(atom)),
@@ -260,7 +260,7 @@ fn inherited_bounds_are_closed_and_branch_local() {
         let theory = gap_theory(positive);
         let index = Narrower::new(&theory);
         let mut parent = index.knowledge();
-        let mut root = Region::all_open(6);
+        let mut root = PartialInterpretation::all_open(6);
         let mut scratch = NarrowingScratch::default();
         close(&theory, &index, &mut root, &mut parent, &mut scratch);
         let before = snapshot(&parent);
@@ -315,7 +315,7 @@ fn assert_pending_rows(scratch: &NarrowingScratch, rows: usize) {
 fn every_refused_prefix_discards_scratch_authority() {
     let theory = gap_theory(false);
     let index = Narrower::new(&theory);
-    let mut expected_region = Region::all_open(6);
+    let mut expected_region = PartialInterpretation::all_open(6);
     let mut expected = index.knowledge();
     let completed = close(
         &theory,
@@ -329,7 +329,7 @@ fn every_refused_prefix_discards_scratch_authority() {
         for ceiling in 0..completed.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut Region::all_open(6),
+                &mut PartialInterpretation::all_open(6),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -341,7 +341,7 @@ fn every_refused_prefix_discards_scratch_authority() {
             assert_eq!(attempt.result, Err(failure));
             assert_eq!(attempt.statistics.work, ceiling);
             assert_pending_rows(&scratch, index.thresholds.rows.len());
-            let mut region = Region::all_open(6);
+            let mut region = PartialInterpretation::all_open(6);
             let mut knowledge = index.knowledge();
             let actual = close(&theory, &index, &mut region, &mut knowledge, &mut scratch);
             assert_eq!(actual.0, completed.0);
@@ -393,14 +393,14 @@ fn frozen_closure_never_consumes_prefix_relations() {
                 .map(|node| evaluated.node_truth(node).unwrap())
                 .collect();
             for code in 0..27 {
-                let mut region = Region::all_open(6);
+                let mut region = PartialInterpretation::all_open(6);
                 decide_shared(&mut region, code);
                 let mut baseline_region = region.clone();
                 let mut knowledge = index.frozen_knowledge();
                 let mut baseline = without.frozen_knowledge();
                 let mut scratch = NarrowingScratch::default();
                 let run = |index: &Narrower,
-                           region: &mut Region,
+                           region: &mut PartialInterpretation,
                            knowledge: &mut Knowledge<zetesis_algebra::Countermodels>,
                            scratch: &mut NarrowingScratch| {
                     let attempt = index.narrow_frozen_known(

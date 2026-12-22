@@ -5,11 +5,11 @@
 //! order.
 
 use std::mem::size_of;
-use zetesis_algebra::region::Entry;
+use zetesis_algebra::partial_interpretation::Entry;
 
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
-    region::{Narrowing, Region},
+    partial_interpretation::{Narrowing, PartialInterpretation},
     walk::{RegionStatistics, Visit, Walk},
 };
 
@@ -25,14 +25,14 @@ fn visits(mut traversal: Walk) -> Vec<Visit> {
     visits
 }
 
-fn held(region: &Region) -> Vec<usize> {
+fn held(region: &PartialInterpretation) -> Vec<usize> {
     region.held().collect()
 }
 
 #[test]
 fn region_retained_bytes_count_both_masks() {
-    let empty = Region::all_open(0).retained_bytes();
-    let region = Region::all_open(65); // two words per mask
+    let empty = PartialInterpretation::all_open(0).retained_bytes();
+    let region = PartialInterpretation::all_open(65); // two words per mask
     // Two masks (held and cut), two words each, eight bytes a word.
     assert_eq!(
         region.retained_bytes(),
@@ -42,7 +42,7 @@ fn region_retained_bytes_count_both_masks() {
 
 #[test]
 fn decisions_preserve_region_retained_bytes() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     let before = region.retained_bytes();
     assert!(region.hold(11));
     assert!(region.cut(64));
@@ -52,7 +52,7 @@ fn decisions_preserve_region_retained_bytes() {
 #[test]
 fn open_atoms_match_the_ascending_universe() {
     for atoms in [0, 1, 63, 64, 65, 127, 128, 129] {
-        let region = Region::all_open(atoms);
+        let region = PartialInterpretation::all_open(atoms);
         assert_eq!(
             region.open().collect::<Vec<_>>(),
             (0..atoms).collect::<Vec<_>>()
@@ -64,7 +64,7 @@ fn open_atoms_match_the_ascending_universe() {
 fn open_atoms_preserve_sparse_positions() {
     let atoms = 257;
     let expected = [0, 63, 64, 192, 255, 256];
-    let mut region = Region::all_open(atoms);
+    let mut region = PartialInterpretation::all_open(atoms);
     for atom in (0..atoms).filter(|atom| !expected.contains(atom)) {
         if atom % 2 == 0 {
             assert!(region.hold(atom));
@@ -78,7 +78,7 @@ fn open_atoms_preserve_sparse_positions() {
 #[test]
 fn masked_open_atoms_match_scalar_intersection() {
     for atoms in [0_usize, 1, 63, 64, 65, 127, 128, 129] {
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         for atom in 0..atoms {
             match atom % 3 {
                 0 => assert!(region.hold(atom)),
@@ -108,14 +108,17 @@ fn masked_open_atoms_match_scalar_intersection() {
 #[test]
 fn mask_words_cover_every_atom() {
     for atoms in [0_usize, 1, 63, 64, 65, 127, 128, 129] {
-        assert_eq!(Region::all_open(atoms).mask_words(), atoms.div_ceil(64));
+        assert_eq!(
+            PartialInterpretation::all_open(atoms).mask_words(),
+            atoms.div_ceil(64)
+        );
     }
 }
 
 #[test]
 fn open_word_matches_scalar_intersection() {
     for atoms in [0_usize, 1, 63, 64, 65, 127, 128, 129] {
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         for atom in 0..atoms {
             match atom % 3 {
                 0 => assert!(region.hold(atom)),
@@ -143,7 +146,7 @@ fn open_word_matches_scalar_intersection() {
 
 #[test]
 fn a_region_holds_cuts_or_leaves_each_atom_open() {
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.is_open(0) && region.is_open(1) && region.is_open(2));
     assert!(region.hold(1));
     assert!(region.cut(2));
@@ -160,7 +163,7 @@ fn a_region_holds_cuts_or_leaves_each_atom_open() {
 
 #[test]
 fn a_region_reports_its_decisions_with_values_ascending() {
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(2));
     assert!(region.cut(0));
     assert!(region.hold(2), "an idle hold is not a decision");
@@ -181,10 +184,10 @@ fn a_region_reports_its_decisions_with_values_ascending() {
 
 #[test]
 fn regions_are_equal_by_their_decisions_whatever_their_order() {
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(2));
     assert!(region.cut(0));
-    let mut other = Region::all_open(3);
+    let mut other = PartialInterpretation::all_open(3);
     assert!(other.cut(0));
     assert!(other.hold(2));
     assert_eq!(other, region);
@@ -193,7 +196,7 @@ fn regions_are_equal_by_their_decisions_whatever_their_order() {
 #[test]
 fn decision_words_represent_the_exact_region() {
     for atoms in [0_usize, 1, 63, 64, 65, 127, 128, 129] {
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         for atom in 0..atoms {
             match atom % 3 {
                 0 => assert!(region.hold(atom)),
@@ -220,7 +223,7 @@ fn decision_words_represent_the_exact_region() {
 
 #[test]
 fn a_split_partitions_a_region_on_one_atom_cut_first() {
-    let region = Region::all_open(2);
+    let region = PartialInterpretation::all_open(2);
     let (cut, held) = region.split(1);
     assert!(cut.is_cut(1) && cut.is_open(0));
     assert!(held.is_held(1) && held.is_open(0));
@@ -231,7 +234,7 @@ fn a_split_partitions_a_region_on_one_atom_cut_first() {
 fn splitting_an_already_decided_atom_fails_fast() {
     // Deciding an already-decided atom would leave a reader's seen-mask out of
     // step with the region, so it fails fast rather than desynchronising silently.
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     assert!(region.hold(2));
     let _ = region.split(2);
 }
@@ -241,7 +244,7 @@ fn splitting_an_already_decided_atom_fails_fast() {
 fn splitting_an_out_of_range_atom_fails_fast() {
     // Atom 100 is beyond the 65-atom universe but inside the top word; it must
     // fail fast rather than set a phantom tail bit.
-    let region = Region::all_open(65);
+    let region = PartialInterpretation::all_open(65);
     let _ = region.split(100);
 }
 
@@ -249,7 +252,7 @@ fn splitting_an_out_of_range_atom_fails_fast() {
 fn tail_bits_beyond_the_atom_count_are_never_open() {
     // 65 atoms need two 64-bit words; the high bits of the second word are not
     // atoms and must never surface as open.
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     for atom in 0..65 {
         assert!(region.hold(atom));
     }
@@ -261,7 +264,7 @@ fn tail_bits_beyond_the_atom_count_are_never_open() {
 
 #[test]
 fn iteration_reports_only_real_atoms_in_a_partial_word() {
-    let mut region = Region::all_open(63); // a single partial word
+    let mut region = PartialInterpretation::all_open(63); // a single partial word
     assert!(region.hold(62));
     assert_eq!(region.held().collect::<Vec<_>>(), vec![62]);
     assert_eq!(region.open().count(), 62);
@@ -271,7 +274,7 @@ fn iteration_reports_only_real_atoms_in_a_partial_word() {
 
 #[test]
 fn decided_since_reports_new_decisions_with_values_ascending() {
-    let mut region = Region::all_open(70); // two words
+    let mut region = PartialInterpretation::all_open(70); // two words
     region.hold(3);
     region.cut(65);
     let mut seen = vec![0u64; 2];
@@ -292,7 +295,7 @@ fn decided_since_reports_new_decisions_with_values_ascending() {
 
 #[test]
 fn decided_since_with_empty_seen_reports_every_decision() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     region.cut(64);
     assert_eq!(
         region.decided_since(&[]).collect::<Vec<_>>(),
@@ -302,7 +305,7 @@ fn decided_since_with_empty_seen_reports_every_decision() {
 
 #[test]
 fn a_short_snapshot_records_only_its_available_words() {
-    let mut region = Region::all_open(130);
+    let mut region = PartialInterpretation::all_open(130);
     assert!(region.hold(0));
     assert!(region.cut(63));
     assert!(region.hold(64));
@@ -318,7 +321,7 @@ fn a_short_snapshot_records_only_its_available_words() {
 
 #[test]
 fn a_snapshot_leaves_excess_destination_words_unchanged() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     assert!(region.hold(64));
     let mut seen = [u64::MAX; 3];
     region.snapshot_decided(&mut seen);
@@ -327,7 +330,7 @@ fn a_snapshot_leaves_excess_destination_words_unchanged() {
 
 #[test]
 fn an_empty_snapshot_destination_leaves_every_decision_unseen() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     assert!(region.cut(64));
     let mut seen = [];
     region.snapshot_decided(&mut seen);
@@ -339,7 +342,7 @@ fn an_empty_snapshot_destination_leaves_every_decision_unseen() {
 
 #[test]
 fn decided_since_ignores_nonatom_seen_bits() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     assert!(region.hold(0));
     assert!(region.cut(64));
     // The partial word's tail and a whole excess word cannot hide either atom.
@@ -352,7 +355,7 @@ fn decided_since_ignores_nonatom_seen_bits() {
 
 #[test]
 fn a_fully_decided_region_has_no_open_atom_to_split() {
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert_eq!(region.highest_open(), Some(2));
     assert!(region.hold(2));
     assert_eq!(region.highest_open(), Some(1));
@@ -364,7 +367,7 @@ fn a_fully_decided_region_has_no_open_atom_to_split() {
 
 #[test]
 fn a_split_decides_the_atom_both_ways_and_drops_the_preference() {
-    let mut entry = Entry::new(Region::all_open(4), ());
+    let mut entry = Entry::new(PartialInterpretation::all_open(4), ());
     entry.prefer(1);
     assert_eq!(entry.split_atom(), Some(1));
     let (cut, held) = entry.split_with(3, |()| ((), ()));
@@ -377,7 +380,7 @@ fn a_split_decides_the_atom_both_ways_and_drops_the_preference() {
 
 #[test]
 fn every_leaf_is_visited_in_counter_order() {
-    let traversal = Walk::new(Region::all_open(2));
+    let traversal = Walk::new(PartialInterpretation::all_open(2));
     let leaves: Vec<Vec<usize>> = visits(traversal)
         .iter()
         .map(|Visit::Leaf(region, ())| held(region))
@@ -390,7 +393,7 @@ fn every_leaf_is_visited_in_counter_order() {
 fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
     // Narrowing cuts atom 0 whenever atom 2 is held: the held branch then
     // has one open atom left, which is split, and no leaf holds 0 and 2.
-    let mut traversal = Walk::new(Region::all_open(3));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(3));
     let mut leaves = Vec::new();
     while let Some(Visit::Leaf(region, ())) = traversal
         .next(|entry| {
@@ -414,7 +417,7 @@ fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
 
 #[test]
 fn a_refuted_region_is_skipped_with_its_whole_subtree() {
-    let mut traversal = Walk::new(Region::all_open(3));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(3));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -455,7 +458,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
             Narrowing::Fixed { changed: false }
         })
     };
-    let mut traversal = Walk::new(Region::all_open(3));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(3));
     assert!(traversal.next(narrow).unwrap().is_some());
     let before = traversal.statistics();
     assert_eq!(
@@ -471,7 +474,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
 
 #[test]
 fn a_decided_root_is_one_leaf() {
-    let mut root = Region::all_open(2);
+    let mut root = PartialInterpretation::all_open(2);
     assert!(root.hold(0) && root.cut(1));
     let leaves: Vec<Vec<usize>> = visits(Walk::new(root))
         .iter()
@@ -482,7 +485,7 @@ fn a_decided_root_is_one_leaf() {
 
 #[test]
 fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
-    let mut traversal = Walk::new(Region::all_open(2));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(2));
     assert_eq!(
         traversal.next(|_| Err(Stop::WorkLimit)).unwrap_err(),
         Stop::WorkLimit
@@ -496,7 +499,7 @@ fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
 fn a_narrowing_may_choose_the_split_atom() {
     // Preferring atom 0 at every region visits the leaves with atom 0 as
     // the high bit of the order: empty, {1}, {0}, {0,1}.
-    let mut traversal = Walk::new(Region::all_open(2));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(2));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -509,7 +512,7 @@ fn a_narrowing_may_choose_the_split_atom() {
         leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![1], vec![0], vec![0, 1]]);
-    let mut entry = Entry::new(Region::all_open(2), ());
+    let mut entry = Entry::new(PartialInterpretation::all_open(2), ());
     entry.prefer(1);
     assert!(entry.region.hold(1));
     assert_eq!(entry.split_atom(), Some(0), "a decided preference lapses");
@@ -521,7 +524,7 @@ fn each_leaf_carries_the_state_of_its_own_lineage() {
     // regions on its own lineage: each narrowing adds one, so a leaf at
     // depth two has seen three regions, and siblings do not see each
     // other's count.
-    let mut traversal = Walk::with_state(Region::all_open(2), 0usize);
+    let mut traversal = Walk::with_state(PartialInterpretation::all_open(2), 0usize);
     let mut depths = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -541,7 +544,8 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
     // The caller narrowed the root before the traversal began: the root is
     // split without a narrowing, and every region below it is narrowed
     // once.
-    let mut traversal = Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()));
+    let mut traversal =
+        Walk::with_narrowed_root(Entry::new(PartialInterpretation::all_open(2), ()));
     let mut narrowed = Vec::new();
     while traversal
         .next(|entry| {
@@ -570,15 +574,15 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
 
 #[test]
 fn held_first_reverses_an_unrestricted_traversal() {
-    let cut = visits(Walk::new(Region::all_open(4)));
-    let held = visits(Walk::new(Region::all_open(4)).with_held_first());
+    let cut = visits(Walk::new(PartialInterpretation::all_open(4)));
+    let held = visits(Walk::new(PartialInterpretation::all_open(4)).with_held_first());
     assert_eq!(held, cut.into_iter().rev().collect::<Vec<_>>());
 }
 
 #[test]
 fn held_first_preserves_refuted_coverage_and_lineage() {
     fn family(held_first: bool) -> (Vec<Vec<usize>>, zetesis_algebra::walk::RegionStatistics) {
-        let mut walk = Walk::with_state(Region::all_open(4), 0_usize);
+        let mut walk = Walk::with_state(PartialInterpretation::all_open(4), 0_usize);
         if held_first {
             walk = walk.with_held_first();
         }
@@ -611,17 +615,17 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
 
 #[test]
 fn held_first_keeps_a_refused_region_pending() {
-    let mut walk = Walk::new(Region::all_open(3)).with_held_first();
+    let mut walk = Walk::new(PartialInterpretation::all_open(3)).with_held_first();
     assert_eq!(walk.next(|_| Err(Stop::WorkLimit)), Err(Stop::WorkLimit));
     let after_refusal = visits(walk);
-    let complete = visits(Walk::new(Region::all_open(3)).with_held_first());
+    let complete = visits(Walk::new(PartialInterpretation::all_open(3)).with_held_first());
     assert_eq!(after_refusal, complete);
     assert_eq!(after_refusal.len(), 8);
 }
 
 #[test]
 fn surrendered_regions_list_the_next_visit_last() {
-    let mut traversal = Walk::new(Region::all_open(2));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(2));
     let first = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -637,7 +641,7 @@ fn surrendered_regions_list_the_next_visit_last() {
 
 #[test]
 fn a_surrendering_traversal_ends_with_its_statistics() {
-    let mut traversal = Walk::new(Region::all_open(2));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(2));
     traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -655,7 +659,7 @@ fn a_surrendering_traversal_ends_with_its_statistics() {
 fn surrendered_regions_cover_the_leaves_not_yet_visited() {
     // Visit two leaves, then walk each surrendered region as its own root:
     // together the leaves are the root's, each once.
-    let mut traversal = Walk::new(Region::all_open(4));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(4));
     let mut leaves = Vec::new();
     for _ in 0..2 {
         let Some(Visit::Leaf(region, ())) = traversal
@@ -682,22 +686,22 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
 
 #[test]
 fn a_stopped_narrowing_surrenders_its_region() {
-    let mut traversal = Walk::new(Region::all_open(2));
+    let mut traversal = Walk::new(PartialInterpretation::all_open(2));
     assert_eq!(
         traversal.next(|_| Err::<Narrowing, _>(Stop::WorkLimit)),
         Err(Stop::WorkLimit)
     );
     let pending = traversal.surrender();
     assert_eq!(pending.len(), 1);
-    assert_eq!(pending[0].region, Region::all_open(2));
+    assert_eq!(pending[0].region, PartialInterpretation::all_open(2));
 }
 
 #[test]
 fn fallible_open_regions_match_the_default_constructor() {
     for atoms in [0, 1, 63, 64, 65, 127, 128, 129] {
         assert_eq!(
-            Region::try_all_open(atoms).unwrap(),
-            Region::all_open(atoms)
+            PartialInterpretation::try_all_open(atoms).unwrap(),
+            PartialInterpretation::all_open(atoms)
         );
     }
 }
@@ -737,7 +741,7 @@ fn record_storage(state: &mut Construction, bytes: u128) {
 fn metered_open_regions_charge_their_initialization() {
     for atoms in [0_usize, 1, 63, 64, 65, 127, 128, 129] {
         let mut state = Construction::default();
-        let region = Region::try_all_open_with(
+        let region = PartialInterpretation::try_all_open_with(
             atoms,
             &mut state,
             &mut |state, work| {
@@ -750,7 +754,7 @@ fn metered_open_regions_charge_their_initialization() {
             },
         )
         .unwrap();
-        assert_eq!(region, Region::all_open(atoms));
+        assert_eq!(region, PartialInterpretation::all_open(atoms));
         assert_eq!(
             state.work,
             11 + 4 * u64::try_from(atoms.div_ceil(64)).unwrap()
@@ -761,7 +765,7 @@ fn metered_open_regions_charge_their_initialization() {
 #[test]
 fn mask_capacity_observations_include_the_live_header() {
     let mut state = Construction::default();
-    let region = Region::try_all_open_with(
+    let region = PartialInterpretation::try_all_open_with(
         65,
         &mut state,
         &mut |state, work| {
@@ -774,7 +778,7 @@ fn mask_capacity_observations_include_the_live_header() {
         },
     )
     .unwrap();
-    let record = size_of::<Region>() as u128;
+    let record = size_of::<PartialInterpretation>() as u128;
     let vector = size_of::<Vec<u64>>() as u128;
     let mask = 2 * size_of::<u64>() as u128;
     assert_eq!(state.storage.len(), 5);
@@ -788,7 +792,7 @@ fn mask_capacity_observations_include_the_live_header() {
 #[test]
 fn work_refusal_precedes_any_mask_initialization() {
     let mut state = Construction::default();
-    let result = Region::try_all_open_with(
+    let result = PartialInterpretation::try_all_open_with(
         usize::MAX,
         &mut state,
         &mut |state, _| {
@@ -811,7 +815,7 @@ fn each_work_refusal_retains_only_completed_initialization() {
     let chunks = [3, 2, 2, 2, 3, 2, 2, 2, 1];
     for refused in 0..chunks.len() {
         let mut state = Construction::default();
-        let result = Region::try_all_open_with(
+        let result = PartialInterpretation::try_all_open_with(
             65,
             &mut state,
             &mut |state, work| {
@@ -838,7 +842,7 @@ fn each_work_refusal_retains_only_completed_initialization() {
 fn storage_refusal_does_not_charge_the_next_initialization() {
     for (refused, expected_work) in [0, 3, 9, 12, 18].into_iter().enumerate() {
         let mut state = Construction::default();
-        let result = Region::try_all_open_with(
+        let result = PartialInterpretation::try_all_open_with(
             65,
             &mut state,
             &mut |state, work| {
@@ -863,8 +867,8 @@ fn storage_refusal_does_not_charge_the_next_initialization() {
 
 #[test]
 fn region_identity_does_not_depend_on_walk_preference() {
-    let mut left = Entry::new(Region::all_open(4), ());
-    let mut right = Entry::new(Region::all_open(4), ());
+    let mut left = Entry::new(PartialInterpretation::all_open(4), ());
+    let mut right = Entry::new(PartialInterpretation::all_open(4), ());
     left.prefer(0);
     right.prefer(2);
     assert_eq!(left.region, right.region);
@@ -876,7 +880,7 @@ fn region_identity_does_not_depend_on_walk_preference() {
 
 #[test]
 fn a_surrendered_entry_keeps_its_preference_on_restart() {
-    let mut original = Walk::new(Region::all_open(3));
+    let mut original = Walk::new(PartialInterpretation::all_open(3));
     assert_eq!(
         original.next(|entry| {
             entry.prefer(0);
@@ -903,7 +907,7 @@ fn a_surrendered_entry_keeps_its_preference_on_restart() {
 
 #[test]
 fn an_invalid_preference_uses_the_highest_open_atom() {
-    let mut entry = Entry::new(Region::all_open(4), ());
+    let mut entry = Entry::new(PartialInterpretation::all_open(4), ());
     entry.prefer(0);
     assert_eq!(entry.split_atom(), Some(0));
     entry.prefer(4);

@@ -3,7 +3,7 @@
 //! These are observations, not allowances. No membership subject produces
 //! them, and copying knowledge only contributes to the ordinary work field.
 
-use zetesis_algebra::region::SubjectStep;
+use zetesis_algebra::partial_interpretation::SubjectStep;
 use zetesis_ferraris::ArithmeticAttempt;
 
 use crate::Incomplete;

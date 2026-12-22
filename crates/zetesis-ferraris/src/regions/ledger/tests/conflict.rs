@@ -130,7 +130,7 @@ fn the_conflict_attempt_cap_declines_further_rows() {
 #[test]
 fn full_core_width_refusal_allocates_no_literal_storage() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::all_open(65);
     for atom in 0..18 {
         assert!(region.hold(atom));
     }
@@ -141,7 +141,11 @@ fn full_core_width_refusal_allocates_no_literal_storage() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -161,7 +165,7 @@ fn full_core_discovery_obeys_its_source_allowance() {
         conflict_remaining: 1,
         ..Ledger::default()
     };
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::all_open(65);
     assert!(region.hold(64));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
@@ -170,7 +174,11 @@ fn full_core_discovery_obeys_its_source_allowance() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -183,7 +191,7 @@ fn full_core_discovery_obeys_its_source_allowance() {
 #[test]
 fn full_core_copy_refusal_retains_its_allocation_peak() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::all_open(65);
     assert!(region.hold(0));
     assert!(region.cut(64));
     let mut counts = crate::ConflictLearningStatistics::default();
@@ -192,7 +200,11 @@ fn full_core_copy_refusal_retains_its_allocation_peak() {
         failure: Stop::WorkLimit,
     };
     let mut work = Meter::reserved(&mut quota);
-    let result = ledger.capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts);
+    let result = ledger.capture_conflict(
+        ConflictInput::PartialInterpretation(&region),
+        &mut work,
+        &mut counts,
+    );
     assert_eq!(result.map_err(Failure::into_stop), Err(Stop::WorkLimit));
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.certified, 0);
@@ -211,7 +223,7 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
         conflict_remaining: 3,
         ..Ledger::default()
     };
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::all_open(65);
     assert!(region.hold(0));
     assert!(region.cut(64));
     let mut counts = crate::ConflictLearningStatistics::default();
@@ -221,7 +233,11 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -234,7 +250,7 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
 #[test]
 fn packed_full_core_keeps_signed_literal_identity() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(130);
+    let mut region = crate::PartialInterpretation::all_open(130);
     for (atom, value) in [(0, true), (63, false), (64, true), (129, false)] {
         assert!(if value {
             region.hold(atom)
@@ -249,7 +265,11 @@ fn packed_full_core_keeps_signed_literal_identity() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.certified, 1);
     assert_eq!(

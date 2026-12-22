@@ -7,7 +7,7 @@ fn parity_application_records_the_real_changed_batch() {
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert!(region.hold(0));
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
@@ -40,7 +40,7 @@ fn parity_refutation_counts_a_batch_but_not_a_root_refutation() {
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert!(region.hold(0) && region.hold(1));
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
@@ -74,7 +74,7 @@ fn an_entry_cancellation_produces_no_arithmetic_activity() {
     let mut budget = budget(&cancellation, 0);
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
-        &mut Region::all_open(2),
+        &mut PartialInterpretation::all_open(2),
         &mut CandidateKnowledge::default(),
         &mut NarrowingScratch::default(),
         Pass::First,
@@ -94,7 +94,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
     let mut saw_failed_application = false;
     let cancellation = Cancellation::default();
     let mut full_budget = budget(&cancellation, u64::MAX);
-    let mut full_region = Region::all_open(2);
+    let mut full_region = PartialInterpretation::all_open(2);
     assert!(full_region.hold(0));
     let full = CandidateSubject::Parity(prepared.owner.parity()).narrow(
         &mut full_region,
@@ -117,7 +117,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
         let mut subject = CandidateSubject::Parity(prepared.owner.parity());
         let cancellation = Cancellation::default();
         let mut budget = budget(&cancellation, maximum);
-        let mut region = Region::all_open(2);
+        let mut region = PartialInterpretation::all_open(2);
         assert!(region.hold(0));
         let mut counts = RegionCounts::default();
         let attempt = subject.narrow(
@@ -170,7 +170,7 @@ fn cardinality_completion_does_not_become_parity_activity() {
     let mut budget = budget(&cancellation, u64::MAX);
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
-        &mut Region::all_open(2),
+        &mut PartialInterpretation::all_open(2),
         &mut CandidateKnowledge::default(),
         &mut NarrowingScratch::default(),
         Pass::First,

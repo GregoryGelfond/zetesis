@@ -3,7 +3,7 @@
 //! successive queries on that worker and reduced after all workers join.
 
 use std::time::Duration;
-use zetesis_algebra::{MeterBytes, region::Region};
+use zetesis_algebra::{MeterBytes, partial_interpretation::PartialInterpretation};
 use zetesis_ferraris::SlateId;
 
 use super::{BatchVerdict, CompletionExecutor, Incomplete};
@@ -116,7 +116,7 @@ impl RegionalObservations {
         &mut self,
         rows: usize,
         chunk_size: usize,
-        roots: &[(usize, Region)],
+        roots: &[(usize, PartialInterpretation)],
     ) -> Option<Vec<Option<DepthWorkspace>>> {
         self.slots.as_ref()?;
         if roots.is_empty() {

@@ -51,9 +51,10 @@ pub trait Payload {
     fn allocated_bytes(&self) -> u128;
 }
 
-impl<S: Payload> Payload for crate::region::Entry<S> {
+impl<S: Payload> Payload for crate::partial_interpretation::Entry<S> {
     fn allocated_bytes(&self) -> u128 {
-        self.region.retained_bytes() - size_of::<crate::region::Region>() as u128
+        self.region.retained_bytes()
+            - size_of::<crate::partial_interpretation::PartialInterpretation>() as u128
             + self.state.allocated_bytes()
     }
 }

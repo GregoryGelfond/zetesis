@@ -4,7 +4,7 @@ use crate::regions::ledger::{LearningLimits, LearningOwner};
 use crate::test_support::theory;
 use zetesis_algebra::LocalQuota;
 
-fn input(bytes: u64) -> (Theory, Ledger, Region) {
+fn input(bytes: u64) -> (Theory, Ledger, PartialInterpretation) {
     // Original implication a -> b. Holding a and cutting b is a conflict;
     // independent c is deliberately outside its Used cone.
     let theory = theory(
@@ -25,7 +25,7 @@ fn input(bytes: u64) -> (Theory, Ledger, Region) {
             ..LearningLimits::DEFAULT.with_used_conflict_cores(bytes)
         },
     ));
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0));
     assert!(region.cut(1));
     assert!(region.hold(2));

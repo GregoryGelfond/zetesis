@@ -41,7 +41,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
         // roles supplies the existing flat-route control for the same theory.
         let mut flat = index.clone();
         flat.witness_chains.clear();
-        let mut expected = Region::all_open(69);
+        let mut expected = PartialInterpretation::all_open(69);
         let reference = close(
             &theory,
             &flat,
@@ -49,7 +49,7 @@ fn unrelated_shared_components_keep_flat_discovery() {
             &mut flat.knowledge(),
             &mut NarrowingScratch::default(),
         );
-        let mut actual = Region::all_open(69);
+        let mut actual = PartialInterpretation::all_open(69);
         let mut scratch = NarrowingScratch::default();
         let result = close(
             &theory,
@@ -141,7 +141,7 @@ fn mixed_cut_anchors_keep_dynamic_discovery() {
                 .map_err(zetesis_algebra::Failure::into_stop)
                 .unwrap()
         );
-        let mut region = Region::all_open(5);
+        let mut region = PartialInterpretation::all_open(5);
         let result = close(
             &theory,
             &index,
@@ -271,7 +271,7 @@ fn native_requirement_authentication_collects_no_cone_result() {
         assert_eq!(index.thresholds.rows.len(), 1);
         let mut without = index.clone();
         without.thresholds.connectives = None;
-        let mut region = Region::all_open(5);
+        let mut region = PartialInterpretation::all_open(5);
         let mut knowledge = without.knowledge();
         close(
             &theory,

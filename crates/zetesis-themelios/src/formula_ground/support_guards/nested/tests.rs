@@ -432,9 +432,9 @@ fn shared_nested_conditions_follow_a_required_head_disjunction() {
     assert!(after.is_held(0) && after.is_held(1));
 }
 
-fn closed(theory: &Theory) -> zetesis_ferraris::Region {
+fn closed(theory: &Theory) -> zetesis_ferraris::PartialInterpretation {
     let narrower = zetesis_ferraris::Narrower::new(theory);
-    let mut region = zetesis_ferraris::Region::all_open(theory.atom_count());
+    let mut region = zetesis_ferraris::PartialInterpretation::all_open(theory.atom_count());
     let outcome = narrower
         .narrow_known(
             zetesis_ferraris::OriginalSubject::new(theory, None),

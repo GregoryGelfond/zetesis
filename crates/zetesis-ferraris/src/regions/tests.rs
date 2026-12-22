@@ -258,7 +258,7 @@ fn retained_bytes_counts_all_masks() {
 fn propagated_decisions_are_seen(frozen: bool) {
     use crate::{
         AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node,
-        Region, Theory,
+        PartialInterpretation, Theory,
     };
     use zetesis_algebra::Cancellation;
 
@@ -281,7 +281,7 @@ fn propagated_decisions_are_seen(frozen: bool) {
         .unwrap();
     assert!(evaluation.is_model());
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(130);
+    let mut region = PartialInterpretation::all_open(130);
     if frozen {
         for atom in (0..130).filter(|atom| !candidate_atoms.contains(atom)) {
             assert!(region.cut(atom));
@@ -314,12 +314,12 @@ fn propagated_decisions_are_seen(frozen: bool) {
 fn propagated_with_context<C: super::ReadingClass>(
     context: super::Context<'_, C>,
     narrower: &crate::Narrower,
-    mut region: crate::Region,
+    mut region: crate::PartialInterpretation,
     expected: [u64; 3],
 ) {
     let mut knowledge = narrower.class_knowledge::<C>();
     let mut scratch = crate::NarrowingScratch::default();
-    let mut close = |region: &mut crate::Region, knowledge: &mut Knowledge<C>| {
+    let mut close = |region: &mut crate::PartialInterpretation, knowledge: &mut Knowledge<C>| {
         narrow_context(
             narrower,
             context,
@@ -367,8 +367,8 @@ pub(in crate::regions) fn shortening(written: u32, now: u32) -> u64 {
 
 /// The region over four atoms that `code` spells in base three, one digit per
 /// atom from the least significant: open, cut or held.
-pub(super) fn partial_region(mut code: usize) -> crate::Region {
-    let mut region = crate::Region::all_open(4);
+pub(super) fn partial_region(mut code: usize) -> crate::PartialInterpretation {
+    let mut region = crate::PartialInterpretation::all_open(4);
     for atom in 0..4 {
         match code % 3 {
             1 => assert!(region.cut(atom)),
@@ -384,7 +384,7 @@ pub(super) fn partial_region(mut code: usize) -> crate::Region {
 fn narrow_context<C: super::ReadingClass>(
     index: &super::Narrower,
     context: super::Context<'_, C>,
-    region: &mut crate::Region,
+    region: &mut crate::PartialInterpretation,
     knowledge: &mut Knowledge<C>,
     scratch: &mut crate::NarrowingScratch,
     limits: crate::RegionLimits,

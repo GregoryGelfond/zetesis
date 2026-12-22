@@ -11,7 +11,7 @@ use super::super::{
     source::{MAX_SUPPORT, Support},
     storage::Storage,
 };
-use crate::{Interpretation, NodeView, Producers, Region, Theory};
+use crate::{Interpretation, NodeView, PartialInterpretation, Producers, Theory};
 
 /// A clause of a guard: the rule whose body, with the conjuncts the closed
 /// root holds dropped, is falsified by holding (`true`) or cutting (`false`)
@@ -90,7 +90,7 @@ struct Masked<'a> {
     producers: &'a Producers,
     candidate: &'a Interpretation,
     truth: &'a [bool],
-    root: &'a Region,
+    root: &'a PartialInterpretation,
 }
 
 /// Propose the guards of `candidate`'s frozen reduct and their clauses.
@@ -120,7 +120,7 @@ pub(super) fn propose<Q: Quota + ?Sized>(
     producers: &Producers,
     candidate: &Interpretation,
     truth: &[bool],
-    root: &Region,
+    root: &PartialInterpretation,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
 ) -> Result<Proposals, BudgetError<Q::Error>> {

@@ -5,7 +5,7 @@ use zetesis_algebra::{Cancellation, Class, Countermodels, Stop};
 use crate::test_support::SinglePermits;
 use crate::{
     AdmissionLimits, FormulaParts, FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, OperandSpan, OriginalSubject, Region, RegionLimits, Theory,
+    Node, OperandSpan, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Context, Known, Meter, NarrowingState, Step, Width, bit, counters::Count};
@@ -82,7 +82,7 @@ fn witness_orders<C: super::super::ReadingClass>(
                     1 => counters::compact32(&fresh),
                     _ => counters::native(&fresh),
                 };
-                let mut region = Region::all_open(4);
+                let mut region = PartialInterpretation::all_open(4);
                 let mut scratch = NarrowingScratch::default();
                 let mut witnessed = false;
                 let mut neutral = 0;

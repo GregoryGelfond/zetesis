@@ -4,7 +4,8 @@
 use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
-    Narrower, Narrowing, NarrowingScratch, NarrowingStatistics, Region, RegionLimits, Theory,
+    Narrower, Narrowing, NarrowingScratch, NarrowingStatistics, PartialInterpretation,
+    RegionLimits, Theory,
 };
 
 use super::implication_chain;
@@ -13,14 +14,14 @@ use super::implication_chain;
 type Run = (
     Result<Narrowing, Stop>,
     Option<NarrowingStatistics>,
-    Region,
+    PartialInterpretation,
     Option<usize>,
 );
 
 /// Narrow the all-open region of `theory` from fresh knowledge.
 fn narrow_open(theory: &Theory, narrower: &Narrower, scratch: &mut NarrowingScratch) -> Run {
     let mut knowledge = narrower.knowledge();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let result = narrower.narrow_known(
         crate::OriginalSubject::new(theory, None),
         &mut region,
@@ -62,7 +63,7 @@ fn a_refuted_narrowing_leaves_nothing_for_the_next_region() {
     let narrower = Narrower::new(&theory);
     let mut scratch = NarrowingScratch::default();
     // The held root forces the last atom, which the region cuts.
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     region.cut(39);
     let narrowing = narrower
         .narrow_known(
@@ -86,7 +87,7 @@ fn a_work_limit_stop_leaves_nothing_for_the_next_region() {
     let mut scratch = NarrowingScratch::default();
     let stopped = narrower.narrow_known(
         crate::OriginalSubject::new(&theory, None),
-        &mut Region::all_open(theory.atom_count()),
+        &mut PartialInterpretation::all_open(theory.atom_count()),
         &mut narrower.knowledge(),
         &mut scratch,
         RegionLimits { max_work: 5 },
@@ -118,7 +119,7 @@ fn a_cancelled_narrowing_leaves_nothing_for_the_next_region() {
     let mut scratch = NarrowingScratch::default();
     let attempt = crate::test_support::stop_narrowing(&narrower.narrow_known_reserved(
         crate::OriginalSubject::new(&theory, None),
-        &mut Region::all_open(theory.atom_count()),
+        &mut PartialInterpretation::all_open(theory.atom_count()),
         &mut narrower.knowledge(),
         &mut scratch,
         &Cancellation::default(),
@@ -138,7 +139,7 @@ fn knowledge_retains_no_worklist_capacity() {
     narrower
         .narrow_known(
             crate::OriginalSubject::new(&theory, None),
-            &mut Region::all_open(theory.atom_count()),
+            &mut PartialInterpretation::all_open(theory.atom_count()),
             &mut knowledge,
             &mut scratch,
             RegionLimits::default(),

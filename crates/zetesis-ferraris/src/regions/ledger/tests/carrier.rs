@@ -5,7 +5,7 @@ use super::*;
 
 fn plain(
     program: &Program,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = program.index.narrow_known(

@@ -18,7 +18,7 @@ const DOUBLE_ALIAS: &str = include_str!(
 fn positive_cuts_keep_completed_evidence() {
     let owner = hybrid(SIMPLE);
     let mut checker = completed(&owner);
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(region.cut(atom(&owner, "p")));
     synchronized(&mut checker, &region);
     assert_eq!(state(&checker).scans, [Scan::Clean]);
@@ -42,7 +42,7 @@ fn positive_cuts_keep_completed_evidence() {
 fn positive_cuts_leave_held_anchors_available() {
     let owner = hybrid(ROWS);
     let mut checker = completed(&owner);
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let mut held = None;
     let mut cut = None;
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
@@ -109,7 +109,7 @@ fn positive_cuts_preserve_later_default_read_effects() {
             })
             .unwrap();
         assert!(positive_read < default_read);
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         assert!(region.cut(atom(&owner, "p")));
         synchronized(&mut checker, &region);
         assert_eq!(state(&checker).scans, [expected]);
@@ -128,7 +128,7 @@ fn positive_cuts_do_not_reuse_generated_rules() {
             .iter()
             .any(|literal| crate::formula_binding_cursor::target(literal).is_some())
     );
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let p = owner
         .atom_catalog()
         .atoms()
@@ -144,7 +144,7 @@ fn positive_cuts_do_not_reuse_generated_rules() {
 fn untracked_positive_cuts_keep_the_complete_scan() {
     let owner = hybrid(ROWS);
     let mut checker = completed(&owner);
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let cuts: Vec<_> = owner
         .atom_catalog()
         .atoms()
@@ -162,8 +162,8 @@ fn untracked_positive_cuts_keep_the_complete_scan() {
     assert_eq!(state(&checker).scans, [Scan::Full]);
 }
 
-fn region(atoms: usize, mut encoding: usize) -> Region {
-    let mut region = Region::all_open(atoms);
+fn region(atoms: usize, mut encoding: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(atoms);
     for atom in 0..atoms {
         match encoding % 3 {
             1 => assert!(region.hold(atom)),

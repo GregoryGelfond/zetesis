@@ -509,7 +509,7 @@ fn mandatory_refusal_is_not_optional_decline_or_refutation() {
 fn seeded_root_receipts_follow_actual_constructor_and_units() {
     use super::super::{CardinalitySystem, ParitySystem};
     use std::mem::size_of;
-    use zetesis_algebra::region::Region;
+    use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
     for atoms in [1usize, 2, 64, 65] {
         let theory = constructed_theory(atoms, |_| vec![0]);
@@ -529,7 +529,7 @@ fn seeded_root_receipts_follow_actual_constructor_and_units() {
         let mut prepared = attempt.result.unwrap().unwrap();
         assert!(!prepared.root_refuted());
         assert_eq!(prepared.parity.units().count(), atoms);
-        // Empty-unit test (1), actual Region constructor (11+4W), each
+        // Empty-unit test (1), actual PartialInterpretation constructor (11+4W), each
         // distinct pivot's branch and decision (12), Some publication (1).
         let expected = 13
             + 4 * u64::try_from(atoms.div_ceil(64)).unwrap()
@@ -562,7 +562,10 @@ fn seeded_root_receipts_follow_actual_constructor_and_units() {
             - size_of::<CardinalitySystem>() as u128;
         let root = prepared.seeded_root.as_ref().unwrap();
         let masks = 2 * atoms.div_ceil(64) as u128 * size_of::<u64>() as u128;
-        assert_eq!(root.retained_bytes() - size_of::<Region>() as u128, masks);
+        assert_eq!(
+            root.retained_bytes() - size_of::<PartialInterpretation>() as u128,
+            masks
+        );
         assert!(attempt.peak_bytes >= systems + masks);
         assert_eq!(
             attempt.peak_bytes,

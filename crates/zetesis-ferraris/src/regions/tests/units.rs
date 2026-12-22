@@ -6,7 +6,7 @@ use zetesis_algebra::{Cancellation, Class, Countermodels, Stop};
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaParts, FrozenSubject,
     Interpretation, Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject,
-    Region, RegionLimits, Theory,
+    PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Context, Meter, NarrowingState, Step, Width, bit, counters::Count};
@@ -698,7 +698,7 @@ fn witnessed_units_keep_the_node_and_parent_permits() {
 fn narrow<C: super::super::ReadingClass>(
     index: &Narrower,
     subject: Context<'_, C>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge<C>,
 ) {
     let mut scratch = NarrowingScratch::default();
@@ -727,7 +727,7 @@ fn inherited<C: super::super::ReadingClass>(
     fresh: impl Fn() -> Knowledge<C>,
 ) {
     for wide in [false, true] {
-        let mut parent = Region::all_open(3);
+        let mut parent = PartialInterpretation::all_open(3);
         let disjunction = index.chains[0].disjunction;
         assert!(if first { parent.hold(2) } else { parent.cut(2) });
         let fresh = fresh();

@@ -122,7 +122,7 @@ fn prepared_arithmetic_uses_the_declared_late_order() {
 fn parity_progress_keeps_its_decisions_and_receipt() {
     let (_, prepared) = fixture();
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert!(region.hold(0));
     let mut knowledge = CandidateKnowledge::default();
     let mut scratch = NarrowingScratch::default();
@@ -159,7 +159,7 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
 fn arithmetic_refusal_is_not_a_semantic_refutation() {
     let (_, prepared) = fixture();
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let before = region.clone();
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, 0);

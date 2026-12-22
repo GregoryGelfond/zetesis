@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use crate::{
     AdmissionLimits, ChoiceHeads, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, OriginalSubject, Region, RegionLimits, Theory,
+    Node, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 use zetesis_algebra::{
     Cancellation, Stop,
@@ -56,7 +56,12 @@ fn theory(atoms: usize, tail: Vec<Node>, roots: Vec<usize>) -> Theory {
     .unwrap()
 }
 
-fn close(theory: &Theory, index: &Narrower, region: &mut Region, known: &mut Knowledge) {
+fn close(
+    theory: &Theory,
+    index: &Narrower,
+    region: &mut PartialInterpretation,
+    known: &mut Knowledge,
+) {
     let attempt = crate::test_support::stop_narrowing(&index.propagate_known_reserved(
         OriginalSubject::new(theory, None),
         region,
@@ -68,10 +73,10 @@ fn close(theory: &Theory, index: &Narrower, region: &mut Region, known: &mut Kno
     assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
 }
 
-fn closed(theory: &Theory) -> (Narrower, Region, Knowledge) {
+fn closed(theory: &Theory) -> (Narrower, PartialInterpretation, Knowledge) {
     let index = Narrower::new(theory);
     let mut known = index.knowledge();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     close(theory, &index, &mut region, &mut known);
     (index, region, known)
 }
@@ -282,7 +287,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut walk = Walk::with_state(Region::all_open(4), index.knowledge());
+    let mut walk = Walk::with_state(PartialInterpretation::all_open(4), index.knowledge());
     let mut actual = BTreeSet::new();
     let mut scratch = NarrowingScratch::default();
     while let Some(visit) = walk
@@ -344,7 +349,7 @@ fn digits(value: usize) -> [usize; 3] {
 }
 
 fn scalar(
-    region: &Region,
+    region: &PartialInterpretation,
     choices: &ChoiceHeads,
     primary: [usize; 3],
     secondary: [usize; 3],
@@ -378,7 +383,7 @@ fn filtered_rankings_match_all_small_score_orderings() {
             let secondary = digits(second);
             let secondary_known = counts(secondary);
             for state in 0..27 {
-                let mut region = Region::all_open(3);
+                let mut region = PartialInterpretation::all_open(3);
                 for (atom, value) in digits(state).into_iter().enumerate() {
                     match value {
                         1 => assert!(region.hold(atom)),
@@ -439,7 +444,7 @@ fn filtered_rankings_match_all_small_score_orderings() {
 fn increasing_primary_degrees_never_read_secondary_counts() {
     let primary = counts([0, 1, 2]);
     let secondary = counts([2, 1, 0]);
-    let region = Region::all_open(3);
+    let region = PartialInterpretation::all_open(3);
     let attempt =
         crate::test_support::stop_preference(&primary.preferred_atom_with_secondary_reserved(
             &region,
@@ -456,7 +461,7 @@ fn increasing_primary_degrees_never_read_secondary_counts() {
 fn replacing_a_primary_winner_discards_its_cached_secondary() {
     let primary = counts([0, 0, 1]);
     let secondary = counts([0, 2, 0]);
-    let region = Region::all_open(3);
+    let region = PartialInterpretation::all_open(3);
     let attempt =
         crate::test_support::stop_preference(&primary.preferred_atom_with_secondary_reserved(
             &region,

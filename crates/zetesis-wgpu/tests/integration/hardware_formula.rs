@@ -9,7 +9,7 @@ mod source;
 use crate::support::physical;
 
 use zetesis_algebra::Cancellation;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_backend::GpuApi;
 use zetesis_ferraris::{
     FrozenReduct, Interpretation, Limits, Node, NodeView, SlateId, SlateRef, Theory, Verdict, check,
@@ -99,7 +99,7 @@ fn returned_work(theory: &Theory, setup: u32, sweep: u32, result: &FormulaCheck)
     setup + result.statistics().rounds * sweep + read_domains + 2 * atoms.div_ceil(32)
 }
 
-fn residual_root(result: &FormulaCheck, expected: ResidualReason) -> &Region {
+fn residual_root(result: &FormulaCheck, expected: ResidualReason) -> &PartialInterpretation {
     let FormulaVerdict::Residual(actual, root) = result.verdict() else {
         panic!(
             "expected a residual with reason {expected:?}, got {:?}",

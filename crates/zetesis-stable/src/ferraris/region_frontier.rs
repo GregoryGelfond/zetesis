@@ -17,7 +17,7 @@ use crate::Incomplete;
 mod tests;
 
 /// A candidate interval and its lineage, using the shared entry policy.
-pub(super) type Entry = zetesis_algebra::region::Entry<CandidateKnowledge>;
+pub(super) type Entry = zetesis_algebra::partial_interpretation::Entry<CandidateKnowledge>;
 
 impl Payload for CandidateKnowledge {
     fn allocated_bytes(&self) -> u128 {

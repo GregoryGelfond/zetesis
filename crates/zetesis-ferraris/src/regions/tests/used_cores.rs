@@ -5,7 +5,7 @@ use crate::test_support::{SinglePermits, constructed_theory, push, theory, world
 use crate::{
     ConflictCore, EvaluationLimits, EvaluationWorkspace, FrozenSubject, LearningLimits,
     LearningOwner, Narrower, Narrowing, NarrowingScratch, NarrowingStatistics, Node, NodeView,
-    OriginalSubject, Region, RegionLimits, Theory, Threshold,
+    OriginalSubject, PartialInterpretation, RegionLimits, Theory, Threshold,
 };
 use zetesis_algebra::{Cancellation, Failure, Meter, Stop};
 
@@ -19,8 +19,8 @@ fn limits(core: ConflictCore) -> LearningLimits {
     }
 }
 
-fn region(atoms: usize, decisions: &[(usize, bool)]) -> Region {
-    let mut region = Region::all_open(atoms);
+fn region(atoms: usize, decisions: &[(usize, bool)]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(atoms);
     for &(atom, value) in decisions {
         assert!(if value {
             region.hold(atom)
@@ -34,7 +34,7 @@ fn region(atoms: usize, decisions: &[(usize, bool)]) -> Region {
 fn close(
     index: &Narrower,
     owner: &LearningOwner,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = index.narrow_known(
@@ -871,7 +871,7 @@ fn original_implication_row(scratch: &mut NarrowingScratch) {
     let mut work = Meter::local(u64::MAX);
     for code in 0..81 {
         let mut remaining = code;
-        let mut input = Region::all_open(4);
+        let mut input = PartialInterpretation::all_open(4);
         for atom in 0..4 {
             match remaining % 3 {
                 1 => assert!(input.hold(atom)),
@@ -1107,7 +1107,7 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
 /// Decisions d, e, a, b, c (atoms 0 to 4) all held. `a and b and c -> x`
 /// forces x with a three-literal cone; `d and e -> false` refutes the region
 /// with a two-literal one. The replay meets x's wider cone first.
-fn wide_intermediate_narrow_conflict() -> (Theory, Region) {
+fn wide_intermediate_narrow_conflict() -> (Theory, PartialInterpretation) {
     let theory = theory(
         6,
         vec![

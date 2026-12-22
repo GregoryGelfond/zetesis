@@ -117,7 +117,7 @@ fn affected_heads_retain_conditional_choices() {
 
 #[test]
 fn other_subjects_end_pending_local_collection() {
-    use crate::{FrozenSubject, NarrowingScratch, OriginalSubject, Region};
+    use crate::{FrozenSubject, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = Example::new(false);
     let (never, cuts) = example.masks(3, 0);
     for frozen in [false, true] {
@@ -133,7 +133,7 @@ fn other_subjects_end_pending_local_collection() {
         assert!(touched > 0);
         let foreign = theory(9, vec![Node::atom(0)], vec![]);
         let index = Narrower::new(&foreign);
-        let mut region = Region::all_open(9);
+        let mut region = PartialInterpretation::all_open(9);
         let mut quota = Allowance {
             remaining: u64::MAX,
             failure: Stop::WorkLimit,

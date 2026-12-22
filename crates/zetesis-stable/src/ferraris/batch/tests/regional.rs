@@ -1,7 +1,7 @@
 //! A region answers a conditional question; only finish may publish the slate.
 use super::*;
 use crate::RegionalOutcome;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::{Node, TightPlanLimits};
 use zetesis_theory_support::theories::theory;
 
@@ -63,10 +63,10 @@ fn admitted_slate(
     (search, ticket)
 }
 
-fn subset_roots(present: usize) -> Vec<(usize, Region)> {
+fn subset_roots(present: usize) -> Vec<(usize, PartialInterpretation)> {
     (0..2)
         .map(|slot| {
-            let mut root = Region::all_open(1);
+            let mut root = PartialInterpretation::all_open(1);
             if slot != present {
                 assert!(root.cut(0));
             }
@@ -105,7 +105,7 @@ fn self_selected_region_can_exhaust_while_the_full_query_has_a_countermodel() {
     let id = ticket.slate();
     let mut provisional = vec![BatchVerdict::NoProperSubset; 2];
     provisional[present] = BatchVerdict::Residual;
-    let mut only_candidate = Region::all_open(1);
+    let mut only_candidate = PartialInterpretation::all_open(1);
     assert!(only_candidate.hold(0));
     let before = search.statistics();
     let mut executor = CompletionExecutor::default();
@@ -230,7 +230,7 @@ fn cpu_certificate_keeps_its_decision_and_supersedes_the_submitted_region() {
         .begin_regional_pass(
             ticket,
             vec![BatchVerdict::Residual],
-            vec![(0, Region::all_open(1))],
+            vec![(0, PartialInterpretation::all_open(1))],
             &mut executor,
         )
         .unwrap();
@@ -306,7 +306,7 @@ fn complete_region_passes_preserve_the_full_family_and_reduct_work_of_legacy_com
             .iter()
             .enumerate()
             .map(|(slot, candidate)| {
-                let mut root = Region::all_open(theory.atom_count());
+                let mut root = PartialInterpretation::all_open(theory.atom_count());
                 for atom in 0..theory.atom_count() {
                     if !candidate.contains(atom) {
                         assert!(root.cut(atom));

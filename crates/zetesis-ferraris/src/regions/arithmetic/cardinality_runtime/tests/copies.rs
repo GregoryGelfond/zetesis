@@ -99,7 +99,12 @@ fn copied_siblings_do_not_share_progress() {
     let system = guarded();
     let mut parent = system.knowledge();
     assert_eq!(
-        run(&system, &mut Region::all_open(3), &mut parent).result,
+        run(
+            &system,
+            &mut PartialInterpretation::all_open(3),
+            &mut parent
+        )
+        .result,
         Ok(SubjectStep::Unchanged)
     );
     let mut left = None;

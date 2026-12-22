@@ -172,7 +172,7 @@ fn retries_have_distinct_receipts_and_terminal_slots_have_no_region_observation(
     assert_eq!((first.slate(), first.attempt()), (id, 3));
     let mut tags = all_regional();
     tags[0] = BatchVerdict::NoProperSubset;
-    let roots = vec![(present, Region::all_open(1))];
+    let roots = vec![(present, PartialInterpretation::all_open(1))];
     completion.observe_next_regional_pass(4, 8192);
     let ticket = retry(&mut search, id);
     let pass = search
@@ -204,7 +204,7 @@ fn a_certified_original_residual_has_no_entered_region_query() {
         .begin_regional_pass(
             ticket,
             vec![BatchVerdict::Residual],
-            vec![(0, Region::all_open(1))],
+            vec![(0, PartialInterpretation::all_open(1))],
             &mut completion,
         )
         .unwrap();
@@ -226,7 +226,7 @@ fn slate_width_sums_depth_bins_for_unequal_query_trees() {
     for workers in [1, 2] {
         let owner = theory(2, vec![], vec![]);
         let (mut search, ticket, present) = paired_slate(&owner, &[0, 1]);
-        let mut empty = Region::all_open(2);
+        let mut empty = PartialInterpretation::all_open(2);
         assert!(empty.cut(0) && empty.cut(1));
         let mut completion = CompletionExecutor::new(NonZeroUsize::new(workers).unwrap()).unwrap();
         completion.observe_next_regional_pass(31, 8192);
@@ -234,7 +234,7 @@ fn slate_width_sums_depth_bins_for_unequal_query_trees() {
             .begin_regional_pass(
                 ticket,
                 all_regional(),
-                vec![(0, empty), (present, Region::all_open(2))],
+                vec![(0, empty), (present, PartialInterpretation::all_open(2))],
                 &mut completion,
             )
             .unwrap();
@@ -305,7 +305,7 @@ fn a_stopped_certificate_preserves_the_settled_prefix_and_unentered_suffix() {
         .iter()
         .enumerate()
         .map(|(slot, c)| {
-            let mut root = Region::all_open(2);
+            let mut root = PartialInterpretation::all_open(2);
             for atom in 0..2 {
                 if !c.contains(atom) {
                     assert!(root.cut(atom));
@@ -392,8 +392,8 @@ fn an_entirely_terminal_slate_records_exact_zero_without_observation_storage() {
     assert_eq!((r.peak_bytes(), r.retained_bytes()), (0, 0));
 }
 
-fn cut_outside(atoms: usize, open: usize) -> Region {
-    let mut root = Region::all_open(atoms);
+fn cut_outside(atoms: usize, open: usize) -> PartialInterpretation {
+    let mut root = PartialInterpretation::all_open(atoms);
     for i in open..atoms {
         assert!(root.cut(i));
     }
@@ -440,7 +440,7 @@ fn a_declined_chunk_does_not_discard_other_depths() {
     completion.observe_next_regional_pass(7, 1024);
     let roots = vec![
         (0, cut_outside(atoms, 0)),
-        (1, Region::all_open(atoms)),
+        (1, PartialInterpretation::all_open(atoms)),
         (2, cut_outside(atoms, 1)),
     ];
     let pass = search

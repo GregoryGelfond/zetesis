@@ -29,7 +29,7 @@ impl Program {
 
     fn attempt(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge,
         scratch: &mut NarrowingScratch,
         quota: &mut dyn zetesis_algebra::Quota<Error = Stop>,
@@ -46,7 +46,7 @@ impl Program {
 
     fn close(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge,
         scratch: &mut NarrowingScratch,
     ) -> (Narrowing, NarrowingStatistics) {
@@ -54,8 +54,8 @@ impl Program {
         (attempt.result.unwrap(), attempt.statistics)
     }
 
-    fn closed(&self) -> (Region, Knowledge, NarrowingScratch) {
-        let mut region = Region::all_open(self.owner.atom_count());
+    fn closed(&self) -> (PartialInterpretation, Knowledge, NarrowingScratch) {
+        let mut region = PartialInterpretation::all_open(self.owner.atom_count());
         let mut knowledge = self.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         assert!(matches!(
@@ -68,7 +68,7 @@ impl Program {
 
     fn candidates(&self, force_recomputation: bool) -> (BTreeSet<usize>, usize) {
         let mut pending = vec![(
-            Region::all_open(self.owner.atom_count()),
+            PartialInterpretation::all_open(self.owner.atom_count()),
             self.index.knowledge(),
         )];
         let mut scratch = NarrowingScratch::default();
@@ -217,7 +217,7 @@ fn foreign_worker_scratch_supplies_no_completion() {
     let first = Program::new(seeded_cycle());
     let (mut first_region, first_known, mut scratch) = first.closed();
     let second = Program::new(cycle());
-    let mut second_region = Region::all_open(2);
+    let mut second_region = PartialInterpretation::all_open(2);
     let mut recycled = first_known.clone();
     recycled.clone_from(&second.index.knowledge());
     assert!(!completed(&recycled));

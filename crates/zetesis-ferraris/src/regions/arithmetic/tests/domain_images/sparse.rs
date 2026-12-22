@@ -7,7 +7,8 @@ mod prepare;
 mod tests;
 
 use super::{
-    Budget, BudgetError, Cancellation, Meter, Narrowing, Region, Stop, Storage, Theory, Words,
+    Budget, BudgetError, Cancellation, Meter, Narrowing, PartialInterpretation, Stop, Storage,
+    Theory, Words,
 };
 use crate::regions::adjacency::Adjacency;
 use zetesis_algebra::words;
@@ -35,7 +36,7 @@ impl Default for Limits {
 }
 
 struct Attempt {
-    result: Result<Option<(Region, Narrowing)>, BudgetError>,
+    result: Result<Option<(PartialInterpretation, Narrowing)>, BudgetError>,
     preparation: u64,
     copying: u64,
     closure: u64,
@@ -43,12 +44,12 @@ struct Attempt {
     peak: u128,
 }
 
-/// All mutations stay in an unpublished Region; a refused attempt returns none.
+/// All mutations stay in an unpublished `PartialInterpretation`; a refused attempt returns none.
 /// The input's already-owned storage is included as a live borrowed baseline.
 fn run(
     owner: &Theory,
     theory: &Theory,
-    input: &Region,
+    input: &PartialInterpretation,
     limits: Limits,
     cancellation: &Cancellation,
 ) -> Attempt {
@@ -108,13 +109,13 @@ fn run(
 }
 
 fn copy_region(
-    input: &Region,
+    input: &PartialInterpretation,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_>,
-) -> Result<Region, BudgetError> {
+) -> Result<PartialInterpretation, BudgetError> {
     let baseline = storage.bytes();
     let mut context = (budget, baseline);
-    let mut region = Region::try_all_open_with(
+    let mut region = PartialInterpretation::try_all_open_with(
         input.len(),
         &mut context,
         &mut |(budget, _), count| budget.charge(count),
@@ -129,7 +130,9 @@ fn copy_region(
             &mut (&mut *budget, &mut region),
             &mut |(budget, _), count| budget.charge(count),
             &mut |(budget, region), atom| {
-                budget.charge(12)?; // polarity choice plus the open Region decision's eleven units
+                // Polarity choice plus the open PartialInterpretation
+                // decision's eleven units.
+                budget.charge(12)?;
                 let accepted = if value {
                     region.hold(atom)
                 } else {
@@ -149,7 +152,7 @@ fn copy_region(
 impl Sparse {
     fn close(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         storage: &mut Storage,
         budget: &mut Budget<'_, '_>,
     ) -> Result<Narrowing, BudgetError> {

@@ -10,7 +10,7 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::{Interpretation, Node, Theory};
 use zetesis_theory_support::theories::theory;
 
@@ -170,7 +170,7 @@ impl InjectedWorker for Worker<'_> {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         assert!(theory.same_instance(&self.0.subject));

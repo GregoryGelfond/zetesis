@@ -30,7 +30,7 @@ mod tests;
 
 use crate::{
     Stop,
-    region::{Entry, Narrowing, Region},
+    partial_interpretation::{Entry, Narrowing, PartialInterpretation},
 };
 
 /// The next action of an inspected, narrowed entry.
@@ -71,7 +71,7 @@ pub fn inspect<S>(entry: &Entry<S>, narrowing: Narrowing) -> Step {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Visit<S = ()> {
     /// Every atom is decided: the region is one candidate.
-    Leaf(Region, S),
+    Leaf(PartialInterpretation, S),
 }
 
 /// The regions a traversal visited, by outcome.
@@ -124,7 +124,7 @@ pub struct Walk<S = ()> {
 impl Walk {
     /// A traversal of every candidate of the root, carrying nothing.
     #[must_use]
-    pub fn new(root: Region) -> Self {
+    pub fn new(root: PartialInterpretation) -> Self {
         Self::with_state(root, ())
     }
 }
@@ -133,7 +133,7 @@ impl<S> Walk<S> {
     /// A traversal of every candidate of the root, carrying `state` with the
     /// root. The caller's copy operation supplies each later sibling's state.
     #[must_use]
-    pub fn with_state(root: Region, state: S) -> Self {
+    pub fn with_state(root: PartialInterpretation, state: S) -> Self {
         Self::with_entry(Entry::new(root, state))
     }
 
@@ -297,7 +297,7 @@ impl<S> Walk<S> {
             |(), entry| narrow(entry),
             |(), pending, additional| reserve(pending, additional),
             |(), entry, atom, held_first| {
-                // Preserve the original order: Region::split allocates its
+                // Preserve the original order: PartialInterpretation::split allocates its
                 // masks before the caller's Clone implementation is invoked.
                 Ok(entry.split_with(atom, |state| {
                     if held_first {

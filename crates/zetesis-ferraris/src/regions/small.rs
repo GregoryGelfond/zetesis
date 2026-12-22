@@ -34,7 +34,8 @@
 use std::{mem::size_of, time::Instant};
 
 use zetesis_algebra::{
-    Cancellation, Failure, Meter, Metered, Quota, Refusal, Stop, region::Region,
+    Cancellation, Failure, Meter, Metered, Quota, Refusal, Stop,
+    partial_interpretation::PartialInterpretation,
 };
 
 use super::Producers;
@@ -571,7 +572,7 @@ impl SharedCompletion {
 /// Whether `region` holds the completion `model` (held-atom words): every
 /// held atom of the region is held in it and no cut atom is.
 fn holds<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     model: &[u64],
     work: &mut Meter<'_, Q>,
 ) -> Result<bool, Failure<Q::Error>> {
@@ -1318,7 +1319,7 @@ impl SmallScratch {
         theory: &Theory,
         producers: Option<&Producers>,
         restrictions: &[&Theory],
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
     ) -> Metered<SmallNarrowing, Failure<Q::Error>> {
@@ -1337,7 +1338,7 @@ impl SmallScratch {
         theory: &Theory,
         producers: Option<&Producers>,
         restrictions: &[&Theory],
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
     ) -> Result<SmallNarrowing, Failure<Q::Error>> {
@@ -1429,7 +1430,7 @@ impl SmallScratch {
     /// Run learned narrowing and preserve its probe, timing and adaptation order.
     fn learn_with_feedback<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         open: usize,
         policy: &SmallPolicy,
         cancellation: &Cancellation,
@@ -1460,7 +1461,7 @@ impl SmallScratch {
     fn probe_after_spent<Q: Quota + ?Sized>(
         &mut self,
         spent: bool,
-        region: &Region,
+        region: &PartialInterpretation,
         policy: &SmallPolicy,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1597,7 +1598,7 @@ impl SmallScratch {
     /// as cube-and-conquer lowers its cutoff when lookahead itself fails.
     pub(crate) fn note_refuted<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<(), Failure<Q::Error>> {
         self.observe(region, true, work)?;
@@ -1677,7 +1678,7 @@ impl SmallScratch {
 
     fn core_hit<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         let (held, cut) = region.decision_words();
@@ -1772,7 +1773,7 @@ impl SmallScratch {
     /// order), walks toward that completion. Only orders a split.
     pub(crate) fn guide<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<Option<usize>, Failure<Q::Error>> {
         if !self.steering() {
@@ -1838,7 +1839,7 @@ impl SmallScratch {
     /// nothing open, the guided walk arrived. Either way steering ends.
     fn observe<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         refuted: bool,
         work: &mut Meter<'_, Q>,
     ) -> Result<(), Failure<Q::Error>> {
@@ -1936,7 +1937,7 @@ impl SmallScratch {
     /// that holds it, or spending the jump's deferrals, ends the jump.
     pub(crate) fn defers<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         self.observe(region, false, work)?;
@@ -1961,7 +1962,7 @@ impl SmallScratch {
 
     fn cached<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         let (held, cut) = region.decision_words();
@@ -1983,7 +1984,7 @@ impl SmallScratch {
     /// `None` declines (an ordinal cut above an open atom).
     fn enumerate<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<Option<SmallNarrowing>, Failure<Q::Error>> {
         let Some(shape) = self.shape.as_ref() else {
@@ -2111,7 +2112,7 @@ impl SmallScratch {
     /// Failed-literal probing of the region's open atoms, at most `budget`.
     fn probe<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         budget: usize,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -2173,7 +2174,7 @@ impl SmallScratch {
     /// shape was read.
     fn learn<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         conflicts: u64,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -2266,7 +2267,7 @@ impl SmallScratch {
 
 /// Enumerate open atom identities in packed decision order.
 fn open_atoms<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     work: &mut Meter<'_, Q>,
 ) -> Result<Vec<usize>, Failure<Q::Error>> {
     let mut open = Vec::new();
@@ -2332,7 +2333,7 @@ fn collect_cone<Q: Quota + ?Sized>(
 /// the cone, and heads with an open rival; cut atoms need no support.
 fn checked_heads<Q: Quota + ?Sized>(
     shape: &Shape,
-    region: &Region,
+    region: &PartialInterpretation,
     open: &[usize],
     cone: &[usize],
     work: &mut Meter<'_, Q>,
@@ -2380,7 +2381,7 @@ fn checked_heads<Q: Quota + ?Sized>(
 /// `64 w + j` of the open atoms.
 struct LaneReader<'a> {
     shape: &'a Shape,
-    region: &'a Region,
+    region: &'a PartialInterpretation,
     /// Lane-buffer slot of each cone node.
     position: std::collections::HashMap<usize, usize>,
     /// Index of each open atom among the open atoms.
@@ -2549,7 +2550,7 @@ fn threshold_lanes<Q: Quota + ?Sized>(
 /// The value of a node no open atom reaches, under the region's decisions.
 fn evaluate_constant<Q: Quota + ?Sized>(
     shape: &Shape,
-    region: &Region,
+    region: &PartialInterpretation,
     root: usize,
     memo: &mut std::collections::HashMap<usize, bool>,
     work: &mut Meter<'_, Q>,

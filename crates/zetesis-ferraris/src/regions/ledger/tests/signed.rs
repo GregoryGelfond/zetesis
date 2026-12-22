@@ -19,7 +19,7 @@ fn presence_row(program: &Program) -> NarrowingScratch {
 
 fn carrier(
     program: &Program,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = program.index.narrow_known(
@@ -95,7 +95,7 @@ fn presence_rows_preserve_every_answer_in_all_partial_regions() {
     let mut scratch = presence_row(&program);
     let (mut matched, mut forced) = (0, 0);
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::all_open(5);
         for atom in 0..5 {
             match code % 3 {
                 1 => assert!(initial.cut(atom)),

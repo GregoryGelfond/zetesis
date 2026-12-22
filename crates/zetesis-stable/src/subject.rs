@@ -7,7 +7,7 @@
 
 use zetesis_algebra::{
     Class,
-    region::{Narrowing, Region},
+    partial_interpretation::{Narrowing, PartialInterpretation},
 };
 use zetesis_ferraris::{NarrowingAttempt, NarrowingScratch, NarrowingStatistics};
 
@@ -23,7 +23,7 @@ pub(crate) enum Pass {
     Continue,
 }
 
-pub(crate) use zetesis_algebra::region::SubjectStep;
+pub(crate) use zetesis_algebra::partial_interpretation::SubjectStep;
 
 /// A per-application search receipt, including any prefix before a failure.
 /// Separately owned source work never enters these counts.
@@ -94,7 +94,7 @@ pub(crate) trait Subject<C: Class> {
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Self::Knowledge,
         scratch: &mut NarrowingScratch,
         pass: Pass,
@@ -114,7 +114,7 @@ pub(crate) trait Subject<C: Class> {
 pub(crate) fn joint<C, S, Q, I>(
     mut eager: impl FnMut() -> I,
     late: &mut [Option<S>],
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut S::Knowledge,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,

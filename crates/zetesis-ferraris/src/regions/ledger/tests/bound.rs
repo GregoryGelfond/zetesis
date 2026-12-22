@@ -191,7 +191,7 @@ fn dropping_the_bound_class_keeps_theory_rows() {
 #[test]
 fn bound_core_width_refusal_uses_only_its_own_allowance() {
     let mut ledger = super::Ledger::default();
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::all_open(65);
     for atom in 0..18 {
         assert!(region.cut(atom));
     }
@@ -200,7 +200,7 @@ fn bound_core_width_refusal_uses_only_its_own_allowance() {
     let mut work = Meter::reserved(&mut quota);
     ledger
         .capture_bound(
-            crate::regions::ledger::ConflictInput::Region(&region),
+            crate::regions::ledger::ConflictInput::PartialInterpretation(&region),
             &mut work,
             &mut counts,
         )

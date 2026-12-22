@@ -2,7 +2,7 @@
 //! one workspace per worker; its bins accumulate across that worker's queries.
 
 use std::mem::size_of;
-use zetesis_algebra::{MeterBytes, region::Narrowing, walk::RegionStatistics};
+use zetesis_algebra::{MeterBytes, partial_interpretation::Narrowing, walk::RegionStatistics};
 
 /// Measurements for one entered query. A missing deepest visit means no region
 /// was visited, or its optional depth storage was unavailable.

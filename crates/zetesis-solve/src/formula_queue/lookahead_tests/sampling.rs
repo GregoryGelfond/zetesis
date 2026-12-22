@@ -5,13 +5,13 @@
 use super::*;
 mod evidence;
 use crate::residual_handovers::decoded::DecodeJournal;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_wgpu::ResidualReason;
 
 struct RegionalDevice {
     transport: Double,
     journal: DecodeJournal,
-    roots: Vec<Region>,
+    roots: Vec<PartialInterpretation>,
     count: usize,
     journal_bytes: u64,
     refuse_once: bool,
@@ -57,7 +57,7 @@ impl SlateDevice for RegionalDevice {
         self.roots = slate.candidates()[offset..]
             .iter()
             .map(|candidate| {
-                let mut root = Region::all_open(atoms);
+                let mut root = PartialInterpretation::all_open(atoms);
                 for a in 0..atoms {
                     if !candidate.contains(a) {
                         assert!(root.cut(a));

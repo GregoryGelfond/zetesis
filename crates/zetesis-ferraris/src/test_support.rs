@@ -5,7 +5,7 @@ use zetesis_algebra::{Cancellation, Stop};
 use crate::{
     AdmissionLimits, FormulaNodes, FormulaParts, FormulaTransaction, Interpretation, Knowledge,
     LearningLimits, LearningOwner, Narrower, Narrowing, NarrowingScratch, NarrowingStatistics,
-    Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 /// The interpretation of `theory` holding the atoms whose bits `mask` sets.
@@ -95,7 +95,7 @@ impl zetesis_algebra::Quota for Allowance {
 pub(crate) fn close(
     theory: &Theory,
     index: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {

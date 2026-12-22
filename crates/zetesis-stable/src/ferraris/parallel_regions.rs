@@ -80,7 +80,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use zetesis_algebra::Meter;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_algebra::walk;
 use zetesis_ferraris::{
     BoundLearningStatistics, ConflictLearningStatistics, Interpretation, LearningOccupancy,
@@ -2042,7 +2042,12 @@ fn worker(
             .inner
             .take_local(index)
             .map(|entry| Work::Published(entry, Taken::Own))
-            .or_else(|| shared.frontier.take_local(index).map(Work::Region));
+            .or_else(|| {
+                shared
+                    .frontier
+                    .take_local(index)
+                    .map(Work::PartialInterpretation)
+            });
         if local.is_none() {
             quota.settle();
         }
@@ -2056,7 +2061,7 @@ fn worker(
             statistics: search,
         };
         let model = match work {
-            Work::Region(entry) => advance(
+            Work::PartialInterpretation(entry) => advance(
                 shared,
                 original,
                 (entry, index),
@@ -2175,7 +2180,7 @@ fn publish_counts(shared: &Shared, before: &RegionCounts, after: &RegionCounts) 
 /// What a worker takes: a region of the candidate tree, or a region of a
 /// published query, from its own deque or a peer's.
 enum Work {
-    Region(Entry),
+    PartialInterpretation(Entry),
     Published(InnerEntry, Taken),
 }
 
@@ -2201,7 +2206,12 @@ fn find_work(shared: &Shared, index: usize, idle_wait: Duration) -> Option<Work>
                 .inner
                 .steal(index)
                 .map(|entry| Work::Published(entry, Taken::Stolen))
-                .or_else(|| shared.frontier.steal(index).map(Work::Region))
+                .or_else(|| {
+                    shared
+                        .frontier
+                        .steal(index)
+                        .map(Work::PartialInterpretation)
+                })
         },
         |error| shared.stop(error),
     )
@@ -2400,10 +2410,10 @@ fn requeue_deferred(
     shared: &Shared,
     index: usize,
     mut entry: Entry,
-    narrowing: zetesis_algebra::region::Narrowing,
+    narrowing: zetesis_algebra::partial_interpretation::Narrowing,
 ) -> Result<Option<Entry>, Incomplete> {
     if !entry.take_deferred()
-        || narrowing == zetesis_algebra::region::Narrowing::Refuted
+        || narrowing == zetesis_algebra::partial_interpretation::Narrowing::Refuted
         || shared.frontier.queue(index).is_empty()
     {
         return Ok(Some(entry));
@@ -2426,7 +2436,7 @@ fn requeue_deferred(
 fn leaf<'a>(
     shared: &Shared,
     original: &IndexedTheory,
-    region: &Region,
+    region: &PartialInterpretation,
     budget: &mut Budget<'a, WorkLease<'a>>,
     (membership, workspace): (&mut crate::reduct::State, &mut certified::Workspace),
     report: &mut WorkerReport,

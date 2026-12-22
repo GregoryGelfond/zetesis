@@ -18,7 +18,7 @@ fn disabling_default_reads_keep_completed_evidence() {
     ] {
         let owner = hybrid(source);
         let mut checker = completed(&owner);
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         let q = atom(&owner, "q");
         assert!(if held { region.hold(q) } else { region.cut(q) });
         synchronized(&mut checker, &region);
@@ -45,7 +45,7 @@ fn disabling_default_reads_preserve_positive_anchors() {
         "../../../../../../tests/fixtures/streamed-consequences/delta/positive-negative-alias.lp"
     ));
     let mut checker = completed(&owner);
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let p = atom(&owner, "p");
     assert!(region.hold(p));
     synchronized(&mut checker, &region);

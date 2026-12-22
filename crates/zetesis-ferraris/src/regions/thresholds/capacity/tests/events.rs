@@ -5,7 +5,7 @@ use crate::regions::{Known, Meter, NarrowingState, Step, bit};
 use crate::test_support::{SinglePermits, close};
 use crate::{
     AdmissionLimits, FormulaNodes, FormulaParts, Narrower, Narrowing, NarrowingScratch, Node,
-    NodeView, Region, Theory,
+    NodeView, PartialInterpretation, Theory,
 };
 use zetesis_algebra::Stop;
 
@@ -35,7 +35,7 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
     let index = Narrower::new(&theory);
     let mut without = index.clone();
     without.thresholds.capacity = None;
-    let mut initial = Region::all_open(8);
+    let mut initial = PartialInterpretation::all_open(8);
     initial.hold(2);
     let mut expected = initial.clone();
     assert_ne!(

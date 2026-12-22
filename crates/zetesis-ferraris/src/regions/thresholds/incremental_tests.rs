@@ -4,7 +4,7 @@ use crate::regions::{
     Context, Knowledge, Meter, Narrower, NarrowingScratch, NarrowingState, NarrowingStatistics,
     RegionLimits, Step, Width, bit,
 };
-use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, Region, Theory};
+use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, PartialInterpretation, Theory};
 use zetesis_algebra::{Cancellation, Stop};
 
 use super::State;
@@ -38,8 +38,8 @@ fn decisions(mut code: usize, length: usize) -> Vec<Option<bool>> {
         .collect()
 }
 
-fn region(values: &[Option<bool>]) -> Region {
-    let mut region = Region::all_open(values.len());
+fn region(values: &[Option<bool>]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(values.len());
     for (atom, value) in values.iter().enumerate() {
         match value {
             Some(true) => assert!(region.hold(atom)),
@@ -285,7 +285,7 @@ fn counters_match_scalar_frozen_closure() {
 fn close(
     theory: &Theory,
     index: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
     limit: u64,
@@ -339,7 +339,7 @@ fn copied_row_state_has_independent_branch_authority() {
     let theory = family(3, &[0, 0, 1, 2], &[2, 3, 1, 4], &[3, 5, 7]);
     let index = Narrower::new(&theory);
     let mut parent = index.knowledge();
-    let mut root = Region::all_open(3);
+    let mut root = PartialInterpretation::all_open(3);
     let mut scratch = NarrowingScratch::default();
     close(
         &theory,
@@ -507,7 +507,7 @@ fn copied_rows_preserve_arbitrary_frozen_children() {
             .map(|node| mask & (1 << node) != 0)
             .chain(bounds.iter().map(|&bound| sum >= bound))
             .collect();
-        let close = |region: &mut Region,
+        let close = |region: &mut PartialInterpretation,
                      knowledge: &mut Knowledge<zetesis_algebra::Countermodels>,
                      scratch: &mut NarrowingScratch| {
             index
@@ -524,7 +524,11 @@ fn copied_rows_preserve_arbitrary_frozen_children() {
         };
         let mut parent = index.frozen_knowledge();
         let mut scratch = NarrowingScratch::default();
-        close(&mut Region::all_open(3), &mut parent, &mut scratch);
+        close(
+            &mut PartialInterpretation::all_open(3),
+            &mut parent,
+            &mut scratch,
+        );
         let before = states(&parent).to_vec();
         let mut copied = parent.clone();
         for code in 0..27 {
@@ -578,7 +582,7 @@ fn zero_rows_keep_extreme_bounds_constant() {
     let index = Narrower::new(&theory);
     assert!(index.thresholds.incidences.is_empty());
     let mut knowledge = index.knowledge();
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     close(
         &theory,
         &index,
@@ -640,7 +644,7 @@ fn frozen_false_guard_updates_its_parent_row() {
     // when J holds atom 0, so the outer root must obtain its weight from atom 1.
     let truth = [false, true, false, true];
     let mut knowledge = index.frozen_knowledge();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     index
         .narrow_frozen_known(
             crate::FrozenSubject::new(&theory, &truth),

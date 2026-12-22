@@ -10,14 +10,14 @@ use zetesis_ferraris::{
     AdmissionLimits, AggregateComparison as Comparison, AggregateElement as Element,
     AggregateErrorKind as Error, AggregateFamilyLimits as FamilyLimits, AggregateGuard as Guard,
     AggregateLimits, AggregateProfile, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
     append_aggregate, append_aggregate_family, models, models_reduct,
 };
 
 // Recursive evaluation is only the small independent test interpreter. It
 // materializes neither the production topological mask nor its witness formula.
 
-fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Region {
+fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> PartialInterpretation {
     let cancellation = Cancellation::default();
     let mut nodes = raw((0..4).map(Node::atom).collect());
     let elements = [0, 1, 2].map(|condition| Element {
@@ -54,7 +54,7 @@ fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Reg
     };
     let theory = Theory::new(4, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap();
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -131,7 +131,7 @@ fn an_interval_between_attainable_sums_is_refuted_without_decisions() {
     )
     .unwrap();
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(&theory, None),

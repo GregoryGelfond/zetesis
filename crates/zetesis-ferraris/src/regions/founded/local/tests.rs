@@ -491,27 +491,28 @@ fn capture_reads_the_complete_current_atom_result() {
 
 #[test]
 fn original_false_events_collect_the_whole_interval() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = Example::new(false);
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let mut parent = PartialInterpretation::all_open(example.owner.atom_count());
     let mut known = example.index.knowledge();
     let mut scratch = NarrowingScratch::default();
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example
-                .index
-                .narrow_known(
-                    OriginalSubject::carrier(&learning, Some(&example.producers)),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example
+            .index
+            .narrow_known(
+                OriginalSubject::carrier(&learning, Some(&example.producers)),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
     assert!(matches!(
         close(&mut parent, &mut known, &mut scratch),
         Narrowing::Fixed { .. }
@@ -669,25 +670,26 @@ fn a_refused_reset_keeps_every_remaining_mark_and_grants_no_authority() {
 
 #[test]
 fn a_refuted_sibling_does_not_force_the_next_full_pass() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = Example::new(false);
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example
-                .index
-                .narrow_known(
-                    OriginalSubject::carrier(&learning, Some(&example.producers)),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example
+            .index
+            .narrow_known(
+                OriginalSubject::carrier(&learning, Some(&example.producers)),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
+    let mut parent = PartialInterpretation::all_open(example.owner.atom_count());
     let mut known = example.index.knowledge();
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(

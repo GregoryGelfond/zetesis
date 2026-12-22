@@ -44,7 +44,8 @@ use zetesis_algebra::{
 };
 
 use super::{
-    Knowledge, Narrower, NodeView, OriginalSubject, PreferenceAttempt, Producers, Region, Theory,
+    Knowledge, Narrower, NodeView, OriginalSubject, PartialInterpretation, PreferenceAttempt,
+    Producers, Theory,
     adjacency::{Adjacency, Construction},
     flag_words,
 };
@@ -254,7 +255,7 @@ impl GeneratorOrder {
         &self,
         narrower: &Narrower,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         knowledge: &Knowledge<C>,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -275,7 +276,7 @@ impl GeneratorOrder {
         &self,
         narrower: &Narrower,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         knowledge: &Knowledge<C>,
         work: &mut Meter<'_, Q>,
     ) -> Result<Option<usize>, Failure<Q::Error>> {

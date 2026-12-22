@@ -83,7 +83,7 @@ relations; the semantic solver libraries retain theory and answer-set meaning.
 | Build finite formulas and check membership | `zetesis_ferraris::{Theory, FormulaParts, NodeView, Interpretation, check}` | [Finite reducts](reducts.md) |
 | Reuse original truth or a frozen reduct | `EvaluationWorkspace`, `FormulaEvaluation`, `FrozenReduct` | [Finite reducts](reducts.md) |
 | Use checked formula specializations | `zetesis_ferraris::{PositivePlan, StratifiedPlan, TightPlan, TightWorkspace}` | [Formula plans](sessions.md#formula-membership-plans) |
-| Cover and narrow candidate regions | `zetesis_algebra::{region::Region, walk::Walk}`, `zetesis_ferraris::{Narrower, producers}` | [Exact execution](../architecture/execution.md) |
+| Cover and narrow candidate regions | `zetesis_algebra::{partial_interpretation::PartialInterpretation, walk::Walk}`, `zetesis_ferraris::{Narrower, producers}` | [Exact execution](../architecture/execution.md) |
 | Share packed word operations | `zetesis_algebra::words` | [Exact execution](../architecture/execution.md) |
 | Share parallel frontier protocols | `zetesis_algebra::walk::frontier::Frontier` | [Parallel walks](https://github.com/GregoryGelfond/zetesis/blob/main/crates/zetesis-stable/README.md#walking-the-tree-with-several-workers) |
 | Enumerate formula answers and complete reduct queries | `zetesis_stable::{StableModels, check, CompletionExecutor}` | [Sessions](sessions.md) |
@@ -142,7 +142,7 @@ replace the reduct check or change the available execution backends.
 | Former owner | Current owner |
 | --- | --- |
 | `zetesis_cpu::{Cancellation, Stop, Meter, Metered, poll_due}` | Same names in `zetesis_algebra` |
-| `zetesis_cpu::regions::{Region, Narrowing}` | `zetesis_algebra::region::{Region, Narrowing}` |
+| `zetesis_cpu::regions::{Region, Narrowing}` | `zetesis_algebra::partial_interpretation::{PartialInterpretation, Narrowing}` |
 | `zetesis_cpu::regions::{Traversal, Counting, Visit, RegionStatistics}` | `zetesis_algebra::walk::{Walk, Visit, RegionStatistics}`; `Counting` is removed, and a walk splits every open region |
 | `zetesis_core::packed` | `zetesis_algebra::words` |
 | `zetesis_cpu::table` | `zetesis_core::table` |
@@ -190,8 +190,8 @@ frozen execution borrows only the common scratch and cannot read learned rows.
 
 ### Region intervals and walk entries
 
-`Region` contains the atom universe and its held/cut masks. Equality compares
-that interval; selection policy is carried by `region::Entry<S>`, with the
+`PartialInterpretation` contains the atom universe and its held/cut masks. Equality compares
+that interval; selection policy is carried by `partial_interpretation::Entry<S>`, with the
 caller's lineage state. `Entry::prefer` records an open atom, `split_atom`
 rechecks it after narrowing, and `split_with` clears it in both children.
 

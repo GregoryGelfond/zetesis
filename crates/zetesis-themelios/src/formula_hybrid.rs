@@ -16,7 +16,7 @@ use std::{
 };
 use themelios_base::source::Source;
 use themelios_program::program::{DefaultNegation, Program};
-use zetesis_algebra::{Cancellation, Stop, region::Region};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::PartialInterpretation};
 use zetesis_core::{AtomCatalog, AtomIndexError, AtomLookup, CatalogIndex, Model};
 use zetesis_ferraris::Theory;
 
@@ -821,7 +821,7 @@ impl<'a> PreparedConstraints<'a> {
     fn selection<'check>(
         &'check self,
         rule_index: usize,
-        region: &'check Region,
+        region: &'check PartialInterpretation,
     ) -> Selection<'check, 'a> {
         Selection {
             rows: self.rows.as_ref().expect("prepared before region scan"),
@@ -1025,7 +1025,7 @@ impl<'a> PreparedConstraints<'a> {
 #[derive(Clone, Copy)]
 enum Candidate<'a> {
     Model(&'a Model),
-    Region(&'a Theory, &'a Region),
+    PartialInterpretation(&'a Theory, &'a PartialInterpretation),
 }
 
 impl ConstraintChecker<'_> {
@@ -1072,7 +1072,7 @@ impl ConstraintChecker<'_> {
     ///
     /// The supplied theory must be this owner's exact core, and the region must
     /// span its dense catalog. These checks authenticate the coordinate convention,
-    /// not the provenance of a raw `Region`. No region or candidate is mutated.
+    /// not the provenance of a raw `PartialInterpretation`. No region or candidate is mutated.
     /// Never use this operation to read a candidate's frozen reduct.
     ///
     /// First use borrows the core's typed catalog index and source-row
@@ -1090,14 +1090,17 @@ impl ConstraintChecker<'_> {
     pub fn check_region(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<ConstraintRegionVerdict, ConstraintCheckFailure> {
-        self.examine(Candidate::Region(theory, region), cancellation)
-            .map(|location| match location {
-                Some(site) => ConstraintRegionVerdict::Refuted { site },
-                None => ConstraintRegionVerdict::NotRefuted,
-            })
+        self.examine(
+            Candidate::PartialInterpretation(theory, region),
+            cancellation,
+        )
+        .map(|location| match location {
+            Some(site) => ConstraintRegionVerdict::Refuted { site },
+            None => ConstraintRegionVerdict::NotRefuted,
+        })
     }
 
     fn authenticate(&self, candidate: Candidate<'_>) -> Result<(), ConstraintCheckCause> {
@@ -1107,7 +1110,7 @@ impl ConstraintChecker<'_> {
                     return Err(ConstraintCheckCause::WrongProgram);
                 }
             }
-            Candidate::Region(theory, region) => {
+            Candidate::PartialInterpretation(theory, region) => {
                 if !theory.same_instance(self.owner.core_theory()) {
                     return Err(ConstraintCheckCause::WrongProgram);
                 }
@@ -1202,10 +1205,10 @@ impl ConstraintChecker<'_> {
         };
         let constraints = prepared.source;
         for (rule_index, rule) in constraints.rules.iter().enumerate() {
-            if matches!(candidate, Candidate::Region(..)) {
+            if matches!(candidate, Candidate::PartialInterpretation(..)) {
                 prepared.prepare_predicates(rule_index, counters)?;
             }
-            if let Candidate::Region(_, region) = candidate
+            if let Candidate::PartialInterpretation(_, region) = candidate
                 && !prepared.selection(rule_index, region).possible(
                     rule,
                     &prepared.completed,
@@ -1226,7 +1229,7 @@ impl ConstraintChecker<'_> {
                     };
                     &model_selection
                 }
-                Candidate::Region(_, region) => {
+                Candidate::PartialInterpretation(_, region) => {
                     region_selection = prepared.selection(rule_index, region);
                     &region_selection
                 }
@@ -1309,7 +1312,7 @@ fn body(
     } = context;
     // Positive source evidence is local to this exact body and immutable
     // region. A final model always authenticates its own selected atoms.
-    let positives = matches!(candidate, Candidate::Region(..))
+    let positives = matches!(candidate, Candidate::PartialInterpretation(..))
         && positives.is_some_and(|proof| proof.covers(literals));
     let mut view = None;
     for (occurrence, literal) in literals.iter().enumerate() {
@@ -1345,7 +1348,7 @@ fn body(
                     DefaultNegation::None | DefaultNegation::NotNot => present,
                 }
             }
-            Candidate::Region(_, region) => {
+            Candidate::PartialInterpretation(_, region) => {
                 let row = if let Some(prepared) =
                     predicates.and_then(|prepared| prepared.at(literals, occurrence))
                 {
@@ -1427,7 +1430,7 @@ mod tests {
             checker
                 .consequence_region(
                     owner.core_theory(),
-                    &zetesis_algebra::region::Region::all_open(1),
+                    &zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(1),
                     &zetesis_algebra::Cancellation::default(),
                     crate::ConstraintRegionPass::First,
                 )
@@ -1442,7 +1445,9 @@ mod tests {
         let mut checker = owner
             .checker(crate::ConstraintCheckLimits::default())
             .unwrap();
-        let region = zetesis_algebra::region::Region::all_open(owner.atom_catalog().atoms().len());
+        let region = zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(
+            owner.atom_catalog().atoms().len(),
+        );
         for _ in 0..2 {
             assert_eq!(
                 checker

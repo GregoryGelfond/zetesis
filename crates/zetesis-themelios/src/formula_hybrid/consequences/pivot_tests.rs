@@ -4,9 +4,12 @@ use crate::formula_support::testing::budget;
 use crate::formula_support::{Computation, PreparedRule};
 use crate::{ConstraintCheckLimits, FormulaLimits};
 
-fn candidate(source: &str, other_held: Option<bool>) -> (crate::HybridFormula, Region) {
+fn candidate(
+    source: &str,
+    other_held: Option<bool>,
+) -> (crate::HybridFormula, PartialInterpretation) {
     let owner = crate::test_support::hybrid(source);
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() != "p" {
             match other_held {
@@ -53,7 +56,7 @@ fn with_pivot_rows(
         &RuleIr,
         &Binding<'_>,
         &PositiveRows<'_>,
-        &Region,
+        &PartialInterpretation,
         AtomLookup<'_, '_>,
         &Computation<'_, '_>,
         &FormulaLimits,

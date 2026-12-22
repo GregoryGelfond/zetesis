@@ -72,7 +72,7 @@ fn early_rows_preserve_every_answer_in_all_partial_regions() {
     let mut forced = 0;
     let mut excluded = 0;
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::all_open(5);
         for atom in 0..5 {
             match code % 3 {
                 1 => assert!(initial.cut(atom)),
@@ -195,7 +195,7 @@ fn separate_cycles() -> Program {
 #[test]
 fn a_later_held_head_has_capture_priority() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
+    let mut original = PartialInterpretation::all_open(66);
     assert!(original.hold(64));
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
@@ -210,7 +210,7 @@ fn a_later_held_head_has_capture_priority() {
 #[test]
 fn one_completed_pass_captures_at_most_one_open_component() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
+    let mut original = PartialInterpretation::all_open(66);
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
@@ -226,7 +226,7 @@ fn one_completed_pass_captures_at_most_one_open_component() {
 #[test]
 fn unfinished_optional_discovery_keeps_the_original_cuts() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
+    let mut original = PartialInterpretation::all_open(66);
     let mut scratch = NarrowingScratch::default();
     scratch.learning.explanations.prepare(&program.owner);
     scratch.learning.explanations.remaining = 1;

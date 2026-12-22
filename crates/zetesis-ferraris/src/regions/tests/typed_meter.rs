@@ -6,7 +6,7 @@ use crate::regions::ledger::Literals;
 use crate::test_support::{learning, theory};
 use crate::{
     ChoiceHeads, GeneratorOrder, GeneratorOrderError, LearningStore, Narrower, NarrowingScratch,
-    Node, OriginalSubject, Region, RegionLimits,
+    Node, OriginalSubject, PartialInterpretation, RegionLimits,
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -77,7 +77,7 @@ fn exhausted(granted: u64) -> Failure<AccountError> {
 fn narrowing_retains_owned_refusal_and_prefix_state() {
     let theory = super::implication_chain(40);
     let index = Narrower::new(&theory);
-    let mut expected = Region::all_open(40);
+    let mut expected = PartialInterpretation::all_open(40);
     let local = index.narrow_known(
         OriginalSubject::new(&theory, None),
         &mut expected,
@@ -87,7 +87,7 @@ fn narrowing_retains_owned_refusal_and_prefix_state() {
         &Cancellation::default(),
     );
     assert_eq!(local.result, Err(Stop::WorkLimit));
-    let mut actual = Region::all_open(40);
+    let mut actual = PartialInterpretation::all_open(40);
     let mut account = Account::new(3);
     let attempt = index.narrow_known_reserved(
         OriginalSubject::new(&theory, None),
@@ -107,7 +107,7 @@ fn narrowing_retains_owned_refusal_and_prefix_state() {
 fn reused_preference_meter_reports_each_attempt_delta() {
     let theory = theory(3, vec![], vec![]);
     let index = Narrower::new(&theory);
-    let region = Region::all_open(3);
+    let region = PartialInterpretation::all_open(3);
     let mut account = Account::new(1000);
     let mut meter = Meter::reserved(&mut account);
     meter.tick().unwrap();
@@ -138,7 +138,7 @@ fn initial_control_refunds_without_charging_an_attempt() {
     cancellation.cancel();
     let attempt = index.knowledge().preferred_atom_reserved(
         &index,
-        &Region::all_open(1),
+        &PartialInterpretation::all_open(1),
         &ChoiceHeads::default(),
         &cancellation,
         &mut meter,
@@ -229,7 +229,7 @@ fn frozen_probe_propagation_retains_the_owned_quota_error() {
     let mut account = Account::new(3);
     let attempt = index.propagate_frozen_known_reserved(
         subject,
-        &mut Region::all_open(4),
+        &mut PartialInterpretation::all_open(4),
         &mut index.frozen_knowledge(),
         &mut NarrowingScratch::default(),
         &Cancellation::default(),
@@ -248,7 +248,7 @@ fn specialized_narrowing_keeps_owned_quota_refusals_and_refunds_prior_grants() {
         vec![Node::atom(0), Node::atom(1), Node::or_pair([0, 1])],
         vec![2],
     );
-    let region = Region::all_open(2);
+    let region = PartialInterpretation::all_open(2);
     for policy in ["enumerate=2", "learn=2,conflicts=1000", "probe=2"] {
         let policy = crate::SmallPolicy::parse(policy);
         let mut scratch = NarrowingScratch::default();
@@ -289,7 +289,7 @@ fn specialized_narrowing_keeps_owned_quota_refusals_and_refunds_prior_grants() {
 fn adaptive_refutation_notice_uses_the_existing_account_per_decision_word() {
     let mut scratch = NarrowingScratch::default();
     scratch.set_small_policy(crate::SmallPolicy::parse("adapt=2"));
-    let region = Region::all_open(65);
+    let region = PartialInterpretation::all_open(65);
     let cancellation = Cancellation::default();
     let mut account = Account::new(1);
     let attempt =
@@ -307,7 +307,7 @@ fn adaptive_refutation_notice_uses_the_existing_account_per_decision_word() {
 
 #[test]
 fn steering_conduits_preserve_the_owned_quota_refusal() {
-    let region = Region::all_open(65);
+    let region = PartialInterpretation::all_open(65);
     let cancellation = Cancellation::default();
     for guide in [false, true] {
         let mut scratch = NarrowingScratch::default();

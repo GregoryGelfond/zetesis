@@ -6,7 +6,9 @@ use super::super::super::{
 };
 use super::super::budget::TypedRefusal;
 use super::{contains, fixture};
-use crate::{EvaluationLimits, EvaluationWorkspace, Region, Theory, test_support::world};
+use crate::{
+    EvaluationLimits, EvaluationWorkspace, PartialInterpretation, Theory, test_support::world,
+};
 use zetesis_algebra::{Cancellation, Failure, Meter, Stop};
 
 const SKIP: Policy = Policy {
@@ -68,7 +70,7 @@ fn exact<E>(attempt: &PreparationAttempt<E>) {
     assert!(attempt.peak_bytes >= attempt.images.peak_bytes);
 }
 
-fn shape(prepared: &RootPreparation) -> (bool, Option<&Region>) {
+fn shape(prepared: &RootPreparation) -> (bool, Option<&PartialInterpretation>) {
     (prepared.root_refuted(), prepared.seeded_root.as_ref())
 }
 
@@ -293,7 +295,7 @@ fn root_image_memory_ceiling_is_inclusive_and_preserves_transaction_on_decline()
 struct ImageAttempt {
     result: Result<Option<RootPreparation>, PreparationError<Failure<Stop>>>,
     statistics: super::super::super::RootImageStatistics,
-    before: Option<Region>,
+    before: Option<PartialInterpretation>,
 }
 
 /// Isolate the image byte ceiling from earlier preparation's larger scratch.

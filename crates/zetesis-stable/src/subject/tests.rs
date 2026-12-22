@@ -26,7 +26,7 @@ impl Subject<AnswerSetsSought> for Script<'_> {
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         _knowledge: &mut (),
         _scratch: &mut NarrowingScratch,
         pass: Pass,
@@ -61,7 +61,7 @@ impl Subject<AnswerSetsSought> for Script<'_> {
 
 struct Observation {
     result: Result<Narrowing, Incomplete>,
-    region: Region,
+    region: PartialInterpretation,
     counts: RegionCounts,
     trace: Vec<(usize, Pass)>,
     search: SearchStatistics,
@@ -109,7 +109,7 @@ fn run_optional(
             })
         })
         .collect();
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     let result = joint(
         eager,
         &mut late,

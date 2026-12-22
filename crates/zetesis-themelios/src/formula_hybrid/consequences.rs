@@ -27,7 +27,7 @@ use crate::formula_ir::LiteralIr;
 use crate::formula_support::{Context, Counters, GroundingWork, PositiveRows};
 use crate::{FormulaFailure, ProgramSite};
 use themelios_program::program::DefaultNegation;
-use zetesis_algebra::{Cancellation, region::Region};
+use zetesis_algebra::{Cancellation, partial_interpretation::PartialInterpretation};
 use zetesis_core::AtomLookup;
 use zetesis_ferraris::Theory;
 
@@ -114,7 +114,7 @@ impl ConstraintChecker<'_> {
     pub fn consequence_region(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: ConstraintRegionPass,
     ) -> Result<ConstraintConsequence, ConstraintCheckFailure> {
@@ -136,7 +136,7 @@ impl ConstraintChecker<'_> {
         }
         let start = self.prepare_pass(cancellation);
         let result = self
-            .authenticate(Candidate::Region(theory, region))
+            .authenticate(Candidate::PartialInterpretation(theory, region))
             .and_then(|()| {
                 self.accounting.controlled::<_, ConstraintCheckCause>(
                     Some(cancellation),
@@ -171,7 +171,7 @@ fn scan(
     prepared: Option<&mut PreparedConstraints<'_>>,
     budget: &mut Budget,
     counters: &mut Counters,
-    region: &Region,
+    region: &PartialInterpretation,
 ) -> Result<ConstraintConsequence, FormulaFailure> {
     let Some(prepared) = prepared else {
         return Ok(ConstraintConsequence::NoConsequence);
@@ -212,7 +212,7 @@ fn scan_rule(
     prepared: &mut PreparedConstraints<'_>,
     budget: &mut Budget,
     counters: &mut Counters,
-    region: &Region,
+    region: &PartialInterpretation,
     rule_index: usize,
     visit: impl FnMut(
         ConstraintConsequence,
@@ -228,7 +228,7 @@ fn scan_selected_rule(
     prepared: &mut PreparedConstraints<'_>,
     budget: &mut Budget,
     counters: &mut Counters,
-    region: &Region,
+    region: &PartialInterpretation,
     rule_index: usize,
     delta: Option<&[usize]>,
     mut visit: impl FnMut(
@@ -333,7 +333,7 @@ fn scan_anchors(
     prepared: &mut PreparedConstraints<'_>,
     budget: &mut Budget,
     counters: &mut Counters,
-    region: &Region,
+    region: &PartialInterpretation,
     rule_index: usize,
     delta: (ConsequenceMode, usize, &[usize]),
     visit: &mut impl FnMut(
@@ -405,7 +405,7 @@ fn scan_mode(
     prepared: &mut PreparedConstraints<'_>,
     budget: &mut Budget,
     counters: &mut Counters,
-    region: &Region,
+    region: &PartialInterpretation,
     rule_index: usize,
     query: Query<'_>,
     visit: &mut impl FnMut(
@@ -498,7 +498,7 @@ fn body(
     literals: &[LiteralIr],
     binding: &Binding<'_>,
     positives: Option<&PositiveRows<'_>>,
-    region: &Region,
+    region: &PartialInterpretation,
     index: AtomLookup<'_, '_>,
     predicates: Option<&super::RulePredicates<'_>>,
     context: Context<'_, &crate::formula_support::Computation<'_, '_>>,

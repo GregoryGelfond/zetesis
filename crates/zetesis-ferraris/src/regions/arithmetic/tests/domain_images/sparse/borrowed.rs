@@ -4,8 +4,8 @@
 mod tests;
 
 use super::{
-    Attempt, Budget, BudgetError, Cancellation, Limits, Meter, Region, Stop, Storage, Theory,
-    copy_region, kernel, prepare,
+    Attempt, Budget, BudgetError, Cancellation, Limits, Meter, PartialInterpretation, Stop,
+    Storage, Theory, copy_region, kernel, prepare,
 };
 use crate::regions::arithmetic::uniform::BoundSide;
 use crate::{CardinalitySystem, ParitySystem, RootPreparation};
@@ -15,7 +15,7 @@ use crate::{CardinalitySystem, ParitySystem, RootPreparation};
 pub(super) fn run(
     owner: &Theory,
     prepared: &RootPreparation,
-    input: &Region,
+    input: &PartialInterpretation,
     limits: Limits,
     cancellation: &Cancellation,
 ) -> Attempt {
@@ -81,7 +81,7 @@ pub(super) fn run(
 fn identity(
     owner: &Theory,
     prepared: &RootPreparation,
-    input: &Region,
+    input: &PartialInterpretation,
     budget: &mut Budget<'_, '_>,
 ) -> Result<(), BudgetError> {
     budget.charge(1)?;

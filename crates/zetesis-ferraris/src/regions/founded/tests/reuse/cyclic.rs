@@ -120,7 +120,7 @@ fn acyclic_bridges_delay_cuts_without_changing_the_fixed_point() {
     );
     assert_eq!(&*global.common.founded.atoms, [0]);
     let global_before = global.common.founded.passes;
-    let mut left = Region::all_open(5);
+    let mut left = PartialInterpretation::all_open(5);
     let mut right = left.clone();
     let mut left_scratch = NarrowingScratch::default();
     let left_result = program
@@ -147,7 +147,7 @@ fn every_partial_region_matches_global_saturation() {
         let program = Program::new(owner);
         let atoms = program.owner.atom_count();
         for encoded in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
-            let mut left = Region::all_open(atoms);
+            let mut left = PartialInterpretation::all_open(atoms);
             let mut decisions = encoded;
             for atom in 0..atoms {
                 match decisions % 3 {
@@ -185,7 +185,7 @@ fn family(program: &Program, global: bool) -> BTreeSet<usize> {
         NarrowingScratch::default()
     };
     let mut pending = vec![(
-        Region::all_open(program.owner.atom_count()),
+        PartialInterpretation::all_open(program.owner.atom_count()),
         program.index.knowledge(),
     )];
     let mut candidates = BTreeSet::new();

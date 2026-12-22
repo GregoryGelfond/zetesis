@@ -47,7 +47,7 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
             assert_eq!(closure.known.never.contains(condition), !truth);
             assert!(closure.lists.nodes.contains(&(condition, truth)));
         }
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         let mut knowledge = index.knowledge();
         assert_ne!(
             close(&theory, &index, &mut region, &mut knowledge, &mut scratch).0,
@@ -70,7 +70,7 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
 fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
     let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 10)], [17, 18]);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -92,7 +92,7 @@ fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
     // force a choice merely because only one coefficient fits its width.
     let theory = interval(2, &[(0, 2), (1, 3)], [2, 4]);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert_ne!(
         close(
             &theory,
@@ -115,7 +115,7 @@ fn wide_intervals_skip_complement_storage() {
         [17, 22],
     );
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(8);
+    let mut region = PartialInterpretation::all_open(8);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -196,7 +196,7 @@ fn correlated_forced_conditions_return_through_the_boolean_queues() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(2),
+            &mut PartialInterpretation::all_open(2),
             &mut index.knowledge(),
             &mut scratch
         )
@@ -263,7 +263,7 @@ fn inherited_enumeration_matches_independent_complete_families() {
                         == target
                 })
                 .collect();
-            let mut pending = vec![(Region::all_open(atoms), index.knowledge())];
+            let mut pending = vec![(PartialInterpretation::all_open(atoms), index.knowledge())];
             let mut scratch = NarrowingScratch::default();
             let mut actual = Vec::new();
             while let Some((mut region, mut knowledge)) = pending.pop() {
@@ -309,7 +309,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
     let completed = close(
         &theory,
         &index,
-        &mut Region::all_open(3),
+        &mut PartialInterpretation::all_open(3),
         &mut index.knowledge(),
         &mut scratch,
     );
@@ -319,7 +319,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
         for limit in 0..completed.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut Region::all_open(3),
+                &mut PartialInterpretation::all_open(3),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -330,7 +330,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
             ));
             assert_eq!(attempt.result, Err(failure));
             assert_eq!(attempt.statistics.work, limit);
-            let mut region = Region::all_open(3);
+            let mut region = PartialInterpretation::all_open(3);
             let retried = close(
                 &theory,
                 &index,
@@ -381,7 +381,7 @@ fn suffix_storage_is_metered_and_does_not_cross_owners_or_siblings() {
     for target in [15, 16, 15] {
         let theory = interval(3, &[(0, 6), (1, 10), (2, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         assert_ne!(
             close(
                 &theory,

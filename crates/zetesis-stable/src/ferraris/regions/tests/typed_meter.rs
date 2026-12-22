@@ -51,7 +51,10 @@ impl Quota for RefuseAfter {
     }
 }
 
-fn refused_narrowing(permits: u64, error: Incomplete) -> (NarrowingAttempt<Incomplete>, Region) {
+fn refused_narrowing(
+    permits: u64,
+    error: Incomplete,
+) -> (NarrowingAttempt<Incomplete>, PartialInterpretation) {
     let theory = positive();
     let narrower = Narrower::new(&theory);
     let cancellation = Cancellation::default();
@@ -64,7 +67,7 @@ fn refused_narrowing(permits: u64, error: Incomplete) -> (NarrowingAttempt<Incom
         cancellation: &cancellation,
         statistics: SearchStatistics::default(),
     };
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let attempt = BudgetQuota::narrow(&mut budget, |cancellation, meter| {
         narrower.narrow_known_reserved(
             OriginalSubject::new(&theory, None),

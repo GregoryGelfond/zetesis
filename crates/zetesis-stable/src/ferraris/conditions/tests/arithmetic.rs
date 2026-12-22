@@ -1,7 +1,7 @@
 //! Original arithmetic snapshots have one lazy owner and one charged copy.
 
 use super::*;
-use zetesis_algebra::{Failure, Meter, Stop, region::SubjectStep};
+use zetesis_algebra::{Failure, Meter, Stop, partial_interpretation::SubjectStep};
 use zetesis_ferraris::{NarrowingScratch, PreparationLimits, RootPreparation};
 
 /// Exactly one of two atoms, expressed by its two original constraints.
@@ -39,7 +39,7 @@ fn prepared() -> (Theory, RootPreparation) {
 }
 
 fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let mut scratch = NarrowingScratch::default();
     let cancellation = Cancellation::default();
     assert_eq!(
@@ -141,7 +141,7 @@ fn changing_a_bound_preserves_original_arithmetic_slots() {
             knowledge.cardinality.as_ref().unwrap().retained_bytes(),
         )
     );
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert!(region.hold(0));
     let attempt = prepared.parity().inspect_reserved(
         &mut region,
@@ -173,7 +173,7 @@ fn metered_copy_preserves_recycled_formula_storage() {
     assert_ne!(target.entries.as_ptr(), source.entries.as_ptr());
     assert_eq!(target.bound_generation, source.bound_generation);
     assert_eq!(target.allocated_bytes(), source.allocated_bytes());
-    let mut child = Region::all_open(2);
+    let mut child = PartialInterpretation::all_open(2);
     assert!(child.hold(0));
     assert_eq!(
         prepared
@@ -188,7 +188,7 @@ fn metered_copy_preserves_recycled_formula_storage() {
             .result,
         Ok(SubjectStep::Changed)
     );
-    let mut sibling = Region::all_open(2);
+    let mut sibling = PartialInterpretation::all_open(2);
     assert!(sibling.cut(0));
     assert_eq!(
         prepared

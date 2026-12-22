@@ -12,7 +12,7 @@ fn retained_roots_remain_live_across_submissions_and_lookahead() {
     let per_root = 2048;
     let device = available - per_root + 1;
     assert!(rows.remaining(ceiling, pending, device).is_ok());
-    rows.projected(Region::all_open(8192))
+    rows.projected(PartialInterpretation::all_open(8192))
         .unwrap_or_else(|_| panic!("expected admitted regional operation"));
     assert!(matches!(
         rows.remaining(ceiling, pending, device),
@@ -46,7 +46,7 @@ fn terminal_slots_keep_the_next_submissions_full_allowance() {
             .unwrap_or_else(|_| panic!("expected admitted regional operation")),
         initial
     );
-    rows.projected(Region::all_open(1))
+    rows.projected(PartialInterpretation::all_open(1))
         .unwrap_or_else(|_| panic!("expected admitted regional operation"));
     assert_eq!(rows.regional.as_ref().unwrap().roots[0].0, 1);
     assert_eq!(&rows.regional.as_ref().unwrap().authorized[..], &[2]);
@@ -95,7 +95,7 @@ fn full_subset_roots_compose_into_the_same_complete_disjunctive_family() {
             // The full subset box is a sound over-approximation for each exact
             // candidate. This isolates the product's authority/slot composition.
             for candidate in view.candidates() {
-                let mut root = Region::all_open(2);
+                let mut root = PartialInterpretation::all_open(2);
                 for atom in 0..2 {
                     if !candidate.contains(atom) {
                         assert!(root.cut(atom));

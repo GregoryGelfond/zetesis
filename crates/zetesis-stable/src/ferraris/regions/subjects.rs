@@ -16,7 +16,7 @@ use crate::constraint_refutation::Check;
 use crate::streamed_constraints::ConstraintConsequence;
 use crate::subject::{Pass, Subject, SubjectAttempt, SubjectContext, SubjectStep};
 use crate::{Cancellation, Incomplete, RegionCounts};
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
 /// Checked arithmetic for the original root. Candidate-region inspections
 /// have a separate cost and are disabled in the release configuration.
@@ -76,7 +76,7 @@ impl Subject<AnswerSetsSought> for CandidateSubject<'_, '_, '_, '_> {
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Self::Knowledge,
         scratch: &mut NarrowingScratch,
         _pass: Pass,
@@ -250,7 +250,7 @@ pub(in crate::ferraris) fn copy_knowledge<Q: Quota>(
 fn streamed<Q: Quota>(
     theory: &Theory,
     check: &mut Check<'_, '_>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     pass: &mut Pass,
     context: &mut SubjectContext<'_, '_, Q>,
 ) -> SubjectAttempt {
@@ -330,7 +330,7 @@ impl Subject<Countermodels> for CountermodelSubject<'_> {
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Self::Knowledge,
         scratch: &mut NarrowingScratch,
         _pass: Pass,

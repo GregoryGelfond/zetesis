@@ -1,13 +1,13 @@
 use super::*;
 
-fn prepared(region: &Region) -> Snapshot {
+fn prepared(region: &PartialInterpretation) -> Snapshot {
     let mut snapshot = Snapshot::default();
     let mut work = Meter::local(u64::MAX);
     snapshot.prepare(region.mask_words(), &mut work).unwrap();
     snapshot
 }
 
-fn saved(region: &Region) -> Snapshot {
+fn saved(region: &PartialInterpretation) -> Snapshot {
     let mut snapshot = prepared(region);
     snapshot
         .publish(region, &mut Meter::local(u64::MAX))
@@ -17,7 +17,7 @@ fn saved(region: &Region) -> Snapshot {
 
 #[test]
 fn a_snapshot_preserves_both_polarities_across_a_word_boundary() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     assert!(region.hold(63));
     assert!(region.cut(64));
     let snapshot = saved(&region);
@@ -27,7 +27,7 @@ fn a_snapshot_preserves_both_polarities_across_a_word_boundary() {
 
 #[test]
 fn ancestry_accepts_only_preserved_decision_polarities() {
-    let mut parent = Region::all_open(65);
+    let mut parent = PartialInterpretation::all_open(65);
     assert!(parent.hold(0));
     assert!(parent.cut(64));
     let snapshot = saved(&parent);
@@ -37,7 +37,7 @@ fn ancestry_accepts_only_preserved_decision_polarities() {
         snapshot.is_ancestor(&child, &mut Meter::local(u64::MAX)),
         Ok(true)
     );
-    let mut reversed = Region::all_open(65);
+    let mut reversed = PartialInterpretation::all_open(65);
     assert!(reversed.cut(0));
     assert!(reversed.cut(64));
     assert_eq!(
@@ -45,7 +45,10 @@ fn ancestry_accepts_only_preserved_decision_polarities() {
         Ok(false)
     );
     assert_eq!(
-        snapshot.is_ancestor(&Region::all_open(65), &mut Meter::local(u64::MAX)),
+        snapshot.is_ancestor(
+            &PartialInterpretation::all_open(65),
+            &mut Meter::local(u64::MAX)
+        ),
         Ok(false)
     );
 }
@@ -56,7 +59,7 @@ fn a_fresh_snapshot_still_checks_the_declared_atom_universe() {
     let mut work = Meter::local(u64::MAX);
     // Both use one physical word; comparing word lengths alone is insufficient.
     assert_eq!(
-        snapshot.validate(&Region::all_open(2), 1, &mut work),
+        snapshot.validate(&PartialInterpretation::all_open(2), 1, &mut work),
         Err(Failure::Stopped(Stop::InvalidProgram))
     );
     assert_eq!(work.charged(), 1);
@@ -64,18 +67,22 @@ fn a_fresh_snapshot_still_checks_the_declared_atom_universe() {
 
 #[test]
 fn detected_bad_lineage_is_a_stop_not_a_refutation() {
-    let mut parent = Region::all_open(1);
+    let mut parent = PartialInterpretation::all_open(1);
     assert!(parent.hold(0));
     let snapshot = saved(&parent);
     assert_eq!(
-        snapshot.validate(&Region::all_open(1), 1, &mut Meter::local(u64::MAX)),
+        snapshot.validate(
+            &PartialInterpretation::all_open(1),
+            1,
+            &mut Meter::local(u64::MAX)
+        ),
         Err(Failure::Stopped(Stop::InvalidProgram))
     );
 }
 
 #[test]
 fn publication_is_complete_only_after_the_final_flag_admission() {
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     assert!(region.hold(64));
     assert!(region.cut(0));
     for limit in 0..=5 {
@@ -99,7 +106,7 @@ fn publication_is_complete_only_after_the_final_flag_admission() {
 
 #[test]
 fn the_empty_universe_publishes_without_a_mask_allocation() {
-    let region = Region::all_open(0);
+    let region = PartialInterpretation::all_open(0);
     let mut snapshot = prepared(&region);
     let mut work = Meter::local(1);
     snapshot.publish(&region, &mut work).unwrap();
@@ -111,7 +118,7 @@ fn the_empty_universe_publishes_without_a_mask_allocation() {
 
 #[test]
 fn first_inspection_selects_every_row_in_ordinal_order() {
-    let region = Region::all_open(0);
+    let region = PartialInterpretation::all_open(0);
     let index = Index {
         words: Words::default(),
         row_words: 4,
@@ -128,7 +135,7 @@ fn first_inspection_selects_every_row_in_ordinal_order() {
 
 #[test]
 fn a_short_logical_column_keeps_the_padded_index_stride() {
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let index = Index {
         words: Words::new(vec![1, 0, 3, 0, 6, 0, 4, 0]),
         row_words: 2,
@@ -154,7 +161,7 @@ fn a_short_logical_column_keeps_the_padded_index_stride() {
 
 #[test]
 fn a_three_word_column_uses_its_four_word_physical_stride() {
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     // This is an index-layout fixture, not a claim of parity rank 129 on two atoms.
     let index = Index {
         words: Words::new(vec![1, 0, 0, 0, 0, 0, 1, 0]),
@@ -173,7 +180,7 @@ fn a_three_word_column_uses_its_four_word_physical_stride() {
 
 #[test]
 fn saving_the_input_leaves_batch_decisions_as_next_pass_triggers() {
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let index = Index {
         words: Words::new(vec![1, 0, 2, 0]),
         row_words: 2,
@@ -199,7 +206,7 @@ fn saving_the_input_leaves_batch_decisions_as_next_pass_triggers() {
 
 #[test]
 fn metered_snapshot_copy_reuses_capacity_without_aliasing() {
-    let mut region = Region::all_open(1);
+    let mut region = PartialInterpretation::all_open(1);
     assert!(region.hold(0));
     let source = saved(&region);
     let mut target = prepared(&region);
@@ -218,7 +225,7 @@ fn metered_snapshot_copy_reuses_capacity_without_aliasing() {
 
 #[test]
 fn refused_selection_preserves_knowledge_and_reusable_scratch() {
-    let parent = Region::all_open(2);
+    let parent = PartialInterpretation::all_open(2);
     let mut child = parent.clone();
     assert!(child.cut(1));
     let index = Index {
@@ -257,7 +264,7 @@ fn refused_selection_preserves_knowledge_and_reusable_scratch() {
 #[test]
 fn ancestry_admits_exactly_the_performed_prefix() {
     for atoms in [0_usize, 1, 65, 129] {
-        let region = Region::all_open(atoms);
+        let region = PartialInterpretation::all_open(atoms);
         let snapshot = saved(&region);
         let needed = 4 + 6 * u64::try_from(atoms.div_ceil(64)).unwrap();
         for limit in 0..=needed {
@@ -286,14 +293,14 @@ fn bad_lineage_stops_at_its_first_missing_word() {
         (false, 0, 16),
         (false, 128, 22),
     ] {
-        let mut prior = Region::all_open(129);
+        let mut prior = PartialInterpretation::all_open(129);
         assert!(if held {
             prior.hold(atom)
         } else {
             prior.cut(atom)
         });
         let snapshot = saved(&prior);
-        let current = Region::all_open(129);
+        let current = PartialInterpretation::all_open(129);
         for limit in 0..=needed {
             let mut work = Meter::local(limit);
             assert_eq!(

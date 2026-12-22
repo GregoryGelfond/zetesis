@@ -4,7 +4,7 @@
 use zetesis_algebra::{Cancellation, Failure, Meter, Quota, Stop};
 use zetesis_ferraris::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower,
-    NarrowingAttempt, Node, Region, RegionLimits, Theory, producers,
+    NarrowingAttempt, Node, PartialInterpretation, RegionLimits, Theory, producers,
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -82,8 +82,8 @@ fn run(
     frozen: Option<&[bool]>,
     cancellation: &Cancellation,
     charge: impl FnMut() -> Result<(), Refusal>,
-) -> (NarrowingAttempt<Failure<Refusal>>, Region) {
-    let mut region = Region::all_open(theory.atom_count());
+) -> (NarrowingAttempt<Failure<Refusal>>, PartialInterpretation) {
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut quota = PerRead { charge };
     let mut meter = Meter::reserved(&mut quota);
     let attempt = if let Some(truth) = frozen {
@@ -128,7 +128,7 @@ fn metered_narrowing_matches_local_wrappers() {
             permits += 1;
             Ok(())
         });
-        let mut local_region = Region::all_open(theory.atom_count());
+        let mut local_region = PartialInterpretation::all_open(theory.atom_count());
         let local = if let Some(mask) = frozen {
             let mut knowledge = narrower.frozen_knowledge();
             narrower.narrow_frozen_known(

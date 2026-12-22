@@ -83,10 +83,10 @@ fn compact(knowledge: &mut Knowledge) -> &mut Known<u16> {
 /// Delaying just this bridge closes the same fixed all-open region with its
 /// explicitly required subset of row bounds. The test then invokes the actual
 /// bridge kernel and drains its pending events, rather than inventing sums.
-fn delayed(theory: &Theory, index: &Narrower) -> (Region, Knowledge) {
+fn delayed(theory: &Theory, index: &Narrower) -> (PartialInterpretation, Knowledge) {
     let mut without = index.clone();
     without.thresholds.connectives = None;
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut known = without.knowledge();
     let result = close(
         theory,

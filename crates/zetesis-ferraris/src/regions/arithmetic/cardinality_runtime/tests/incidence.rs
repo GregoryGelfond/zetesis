@@ -83,7 +83,7 @@ fn padded_incidence_columns_reach_every_occurrence() {
         let rows = pair_count * 3;
         assert_eq!(index.rows, rows);
         assert_eq!(index.row_words, rows.div_ceil(128) * 2);
-        let mut input = Region::all_open(3);
+        let mut input = PartialInterpretation::all_open(3);
         let mut known = system.knowledge();
         assert_eq!(
             run(&system, &mut input, &mut known).result,
@@ -127,7 +127,7 @@ fn padded_incidence_columns_reach_every_occurrence() {
 #[test]
 fn semantic_refutation_omits_the_later_family_suffix() {
     let system = guarded();
-    let mut root = Region::all_open(3);
+    let mut root = PartialInterpretation::all_open(3);
     let mut parent = system.knowledge();
     assert_eq!(
         run(&system, &mut root, &mut parent).result,

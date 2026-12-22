@@ -7,7 +7,8 @@ use crate::test_support::{Allowance, close};
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FormulaParts,
     FrozenSubject, Interpretation, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    NarrowingStatistics, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NarrowingStatistics, Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits,
+    Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -88,7 +89,7 @@ fn original_bounds_cross_the_connective_boundary() {
             let mut without = index.clone();
             without.thresholds.connectives = None;
             without.thresholds.capacity = None;
-            let mut baseline = Region::all_open(5);
+            let mut baseline = PartialInterpretation::all_open(5);
             close(
                 &theory,
                 &without,
@@ -97,7 +98,7 @@ fn original_bounds_cross_the_connective_boundary() {
                 &mut NarrowingScratch::default(),
             );
             assert!(baseline.is_open(4), "the witness requires the bridge");
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::all_open(5);
             let mut scratch = NarrowingScratch::default();
             let result = close(
                 &theory,
@@ -126,8 +127,8 @@ fn original_bounds_cross_the_connective_boundary() {
     }
 }
 
-fn region(mut code: usize) -> Region {
-    let mut region = Region::all_open(5);
+fn region(mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(5);
     for atom in 0..5 {
         match code % 3 {
             1 => assert!(region.hold(atom)),
@@ -139,7 +140,7 @@ fn region(mut code: usize) -> Region {
     region
 }
 
-fn agrees(region: &Region, model: usize) -> bool {
+fn agrees(region: &PartialInterpretation, model: usize) -> bool {
     (0..5).all(|atom| {
         if model & (1 << atom) == 0 {
             !region.is_held(atom)
@@ -232,18 +233,19 @@ fn frozen_closure_ignores_connective_links() {
                     let mut actual_region = region(code);
                     let mut expected_region = actual_region.clone();
                     let mut scratch = NarrowingScratch::default();
-                    let run =
-                        |index: &Narrower, region: &mut Region, scratch: &mut NarrowingScratch| {
-                            let attempt = index.narrow_frozen_known(
-                                FrozenSubject::new(&theory, &truth),
-                                region,
-                                &mut index.frozen_knowledge(),
-                                scratch,
-                                RegionLimits::default(),
-                                &Cancellation::default(),
-                            );
-                            (attempt.result.unwrap(), attempt.statistics)
-                        };
+                    let run = |index: &Narrower,
+                               region: &mut PartialInterpretation,
+                               scratch: &mut NarrowingScratch| {
+                        let attempt = index.narrow_frozen_known(
+                            FrozenSubject::new(&theory, &truth),
+                            region,
+                            &mut index.frozen_knowledge(),
+                            scratch,
+                            RegionLimits::default(),
+                            &Cancellation::default(),
+                        );
+                        (attempt.result.unwrap(), attempt.statistics)
+                    };
                     let actual = run(&index, &mut actual_region, &mut scratch);
                     let expected = run(
                         &without,
@@ -265,7 +267,7 @@ fn frozen_closure_ignores_connective_links() {
 fn interrupted_bridge_work_does_not_taint_reuse() {
     let theory = witness(true, false);
     let index = Narrower::new(&theory);
-    let mut expected_region = Region::all_open(5);
+    let mut expected_region = PartialInterpretation::all_open(5);
     let expected = close(
         &theory,
         &index,
@@ -278,7 +280,7 @@ fn interrupted_bridge_work_does_not_taint_reuse() {
         for remaining in 0..expected.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut Region::all_open(5),
+                &mut PartialInterpretation::all_open(5),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -286,7 +288,7 @@ fn interrupted_bridge_work_does_not_taint_reuse() {
             ));
             assert_eq!(attempt.result, Err(failure));
             assert_eq!(attempt.statistics.work, remaining);
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::all_open(5);
             let actual = close(
                 &theory,
                 &index,

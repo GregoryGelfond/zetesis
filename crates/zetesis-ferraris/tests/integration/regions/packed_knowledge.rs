@@ -3,7 +3,7 @@
 use zetesis_algebra::{Cancellation, Countermodels, Stop};
 use zetesis_ferraris::{
     EvaluationLimits, EvaluationWorkspace, Interpretation, Knowledge, Narrower, Narrowing,
-    NarrowingStatistics, Node, Region, RegionLimits, Theory,
+    NarrowingStatistics, Node, PartialInterpretation, RegionLimits, Theory,
 };
 
 const ATOMS: usize = 130;
@@ -50,7 +50,7 @@ fn query_knowledge<'a>(narrower: &Narrower, frozen: Option<&'a [bool]>) -> Query
 fn narrow(
     theory: &Theory,
     narrower: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut QueryKnowledge<'_>,
     limits: RegionLimits,
 ) -> Result<(Narrowing, NarrowingStatistics), Stop> {
@@ -81,8 +81,8 @@ fn closed_parent<'a>(
     theory: &Theory,
     narrower: &Narrower,
     frozen: Option<&'a [bool]>,
-) -> (Region, QueryKnowledge<'a>) {
-    let mut region = Region::all_open(ATOMS);
+) -> (PartialInterpretation, QueryKnowledge<'a>) {
+    let mut region = PartialInterpretation::all_open(ATOMS);
     if frozen.is_some() {
         for atom in (0..ATOMS).filter(|atom| !CANDIDATE.contains(atom)) {
             assert!(region.cut(atom));
@@ -103,7 +103,7 @@ fn closed_parent<'a>(
     (region, knowledge)
 }
 
-fn decisions(region: &Region) -> Vec<Option<bool>> {
+fn decisions(region: &PartialInterpretation) -> Vec<Option<bool>> {
     (0..ATOMS).map(|atom| region.decision(atom)).collect()
 }
 

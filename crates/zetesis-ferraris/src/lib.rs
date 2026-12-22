@@ -77,7 +77,7 @@ pub use theory::{
     NodeView, NumericDomain, NumericRow, OperandSpan, Theory, TheoryAdmission, Threshold,
     ThresholdDescriptor,
 };
-pub use zetesis_algebra::region::{Narrowing, Region};
+pub use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation};
 
 pub use tight::{
     TightAttempt, TightCheck, TightCheckLimits, TightError, TightPlan, TightPlanLimits,

@@ -1,6 +1,6 @@
 //! Portable formula layout, shader validation and independent propagation laws.
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::{AdmissionLimits, Node, NodeView, Theory};
 use zetesis_wgpu::{BinaryNodeKernel, FormulaLimits, FormulaVerdict, ResidualReason};
 
@@ -206,8 +206,8 @@ fn group_support(conjunction: bool, ids: &[usize], output: usize, domains: &mut 
 }
 
 // The reference projection uses the scalar oracle's semantic atom prefix.
-fn project(atoms: usize, domains: &[u8]) -> Region {
-    let mut root = Region::all_open(atoms);
+fn project(atoms: usize, domains: &[u8]) -> PartialInterpretation {
+    let mut root = PartialInterpretation::all_open(atoms);
     for (atom, &domain) in domains[..atoms].iter().enumerate() {
         match domain {
             1 => assert!(root.cut(atom)),
@@ -219,7 +219,7 @@ fn project(atoms: usize, domains: &[u8]) -> Region {
     root
 }
 
-fn check_residual_witnesses(theory: &Theory, candidate: usize, root: &Region) {
+fn check_residual_witnesses(theory: &Theory, candidate: usize, root: &PartialInterpretation) {
     let mask = values(theory, candidate, None);
     assert_eq!(root.len(), theory.atom_count());
     for atom in 0..root.len() {
@@ -424,7 +424,10 @@ fn empty_queries_and_inactive_composites_do_not_forge_stability() {
         );
         assert_eq!(
             propagate_with(&empty, 0, 0, node_kernel),
-            FormulaVerdict::Residual(ResidualReason::RoundLimit, Region::all_open(0))
+            FormulaVerdict::Residual(
+                ResidualReason::RoundLimit,
+                PartialInterpretation::all_open(0)
+            )
         );
     }
     let theory = Theory::new(
@@ -445,7 +448,7 @@ fn empty_queries_and_inactive_composites_do_not_forge_stability() {
     .unwrap();
     // Bare not not p supplies no reduct support for p; its false inner not-p
     // connective must be disabled. The proper empty subset remains possible.
-    let mut only_empty = Region::all_open(1);
+    let mut only_empty = PartialInterpretation::all_open(1);
     assert!(only_empty.cut(0));
     for node_kernel in BinaryNodeKernel::ALL {
         assert_eq!(

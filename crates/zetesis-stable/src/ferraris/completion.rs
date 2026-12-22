@@ -4,7 +4,7 @@ use std::num::NonZeroUsize;
 use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Interpretation;
 
 use super::{BatchVerdict, Limits, Statistics};
@@ -169,7 +169,7 @@ impl CompletionExecutor {
     pub(super) fn complete(
         &mut self,
         input: Input<'_>,
-        roots: Option<Vec<(usize, Region)>>,
+        roots: Option<Vec<(usize, PartialInterpretation)>>,
         budget: &mut Budget<'_>,
         statistics: &mut Statistics,
         accepted: &mut Vec<bool>,
@@ -329,7 +329,7 @@ impl<'a> Attempt<'a> {
     /// The caller retains the depths for the width reduction after the join.
     fn prepare(
         receipt: Option<&'a mut RegionalObservations>,
-        roots: Option<&[(usize, Region)]>,
+        roots: Option<&[(usize, PartialInterpretation)]>,
         rows: usize,
         workers: usize,
         depths: &'a mut Option<Vec<Option<DepthWorkspace>>>,
@@ -479,7 +479,7 @@ impl Serve<'_> {
 // classifier, refuse the inconsistent job without substituting a full walk.
 enum QueryRoot {
     Full,
-    Supplied(Region),
+    Supplied(PartialInterpretation),
     Unneeded,
 }
 
@@ -490,7 +490,7 @@ enum Checked {
 
 fn scalar(
     input: Input<'_>,
-    roots: Option<Vec<(usize, Region)>>,
+    roots: Option<Vec<(usize, PartialInterpretation)>>,
     budget: &mut Budget<'_>,
     statistics: &mut Statistics,
     accepted: &mut Vec<bool>,
@@ -578,12 +578,12 @@ struct RegionalJob {
 }
 
 enum RegionalStage {
-    Pending(Option<Region>),
+    Pending(Option<PartialInterpretation>),
     Finished(Result<bool, Incomplete>),
 }
 
 impl RegionalJob {
-    fn waiting(root: Option<Region>) -> Self {
+    fn waiting(root: Option<PartialInterpretation>) -> Self {
         Self {
             stage: RegionalStage::Pending(root),
             statistics: None,

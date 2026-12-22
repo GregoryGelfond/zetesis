@@ -29,7 +29,7 @@ fn residual_checks_wait_for_witness_events() {
     let index = Narrower::new(&theory);
     let chain = chain_position(index.chain_of[prefix].unwrap());
     assert!(witnesses::participates(&index, chain));
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     let mut knowledge = index.knowledge();
     assert_ne!(
         close(

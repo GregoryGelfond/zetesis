@@ -11,7 +11,7 @@ mod cancellation;
 pub mod class;
 pub mod operators;
 pub mod reduction;
-pub mod region;
+pub mod partial_interpretation;
 pub mod threads;
 pub mod walk;
 pub mod words;

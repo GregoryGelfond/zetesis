@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use super::super::regions::RegionFrontierStatistics;
 
-use zetesis_ferraris::{AdmissionLimits, Narrower, Node, Region, Theory};
+use zetesis_ferraris::{AdmissionLimits, Narrower, Node, PartialInterpretation, Theory};
 
 use super::*;
 
@@ -24,13 +24,14 @@ fn index() -> Narrower {
 fn entry() -> Entry {
     let mut knowledge = CandidateKnowledge::default();
     knowledge.permanent(0, &index()).unwrap();
-    Entry::new(Region::all_open(2), knowledge)
+    Entry::new(PartialInterpretation::all_open(2), knowledge)
 }
 
 /// An entry's header and owned payload, computed from its parts rather than
 /// from the generic payload method.
 fn entry_bytes(entry: &Entry) -> u128 {
-    size_of::<Entry>() as u128 + entry.region.retained_bytes() - size_of::<Region>() as u128
+    size_of::<Entry>() as u128 + entry.region.retained_bytes()
+        - size_of::<PartialInterpretation>() as u128
         + entry.state.allocated_bytes()
 }
 
@@ -131,7 +132,7 @@ fn receipts_follow_entries_across_steals_and_deques() {
 
 #[test]
 fn the_peak_is_the_maximum_of_the_counter_history() {
-    let root = Entry::new(Region::all_open(6), entry().state);
+    let root = Entry::new(PartialInterpretation::all_open(6), entry().state);
     let frontier = RegionFrontier::measured(2, root).unwrap();
     let mut history = vec![1usize];
     let mut hand = frontier.take_local(0).unwrap();
@@ -166,11 +167,11 @@ fn the_candidate_entry_accounts_policy_and_payload_once() {
     // beside the interval and state; the old two-field tuple is incomplete.
     assert_eq!(
         size_of::<Entry>(),
-        size_of::<(Region, CandidateKnowledge, Option<usize>)>()
+        size_of::<(PartialInterpretation, CandidateKnowledge, Option<usize>)>()
     );
     assert_eq!(
         align_of::<Entry>(),
-        align_of::<(Region, CandidateKnowledge, Option<usize>)>()
+        align_of::<(PartialInterpretation, CandidateKnowledge, Option<usize>)>()
     );
     let entry = entry();
     assert_eq!(

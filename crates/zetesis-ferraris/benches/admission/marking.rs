@@ -13,7 +13,7 @@ use criterion::{BatchSize, Criterion, Throughput};
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, FormulaNodes, FormulaParts, Narrower, Narrowing, NarrowingScratch, Node,
-    NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 #[derive(Clone, Copy)]
@@ -115,7 +115,7 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 let theory = theory(shape, width, disjunction);
                 let narrower = Narrower::new(&theory);
                 let mut scratch = NarrowingScratch::default();
-                let mut verified = Region::all_open(theory.atom_count());
+                let mut verified = PartialInterpretation::all_open(theory.atom_count());
                 let attempt = narrower.narrow_known(
                     OriginalSubject::new(&theory, None),
                     &mut verified,
@@ -135,7 +135,12 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 benchmark.throughput(Throughput::Elements(1));
                 benchmark.bench_function(label, |bencher| {
                     bencher.iter_batched(
-                        || (Region::all_open(theory.atom_count()), narrower.knowledge()),
+                        || {
+                            (
+                                PartialInterpretation::all_open(theory.atom_count()),
+                                narrower.knowledge(),
+                            )
+                        },
                         |(mut region, mut knowledge)| {
                             let attempt = narrower.narrow_known(
                                 OriginalSubject::new(&theory, None),

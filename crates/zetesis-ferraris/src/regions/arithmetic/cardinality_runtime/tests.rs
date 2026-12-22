@@ -71,7 +71,7 @@ fn families(system: &CardinalitySystem) -> &Families {
 
 fn run(
     system: &CardinalitySystem,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     known: &mut CardinalityKnowledge,
 ) -> ArithmeticAttempt<Failure<Stop>> {
     system.inspect_reserved(
@@ -83,9 +83,9 @@ fn run(
     )
 }
 
-fn region(atoms: usize, held: usize, cut: usize) -> Region {
+fn region(atoms: usize, held: usize, cut: usize) -> PartialInterpretation {
     assert_eq!(held & cut, 0);
-    let mut region = Region::all_open(atoms);
+    let mut region = PartialInterpretation::all_open(atoms);
     for atom in 0..atoms {
         if held & (1 << atom) != 0 {
             assert!(region.hold(atom));
@@ -97,7 +97,7 @@ fn region(atoms: usize, held: usize, cut: usize) -> Region {
     region
 }
 
-fn value(bound: &Bound, region: &Region) -> u64 {
+fn value(bound: &Bound, region: &PartialInterpretation) -> u64 {
     let active = bound
         .guard
         .iter()
@@ -120,7 +120,7 @@ fn value(bound: &Bound, region: &Region) -> u64 {
     }
 }
 
-fn fresh(system: &CardinalitySystem, region: &Region) -> Vec<PairSums> {
+fn fresh(system: &CardinalitySystem, region: &PartialInterpretation) -> Vec<PairSums> {
     let families = families(system);
     families
         .pairs
@@ -208,7 +208,7 @@ fn a_guard_only_decision_updates_each_pair_occurrence() {
         .iter()
         .map(|occurrence| occurrence.value)
         .collect();
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::all_open(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
@@ -240,7 +240,7 @@ fn multiple_new_atoms_do_not_duplicate_an_occurrence() {
             bound(3, &[0, 1], BoundSide::Upper, 2, &[]),
         ],
     );
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::all_open(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
@@ -353,7 +353,7 @@ fn entry_cancellation_precedes_any_quota_request() {
     };
     let mut meter = Meter::reserved(&mut account);
     let mut known = system.knowledge();
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::all_open(3);
     let attempt = system.inspect_reserved(
         &mut input,
         &mut known,
@@ -380,7 +380,11 @@ fn detected_lineage_misuse_is_not_a_semantic_verdict() {
         run(&system, &mut prior, &mut known).result,
         Ok(SubjectStep::Unchanged)
     );
-    for mut input in [Region::all_open(3), region(3, 0, 1), Region::all_open(4)] {
+    for mut input in [
+        PartialInterpretation::all_open(3),
+        region(3, 0, 1),
+        PartialInterpretation::all_open(4),
+    ] {
         let mut attempted = known.clone();
         assert_eq!(
             run(&system, &mut input, &mut attempted).result,
@@ -399,7 +403,7 @@ fn retained_bytes_count_the_actual_owned_capacities() {
         known.retained_bytes(),
         size_of::<CardinalityKnowledge>() as u128
     );
-    run(&system, &mut Region::all_open(3), &mut known)
+    run(&system, &mut PartialInterpretation::all_open(3), &mut known)
         .result
         .unwrap();
     assert_eq!(size_of::<PairSums>(), 2 * size_of::<u64>());
@@ -450,7 +454,7 @@ fn prepared_refutation_does_not_initialize_lineage_state() {
     let mut known = system.knowledge();
     let before = known.retained_bytes();
     assert_eq!(
-        run(&system, &mut Region::all_open(2), &mut known).result,
+        run(&system, &mut PartialInterpretation::all_open(2), &mut known).result,
         Ok(SubjectStep::Refuted)
     );
     assert_eq!(known.retained_bytes(), before);

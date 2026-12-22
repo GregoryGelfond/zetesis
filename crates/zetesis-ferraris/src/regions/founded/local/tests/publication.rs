@@ -118,7 +118,7 @@ fn stopped_postpublication_replay_requires_full_retry() {
 
 #[test]
 fn partial_publication_does_not_rearm_replay() {
-    use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     fn publication_flags(known: &mut Knowledge) -> (bool, bool, bool) {
         fn flags<C>(known: &mut crate::regions::Known<C>) -> (bool, bool, bool) {
             let view = known.borrow::<crate::regions::reason_hooks::NoLog>();
@@ -136,18 +136,20 @@ fn partial_publication_does_not_rearm_replay() {
     }
     let example = Example::new(false);
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut Knowledge, scratch: &mut NarrowingScratch, ceiling| {
-            example.index.narrow_known(
-                OriginalSubject::carrier(&learning, Some(&example.producers)),
-                region,
-                known,
-                scratch,
-                RegionLimits { max_work: ceiling },
-                &Cancellation::default(),
-            )
-        };
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut Knowledge,
+                 scratch: &mut NarrowingScratch,
+                 ceiling| {
+        example.index.narrow_known(
+            OriginalSubject::carrier(&learning, Some(&example.producers)),
+            region,
+            known,
+            scratch,
+            RegionLimits { max_work: ceiling },
+            &Cancellation::default(),
+        )
+    };
+    let mut parent = PartialInterpretation::all_open(example.owner.atom_count());
     let mut inherited = example.index.knowledge();
     assert!(matches!(
         close(
@@ -258,23 +260,24 @@ fn cascading_example() -> Example {
 
 #[test]
 fn opaque_events_after_publication_preserve_completions() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = cascading_example();
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example.index.narrow_known(
-                OriginalSubject::carrier(&learning, Some(&example.producers)),
-                region,
-                known,
-                scratch,
-                RegionLimits::default(),
-                &Cancellation::default(),
-            )
-        };
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example.index.narrow_known(
+            OriginalSubject::carrier(&learning, Some(&example.producers)),
+            region,
+            known,
+            scratch,
+            RegionLimits::default(),
+            &Cancellation::default(),
+        )
+    };
     let mut endpoints = Vec::new();
     for force_full in [false, true] {
-        let mut region = Region::all_open(example.owner.atom_count());
+        let mut region = PartialInterpretation::all_open(example.owner.atom_count());
         let mut known = example.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         assert!(matches!(

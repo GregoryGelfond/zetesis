@@ -139,7 +139,7 @@ fn interruption_during_epoch_wrap_cannot_reuse_old_cone_marks() {
         ],
         vec![2],
     );
-    let region = Region::all_open(2);
+    let region = PartialInterpretation::all_open(2);
     let mut scratch = SmallScratch::default();
     scratch.set_policy(SmallPolicy::parse("enumerate=2"));
     let cancellation = Cancellation::default();
@@ -227,7 +227,7 @@ fn enumeration_reaches_a_later_word_and_refusal_cannot_publish_refuted() {
     nodes.push(crate::Node::or_pair([0, 6]));
     nodes.push(crate::Node::or_pair([8, 6]));
     let owner = theory(7, nodes, vec![9, 10]);
-    let region = Region::all_open(7);
+    let region = PartialInterpretation::all_open(7);
     let cancellation = Cancellation::default();
     let mut evaluator = crate::EvaluationWorkspace::default();
     for mask in 0_usize..128 {

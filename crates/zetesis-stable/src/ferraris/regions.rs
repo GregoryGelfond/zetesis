@@ -26,7 +26,7 @@ use std::sync::Arc;
 
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
-    region::{Entry, Narrowing, Region},
+    partial_interpretation::{Entry, Narrowing, PartialInterpretation},
     walk::{self, Visit, Walk},
 };
 use zetesis_ferraris::{
@@ -620,7 +620,7 @@ pub(crate) struct Opened {
     pub(crate) parts: OriginalParts,
     pub(crate) statistics: RegionSearchStatistics,
     /// Absent only after an absorbing original-answer refutation.
-    pub(crate) root: Option<Region>,
+    pub(crate) root: Option<PartialInterpretation>,
 }
 
 /// Opening result with every settled preparation prefix, even on failure.
@@ -784,7 +784,7 @@ fn open_recording(
             arithmetic
                 .as_mut()
                 .and_then(|prepared| prepared.owner.take_seeded_root())
-                .unwrap_or_else(|| Region::all_open(theory.atom_count())),
+                .unwrap_or_else(|| PartialInterpretation::all_open(theory.atom_count())),
         )
     };
     Ok(Opened {
@@ -805,7 +805,7 @@ fn open_recording(
 /// The interpretation a leaf proposes: the atoms the region holds.
 pub(crate) fn leaf_interpretation(
     theory: &Theory,
-    region: &Region,
+    region: &PartialInterpretation,
 ) -> Result<Interpretation, Incomplete> {
     let mut selected = crate::budget::storage(theory.atom_count())?;
     selected.extend(region.held());
@@ -1201,7 +1201,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
 fn narrow_small<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     original: OriginalSubject<'_>,
     restrictions: &Conditions<R>,
-    region: &Region,
+    region: &PartialInterpretation,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1247,7 +1247,7 @@ fn narrow_small<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
 fn prefer_split<Q: Quota, R>(
     (original, narrower): (OriginalSubject<'_>, &Narrower),
     conditions: &Conditions<R>,
-    region: &Region,
+    region: &PartialInterpretation,
     knowledge: &CandidateKnowledge,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1305,7 +1305,7 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
     if restrictions.is_empty() && filter.is_none() {
         return Ok(true);
     }
-    let mut region = Region::all_open(candidate.theory().atom_count());
+    let mut region = PartialInterpretation::all_open(candidate.theory().atom_count());
     for atom in 0..candidate.theory().atom_count() {
         budget.tick()?;
         if candidate.contains(atom) {
@@ -1467,7 +1467,7 @@ impl<'a> ReductQuery<'a> {
     pub(super) fn check_region<Q: Quota>(
         self,
         evaluated: &zetesis_ferraris::FormulaEvaluation<'_>,
-        root: Region,
+        root: PartialInterpretation,
         limits: crate::Limits,
         budget: &mut Budget<'_, Q>,
         workspace: (&mut crate::Statistics, &mut NarrowingScratch),
@@ -1538,7 +1538,7 @@ impl<'a> ReductQuery<'a> {
         budget: &mut Budget<'_, Q>,
         (statistics, scratch): (&mut crate::Statistics, &mut NarrowingScratch),
         (publication, mut observation): (&mut P, O),
-        root: Option<Region>,
+        root: Option<PartialInterpretation>,
     ) -> Result<Queried<P::Receipt, Option<Interpretation>>, Incomplete> {
         let (theory, narrower) = self.index.subject(evaluated.theory())?;
         let candidate = evaluated.interpretation();
@@ -1548,7 +1548,7 @@ impl<'a> ReductQuery<'a> {
             return Err(Incomplete::WrongTheory);
         }
         let root = root.unwrap_or_else(|| {
-            let mut full = Region::all_open(theory.atom_count());
+            let mut full = PartialInterpretation::all_open(theory.atom_count());
             for atom in (0..theory.atom_count()).filter(|&atom| !candidate.contains(atom)) {
                 full.cut(atom);
             }

@@ -18,7 +18,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use zetesis_algebra::{Cancellation, region::Region};
+use zetesis_algebra::{Cancellation, partial_interpretation::PartialInterpretation};
 use zetesis_ferraris::Theory;
 use zetesis_themelios::{
     ConstraintAllowance, ConstraintCheckFailure, ConstraintChecker, ConstraintRegionPass,
@@ -129,7 +129,7 @@ impl Worker<'_> {
     pub(crate) fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -145,7 +145,7 @@ impl Worker<'_> {
     pub(crate) fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         self.checker

@@ -70,7 +70,7 @@ fn frozen_subject_retains_original_preparation() {
     // knowledge and region while deliberately reusing the worker scratch.
     let attempt = crate::test_support::stop_narrowing(&index.narrow_frozen_known_reserved(
         FrozenSubject::new(&foreign, &[true, true, true]),
-        &mut Region::all_open(3),
+        &mut PartialInterpretation::all_open(3),
         &mut index.frozen_knowledge(),
         &mut scratch,
         &Cancellation::default(),

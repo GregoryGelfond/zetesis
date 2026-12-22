@@ -39,8 +39,8 @@
 use zetesis_algebra::{Cancellation, Class, Failure, Quota};
 
 use super::{
-    ChoiceHeads, Count, Knowledge, Known, Meter, Narrower, PreferenceAttempt, Region, Width,
-    chain_position,
+    ChoiceHeads, Count, Knowledge, Known, Meter, Narrower, PartialInterpretation,
+    PreferenceAttempt, Width, chain_position,
 };
 
 /// Members beyond which every chain weighs the same. A chain that long is far
@@ -189,7 +189,7 @@ impl<C: Class> Knowledge<C> {
     /// Panics if an open atom is outside either knowledge's universe.
     pub fn preferred_atom_with_secondary_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         choices: &ChoiceHeads,
         secondary: &Self,
         cancellation: &Cancellation,
@@ -218,7 +218,7 @@ impl<C: Class> Knowledge<C> {
 
     fn preferred_with_secondary<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         choices: &ChoiceHeads,
         secondary: &Self,
         work: &mut Meter<'_, Q>,

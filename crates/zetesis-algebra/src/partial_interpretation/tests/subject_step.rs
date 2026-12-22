@@ -1,4 +1,4 @@
-use crate::region::{Narrowing, SubjectStep};
+use crate::partial_interpretation::{Narrowing, SubjectStep};
 
 #[test]
 fn completed_subject_progress_preserves_its_refutation_and_change() {

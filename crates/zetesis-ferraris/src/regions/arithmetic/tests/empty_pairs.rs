@@ -9,7 +9,7 @@ use super::super::{
 };
 use crate::regions::adjacency::Adjacency;
 use crate::{
-    Narrowing, NodeView, Region, Theory,
+    Narrowing, NodeView, PartialInterpretation, Theory,
     test_support::{constructed_theory, push},
 };
 
@@ -20,10 +20,15 @@ struct Closed {
     peak: u128,
     rounds: u64,
     cuts: u64,
-    region: Region,
+    region: PartialInterpretation,
 }
 
-fn close(groups: &[Vec<u64>], region: &Region, indexed: bool, maximum: u64) -> Closed {
+fn close(
+    groups: &[Vec<u64>],
+    region: &PartialInterpretation,
+    indexed: bool,
+    maximum: u64,
+) -> Closed {
     let relation = indexed.then(|| Adjacency::build(region.len(), std::iter::empty()).unwrap());
     let mut region = region.clone();
     let mut meter = Meter::local(u64::MAX);
@@ -62,8 +67,8 @@ fn close(groups: &[Vec<u64>], region: &Region, indexed: bool, maximum: u64) -> C
     }
 }
 
-fn one_word_region(mut code: usize) -> Region {
-    let mut region = Region::all_open(3);
+fn one_word_region(mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(3);
     for atom in 0..3 {
         match code % 3 {
             1 => assert!(region.hold(atom)),
@@ -97,7 +102,7 @@ fn empty_relation_agrees_with_the_indexed_kernel_on_every_small_region() {
             assert_eq!(empty.result, Ok(expected));
         }
     }
-    let empty = close(&[], &Region::all_open(0), false, u64::MAX);
+    let empty = close(&[], &PartialInterpretation::all_open(0), false, u64::MAX);
     assert_eq!(empty.result, Ok(Narrowing::Fixed { changed: false }));
     assert_eq!(
         (empty.work, empty.rounds, empty.cuts, empty.peak),
@@ -108,7 +113,7 @@ fn empty_relation_agrees_with_the_indexed_kernel_on_every_small_region() {
 #[test]
 fn empty_relation_checks_later_groups_and_word_boundaries() {
     for atoms in [63, 64, 65, 129] {
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         let mut group = vec![0; region.mask_words()];
         group[(atoms - 1) / 64] = 1_u64 << ((atoms - 1) % 64);
         let groups = [group.clone(), group];
@@ -121,7 +126,7 @@ fn empty_relation_checks_later_groups_and_word_boundaries() {
         assert_eq!(empty.work, 4 + 3 * region.mask_words() as u64);
         assert_eq!((empty.rounds, empty.cuts), (0, 0));
     }
-    let region = Region::all_open(3);
+    let region = PartialInterpretation::all_open(3);
     let later_empty = close(&[vec![1], vec![0]], &region, false, u64::MAX);
     assert_eq!(later_empty.result, Ok(Narrowing::Refuted));
     assert_eq!(
@@ -132,7 +137,7 @@ fn empty_relation_checks_later_groups_and_word_boundaries() {
 
 #[test]
 fn empty_relation_keeps_exact_work_prefixes_without_mutating_the_root() {
-    let region = Region::all_open(3);
+    let region = PartialInterpretation::all_open(3);
     let groups = [vec![1], vec![2]];
     let full = close(&groups, &region, false, u64::MAX);
     assert_eq!(full.work, 13);
@@ -161,7 +166,7 @@ fn empty_relation_preserves_cancellation_and_global_refusal() {
         }
         let mut meter = Meter::local(0);
         let mut budget = Budget::new(&mut meter, 0, 0, &cancellation);
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         let original = region.clone();
         let mut counts = kernel::Counts::default();
         let groups = [vec![1_u64]];

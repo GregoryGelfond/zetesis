@@ -123,8 +123,8 @@ fn foreign_body_cannot_borrow_prepared_occurrences() {
     assert!(predicates.at(&rule.body, rule.body.len()).is_none());
 }
 
-fn region(count: usize, mut code: usize) -> Region {
-    let mut region = Region::all_open(count);
+fn region(count: usize, mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(count);
     for atom in 0..count {
         match code % 3 {
             1 => {
@@ -213,7 +213,7 @@ fn prepared_body_preserves_all_region_results() {
                     &rule.body,
                     binding,
                     None,
-                    Candidate::Region(owner.core_theory(), &region),
+                    Candidate::PartialInterpretation(owner.core_theory(), &region),
                     Some(index),
                     Some(predicates),
                     Context::new(
@@ -228,7 +228,7 @@ fn prepared_body_preserves_all_region_results() {
                     &rule.body,
                     binding,
                     None,
-                    Candidate::Region(owner.core_theory(), &region),
+                    Candidate::PartialInterpretation(owner.core_theory(), &region),
                     Some(index),
                     None,
                     Context::new(
@@ -348,7 +348,7 @@ fn prepared_body_refusals_remain_errors() {
             &rule.body,
             binding,
             None,
-            Candidate::Region(owner.core_theory(), &cube),
+            Candidate::PartialInterpretation(owner.core_theory(), &cube),
             Some(index),
             Some(predicates),
             Context::new(computation, &prepared.limits, &mut counters, rule.location),
@@ -364,7 +364,7 @@ fn prepared_body_refusals_remain_errors() {
                 &rule.body,
                 binding,
                 None,
-                Candidate::Region(owner.core_theory(), &cube),
+                Candidate::PartialInterpretation(owner.core_theory(), &cube),
                 Some(index),
                 Some(predicates),
                 Context::new(

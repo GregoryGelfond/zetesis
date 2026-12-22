@@ -11,7 +11,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Theory;
 use zetesis_themelios::{ConstraintAllowance, ConstraintCheckLimits, HybridFormula};
 
@@ -106,7 +106,7 @@ impl InjectedWorker for CountingWorker<'_> {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         self.counting.checks.fetch_add(1, Ordering::Relaxed);

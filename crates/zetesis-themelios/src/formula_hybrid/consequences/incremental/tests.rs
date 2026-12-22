@@ -25,7 +25,7 @@ fn atom(owner: &HybridFormula, text: &str) -> usize {
 }
 fn pass(
     checker: &mut crate::ConstraintChecker<'_>,
-    region: &Region,
+    region: &PartialInterpretation,
     pass: ConstraintRegionPass,
 ) -> ConstraintConsequence {
     checker
@@ -53,7 +53,7 @@ fn one_rule_collects_distinct_consequences() {
         "../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert_eq!(state(&checker).pending.len(), 3);
     let substitutions = checker.statistics().substitutions;
@@ -80,7 +80,7 @@ fn unchanged_regions_cannot_forget_unapplied_units() {
         "../../../../tests/fixtures/streamed-consequences/two-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     for index in 0..5 {
         assert!(matches!(
             pass(
@@ -104,7 +104,7 @@ fn equal_decided_unions_do_not_authenticate_siblings() {
         "../../../../tests/fixtures/streamed-consequences/two-row-gated-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let p = atom(&owner, "p");
     assert!(region.hold(p));
     assert!(matches!(
@@ -112,7 +112,7 @@ fn equal_decided_unions_do_not_authenticate_siblings() {
         ConstraintConsequence::Cut { .. }
     ));
     assert_eq!(state(&checker).pending.len(), 2);
-    let mut sibling = Region::all_open(region.len());
+    let mut sibling = PartialInterpretation::all_open(region.len());
     assert!(sibling.cut(p));
     assert_eq!(
         pass(&mut checker, &sibling, ConstraintRegionPass::Continue),
@@ -136,7 +136,7 @@ fn completed_rules_wake_on_each_default_polarity() {
     ] {
         let owner = hybrid(source);
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         let r = atom(&owner, "r");
         assert!(
             matches!(pass(&mut checker, &region, ConstraintRegionPass::First), ConstraintConsequence::Hold { atom, .. } if atom == r)
@@ -158,7 +158,7 @@ fn decided_pending_units_are_skipped() {
         "../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -178,7 +178,7 @@ fn opposite_pending_units_refute_the_narrowing() {
         "../../../../tests/fixtures/streamed-consequences/two-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -197,7 +197,7 @@ fn partial_arithmetic_keeps_the_legacy_scan() {
         "../../../../tests/fixtures/streamed-consequences/partial-division.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     let prepared = checker.prepared.as_ref().unwrap();
     assert_eq!(prepared.incremental_eligible, Some(false));
@@ -222,7 +222,7 @@ fn nested_constraint_patterns_use_the_incremental_route() {
     ] {
         let owner = hybrid(source);
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         // Facts are already held after core closure in the real route.
         for position in 0..region.len() {
             if owner
@@ -251,7 +251,7 @@ fn draining_a_batch_keeps_the_original_work_ceiling() {
     let owner = hybrid(include_str!(
         "../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let mut probe = owner.checker(ConstraintCheckLimits::default()).unwrap();
     assert!(matches!(
         pass(&mut probe, &region, ConstraintRegionPass::First),
@@ -297,7 +297,7 @@ fn ordinary_checks_invalidate_candidate_evidence() {
         "../../../../tests/fixtures/streamed-consequences/two-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -330,7 +330,7 @@ fn foreign_theories_cannot_drain_a_pending_batch() {
         "../../../../tests/fixtures/streamed-consequences/two-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -356,7 +356,7 @@ fn arithmetic_inside_constructors_disables_batching() {
         "../../../../tests/fixtures/streamed-consequences/nested-arithmetic.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert_eq!(
         checker.prepared.as_ref().unwrap().incremental_eligible,
@@ -399,7 +399,7 @@ fn cancellation_retires_pending_consequences() {
         "../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -423,7 +423,7 @@ fn cancellation_retires_pending_consequences() {
     assert_eq!(failure.statistics, accepted);
     assert!(!state(&checker).valid);
     assert!(!checker.consequence_active);
-    let mut next = Region::all_open(region.len());
+    let mut next = PartialInterpretation::all_open(region.len());
     for atom in 0..next.len() {
         assert!(next.cut(atom));
     }
@@ -438,7 +438,7 @@ fn work_refusal_discards_a_partial_rule_batch() {
     let owner = hybrid(include_str!(
         "../../../../tests/fixtures/streamed-consequences/three-row-units.lp"
     ));
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let mut probe = owner.checker(ConstraintCheckLimits::default()).unwrap();
     assert!(matches!(
         pass(&mut probe, &region, ConstraintRegionPass::First),
@@ -489,7 +489,7 @@ fn pending_cleanup_visits_only_undelivered_units() {
         "../../../../tests/fixtures/streamed-consequences/sparse-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     let state = checker
         .prepared
@@ -517,7 +517,7 @@ fn pending_cleanup_resumes_after_work_refusal() {
         "../../../../tests/fixtures/streamed-consequences/four-row-units.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     let state = checker
         .prepared

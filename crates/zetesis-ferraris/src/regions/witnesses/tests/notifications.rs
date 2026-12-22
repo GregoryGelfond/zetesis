@@ -34,7 +34,7 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
     for disjunction in [false, true] {
         let theory = shared_prefixes(disjunction, 64);
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::all_open(theory.atom_count());
         let mut known = index.knowledge();
         let mut scratch = NarrowingScratch::default();
         // One absorbing leaf settles every shared prefix before the next
@@ -44,18 +44,19 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
         } else {
             region.cut(0)
         });
-        let close =
-            |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-                let attempt = index.narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                );
-                (attempt.result.unwrap(), attempt.statistics)
-            };
+        let close = |region: &mut PartialInterpretation,
+                     known: &mut crate::Knowledge,
+                     scratch: &mut NarrowingScratch| {
+            let attempt = index.narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            );
+            (attempt.result.unwrap(), attempt.statistics)
+        };
         assert_ne!(
             close(&mut region, &mut known, &mut scratch).0,
             Narrowing::Refuted
@@ -98,21 +99,22 @@ fn newly_required_root_restarts_its_witness_check() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            index
-                .narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
-    let mut inherited = Region::all_open(4);
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        index
+            .narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
+    let mut inherited = PartialInterpretation::all_open(4);
     let mut known = index.knowledge();
     let mut scratch = NarrowingScratch::default();
     assert!(inherited.cut(1));
@@ -132,7 +134,7 @@ fn newly_required_root_restarts_its_witness_check() {
     assert_eq!(inherited.decision(0), Some(true));
     assert_eq!(inherited.decision(3), Some(true));
 
-    let mut fresh = Region::all_open(4);
+    let mut fresh = PartialInterpretation::all_open(4);
     assert!(fresh.cut(1) && fresh.hold(2));
     assert_ne!(
         close(

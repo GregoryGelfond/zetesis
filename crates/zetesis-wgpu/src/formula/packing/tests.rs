@@ -312,7 +312,10 @@ fn result_records_validate_epoch_world_status_and_exact_charged_work() {
         .unwrap();
         assert_eq!(
             result[0].verdict(),
-            &FormulaVerdict::Residual(reason, zetesis_algebra::region::Region::all_open(2))
+            &FormulaVerdict::Residual(
+                reason,
+                zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2)
+            )
         );
         assert!(decode(&[1, 0, 2, 0, 26, MAGIC, 0, 0], &bounded, &[3], &control).is_err());
     }
@@ -321,7 +324,7 @@ fn result_records_validate_epoch_world_status_and_exact_charged_work() {
         decode(&[1, 0, 3, 1, 164, MAGIC, 0, 0], &fixed, &[3], &control).unwrap()[0].verdict(),
         &FormulaVerdict::Residual(
             ResidualReason::FixedPoint,
-            zetesis_algebra::region::Region::all_open(2)
+            zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2)
         )
     );
 }
@@ -670,7 +673,7 @@ fn projected_polarities_survive_both_wire_and_host_word_boundaries() {
 
 #[test]
 fn a_host_polarity_swap_is_a_readback_error_even_for_a_full_candidate() {
-    let mut swapped = zetesis_algebra::region::Region::all_open(2);
+    let mut swapped = zetesis_algebra::partial_interpretation::PartialInterpretation::all_open(2);
     assert!(swapped.cut(0) && swapped.hold(1));
     assert_eq!(
         verify_materialized(
@@ -687,7 +690,7 @@ fn a_host_polarity_swap_is_a_readback_error_even_for_a_full_candidate() {
 
 #[test]
 fn residual_decode_cannot_borrow_one_extra_byte_reserved_for_the_next_slate() {
-    use zetesis_algebra::{Stop, region::Region};
+    use zetesis_algebra::{Stop, partial_interpretation::PartialInterpretation};
 
     let graph = graph(&theory(), &device()).unwrap();
     let outer = FormulaLimits::default();
@@ -696,7 +699,9 @@ fn residual_decode_cannot_borrow_one_extra_byte_reserved_for_the_next_slate() {
     // One prospective mask pair and its temporary headers belong to this
     // dispatch. The larger outer limit may already cover an admitted lookahead.
     let mask_bytes = 2 * size_of::<u64>() * (plan.atoms as usize).div_ceil(64);
-    let stage = u64::try_from(size_of::<Region>() + size_of::<Vec<u64>>() + mask_bytes).unwrap();
+    let stage =
+        u64::try_from(size_of::<PartialInterpretation>() + size_of::<Vec<u64>>() + mask_bytes)
+            .unwrap();
     let other = output.accounted.checked_sub(stage).unwrap();
     assert!(outer.max_batch_bytes > output.accounted);
     assert_eq!(

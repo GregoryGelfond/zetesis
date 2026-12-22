@@ -39,7 +39,8 @@ use super::{
     work::Phase,
 };
 use crate::{
-    FrozenSubject, Interpretation, Knowledge, Narrower, NarrowingScratch, Producers, Region, Theory,
+    FrozenSubject, Interpretation, Knowledge, Narrower, NarrowingScratch, PartialInterpretation,
+    Producers, Theory,
 };
 
 /// A candidate's query root after its first frozen closure, with what reads it.
@@ -54,7 +55,7 @@ pub struct ClosedQuery<'a> {
     /// The candidate whose countermodels the query walks.
     pub candidate: &'a Interpretation,
     /// The query root, closed by the frozen narrowing.
-    pub region: &'a Region,
+    pub region: &'a PartialInterpretation,
     /// The closed root's knowledge.
     pub knowledge: &'a Knowledge<Countermodels>,
     /// What the root's first closure charged: with one pass over the index,

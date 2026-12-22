@@ -40,7 +40,7 @@ fn unchanged() -> impl FnMut(&mut Entry<()>) -> Result<Narrowing, Failure> {
     |_| Ok(Narrowing::Fixed { changed: false })
 }
 
-fn represented(region: &Region) -> Vec<usize> {
+fn represented(region: &PartialInterpretation) -> Vec<usize> {
     (0..1 << region.len())
         .filter(|mask| {
             region
@@ -62,7 +62,7 @@ fn leaf(visit: Option<Visit>) -> usize {
 #[test]
 fn a_refused_root_split_keeps_the_whole_partition() {
     for held_first in [false, true] {
-        let mut walk = Walk::new(Region::all_open(3));
+        let mut walk = Walk::new(PartialInterpretation::all_open(3));
         walk.held_first = held_first;
         assert_eq!(
             walk.next_with_reservation(unchanged(), refuse),
@@ -114,7 +114,7 @@ fn a_refused_split_keeps_narrowing_and_does_not_clone_lineage() {
         visits: 0,
         clones: Rc::clone(&clones),
     };
-    let mut walk = Walk::with_state(Region::all_open(4), state);
+    let mut walk = Walk::with_state(PartialInterpretation::all_open(4), state);
     let result = walk.next_with_reservation(
         |entry| {
             assert!(entry.region.hold(0));
@@ -148,7 +148,7 @@ fn a_refused_split_keeps_narrowing_and_does_not_clone_lineage() {
 #[test]
 fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
     for held_first in [false, true] {
-        let mut walk = Walk::new(Region::all_open(3));
+        let mut walk = Walk::new(PartialInterpretation::all_open(3));
         walk.held_first = held_first;
         let mut emitted = vec![leaf(walk.next(unchanged()).unwrap())];
         emitted.push(leaf(walk.next(unchanged()).unwrap()));
@@ -176,7 +176,7 @@ fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
 
 #[test]
 fn retrying_a_refused_root_split_visits_every_leaf() {
-    let mut walk = Walk::new(Region::all_open(2));
+    let mut walk = Walk::new(PartialInterpretation::all_open(2));
     assert_eq!(
         walk.next_with_reservation(unchanged(), refuse),
         Err(Failure::Stopped(Stop::Allocation))
@@ -196,7 +196,7 @@ fn retrying_a_refused_root_split_visits_every_leaf() {
 
 #[test]
 fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
-    let mut walk = Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()));
+    let mut walk = Walk::with_narrowed_root(Entry::new(PartialInterpretation::all_open(2), ()));
     assert_eq!(
         walk.next_with_reservation(
             |_| -> Result<Narrowing, Failure> { panic!("root was already narrowed") },
@@ -232,7 +232,7 @@ fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
 
 #[test]
 fn a_zero_atom_root_needs_no_split_reservation() {
-    let mut walk = Walk::new(Region::all_open(0));
+    let mut walk = Walk::new(PartialInterpretation::all_open(0));
     let visit = walk
         .next_with_reservation(unchanged(), |_, _| -> Result<(), Failure> {
             panic!("a decided root needs no split capacity")
@@ -246,7 +246,7 @@ fn a_zero_atom_root_needs_no_split_reservation() {
 
 #[test]
 fn a_narrowing_failure_keeps_its_typed_payload_and_partial_state() {
-    let mut walk = Walk::with_state(Region::all_open(3), 0);
+    let mut walk = Walk::with_state(PartialInterpretation::all_open(3), 0);
     let result = walk.next_with_reservation(
         |entry| {
             assert!(entry.region.hold(1));

@@ -8,8 +8,8 @@
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Limits, Narrower,
-    Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits, Theory, models,
-    models_reduct,
+    Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
+    models, models_reduct,
 };
 use zetesis_reference_support::formula;
 
@@ -54,8 +54,8 @@ fn interpretation(theory: &Theory, mask: usize) -> Interpretation {
     .unwrap()
 }
 
-fn partial_region(count: usize, mut code: usize) -> Region {
-    let mut region = Region::all_open(count);
+fn partial_region(count: usize, mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(count);
     for atom in 0..count {
         match code % 3 {
             0 => {}
@@ -69,7 +69,7 @@ fn partial_region(count: usize, mut code: usize) -> Region {
     region
 }
 
-fn compatible(region: &Region, count: usize, mask: usize) -> bool {
+fn compatible(region: &PartialInterpretation, count: usize, mask: usize) -> bool {
     (0..count).all(|atom| {
         region
             .decision(atom)
@@ -82,8 +82,8 @@ fn compatible(region: &Region, count: usize, mask: usize) -> bool {
 fn preserves(
     count: usize,
     model_masks: &[usize],
-    before: &Region,
-    after: &Region,
+    before: &PartialInterpretation,
+    after: &PartialInterpretation,
     outcome: Narrowing,
     context: &str,
 ) {

@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Quota, Stop,
-    region::SubjectStep,
+    partial_interpretation::SubjectStep,
     words::{self, Words},
 };
 

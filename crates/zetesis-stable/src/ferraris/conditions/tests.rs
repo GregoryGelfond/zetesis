@@ -2,7 +2,7 @@ use super::*;
 use crate::budget::{Budget, LocalQuota};
 use crate::ferraris::{Limits, StableModels};
 use crate::{Cancellation, SearchLimits, SearchStatistics};
-use zetesis_algebra::region::{Entry, Narrowing, Region};
+use zetesis_algebra::partial_interpretation::{Entry, Narrowing, PartialInterpretation};
 use zetesis_ferraris::Node;
 use zetesis_objective::PlanIdentity;
 use zetesis_theory_support::theories::theory;
@@ -33,7 +33,10 @@ fn a_new_generation_discards_old_dag_knowledge() {
         ),
         ..Conditions::default()
     };
-    let mut entry = Entry::new(Region::all_open(2), CandidateKnowledge::default());
+    let mut entry = Entry::new(
+        PartialInterpretation::all_open(2),
+        CandidateKnowledge::default(),
+    );
     let cancellation = Cancellation::default();
     let mut budget = Budget {
         quota: LocalQuota,
@@ -250,7 +253,10 @@ fn a_late_permanent_condition_keeps_bound_knowledge_separate() {
         ),
         ..Conditions::default()
     };
-    let mut entry = Entry::new(Region::all_open(2), CandidateKnowledge::default());
+    let mut entry = Entry::new(
+        PartialInterpretation::all_open(2),
+        CandidateKnowledge::default(),
+    );
     let cancellation = Cancellation::default();
     let mut budget = Budget {
         quota: LocalQuota,
@@ -398,7 +404,7 @@ fn candidate_capacity_and_entry_policy_are_counted_once() {
         + permanent_payload
         + bound_payload;
     assert_eq!(known.allocated_bytes(), known_payload);
-    let mut entry = Entry::new(Region::all_open(2), known);
+    let mut entry = Entry::new(PartialInterpretation::all_open(2), known);
     entry.prefer(1);
     let payload = 2 * size_of::<u64>() as u128 + known_payload;
     assert_eq!(entry.allocated_bytes(), payload);

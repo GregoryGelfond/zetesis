@@ -4,8 +4,8 @@ use super::{Allowance, extract, prepare, theory};
 use crate::regions::tests::shortening;
 use crate::regions::{GeneratorOrder, Meter};
 use crate::{
-    Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, Region, RegionLimits,
-    Theory,
+    Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation,
+    RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -88,7 +88,7 @@ struct Walked {
     theory: Theory,
     order: GeneratorOrder,
     narrower: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     known: Knowledge,
     /// The split the last closure preferred.
     preferred: Option<usize>,
@@ -100,7 +100,7 @@ impl Walked {
         let order = prepare(&theory).result.unwrap().unwrap();
         let narrower = Narrower::new(&theory);
         let mut walked = Self {
-            region: Region::all_open(theory.atom_count()),
+            region: PartialInterpretation::all_open(theory.atom_count()),
             known: narrower.knowledge(),
             theory,
             order,

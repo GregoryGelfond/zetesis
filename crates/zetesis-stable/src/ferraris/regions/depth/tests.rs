@@ -1,18 +1,18 @@
 //! Coverage-tree receipts of the same ordinary Walk used by the regional query.
 
 use super::*;
-use zetesis_algebra::{Stop, region::Region, walk::Walk};
+use zetesis_algebra::{Stop, partial_interpretation::PartialInterpretation, walk::Walk};
 
 const FIXED: Narrowing = Narrowing::Fixed { changed: false };
 
 fn exhaust(
     atoms: usize,
-    mut narrow: impl FnMut(&mut Region) -> Narrowing,
+    mut narrow: impl FnMut(&mut PartialInterpretation) -> Narrowing,
     workspace: Option<&mut DepthWorkspace>,
 ) -> QueryDepth {
     let mut counts = QueryDepth::default();
     let mut tracking = Recording::new(&mut counts, workspace);
-    let mut walk = Walk::new(Region::all_open(atoms));
+    let mut walk = Walk::new(PartialInterpretation::all_open(atoms));
     loop {
         let visit = walk.next(|entry| {
             tracking.enter();
@@ -59,7 +59,7 @@ fn a_refused_copy_does_not_publish_its_split() {
     let mut query = QueryDepth::default();
     let mut worker = DepthWorkspace::new(1, u128::MAX).unwrap();
     let mut tracing = Recording::new(&mut query, Some(&mut worker));
-    let mut walk = Walk::new(Region::all_open(1));
+    let mut walk = Walk::new(PartialInterpretation::all_open(1));
     let visit = walk.next_with_copy(
         &mut tracing,
         |trace, _| {
@@ -87,7 +87,7 @@ fn an_unvisited_child_retains_its_parent_publication() {
     let mut query = QueryDepth::default();
     let mut worker = DepthWorkspace::new(1, u128::MAX).unwrap();
     let mut tracing = Recording::new(&mut query, Some(&mut worker));
-    let mut walk = Walk::new(Region::all_open(1));
+    let mut walk = Walk::new(PartialInterpretation::all_open(1));
     let mut calls = 0;
     let visit = walk.next(|_| {
         tracing.enter();

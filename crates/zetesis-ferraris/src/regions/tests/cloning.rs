@@ -3,8 +3,8 @@
 use zetesis_algebra::Cancellation;
 
 use crate::{
-    AdmissionLimits, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch, Region,
-    RegionLimits, Theory,
+    AdmissionLimits, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
+    PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Known, Width};
@@ -16,7 +16,7 @@ use super::{
 fn narrow(
     theory: &Theory,
     narrower: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     max_work: u64,
 ) -> Result<(Narrowing, crate::NarrowingStatistics), zetesis_algebra::Stop> {
@@ -32,7 +32,7 @@ fn narrow(
 }
 
 fn refuted(theory: &Theory, narrower: &Narrower) -> Knowledge {
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     assert!(region.cut(0));
     assert!(region.cut(1));
     let mut knowledge = narrower.knowledge();
@@ -91,7 +91,7 @@ fn overwriting_refuted_knowledge_restores_fresh_prefixes() {
             reused.clone_from(&source);
             same_knowledge(&reused, &source);
             let mut expected = source.clone();
-            let mut reused_region = Region::all_open(theory.atom_count());
+            let mut reused_region = PartialInterpretation::all_open(theory.atom_count());
             let mut expected_region = reused_region.clone();
             assert_eq!(
                 narrow(
@@ -120,7 +120,7 @@ fn reused_siblings_start_from_the_same_parent() {
     let theory = shared_occurrences();
     let narrower = Narrower::new(&theory);
     let mut parent = narrower.knowledge();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     narrow(&theory, &narrower, &mut region, &mut parent, u64::MAX).unwrap();
     let (cut, held) = region.split(0);
     let saved_parent = parent.clone();

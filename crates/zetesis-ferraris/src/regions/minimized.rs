@@ -4,8 +4,8 @@
 
 use super::{
     Context, Count, Counters, Knowledge, Known, Masks, Narrower, NarrowingScratch, NarrowingState,
-    NarrowingStatistics, OriginalSubject, Region, Step, Width, compact_fits, ledger::Literals,
-    support,
+    NarrowingStatistics, OriginalSubject, PartialInterpretation, Step, Width, compact_fits,
+    ledger::Literals, support,
 };
 use std::marker::PhantomData;
 use std::mem::size_of;
@@ -85,7 +85,7 @@ impl Narrower {
     pub(super) fn capture_minimized<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &Region,
+        region: &PartialInterpretation,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
@@ -126,7 +126,7 @@ impl Narrower {
     fn minimized_core<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
         capture: Core<'_>,
     ) -> Result<Option<Literals>, Failure<Q::Error>> {
@@ -144,7 +144,7 @@ impl Narrower {
         while position < decided.len() && decided.len() > 1 {
             work.poll()?;
             let core_bytes = temporary.live;
-            let mut trial = Region::try_all_open_with(
+            let mut trial = PartialInterpretation::try_all_open_with(
                 context.theory().atom_count(),
                 &mut (&mut *work, &mut *temporary),
                 &mut |(work, _), amount| work.bounded(amount, || ((), amount)),
@@ -286,7 +286,7 @@ impl Narrower {
     fn minimized_probe<W: Count, Q: Quota + ?Sized>(
         &self,
         subject: Context<'_, AnswerSetsSought>,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -320,7 +320,7 @@ impl Narrower {
 }
 
 fn collect<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     work: &mut Meter<'_, Q>,
     temporary: &mut Temporary,
 ) -> Result<Vec<Literal>, Failure<Q::Error>> {

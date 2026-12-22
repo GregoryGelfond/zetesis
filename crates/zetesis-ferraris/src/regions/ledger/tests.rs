@@ -7,8 +7,8 @@ use crate::regions::{Meter, SupportExplanationStatistics, Width};
 use crate::test_support::{SinglePermits, theory, world};
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Knowledge, Narrower, Narrowing,
-    NarrowingScratch, NarrowingStatistics, Node, OriginalSubject, Producers, Region, RegionLimits,
-    Theory,
+    NarrowingScratch, NarrowingStatistics, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -82,7 +82,7 @@ impl Program {
 
     fn close(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut Knowledge,
         scratch: &mut NarrowingScratch,
     ) -> (Narrowing, NarrowingStatistics) {
@@ -148,8 +148,8 @@ fn add(ledger: &mut Ledger, conditions: &[(usize, bool)], outputs: &[(usize, boo
         .unwrap()
 }
 
-fn region(decisions: &[(usize, bool)]) -> Region {
-    let mut result = Region::all_open(5);
+fn region(decisions: &[(usize, bool)]) -> PartialInterpretation {
+    let mut result = PartialInterpretation::all_open(5);
     for &(atom, value) in decisions {
         assert!(if value {
             result.hold(atom)
@@ -160,7 +160,7 @@ fn region(decisions: &[(usize, bool)]) -> Region {
     result
 }
 
-fn compatible(region: &Region, mask: usize) -> bool {
+fn compatible(region: &PartialInterpretation, mask: usize) -> bool {
     (0..5).all(|atom| {
         (!region.is_held(atom) || mask & (1 << atom) != 0)
             && (!region.is_cut(atom) || mask & (1 << atom) == 0)
@@ -313,7 +313,7 @@ fn all_partial_regions_preserve_every_original_answer() {
     let mut matched = 0;
     let mut forced = 0;
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::all_open(5);
         for atom in 0..5 {
             match code % 3 {
                 1 => {

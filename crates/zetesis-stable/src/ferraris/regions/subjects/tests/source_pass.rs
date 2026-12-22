@@ -32,7 +32,7 @@ impl injection::Worker for TraceWorker<'_> {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         panic!("the subject requests a consequence")
@@ -41,7 +41,7 @@ impl injection::Worker for TraceWorker<'_> {
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -76,10 +76,10 @@ fn source(
 fn close_late(
     reading: &CandidateReading<'_>,
     check: &mut Check<'_, '_>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     budget: &mut Budget<'_>,
 ) -> (
-    Result<zetesis_algebra::region::Narrowing, Incomplete>,
+    Result<zetesis_algebra::partial_interpretation::Narrowing, Incomplete>,
     RegionCounts,
 ) {
     let mut subjects = late(reading, Some(check));
@@ -117,13 +117,13 @@ fn arithmetic_progress_does_not_start_a_source_allowance() {
             worker: &mut worker,
             timings: &mut timings,
         };
-        let mut region = Region::all_open(2);
+        let mut region = PartialInterpretation::all_open(2);
         assert!(region.hold(0));
         let mut budget = budget(&cancellation, u64::MAX);
         let (result, counts) = close_late(&reading, &mut check, &mut region, &mut budget);
         assert_eq!(
             result,
-            Ok(zetesis_algebra::region::Narrowing::Fixed { changed: true })
+            Ok(zetesis_algebra::partial_interpretation::Narrowing::Fixed { changed: true })
         );
         assert!(
             region.is_cut(1),
@@ -160,11 +160,11 @@ fn later_arithmetic_progress_does_not_renew_the_source_allowance() {
     };
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let (result, counts) = close_late(&reading, &mut check, &mut region, &mut budget);
     assert_eq!(
         result,
-        Ok(zetesis_algebra::region::Narrowing::Fixed { changed: true })
+        Ok(zetesis_algebra::partial_interpretation::Narrowing::Fixed { changed: true })
     );
     assert!(region.is_held(0) && region.is_cut(1));
     assert_eq!((counts.held, counts.cut), (1, 1));
@@ -205,7 +205,7 @@ fn a_native_source_starts_even_when_global_progress_has_continued() {
         let mut budget = budget(&cancellation, u64::MAX);
         let counts = RegionCounts::default();
         let attempt = subjects[2].as_mut().unwrap().narrow(
-            &mut Region::all_open(theory.atom_count()),
+            &mut PartialInterpretation::all_open(theory.atom_count()),
             &mut CandidateKnowledge::default(),
             &mut NarrowingScratch::default(),
             Pass::Continue,
@@ -248,7 +248,7 @@ fn cancellation_before_source_entry_keeps_its_original_failure_boundary() {
     let cancellation = Cancellation::default();
     cancellation.cancel();
     let mut budget = budget(&cancellation, 0);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let counts = RegionCounts::default();
     let attempt = subjects[2].as_mut().unwrap().narrow(
         &mut region,
@@ -263,7 +263,7 @@ fn cancellation_before_source_entry_keeps_its_original_failure_boundary() {
     assert_eq!(attempt.result, Err(Incomplete::Cancelled));
     assert_eq!(attempt.counts, RegionCounts::default());
     assert_eq!(budget.statistics, SearchStatistics::default());
-    assert_eq!(region, Region::all_open(2));
+    assert_eq!(region, PartialInterpretation::all_open(2));
     assert!(trace.passes.lock().unwrap().is_empty());
     assert!(worker.is_none());
     assert_eq!(filter.statistics().preparations, 1);

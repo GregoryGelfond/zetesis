@@ -52,7 +52,7 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 
-use zetesis_algebra::{region::Entry, walk::Walk};
+use zetesis_algebra::{partial_interpretation::Entry, walk::Walk};
 use zetesis_ferraris::{FrozenPreparation, Interpretation};
 
 use super::{

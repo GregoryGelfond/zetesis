@@ -143,7 +143,7 @@ fn padded_tier(program: &Program, padding: bool) -> NarrowingScratch {
 
 fn close_carrier(
     program: &Program,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
@@ -158,8 +158,8 @@ fn close_carrier(
     (attempt.result.unwrap(), attempt.statistics)
 }
 
-fn region_of(program: &Program, decisions: &[(usize, bool)]) -> Region {
-    let mut region = Region::all_open(program.theory.atom_count());
+fn region_of(program: &Program, decisions: &[(usize, bool)]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(program.theory.atom_count());
     for &(atom, value) in decisions {
         assert!(if value {
             region.hold(atom)
@@ -205,14 +205,14 @@ fn indexed_matching_agrees_with_scanning_in_every_partial_region() {
     let program = padded(SCAN_ROWS);
     // Both rows hold for every answer set (`signed.rs`); the padding rows are
     // tautologies over atoms every region leaves open.
-    let close = |region: &mut Region, scratch: &mut NarrowingScratch| {
+    let close = |region: &mut PartialInterpretation, scratch: &mut NarrowingScratch| {
         close_carrier(&program, region, &mut program.index.knowledge(), scratch)
     };
     let mut scanned = padded_tier(&program, false);
     let mut indexed = padded_tier(&program, true);
     assert!(indexed.learning.explanations.records_decisions());
     for mut code in 0..243 {
-        let mut initial = Region::all_open(program.theory.atom_count());
+        let mut initial = PartialInterpretation::all_open(program.theory.atom_count());
         for atom in 0..5 {
             match code % 3 {
                 1 => assert!(initial.cut(atom)),

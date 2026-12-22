@@ -328,7 +328,9 @@ fn reserve<T>(length: usize) -> Result<Vec<T>, Stop> {
 #[cfg(test)]
 mod tests {
     use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, NodeView, Theory};
-    use crate::{Narrower, Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits};
+    use crate::{
+        Narrower, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits,
+    };
     use zetesis_algebra::Cancellation;
 
     fn theory(conditions: &[usize], weights: &[u64], bounds: &[i128], negative: bool) -> Theory {
@@ -356,7 +358,7 @@ mod tests {
         Theory::new(3, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap()
     }
 
-    fn close(theory: &Theory, region: &mut Region) -> Narrowing {
+    fn close(theory: &Theory, region: &mut PartialInterpretation) -> Narrowing {
         let narrower = Narrower::new(theory);
         narrower
             .narrow_known(
@@ -374,7 +376,7 @@ mod tests {
     #[test]
     fn repeated_condition_weights_force_one_atom() {
         let theory = theory(&[0, 0, 1], &[2, 3, 1], &[5], false);
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         assert_eq!(
             close(&theory, &mut region),
             Narrowing::Fixed { changed: true }
@@ -387,7 +389,7 @@ mod tests {
     #[test]
     fn failed_threshold_cuts_excess_contributions() {
         let theory = theory(&[0, 1, 2], &[2, 3, 4], &[5], true);
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         assert!(region.hold(0));
         assert_eq!(
             close(&theory, &mut region),
@@ -400,7 +402,10 @@ mod tests {
     #[test]
     fn empty_false_threshold_refutes_the_root() {
         let theory = theory(&[], &[], &[1], false);
-        assert_eq!(close(&theory, &mut Region::all_open(3)), Narrowing::Refuted);
+        assert_eq!(
+            close(&theory, &mut PartialInterpretation::all_open(3)),
+            Narrowing::Refuted
+        );
     }
 
     #[test]
@@ -411,7 +416,7 @@ mod tests {
                 for negative in [false, true] {
                     let theory = theory(&[0, 0, 1, 2], &weights, &[bound], negative);
                     for code in 0_u32..27 {
-                        let mut region = Region::all_open(3);
+                        let mut region = PartialInterpretation::all_open(3);
                         let mut rest = code;
                         for atom in 0..3 {
                             match rest % 3 {
@@ -428,7 +433,7 @@ mod tests {
                         let before = region.clone();
                         let outcome = close(&theory, &mut region);
                         for mask in 0_usize..8 {
-                            let agrees = |region: &Region| {
+                            let agrees = |region: &PartialInterpretation| {
                                 let mut probe = region.clone();
                                 (0..3).all(|atom| {
                                     if mask & (1 << atom) != 0 {

@@ -3,7 +3,7 @@
 use super::*;
 use crate::regions::Width;
 use crate::test_support::{SinglePermits, close, constructed_theory, push, world};
-use crate::{Limits, Narrowing, NarrowingScratch, NodeView, Region, models};
+use crate::{Limits, Narrowing, NarrowingScratch, NodeView, PartialInterpretation, models};
 use zetesis_algebra::Cancellation;
 
 fn interval(atoms: usize, terms: &[(usize, u64)], bounds: [i128; 2]) -> crate::Theory {
@@ -66,7 +66,7 @@ fn an_unattainable_value_with_unit_gcd_refutes() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(4),
+            &mut PartialInterpretation::all_open(4),
             &mut index.knowledge(),
             &mut scratch,
         )
@@ -819,7 +819,7 @@ fn scratch_is_accounted_and_contains_no_sibling_authority() {
         let result = close(
             &theory,
             &index,
-            &mut Region::all_open(4),
+            &mut PartialInterpretation::all_open(4),
             &mut index.knowledge(),
             &mut scratch,
         );
@@ -872,7 +872,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
     assert_ne!(expected, [] as [usize; 0]);
     for code in 0..27 {
         let mut remainder = code;
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         for atom in 0..3 {
             match remainder % 3 {
                 1 => assert!(region.hold(atom)),

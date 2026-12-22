@@ -696,7 +696,7 @@ fn decoded_verdict(
 ) -> Result<
     (
         zetesis_stable::BatchVerdict,
-        Option<zetesis_algebra::region::Region>,
+        Option<zetesis_algebra::partial_interpretation::PartialInterpretation>,
     ),
     Failure,
 > {

@@ -50,7 +50,7 @@ fn unprepared_rows(
 /// traversal can use its structural row selection; neither is given truth.
 fn scan(
     owner: &HybridFormula,
-    region: &Region,
+    region: &PartialInterpretation,
     selected: bool,
 ) -> (Vec<ConstraintConsequence>, u64) {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
@@ -192,7 +192,7 @@ fn prepared_structures_preserve_partial_signed_bodies() {
     let mut cut = false;
     let mut unchanged = false;
     for encoding in 0..27 {
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         let mut digits = encoding;
         for atom in atoms {
             match digits % 3 {

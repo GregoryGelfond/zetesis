@@ -2,9 +2,9 @@
 
 use crate::{
     AdmissionLimits, ChoiceHeads, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, OriginalSubject, Region, RegionLimits, Theory,
+    Node, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
-use zetesis_algebra::{Cancellation, Stop, region::Entry};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::Entry};
 
 #[derive(Default)]
 struct Allowance {
@@ -63,9 +63,9 @@ fn theory() -> Theory {
 }
 
 /// The theory's index, its open region closed, and the closure's knowledge.
-fn closed(theory: &Theory) -> (Narrower, Region, Knowledge) {
+fn closed(theory: &Theory) -> (Narrower, PartialInterpretation, Knowledge) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut known = narrower.knowledge();
     narrower
         .narrow_known(
@@ -86,7 +86,7 @@ fn deferred_preference_preserves_existing_split_choice() {
     let theory = theory();
     let narrower = Narrower::new(&theory);
     let mut known = narrower.knowledge();
-    let mut entry = Entry::new(Region::all_open(3), ());
+    let mut entry = Entry::new(PartialInterpretation::all_open(3), ());
     entry.prefer(2);
     let attempt = crate::test_support::stop_narrowing(&narrower.propagate_known_reserved(
         OriginalSubject::new(&theory, None),
@@ -105,7 +105,7 @@ fn deferred_preference_preserves_existing_split_choice() {
 fn separate_preference_has_the_original_narrowing_receipt() {
     let theory = theory();
     let narrower = Narrower::new(&theory);
-    let mut ordinary = Region::all_open(3);
+    let mut ordinary = PartialInterpretation::all_open(3);
     let attempt = narrower.narrow_known(
         OriginalSubject::new(&theory, None),
         &mut ordinary,
@@ -116,7 +116,7 @@ fn separate_preference_has_the_original_narrowing_receipt() {
     );
     attempt.result.unwrap();
     let expected = attempt.statistics;
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     let mut known = narrower.knowledge();
     let mut allowance = Allowance::new(1000);
     let propagated = crate::test_support::stop_narrowing(&narrower.propagate_known_reserved(
@@ -273,7 +273,7 @@ fn choice_heads_rank_before_more_constrained_atoms() {
         .producers
         .expect("every root is in the producer fragment");
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut known = narrower.knowledge();
     narrower
         .narrow_known(
@@ -331,7 +331,7 @@ fn a_subject_with_choices_splits_on_a_choice_head() {
         crate::producers(&theory, RegionLimits::default(), &Cancellation::default()).unwrap();
     let narrower = Narrower::new(&theory);
     let split = |subject: OriginalSubject<'_>| {
-        let mut entry = Entry::new(Region::all_open(theory.atom_count()), ());
+        let mut entry = Entry::new(PartialInterpretation::all_open(theory.atom_count()), ());
         let attempt = narrower.narrow_known(
             subject,
             &mut entry.region,
@@ -401,7 +401,7 @@ fn a_stopped_narrowing_publishes_no_partial_preference() {
     let run = |max_work| {
         narrower.narrow_known(
             OriginalSubject::new(&owner, None),
-            &mut Region::all_open(owner.atom_count()),
+            &mut PartialInterpretation::all_open(owner.atom_count()),
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default(),
             RegionLimits { max_work },
@@ -428,7 +428,7 @@ fn a_refuted_narrowing_publishes_no_preference() {
     let narrower = Narrower::new(&owner);
     let attempt = narrower.narrow_known(
         OriginalSubject::new(&owner, None),
-        &mut Region::all_open(owner.atom_count()),
+        &mut PartialInterpretation::all_open(owner.atom_count()),
         &mut narrower.knowledge(),
         &mut NarrowingScratch::default(),
         RegionLimits::default(),
@@ -464,13 +464,13 @@ fn frozen_probe_narrowing(
     choose: bool,
     allowance: u64,
     cancellation: &Cancellation,
-) -> (crate::NarrowingAttempt, Region, u64) {
+) -> (crate::NarrowingAttempt, PartialInterpretation, u64) {
     let owner = theory();
     let narrower = Narrower::new(&owner);
     // The interpretation holding all three atoms satisfies every node.
     let truth = [true; 5];
     let subject = crate::FrozenSubject::new(&owner, &truth);
-    let mut region = Region::all_open(owner.atom_count());
+    let mut region = PartialInterpretation::all_open(owner.atom_count());
     let mut known = narrower.frozen_knowledge();
     let mut quota = Allowance::new(allowance);
     let attempt = {
@@ -555,7 +555,7 @@ fn frozen_probe_propagation_honors_preexisting_cancellation() {
         assert_eq!(attempt.result, Err(Stop::Cancelled));
         assert_eq!(attempt.statistics.work, 0);
         assert_eq!(attempt.preferred, None);
-        assert_eq!(region, Region::all_open(3));
+        assert_eq!(region, PartialInterpretation::all_open(3));
         assert_eq!(work, 0);
     }
 }
@@ -567,7 +567,7 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
     let truth = [true; 5];
     let subject = crate::FrozenSubject::new(&owner, &truth);
     let run = |choose, allowance| {
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::all_open(3);
         assert!(region.cut(0));
         assert!(region.hold(1));
         assert!(region.hold(2));
@@ -650,9 +650,9 @@ fn disjunction_beside_a_busier_atom(busier: bool) -> Theory {
 /// first's knowledge: the preferred split of each.
 fn splits_before_and_after_a_cut(theory: &Theory) -> (Option<usize>, Option<usize>) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut known = narrower.knowledge();
-    let close = |region: &mut Region, known: &mut Knowledge| {
+    let close = |region: &mut PartialInterpretation, known: &mut Knowledge| {
         let attempt = narrower.narrow_known(
             OriginalSubject::new(theory, None),
             region,
@@ -696,9 +696,9 @@ fn a_countermodel_walk_ranks_by_shortened_chains() {
     let narrower = Narrower::new(&owner);
     let truth = [true; 9];
     let subject = crate::FrozenSubject::new(&owner, &truth);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut known = narrower.frozen_knowledge();
-    let mut close = |region: &mut Region| {
+    let mut close = |region: &mut PartialInterpretation| {
         let attempt = crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
             subject,
             region,
@@ -723,7 +723,7 @@ fn a_frozen_mask_shortens_a_disjunction_before_any_split() {
     let narrower = Narrower::new(&owner);
     // Under {1, 2, 3}: 0 and `3 -> 0` fail, every other node holds.
     let truth = [false, true, true, true, true, true, false, true, true];
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut known = narrower.frozen_knowledge();
     let attempt = crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
         crate::FrozenSubject::new(&owner, &truth),
@@ -746,9 +746,9 @@ fn a_settled_chain_leaves_the_count_ranking() {
     // second is now known, which leaves 3 two unknown parents and 2 one.
     let theory = disjunction_beside_a_busier_atom(false);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut known = narrower.knowledge();
-    let close = |region: &mut Region, known: &mut Knowledge| {
+    let close = |region: &mut PartialInterpretation, known: &mut Knowledge| {
         let attempt = narrower.narrow_known(
             OriginalSubject::new(&theory, None),
             region,
@@ -813,9 +813,9 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
             paths.extend(steps.iter().map(|&second| vec![first, second]));
         }
         for path in paths {
-            let mut region = Region::all_open(4);
+            let mut region = PartialInterpretation::all_open(4);
             let mut known = narrower.frozen_knowledge();
-            let mut close = |region: &mut Region| {
+            let mut close = |region: &mut PartialInterpretation| {
                 let attempt =
                     crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
                         crate::FrozenSubject::new(&owner, &truth),
@@ -867,7 +867,7 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
 }
 
 /// The closed region of `disjunction_beside_a_busier_atom(false)` with 0 cut.
-fn shortened_disjunction() -> (Narrower, Region, Knowledge) {
+fn shortened_disjunction() -> (Narrower, PartialInterpretation, Knowledge) {
     let theory = disjunction_beside_a_busier_atom(false);
     let (narrower, mut region, mut known) = closed(&theory);
     assert!(region.cut(0));

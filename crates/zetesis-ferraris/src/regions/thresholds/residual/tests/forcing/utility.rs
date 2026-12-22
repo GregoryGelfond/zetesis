@@ -68,7 +68,7 @@ fn a_partial_gcd_witness_avoids_the_unread_tail() {
 fn a_large_complement_gcd_retains_productive_forcing() {
     let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 10)], [17, 18]);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -93,7 +93,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
         let target = 16 + i128::from(held);
         let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(4);
+        let mut region = PartialInterpretation::all_open(4);
         assert!(if held { region.hold(0) } else { region.cut(0) });
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
@@ -119,7 +119,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
             [target, target + 1],
         );
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(5);
+        let mut region = PartialInterpretation::all_open(5);
         assert!(if held { region.hold(1) } else { region.cut(1) });
         let mut scratch = NarrowingScratch::default();
         assert_ne!(

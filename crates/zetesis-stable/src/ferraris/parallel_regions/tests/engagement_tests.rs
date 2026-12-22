@@ -51,7 +51,7 @@ fn cold_arithmetic_scratch_work(theory: &Theory) -> u64 {
         "these loops have no checked counting family"
     );
     let cancellation = Cancellation::default();
-    let inspect = |region: &mut Region,
+    let inspect = |region: &mut PartialInterpretation,
                    parity: &mut zetesis_ferraris::ParityKnowledge,
                    scratch: &mut NarrowingScratch| {
         let before = region.clone();
@@ -60,13 +60,13 @@ fn cold_arithmetic_scratch_work(theory: &Theory) -> u64 {
             parity_system.inspect_reserved(region, parity, scratch, &cancellation, &mut meter);
         assert_eq!(
             parity.result,
-            Ok(zetesis_algebra::region::SubjectStep::Unchanged)
+            Ok(zetesis_algebra::partial_interpretation::SubjectStep::Unchanged)
         );
         assert_eq!(*region, before);
         assert_eq!(meter.charged(), parity.statistics.work);
         meter.charged()
     };
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut parity = parity_system.knowledge();
     let mut retained = NarrowingScratch::default();
     inspect(&mut region, &mut parity, &mut retained);
@@ -432,7 +432,7 @@ impl crate::constraint_refutation::tests::injection::Worker for PassWorker {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<crate::RegionFeasibility, Incomplete> {
         cancellation.poll()?;
@@ -484,7 +484,7 @@ impl crate::constraint_refutation::tests::injection::Worker for FaultyWorker {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<crate::RegionFeasibility, Incomplete> {
         cancellation.poll()?;

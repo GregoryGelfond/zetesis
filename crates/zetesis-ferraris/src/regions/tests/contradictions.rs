@@ -4,8 +4,8 @@ use crate::test_support::SinglePermits;
 use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
-    AdmissionLimits, FormulaParts, Narrower, Node, OperandSpan, OriginalSubject, Region,
-    RegionLimits, Theory,
+    AdmissionLimits, FormulaParts, Narrower, Node, OperandSpan, OriginalSubject,
+    PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Context, Meter, NarrowingScratch, NarrowingState, Step, producers};
@@ -205,7 +205,7 @@ fn early_refutation_leaves_no_scratch_authority() {
     assert!(result == Ok(Step::Contradiction));
     assert_eq!(scratch.common.nodes.len(), 4);
     let close = |scratch: &mut NarrowingScratch| {
-        let mut region = Region::all_open(9);
+        let mut region = PartialInterpretation::all_open(9);
         let result = index.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,
@@ -279,7 +279,7 @@ fn root_refutation_stops_seeding() {
     let mut scratch = NarrowingScratch::default();
     let attempt = index.narrow_known(
         OriginalSubject::new(&theory, Some(&producers)),
-        &mut Region::all_open(1),
+        &mut PartialInterpretation::all_open(1),
         &mut knowledge,
         &mut scratch,
         RegionLimits::default(),
@@ -305,7 +305,7 @@ fn decision_refutation_restores_unadvanced_seen_storage() {
     .unwrap();
     let index = Narrower::new(&theory);
     let mut knowledge = index.knowledge();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert!(region.cut(0));
     assert!(region.hold(1));
     let result = index

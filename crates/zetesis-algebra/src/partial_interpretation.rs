@@ -1,20 +1,31 @@
-//! Regions of a candidate space and the outcome of narrowing them.
+//! Partial interpretations, and the outcome of narrowing one.
 //!
-//! A region decides some atoms in, some out, and leaves the rest open. Its
-//! candidates are the sets agreeing with those decisions, the `Region` of
-//! `Search.lean` indexed over a root's atoms. [`crate::walk::Walk`] covers
-//! the region by applying the caller's narrowing and splitting open atoms.
+//! A partial interpretation gives each atom of a universe one of three
+//! values: true, false or undefined (Van Gelder, Ross and Schlipf 1991,
+//! Definition 2.4). It represents the candidates that agree with it: the
+//! sets of atoms that contain every true atom and no false one. In the Lean
+//! it is a `Region` of `Search.lean` whose lower set is the true atoms and
+//! whose upper set is the atoms that are not false. [`crate::walk::Walk`]
+//! covers one by applying the caller's narrowing and splitting undefined
+//! atoms.
 
 use std::mem::size_of;
 
 use crate::{Stop, words::Words};
 
-/// A region of candidates: every atom held, cut or open. Its decisions are two
-/// atom bitmasks, one for held and one for cut; a narrowing that carries
-/// knowledge from the region's parent applies only the decisions the parent
-/// had not yet seen, by diffing this region's decided mask against a snapshot.
+/// A partial interpretation of the atoms below [`Self::len`]: a consistent set
+/// of literals, so each atom is true, false or undefined (Van Gelder, Ross
+/// and Schlipf 1991, Definition 2.4). False is not strong negation:
+/// a program's literals `p` and `-p` are two atoms here, and making `p` false
+/// asserts nothing of `-p`.
+///
+/// Its values are two atom bitmasks, one of true and one of false atoms. The
+/// older words of this crate call it a *region*, a true atom *held*, a false
+/// atom *cut* and an undefined atom *open*. A narrowing that carries
+/// knowledge from a parent applies only the values the parent had not yet
+/// seen, by diffing this interpretation's decided mask against a snapshot.
 #[derive(Debug)]
-pub struct Region {
+pub struct PartialInterpretation {
     /// Bit set iff the atom is held. Disjoint from `cut` word for word, and
     /// bits at `[atoms, 64*words)` are always zero and are not atoms.
     held: Words<u64, Box<[u64]>>,
@@ -24,7 +35,7 @@ pub struct Region {
     atoms: usize,
 }
 
-impl Clone for Region {
+impl Clone for PartialInterpretation {
     fn clone(&self) -> Self {
         Self {
             held: self.held.clone(),
@@ -50,14 +61,14 @@ const fn words(atoms: usize) -> usize {
 /// Two regions are the same when they decide the same atoms the same way over
 /// the same universe. Decision order and a walk's split preference are history
 /// and policy, not the interval's identity.
-impl PartialEq for Region {
+impl PartialEq for PartialInterpretation {
     fn eq(&self, other: &Self) -> bool {
         self.atoms == other.atoms && self.held == other.held && self.cut == other.cut
     }
 }
-impl Eq for Region {}
+impl Eq for PartialInterpretation {}
 
-impl Region {
+impl PartialInterpretation {
     /// Header and owned vector capacities in bytes, including unused capacity.
     /// Excludes allocator bookkeeping; this is not a process-memory estimate.
     #[must_use]
@@ -368,7 +379,7 @@ impl Region {
 #[derive(Clone, Debug)]
 pub struct Entry<S = ()> {
     /// The interval this entry still represents.
-    pub region: Region,
+    pub region: PartialInterpretation,
     /// Knowledge or other state carried along this entry's lineage.
     pub state: S,
     policy: Policy,
@@ -395,7 +406,7 @@ impl Policy {
 impl<S> Entry<S> {
     /// Start an entry with no preference, using the highest open atom by default.
     #[must_use]
-    pub const fn new(region: Region, state: S) -> Self {
+    pub const fn new(region: PartialInterpretation, state: S) -> Self {
         Self {
             region,
             state,
@@ -404,14 +415,14 @@ impl<S> Entry<S> {
     }
 
     /// Borrow the semantic interval and lineage state without discarding policy.
-    pub fn parts_mut(&mut self) -> (&mut Region, &mut S) {
+    pub fn parts_mut(&mut self) -> (&mut PartialInterpretation, &mut S) {
         (&mut self.region, &mut self.state)
     }
 
     /// Consume a terminal entry, releasing its no-longer-needed walk policy.
     /// Pending entries should be transferred as entries instead.
     #[must_use]
-    pub fn into_parts(self) -> (Region, S) {
+    pub fn into_parts(self) -> (PartialInterpretation, S) {
         (self.region, self.state)
     }
 

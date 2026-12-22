@@ -2,10 +2,10 @@
 //! split policy.
 
 use super::super::{Step, inspect};
-use crate::region::{Entry, Narrowing, Region};
+use crate::partial_interpretation::{Entry, Narrowing, PartialInterpretation};
 
-fn region(mut ternary: usize, atoms: usize) -> Region {
-    let mut region = Region::all_open(atoms);
+fn region(mut ternary: usize, atoms: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(atoms);
     for atom in 0..atoms {
         match ternary % 3 {
             0 => {}
@@ -52,7 +52,7 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
 
 #[test]
 fn inspection_uses_the_existing_open_preference() {
-    let mut entry = Entry::new(Region::all_open(5), ());
+    let mut entry = Entry::new(PartialInterpretation::all_open(5), ());
     assert!(entry.region.cut(3));
     entry.prefer(1);
     for changed in [false, true] {

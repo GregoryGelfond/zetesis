@@ -16,7 +16,7 @@
 use zetesis_algebra::{Failure, MeterBytes, Quota, Stop, words::Words};
 
 use super::{Compared, ConflictCore, Entry, Ledger, Literals, Retained, Source, row::Row};
-use crate::Region;
+use crate::PartialInterpretation;
 use crate::regions::counters::Initialized;
 use crate::regions::reason_hooks::{Probe, Scope};
 use crate::regions::reasons::{Decline, Event, PackedReasons, Refusal, Unexplained};
@@ -146,7 +146,7 @@ impl UsedWorkspace {
     pub(in crate::regions) fn core<Q: Quota + ?Sized>(
         mut self,
         contradiction: usize,
-        region: &Region,
+        region: &PartialInterpretation,
         capture: &mut UsedCapture,
         work: &mut Meter<'_, Q>,
     ) -> Result<Literals, Refusal<Q::Error>> {

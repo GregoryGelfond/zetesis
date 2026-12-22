@@ -40,7 +40,7 @@ impl injection::Worker for SourceWorker<'_> {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         panic!("candidate narrowing must request a consequence")
@@ -49,7 +49,7 @@ impl injection::Worker for SourceWorker<'_> {
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         _: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -110,7 +110,7 @@ struct Attempt {
     result: Result<Narrowing, Incomplete>,
     counts: RegionCounts,
     budget: SearchStatistics,
-    region: Region,
+    region: PartialInterpretation,
     work_calls: usize,
     decision_calls: usize,
     source: crate::ConstraintRefutationStatistics,
@@ -119,7 +119,10 @@ struct Attempt {
 fn run(theory: &Theory, reply: Reply, mut counts: RegionCounts) -> Attempt {
     let cancellation = Cancellation::default();
     let narrower = Narrower::new(theory);
-    let mut entry = Entry::new(Region::all_open(1), CandidateKnowledge::default());
+    let mut entry = Entry::new(
+        PartialInterpretation::all_open(1),
+        CandidateKnowledge::default(),
+    );
     let mut budget = Budget {
         quota: RecordingQuota::default(),
         limits: SearchLimits {

@@ -62,7 +62,7 @@ fn required_witness_checks_stop_after_two_open_leaves() {
             .begin(index.parents.len(), &mut Meter::local(u64::MAX))
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap();
-        let mut region = Region::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::all_open(theory.atom_count());
         let attempt = index.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,

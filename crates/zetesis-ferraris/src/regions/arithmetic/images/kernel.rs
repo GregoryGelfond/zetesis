@@ -1,7 +1,8 @@
 //! Sparse pivot closure over authenticated mandatory groups and forbidden pairs.
 
 use super::{
-    Adjacency, Budget, BudgetError, Narrowing, Quota, Region, Storage, Words, contains, words,
+    Adjacency, Budget, BudgetError, Narrowing, PartialInterpretation, Quota, Storage, Words,
+    contains, words,
 };
 
 #[derive(Default)]
@@ -13,7 +14,7 @@ pub(in crate::regions::arithmetic) struct Counts {
 pub(in crate::regions::arithmetic) fn close<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
     pairs: Option<&Adjacency>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
     counts: &mut Counts,
@@ -46,7 +47,7 @@ pub(in crate::regions::arithmetic) fn close<'a, Q: Quota + ?Sized>(
 fn rounds<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
     pairs: &Adjacency,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     possible: &mut Words<u64>,
     forbidden: &mut Words<u64>,
     budget: &mut Budget<'_, '_, Q>,
@@ -107,7 +108,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
 /// same admitted universe; the shared packed subset check needs no scratch.
 fn empty_relation<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
-    region: &Region,
+    region: &PartialInterpretation,
     budget: &mut Budget<'_, '_, Q>,
     counts: &mut Counts,
 ) -> Result<Narrowing, BudgetError<Q::Error>> {

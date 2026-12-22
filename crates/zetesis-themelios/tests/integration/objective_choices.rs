@@ -344,10 +344,13 @@ fn named_mask(input: &AdmittedFormula, names: &[&str]) -> usize {
     })
 }
 
-fn narrow_holding(theory: &Theory, held: usize) -> zetesis_algebra::region::Narrowing {
-    use zetesis_algebra::region::Region;
+fn narrow_holding(
+    theory: &Theory,
+    held: usize,
+) -> zetesis_algebra::partial_interpretation::Narrowing {
+    use zetesis_algebra::partial_interpretation::PartialInterpretation;
     use zetesis_ferraris::{Narrower, NarrowingScratch, OriginalSubject, RegionLimits};
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     for atom in 0..theory.atom_count() {
         if held & (1 << atom) != 0 {
             assert!(region.hold(atom));
@@ -386,7 +389,7 @@ fn prepaid_cost_refutes_an_unaffordable_open_group() {
         .unwrap();
     assert!(matches!(
         narrow_holding(exact_bound.theory(), held),
-        zetesis_algebra::region::Narrowing::Fixed { .. }
+        zetesis_algebra::partial_interpretation::Narrowing::Fixed { .. }
     ));
     prepare(&mut plan, input.required_choices().unwrap());
     assert_eq!(plan.choice_bound_groups(), 2);
@@ -402,7 +405,7 @@ fn prepaid_cost_refutes_an_unaffordable_open_group() {
     // contributes at least two, exceeding the incumbent seven.
     assert_eq!(
         narrow_holding(strengthened.theory(), held),
-        zetesis_algebra::region::Narrowing::Refuted
+        zetesis_algebra::partial_interpretation::Narrowing::Refuted
     );
     preserves_models(SOURCE, 2);
 }

@@ -25,7 +25,7 @@ representations. A representation name does not confer a semantic property.
 | Frozen reduct | `zetesis_ferraris::FrozenReduct` | `Ferraris.ReductTheory` / `Semantics.ReductModel` |
 | Display | Source observations selecting shown atoms and terms | Distinct from full interpretation |
 | Proved optimum | `SemanticOutcome::optimum_proved()` and retained objective evidence | Objective ordering and completed-search laws |
-| The sides of a region: held, cut, open | `Region::is_held`, `is_cut`, `is_open`; the carrier's `held_gate_atoms` and `cut_gate_atoms`; the region's `must` is the held set and the complement of `may` the cut set | `Region`, `Bounds.undecided` for the open region |
+| The sides of a region: held, cut, open | `PartialInterpretation::is_held`, `is_cut`, `is_open`; the carrier's `held_gate_atoms` and `cut_gate_atoms`; the region's `must` is the held set and the complement of `may` the cut set | `Region`, `Bounds.undecided` for the open region |
 | The two readings of a formula under a region: sure, never | `Knowledge`, known to hold or known never | `FormulaBounds.Sure`, `FormulaBounds.Never` |
 | A region visited as a leaf | `RegionStatistics::leaves`, the carrier's `regions_leaves`, the proposers' `leaves` | `decided_leaf_models` |
 | The carrier's narrowing by its two closures | `NarrowingState`, `narrowing_passes`, `narrowing_stop`, `root_refuted`; the record key `carrier_narrowing` | `Bounds.lean` |
@@ -108,7 +108,7 @@ pass. A representation's name alone establishes no coverage or membership law.
 | `words::Words` | themelios `formula_support/relations/append.rs` supported-atom marks; core `table` and `relation`: packed row selection. |
 | `words::union_shifted` and related packed operations | themelios `formula_assignment/sums/packed.rs`: possible assignment sums, not an answer-count fold. |
 | `threads::Pool` | themelios `formula_support/parallel_executor.rs`: counted grounding workers, wrapped by the executor. |
-| `region::Region` | themelios streamed constraint preparation and source checks: held/cut/open atoms. |
+| `partial_interpretation::PartialInterpretation` | themelios streamed constraint preparation and source checks: held/cut/open atoms. |
 | `reduction::{Any, Reduction}` | themelios `formula_support/row_blocks/objective_rows.rs`: Boolean combination of numeric eligibility. |
 | `reduction::sets::{intersection, union, ordered_union}` | No grounding caller. These pure occurrence cursors do not provide the grounder's fallible, charged ordering/publication protocol. |
 
@@ -145,5 +145,5 @@ obligations.
 Atom identities are still the registry's discovery positions and term
 deduplication is still the catalog's hash index; the rest of the
 single-interner migration has not happened. Reserved algebra names (`Bind`, `Filter`, `Gate`, `Project`,
-`Region`, `Narrower`, `Closed`, `Walk`, `Reduction`, `Meter`, `Pool`, …) name
+`PartialInterpretation`, `Narrower`, `Closed`, `Walk`, `Reduction`, `Meter`, `Pool`, …) name
 only their realizations above.

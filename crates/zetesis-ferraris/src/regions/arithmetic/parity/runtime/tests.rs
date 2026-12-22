@@ -1,6 +1,6 @@
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Stop,
-    region::{Region, SubjectStep},
+    partial_interpretation::{PartialInterpretation, SubjectStep},
 };
 
 use super::super::super::{
@@ -93,7 +93,7 @@ fn system_after(
 }
 
 /// Whether `system` is consistent in `region`, under an unbounded meter.
-fn consistent(system: &ParitySystem, region: &Region) -> bool {
+fn consistent(system: &ParitySystem, region: &PartialInterpretation) -> bool {
     system
         .consistent_in_reserved(region, &mut Meter::local(u64::MAX))
         .unwrap()
@@ -108,7 +108,7 @@ fn consistency_reads_every_direct_unit_against_the_region() {
     let system = system_after(66, &units, &rows);
     let decided = [0, 1, 2, 65];
     for decisions in 0..3usize.pow(4) {
-        let mut region = Region::all_open(66);
+        let mut region = PartialInterpretation::all_open(66);
         let mut values = [None; 4];
         let mut rest = decisions;
         for (position, &atom) in decided.iter().enumerate() {
@@ -141,7 +141,7 @@ fn consistency_leaves_atoms_beyond_a_narrower_region_open() {
     // The system is over 66 atoms and its unit over atom 65; a region of ten
     // atoms has one mask word and decides nothing about that atom.
     let system = system_after(66, &[(65, false)], &[(vec![1, 2], true)]);
-    let mut region = Region::all_open(10);
+    let mut region = PartialInterpretation::all_open(10);
     assert!(consistent(&system, &region));
     assert!(region.hold(1) && region.hold(2));
     assert!(!consistent(&system, &region), "the row is still read");
@@ -152,7 +152,7 @@ fn an_inspection_reads_no_direct_unit() {
     // The seeded root holds the direct units; a region without them is
     // outside this system's use, and an inspection decides nothing in it.
     let system = system_after(2, &[(0, true), (1, false)], &[]);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     let mut known = system.knowledge();
     let attempt = system.inspect_reserved(
         &mut region,
@@ -174,7 +174,7 @@ fn chain(atoms: usize) -> ParitySystem {
     )
 }
 
-fn inside(region: &Region, assignment: usize) -> bool {
+fn inside(region: &PartialInterpretation, assignment: usize) -> bool {
     (0..region.len()).all(|atom| {
         region
             .decision(atom)
@@ -212,7 +212,7 @@ fn every_small_region_keeps_all_equation_models() {
                     .collect();
                 let system = system(atoms, &specifications);
                 for encoded in 0..3usize.pow(u32::try_from(atoms).unwrap()) {
-                    let mut region = Region::all_open(atoms);
+                    let mut region = PartialInterpretation::all_open(atoms);
                     let mut choices = encoded;
                     for atom in 0..atoms {
                         match choices % 3 {
@@ -264,7 +264,7 @@ fn every_small_region_keeps_all_equation_models() {
 fn a_root_unit_is_seen_without_a_new_decision() {
     for atoms in [1, 63, 64, 65, 127, 128, 129] {
         let system = system(atoms, &[(vec![atoms - 1], true)]);
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::all_open(atoms);
         let result = system.inspect_reserved(
             &mut region,
             &mut system.knowledge(),
@@ -297,7 +297,7 @@ fn basis_ordinals_resolve_their_original_row_ids() {
         ],
     );
     assert_eq!(system.prepared.basis, [1, 3]);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(1));
     let result = system.inspect_reserved(
         &mut region,
@@ -314,7 +314,7 @@ fn basis_ordinals_resolve_their_original_row_ids() {
 fn pre_batch_snapshots_preserve_the_next_row_trigger() {
     let system = chain(4);
     let mut known = system.knowledge();
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(u64::MAX);
     let token = Cancellation::default();
@@ -343,7 +343,7 @@ fn odd_multiword_index_stride_reaches_the_last_row() {
     let index = system.prepared.index.as_ref().unwrap();
     assert_eq!((index.rows, index.row_words), (129, 4));
     let mut known = system.knowledge();
-    let mut region = Region::all_open(130);
+    let mut region = PartialInterpretation::all_open(130);
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(u64::MAX);
     let token = Cancellation::default();
@@ -363,7 +363,7 @@ fn odd_multiword_index_stride_reaches_the_last_row() {
 #[test]
 fn equal_consequences_count_only_one_fresh_decision() {
     let system = system(3, &[(vec![0, 2], false), (vec![1, 2], false)]);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0) && region.hold(1));
     let result = system.inspect_reserved(
         &mut region,
@@ -382,7 +382,7 @@ fn equal_consequences_count_only_one_fresh_decision() {
 #[test]
 fn opposite_consequences_retain_the_applied_prefix() {
     let system = system(3, &[(vec![0, 2], false), (vec![1, 2], false)]);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0) && region.cut(1));
     let result = system.inspect_reserved(
         &mut region,
@@ -411,7 +411,7 @@ fn empty_systems_and_zero_row_refutations_are_distinct() {
     ] {
         let system = system(0, &specifications);
         let result = system.inspect_reserved(
-            &mut Region::all_open(0),
+            &mut PartialInterpretation::all_open(0),
             &mut system.knowledge(),
             &mut NarrowingScratch::default(),
             &Cancellation::default(),
@@ -429,7 +429,7 @@ fn an_empty_basis_needs_no_region_snapshot_allocation() {
     let before = known.retained_bytes();
     let mut scratch = NarrowingScratch::default();
     let result = system.inspect_reserved(
-        &mut Region::all_open(129),
+        &mut PartialInterpretation::all_open(129),
         &mut known,
         &mut scratch,
         &Cancellation::default(),
@@ -448,7 +448,7 @@ fn cancellation_precedes_invalid_state_and_work_refusal() {
     let mut scratch = NarrowingScratch::default();
     scratch.arithmetic.consequences.push((0, true));
     let result = system.inspect_reserved(
-        &mut Region::all_open(3),
+        &mut PartialInterpretation::all_open(3),
         &mut system.knowledge(),
         &mut scratch,
         &cancellation,
@@ -463,7 +463,7 @@ fn cancellation_precedes_invalid_state_and_work_refusal() {
 fn detected_non_descendants_are_not_refutations() {
     let system = chain(4);
     let mut known = system.knowledge();
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     assert!(region.hold(1));
     let mut scratch = NarrowingScratch::default();
     let token = Cancellation::default();
@@ -475,7 +475,7 @@ fn detected_non_descendants_are_not_refutations() {
         Ok(SubjectStep::Changed)
     );
     let result = system.inspect_reserved(
-        &mut Region::all_open(4),
+        &mut PartialInterpretation::all_open(4),
         &mut known,
         &mut scratch,
         &token,
@@ -491,7 +491,7 @@ fn wrong_width_is_an_invariant_failure_before_publication() {
     let mut known = system.knowledge();
     let retained = known.retained_bytes();
     let result = system.inspect_reserved(
-        &mut Region::all_open(3),
+        &mut PartialInterpretation::all_open(3),
         &mut known,
         &mut NarrowingScratch::default(),
         &Cancellation::default(),
@@ -506,7 +506,7 @@ fn wrong_width_is_an_invariant_failure_before_publication() {
 fn inspection_refutation_publishes_no_collected_decision() {
     let system = system(3, &[(vec![0, 1], false), (vec![2], false)]);
     let mut known = system.knowledge();
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0) && region.hold(2));
     let result = system.inspect_reserved(
         &mut region,
@@ -575,7 +575,7 @@ impl zetesis_algebra::Quota for Limited {
 #[test]
 fn every_work_cutoff_retains_typed_failure_and_receipt() {
     let system = chain(4);
-    let mut original = Region::all_open(4);
+    let mut original = PartialInterpretation::all_open(4);
     assert!(original.hold(1));
     let complete = system.inspect_reserved(
         &mut original.clone(),
@@ -635,7 +635,7 @@ fn metered_copy_overwrites_stale_polarities_independently() {
     let mut scratch = NarrowingScratch::default();
     let token = Cancellation::default();
     let mut work = Meter::local(u64::MAX);
-    let mut held = Region::all_open(4);
+    let mut held = PartialInterpretation::all_open(4);
     assert!(held.hold(1));
     assert_eq!(
         system
@@ -643,7 +643,7 @@ fn metered_copy_overwrites_stale_polarities_independently() {
             .result,
         Ok(SubjectStep::Changed)
     );
-    let mut cut = Region::all_open(4);
+    let mut cut = PartialInterpretation::all_open(4);
     assert!(cut.cut(1));
     assert_eq!(
         system
@@ -699,7 +699,7 @@ fn cancelled_copy_invalidates_only_the_destination() {
 fn refused_copies_never_publish_a_partial_destination() {
     let system = chain(4);
     let mut source = system.knowledge();
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     assert!(region.hold(1));
     let token = Cancellation::default();
     assert_eq!(
@@ -746,12 +746,12 @@ fn refused_copies_never_publish_a_partial_destination() {
 
 fn inspected_open_65() -> (
     ParitySystem,
-    Region,
+    PartialInterpretation,
     super::ParityKnowledge,
     NarrowingScratch,
 ) {
     let system = system(65, &[(vec![0, 1], false)]);
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::all_open(65);
     let mut known = system.knowledge();
     let mut scratch = NarrowingScratch::default();
     let attempt = system.inspect_reserved(

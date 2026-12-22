@@ -9,7 +9,7 @@ use crate::{ExpansionLimits, FormulaLimits, FormulaResource, GroundingObserver};
 use themelios_base::source::SourceId;
 use themelios_base::span::{ByteOffset, Span};
 use zetesis_algebra::{Cancellation, Stop};
-use zetesis_ferraris::{Region, Theory};
+use zetesis_ferraris::{PartialInterpretation, Theory};
 
 mod boundaries;
 
@@ -300,9 +300,9 @@ fn producers(builder: &mut Builder<'_, '_, '_>, atoms: [usize; 5], shape: Shape)
     }
 }
 
-fn closed(theory: &Theory) -> Region {
+fn closed(theory: &Theory) -> PartialInterpretation {
     let narrower = zetesis_ferraris::Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let outcome = narrower
         .narrow_known(
             zetesis_ferraris::OriginalSubject::new(theory, None),

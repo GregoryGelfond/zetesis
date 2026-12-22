@@ -1,12 +1,12 @@
 //! Actual optional-bound propagation and retained-owner failure boundaries.
 use super::*;
-use zetesis_algebra::region::{Narrowing, Region};
+use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation};
 use zetesis_ferraris::{
     Narrower, NarrowingAttempt, NarrowingScratch, OriginalSubject, RegionLimits,
 };
 
 fn narrow(theory: &Theory) -> NarrowingAttempt {
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     assert!(region.hold(6));
     assert!(region.cut(0));
     assert!(region.cut(3));

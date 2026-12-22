@@ -264,7 +264,7 @@ fn narrowed(
         theory,
         None,
         &[],
-        &crate::Region::all_open(theory.atom_count()),
+        &crate::PartialInterpretation::all_open(theory.atom_count()),
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );

@@ -7,8 +7,8 @@ use zetesis_algebra::{AnswerSetsSought, Cancellation, Countermodels};
 use super::super::{Context, LearningAccess, ReadingClass, Width};
 use crate::test_support::theory;
 use crate::{
-    FrozenSubject, Knowledge, Narrower, NarrowingScratch, Node, OriginalSubject, Region,
-    RegionLimits,
+    FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject,
+    PartialInterpretation, RegionLimits,
 };
 
 /// Choices for both atoms, a disjunctive fact, and two observed guards on
@@ -89,7 +89,7 @@ fn known_node_signs_hold_in_every_stable_completion() {
 
     let mut observed = [[false; 2]; 2];
     for pattern in 0..9 {
-        let mut region = Region::all_open(2);
+        let mut region = PartialInterpretation::all_open(2);
         for (atom, decision) in [pattern % 3, pattern / 3].into_iter().enumerate() {
             match decision {
                 1 => assert!(region.hold(atom)),
@@ -114,7 +114,7 @@ fn known_node_signs_hold_in_every_stable_completion() {
             {
                 continue;
             }
-            assert_ne!(step, zetesis_algebra::region::Narrowing::Refuted);
+            assert_ne!(step, Narrowing::Refuted);
             assert!(
                 region
                     .decided()
@@ -152,7 +152,7 @@ fn a_countermodel_operand_sign_is_local_to_its_branch() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0));
     assert!(region.cut(2));
     let mut parent = index.knowledge();
@@ -177,7 +177,7 @@ fn a_countermodel_operand_sign_is_local_to_its_branch() {
         assert_eq!(sign(&child), (false, false));
         let (step, _) =
             crate::test_support::close(&theory, &index, &mut branch, &mut child, &mut scratch);
-        assert_ne!(step, zetesis_algebra::region::Narrowing::Refuted);
+        assert_ne!(step, Narrowing::Refuted);
         assert_eq!(sign(&child), (implication_true, !implication_true));
         let candidate = crate::test_support::world(&theory, mask);
         assert!(crate::models(&theory, &candidate, limits, &cancel).unwrap());
@@ -250,7 +250,7 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         .collect::<Vec<_>>();
     assert_eq!(stable, [0, 3]);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert!(region.hold(0));
     let mut ordinary = index.knowledge();
     let (ordinary_step, _) = crate::test_support::close(
@@ -260,7 +260,7 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         &mut ordinary,
         &mut NarrowingScratch::default(),
     );
-    assert_ne!(ordinary_step, zetesis_algebra::region::Narrowing::Refuted);
+    assert_ne!(ordinary_step, Narrowing::Refuted);
     assert!(!super::super::bit(
         super::compact(&ordinary).masks.slices()[0],
         6
@@ -281,7 +281,7 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         )
         .result
         .unwrap();
-    assert_ne!(step, zetesis_algebra::region::Narrowing::Refuted);
+    assert_ne!(step, Narrowing::Refuted);
     let masks = super::compact(&known).masks.slices();
     assert!(
         super::super::bit(masks[0], 6),
@@ -335,7 +335,7 @@ fn both_concrete_factories_execute_the_same_unmasked_readings() {
     let mut original = index.knowledge();
     let mut frozen = index.frozen_knowledge();
     assert_eq!(original.retained_bytes(), frozen.retained_bytes());
-    let mut original_region = Region::all_open(1);
+    let mut original_region = PartialInterpretation::all_open(1);
     let mut frozen_region = original_region.clone();
     let mut scratch = NarrowingScratch::default();
     let cancellation = Cancellation::default();

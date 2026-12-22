@@ -7,7 +7,7 @@ use crate::{
     AnswerSelection, Backend, Completion, ExecutionResources, Grounder, Interruption, SearchState,
     SolveConfig, SolveError,
 };
-use zetesis_algebra::{Cancellation, Stop, region::Region};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::PartialInterpretation};
 use zetesis_themelios::{ConstraintCheckCause, HybridFormula};
 
 struct Fixture {
@@ -65,7 +65,7 @@ impl Fixture {
 fn record_source_failure(
     session: &HybridSession<'_>,
     fixture: &Fixture,
-    region: &Region,
+    region: &PartialInterpretation,
     cancellation: &Cancellation,
 ) {
     let source = session.regions.as_ref().unwrap();
@@ -92,7 +92,7 @@ fn a_recorded_worker_cancellation_supersedes_requested_models() {
     record_source_failure(
         &session,
         &fixture,
-        &Region::all_open(fixture.owner.atom_catalog().atoms().len()),
+        &PartialInterpretation::all_open(fixture.owner.atom_catalog().atoms().len()),
         &cancelled,
     );
     assert!(
@@ -141,7 +141,7 @@ fn a_recorded_worker_failure_supersedes_requested_models() {
     record_source_failure(
         &session,
         &fixture,
-        &Region::all_open(expected + 1),
+        &PartialInterpretation::all_open(expected + 1),
         &fixture.cancellation,
     );
     let error = session
@@ -219,7 +219,7 @@ fn a_construction_stop_precedes_a_later_source_worker_failure() {
     record_source_failure(
         &session,
         &fixture,
-        &Region::all_open(fixture.owner.atom_catalog().atoms().len() + 1),
+        &PartialInterpretation::all_open(fixture.owner.atom_catalog().atoms().len() + 1),
         &fixture.cancellation,
     );
     assert!(

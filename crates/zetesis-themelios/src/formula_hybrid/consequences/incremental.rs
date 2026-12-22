@@ -16,7 +16,7 @@ use crate::formula_support::{
     Computation, Context, Counters, StorageLease, reserve_exact, supports_column_totality,
 };
 use crate::{FormulaFailure, FormulaLimits, ProgramSite};
-use zetesis_algebra::{region::Region, words::Words};
+use zetesis_algebra::{partial_interpretation::PartialInterpretation, words::Words};
 use zetesis_core::catalog::PredicateRef;
 
 mod wakeups;
@@ -445,7 +445,7 @@ impl<'source> Incremental<'source> {
     pub(super) fn new(
         prepared: &mut PreparedConstraints<'source>,
         counters: &mut Counters,
-        region: &Region,
+        region: &PartialInterpretation,
     ) -> Result<Self, FormulaFailure> {
         let plan = prepared.prepare_incremental_plan(counters)?;
         let site = prepared.source.location;
@@ -481,7 +481,7 @@ impl<'source> Incremental<'source> {
         prepared: &PreparedConstraints<'_>,
         computation: &Computation<'_, '_>,
         counters: &mut Counters,
-        region: &Region,
+        region: &PartialInterpretation,
     ) -> Result<(), FormulaFailure> {
         let site = prepared.source.location;
         let limits = &prepared.limits;
@@ -565,7 +565,7 @@ impl<'source> Incremental<'source> {
     fn synchronize(
         &mut self,
         prepared: &PreparedConstraints<'_>,
-        region: &Region,
+        region: &PartialInterpretation,
         counters: &mut Counters,
     ) -> Result<(), FormulaFailure> {
         let limits = &prepared.limits;
@@ -634,7 +634,7 @@ impl<'source> Incremental<'source> {
 
     fn pop(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         limits: &FormulaLimits,
         counters: &mut Counters,
     ) -> Result<Option<ConstraintConsequence>, FormulaFailure> {
@@ -734,7 +734,7 @@ impl<'source> Incremental<'source> {
         prepared: &mut PreparedConstraints<'source>,
         budget: &mut Budget,
         counters: &mut Counters,
-        region: &Region,
+        region: &PartialInterpretation,
     ) -> Result<ConstraintConsequence, FormulaFailure> {
         self.synchronize(prepared, region, counters)?;
         if let Some(consequence) = self.pop(region, &prepared.limits, counters)? {

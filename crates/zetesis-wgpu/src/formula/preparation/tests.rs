@@ -252,8 +252,9 @@ fn retained_upload_capacities_are_admitted_in_the_cold_peak() {
         let transport = 288 + 2 * 2 * 8;
         // Two possible residual roots each own two u64 mask words. Only one
         // root and temporary word-vector header coexist during materialization.
-        let root_storage =
-            2 * 16 + (size_of::<zetesis_algebra::region::Region>() + size_of::<Vec<u64>>()) as u64;
+        let root_storage = 2 * 16
+            + (size_of::<zetesis_algebra::partial_interpretation::PartialInterpretation>()
+                + size_of::<Vec<u64>>()) as u64;
         let exact = 188
             + transport
             + 64

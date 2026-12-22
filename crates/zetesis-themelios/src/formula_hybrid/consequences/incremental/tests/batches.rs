@@ -6,7 +6,7 @@ use zetesis_core::ValueNodeRef;
 const TWO: &str =
     include_str!("../../../../../tests/fixtures/streamed-consequences/two-row-units.lp");
 
-fn apply(region: &mut Region, consequence: ConstraintConsequence) {
+fn apply(region: &mut PartialInterpretation, consequence: ConstraintConsequence) {
     assert!(match consequence {
         ConstraintConsequence::Hold { atom, .. } => region.hold(atom),
         ConstraintConsequence::Cut { atom, .. } => region.cut(atom),
@@ -30,7 +30,7 @@ fn numbered(owner: &HybridFormula, predicate: &str, value: i32) -> usize {
 fn applied_batches_avoid_repeating_the_rule_scan() {
     let owner = hybrid(TWO);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert_eq!(state(&checker).completed_batch, Some(0));
     assert_eq!(state(&checker).pending.len(), 2);
@@ -58,7 +58,7 @@ fn applied_negative_units_discharge_the_batch() {
         "../../../../../tests/fixtures/streamed-consequences/negative-unit.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let unit = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert!(matches!(unit, ConstraintConsequence::Hold { .. }));
     assert_eq!(state(&checker).completed_batch, Some(0));
@@ -82,7 +82,7 @@ fn applied_negative_units_discharge_the_batch() {
 fn an_ignored_delivered_unit_is_rediscovered() {
     let owner = hybrid(TWO);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let ignored = pass(&mut checker, &region, ConstraintRegionPass::First);
     let second = pass(&mut checker, &region, ConstraintRegionPass::Continue);
     assert_ne!(ignored, second);
@@ -100,7 +100,7 @@ fn an_ignored_delivered_unit_is_rediscovered() {
 fn a_contradicted_delivered_unit_refutes_the_region() {
     let owner = hybrid(TWO);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let ConstraintConsequence::Cut { atom, .. } =
         pass(&mut checker, &region, ConstraintRegionPass::First)
     else {
@@ -123,7 +123,7 @@ fn enabling_changes_during_a_batch_produce_new_units() {
         "../../../../../tests/fixtures/streamed-consequences/batches/independent-rows.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert!(region.hold(numbered(&owner, "p", 1)));
     let first = pass(&mut checker, &region, ConstraintRegionPass::First);
     assert!(
@@ -145,7 +145,7 @@ fn mixed_polarity_changes_produce_new_units() {
             "../../../../../tests/fixtures/streamed-consequences/batches/mixed-polarities.lp"
         ));
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+        let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
         for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
             if atom.predicate().name() == "other" {
                 assert!(region.hold(position));
@@ -204,7 +204,7 @@ fn applied_delta_batches_avoid_repeating_the_rule_scan() {
         "../../../../../tests/fixtures/streamed-consequences/batches/independent-rows.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -248,7 +248,7 @@ fn applied_delta_batches_avoid_repeating_the_rule_scan() {
 fn receipt_validation_refusal_keeps_the_full_scan() {
     let owner = hybrid(TWO);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::all_open(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     for atom in 0..region.len() {
         assert!(region.cut(atom));

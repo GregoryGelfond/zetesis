@@ -2,7 +2,8 @@
 
 use super::{GeneratorOrder, GeneratorOrderError, GeneratorOrderLimits};
 use crate::{
-    AdmissionLimits, FormulaParts, Narrower, Node, OriginalSubject, Region, RegionLimits, Theory,
+    AdmissionLimits, FormulaParts, Narrower, Node, OriginalSubject, PartialInterpretation,
+    RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -37,7 +38,11 @@ fn prepare(theory: &Theory) -> super::GeneratorOrderAttempt {
 
 /// The order's choice for a region that has shortened nothing: by choice
 /// depth, then component, then atom.
-fn choose(order: &GeneratorOrder, theory: &Theory, region: &Region) -> Option<usize> {
+fn choose(
+    order: &GeneratorOrder,
+    theory: &Theory,
+    region: &PartialInterpretation,
+) -> Option<usize> {
     let narrower = Narrower::new(theory);
     order
         .preferred(
@@ -79,7 +84,7 @@ fn a_generator_precedes_its_downstream_choice() {
     let theory = upstream();
     let order = prepare(&theory).result.unwrap().unwrap();
     assert!(order.ranks[1] < order.ranks[0]);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::all_open(2);
     assert_eq!(choose(&order, &theory, &region), Some(1));
     assert!(region.cut(1));
     assert_eq!(choose(&order, &theory, &region), Some(0));
@@ -111,7 +116,7 @@ fn ordinary_singleton_producers_remove_pure_marks() {
         (marked(&order, 0), marked(&order, 1), marked(&order, 2)),
         (true, false, true)
     );
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::all_open(3);
     assert_eq!(choose(&order, &theory, &region), Some(0));
     assert!(region.cut(0));
     assert_eq!(choose(&order, &theory, &region), Some(2));
@@ -234,7 +239,10 @@ fn every_small_dependency_graph_has_correct_components() {
         }
         // Ties inside one component must be resolved by semantic atom identity.
         if selected == 63 {
-            assert_eq!(choose(&order, &theory, &Region::all_open(3)), Some(0));
+            assert_eq!(
+                choose(&order, &theory, &PartialInterpretation::all_open(3)),
+                Some(0)
+            );
         }
     }
 }
@@ -262,7 +270,10 @@ fn unused_formulas_preserve_dependency_precedence() {
     );
     let order = prepare(&theory).result.unwrap().unwrap();
     assert!(order.ranks[1] < order.ranks[0]);
-    assert_eq!(choose(&order, &theory, &Region::all_open(3)), Some(1));
+    assert_eq!(
+        choose(&order, &theory, &PartialInterpretation::all_open(3)),
+        Some(1)
+    );
 }
 
 #[test]
@@ -276,13 +287,25 @@ fn an_order_refuses_an_unrelated_same_shape_owner() {
     let mut work = crate::regions::Meter::local(u64::MAX);
     assert_eq!(
         order
-            .preferred(&narrower, &other, &Region::all_open(2), &known, &mut work)
+            .preferred(
+                &narrower,
+                &other,
+                &PartialInterpretation::all_open(2),
+                &known,
+                &mut work
+            )
             .map_err(zetesis_algebra::Failure::into_stop),
         Err(Stop::InvalidProgram)
     );
     assert_eq!(
         order
-            .preferred(&narrower, &theory, &Region::all_open(3), &known, &mut work)
+            .preferred(
+                &narrower,
+                &theory,
+                &PartialInterpretation::all_open(3),
+                &known,
+                &mut work
+            )
             .map_err(zetesis_algebra::Failure::into_stop),
         Err(Stop::InvalidProgram)
     );
@@ -592,7 +615,7 @@ fn a_refused_selection_publishes_no_partial_winner() {
         let attempt = crate::test_support::stop_preference(&order.preferred_atom_reserved(
             &narrower,
             &theory,
-            &Region::all_open(2),
+            &PartialInterpretation::all_open(2),
             &narrower.knowledge(),
             &Cancellation::default(),
             &mut zetesis_algebra::Meter::reserved(&mut quota),

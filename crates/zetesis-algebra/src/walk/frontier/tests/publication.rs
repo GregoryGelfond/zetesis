@@ -3,13 +3,13 @@
 use std::cell::Cell;
 
 use super::*;
-use crate::region::{Entry, Region};
+use crate::partial_interpretation::{Entry, PartialInterpretation};
 
 type RegionEntry = Entry<Packet>;
 type RegionFrontier = Frontier<RegionEntry, Refused>;
 
 fn root() -> RegionEntry {
-    let mut entry = Entry::new(Region::all_open(3), packet(11));
+    let mut entry = Entry::new(PartialInterpretation::all_open(3), packet(11));
     assert!(entry.region.hold(2));
     entry.prefer(0);
     entry

@@ -10,7 +10,10 @@ use zetesis_algebra::Stop;
 
 #[test]
 fn ordinary_closure_reuses_native_aggregate_explanations() {
-    use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits};
+    use crate::{
+        Knowledge, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation,
+        RegionLimits,
+    };
     use zetesis_algebra::Cancellation;
 
     for maximum in [false, true] {
@@ -23,7 +26,9 @@ fn ordinary_closure_reuses_native_aggregate_explanations() {
         });
         let mut scratch = NarrowingScratch::default();
         let learning = crate::test_support::learning(&program.owner);
-        let close = |region: &mut Region, known: &mut Knowledge, scratch: &mut NarrowingScratch| {
+        let close = |region: &mut PartialInterpretation,
+                     known: &mut Knowledge,
+                     scratch: &mut NarrowingScratch| {
             let attempt = program.index.narrow_known(
                 OriginalSubject::carrier(&learning, Some(&program.producers)),
                 region,
@@ -34,14 +39,14 @@ fn ordinary_closure_reuses_native_aggregate_explanations() {
             );
             (attempt.result.unwrap(), attempt.statistics)
         };
-        let mut first = Region::all_open(4);
+        let mut first = PartialInterpretation::all_open(4);
         assert!(first.cut(2) && first.cut(3));
         let (result, captured) = close(&mut first, &mut program.index.knowledge(), &mut scratch);
         assert!(matches!(result, Narrowing::Fixed { .. }));
         assert_eq!(captured.support_explanations.certified, 1);
         assert_eq!(scratch.learning.explanations.len(), 1);
         let passes = scratch.common.founded.passes;
-        let mut sibling = Region::all_open(4);
+        let mut sibling = PartialInterpretation::all_open(4);
         assert!(sibling.hold(0) && sibling.cut(2) && sibling.cut(3));
         let (result, reused) = close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
         assert_eq!(result, Narrowing::Refuted);

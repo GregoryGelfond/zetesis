@@ -199,7 +199,7 @@ fn theory(nodes: Vec<Node>, roots: Vec<usize>) -> Theory {
 /// Exact late work after the direct core has settled a complete region.
 fn unchanged_arithmetic_work(
     prepared: &RootPreparation,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
     cancellation: &Cancellation,
 ) -> u64 {
@@ -225,7 +225,7 @@ fn cycle_root_work(theory: &Theory, outer_checks: bool) -> u64 {
     let extraction =
         zetesis_ferraris::producers(theory, RegionLimits::default(), &cancellation).unwrap();
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     let mut scratch = NarrowingScratch::default();
     let prepared = RootPreparation::prepare_reserved(
         theory,

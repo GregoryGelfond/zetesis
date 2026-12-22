@@ -3,7 +3,7 @@
 //! `Zetesis.Algebra.entailed_by_refutations`; any other outcome allows the
 //! pattern.
 
-use zetesis_algebra::region::SubjectStep;
+use zetesis_algebra::partial_interpretation::SubjectStep;
 use zetesis_algebra::words::Words;
 use zetesis_algebra::{Cancellation, Countermodels, Quota};
 
@@ -13,7 +13,9 @@ use super::super::{
     storage::Storage,
 };
 use super::proposals::Group;
-use crate::{FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch, Region};
+use crate::{
+    FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch, PartialInterpretation,
+};
 
 /// Rows already established, narrowing beside the frozen reading in a probe:
 /// sound for the class, as the frozen reading is, so their joint closure
@@ -43,9 +45,9 @@ pub(super) struct Probed {
 pub(super) struct Probe<'a> {
     narrower: &'a Narrower,
     subject: FrozenSubject<'a>,
-    root: &'a Region,
+    root: &'a PartialInterpretation,
     knowledge: &'a Knowledge<Countermodels>,
-    region: Region,
+    region: PartialInterpretation,
     retired: Knowledge<Countermodels>,
 }
 
@@ -53,7 +55,7 @@ impl<'a> Probe<'a> {
     pub(super) fn new(
         narrower: &'a Narrower,
         subject: FrozenSubject<'a>,
-        root: &'a Region,
+        root: &'a PartialInterpretation,
         knowledge: &'a Knowledge<Countermodels>,
     ) -> Self {
         Self {
@@ -73,8 +75,13 @@ impl<'a> Probe<'a> {
 
     /// Bytes of this private probe, including both copies and its borrowed
     /// handles. The copied region and knowledge have fixed-size payloads.
-    pub(super) fn copy_bytes(root: &Region, knowledge: &Knowledge<Countermodels>) -> u128 {
-        (size_of::<Self>() - size_of::<Region>() - size_of::<Knowledge<Countermodels>>()) as u128
+    pub(super) fn copy_bytes(
+        root: &PartialInterpretation,
+        knowledge: &Knowledge<Countermodels>,
+    ) -> u128 {
+        (size_of::<Self>()
+            - size_of::<PartialInterpretation>()
+            - size_of::<Knowledge<Countermodels>>()) as u128
             + root.retained_bytes()
             + knowledge.retained_bytes()
     }
@@ -84,7 +91,7 @@ impl<'a> Probe<'a> {
     }
 
     /// The region the last probe narrowed.
-    pub(super) const fn region(&self) -> &Region {
+    pub(super) const fn region(&self) -> &PartialInterpretation {
         &self.region
     }
 

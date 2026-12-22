@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Quota, Stop,
-    region::{Region, SubjectStep},
+    partial_interpretation::{PartialInterpretation, SubjectStep},
     words::{self, Words},
 };
 
@@ -87,7 +87,7 @@ impl ParitySystem {
     /// payload passes to the snapshot on its first metered initialization.
     pub(in super::super) fn probe_knowledge<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         storage: &mut Storage,
         budget: &mut Budget<'_, '_, Q>,
     ) -> Result<(ParityKnowledge, Vec<u64>), BudgetError<Q::Error>> {
@@ -121,7 +121,7 @@ impl ParitySystem {
     /// The meter's refusal or a stop.
     pub fn consistent_in_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         // The standalone operation has a work account and no optional byte
@@ -143,7 +143,7 @@ impl ParitySystem {
     /// retained row transfers its vector header into that directory.
     pub(in super::super) fn probe_consistent<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         outer: &Storage,
         budget: &mut Budget<'_, '_, Q>,
     ) -> Result<bool, BudgetError<Q::Error>> {
@@ -219,7 +219,7 @@ impl ParitySystem {
     /// `Changed` means progress, not a fixed point of this or other subjects.
     pub fn inspect_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut ParityKnowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -232,7 +232,7 @@ impl ParitySystem {
     /// replacement step. Both paths charge the same initialization prefix.
     pub(in super::super) fn inspect_with_buffer<Q: Quota + ?Sized>(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut ParityKnowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -271,7 +271,7 @@ fn lowest_bit(words: &[u64]) -> Option<usize> {
 
 fn inspect<Q: Quota + ?Sized>(
     system: &ParitySystem,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     snapshot: &mut Snapshot,
     (scratch, supplied): (&mut ArithmeticScratch, Option<&mut Vec<u64>>),
     work: &mut Meter<'_, Q>,
@@ -331,7 +331,7 @@ fn inspect<Q: Quota + ?Sized>(
 }
 
 fn prepare_open<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     open: &mut Words<u64>,
     work: &mut Meter<'_, Q>,
 ) -> Result<(), Failure<Q::Error>> {
@@ -400,7 +400,7 @@ fn first_common<Q: Quota + ?Sized>(
 
 fn apply<Q: Quota + ?Sized>(
     consequences: &[(usize, bool)],
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     work: &mut Meter<'_, Q>,
     statistics: &mut NarrowingStatistics,
 ) -> Result<SubjectStep, Failure<Q::Error>> {
@@ -435,7 +435,7 @@ fn apply<Q: Quota + ?Sized>(
 }
 
 fn publish<Q: Quota + ?Sized>(
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     atom: usize,
     value: bool,
     statistics: &mut NarrowingStatistics,
@@ -454,7 +454,7 @@ fn publish<Q: Quota + ?Sized>(
     let decided = decisions
         .checked_add(1)
         .expect("a polarity count is bounded by original atoms");
-    // The open-coordinate Region mutation costs 11: bounds1, locate3, two
+    // The open-coordinate PartialInterpretation mutation costs 11: bounds1, locate3, two
     // AND/tests4, polarity choice1, OR1 and result tag1. The caller selects
     // hold/cut1 and writes the two already checked receipt fields2.
     charge(work, 14)?;

@@ -6,7 +6,7 @@ use crate::test_support::push_committed;
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, ExtremumCutRule, ExtremumRow,
     FormulaNodes, FormulaParts, FrozenSubject, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, Region, RegionLimits, Theory, models_reduct,
+    NarrowingScratch, Node, NodeView, PartialInterpretation, RegionLimits, Theory, models_reduct,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -202,7 +202,7 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
             {
                 continue;
             }
-            let mut region = Region::all_open(3);
+            let mut region = PartialInterpretation::all_open(3);
             if inner & 2 == 0 {
                 assert!(region.cut(1));
             } else {

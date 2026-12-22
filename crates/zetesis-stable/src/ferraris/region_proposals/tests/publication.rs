@@ -2,7 +2,7 @@
 
 use super::*;
 
-fn values(region: &Region) -> Vec<usize> {
+fn values(region: &PartialInterpretation) -> Vec<usize> {
     (0..1_usize << region.len())
         .filter(|value| {
             (0..region.len()).all(|atom| {

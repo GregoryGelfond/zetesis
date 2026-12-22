@@ -14,8 +14,8 @@ use super::{
 use crate::test_support::{Allowance, constructed_theory, push};
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Knowledge, Narrower,
-    Narrowing, NarrowingScratch, NodeView, Producers, Region, RegionLimits, Theory, Threshold,
-    producers,
+    Narrowing, NarrowingScratch, NodeView, PartialInterpretation, Producers, RegionLimits, Theory,
+    Threshold, producers,
 };
 
 /// The saturation shape of the quantified fixtures over `n` universal
@@ -178,8 +178,8 @@ impl Saturation {
     }
 
     /// The query root: every atom of the candidate open, every other cut.
-    fn query_root(&self) -> Region {
-        let mut root = Region::all_open(self.theory.atom_count());
+    fn query_root(&self) -> PartialInterpretation {
+        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
         for atom in (0..self.theory.atom_count()).filter(|&atom| !self.candidate.contains(atom)) {
             root.cut(atom);
         }
@@ -208,7 +208,7 @@ impl Saturation {
     }
 
     /// The query root closed by the frozen narrowing, with its knowledge.
-    fn closed(&self) -> (Narrower, Region, Knowledge<Countermodels>) {
+    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Countermodels>) {
         let narrower = Narrower::new(&self.theory);
         let mut root = self.query_root();
         let mut knowledge = narrower.frozen_knowledge();
@@ -306,7 +306,7 @@ impl Saturation {
     ) -> FrozenPreparationAttempt<Failure<Stop>> {
         let producers = self.producers();
         let narrower = Narrower::new(&self.theory);
-        let mut root = Region::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::all_open(self.theory.atom_count());
         for atom in (0..self.theory.atom_count()).filter(|&atom| !candidate.contains(atom)) {
             root.cut(atom);
         }
@@ -869,7 +869,7 @@ fn a_nested_conjunction_body_is_read_through() {
         .unwrap()
         .producers
         .unwrap();
-    let root = Region::all_open(theory.atom_count());
+    let root = PartialInterpretation::all_open(theory.atom_count());
     let mut quota = Allowance {
         remaining: u64::MAX,
         failure: Stop::WorkLimit,
@@ -956,7 +956,7 @@ fn an_unreadable_definition_decided_at_the_root_contributes_nothing() {
     // The query root closed by the frozen reading decides the fact-defined
     // atoms and leaves the guard open.
     let narrower = Narrower::new(&theory);
-    let mut root = Region::all_open(theory.atom_count());
+    let mut root = PartialInterpretation::all_open(theory.atom_count());
     let mut knowledge = narrower.frozen_knowledge();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -1003,7 +1003,7 @@ fn an_unreadable_definition_decided_at_the_root_contributes_nothing() {
 /// residual root a walk or a device handed over.
 fn prepared_from(
     fixture: &Saturation,
-    decide: impl FnOnce(&mut Region),
+    decide: impl FnOnce(&mut PartialInterpretation),
 ) -> FrozenPreparationAttempt<Failure<Stop>> {
     let producers = fixture.producers();
     let (narrower, mut root, mut knowledge) = fixture.closed();

@@ -114,7 +114,7 @@ fn projection_reads_totals_without_adding_them_again() {
 #[test]
 fn common_narrowing_conversion_does_not_attribute_arithmetic() {
     use crate::subject::SubjectAttempt;
-    use zetesis_algebra::region::Narrowing;
+    use zetesis_algebra::partial_interpretation::Narrowing;
     use zetesis_ferraris::NarrowingAttempt;
 
     let mut statistics = NarrowingStatistics::default();

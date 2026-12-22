@@ -7,8 +7,8 @@ use std::collections::BTreeSet;
 
 use zetesis_algebra::{Cancellation, Stop};
 use zetesis_ferraris::{
-    Interpretation, Limits, Narrower, Narrowing, NarrowingStatistics, Node, Producers, Region,
-    RegionLimits, Theory, check, producers,
+    Interpretation, Limits, Narrower, Narrowing, NarrowingStatistics, Node, PartialInterpretation,
+    Producers, RegionLimits, Theory, check, producers,
 };
 use zetesis_theory_support::theories::theory;
 
@@ -19,7 +19,7 @@ mod packed_knowledge;
 fn narrow_fresh(
     theory: &Theory,
     producers: Option<&Producers>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     limits: RegionLimits,
     cancellation: &Cancellation,
 ) -> Result<(Narrowing, NarrowingStatistics), Stop> {
@@ -57,8 +57,8 @@ fn stable_models(theory: &Theory) -> BTreeSet<usize> {
 }
 
 /// The region of `theory` that holds `held` and cuts `cut`.
-pub(super) fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> Region {
-    let mut region = Region::all_open(theory.atom_count());
+pub(super) fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::all_open(theory.atom_count());
     for &atom in held {
         assert!(region.hold(atom));
     }
@@ -68,7 +68,7 @@ pub(super) fn region(theory: &Theory, held: &[usize], cut: &[usize]) -> Region {
     region
 }
 
-fn narrowed(theory: &Theory, region: &mut Region) -> Narrowing {
+fn narrowed(theory: &Theory, region: &mut PartialInterpretation) -> Narrowing {
     let extracted = producers(theory, RegionLimits::default(), &Cancellation::default()).unwrap();
     narrow_fresh(
         theory,
@@ -88,7 +88,7 @@ fn narrowing_keeps_every_stable_model(theory: &Theory) {
     let models = stable_models(theory);
     let regions = 3usize.pow(u32::try_from(atoms).unwrap());
     for code in 0..regions {
-        let mut region = Region::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::all_open(theory.atom_count());
         let mut digits = code;
         for atom in 0..atoms {
             match digits % 3 {
@@ -211,7 +211,7 @@ fn a_unit_root_decides_its_one_open_atom() {
     // readings alone, so the support rule, which would cut b, is withheld.
     let nodes = vec![Node::atom(0), Node::atom(1), Node::or_pair([0, 1])];
     let t = theory(2, nodes, vec![2]);
-    let by_readings = |region: &mut Region| {
+    let by_readings = |region: &mut PartialInterpretation| {
         narrow_fresh(
             &t,
             None,
@@ -324,7 +324,7 @@ fn narrowing_keeps_every_stable_model_of_every_region() {
 
 #[test]
 fn the_leaves_of_the_region_tree_are_the_stable_models() {
-    fn leaves(theory: &Theory, mut region: Region, found: &mut Vec<usize>) {
+    fn leaves(theory: &Theory, mut region: PartialInterpretation, found: &mut Vec<usize>) {
         if matches!(narrowed(theory, &mut region), Narrowing::Refuted) {
             return;
         }
@@ -360,7 +360,11 @@ fn the_leaves_of_the_region_tree_are_the_stable_models() {
     }
     let t = disjunctive();
     let mut found = Vec::new();
-    leaves(&t, Region::all_open(t.atom_count()), &mut found);
+    leaves(
+        &t,
+        PartialInterpretation::all_open(t.atom_count()),
+        &mut found,
+    );
     assert_eq!(
         found.iter().copied().collect::<BTreeSet<_>>(),
         stable_models(&t)
@@ -494,7 +498,7 @@ fn a_clause_of_three_literals_forces_its_last_open_one() {
         Node::or_pair([0, 3]),
     ];
     let t = theory(3, nodes, vec![4]);
-    let by_readings = |region: &mut Region| {
+    let by_readings = |region: &mut PartialInterpretation| {
         narrow_fresh(
             &t,
             None,
@@ -622,7 +626,7 @@ fn a_frozen_mask_on_a_chain_node_reads_as_its_operands_masks() {
         );
         let evaluation = attempt.result.unwrap();
         let truth = evaluation.truth();
-        let mut subsets = Region::all_open(3);
+        let mut subsets = PartialInterpretation::all_open(3);
         for atom in (0..3).filter(|atom| !candidate.contains(atom)) {
             subsets.cut(atom);
         }
@@ -669,7 +673,10 @@ fn carried_knowledge_narrows_every_region_as_a_fresh_narrowing_does() {
         let narrower = Narrower::new(&t);
         let extracted = producers(&t, RegionLimits::default(), &Cancellation::default()).unwrap();
         let producers = extracted.producers.as_ref();
-        let mut stack = vec![(Region::all_open(t.atom_count()), narrower.knowledge())];
+        let mut stack = vec![(
+            PartialInterpretation::all_open(t.atom_count()),
+            narrower.knowledge(),
+        )];
         let mut leaves = 0;
         while let Some((mut carried, mut knowledge)) = stack.pop() {
             let mut fresh = carried.clone();
@@ -724,7 +731,7 @@ fn holding_an_atom_without_producers_rechecks_no_support() {
     // revisited, which holds its atom. That is the one propagation; without
     // producers there is no support to recheck, so none is queued.
     let t = theory(1, vec![Node::atom(0)], vec![0]);
-    let mut region = Region::all_open(1);
+    let mut region = PartialInterpretation::all_open(1);
     let (narrowing, statistics) = narrow_fresh(
         &t,
         None,
@@ -746,7 +753,7 @@ fn an_implication_from_an_atom_to_itself_is_one_parent_of_the_atom() {
     let t = theory(1, vec![Node::atom(0), Node::implies(0, 0)], vec![1]);
     let narrower = Narrower::new(&t);
     let mut knowledge = narrower.knowledge();
-    let mut region = Region::all_open(1);
+    let mut region = PartialInterpretation::all_open(1);
     let attempt = narrower.narrow_known(
         zetesis_ferraris::OriginalSubject::new(&t, None),
         &mut region,
@@ -757,7 +764,7 @@ fn an_implication_from_an_atom_to_itself_is_one_parent_of_the_atom() {
     );
     let narrowing = attempt.result.unwrap();
     assert!(matches!(narrowing, Narrowing::Fixed { changed: false }));
-    let mut entry = zetesis_algebra::region::Entry::new(region, ());
+    let mut entry = zetesis_algebra::partial_interpretation::Entry::new(region, ());
     if let Some(atom) = attempt.preferred {
         entry.prefer(atom);
     }
@@ -773,7 +780,7 @@ fn every_propagation_event_is_charged_work() {
     // ceiling a narrowing needs.
     let t = disjunctive();
     let extracted = producers(&t, RegionLimits::default(), &Cancellation::default()).unwrap();
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let (_, statistics) = narrow_fresh(
         &t,
         extracted.producers.as_ref(),
@@ -784,7 +791,7 @@ fn every_propagation_event_is_charged_work() {
     .unwrap();
     assert!(statistics.propagations > 1);
     assert!(statistics.propagations <= statistics.work);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::all_open(4);
     let stopped = narrow_fresh(
         &t,
         extracted.producers.as_ref(),
@@ -809,7 +816,7 @@ fn a_same_connective_node_reached_on_both_sides_is_absorbed_once() {
         vec![Node::falsum(), Node::or_pair([0, 0]), Node::or_pair([1, 1])],
         vec![2],
     );
-    let mut region = Region::all_open(0);
+    let mut region = PartialInterpretation::all_open(0);
     let (narrowing, _) = narrow_fresh(
         &t,
         None,
@@ -826,7 +833,7 @@ fn a_same_connective_node_reached_on_both_sides_is_absorbed_once() {
         vec![Node::atom(0), Node::or_pair([0, 0]), Node::or_pair([1, 1])],
         vec![2],
     );
-    let mut region = Region::all_open(1);
+    let mut region = PartialInterpretation::all_open(1);
     let (narrowing, _) = narrow_fresh(
         &t,
         None,
@@ -974,7 +981,7 @@ fn learned_search_reads_the_first_region_offered() {
     scratch.set_small_policy(policy);
     scratch.designate_small_walker(true);
     let attempt = OriginalSubject::new(&subject, None).narrow_small(
-        &Region::all_open(subject.atom_count()),
+        &PartialInterpretation::all_open(subject.atom_count()),
         &mut scratch,
         &[],
         RegionLimits::default(),
@@ -985,7 +992,7 @@ fn learned_search_reads_the_first_region_offered() {
 }
 
 /// Four binary clauses have no joint completion, but their closure is not unit.
-fn small_unsatisfiable_subject() -> (Theory, Region) {
+fn small_unsatisfiable_subject() -> (Theory, PartialInterpretation) {
     let theory = theory(
         3,
         vec![
@@ -1140,7 +1147,7 @@ fn a_refutation_lets_the_learned_search_read_a_wider_region() {
         NarrowingScratch, OriginalSubject, SmallNarrowing, SmallPolicy, SmallVariant,
     };
     let (theory, refuted) = small_unsatisfiable_subject();
-    let mut wider = Region::all_open(theory.atom_count());
+    let mut wider = PartialInterpretation::all_open(theory.atom_count());
     assert!(matches!(
         narrow_fresh(
             &theory,
@@ -1156,7 +1163,7 @@ fn a_refutation_lets_the_learned_search_read_a_wider_region() {
     let mut scratch = NarrowingScratch::default();
     // The adapted size starts at the refuted region's two open atoms.
     scratch.set_small_policy(SmallPolicy::parse("adapt=2,conflicts=1000"));
-    let mut narrow = |region: &Region| {
+    let mut narrow = |region: &PartialInterpretation| {
         OriginalSubject::new(&theory, None)
             .narrow_small(
                 region,
@@ -1212,7 +1219,7 @@ impl zetesis_algebra::Quota for PeerIdleAfter {
 /// `policy` that yields to the peer `account` makes idle.
 fn narrowed_yielding(
     theory: &Theory,
-    region: &Region,
+    region: &PartialInterpretation,
     policy: zetesis_ferraris::SmallPolicy,
     account: &mut PeerIdleAfter,
 ) -> zetesis_ferraris::SmallStatistics {

@@ -11,7 +11,7 @@ use super::{
     Count, Known, Meter, Narrower, NarrowingScratch, NarrowingState, NarrowingStatistics, Step,
     Theory,
 };
-use crate::Region;
+use crate::PartialInterpretation;
 use zetesis_algebra::{AnswerSetsSought, Failure, Quota};
 
 #[cfg(test)]
@@ -50,7 +50,7 @@ impl Narrower {
     pub(super) fn capture_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -83,7 +83,7 @@ impl Narrower {
     fn replay_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         capture: &mut UsedCapture,
@@ -153,7 +153,7 @@ impl Narrower {
     fn probe_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         capture: &mut UsedCapture,

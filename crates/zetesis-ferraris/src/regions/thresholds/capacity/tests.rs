@@ -2,8 +2,8 @@
 use crate::test_support::close;
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FormulaParts,
-    FrozenSubject, Interpretation, Narrower, Narrowing, NarrowingScratch, Node, NodeView, Region,
-    RegionLimits, Theory,
+    FrozenSubject, Interpretation, Narrower, Narrowing, NarrowingScratch, Node, NodeView,
+    PartialInterpretation, RegionLimits, Theory,
 };
 use zetesis_algebra::Cancellation;
 
@@ -78,7 +78,7 @@ fn held_contributions_exclude_over_capacity_alternatives() {
         assert!(index.capacity_index_bytes() > 0);
         let mut without = index.clone();
         without.thresholds.capacity = None;
-        let mut actual = Region::all_open(9);
+        let mut actual = PartialInterpretation::all_open(9);
         actual.hold(0);
         actual.hold(3);
         let mut control = actual.clone();
@@ -111,7 +111,7 @@ fn held_contributions_exclude_over_capacity_alternatives() {
 fn repeated_necessary_conditions_count_once() {
     let theory = theory(true, true, true);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(6);
+    let mut region = PartialInterpretation::all_open(6);
     region.hold(0);
     assert_ne!(
         close(
@@ -131,7 +131,7 @@ fn repeated_necessary_conditions_count_once() {
 fn nonroot_implications_supply_no_alias() {
     let theory = theory(false, false, false);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(6);
+    let mut region = PartialInterpretation::all_open(6);
     region.hold(0);
     region.hold(2);
     assert_ne!(
@@ -148,7 +148,7 @@ fn nonroot_implications_supply_no_alias() {
     assert!(region.is_held(4) && region.is_held(5));
 }
 
-fn agrees(region: &Region, mask: usize) -> bool {
+fn agrees(region: &PartialInterpretation, mask: usize) -> bool {
     (0..6).all(|atom| {
         region
             .decision(atom)
@@ -183,7 +183,7 @@ fn capacity_preserves_every_compatible_original_model() {
                 .collect();
             assert_ne!(models, [] as [usize; 0]);
             for mut code in 0..729 {
-                let mut region = Region::all_open(6);
+                let mut region = PartialInterpretation::all_open(6);
                 for atom in 0..6 {
                     match code % 3 {
                         1 => {
@@ -238,7 +238,7 @@ fn frozen_closure_ignores_capacity_projection() {
             .map(|node| evaluated.node_truth(node).unwrap())
             .collect();
         let subject = FrozenSubject::new(&theory, &truth);
-        let mut actual = Region::all_open(6);
+        let mut actual = PartialInterpretation::all_open(6);
         let mut expected = actual.clone();
         let a = index.narrow_frozen_known(
             subject,

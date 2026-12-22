@@ -3,7 +3,8 @@
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FrozenSubject,
-    Interpretation, Narrower, Narrowing, NarrowingScratch, NodeView, Region, RegionLimits, Theory,
+    Interpretation, Narrower, Narrowing, NarrowingScratch, NodeView, PartialInterpretation,
+    RegionLimits, Theory,
 };
 
 // H requires at least two of a,b,c; L requires one. H and (L -> each atom)
@@ -60,7 +61,7 @@ fn required_bound_closes_the_frozen_candidate_without_splitting() {
             let truth = evaluation.result.unwrap();
             assert!(truth.is_model());
             let narrower = Narrower::new(&theory);
-            let mut region = Region::all_open(3);
+            let mut region = PartialInterpretation::all_open(3);
             let outcome = narrower
                 .narrow_frozen_known(
                     FrozenSubject::new(&theory, truth.truth()),

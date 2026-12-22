@@ -2,8 +2,8 @@
 
 use super::super::uniform::BoundSide;
 use super::{
-    Budget, BudgetError, Narrowing, Quota, Region, RootImageStatistics, RootPreparation, Stop,
-    Storage, Theory, kernel, pairs, storage,
+    Budget, BudgetError, Narrowing, PartialInterpretation, Quota, RootImageStatistics,
+    RootPreparation, Stop, Storage, Theory, kernel, pairs, storage,
 };
 use zetesis_algebra::reduction::{All, Reduction};
 
@@ -110,7 +110,7 @@ fn select<'a, Q: Quota + ?Sized>(
 
 fn publish<Q: Quota + ?Sized>(
     prepared: &mut RootPreparation,
-    region: Region,
+    region: PartialInterpretation,
     narrowed: Narrowing,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
@@ -122,10 +122,10 @@ fn publish<Q: Quota + ?Sized>(
             budget.charge(6)?;
             let old = prepared.seeded_root.replace(region);
             let old_payload = old.as_ref().map_or(0, |root| {
-                root.retained_bytes() - size_of::<Region>() as u128
+                root.retained_bytes() - size_of::<PartialInterpretation>() as u128
             });
             drop(old);
-            storage.release_record(old_payload + size_of::<Region>() as u128)?;
+            storage.release_record(old_payload + size_of::<PartialInterpretation>() as u128)?;
         }
         Narrowing::Fixed { changed: false } | Narrowing::Refuted => {
             if narrowed == Narrowing::Refuted {

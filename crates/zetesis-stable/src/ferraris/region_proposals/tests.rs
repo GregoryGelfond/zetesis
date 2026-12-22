@@ -14,7 +14,9 @@ use crate::{
     Cancellation, Incomplete, Limits, RegionFeasibility, SearchLimits, SearchStatistics,
     StableModels,
 };
-use zetesis_ferraris::{AdmissionLimits, Interpretation, Narrower, Node, Region, Theory};
+use zetesis_ferraris::{
+    AdmissionLimits, Interpretation, Narrower, Node, PartialInterpretation, Theory,
+};
 
 impl RegionProposals {
     pub(in crate::ferraris) fn enable_region_checks(&mut self) {
@@ -261,7 +263,10 @@ impl SlateFill<'_, '_> {
 }
 
 fn open(atoms: usize) -> Entry {
-    Entry::new(Region::all_open(atoms), CandidateKnowledge::default())
+    Entry::new(
+        PartialInterpretation::all_open(atoms),
+        CandidateKnowledge::default(),
+    )
 }
 
 fn slots(slate: &SlateFill<'_, '_>) -> usize {
@@ -928,7 +933,7 @@ impl InjectedWorker for PanicOnDecidedWorker {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         assert!(
@@ -982,7 +987,7 @@ impl InjectedWorker for PanickingWorker<'_> {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         if self.0.fail_check {
@@ -1030,7 +1035,7 @@ fn retain_panicking_checkers(search: &mut StableModels) {
                 .check(
                     &mut workspace.filter,
                     &search.theory,
-                    &Region::all_open(search.theory.atom_count()),
+                    &PartialInterpretation::all_open(search.theory.atom_count()),
                     &search.cancellation,
                     &mut None,
                 )
