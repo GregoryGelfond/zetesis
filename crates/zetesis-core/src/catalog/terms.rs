@@ -16,6 +16,16 @@ pub struct TermKey {
     pub(super) id: storage::TermId,
 }
 
+impl TermKey {
+    /// The key of term `id` in the vocabulary of `read`.
+    pub(super) fn new(read: storage::Read<'_>, id: storage::TermId) -> Self {
+        Self {
+            scope: read.vocabulary_scope(),
+            id,
+        }
+    }
+}
+
 /// Optional variable slots in one vocabulary. Absence is not an ASP value.
 /// Copying a frame uses the checked operation, not an implicit payload clone.
 #[derive(Debug)]

@@ -132,10 +132,7 @@ impl<'a> TermLookup<'a> {
             .find_term_with(term, term_limits, &mut before)
             .map_err(|error| owner_failure(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
-        Ok(id.map(|id| TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        }))
+        Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
 
     /// Resolve a node whose children are assigned identities from this vocabulary.
@@ -160,10 +157,7 @@ impl<'a> TermLookup<'a> {
             .find_constructed_with(descriptor, values.slots, children, term_limits, &mut before)
             .map_err(|error| owner_failure(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
-        Ok(id.map(|id| TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        }))
+        Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
 }
 
@@ -243,10 +237,7 @@ impl AtomAppender<'_> {
             store.import_term_with(source, term_limits, &mut before)
         })?;
         before().map_err(Failure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Construct one node from existing canonical child slots, retaining no
@@ -277,10 +268,7 @@ impl AtomAppender<'_> {
             )
         })?;
         before().map_err(Failure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Discover one complete assigned atom through the shared checked entry path.
