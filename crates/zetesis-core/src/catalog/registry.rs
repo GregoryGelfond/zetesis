@@ -714,6 +714,8 @@ impl<'a> CommittedAtoms<'a> {
 }
 
 /// Translate a store-local byte refusal into its complete named owner scope.
+/// It applies to a store step that takes no caller permit, such as setting
+/// a ceiling or publishing, with `extra` the owner's bytes outside the store.
 /// Publication already includes its external metadata and passes zero here.
 fn store_failure<E>(error: storage::Fault, extra: u128, limits: Limits) -> Failure<E> {
     if let storage::Fault::Storage { required, .. } = &error {
@@ -734,6 +736,8 @@ fn store_failure<E>(error: storage::Fault, extra: u128, limits: Limits) -> Failu
 
 /// Translate a store failure in its owner scope: a fault through
 /// [`store_failure`] with the owner's `extra` bytes; a stop stays a stop.
+/// It applies to a store operation under a caller's permit that reserves
+/// bytes under the owner's ceiling.
 fn owner_failure<E>(failure: storage::Failure<E>, extra: u128, limits: Limits) -> Failure<E> {
     match failure {
         storage::Failure::Storage(error) => store_failure(error, extra, limits),
@@ -743,7 +747,9 @@ fn owner_failure<E>(failure: storage::Failure<E>, extra: u128, limits: Limits) -
 
 /// Translate a store failure without byte classification: a fault becomes
 /// [`Failure::Catalog`]; a stop stays a stop.
-fn storage_failure<E>(failure: storage::Failure<E>) -> Failure<E> {
+/// It applies to a store operation under a caller's permit that reserves no
+/// bytes under the owner's ceiling, such as a lookup or a measure check.
+fn catalog_failure<E>(failure: storage::Failure<E>) -> Failure<E> {
     match failure {
         storage::Failure::Storage(error) => Failure::Catalog(error),
         storage::Failure::Stopped(error) => Failure::Stopped(error),

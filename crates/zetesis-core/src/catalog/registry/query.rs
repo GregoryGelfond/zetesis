@@ -5,7 +5,7 @@ use crate::catalog::{AtomRef, PredicateRef, TermRef};
 use crate::{AtomKey, PatternTerms, TemplateTerm};
 
 use super::terms::RowColumn;
-use super::{Failure, storage_failure};
+use super::{Failure, catalog_failure};
 use crate::relation::Row;
 use crate::template::catalog::TermData;
 
@@ -146,7 +146,7 @@ impl<'a> Query<'a> {
                     before,
                 )
                 .map(Identity::Local)
-                .map_err(storage_failure);
+                .map_err(catalog_failure);
         }
         let read = storage::Read::from(store);
         if let Self::Atom(atom) = self
@@ -191,7 +191,7 @@ impl<'a> Query<'a> {
                 before,
             )
             .map(Identity::Local)
-            .map_err(storage_failure)
+            .map_err(catalog_failure)
     }
 
     pub(super) fn extra_bytes(self) -> u128 {
@@ -244,7 +244,7 @@ impl<'a> Query<'a> {
         let predicate = self.predicate(store);
         let Some(id) = store
             .find_predicate_with(predicate, &mut *before)
-            .map_err(storage_failure)?
+            .map_err(catalog_failure)?
         else {
             return Ok(None);
         };
@@ -257,7 +257,7 @@ impl<'a> Query<'a> {
         for column in 0..arity {
             let Some(term) = lookup
                 .find_term_with(self.argument(column, store), UNBOUNDED, &mut *before)
-                .map_err(storage_failure)?
+                .map_err(catalog_failure)?
             else {
                 return Ok(None);
             };
@@ -265,7 +265,7 @@ impl<'a> Query<'a> {
         }
         let prepared = store
             .prepare_atom_by_with(id, arity, |column| terms[column], before)
-            .map_err(storage_failure)?;
+            .map_err(catalog_failure)?;
         Ok(prepared.present())
     }
 

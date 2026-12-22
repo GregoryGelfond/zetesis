@@ -3,8 +3,8 @@
 use super::query::{Identity, SlotQuery, SlotSource};
 use super::{
     AtomAppender, AtomRegistry, CatalogRead, DeclaredPredicate, Failure, Limits,
-    PredicateLocations, Query, TermLimits, admit, fmt, owner_failure, population, storage,
-    storage_failure, store_failure,
+    PredicateLocations, Query, TermLimits, admit, catalog_failure, fmt, owner_failure, population,
+    storage, store_failure,
 };
 use crate::catalog::{
     AssignmentError, AssignmentFailure, AssignmentSlice, ReadError, TermKey, TermRef,
@@ -370,7 +370,7 @@ impl AtomAppender<'_> {
             let id = projected_argument(read, values, arguments.at(column), &mut before)?;
             self.store
                 .check_projected_term_with(id, term_limits, &mut before)
-                .map_err(storage_failure)?;
+                .map_err(catalog_failure)?;
         }
         self.insert_projection_at(&projected, locations, limits, before)
     }
