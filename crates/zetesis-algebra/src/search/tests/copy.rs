@@ -14,7 +14,7 @@ struct Context {
     refuse_copy: bool,
 }
 
-fn narrow(context: &mut Context, _: &mut Entry<State>) -> Narrowing {
+fn narrow(context: &mut Context, _: &mut Pending<State>) -> Narrowing {
     context.visits += 1;
     Narrowing::Fixed { changed: false }
 }
@@ -68,7 +68,7 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
             refuse_copy: true,
             ..Context::default()
         };
-        let mut walk = Search::with_narrowed_root(Entry::new(
+        let mut walk = Search::with_narrowed_root(Pending::new(
             PartialInterpretation::new(2),
             State { path: Vec::new() },
         ));

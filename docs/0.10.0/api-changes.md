@@ -206,7 +206,7 @@ old name by the new one.
 #### `region::Region` is `partial_interpretation::PartialInterpretation`
 
 - The module `zetesis_algebra::region` is `zetesis_algebra::partial_interpretation`;
-  `Entry` and `Narrowing` move with it.
+  `Entry` (now `Pending`, below) and `Narrowing` move with it.
 - `Region` is `PartialInterpretation`, and `zetesis_ferraris` re-exports it as
   `PartialInterpretation` in place of `Region`. Every signature and field of the
   0.9.0 surface that names the type names the new one: the 18 items of
@@ -256,6 +256,15 @@ Replace each pattern `Visit::Leaf(region, state)` by
   that order; `narrowing` keeps its name and its result for each.
 - The field `ArithmeticAttempt::result` of `zetesis-ferraris` is a
   `Result<RefinementOutcome, E>`.
+
+#### `Entry` is `Pending`
+
+- `region::Entry<S>` is `partial_interpretation::Pending<S>`: a partial
+  interpretation that the search produced and has not yet processed, with the
+  same fields, methods and trait implementations, `frontier::Payload` among
+  them. The methods of `Search` that take or return one (`next`,
+  `next_with_copy`, `surrender`, `with_entry`, `with_narrowed_root`) and
+  `search::inspect` name the new type.
 
 ### Additive
 

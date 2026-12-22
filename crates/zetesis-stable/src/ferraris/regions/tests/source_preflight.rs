@@ -119,7 +119,7 @@ struct Attempt {
 fn run(theory: &Theory, reply: Reply, mut counts: RegionCounts) -> Attempt {
     let cancellation = Cancellation::default();
     let narrower = Narrower::new(theory);
-    let mut entry = Entry::new(PartialInterpretation::new(1), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(1), CandidateKnowledge::default());
     let mut budget = Budget {
         quota: RecordingQuota::default(),
         limits: SearchLimits {

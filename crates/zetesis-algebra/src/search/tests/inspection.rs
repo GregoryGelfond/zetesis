@@ -2,7 +2,7 @@
 //! split policy.
 
 use super::super::{Step, inspect};
-use crate::partial_interpretation::{Entry, Narrowing, PartialInterpretation};
+use crate::partial_interpretation::{Narrowing, PartialInterpretation, Pending};
 
 fn region(mut ternary: usize, atoms: usize) -> PartialInterpretation {
     let mut region = PartialInterpretation::new(atoms);
@@ -22,7 +22,7 @@ fn region(mut ternary: usize, atoms: usize) -> PartialInterpretation {
 fn refutation_precedes_every_region_shape() {
     for atoms in 0_usize..=3 {
         for code in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
-            let entry = Entry::new(region(code, atoms), ());
+            let entry = Pending::new(region(code, atoms), ());
             assert_eq!(
                 inspect(&entry, Narrowing::Refuted),
                 Step::Refuted,
@@ -37,7 +37,7 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
     // Without a preference the highest open atom splits the region, and a
     // region with no open atom is a leaf, whether or not narrowing changed it.
     for code in 0..27 {
-        let entry = Entry::new(region(code, 3), ());
+        let entry = Pending::new(region(code, 3), ());
         let highest_open = (0..3).rev().find(|&atom| entry.region.is_undefined(atom));
         let expected = highest_open.map_or(Step::Leaf, Step::Split);
         for changed in [false, true] {
@@ -52,7 +52,7 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
 
 #[test]
 fn inspection_uses_the_existing_open_preference() {
-    let mut entry = Entry::new(PartialInterpretation::new(5), ());
+    let mut entry = Pending::new(PartialInterpretation::new(5), ());
     assert!(entry.region.assign(3, false));
     entry.prefer(1);
     for changed in [false, true] {

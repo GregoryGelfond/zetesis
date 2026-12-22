@@ -373,13 +373,15 @@ impl PartialInterpretation {
     }
 }
 
-/// A region with its walk policy and caller-owned lineage state.
+/// A pending partial interpretation, by its name of record in ruling 0020: one
+/// that the search produced and has not yet processed, with its walk policy and
+/// caller-owned lineage state.
 ///
 /// Preference is not part of the region's interval identity. It is accepted
 /// only for an open atom, checked again after narrowing, and reset in both
 /// children. Pending entries retain this policy when handed to another schedule.
 #[derive(Clone, Debug)]
-pub struct Entry<S = ()> {
+pub struct Pending<S = ()> {
     /// The interval this entry still represents.
     pub region: PartialInterpretation,
     /// Knowledge or other state carried along this entry's lineage.
@@ -405,7 +407,7 @@ impl Policy {
     };
 }
 
-impl<S> Entry<S> {
+impl<S> Pending<S> {
     /// Start an entry with no preference, using the highest open atom by default.
     #[must_use]
     pub const fn new(region: PartialInterpretation, state: S) -> Self {

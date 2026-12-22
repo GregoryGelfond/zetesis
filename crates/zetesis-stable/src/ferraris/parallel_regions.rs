@@ -90,7 +90,7 @@ use zetesis_ferraris::{
 use super::certified::{self, Certification};
 use super::conditions::{Bound, CandidateKnowledge, Conditions};
 use super::original_index::IndexedTheory;
-use super::region_frontier::{Entry, RegionFrontier, reserve_regions};
+use super::region_frontier::{Pending, RegionFrontier, reserve_regions};
 use super::regions::arithmetic_counts::ArithmeticCounts;
 use super::regions::{
     Queried, QueryDivisionStatistics, RegionCounts, RegionSearchStatistics, RegionWalkEngagement,
@@ -660,10 +660,10 @@ impl Shared {
     fn publish_split(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
         cut_knowledge: CandidateKnowledge,
-        reserve: impl FnOnce(&mut std::collections::VecDeque<Entry>, usize) -> Result<(), Incomplete>,
+        reserve: impl FnOnce(&mut std::collections::VecDeque<Pending>, usize) -> Result<(), Incomplete>,
     ) -> Result<(), Incomplete> {
         let parent = pending.take().expect("publication has a pending parent");
         match self.frontier.publish_split_shedding(
@@ -958,7 +958,7 @@ impl ParallelRegions {
         } = opened;
         let root = root.ok_or(Incomplete::InvalidWitness)?;
         let (sender, receiver) = sync_channel(workers.get() * CHANNEL_SLACK);
-        let root = Entry::new(root, CandidateKnowledge::default());
+        let root = Pending::new(root, CandidateKnowledge::default());
         let frontier = RegionFrontier::new(workers.get(), root)?;
         let inner = InnerDeques::new(workers.get())?;
         // The positive checks run on the calling thread with the coordinator's
@@ -1979,7 +1979,7 @@ fn merge_receipts(
 fn advance<'a>(
     shared: &'a Shared,
     original: &IndexedTheory,
-    (entry, index): (Entry, usize),
+    (entry, index): (Pending, usize),
     workspaces: &mut Workspaces<'a>,
     budget: &mut Budget<'a, WorkLease<'a>>,
     (report, reported): (&mut WorkerReport, &mut SearchPhaseTimings),
@@ -2180,7 +2180,7 @@ fn publish_counts(shared: &Shared, before: &RegionCounts, after: &RegionCounts) 
 /// What a worker takes: a region of the candidate tree, or a region of a
 /// published query, from its own deque or a peer's.
 enum Work {
-    PartialInterpretation(Entry),
+    PartialInterpretation(Pending),
     Published(InnerEntry, Taken),
 }
 
@@ -2290,7 +2290,7 @@ impl Workspaces<'_> {
 fn step<'a>(
     shared: &'a Shared,
     original: &IndexedTheory,
-    (mut entry, index): (Entry, usize),
+    (mut entry, index): (Pending, usize),
     workspaces: &mut Workspaces<'a>,
     budget: &mut Budget<'a, WorkLease<'a>>,
     report: &mut WorkerReport,
@@ -2409,9 +2409,9 @@ fn step<'a>(
 fn requeue_deferred(
     shared: &Shared,
     index: usize,
-    mut entry: Entry,
+    mut entry: Pending,
     narrowing: zetesis_algebra::partial_interpretation::Narrowing,
-) -> Result<Option<Entry>, Incomplete> {
+) -> Result<Option<Pending>, Incomplete> {
     if !entry.take_deferred()
         || narrowing == zetesis_algebra::partial_interpretation::Narrowing::Refuted
         || shared.frontier.queue(index).is_empty()

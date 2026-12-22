@@ -2,7 +2,7 @@ use super::*;
 use crate::budget::{Budget, LocalQuota};
 use crate::ferraris::{Limits, StableModels};
 use crate::{Cancellation, SearchLimits, SearchStatistics};
-use zetesis_algebra::partial_interpretation::{Entry, Narrowing, PartialInterpretation};
+use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation, Pending};
 use zetesis_ferraris::Node;
 use zetesis_objective::PlanIdentity;
 use zetesis_theory_support::theories::theory;
@@ -33,7 +33,7 @@ fn a_new_generation_discards_old_dag_knowledge() {
         ),
         ..Conditions::default()
     };
-    let mut entry = Entry::new(PartialInterpretation::new(2), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(2), CandidateKnowledge::default());
     let cancellation = Cancellation::default();
     let mut budget = Budget {
         quota: LocalQuota,
@@ -250,7 +250,7 @@ fn a_late_permanent_condition_keeps_bound_knowledge_separate() {
         ),
         ..Conditions::default()
     };
-    let mut entry = Entry::new(PartialInterpretation::new(2), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(2), CandidateKnowledge::default());
     let cancellation = Cancellation::default();
     let mut budget = Budget {
         quota: LocalQuota,
@@ -398,19 +398,19 @@ fn candidate_capacity_and_entry_policy_are_counted_once() {
         + permanent_payload
         + bound_payload;
     assert_eq!(known.allocated_bytes(), known_payload);
-    let mut entry = Entry::new(PartialInterpretation::new(2), known);
+    let mut entry = Pending::new(PartialInterpretation::new(2), known);
     entry.prefer(1);
     let payload = 2 * size_of::<u64>() as u128 + known_payload;
     assert_eq!(entry.allocated_bytes(), payload);
     let frontier = RegionFrontier::measured(2, entry).unwrap();
-    let headers = (size_of::<Vec<Mutex<VecDeque<Entry<CandidateKnowledge>>>>>()
-        + frontier.queues.capacity() * size_of::<Mutex<VecDeque<Entry<CandidateKnowledge>>>>())
+    let headers = (size_of::<Vec<Mutex<VecDeque<Pending<CandidateKnowledge>>>>>()
+        + frontier.queues.capacity() * size_of::<Mutex<VecDeque<Pending<CandidateKnowledge>>>>())
         as u128;
     let initial = frontier.statistics().unwrap();
     assert_eq!(
         initial.retained_bytes,
         headers
-            + initial.capacity as u128 * size_of::<Entry<CandidateKnowledge>>() as u128
+            + initial.capacity as u128 * size_of::<Pending<CandidateKnowledge>>() as u128
             + payload
     );
     let hand = frontier.take_local(0).unwrap();
@@ -429,7 +429,9 @@ fn candidate_capacity_and_entry_policy_are_counted_once() {
     );
     assert_eq!(
         moved.retained_bytes,
-        headers + moved.capacity as u128 * size_of::<Entry<CandidateKnowledge>>() as u128 + payload
+        headers
+            + moved.capacity as u128 * size_of::<Pending<CandidateKnowledge>>() as u128
+            + payload
     );
     assert_eq!(
         moved.peak_retained_bytes,

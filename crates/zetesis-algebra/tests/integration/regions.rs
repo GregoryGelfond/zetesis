@@ -5,7 +5,7 @@
 //! order.
 
 use std::mem::size_of;
-use zetesis_algebra::partial_interpretation::Entry;
+use zetesis_algebra::partial_interpretation::Pending;
 
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
@@ -260,7 +260,7 @@ fn tail_bits_beyond_the_atom_count_are_never_open() {
         assert!(region.assign(atom, true));
     }
     assert_eq!(region.highest_open(), None);
-    assert_eq!(Entry::new(region.clone(), ()).split_atom(), None);
+    assert_eq!(Pending::new(region.clone(), ()).split_atom(), None);
     assert_eq!(region.open().count(), 0);
     assert_eq!(region.len(), 65);
 }
@@ -365,12 +365,12 @@ fn a_fully_decided_region_has_no_open_atom_to_split() {
     assert!(region.assign(1, true));
     assert!(region.assign(0, false));
     assert_eq!(region.highest_open(), None);
-    assert_eq!(Entry::new(region.clone(), ()).split_atom(), None);
+    assert_eq!(Pending::new(region.clone(), ()).split_atom(), None);
 }
 
 #[test]
 fn a_split_decides_the_atom_both_ways_and_drops_the_preference() {
-    let mut entry = Entry::new(PartialInterpretation::new(4), ());
+    let mut entry = Pending::new(PartialInterpretation::new(4), ());
     entry.prefer(1);
     assert_eq!(entry.split_atom(), Some(1));
     let (cut, held) = entry.split_with(3, |()| ((), ()));
@@ -451,7 +451,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
     // is refuted; after it two more split, three leaves follow and the one
     // holding 1 and 2 is refuted. Splits, refutations and leaves all occur
     // on both sides of the snapshot.
-    let narrow = |entry: &mut Entry<()>| {
+    let narrow = |entry: &mut Pending<()>| {
         let region = &entry.region;
         let alike =
             (region.is_false(1) && region.is_false(2)) || (region.is_true(1) && region.is_true(2));
@@ -515,7 +515,7 @@ fn a_narrowing_may_choose_the_split_atom() {
         leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![1], vec![0], vec![0, 1]]);
-    let mut entry = Entry::new(PartialInterpretation::new(2), ());
+    let mut entry = Pending::new(PartialInterpretation::new(2), ());
     entry.prefer(1);
     assert!(entry.region.assign(1, true));
     assert_eq!(entry.split_atom(), Some(0), "a decided preference lapses");
@@ -547,7 +547,7 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
     // The caller narrowed the root before the traversal began: the root is
     // split without a narrowing, and every region below it is narrowed
     // once.
-    let mut traversal = Search::with_narrowed_root(Entry::new(PartialInterpretation::new(2), ()));
+    let mut traversal = Search::with_narrowed_root(Pending::new(PartialInterpretation::new(2), ()));
     let mut narrowed = Vec::new();
     while traversal
         .next(|entry| {
@@ -869,8 +869,8 @@ fn storage_refusal_does_not_charge_the_next_initialization() {
 
 #[test]
 fn region_identity_does_not_depend_on_walk_preference() {
-    let mut left = Entry::new(PartialInterpretation::new(4), ());
-    let mut right = Entry::new(PartialInterpretation::new(4), ());
+    let mut left = Pending::new(PartialInterpretation::new(4), ());
+    let mut right = Pending::new(PartialInterpretation::new(4), ());
     left.prefer(0);
     right.prefer(2);
     assert_eq!(left.region, right.region);
@@ -909,7 +909,7 @@ fn a_surrendered_entry_keeps_its_preference_on_restart() {
 
 #[test]
 fn an_invalid_preference_uses_the_highest_open_atom() {
-    let mut entry = Entry::new(PartialInterpretation::new(4), ());
+    let mut entry = Pending::new(PartialInterpretation::new(4), ());
     entry.prefer(0);
     assert_eq!(entry.split_atom(), Some(0));
     entry.prefer(4);

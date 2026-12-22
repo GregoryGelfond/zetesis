@@ -292,7 +292,7 @@ fn a_served_decided_root_skips_inner_preparation() {
         .unwrap();
     assert!(evaluated.is_model());
     let (_, narrower) = index.subject(&theory).unwrap();
-    let mut entry = Entry::new(
+    let mut entry = Pending::new(
         PartialInterpretation::new(2),
         CountermodelKnowledge::fresh(narrower),
     );

@@ -290,8 +290,8 @@ fn narrow(
     narrower: &Narrower,
     region: &PartialInterpretation,
     preparation: Option<&FrozenPreparation>,
-) -> (Narrowing, Entry<CountermodelKnowledge>, RegionCounts) {
-    let mut entry = Entry::new(region.clone(), CountermodelKnowledge::fresh(narrower));
+) -> (Narrowing, Pending<CountermodelKnowledge>, RegionCounts) {
+    let mut entry = Pending::new(region.clone(), CountermodelKnowledge::fresh(narrower));
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
     let mut counts = RegionCounts::default();
@@ -597,7 +597,7 @@ fn a_served_region_narrows_with_the_queries_preparation() {
                 && region.assign(2, true)
                 && region.assign(3, false)
         );
-        let mut entry = Entry::new(region, CountermodelKnowledge::fresh(&narrower));
+        let mut entry = Pending::new(region, CountermodelKnowledge::fresh(&narrower));
         let mut query_budget = budget(&cancellation, u64::MAX);
         let mut statistics = Statistics::default();
         let mut installed = InnerPreparation::Pending;
@@ -700,7 +700,7 @@ fn a_preparation_of_another_candidate_is_refused_by_identity() {
     let preparation = fixture.preparation(&narrower, &root, &knowledge);
     let twin = Saturation::build(4, &shared_inputs());
     let (twin_narrower, twin_root, _) = twin.closed();
-    let mut entry = Entry::new(twin_root, CountermodelKnowledge::fresh(&twin_narrower));
+    let mut entry = Pending::new(twin_root, CountermodelKnowledge::fresh(&twin_narrower));
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
     let index = built(&twin.theory);

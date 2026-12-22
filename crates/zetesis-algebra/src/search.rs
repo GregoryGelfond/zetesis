@@ -31,7 +31,7 @@ mod tests;
 
 use crate::{
     Stop,
-    partial_interpretation::{Entry, Narrowing, PartialInterpretation},
+    partial_interpretation::{Narrowing, PartialInterpretation, Pending},
 };
 
 /// The next action of an inspected, narrowed entry.
@@ -60,7 +60,7 @@ pub enum Step {
 /// returned split atom is open in the inspected entry; mutating that interval
 /// afterwards requires inspection again before consuming the split.
 #[must_use]
-pub fn inspect<S>(entry: &Entry<S>, narrowing: Narrowing) -> Step {
+pub fn inspect<S>(entry: &Pending<S>, narrowing: Narrowing) -> Step {
     match narrowing {
         Narrowing::Refuted => Step::Refuted,
         Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Leaf, Step::Split),
@@ -113,7 +113,7 @@ type Recompute<S> = (usize, fn(&mut S));
 #[derive(Clone, Debug)]
 pub struct Search<S = ()> {
     /// The regions still to visit with their state, the next on top.
-    regions: Vec<Entry<S>>,
+    regions: Vec<Pending<S>>,
     /// Visit the held child first at future splits; queued entries keep their order.
     held_first: bool,
     /// The caller narrowed the root before the traversal began, so it is
@@ -141,7 +141,7 @@ impl<S> Search<S> {
     /// root. The caller's copy operation supplies each later sibling's state.
     #[must_use]
     pub fn with_state(root: PartialInterpretation, state: S) -> Self {
-        Self::with_entry(Entry::new(root, state))
+        Self::with_entry(Pending::new(root, state))
     }
 
     /// Retain the state of at most `window` pending entries below the newest:
@@ -158,7 +158,7 @@ impl<S> Search<S> {
 
     /// Begin with an owned pending entry, retaining its knowledge and preference.
     #[must_use]
-    pub fn with_entry(root: Entry<S>) -> Self {
+    pub fn with_entry(root: Pending<S>) -> Self {
         Self {
             regions: vec![root],
             held_first: false,
@@ -174,7 +174,7 @@ impl<S> Search<S> {
     /// leaf when fully decided and otherwise split. Every region below it
     /// is narrowed by the caller's narrowing.
     #[must_use]
-    pub fn with_narrowed_root(root: Entry<S>) -> Self {
+    pub fn with_narrowed_root(root: Pending<S>) -> Self {
         Self {
             narrowed_root: true,
             ..Self::with_entry(root)
@@ -214,7 +214,7 @@ impl<S> Search<S> {
     /// among them, as is a narrowed parent whose split reservation failed.
     /// The traversal is left with none, so its next visit ends it, and its
     /// statistics keep what it visited.
-    pub fn surrender(&mut self) -> Vec<Entry<S>> {
+    pub fn surrender(&mut self) -> Vec<Pending<S>> {
         std::mem::take(&mut self.regions)
     }
 
@@ -230,7 +230,7 @@ impl<S> Search<S> {
     /// retrying or surrendering does not refund it.
     pub fn next<E: From<Stop>>(
         &mut self,
-        narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
+        narrow: impl FnMut(&mut Pending<S>) -> Result<Narrowing, E>,
     ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
@@ -261,7 +261,7 @@ impl<S> Search<S> {
     pub fn next_with_copy<C, E: From<Stop>>(
         &mut self,
         context: &mut C,
-        narrow: impl FnMut(&mut C, &mut Entry<S>) -> Result<Narrowing, E>,
+        narrow: impl FnMut(&mut C, &mut Pending<S>) -> Result<Narrowing, E>,
         mut copy: impl FnMut(&mut C, &S) -> Result<S, E>,
     ) -> Result<Option<Candidate<S>>, E> {
         self.next_with_split(
@@ -293,8 +293,8 @@ impl<S> Search<S> {
     // explicit also lets the stop contract be tested without a global allocator.
     fn next_with_reservation<E: From<Stop>>(
         &mut self,
-        mut narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
-        mut reserve: impl FnMut(&mut Vec<Entry<S>>, usize) -> Result<(), E>,
+        mut narrow: impl FnMut(&mut Pending<S>) -> Result<Narrowing, E>,
+        mut reserve: impl FnMut(&mut Vec<Pending<S>>, usize) -> Result<(), E>,
     ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
@@ -323,14 +323,14 @@ impl<S> Search<S> {
     fn next_with_split<C, E: From<Stop>>(
         &mut self,
         context: &mut C,
-        mut narrow: impl FnMut(&mut C, &mut Entry<S>) -> Result<Narrowing, E>,
-        mut reserve: impl FnMut(&mut C, &mut Vec<Entry<S>>, usize) -> Result<(), E>,
+        mut narrow: impl FnMut(&mut C, &mut Pending<S>) -> Result<Narrowing, E>,
+        mut reserve: impl FnMut(&mut C, &mut Vec<Pending<S>>, usize) -> Result<(), E>,
         mut split: impl FnMut(
             &mut C,
-            Entry<S>,
+            Pending<S>,
             usize,
             bool,
-        ) -> Result<(Entry<S>, Entry<S>), (E, Entry<S>)>,
+        ) -> Result<(Pending<S>, Pending<S>), (E, Pending<S>)>,
     ) -> Result<Option<Candidate<S>>, E> {
         loop {
             let Some(mut entry) = self.regions.pop() else {

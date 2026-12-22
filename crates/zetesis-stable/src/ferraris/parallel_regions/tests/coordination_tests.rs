@@ -99,14 +99,14 @@ fn budget(shared: &Shared) -> Budget<'_, WorkLease<'_>> {
 
 /// The walker's idle wait: under the gate, the walk's end and a steal are
 /// re-checked first.
-fn wait_for_work(shared: &Shared, index: usize, timeout: Duration) -> Option<Entry> {
+fn wait_for_work(shared: &Shared, index: usize, timeout: Duration) -> Option<Pending> {
     shared
         .frontier
         .wait_for_work(timeout, |_| shared.frontier.steal(index))
 }
 
 /// The candidate region a worker took, where only candidate regions exist.
-fn region(work: Work) -> Entry {
+fn region(work: Work) -> Pending {
     match work {
         Work::PartialInterpretation(entry) => entry,
         Work::Published(..) => panic!("no query was published"),
@@ -331,7 +331,7 @@ const IDLE: Duration = Duration::from_mins(1);
 /// Hold the root in hand, so one region is outstanding and no deque holds
 /// work, let a thief wait for the walk to end, then end it with `end`. The
 /// thief must be back within `WAIT`, not after its `IDLE` wait.
-fn idle_thief_after(end: impl FnOnce(&Shared)) -> Option<Entry> {
+fn idle_thief_after(end: impl FnOnce(&Shared)) -> Option<Pending> {
     let (search, _) = search(2);
     let _root = search.shared.frontier.take_local(0).unwrap();
     let shared = Arc::clone(&search.shared);

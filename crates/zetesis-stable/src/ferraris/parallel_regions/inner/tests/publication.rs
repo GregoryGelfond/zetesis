@@ -23,7 +23,7 @@ fn refused_parent_and_peer_partition_the_query_before_retirement() {
     let candidate = Interpretation::new(&theory, 0..theory.atom_count()).unwrap();
     let truth = vec![true; theory.nodes().len()];
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 2).unwrap());
-    let root = Entry::new(
+    let root = Pending::new(
         PartialInterpretation::new(theory.atom_count()),
         CountermodelKnowledge::fresh(&Narrower::new(&theory)),
     );

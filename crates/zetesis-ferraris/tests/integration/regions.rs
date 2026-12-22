@@ -763,7 +763,7 @@ fn an_implication_from_an_atom_to_itself_is_one_parent_of_the_atom() {
     );
     let narrowing = attempt.result.unwrap();
     assert!(matches!(narrowing, Narrowing::Fixed { changed: false }));
-    let mut entry = zetesis_algebra::partial_interpretation::Entry::new(region, ());
+    let mut entry = zetesis_algebra::partial_interpretation::Pending::new(region, ());
     if let Some(atom) = attempt.preferred {
         entry.prefer(atom);
     }

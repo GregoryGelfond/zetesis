@@ -105,7 +105,9 @@ use zetesis_ferraris::{Interpretation, Narrower, NarrowingScratch, Theory};
 
 use super::conditions::{Bound, CandidateKnowledge, Conditions};
 use super::learned::{LearnedStore, Tier};
-use super::region_frontier::{Attempt, Busy, Entry, RegionFrontier, Termination, reserve_regions};
+use super::region_frontier::{
+    Attempt, Busy, Pending, RegionFrontier, Termination, reserve_regions,
+};
 use super::regions::{self, FrontierOrder, RegionCounts, RegionSearchStatistics};
 use crate::budget::{Budget, SharedBudget, WorkLease};
 use crate::{Cancellation, Incomplete, SearchLimits, SearchPhaseTimings, SearchStatistics};
@@ -210,7 +212,7 @@ impl RegionProposals {
             .map_err(|_| Incomplete::Allocation)?;
         let frontier = RegionFrontier::measured(
             workers.get(),
-            Entry::new(root, CandidateKnowledge::default()),
+            Pending::new(root, CandidateKnowledge::default()),
         )?;
         Ok(Self {
             parts,
@@ -677,7 +679,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// no more than that many such steps, and deferred leaves, follow the last
     /// reservation. No sequential test tells this order from the reverse; the
     /// argument is what keeps it.
-    fn admit(&self, index: usize, attempt: Attempt, lease: &WorkLease<'_>) -> Option<Entry> {
+    fn admit(&self, index: usize, attempt: Attempt, lease: &WorkLease<'_>) -> Option<Pending> {
         if !self.reserve_hand() {
             lease.settle();
             return None;
@@ -711,7 +713,7 @@ impl<'filter> SlateFill<'_, 'filter> {
 
     /// A region in a reserved hand, waiting while any remains; `None` when the
     /// slate ended.
-    fn acquire(&self, index: usize, lease: &WorkLease<'_>) -> Option<Entry> {
+    fn acquire(&self, index: usize, lease: &WorkLease<'_>) -> Option<Pending> {
         self.frontier.find_work(
             CONTROL_WAIT,
             self.cancellation,
@@ -728,11 +730,11 @@ impl<'filter> SlateFill<'_, 'filter> {
     fn hand_over(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
         cut_knowledge: CandidateKnowledge,
-        reserve: impl FnOnce(&mut VecDeque<Entry>, usize) -> Result<(), Incomplete>,
-    ) -> Result<Entry, Incomplete> {
+        reserve: impl FnOnce(&mut VecDeque<Pending>, usize) -> Result<(), Incomplete>,
+    ) -> Result<Pending, Incomplete> {
         let parent = pending.take().expect("publication has a pending parent");
         match self.frontier.publish_split_shedding(
             self.home(index),
@@ -758,11 +760,11 @@ impl<'filter> SlateFill<'_, 'filter> {
     fn split(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
         counts: &mut RegionCounts,
         budget: &mut Budget<'_, WorkLease<'_>>,
-    ) -> Result<Entry, Incomplete> {
+    ) -> Result<Pending, Incomplete> {
         let copied = regions::copy_knowledge(
             &pending.as_ref().expect("split has a pending parent").state,
             None,
@@ -780,7 +782,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// The recorded stop keeps the run incomplete whether or not the region is
     /// retained; a refused return records its own stop, which this first stop
     /// precedes.
-    fn fail(&self, index: usize, entry: Entry, error: Incomplete) {
+    fn fail(&self, index: usize, entry: Pending, error: Incomplete) {
         self.stop(error);
         self.give_back(index, entry, reserve_regions);
     }
@@ -792,8 +794,8 @@ impl<'filter> SlateFill<'_, 'filter> {
     fn give_back(
         &self,
         index: usize,
-        entry: Entry,
-        reserve: impl FnOnce(&mut VecDeque<Entry>, usize) -> Result<(), Incomplete>,
+        entry: Pending,
+        reserve: impl FnOnce(&mut VecDeque<Pending>, usize) -> Result<(), Incomplete>,
     ) {
         if let Err((error, entry)) = self.frontier.requeue(self.home(index), entry, reserve) {
             self.stop(error);
@@ -809,7 +811,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// leaf could not be emitted; so a deferred leaf is not stepped again in
     /// this slate. Nor when control requests a stop, which is recorded. A
     /// refused region comes back for the producer to return to its deque.
-    fn ready(&self, entry: Entry) -> ControlFlow<Entry, Entry> {
+    fn ready(&self, entry: Pending) -> ControlFlow<Pending, Pending> {
         if self.frontier.termination.is_closed() || self.spoken_for() {
             return ControlFlow::Break(entry);
         }
@@ -825,7 +827,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// deque empty, another deque's oldest after settling its lease. It takes
     /// nothing once the output is spoken for, the filling emission's case
     /// included. Otherwise the hand is released.
-    fn after_resolution(&self, index: usize, lease: &WorkLease<'_>) -> Option<Entry> {
+    fn after_resolution(&self, index: usize, lease: &WorkLease<'_>) -> Option<Pending> {
         let home = self.home(index);
         let next = if self.spoken_for() {
             None
@@ -862,7 +864,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     /// a producer leaves only once the slate is closed, resolved or spoken
     /// for, and none of these lets another producer take a region.
     /// [`Self::produce`] leaves through this one transition on every exit.
-    fn leave(&self, index: usize, hand: Option<Entry>) {
+    fn leave(&self, index: usize, hand: Option<Pending>) {
         if let Some(entry) = hand {
             self.give_back(index, entry, reserve_regions);
         }
@@ -876,7 +878,7 @@ impl<'filter> SlateFill<'_, 'filter> {
     fn produce(&self, index: usize, workspace: &mut Workspace<'filter>) {
         let mut lease = self.allowance.lease(self.cancellation);
         let mut search = SearchStatistics::default();
-        let mut hand: Option<Entry> = None;
+        let mut hand: Option<Pending> = None;
         loop {
             let taken = match hand.take() {
                 Some(entry) => entry,
@@ -973,7 +975,7 @@ impl<'filter> SlateFill<'_, 'filter> {
 
     fn step<'a>(
         &'a self,
-        entry: &mut Entry,
+        entry: &mut Pending,
         workspace: &mut Workspace<'filter>,
         budget: &mut Budget<'a, WorkLease<'a>>,
         counts: &mut RegionCounts,

@@ -191,8 +191,8 @@ frozen execution borrows only the common scratch and cannot read learned rows.
 ### Region intervals and walk entries
 
 `PartialInterpretation` contains the atom universe and its held/cut masks. Equality compares
-that interval; selection policy is carried by `partial_interpretation::Entry<S>`, with the
-caller's lineage state. `Entry::prefer` records an open atom, `split_atom`
+that interval; selection policy is carried by `partial_interpretation::Pending<S>`, with the
+caller's lineage state. `Pending::prefer` records an open atom, `split_atom`
 rechecks it after narrowing, and `split_with` clears it in both children.
 
 `Search::next` borrows the complete entry. `Search::surrender` transfers pending

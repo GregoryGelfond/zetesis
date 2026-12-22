@@ -7,7 +7,7 @@ use super::super::{
 use super::{budget, theory};
 use crate::ferraris::conditions::Bound;
 use crate::{Cancellation, Incomplete};
-use zetesis_algebra::partial_interpretation::Entry;
+use zetesis_algebra::partial_interpretation::Pending;
 use zetesis_ferraris::{
     ChoiceHeads, LearningLimits, Narrowing, NarrowingScratch, Node, OriginalSubject, RegionLimits,
     SmallPolicy, Theory,
@@ -75,7 +75,7 @@ fn closed(
     limit: u64,
 ) -> (
     Result<Narrowing, Incomplete>,
-    Entry<CandidateKnowledge>,
+    Pending<CandidateKnowledge>,
     RegionCounts,
     u64,
 ) {
@@ -91,7 +91,7 @@ fn closed_with(
     limit: u64,
 ) -> (
     Result<Narrowing, Incomplete>,
-    Entry<CandidateKnowledge>,
+    Pending<CandidateKnowledge>,
     RegionCounts,
     u64,
 ) {
@@ -99,7 +99,7 @@ fn closed_with(
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, limit);
     let mut counts = RegionCounts::default();
-    let mut entry = Entry::new(PartialInterpretation::new(3), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(3), CandidateKnowledge::default());
     let mut scratch = NarrowingScratch::default();
     // Preference accounting uses the measured policy independently of the
     // process environment; three open atoms are below its learned-search floor.
@@ -393,7 +393,7 @@ fn active_restrictions_keep_primary_preference() {
     };
     let narrower = Narrower::new(&original);
     for (conditions, expected) in [(Conditions::default(), 1), (restriction, 0), (bound, 2)] {
-        let mut entry = Entry::new(PartialInterpretation::new(3), CandidateKnowledge::default());
+        let mut entry = Pending::new(PartialInterpretation::new(3), CandidateKnowledge::default());
         let mut allowance = budget(&cancellation, u64::MAX);
         let result = narrow(
             opened.parts.reading(&original, &narrower).unwrap(),
@@ -425,7 +425,7 @@ fn installed_split(
             region.assign(atom, false)
         });
     }
-    let mut entry = Entry::new(region, CandidateKnowledge::default());
+    let mut entry = Pending::new(region, CandidateKnowledge::default());
     let result = narrow(
         reading,
         conditions,

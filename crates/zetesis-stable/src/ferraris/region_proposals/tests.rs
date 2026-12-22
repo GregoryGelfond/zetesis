@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::{
-    Attempt, CandidateKnowledge, Entry, FrontierOrder, Mutex, Outcome, RegionProposals, SlateFill,
-    Step, Termination, Workspace, reserve_regions,
+    Attempt, CandidateKnowledge, FrontierOrder, Mutex, Outcome, Pending, RegionProposals,
+    SlateFill, Step, Termination, Workspace, reserve_regions,
 };
 use crate::budget::{Budget, LocalQuota, SharedBudget};
 use crate::{
@@ -217,7 +217,7 @@ impl Driver {
 }
 
 /// One step of `entry` under a fresh lease of the slate's allowance.
-fn step(slate: &SlateFill<'_, '_>, entry: &mut Entry) -> Step {
+fn step(slate: &SlateFill<'_, '_>, entry: &mut Pending) -> Step {
     let mut budget = Budget {
         quota: slate.allowance.lease(slate.cancellation),
         limits: slate.limits,
@@ -240,10 +240,10 @@ impl SlateFill<'_, '_> {
     fn copy_and_hand_over(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
-        reserve: impl FnOnce(&mut std::collections::VecDeque<Entry>, usize) -> Result<(), Incomplete>,
-    ) -> Result<Entry, Incomplete> {
+        reserve: impl FnOnce(&mut std::collections::VecDeque<Pending>, usize) -> Result<(), Incomplete>,
+    ) -> Result<Pending, Incomplete> {
         let mut budget = Budget {
             quota: self.allowance.lease(self.cancellation),
             limits: self.limits,
@@ -262,8 +262,8 @@ impl SlateFill<'_, '_> {
     }
 }
 
-fn open(atoms: usize) -> Entry {
-    Entry::new(
+fn open(atoms: usize) -> Pending {
+    Pending::new(
         PartialInterpretation::new(atoms),
         CandidateKnowledge::default(),
     )

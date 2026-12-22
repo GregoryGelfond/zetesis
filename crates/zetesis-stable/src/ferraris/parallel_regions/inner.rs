@@ -52,7 +52,7 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 
-use zetesis_algebra::{partial_interpretation::Entry, search::Search};
+use zetesis_algebra::{partial_interpretation::Pending, search::Search};
 use zetesis_ferraris::{FrozenPreparation, Interpretation};
 
 use super::{
@@ -170,12 +170,12 @@ impl QueryCell {
 
 /// A region of a published query, with its knowledge and the query's cell.
 pub(super) struct InnerEntry {
-    entry: Entry<CountermodelKnowledge>,
+    entry: Pending<CountermodelKnowledge>,
     cell: Arc<QueryCell>,
 }
 
 impl InnerEntry {
-    fn new(entry: Entry<CountermodelKnowledge>, cell: &Arc<QueryCell>) -> Self {
+    fn new(entry: Pending<CountermodelKnowledge>, cell: &Arc<QueryCell>) -> Self {
         Self {
             entry,
             cell: Arc::clone(cell),

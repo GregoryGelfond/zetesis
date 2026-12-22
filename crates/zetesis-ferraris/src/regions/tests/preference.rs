@@ -4,7 +4,7 @@ use crate::{
     AdmissionLimits, ChoiceHeads, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
     Node, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
-use zetesis_algebra::{Cancellation, Stop, partial_interpretation::Entry};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::Pending};
 
 #[derive(Default)]
 struct Allowance {
@@ -86,7 +86,7 @@ fn deferred_preference_preserves_existing_split_choice() {
     let theory = theory();
     let narrower = Narrower::new(&theory);
     let mut known = narrower.knowledge();
-    let mut entry = Entry::new(PartialInterpretation::new(3), ());
+    let mut entry = Pending::new(PartialInterpretation::new(3), ());
     entry.prefer(2);
     let attempt = crate::test_support::stop_narrowing(&narrower.propagate_known_reserved(
         OriginalSubject::new(&theory, None),
@@ -331,7 +331,7 @@ fn a_subject_with_choices_splits_on_a_choice_head() {
         crate::producers(&theory, RegionLimits::default(), &Cancellation::default()).unwrap();
     let narrower = Narrower::new(&theory);
     let split = |subject: OriginalSubject<'_>| {
-        let mut entry = Entry::new(PartialInterpretation::new(theory.atom_count()), ());
+        let mut entry = Pending::new(PartialInterpretation::new(theory.atom_count()), ());
         let attempt = narrower.narrow_known(
             subject,
             &mut entry.region,

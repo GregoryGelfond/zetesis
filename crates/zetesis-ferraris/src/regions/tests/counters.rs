@@ -213,7 +213,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     attempt.result.unwrap();
     let before = native(&parent);
     let mut child = parent.clone();
-    let mut entry = zetesis_algebra::partial_interpretation::Entry::new(parent_region, ());
+    let mut entry = zetesis_algebra::partial_interpretation::Pending::new(parent_region, ());
     if let Some(atom) = attempt.preferred {
         entry.prefer(atom);
     }

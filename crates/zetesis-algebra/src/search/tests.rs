@@ -20,13 +20,13 @@ impl From<Stop> for Failure {
     }
 }
 
-fn reserve<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failure> {
+fn reserve<S>(pending: &mut Vec<Pending<S>>, additional: usize) -> Result<(), Failure> {
     pending
         .try_reserve(additional)
         .map_err(|_| Failure::from(Stop::Allocation))
 }
 
-fn refuse<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failure> {
+fn refuse<S>(pending: &mut Vec<Pending<S>>, additional: usize) -> Result<(), Failure> {
     assert_eq!(
         additional, 2,
         "the existing scalar split reserves two slots"
@@ -36,7 +36,7 @@ fn refuse<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failu
     reserve(pending, usize::MAX)
 }
 
-fn unchanged() -> impl FnMut(&mut Entry<()>) -> Result<Narrowing, Failure> {
+fn unchanged() -> impl FnMut(&mut Pending<()>) -> Result<Narrowing, Failure> {
     |_| Ok(Narrowing::Fixed { changed: false })
 }
 
@@ -196,7 +196,7 @@ fn retrying_a_refused_root_split_visits_every_leaf() {
 
 #[test]
 fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
-    let mut walk = Search::with_narrowed_root(Entry::new(PartialInterpretation::new(2), ()));
+    let mut walk = Search::with_narrowed_root(Pending::new(PartialInterpretation::new(2), ()));
     assert_eq!(
         walk.next_with_reservation(
             |_| -> Result<Narrowing, Failure> { panic!("root was already narrowed") },

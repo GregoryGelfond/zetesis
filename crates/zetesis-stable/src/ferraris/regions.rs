@@ -26,7 +26,7 @@ use std::sync::Arc;
 
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
-    partial_interpretation::{Entry, Narrowing, PartialInterpretation},
+    partial_interpretation::{Narrowing, PartialInterpretation, Pending},
     search::{self, Candidate, Search},
 };
 use zetesis_ferraris::{
@@ -1101,7 +1101,7 @@ impl Drop for RegionSearch {
 pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     reading: CandidateReading<'_>,
     restrictions: &Conditions<R>,
-    entry: &mut Entry<CandidateKnowledge>,
+    entry: &mut Pending<CandidateKnowledge>,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1643,7 +1643,7 @@ impl<'a> ReductQuery<'a> {
     pub(crate) fn serve<Q: Quota>(
         self,
         query: PublishedQuery<'_>,
-        entry: &mut Entry<CountermodelKnowledge>,
+        entry: &mut Pending<CountermodelKnowledge>,
         limits: crate::Limits,
         budget: &mut Budget<'_, Q>,
         (statistics, scratch): (&mut crate::Statistics, &mut NarrowingScratch),
@@ -1861,7 +1861,7 @@ struct Narrowed<'a> {
 fn narrow_region<'a, Q: Quota>(
     reading: InnerReading<'a>,
     preparation: Option<&FrozenPreparation>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     working: &mut Working<'_, '_, Q>,
 ) -> Result<Narrowed<'a>, Incomplete> {
     let before = working.statistics.reduct.regions.work;
@@ -1891,7 +1891,7 @@ fn narrow_region<'a, Q: Quota>(
 /// As [`prepare_inner`] and [`narrow_inner`].
 fn prepare_at_root<Q: Quota>(
     closed: Narrowed<'_>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     limits: crate::Limits,
     working: Working<'_, '_, Q>,
 ) -> Result<(Option<Box<FrozenPreparation>>, Narrowing), Incomplete> {
@@ -1985,7 +1985,7 @@ fn prepare_inner<Q: Quota>(
 fn narrow_inner<Q: Quota>(
     reading: InnerReading<'_>,
     preparation: Option<&FrozenPreparation>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,

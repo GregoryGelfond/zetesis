@@ -71,7 +71,7 @@ fn shared_narrowing_never_executes_an_unleased_read() {
         statistics: SearchStatistics::default(),
     };
     let narrower = Narrower::new(&theory);
-    let mut entry = Entry::new(
+    let mut entry = Pending::new(
         PartialInterpretation::new(theory.atom_count()),
         CandidateKnowledge::default(),
     );

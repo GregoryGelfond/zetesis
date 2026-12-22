@@ -175,7 +175,9 @@ reduct. The feasible sets are exactly the parts in `S` of the answer sets. **A t
 the code:* `Semantics.Accept` in the Lean library.
 
 **Pending.** Said of a partial interpretation that the search produced and did not yet process. **A term of
-this project.**
+this project.** *In the code:* `zetesis_algebra::partial_interpretation::Pending`, which also carries the
+search's preference for its next choice and the caller's state; in the Lean library, `Pending` pairs a
+region with the subtree that covers it.
 
 **Refinement operator.** A map that takes a partial interpretation to one that extends it, or to
 *inconsistent*, and removes no member of the family sought: every member that agrees with the input agrees

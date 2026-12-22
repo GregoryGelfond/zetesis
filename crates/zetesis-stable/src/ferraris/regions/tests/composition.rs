@@ -7,7 +7,7 @@ use super::super::{
 use super::{NARROWING_ATTEMPTS, budget, enumeration, theory};
 use crate::ferraris::conditions::Bound;
 use crate::{Cancellation, Limits};
-use zetesis_algebra::partial_interpretation::Entry;
+use zetesis_algebra::partial_interpretation::Pending;
 use zetesis_ferraris::{Interpretation, Narrowing, NarrowingScratch, Node, Theory};
 
 /// `b <- a` and the choice of c. The first root makes a either a fact or a choice.
@@ -110,7 +110,7 @@ fn close(
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
     let narrower = Narrower::new(original);
-    let mut entry = Entry::new(PartialInterpretation::new(3), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(3), CandidateKnowledge::default());
     let mut counts = RegionCounts::default();
     let mut scratch = NarrowingScratch::default();
     let before = NARROWING_ATTEMPTS.get();
