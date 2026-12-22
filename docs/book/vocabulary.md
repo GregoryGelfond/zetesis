@@ -25,7 +25,7 @@ representations. A representation name does not confer a semantic property.
 | Frozen reduct | `zetesis_ferraris::FrozenReduct` | `Ferraris.ReductTheory` / `Semantics.ReductModel` |
 | Display | Source observations selecting shown atoms and terms | Distinct from full interpretation |
 | Proved optimum | `SemanticOutcome::optimum_proved()` and retained objective evidence | Objective ordering and completed-search laws |
-| The values of an atom in a partial interpretation: true, false, undefined | `PartialInterpretation::value`, `is_true`, `is_false`, `is_undefined`; the carrier's `held_gate_atoms` and `cut_gate_atoms`; the region's `must` is the held set and the complement of `may` the cut set | `Region`, `Bounds.undecided` for the open region |
+| The values of an atom in a partial interpretation: true, false, undefined | `PartialInterpretation::value`, `is_true`, `is_false`, `is_undefined`; the carrier's `held_gate_atoms` and `cut_gate_atoms`; the region's `must` is the held set and the complement of `may` the cut set | `PartialInterpretation.value`; `Region` through `PartialInterpretation.toRegion`, and `Bounds.undecided` for the open region |
 | The two readings of a formula under a region: sure, never | `Knowledge`, known to hold or known never | `FormulaBounds.Sure`, `FormulaBounds.Never` |
 | A region visited as a leaf | `RegionStatistics::leaves`, the carrier's `regions_leaves`, the proposers' `leaves` | `decided_leaf_models` |
 | The carrier's narrowing by its two closures | `NarrowingState`, `narrowing_passes`, `narrowing_stop`, `root_refuted`; the record key `carrier_narrowing` | `Bounds.lean` |
