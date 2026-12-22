@@ -1016,7 +1016,7 @@ fn split_copy_work() -> (SearchStatistics, RegionCounts, u64) {
     );
     assert!(matches!(
         search::inspect(&entry, narrowing),
-        search::Step::Split(_)
+        search::Step::Choose(_)
     ));
     budget.decide().unwrap();
     let prefix = budget.statistics;

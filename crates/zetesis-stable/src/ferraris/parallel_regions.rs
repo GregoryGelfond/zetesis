@@ -2359,13 +2359,13 @@ fn step<'a>(
         return Ok(Stepped::Split);
     };
     let atom = match search::inspect(&entry, narrowing) {
-        search::Step::Refuted => {
+        search::Step::Inconsistent => {
             report.regions.refuted += 1;
             Live::add(&shared.live.refuted, 1);
             workspaces.retired_knowledge = Some(entry.state);
             return Ok(Stepped::Resolved(None));
         }
-        search::Step::Leaf => {
+        search::Step::Total => {
             report.regions.leaves += 1;
             Live::add(&shared.live.leaves, 1);
             return leaf(
@@ -2378,7 +2378,7 @@ fn step<'a>(
                 WalkPublication::new(shared, index, timing),
             );
         }
-        search::Step::Split(atom) => atom,
+        search::Step::Choose(atom) => atom,
     };
     budget.decide()?;
     let cut_knowledge =

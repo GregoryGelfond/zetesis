@@ -1669,11 +1669,11 @@ impl<'a> ReductQuery<'a> {
         let counts = &mut statistics.reduct.regions;
         counts.regions += 1;
         let atom = match search::inspect(entry, narrowing) {
-            search::Step::Refuted => {
+            search::Step::Inconsistent => {
                 counts.refuted += 1;
                 return Ok(Served::Empty);
             }
-            search::Step::Leaf => {
+            search::Step::Total => {
                 let region = &entry.region;
                 counts.leaves += 1;
                 if candidate.atoms().all(|atom| region.is_true(atom)) {
@@ -1685,7 +1685,7 @@ impl<'a> ReductQuery<'a> {
                 )
                 .map(Served::Countermodel);
             }
-            search::Step::Split(atom) => atom,
+            search::Step::Choose(atom) => atom,
         };
         budget.decide()?;
         Ok(Served::Split(atom))
@@ -1898,7 +1898,10 @@ fn prepare_at_root<Q: Quota>(
     // A decided root already has its one leaf. Let the existing walk either
     // exclude the candidate itself or validate a proper-subset witness; no
     // later narrowing subject can add another member to that singleton.
-    if matches!(search::inspect(entry, closed.narrowing), search::Step::Leaf) {
+    if matches!(
+        search::inspect(entry, closed.narrowing),
+        search::Step::Total
+    ) {
         return Ok((None, closed.narrowing));
     }
     let Working {

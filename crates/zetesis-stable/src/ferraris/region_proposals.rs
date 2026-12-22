@@ -1001,15 +1001,15 @@ impl<'filter> SlateFill<'_, 'filter> {
         self.parts
             .visited(&mut workspace.tier, &mut workspace.scratch, budget, counts)?;
         match search::inspect(entry, narrowing) {
-            search::Step::Refuted => {
+            search::Step::Inconsistent => {
                 counts.refuted = 1;
                 return Ok(Step::Refuted);
             }
-            search::Step::Split(atom) => {
+            search::Step::Choose(atom) => {
                 budget.decide()?;
                 return Ok(Step::Split(atom));
             }
-            search::Step::Leaf => {}
+            search::Step::Total => {}
         }
         if self.remaining == 0 {
             return Err(Incomplete::CandidateLimit);

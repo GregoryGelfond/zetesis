@@ -25,7 +25,7 @@ fn refutation_precedes_every_region_shape() {
             let entry = Pending::new(region(code, atoms), ());
             assert_eq!(
                 inspect(&entry, Narrowing::Refuted),
-                Step::Refuted,
+                Step::Inconsistent,
                 "{atoms} atoms, region code {code}"
             );
         }
@@ -39,7 +39,7 @@ fn a_fixed_region_is_classified_by_its_open_atoms() {
     for code in 0..27 {
         let entry = Pending::new(region(code, 3), ());
         let highest_open = (0..3).rev().find(|&atom| entry.region.is_undefined(atom));
-        let expected = highest_open.map_or(Step::Leaf, Step::Split);
+        let expected = highest_open.map_or(Step::Total, Step::Choose);
         for changed in [false, true] {
             assert_eq!(
                 inspect(&entry, Narrowing::Fixed { changed }),
@@ -58,7 +58,7 @@ fn inspection_uses_the_existing_open_preference() {
     for changed in [false, true] {
         assert_eq!(
             inspect(&entry, Narrowing::Fixed { changed }),
-            Step::Split(1),
+            Step::Choose(1),
             "changed {changed}"
         );
     }
@@ -66,6 +66,6 @@ fn inspection_uses_the_existing_open_preference() {
     assert!(entry.region.assign(1, true));
     assert_eq!(
         inspect(&entry, Narrowing::Fixed { changed: true }),
-        Step::Split(4)
+        Step::Choose(4)
     );
 }

@@ -89,6 +89,8 @@ Notable changes by release. Versions follow Semantic Versioning.
   - `SubjectStep` is `RefinementOutcome`, with `Refined` and `Inconsistent`
     for `Changed` and `Refuted`.
   - `partial_interpretation::Entry` is `partial_interpretation::Pending`.
+  - The variants `Refuted`, `Leaf` and `Split` of `search::Step` are
+    `Inconsistent`, `Total` and `Choose`.
 
 ### Fixed
 

@@ -86,7 +86,8 @@ Older names and comments call it a *region* and its true, false and undefined at
 
 **Total.** Said of a partial interpretation that states every atom true or false (VGRS 1991, Definition 2.4).
 A total partial interpretation denotes one interpretation, the set of the atoms it states true, and each
-interpretation is denoted by one total partial interpretation.
+interpretation is denoted by one total partial interpretation. *In the code:* `search::Step::Total`, the step
+of the search for a total pending partial interpretation, beside `Step::Inconsistent` and `Step::Choose`.
 
 **Extends.** One partial interpretation extends another when it contains it: every atom that the second
 states true or false, the first states the same (the order of VGRS 1991, which they call the natural

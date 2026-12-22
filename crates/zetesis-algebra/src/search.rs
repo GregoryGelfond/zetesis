@@ -34,17 +34,20 @@ use crate::{
     partial_interpretation::{Narrowing, PartialInterpretation, Pending},
 };
 
-/// The next action of an inspected, narrowed entry.
+/// The next action of an inspected, narrowed entry. The variants have their
+/// names of record from ruling 0020.
 ///
-/// A leaf is a fully decided region, not an accepted answer set.
+/// A total region is a candidate, not an accepted answer set.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    /// The narrowing proved the region empty for its class.
-    Refuted,
-    /// Every atom is decided.
-    Leaf,
-    /// An open atom partitions the region into cut and held children.
-    Split(usize),
+    /// Inconsistent: the narrowing showed that no member of the family sought
+    /// lies in the region.
+    Inconsistent,
+    /// Total: every atom is true or false.
+    Total,
+    /// Choose this undefined atom: its two refinements, the atom false and
+    /// the atom true, partition the region.
+    Choose(usize),
 }
 
 /// Inspect an entry after its caller has completed and accounted narrowing.
@@ -62,8 +65,8 @@ pub enum Step {
 #[must_use]
 pub fn inspect<S>(entry: &Pending<S>, narrowing: Narrowing) -> Step {
     match narrowing {
-        Narrowing::Refuted => Step::Refuted,
-        Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Leaf, Step::Split),
+        Narrowing::Refuted => Step::Inconsistent,
+        Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Total, Step::Choose),
     }
 }
 
@@ -362,16 +365,16 @@ impl<S> Search<S> {
             }
             self.deferrals = 0;
             let atom = match inspect(&entry, narrowing) {
-                Step::Refuted => {
+                Step::Inconsistent => {
                     self.statistics.refuted += 1;
                     continue;
                 }
-                Step::Leaf => {
+                Step::Total => {
                     self.statistics.leaves += 1;
                     let (region, state) = entry.into_parts();
                     return Ok(Some(Candidate(region, state)));
                 }
-                Step::Split(atom) => atom,
+                Step::Choose(atom) => atom,
             };
             if let Err(stop) = reserve(context, &mut self.regions, 2) {
                 // pop vacated one slot, so restoring its parent cannot allocate,

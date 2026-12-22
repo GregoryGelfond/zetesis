@@ -268,6 +268,12 @@ Replace each pattern `Visit::Leaf(region, state)` by
   `next_with_copy`, `surrender`, `with_entry`, `with_narrowed_root`) and
   `search::inspect` name the new type.
 
+#### The variants of `Step`
+
+- `search::Step::Refuted`, `Step::Leaf` and `Step::Split(a)` are
+  `Step::Inconsistent`, `Step::Total` and `Step::Choose(a)`. `inspect` returns
+  them in the same cases; the type keeps its name.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's
