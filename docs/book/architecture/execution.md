@@ -704,7 +704,7 @@ ranking subject is preferred. When that subject is
 a restriction, the original theory's unknown-parent count breaks ties; the
 lowest atom breaks any remaining tie. Both counts come from the knowledge
 already closed for the region, without preparing another index. Any open
-atom is a sound split (the `CoverageTree.split` node of `Search.lean`), so this
+atom is a sound split (the `CoverageTree.choose` node of `Search.lean`), so this
 order changes the regions visited, never the answers. The packed region masks enumerate
 open atoms in ascending order, excluding decided atoms and unused final bits;
 each inspected parent count spends one work permit. The primary count is read
@@ -1006,7 +1006,7 @@ whole gate carrier. The laws it rested on are
 `Bounds.narrowed_contains_accepted`, the iterated narrowing of the open region
 (`Bounds.undecided` in the Lean), `Bounds.lower_constraint_refutes` and
 `Bounds.conflicting_atom_refutes` for the refutations, and the coverage tree
-of `Search.lean`, whose `split` node with `Region.split_partition` and
+of `Search.lean`, whose `choose` node with `Region.split_partition` and
 `Region.split_disjoint` makes the regions a partition of their parent and
 whose `CoverageTree.mem_outputs_iff` makes the leaves exactly the accepted
 seeds of the root. The program was prepared once for the narrowing and charged

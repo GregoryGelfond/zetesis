@@ -57,11 +57,13 @@ inductive Step :
       (z : Atoms α) (sound : valid z) :
       Step (before ++ ⟨Region.singleton z, .accepted z sound⟩ :: after) emitted
         (before ++ after) (emitted ++ [z])
-  | split (before after : List (Pending valid)) (emitted : List (Atoms α))
+  /-- Choose the undefined atom `a` of a pending region, by the name of record
+  of ruling 0020: its two refinements take its place. -/
+  | choose (before after : List (Pending valid)) (emitted : List (Atoms α))
       (c : Region α) (a : α) (fresh : c.Fresh a)
       (left : CoverageTree valid (c.splitFalse a))
       (right : CoverageTree valid (c.splitTrue a)) :
-      Step (before ++ ⟨c, .split c a fresh left right⟩ :: after) emitted
+      Step (before ++ ⟨c, .choose c a fresh left right⟩ :: after) emitted
         (before ++ ⟨c.splitFalse a, left⟩ :: ⟨c.splitTrue a, right⟩ :: after) emitted
   | narrowed (before after : List (Pending valid)) (emitted : List (Atoms α))
       (c : Region α) (lo hi : Atoms α)
@@ -91,7 +93,7 @@ theorem Step.perm {frontier frontier' : List (Pending valid)}
       simp only [List.append_assoc, List.singleton_append]
     rw [front]
     exact List.Perm.append_left emitted moved
-  | split before after emitted c a fresh left right =>
+  | choose before after emitted c a fresh left right =>
     simp only [outputs_append, outputs_cons, CoverageTree.outputs, List.append_assoc]
     exact List.Perm.refl _
   | narrowed before after emitted c lo hi forcedLower forcedUpper child =>

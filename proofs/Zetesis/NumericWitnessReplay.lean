@@ -115,7 +115,7 @@ the original theory's signed knowledge in that region supplies agreement.
 This particular bridge uses FormulaBounds.Known; an implementation fact
 proved only for stable completions needs its own soundness argument. -/
 theorem known_countermodel_refutes_region {T : Theory α} {M N : Atoms α} (r : Region α)
-    (model : Models M T) (witness : ReductRegions.Countermodel M T N)
+    (model : Models M T) (witness : ReductRegions.Counterexample M T N)
     (held : Sub N r.lower) {a : α} (extra : r.lower a) (outside : ¬ N a)
     (knowledge : ∀ F ∈ T, ∀ G ∈ replayNodes M N F, G ∉ T →
       FormulaBounds.Known T r G (decide (Satisfies M G))) :

@@ -218,14 +218,14 @@ theorem occurrence_conditions_persist {r smaller : Region A}
 
 /-- The completed map of a fixed family is a RefinementOperator by the existing joint laws.
 This is a mathematical package, not a replacement runtime eager/late schedule. -/
-def completed {C : Class A} (family : List (RefinementOperator C)) : RefinementOperator C where
+def completed {C : Family A} (family : List (RefinementOperator C)) : RefinementOperator C where
   narrow := joint family
   extensive := joint_extensive family
   monotone := joint_monotone family
   sound := joint_sound family
 
 /-- Completion fixes exactly the regions already closed under the whole family. -/
-theorem completed_fixed_iff {C : Class A} (family : List (RefinementOperator C)) (r : Region A) :
+theorem completed_fixed_iff {C : Family A} (family : List (RefinementOperator C)) (r : Region A) :
     (completed family).narrow r = r ↔ Algebra.Closed family r := by
   constructor
   · intro fixed
@@ -237,7 +237,7 @@ theorem completed_fixed_iff {C : Class A} (family : List (RefinementOperator C))
 
 /-- Grouping one fixed family into its completed RefinementOperator preserves exactly the
 closed regions. This does not identify intermediate steps, costs or failures. -/
-theorem grouped_closed_iff {C : Class A}
+theorem grouped_closed_iff {C : Family A}
     (eager late : List (RefinementOperator C)) (r : Region A) :
     Algebra.Closed (eager ++ [completed late]) r ↔ Algebra.Closed (eager ++ late) r := by
   constructor
@@ -258,7 +258,7 @@ theorem grouped_closed_iff {C : Class A}
 /-- Grouping a fixed late family preserves its completed joint Region, by the
 joint's least-closed-region property. No fair schedule or cursor completeness is
 inferred, and no class is changed. -/
-theorem grouped_joint_eq {C : Class A}
+theorem grouped_joint_eq {C : Family A}
     (eager late : List (RefinementOperator C)) (r : Region A) :
     joint (eager ++ [completed late]) r = joint (eager ++ late) r := by
   have groupedInside : Inside (joint (eager ++ [completed late]) r)

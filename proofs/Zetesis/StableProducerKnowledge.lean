@@ -155,7 +155,7 @@ stable completion supplies every asserted root; elsewhere the row must carry
 the sign of the old candidate. Holding the witness and one further atom makes
 the transferred model of the reduct a proper subset of the completion. -/
 theorem stable_signs_refute_region {T : Theory α} {M N : Atoms α} (r : Region α)
-    (model : Models M T) (witness : ReductRegions.Countermodel M T N)
+    (model : Models M T) (witness : ReductRegions.Counterexample M T N)
     (held : Sub N r.lower) {a : α} (extra : r.lower a) (outside : ¬ N a)
     (knowledge : ∀ F ∈ T, ∀ G ∈ LearnedRegions.replayNodes M N F, G ∉ T →
       Sign T r G (decide (Satisfies M G))) :

@@ -115,7 +115,7 @@ theorem replay_nodes_agree {M M' N : Atoms α} (oldSubset : Sub N M) (newSubset 
 N and any extra atom. Agreement is required only on the selected formulas of each
 original root. The new candidate need not contain the old candidate. -/
 theorem countermodel_row_refutes {T : Theory α} {N M M' : Atoms α}
-    (witness : ReductRegions.Countermodel M T N)
+    (witness : ReductRegions.Counterexample M T N)
     (agree : ∀ F ∈ T, NodeAgreement M M' (replayNodes M N F))
     (contained : Sub N M') {a : α} (extra : M' a) (outside : ¬ N a) : ¬ Stable M' T := by
   have strict : ProperSub N M' := ⟨contained, fun back => outside (back a extra)⟩

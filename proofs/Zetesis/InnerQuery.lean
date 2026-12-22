@@ -33,7 +33,7 @@ variable {α : Type u}
 /-- A walk of the query tree from its root that empties the frontier and emits
 no countermodel proves the classical model stable. -/
 theorem exhausted_walk_stable (M : Atoms α) (T : Theory α) (original : Models M T)
-    (tree : CoverageTree (Countermodel M T) (query M))
+    (tree : CoverageTree (Counterexample M T) (query M))
     (walk : Pending.Search [⟨query M, tree⟩] [] [] []) : Stable M T := by
   have empty : tree.outputs = [] := (Pending.Search.exhausted tree walk).1.symm.eq_nil
   exact (stable_iff_no_countermodel M T original tree).2 empty
@@ -41,8 +41,8 @@ theorem exhausted_walk_stable (M : Atoms α) (T : Theory α) (original : Models 
 /-- A countermodel emitted by any walk of the query tree from its root, whether
 or not the frontier is empty, refutes stability. -/
 theorem emitted_refutes (M : Atoms α) (T : Theory α)
-    (tree : CoverageTree (Countermodel M T) (query M))
-    {frontier : List (Pending (Countermodel M T))} {emitted : List (Atoms α)}
+    (tree : CoverageTree (Counterexample M T) (query M))
+    {frontier : List (Pending (Counterexample M T))} {emitted : List (Atoms α)}
     (walk : Pending.Search [⟨query M, tree⟩] [] frontier emitted)
     {J : Atoms α} (mem : J ∈ emitted) : ¬ Stable M T := by
   have law := walk.perm
@@ -56,7 +56,7 @@ theorem emitted_refutes (M : Atoms α) (T : Theory α)
 /-- The verdict of an emptied walk is its emitted leaves' emptiness, whatever the
 schedule that produced them. -/
 theorem exhausted_walk_decides (M : Atoms α) (T : Theory α) (original : Models M T)
-    (tree : CoverageTree (Countermodel M T) (query M)) {emitted : List (Atoms α)}
+    (tree : CoverageTree (Counterexample M T) (query M)) {emitted : List (Atoms α)}
     (walk : Pending.Search [⟨query M, tree⟩] [] [] emitted) :
     Stable M T ↔ emitted = [] := by
   constructor

@@ -52,15 +52,16 @@ theorem exhausted_stable (M : Atoms α) (T : Theory α) (original : Models M T)
     (none : ∀ J, ProperSub J M → ¬ Models J (ReductTheory M T)) : Stable M T :=
   ⟨original, fun ⟨J, sub, models⟩ => none J sub models⟩
 
-/-- The valid seeds of the query tree: proper subsets of `M` modelling the
-reduct. A coverage tree over the query root with this validity lists
-exactly the countermodels (`CoverageTree.mem_outputs_iff`). -/
-def Countermodel (M : Atoms α) (T : Theory α) (J : Atoms α) : Prop :=
+/-- A **counterexample** of `M`, by the name of record of ruling 0020: a valid
+seed of the query tree, a proper subset of `M` modelling the reduct. A
+coverage tree over the query root with this validity lists exactly the
+counterexamples (`CoverageTree.mem_outputs_iff`). -/
+def Counterexample (M : Atoms α) (T : Theory α) (J : Atoms α) : Prop :=
   ProperSub J M ∧ Models J (ReductTheory M T)
 
 theorem countermodels_exact (M : Atoms α) (T : Theory α)
-    (tree : CoverageTree (Countermodel M T) (query M)) (J : Atoms α) :
-    J ∈ tree.outputs ↔ Countermodel M T J := by
+    (tree : CoverageTree (Counterexample M T) (query M)) (J : Atoms α) :
+    J ∈ tree.outputs ↔ Counterexample M T J := by
   rw [CoverageTree.mem_outputs_iff]
   constructor
   · exact fun h => h.2
@@ -68,7 +69,7 @@ theorem countermodels_exact (M : Atoms α) (T : Theory α)
 
 /-- Stability from an empty query tree, and its refutation from a nonempty one. -/
 theorem stable_iff_no_countermodel (M : Atoms α) (T : Theory α) (original : Models M T)
-    (tree : CoverageTree (Countermodel M T) (query M)) :
+    (tree : CoverageTree (Counterexample M T) (query M)) :
     Stable M T ↔ tree.outputs = [] := by
   constructor
   · intro stable

@@ -31,7 +31,7 @@ def WitnessPersistent (T : Theory α) : Prop :=
 the theory preserves witnesses. If a superset were stable it would itself
 be a classical model, and the same witness would still be strictly smaller. -/
 theorem antimonotone_superset_refutes {T : Theory α} (persistent : WitnessPersistent T)
-    {N M M' : Atoms α} (model : Models M T) (witness : ReductRegions.Countermodel M T N)
+    {N M M' : Atoms α} (model : Models M T) (witness : ReductRegions.Counterexample M T N)
     (grows : Sub M M') : ¬ Stable M' T := by
   intro stable
   have strict : ProperSub N M' :=
@@ -106,7 +106,7 @@ but its superset {a,b} is stable. At {a,b} the first root requires b and
 the second then requires a. Neither root contains falsum. -/
 theorem falsum_free_countermodel_does_not_refute_superset :
     ∃ (T : Theory (Fin 3)) (N M M' : Atoms (Fin 3)),
-      (∀ F ∈ T, FalsumFree F) ∧ Models M T ∧ ReductRegions.Countermodel M T N ∧
+      (∀ F ∈ T, FalsumFree F) ∧ Models M T ∧ ReductRegions.Counterexample M T N ∧
         ProperSub M M' ∧ Stable M' T := by
   classical
   let a : Fin 3 := 0

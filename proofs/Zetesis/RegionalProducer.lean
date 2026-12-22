@@ -160,7 +160,7 @@ theorem producer_row_excludes [DecidableEq α] {cols : Columns} {nodes : List (N
     (matched : matchesKeys bits keys = true) (child : Region α) (descendant : FormulaBounds.Inside child (region atoms))
     (held : Sub (interpretation tested) child.lower) {a : α} (extra : child.lower a)
     (outside : ¬ interpretation tested a) :
-    Models (interpretation old) T ∧ ReductRegions.Countermodel (interpretation old) T (interpretation tested) ∧
+    Models (interpretation old) T ∧ ReductRegions.Counterexample (interpretation old) T (interpretation tested) ∧
       ∀ z, child.Contains z → ¬ Stable z T := by
   obtain ⟨out, ran, column⟩ := scan_sound atoms (fun _ => none) cols nodes decoded
     (show Column T (region atoms) [] #[] by simp [Column]) (by simp)

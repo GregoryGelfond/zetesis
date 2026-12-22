@@ -173,7 +173,10 @@ inductive CoverageTree {α : Type u} (valid : Atoms α → Prop) : Region α →
       (sound : ∀ z, c.Contains z → ¬ valid z) : CoverageTree valid c
   | accepted (z : Atoms α) (sound : valid z) :
       CoverageTree valid (Region.singleton z)
-  | split (c : Region α) (a : α) (fresh : c.Fresh a)
+  /-- The choice of the undefined atom `a`, by the name of record of ruling
+  0020: the two subtrees cover the refinements of `c` in which `a` is false
+  and true. -/
+  | choose (c : Region α) (a : α) (fresh : c.Fresh a)
       (left : CoverageTree valid (c.splitFalse a))
       (right : CoverageTree valid (c.splitTrue a)) : CoverageTree valid c
   | narrowed (c : Region α) (lo hi : Atoms α)
@@ -190,7 +193,7 @@ def outputs {c : Region α} (tree : CoverageTree valid c) : List (Atoms α) :=
   match tree with
   | .refuted _ _ => []
   | .accepted z _ => [z]
-  | .split _ _ _ left right => left.outputs ++ right.outputs
+  | .choose _ _ _ left right => left.outputs ++ right.outputs
   | .narrowed _ _ _ _ _ child => child.outputs
 
 /-- Exact equality between accepted leaves and valid seeds in the root region. -/
@@ -208,7 +211,7 @@ theorem mem_outputs_iff {c : Region α} (tree : CoverageTree valid c)
       exact ⟨h, h ▸ sound⟩
     · intro h
       exact h.1
-  | split c a fresh left right ihLeft ihRight =>
+  | choose c a fresh left right ihLeft ihRight =>
     simp only [outputs, List.mem_append, ihLeft, ihRight]
     constructor
     · intro h
@@ -244,7 +247,7 @@ theorem outputs_nodup {c : Region α} (tree : CoverageTree valid c) :
   induction tree with
   | refuted c sound => simp [outputs]
   | accepted z sound => simp [outputs]
-  | split c a fresh left right ihLeft ihRight =>
+  | choose c a fresh left right ihLeft ihRight =>
     apply List.nodup_append.mpr
     refine ⟨ihLeft, ihRight, ?_⟩
     intro z hz w hw heq
