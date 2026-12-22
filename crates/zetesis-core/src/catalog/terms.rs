@@ -18,6 +18,9 @@ pub struct TermKey {
 
 impl TermKey {
     /// The key of term `id` in the vocabulary of `read`.
+    /// Precondition, unchecked: `id` must be an identity that the store
+    /// behind `read` issued. The key takes its scope from `read`, so no
+    /// later scope check can refuse an identity that another store issued.
     pub(super) fn new(read: storage::Read<'_>, id: storage::TermId) -> Self {
         Self {
             scope: read.vocabulary_scope(),
@@ -462,8 +465,11 @@ impl TermAssignment {
 }
 
 impl<'a> AssignmentSlice<'a> {
-    /// The cell of an existing slot: its term identity, or `None` when the
-    /// slot is unbound.
+    /// The cell of a slot: its term identity, or `None` when the slot is
+    /// unbound.
+    /// # Errors
+    /// Refuses a slot beyond this slice with [`AssignmentError::Slot`],
+    /// whose `len` is the length of this slice.
     fn cell(self, slot: usize) -> Result<Option<storage::TermId>, AssignmentError> {
         self.slots.get(slot).copied().ok_or(AssignmentError::Slot {
             slot,
@@ -471,7 +477,11 @@ impl<'a> AssignmentSlice<'a> {
         })
     }
 
-    /// The term identity of an existing, bound slot.
+    /// The term identity of a bound slot.
+    /// # Errors
+    /// Refuses a slot beyond this slice with [`AssignmentError::Slot`],
+    /// whose `len` is the length of this slice, and an unbound slot with
+    /// [`AssignmentError::Unbound`].
     pub(super) fn bound(self, slot: usize) -> Result<storage::TermId, AssignmentError> {
         self.cell(slot)?.ok_or(AssignmentError::Unbound { slot })
     }
