@@ -21,7 +21,7 @@ struct Script<'a> {
     trace: &'a RefCell<Vec<(usize, Pass)>>,
 }
 
-impl Subject<AnswerSetsSought> for Script<'_> {
+impl RefinementOperator<AnswerSetsSought> for Script<'_> {
     type Knowledge = ();
 
     fn narrow<Q: Quota>(
@@ -41,18 +41,18 @@ impl Subject<AnswerSetsSought> for Script<'_> {
             ..RegionCounts::default()
         };
         let result = match self.action {
-            Action::Unchanged => Ok(SubjectStep::Unchanged),
+            Action::Unchanged => Ok(RefinementOutcome::Unchanged),
             Action::Hold { atom, after } => {
                 if after.is_none_or(|other| region.is_true(other)) && region.is_undefined(atom) {
                     assert!(region.assign(atom, true));
                     counts.held = 1;
                     counts.propagations = 1;
-                    Ok(SubjectStep::Changed)
+                    Ok(RefinementOutcome::Refined)
                 } else {
-                    Ok(SubjectStep::Unchanged)
+                    Ok(RefinementOutcome::Unchanged)
                 }
             }
-            Action::Refuted => Ok(SubjectStep::Refuted),
+            Action::Refuted => Ok(RefinementOutcome::Inconsistent),
             Action::Fail => Err(Incomplete::InvalidWitness),
         };
         SubjectAttempt { result, counts }

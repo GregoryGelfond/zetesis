@@ -13,8 +13,10 @@ use super::arithmetic_counts::ArithmeticKind;
 use super::{BudgetQuota, CandidateReading, meter_failure};
 use crate::budget::{Budget, Quota};
 use crate::constraint_refutation::Check;
+use crate::refinement_operator::{
+    Pass, RefinementOperator, RefinementOutcome, SubjectAttempt, SubjectContext,
+};
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::{Pass, Subject, SubjectAttempt, SubjectContext, SubjectStep};
 use crate::{Cancellation, Incomplete, RegionCounts};
 use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
@@ -71,7 +73,7 @@ pub(super) enum CandidateSubject<'theory, 'check, 'factory, 'state> {
     },
 }
 
-impl Subject<AnswerSetsSought> for CandidateSubject<'_, '_, '_, '_> {
+impl RefinementOperator<AnswerSetsSought> for CandidateSubject<'_, '_, '_, '_> {
     type Knowledge = CandidateKnowledge;
 
     fn narrow<Q: Quota>(
@@ -266,13 +268,13 @@ fn streamed<Q: Quota>(
     let (atom, held) = match consequence {
         ConstraintConsequence::NoConsequence => {
             return SubjectAttempt {
-                result: Ok(SubjectStep::Unchanged),
+                result: Ok(RefinementOutcome::Unchanged),
                 counts: RegionCounts::default(),
             };
         }
         ConstraintConsequence::Refuted { .. } => {
             return SubjectAttempt {
-                result: Ok(SubjectStep::Refuted),
+                result: Ok(RefinementOutcome::Inconsistent),
                 counts: RegionCounts::default(),
             };
         }
@@ -299,7 +301,7 @@ fn streamed<Q: Quota>(
         if !applied {
             return Err(Incomplete::InvalidRegionConsequence);
         }
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     })();
     match result {
         Ok(step) => SubjectAttempt {
@@ -325,7 +327,7 @@ pub(super) enum CountermodelSubject<'a> {
     Cardinality(&'a CardinalitySystem),
 }
 
-impl Subject<Countermodels> for CountermodelSubject<'_> {
+impl RefinementOperator<Countermodels> for CountermodelSubject<'_> {
     type Knowledge = CountermodelKnowledge;
 
     fn narrow<Q: Quota>(

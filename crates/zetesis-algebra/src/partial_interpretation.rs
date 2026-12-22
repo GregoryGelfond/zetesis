@@ -482,29 +482,34 @@ pub enum Narrowing {
     },
 }
 
-/// Progress from one application of a region subject, not joint agreement.
+/// The outcome of one application of a refinement operator, not of the joint
+/// agreement of several. The type and its variants have their names of
+/// record from ruling 0020.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SubjectStep {
-    /// The applicable inspection completed without a new region decision.
+pub enum RefinementOutcome {
+    /// The applicable inspection completed without assigning a value.
     Unchanged,
-    /// At least one sound decision was applied; further closure may be needed.
-    Changed,
-    /// The region contains no member of the subject's class.
-    Refuted,
+    /// At least one sound value was assigned, so the partial interpretation is
+    /// a refinement of its input; further closure may be needed.
+    Refined,
+    /// No member of the operator's family agrees with the partial
+    /// interpretation.
+    Inconsistent,
 }
 
-impl SubjectStep {
-    /// Convert a subject whose complete local closure has been established.
+impl RefinementOutcome {
+    /// Convert the outcome of an operator whose complete local closure has
+    /// been established.
     ///
-    /// The caller must establish that closure separately: `Changed` alone is
+    /// The caller must establish that closure separately: `Refined` alone is
     /// not evidence of a fixed point. Partial late passes must not use this
     /// conversion; their joint driver first re-establishes eager agreement.
     #[must_use]
     pub fn narrowing(self) -> Narrowing {
         match self {
             Self::Unchanged => Narrowing::Fixed { changed: false },
-            Self::Changed => Narrowing::Fixed { changed: true },
-            Self::Refuted => Narrowing::Refuted,
+            Self::Refined => Narrowing::Fixed { changed: true },
+            Self::Inconsistent => Narrowing::Refuted,
         }
     }
 }

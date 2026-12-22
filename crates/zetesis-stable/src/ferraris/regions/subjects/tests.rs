@@ -139,7 +139,7 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Changed));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Refined));
     assert_eq!(
         (
             attempt.counts.held,
@@ -149,7 +149,7 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
         (0, 1, 1)
     );
     assert!(attempt.counts.work > 0);
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Changed));
+    assert_eq!(attempt.account(&mut counts), Ok(RefinementOutcome::Refined));
     assert_eq!(counts.work, budget.statistics.work);
     assert!(region.is_true(0) && region.is_false(1));
     assert_eq!(budget.statistics.decisions, 0);

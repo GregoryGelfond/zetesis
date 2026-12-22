@@ -87,7 +87,7 @@ fn padded_incidence_columns_reach_every_occurrence() {
         let mut known = system.knowledge();
         assert_eq!(
             run(&system, &mut input, &mut known).result,
-            Ok(SubjectStep::Unchanged)
+            Ok(RefinementOutcome::Unchanged)
         );
         assert_eq!(
             known.sums,
@@ -102,7 +102,7 @@ fn padded_incidence_columns_reach_every_occurrence() {
             &Cancellation::default(),
             &mut Meter::local(u64::MAX),
         );
-        assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+        assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
         assert_eq!(
             known.sums,
             vec![PairSums { lower: 2, upper: 2 }; pair_count]
@@ -131,7 +131,7 @@ fn semantic_refutation_omits_the_later_family_suffix() {
     let mut parent = system.knowledge();
     assert_eq!(
         run(&system, &mut root, &mut parent).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     let input = region(3, 7, 0);
     let families = families(&system);

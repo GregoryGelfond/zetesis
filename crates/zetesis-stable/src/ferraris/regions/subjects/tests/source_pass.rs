@@ -86,7 +86,7 @@ fn close_late(
 ) {
     let mut subjects = late(reading, Some(check));
     let mut counts = RegionCounts::default();
-    let result = crate::subject::joint(
+    let result = crate::refinement_operator::joint(
         std::iter::empty,
         &mut subjects,
         region,

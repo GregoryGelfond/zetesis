@@ -1,7 +1,7 @@
 //! Original arithmetic snapshots have one lazy owner and one charged copy.
 
 use super::*;
-use zetesis_algebra::{Failure, Meter, Stop, partial_interpretation::SubjectStep};
+use zetesis_algebra::{Failure, Meter, Stop, partial_interpretation::RefinementOutcome};
 use zetesis_ferraris::{NarrowingScratch, PreparationLimits, RootPreparation};
 
 /// Exactly one of two atoms, expressed by its two original constraints.
@@ -53,7 +53,7 @@ fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     let system = prepared.cardinality().unwrap();
     assert_eq!(
@@ -66,7 +66,7 @@ fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
 }
 
@@ -150,7 +150,7 @@ fn changing_a_bound_preserves_original_arithmetic_slots() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Changed));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Refined));
     assert!(region.is_false(1));
 }
 
@@ -186,7 +186,7 @@ fn metered_copy_preserves_recycled_formula_storage() {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     let mut sibling = PartialInterpretation::new(2);
     assert!(sibling.assign(0, false));
@@ -201,7 +201,7 @@ fn metered_copy_preserves_recycled_formula_storage() {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     assert!(child.is_false(1) && sibling.is_true(1));
 }

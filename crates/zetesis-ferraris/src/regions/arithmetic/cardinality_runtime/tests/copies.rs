@@ -5,7 +5,7 @@ fn completed() -> CardinalityKnowledge {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut region(3, 1, 0), &mut known).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     known
 }
@@ -100,7 +100,7 @@ fn copied_siblings_do_not_share_progress() {
     let mut parent = system.knowledge();
     assert_eq!(
         run(&system, &mut PartialInterpretation::new(3), &mut parent).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     let mut left = None;
     let mut right = None;
@@ -118,11 +118,11 @@ fn copied_siblings_do_not_share_progress() {
     let mut right_region = region(3, 0, 4);
     assert_eq!(
         run(&system, &mut left_region, &mut left).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(
         run(&system, &mut right_region, &mut right).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(left.sums, fresh(&system, &left_region));
     assert_eq!(right.sums, fresh(&system, &right_region));

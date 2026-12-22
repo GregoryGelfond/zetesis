@@ -3,7 +3,7 @@
 //! `Zetesis.Algebra.entailed_by_refutations`; any other outcome allows the
 //! pattern.
 
-use zetesis_algebra::partial_interpretation::SubjectStep;
+use zetesis_algebra::partial_interpretation::RefinementOutcome;
 use zetesis_algebra::words::Words;
 use zetesis_algebra::{Cancellation, Countermodels, Quota};
 
@@ -162,11 +162,11 @@ impl<'a> Probe<'a> {
                 budget.meter_mut(),
             );
             match inspected.result? {
-                SubjectStep::Refuted => return Ok(true),
-                SubjectStep::Changed => {}
+                RefinementOutcome::Inconsistent => return Ok(true),
+                RefinementOutcome::Refined => {}
                 // The rows one at a time are at their fixed point; as a
                 // linear system under the decisions they may still contradict.
-                SubjectStep::Unchanged => {
+                RefinementOutcome::Unchanged => {
                     return Ok(!system.probe_consistent(&self.region, &storage, budget)?);
                 }
             }

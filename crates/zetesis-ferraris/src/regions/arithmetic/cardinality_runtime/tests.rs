@@ -150,7 +150,9 @@ fn every_descendant_matches_fresh_family_sums() {
             }
             let mut prior = region(3, old_held, old_cut);
             let mut parent = system.knowledge();
-            if run(&system, &mut prior, &mut parent).result.unwrap() == SubjectStep::Refuted {
+            if run(&system, &mut prior, &mut parent).result.unwrap()
+                == RefinementOutcome::Inconsistent
+            {
                 continue;
             }
             assert_eq!(parent.sums, fresh(&system, &prior));
@@ -168,9 +170,9 @@ fn every_descendant_matches_fresh_family_sums() {
                     assert_eq!(
                         attempt.result.unwrap(),
                         if refuted {
-                            SubjectStep::Refuted
+                            RefinementOutcome::Inconsistent
                         } else {
-                            SubjectStep::Unchanged
+                            RefinementOutcome::Unchanged
                         }
                     );
                     assert_eq!(current, before);
@@ -212,13 +214,13 @@ fn a_guard_only_decision_updates_each_pair_occurrence() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, vec![PairSums { lower: 1, upper: 2 }; 4]);
     input.assign(2, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, vec![PairSums { lower: 1, upper: 1 }; 4]);
     assert_eq!(
@@ -244,13 +246,13 @@ fn multiple_new_atoms_do_not_duplicate_an_occurrence() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     input.assign(0, true);
     input.assign(1, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, fresh(&system, &input));
     assert!(
@@ -335,7 +337,7 @@ fn every_refused_prefix_preserves_the_caller_error() {
             assert_eq!(attempt.result, Err(Failure::Refused(Refusal::Ticket(41))));
             assert!(!known.snapshot.initialized());
         } else {
-            assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+            assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
             assert_eq!(known.sums, fresh(&system, &input));
         }
     }
@@ -378,7 +380,7 @@ fn detected_lineage_misuse_is_not_a_semantic_verdict() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut prior, &mut known).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     for mut input in [
         PartialInterpretation::new(3),
@@ -429,7 +431,7 @@ fn no_families_still_publishes_a_complete_snapshot() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(
         known.sums,
@@ -455,7 +457,7 @@ fn prepared_refutation_does_not_initialize_lineage_state() {
     let before = known.retained_bytes();
     assert_eq!(
         run(&system, &mut PartialInterpretation::new(2), &mut known).result,
-        Ok(SubjectStep::Refuted)
+        Ok(RefinementOutcome::Inconsistent)
     );
     assert_eq!(known.retained_bytes(), before);
     assert!(!known.snapshot.initialized());

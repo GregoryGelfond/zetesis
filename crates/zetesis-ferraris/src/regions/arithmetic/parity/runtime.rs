@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Quota, Stop,
-    partial_interpretation::{PartialInterpretation, SubjectStep},
+    partial_interpretation::{PartialInterpretation, RefinementOutcome},
     words::{self, Words},
 };
 
@@ -216,7 +216,7 @@ impl ParitySystem {
     /// permits once and reports all performed work and fresh decisions on
     /// every outcome. After a failure, abandon both region and knowledge.
     /// Worker scratch can be reused: its next invocation resets live contents.
-    /// `Changed` means progress, not a fixed point of this or other subjects.
+    /// `Refined` means progress, not a fixed point of this or other refinement operators.
     pub fn inspect_reserved<Q: Quota + ?Sized>(
         &self,
         region: &mut PartialInterpretation,
@@ -276,16 +276,16 @@ fn inspect<Q: Quota + ?Sized>(
     (scratch, supplied): (&mut ArithmeticScratch, Option<&mut Vec<u64>>),
     work: &mut Meter<'_, Q>,
     statistics: &mut NarrowingStatistics,
-) -> Result<SubjectStep, Failure<Q::Error>> {
+) -> Result<RefinementOutcome, Failure<Q::Error>> {
     charge(work, 1)?;
     scratch.consequences.clear();
     charge(work, 1)?;
     if system.prepared.root_refuted {
-        return Ok(SubjectStep::Refuted);
+        return Ok(RefinementOutcome::Inconsistent);
     }
     charge(work, 1)?;
     if system.prepared.basis.is_empty() {
-        return Ok(SubjectStep::Unchanged);
+        return Ok(RefinementOutcome::Unchanged);
     }
     charge(work, 1)?;
     let index = system
@@ -299,7 +299,7 @@ fn inspect<Q: Quota + ?Sized>(
         // inspected input even when its new decisions touch no parity row.
         snapshot.publish(region, work)?;
         charge(work, 1)?; // the reached unchanged result
-        return Ok(SubjectStep::Unchanged);
+        return Ok(RefinementOutcome::Unchanged);
     }
     prepare_open(region, &mut scratch.open, work)?;
     let (held, _) = region.decision_words();
@@ -320,7 +320,7 @@ fn inspect<Q: Quota + ?Sized>(
             let consistent = collect(row, held, open, consequences, work)?;
             charge(work, 1)?;
             if !consistent {
-                return Ok(SubjectStep::Refuted);
+                return Ok(RefinementOutcome::Inconsistent);
             }
         }
     }
@@ -403,7 +403,7 @@ fn apply<Q: Quota + ?Sized>(
     region: &mut PartialInterpretation,
     work: &mut Meter<'_, Q>,
     statistics: &mut NarrowingStatistics,
-) -> Result<SubjectStep, Failure<Q::Error>> {
+) -> Result<RefinementOutcome, Failure<Q::Error>> {
     charge(work, 1)?;
     let mut changed = false;
     for consequence in consequences {
@@ -418,7 +418,7 @@ fn apply<Q: Quota + ?Sized>(
         if let Some(previous) = decision {
             charge(work, 1)?;
             if previous != value {
-                return Ok(SubjectStep::Refuted);
+                return Ok(RefinementOutcome::Inconsistent);
             }
         } else {
             publish(region, atom, value, statistics, work)?;
@@ -428,9 +428,9 @@ fn apply<Q: Quota + ?Sized>(
     }
     charge(work, 1)?; // the reached final progress selection
     Ok(if changed {
-        SubjectStep::Changed
+        RefinementOutcome::Refined
     } else {
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     })
 }
 

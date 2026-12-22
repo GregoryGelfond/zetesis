@@ -3,8 +3,8 @@
 use crate::constraint_refutation::tests::injection::{
     Source as InjectedSource, Worker as InjectedWorker,
 };
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::Pass;
 use zetesis_themelios::ProgramSite;
 
 use std::collections::BTreeSet;

@@ -1,9 +1,9 @@
-//! Class-indexed applications and their ordered joint closure.
+//! Refinement operators of a class, and their ordered joint closure.
 //!
 //! An application may make partial progress. Only an unchanged complete late
 //! pass after eager agreement establishes the joint fixed point. This private
 //! protocol is not a membership extension point; concrete owners determine
-//! which subjects a candidate or frozen query may read.
+//! which refinement operators a candidate or frozen query may read.
 
 use zetesis_algebra::{
     Class,
@@ -23,12 +23,12 @@ pub(crate) enum Pass {
     Continue,
 }
 
-pub(crate) use zetesis_algebra::partial_interpretation::SubjectStep;
+pub(crate) use zetesis_algebra::partial_interpretation::RefinementOutcome;
 
 /// A per-application search receipt, including any prefix before a failure.
 /// Separately owned source work never enters these counts.
 pub(crate) struct SubjectAttempt {
-    pub(crate) result: Result<SubjectStep, Incomplete>,
+    pub(crate) result: Result<RefinementOutcome, Incomplete>,
     pub(crate) counts: RegionCounts,
 }
 
@@ -44,9 +44,9 @@ impl SubjectAttempt {
     /// neither reruns the narrower nor adds a second account owner.
     pub(crate) fn from_narrowing(attempt: &NarrowingAttempt<Incomplete>) -> Self {
         let result = attempt.result.map(|result| match result {
-            Narrowing::Refuted => SubjectStep::Refuted,
-            Narrowing::Fixed { changed: false } => SubjectStep::Unchanged,
-            Narrowing::Fixed { changed: true } => SubjectStep::Changed,
+            Narrowing::Refuted => RefinementOutcome::Inconsistent,
+            Narrowing::Fixed { changed: false } => RefinementOutcome::Unchanged,
+            Narrowing::Fixed { changed: true } => RefinementOutcome::Refined,
         });
         Self::from_statistics(result, &attempt.statistics)
     }
@@ -54,7 +54,7 @@ impl SubjectAttempt {
     /// Convert the one common narrowing receipt without another account owner.
     /// Progress classification remains with its concrete operation.
     pub(crate) fn from_statistics(
-        result: Result<SubjectStep, Incomplete>,
+        result: Result<RefinementOutcome, Incomplete>,
         charges: &NarrowingStatistics,
     ) -> Self {
         Self {
@@ -76,7 +76,10 @@ impl SubjectAttempt {
     }
 
     /// Publish the admitted prefix before inspecting the application result.
-    pub(crate) fn account(self, counts: &mut RegionCounts) -> Result<SubjectStep, Incomplete> {
+    pub(crate) fn account(
+        self,
+        counts: &mut RegionCounts,
+    ) -> Result<RefinementOutcome, Incomplete> {
         counts.add(self.counts)?;
         self.result
     }
@@ -89,7 +92,13 @@ pub(crate) struct SubjectContext<'call, 'control, Q: Quota> {
     pub(crate) counts: &'call RegionCounts,
 }
 
-pub(crate) trait Subject<C: Class> {
+/// A refinement operator of the family `C`, by its name of record in ruling
+/// 0020: an application assigns only values that every member of `C` that
+/// agrees with the region has, so its result extends the region, or it shows
+/// that no member agrees with it. `Algebra.RefinementOperator` of the Lean
+/// library states the laws of one; that an implementation meets them is an
+/// obligation of that implementation.
+pub(crate) trait RefinementOperator<C: Class> {
     type Knowledge;
 
     fn narrow<Q: Quota>(
@@ -122,7 +131,7 @@ pub(crate) fn joint<C, S, Q, I>(
 ) -> Result<Narrowing, Incomplete>
 where
     C: Class,
-    S: Subject<C>,
+    S: RefinementOperator<C>,
     Q: Quota,
     I: Iterator<Item = S>,
 {
@@ -139,12 +148,12 @@ where
                 &mut SubjectContext { budget, counts },
             );
             match attempt.account(counts)? {
-                SubjectStep::Refuted => return Ok(Narrowing::Refuted),
-                SubjectStep::Changed => {
+                RefinementOutcome::Inconsistent => return Ok(Narrowing::Refuted),
+                RefinementOutcome::Refined => {
                     changed = true;
                     revisit |= index != 0;
                 }
-                SubjectStep::Unchanged => {}
+                RefinementOutcome::Unchanged => {}
             }
         }
         if revisit {
@@ -159,13 +168,13 @@ where
                 &mut SubjectContext { budget, counts },
             );
             match attempt.account(counts)? {
-                SubjectStep::Refuted => return Ok(Narrowing::Refuted),
-                SubjectStep::Changed => {
+                RefinementOutcome::Inconsistent => return Ok(Narrowing::Refuted),
+                RefinementOutcome::Refined => {
                     changed = true;
                     pass = Pass::Continue;
                     continue 'closure;
                 }
-                SubjectStep::Unchanged => {}
+                RefinementOutcome::Unchanged => {}
             }
         }
         return Ok(Narrowing::Fixed { changed });

@@ -60,7 +60,7 @@ fn cold_arithmetic_scratch_work(theory: &Theory) -> u64 {
             parity_system.inspect_reserved(region, parity, scratch, &cancellation, &mut meter);
         assert_eq!(
             parity.result,
-            Ok(zetesis_algebra::partial_interpretation::SubjectStep::Unchanged)
+            Ok(zetesis_algebra::partial_interpretation::RefinementOutcome::Unchanged)
         );
         assert_eq!(*region, before);
         assert_eq!(meter.charged(), parity.statistics.work);

@@ -7,7 +7,7 @@
 
 use std::mem::size_of;
 
-use zetesis_algebra::partial_interpretation::{PartialInterpretation, SubjectStep};
+use zetesis_algebra::partial_interpretation::{PartialInterpretation, RefinementOutcome};
 use zetesis_algebra::words::Words;
 use zetesis_algebra::{Cancellation, Failure, Meter, Quota};
 
@@ -142,13 +142,13 @@ impl CardinalitySystem {
         known: &mut CardinalityKnowledge,
         scratch: &mut ArithmeticScratch,
         work: &mut Meter<'_, Q>,
-    ) -> Result<SubjectStep, Failure<Q::Error>> {
+    ) -> Result<RefinementOutcome, Failure<Q::Error>> {
         known
             .snapshot
             .validate(region, self.owner.atom_count(), work)?;
         charge(work, 1)?;
         let Prepared::Families(families) = &self.prepared else {
-            return Ok(SubjectStep::Refuted);
+            return Ok(RefinementOutcome::Inconsistent);
         };
         charge(work, 1)?;
         if !known.snapshot.initialized() {
@@ -170,13 +170,13 @@ impl CardinalitySystem {
         if let Some(index) = &families.index {
             known.snapshot.select(region, index, scratch, work)?;
             if self.inspect_selected(families, region, known, &scratch.touched, work)? {
-                return Ok(SubjectStep::Refuted);
+                return Ok(RefinementOutcome::Inconsistent);
             }
         } else {
             known.snapshot.prepare(region.mask_words(), work)?;
         }
         known.snapshot.publish(region, work)?;
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     }
 
     fn inspect_selected<Q: Quota + ?Sized>(

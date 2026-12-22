@@ -8,7 +8,7 @@ use zetesis_ferraris::Theory;
 use zetesis_themelios::ProgramSite;
 
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::{Cancellation, Incomplete, RegionFeasibility, subject::Pass};
+use crate::{Cancellation, Incomplete, RegionFeasibility, refinement_operator::Pass};
 
 pub(crate) trait Source: Debug + Send + Sync {
     fn worker(

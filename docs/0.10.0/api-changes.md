@@ -248,6 +248,15 @@ Replace each pattern `Visit::Leaf(region, state)` by
 `let Visit::Leaf(region, state) = visit;`; that binding is now
 `let Candidate(region, state) = candidate;`.
 
+#### `SubjectStep` is `RefinementOutcome`
+
+- `region::SubjectStep` is `partial_interpretation::RefinementOutcome`: it
+  moves with its module and takes its new name. Its variants `Unchanged`,
+  `Changed` and `Refuted` are `Unchanged`, `Refined` and `Inconsistent`, in
+  that order; `narrowing` keeps its name and its result for each.
+- The field `ArithmeticAttempt::result` of `zetesis-ferraris` is a
+  `Result<RefinementOutcome, E>`.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

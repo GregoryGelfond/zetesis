@@ -1,7 +1,7 @@
 //! Original candidate consequences, independent of the frozen-reduct traversal.
 //!
 //! The source owner is concrete: the admitted hybrid program supplies the
-//! checker, and the candidate Subject applies its validated consequence.
+//! checker, and the candidate `RefinementOperator` applies its validated consequence.
 //! No caller code can refute regions or decide atoms during a search.
 
 use std::sync::Arc;
@@ -10,8 +10,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Theory;
 
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::{self, ConstraintConsequence, StreamedConstraints};
-use crate::subject::Pass;
 use crate::timing::{self, Phase};
 use crate::{Cancellation, Incomplete, SearchPhaseTimings};
 

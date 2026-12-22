@@ -2628,7 +2628,7 @@ not prove the reading rules or knowledge ownership. Prefix tests for original
 and frozen narrowing and a shared one-permit regression exercise the Rust
 admission/receipt boundary.
 
-Candidate composition uses the private `zetesis_stable::subject::Subject<C>`
+Candidate composition uses the private `zetesis_stable::refinement_operator::RefinementOperator<C>`
 interface and `joint` driver. Its eager adapters call
 `Narrower::propagate_known_reserved` to close the original theory, then each
 permanent restriction and the active bound. Each eager subject drains its
@@ -2728,8 +2728,8 @@ to these pointwise applications remain implementation obligations.
 | `zetesis_algebra::class::Class` (trait) | `Zetesis.Algebra.Class` (abbrev) | The sealed Rust trait separates classes of search; runtime theory, candidate and restriction identities instantiate the Lean membership predicate, which is not stored or proved by the marker trait. |
 | `zetesis_algebra::class::AnswerSetsSought` (enum) | `Zetesis.Algebra.AnswerSetsSought` (def) | The candidate marker denotes answer sets of the authenticated theory satisfying the current restrictions; the marker alone does not authenticate any particular theory, restriction generation or accepted member. |
 | `zetesis_algebra::class::Countermodels` (enum) | `Zetesis.Algebra.Countermodels` (def) | The frozen marker denotes proper-subset reduct countermodels for the authenticated theory and candidate; those identities and independent reduct membership remain concrete obligations. |
-| `zetesis_stable::subject::Subject` (private trait) | `Zetesis.Algebra.Subject` (structure) | A fixed-class Rust subject must realize sound, monotone, decision-adding narrowing. An eager closure and one streamed late consequence have different completion meanings; the trait supplies neither the law nor interpretation authentication. |
-| `zetesis_stable::subject::joint` (private function) | `Zetesis.Algebra.joint` (def) | Completed eager/late iteration must realize the common closure for a fixed authenticated subject family. Learned rows, bounds, restrictions and declined allowances can change that family; fixed-family order independence does not cover those changes, and stopped prefixes are not agreement. |
+| `zetesis_stable::refinement_operator::RefinementOperator` (private trait) | `Zetesis.Algebra.Subject` (structure) | A fixed-class Rust subject must realize sound, monotone, decision-adding narrowing. An eager closure and one streamed late consequence have different completion meanings; the trait supplies neither the law nor interpretation authentication. |
+| `zetesis_stable::refinement_operator::joint` (private function) | `Zetesis.Algebra.joint` (def) | Completed eager/late iteration must realize the common closure for a fixed authenticated subject family. Learned rows, bounds, restrictions and declined allowances can change that family; fixed-family order independence does not cover those changes, and stopped prefixes are not agreement. |
 | `zetesis_algebra::search::Search` (struct) | `Zetesis.Pending.Walk` (inductive) | The runtime traversal must realize pending coverage and accepted-leaf steps of the Lean walk; scheduling and splitting do not provide the semantic leaf decision, and stopping does not establish exhaustion. |
 | `zetesis_algebra::partial_interpretation::Entry` (struct) | `Zetesis.Pending` (structure) | An Entry owns a concrete interval, lineage state and split preference, while Pending carries the interval and a coverage subtree. Their relation is a coverage invariant, not field or layout equality. |
 | `zetesis_algebra::search::frontier::Frontier` (struct) | `Zetesis.Pending.Walk.exhausted` (theorem) | For stable search instantiated with Entry, queued and active ownership together must realize the Lean pending partition. Only resolved complete coverage yields the theorem; closing or abandoning workers is not exhaustion. |
@@ -4285,7 +4285,7 @@ collected consequences in basis order. The snapshot precedes application, so a
 new decision remains a trigger for the next inspection. `AlgebraicRows.parity_forces`,
 `equation_excludes_given` and `excludes_region` supply the value-level argument;
 `LearnedRegions.consequence_row_forces` carries a forced row into the region.
-The shared `zetesis_algebra::region::SubjectStep::Changed` denotes progress,
+The shared `zetesis_algebra::partial_interpretation::RefinementOutcome::Refined` denotes progress,
 not local or joint closure.
 
 After exact touched-row selection, parity uses the existing metered

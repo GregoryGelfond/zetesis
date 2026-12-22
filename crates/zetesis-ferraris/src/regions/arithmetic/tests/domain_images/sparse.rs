@@ -1,5 +1,5 @@
 //! Private accounted sparse image experiment, over original source clauses.
-//! No production Subject, public receipt, default or membership path is changed.
+//! No production `RefinementOperator`, public receipt, default or membership path is changed.
 
 mod borrowed;
 mod kernel;

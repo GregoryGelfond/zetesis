@@ -6,8 +6,8 @@ use std::cell::Cell;
 use super::*;
 use crate::budget::Quota;
 use crate::constraint_refutation::{self, RegionFeasibility, Source, tests::injection};
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::Pass;
 use zetesis_themelios::ProgramSite;
 
 #[derive(Clone, Copy, Debug)]

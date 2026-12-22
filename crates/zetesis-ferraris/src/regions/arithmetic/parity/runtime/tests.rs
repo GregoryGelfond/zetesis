@@ -1,6 +1,6 @@
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Stop,
-    partial_interpretation::{PartialInterpretation, SubjectStep},
+    partial_interpretation::{PartialInterpretation, RefinementOutcome},
 };
 
 use super::super::super::{
@@ -161,7 +161,7 @@ fn an_inspection_reads_no_direct_unit() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
     assert!(region.is_undefined(0) && region.is_undefined(1));
 }
 
@@ -238,7 +238,7 @@ fn every_small_region_keeps_all_equation_models() {
                     );
                     assert_eq!(result.statistics.work, work.charged());
                     match result.result.unwrap() {
-                        SubjectStep::Refuted => assert_eq!(expected, [] as [usize; 0]),
+                        RefinementOutcome::Inconsistent => assert_eq!(expected, [] as [usize; 0]),
                         step => {
                             assert!(
                                 expected
@@ -247,7 +247,7 @@ fn every_small_region_keeps_all_equation_models() {
                             );
                             let changed =
                                 (0..atoms).any(|atom| region.value(atom) != before.value(atom));
-                            assert_eq!(step == SubjectStep::Changed, changed);
+                            assert_eq!(step == RefinementOutcome::Refined, changed);
                             assert_eq!(
                                 result.statistics.propagations,
                                 result.statistics.held + result.statistics.cut
@@ -272,7 +272,7 @@ fn a_root_unit_is_seen_without_a_new_decision() {
             &Cancellation::default(),
             &mut Meter::local(u64::MAX),
         );
-        assert_eq!(result.result, Ok(SubjectStep::Changed));
+        assert_eq!(result.result, Ok(RefinementOutcome::Refined));
         assert_eq!(region.value(atoms - 1), Some(true));
         assert_eq!(
             (
@@ -306,7 +306,7 @@ fn basis_ordinals_resolve_their_original_row_ids() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Changed));
+    assert_eq!(result.result, Ok(RefinementOutcome::Refined));
     assert!(region.is_true(0) && region.is_true(2));
 }
 
@@ -322,17 +322,17 @@ fn pre_batch_snapshots_preserve_the_next_row_trigger() {
         system
             .inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(system.prepared.index.as_ref().unwrap().row_words, 2);
     assert!(region.assign(1, true));
     let first = system.inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work);
-    assert_eq!(first.result, Ok(SubjectStep::Changed));
+    assert_eq!(first.result, Ok(RefinementOutcome::Refined));
     assert_eq!(first.statistics.held, 2);
     assert!(region.is_true(0) && region.is_true(2) && region.is_undefined(3));
     assert_eq!(known.snapshot.old_masks().0, [2]);
     let next = system.inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work);
-    assert_eq!(next.result, Ok(SubjectStep::Changed));
+    assert_eq!(next.result, Ok(RefinementOutcome::Refined));
     assert_eq!(next.statistics.held, 1);
     assert!(region.is_true(3));
 }
@@ -351,11 +351,11 @@ fn odd_multiword_index_stride_reaches_the_last_row() {
         system
             .inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert!(region.assign(129, true));
     let result = system.inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work);
-    assert_eq!(result.result, Ok(SubjectStep::Changed));
+    assert_eq!(result.result, Ok(RefinementOutcome::Refined));
     assert_eq!(result.statistics.held, 1);
     assert!(region.is_true(128) && region.is_undefined(127));
 }
@@ -372,7 +372,7 @@ fn equal_consequences_count_only_one_fresh_decision() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Changed));
+    assert_eq!(result.result, Ok(RefinementOutcome::Refined));
     assert_eq!(
         (result.statistics.propagations, result.statistics.held),
         (1, 1)
@@ -391,7 +391,7 @@ fn opposite_consequences_retain_the_applied_prefix() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Refuted));
+    assert_eq!(result.result, Ok(RefinementOutcome::Inconsistent));
     assert!(region.is_true(2));
     assert_eq!(
         (
@@ -406,8 +406,8 @@ fn opposite_consequences_retain_the_applied_prefix() {
 #[test]
 fn empty_systems_and_zero_row_refutations_are_distinct() {
     for (specifications, expected) in [
-        (vec![], SubjectStep::Unchanged),
-        (vec![(vec![], true)], SubjectStep::Refuted),
+        (vec![], RefinementOutcome::Unchanged),
+        (vec![(vec![], true)], RefinementOutcome::Inconsistent),
     ] {
         let system = system(0, &specifications);
         let result = system.inspect_reserved(
@@ -435,7 +435,7 @@ fn an_empty_basis_needs_no_region_snapshot_allocation() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(result.result, Ok(RefinementOutcome::Unchanged));
     assert_eq!(known.retained_bytes(), before);
     assert_eq!(scratch.arithmetic.allocated_bytes(), 0);
 }
@@ -472,7 +472,7 @@ fn detected_non_descendants_are_not_refutations() {
         system
             .inspect_reserved(&mut region, &mut known, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     let result = system.inspect_reserved(
         &mut PartialInterpretation::new(4),
@@ -515,7 +515,7 @@ fn inspection_refutation_publishes_no_collected_decision() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Refuted));
+    assert_eq!(result.result, Ok(RefinementOutcome::Inconsistent));
     assert!(region.is_undefined(1));
     assert_eq!(result.statistics.propagations, 0);
     assert!(!known.snapshot.initialized());
@@ -584,7 +584,7 @@ fn every_work_cutoff_retains_typed_failure_and_receipt() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(complete.result, Ok(SubjectStep::Changed));
+    assert_eq!(complete.result, Ok(RefinementOutcome::Refined));
     let mut observed_applied_prefix = false;
     for limit in 0..complete.statistics.work {
         let mut quota = Limited {
@@ -641,7 +641,7 @@ fn metered_copy_overwrites_stale_polarities_independently() {
         system
             .inspect_reserved(&mut held, &mut source, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     let mut cut = PartialInterpretation::new(4);
     assert!(cut.assign(1, false));
@@ -649,7 +649,7 @@ fn metered_copy_overwrites_stale_polarities_independently() {
         system
             .inspect_reserved(&mut cut, &mut old_target, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     let retained = old_target.retained_bytes();
     let before = (
@@ -672,7 +672,7 @@ fn metered_copy_overwrites_stale_polarities_independently() {
         system
             .inspect_reserved(&mut held, copied, &mut scratch, &token, &mut work)
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(source.snapshot.old_masks(), (&before.0[..], &before.1[..]));
 }
@@ -712,7 +712,7 @@ fn refused_copies_never_publish_a_partial_destination() {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
     let before = (
         source.snapshot.old_masks().0.to_vec(),
@@ -761,7 +761,7 @@ fn inspected_open_65() -> (
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
     assert_eq!(system.prepared.basis.len(), 1);
     (system, region, known, scratch)
 }
@@ -781,7 +781,7 @@ fn empty_selection_keeps_fresh_decision_scratch() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(result.result, Ok(RefinementOutcome::Unchanged));
     assert_eq!(result.statistics.propagations, 0);
     assert_eq!(&*scratch.arithmetic.touched, &[0]);
     assert_eq!(&*scratch.arithmetic.open, &[0, 0]);
@@ -802,7 +802,7 @@ fn unrelated_decisions_are_published_before_later_row_triggers() {
         &token,
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(result.result, Ok(RefinementOutcome::Unchanged));
     assert_eq!(&*scratch.arithmetic.touched, &[0]);
     assert_eq!(&*scratch.arithmetic.open, &[0, 1]);
     assert_eq!(known.snapshot.old_masks(), region.decision_words());
@@ -815,7 +815,7 @@ fn unrelated_decisions_are_published_before_later_row_triggers() {
         &token,
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(result.result, Ok(SubjectStep::Changed));
+    assert_eq!(result.result, Ok(RefinementOutcome::Refined));
     assert_eq!(result.statistics.held, 1);
     assert!(region.is_true(1));
     assert_eq!(known.snapshot.old_masks().0, &[1, 1]);
@@ -845,7 +845,7 @@ fn empty_selection_cutoffs_retain_the_exact_prefix() {
         assert_eq!(
             result,
             if limit == 33 {
-                Ok(SubjectStep::Unchanged)
+                Ok(RefinementOutcome::Unchanged)
             } else {
                 Err(Failure::Stopped(Stop::WorkLimit))
             },

@@ -3,7 +3,7 @@
 //! These are observations, not allowances. No membership subject produces
 //! them, and copying knowledge only contributes to the ordinary work field.
 
-use zetesis_algebra::partial_interpretation::SubjectStep;
+use zetesis_algebra::partial_interpretation::RefinementOutcome;
 use zetesis_ferraris::ArithmeticAttempt;
 
 use crate::Incomplete;
@@ -32,7 +32,10 @@ impl ArithmeticKind {
     /// neither polls nor debits the Meter after that result.
     pub(super) fn counts<E>(self, attempt: &ArithmeticAttempt<E>) -> ArithmeticCounts {
         let passes = u64::from(attempt.result.is_ok());
-        let refuted = u64::from(matches!(&attempt.result, Ok(SubjectStep::Refuted)));
+        let refuted = u64::from(matches!(
+            &attempt.result,
+            Ok(RefinementOutcome::Inconsistent)
+        ));
         match self {
             Self::Parity => ArithmeticCounts {
                 parity_passes: passes,

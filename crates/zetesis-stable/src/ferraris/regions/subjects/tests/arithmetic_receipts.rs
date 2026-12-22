@@ -20,7 +20,7 @@ fn parity_application_records_the_real_changed_batch() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Changed));
+    assert_eq!(attempt.account(&mut counts), Ok(RefinementOutcome::Refined));
     assert!(region.is_false(1));
     assert_eq!(
         counts.arithmetic,
@@ -53,7 +53,10 @@ fn parity_refutation_counts_a_batch_but_not_a_root_refutation() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Refuted));
+    assert_eq!(
+        attempt.account(&mut counts),
+        Ok(RefinementOutcome::Inconsistent)
+    );
     assert_eq!(
         counts.arithmetic,
         ArithmeticCounts {
@@ -106,7 +109,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
             counts: &RegionCounts::default(),
         },
     );
-    assert_eq!(full.result, Ok(SubjectStep::Changed));
+    assert_eq!(full.result, Ok(RefinementOutcome::Refined));
     let complete_work = full.counts.work;
     let mut completed = false;
     let mut previous_work = 0;
@@ -140,7 +143,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
         assert_eq!(counts.arithmetic.parity_refuted, 0);
         assert_eq!(counts.arithmetic.cardinality_passes, 0);
         match result {
-            Ok(SubjectStep::Changed) => {
+            Ok(RefinementOutcome::Refined) => {
                 assert_eq!(maximum, complete_work);
                 assert_eq!(counts.work, complete_work);
                 assert_eq!(counts.arithmetic.parity_passes, 1);
@@ -182,7 +185,10 @@ fn cardinality_completion_does_not_become_parity_activity() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Unchanged));
+    assert_eq!(
+        attempt.account(&mut counts),
+        Ok(RefinementOutcome::Unchanged)
+    );
     assert_eq!(
         counts.arithmetic,
         ArithmeticCounts {

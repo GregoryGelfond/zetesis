@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Quota, Stop,
-    partial_interpretation::SubjectStep,
+    partial_interpretation::RefinementOutcome,
     words::{self, Words},
 };
 
@@ -21,7 +21,7 @@ use super::super::NarrowingStatistics;
 #[must_use = "account the receipt and inspect the result before reusing state"]
 pub struct ArithmeticAttempt<E = Stop> {
     /// Local progress or the unchanged caller/control failure.
-    pub result: Result<SubjectStep, E>,
+    pub result: Result<RefinementOutcome, E>,
     /// Performed work and applied decisions, including failed prefixes.
     pub statistics: NarrowingStatistics,
 }

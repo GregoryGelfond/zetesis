@@ -27,7 +27,7 @@ use zetesis_themelios::{
 
 pub(crate) use zetesis_themelios::ConstraintConsequence;
 
-use crate::{Incomplete, RegionFeasibility, subject::Pass};
+use crate::{Incomplete, RegionFeasibility, refinement_operator::Pass};
 
 /// The streamed integrity constraints of an admitted hybrid program, checked
 /// over candidate regions of its core theory. Install it on a candidate stream

@@ -80,10 +80,11 @@ Notable changes by release. Versions follow Semantic Versioning.
   `assign(a, false)` for `hold(a)` and `cut(a)`, and `value`, `is_true`,
   `is_false` and `is_undefined` for `decision`, `is_held`, `is_cut` and
   `is_open`; `zetesis_algebra::walk::Walk` is
-  `zetesis_algebra::search::Search`, the module with it; and `Visit`, an enum
-  of one variant, is the struct `search::Candidate` of the same two fields. A
-  break decided for 0.10.0; no answer or output changes. See
-  `docs/0.10.0/api-changes.md`.
+  `zetesis_algebra::search::Search`, the module with it; `Visit`, an enum of
+  one variant, is the struct `search::Candidate` of the same two fields; and
+  `SubjectStep` is `RefinementOutcome`, with `Refined` and `Inconsistent` for
+  `Changed` and `Refuted`. A break decided for 0.10.0; no answer or output
+  changes. See `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 

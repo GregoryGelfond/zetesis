@@ -41,7 +41,7 @@ use super::conditions::{Bound, CandidateKnowledge, Conditions, CountermodelKnowl
 use super::learned::{LearnedStore, Tier};
 use super::original_index::IndexedTheory;
 use crate::budget::{Budget, Quota};
-use crate::subject::{SubjectAttempt, SubjectStep, joint};
+use crate::refinement_operator::{RefinementOutcome, SubjectAttempt, joint};
 use crate::{Cancellation, Incomplete};
 
 pub(crate) mod arithmetic_counts;
@@ -1326,7 +1326,9 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
                 meter,
             )
         });
-        if SubjectAttempt::from_narrowing(&attempt).account(counts)? == SubjectStep::Refuted {
+        if SubjectAttempt::from_narrowing(&attempt).account(counts)?
+            == RefinementOutcome::Inconsistent
+        {
             return Ok(false);
         }
     }

@@ -23,7 +23,7 @@ mod budget;
 mod error;
 mod ferraris;
 mod constraint_refutation;
-mod subject;
+mod refinement_operator;
 mod streamed_constraints;
 mod timing;
 pub use constraint_refutation::ConstraintRefutationStatistics;

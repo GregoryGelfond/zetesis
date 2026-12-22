@@ -213,7 +213,7 @@ fn unchanged_arithmetic_work(
         cancellation,
         &mut arithmetic,
     );
-    assert_eq!(parity.result, Ok(SubjectStep::Unchanged));
+    assert_eq!(parity.result, Ok(RefinementOutcome::Unchanged));
     assert_eq!((parity.statistics.held, parity.statistics.cut), (0, 0));
     assert_eq!(arithmetic.charged(), parity.statistics.work);
     arithmetic.charged()
