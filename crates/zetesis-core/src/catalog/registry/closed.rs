@@ -4,7 +4,7 @@ use std::fmt;
 
 use super::{
     AtomAppender, AtomEntry, AtomRegistry, EntryPosition, Failure, Limits, Query, admit,
-    population, storage, store_failure,
+    owner_failure, population, storage, store_failure,
 };
 use crate::Model;
 use crate::catalog::{AtomCatalog, AtomRef, CatalogRead, Error, ReadError};
@@ -146,10 +146,7 @@ impl AtomRegistry {
             .close_with(metadata, before)
             .map(|storage| ClosedCatalog { storage })
             .map_err(|storage::CloseError { failure, peak }| CloseFailure {
-                failure: match failure {
-                    storage::Failure::Storage(error) => store_failure(error, 0, limits),
-                    storage::Failure::Stopped(error) => Failure::Stopped(error),
-                },
+                failure: owner_failure(failure, 0, limits),
                 peak_bytes: peak,
             });
         drop(retained);

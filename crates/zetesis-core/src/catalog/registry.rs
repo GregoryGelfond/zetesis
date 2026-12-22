@@ -732,6 +732,24 @@ fn store_failure<E>(error: storage::Fault, extra: u128, limits: Limits) -> Failu
     Failure::Catalog(error)
 }
 
+/// Translate a store failure in its owner scope: a fault through
+/// [`store_failure`] with the owner's `extra` bytes; a stop stays a stop.
+fn owner_failure<E>(failure: storage::Failure<E>, extra: u128, limits: Limits) -> Failure<E> {
+    match failure {
+        storage::Failure::Storage(error) => store_failure(error, extra, limits),
+        storage::Failure::Stopped(error) => Failure::Stopped(error),
+    }
+}
+
+/// Translate a store failure without byte classification: a fault becomes
+/// [`Failure::Catalog`]; a stop stays a stop.
+fn storage_failure<E>(failure: storage::Failure<E>) -> Failure<E> {
+    match failure {
+        storage::Failure::Storage(error) => Failure::Catalog(error),
+        storage::Failure::Stopped(error) => Failure::Stopped(error),
+    }
+}
+
 /// One immutable search implementation for a complete writer and its append capability.
 struct Lookup<'a> {
     store: &'a Store,
@@ -927,10 +945,7 @@ impl AtomAppender<'_> {
         };
         let imported = operation(&mut *receipt.store);
         drop(receipt);
-        imported.map_err(|failure| match failure {
-            storage::Failure::Storage(error) => store_failure(error, metadata, limits),
-            storage::Failure::Stopped(error) => Failure::Stopped(error),
-        })
+        imported.map_err(|failure| owner_failure(failure, metadata, limits))
     }
     /// Distinct committed plus pending count.
     #[must_use]

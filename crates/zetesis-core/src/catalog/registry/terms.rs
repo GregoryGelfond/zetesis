@@ -3,7 +3,8 @@
 use super::query::{Identity, SlotQuery, SlotSource};
 use super::{
     AtomAppender, AtomRegistry, CatalogRead, DeclaredPredicate, Failure, Limits,
-    PredicateLocations, Query, TermLimits, admit, fmt, population, storage, store_failure,
+    PredicateLocations, Query, TermLimits, admit, fmt, owner_failure, population, storage,
+    storage_failure, store_failure,
 };
 use crate::catalog::{
     AssignmentError, AssignmentFailure, AssignmentSlice, ReadError, TermKey, TermRef,
@@ -129,10 +130,7 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_term_with(term, term_limits, &mut before)
-            .map_err(|error| match error {
-                storage::Failure::Storage(error) => store_failure(error, self.metadata, limits),
-                storage::Failure::Stopped(error) => Failure::Stopped(error),
-            })?;
+            .map_err(|error| owner_failure(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
         Ok(id.map(|id| TermKey {
             scope: self.read().0.vocabulary_scope(),
@@ -160,10 +158,7 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_constructed_with(descriptor, values.slots, children, term_limits, &mut before)
-            .map_err(|error| match error {
-                storage::Failure::Storage(error) => store_failure(error, self.metadata, limits),
-                storage::Failure::Stopped(error) => Failure::Stopped(error),
-            })?;
+            .map_err(|error| owner_failure(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
         Ok(id.map(|id| TermKey {
             scope: self.read().0.vocabulary_scope(),
@@ -387,10 +382,7 @@ impl AtomAppender<'_> {
             let id = projected_argument(read, values, arguments.at(column), &mut before)?;
             self.store
                 .check_projected_term_with(id, term_limits, &mut before)
-                .map_err(|error| match error {
-                    storage::Failure::Storage(error) => Failure::Catalog(error),
-                    storage::Failure::Stopped(error) => Failure::Stopped(error),
-                })?;
+                .map_err(storage_failure)?;
         }
         self.insert_projection_at(&projected, locations, limits, before)
     }

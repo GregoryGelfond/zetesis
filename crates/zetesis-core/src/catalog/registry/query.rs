@@ -4,8 +4,8 @@ use crate::catalog::storage::{self, AtomId, PreparedAtom, Store, TermId};
 use crate::catalog::{AtomRef, PredicateRef, TermRef};
 use crate::{AtomKey, PatternTerms, TemplateTerm};
 
-use super::Failure;
 use super::terms::RowColumn;
+use super::{Failure, storage_failure};
 use crate::relation::Row;
 use crate::template::catalog::TermData;
 
@@ -22,13 +22,6 @@ const UNBOUNDED: crate::catalog::Limits = crate::catalog::Limits {
     max_depth: usize::MAX,
     max_bytes: usize::MAX,
 };
-
-fn storage_failure<E>(error: storage::Failure<E>) -> Failure<E> {
-    match error {
-        storage::Failure::Storage(error) => Failure::Catalog(error),
-        storage::Failure::Stopped(error) => Failure::Stopped(error),
-    }
-}
 
 /// Concrete immutable inputs, rather than a stateful caller iterator.
 #[derive(Clone, Copy)]
