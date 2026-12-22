@@ -449,7 +449,9 @@ fn projected_argument<E>(
 ) -> Result<storage::TermId, AssignedFailure<E>> {
     before().map_err(Failure::Stopped)?;
     let id = match argument {
-        TemplateTerm::Variable(slot) => values.bound(slot).map_err(AssignedFailure::Assignment)?,
+        TemplateTerm::Variable(slot) => {
+            values.bound_id(slot).map_err(AssignedFailure::Assignment)?
+        }
         TemplateTerm::Constant(term) => {
             let (source, id) =
                 term.canonical()

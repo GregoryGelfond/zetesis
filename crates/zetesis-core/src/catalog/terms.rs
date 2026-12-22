@@ -395,7 +395,7 @@ impl TermAssignment {
         source_slot: usize,
         before: impl FnMut() -> Result<(), E>,
     ) -> Result<(), AssignmentFailure<E>> {
-        let id = source.bound(source_slot)?;
+        let id = source.bound_id(source_slot)?;
         self.set_id_with(slot, id, self.scope.same(source.scope), before)
     }
 
@@ -482,7 +482,7 @@ impl<'a> AssignmentSlice<'a> {
     /// Refuses a slot beyond this slice with [`AssignmentError::Slot`],
     /// whose `len` is the length of this slice, and an unbound slot with
     /// [`AssignmentError::Unbound`].
-    pub(super) fn bound(self, slot: usize) -> Result<storage::TermId, AssignmentError> {
+    pub(super) fn bound_id(self, slot: usize) -> Result<storage::TermId, AssignmentError> {
         self.cell(slot)?.ok_or(AssignmentError::Unbound { slot })
     }
 
@@ -499,7 +499,7 @@ impl<'a> AssignmentSlice<'a> {
         }
         for &slot in selected {
             before().map_err(AssignmentFailure::Stopped)?;
-            let id = self.bound(slot)?;
+            let id = self.bound_id(slot)?;
             before().map_err(AssignmentFailure::Stopped)?;
             if !read.contains(id) {
                 return Err(AssignmentError::Read(ReadError::OutsidePrefix).into());
@@ -584,7 +584,7 @@ impl<'a> AssignmentSlice<'a> {
         if !self.scope.same(&key.scope) {
             return Err(ReadError::ForeignCatalog.into());
         }
-        let id = self.bound(slot)?;
+        let id = self.bound_id(slot)?;
         Ok(id.identity_order(key.id))
     }
     /// Compare two present slots by canonical identity order without allocating
@@ -604,8 +604,8 @@ impl<'a> AssignmentSlice<'a> {
         if !self.scope.same(other.scope) {
             return Err(ReadError::ForeignCatalog.into());
         }
-        let left = self.bound(slot)?;
-        let right = other.bound(other_slot)?;
+        let left = self.bound_id(slot)?;
+        let right = other.bound_id(other_slot)?;
         Ok(left.identity_order(right))
     }
     /// Copy only ID slots, with one witness for the resulting frame.

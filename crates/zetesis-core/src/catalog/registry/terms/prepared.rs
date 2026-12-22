@@ -116,7 +116,7 @@ impl AtomAppender<'_> {
         for argument in &pattern.pattern.terms {
             before().map_err(Failure::Stopped)?;
             if let TermData::Variable(slot) = *argument {
-                let id = values.bound(slot).map_err(AssignedFailure::Assignment)?;
+                let id = values.bound_id(slot).map_err(AssignedFailure::Assignment)?;
                 // Assignment IDs are sealed and scoped. A growing vocabulary
                 // has one live writer; a writer over a frozen vocabulary has
                 // its complete extent. Thus matching scope covers every assigned
