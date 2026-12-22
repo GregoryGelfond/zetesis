@@ -143,7 +143,7 @@ replace the reduct check or change the available execution backends.
 | --- | --- |
 | `zetesis_cpu::{Cancellation, Stop, Meter, Metered, poll_due}` | Same names in `zetesis_algebra` |
 | `zetesis_cpu::regions::{Region, Narrowing}` | `zetesis_algebra::partial_interpretation::{PartialInterpretation, Narrowing}` |
-| `zetesis_cpu::regions::{Traversal, Counting, Visit, RegionStatistics}` | `zetesis_algebra::search::{Search, Visit, RegionStatistics}`; `Counting` is removed, and a walk splits every open region |
+| `zetesis_cpu::regions::{Traversal, Counting, Visit, RegionStatistics}` | `zetesis_algebra::search::{Search, Candidate, RegionStatistics}`; `Counting` is removed, and a walk splits every open region |
 | `zetesis_core::packed` | `zetesis_algebra::words` |
 | `zetesis_cpu::table` | `zetesis_core::table` |
 | `zetesis_solve::Subject` (also re-exported by `zetesis_cli`) | `zetesis_solve::Original`, also re-exported as `zetesis_cli::Original` |
@@ -197,9 +197,9 @@ rechecks it after narrowing, and `split_with` clears it in both children.
 
 `Search::next` borrows the complete entry. `Search::surrender` transfers pending
 entries, including preference and state; resume them through `with_entry`, or
-`with_narrowed_root` when their closure is already established. `Visit` hands
-each leaf region and its state to its consumer, where split policy is no longer
-needed.
+`with_narrowed_root` when their closure is already established. A `Candidate`
+carries each leaf region and its state to its consumer, where split policy is no
+longer needed.
 
 `search::inspect` is the shared allocation-free classification after narrowing:
 refuted, fully decided, or split on an open atom. Scalar, parallel, slate and

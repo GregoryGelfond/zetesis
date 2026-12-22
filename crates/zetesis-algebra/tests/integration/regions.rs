@@ -10,11 +10,11 @@ use zetesis_algebra::partial_interpretation::Entry;
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
     partial_interpretation::{Narrowing, PartialInterpretation},
-    search::{RegionStatistics, Search, Visit},
+    search::{Candidate, RegionStatistics, Search},
 };
 
 /// Every visit of a traversal, with a narrowing that never decides anything.
-fn visits(mut traversal: Search) -> Vec<Visit> {
+fn visits(mut traversal: Search) -> Vec<Candidate> {
     let mut visits = Vec::new();
     while let Some(visit) = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
@@ -386,7 +386,7 @@ fn every_leaf_is_visited_in_counter_order() {
     let traversal = Search::new(PartialInterpretation::new(2));
     let leaves: Vec<Vec<usize>> = visits(traversal)
         .iter()
-        .map(|Visit::Leaf(region, ())| held(region))
+        .map(|Candidate(region, ())| held(region))
         .collect();
     // Empty, {0}, {1}, {0,1}: atom 0 is the low bit of the counter.
     assert_eq!(leaves, vec![vec![], vec![0], vec![1], vec![0, 1]]);
@@ -398,7 +398,7 @@ fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
     // has one open atom left, which is split, and no leaf holds 0 and 2.
     let mut traversal = Search::new(PartialInterpretation::new(3));
     let mut leaves = Vec::new();
-    while let Some(Visit::Leaf(region, ())) = traversal
+    while let Some(Candidate(region, ())) = traversal
         .next(|entry| {
             let region = &mut entry.region;
             if region.is_true(2) && region.is_undefined(0) {
@@ -433,7 +433,7 @@ fn a_refuted_region_is_skipped_with_its_whole_subtree() {
         })
         .unwrap()
     {
-        let Visit::Leaf(region, ()) = visit;
+        let Candidate(region, ()) = visit;
         leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![0], vec![1], vec![0, 1]]);
@@ -481,7 +481,7 @@ fn a_decided_root_is_one_leaf() {
     assert!(root.assign(0, true) && root.assign(1, false));
     let leaves: Vec<Vec<usize>> = visits(Search::new(root))
         .iter()
-        .map(|Visit::Leaf(region, ())| held(region))
+        .map(|Candidate(region, ())| held(region))
         .collect();
     assert_eq!(leaves, vec![vec![0]]);
 }
@@ -511,7 +511,7 @@ fn a_narrowing_may_choose_the_split_atom() {
         })
         .unwrap()
     {
-        let Visit::Leaf(region, ()) = visit;
+        let Candidate(region, ()) = visit;
         leaves.push(held(&region));
     }
     assert_eq!(leaves, vec![vec![], vec![1], vec![0], vec![0, 1]]);
@@ -536,7 +536,7 @@ fn each_leaf_carries_the_state_of_its_own_lineage() {
         })
         .unwrap()
     {
-        let Visit::Leaf(_, seen) = visit;
+        let Candidate(_, seen) = visit;
         depths.push(seen);
     }
     assert_eq!(depths, vec![3, 3, 3, 3]);
@@ -601,7 +601,7 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
             })
             .unwrap()
         {
-            let Visit::Leaf(region, depth) = visit;
+            let Candidate(region, depth) = visit;
             assert_eq!(depth, 5, "only this leaf's lineage updates its state");
             family.push(region.held().collect());
         }
@@ -631,7 +631,7 @@ fn surrendered_regions_list_the_next_visit_last() {
     let first = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
-    assert!(matches!(first, Some(Visit::Leaf(region, ())) if held(&region).is_empty()));
+    assert!(matches!(first, Some(Candidate(region, ())) if held(&region).is_empty()));
     assert_eq!(traversal.pending(), 2);
     let pending = traversal.surrender();
     // The older region is the root's held child; the newer, on top, is the
@@ -664,7 +664,7 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
     let mut traversal = Search::new(PartialInterpretation::new(4));
     let mut leaves = Vec::new();
     for _ in 0..2 {
-        let Some(Visit::Leaf(region, ())) = traversal
+        let Some(Candidate(region, ())) = traversal
             .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
             .unwrap()
         else {
@@ -674,7 +674,7 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
     }
     for entry in traversal.surrender() {
         for visit in visits(Search::with_entry(entry)) {
-            let Visit::Leaf(region, ()) = visit;
+            let Candidate(region, ()) = visit;
             leaves.push(held(&region));
         }
     }
@@ -899,7 +899,7 @@ fn a_surrendered_entry_keeps_its_preference_on_restart() {
     // four with it.
     let holds_zero: Vec<bool> = resumed
         .iter()
-        .map(|Visit::Leaf(region, ())| region.is_true(0))
+        .map(|Candidate(region, ())| region.is_true(0))
         .collect();
     assert_eq!(
         holds_zero,

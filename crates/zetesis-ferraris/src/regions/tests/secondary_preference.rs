@@ -8,7 +8,7 @@ use crate::{
 };
 use zetesis_algebra::{
     Cancellation, Stop,
-    search::{Search, Visit},
+    search::{Candidate, Search},
 };
 
 #[derive(Default)]
@@ -320,7 +320,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         })
         .unwrap()
     {
-        let Visit::Leaf(region, _) = visit;
+        let Candidate(region, _) = visit;
         let mask = region.held().fold(0_u32, |mask, atom| mask | (1 << atom));
         assert!(actual.insert(mask), "duplicate assignment {mask}");
     }

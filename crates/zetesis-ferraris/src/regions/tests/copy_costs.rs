@@ -9,7 +9,7 @@ use std::{cell::RefCell, collections::BTreeSet, mem::size_of, rc::Rc};
 
 use zetesis_algebra::{
     Cancellation,
-    search::{RegionStatistics, Search, Visit},
+    search::{Candidate, RegionStatistics, Search},
 };
 
 use crate::{AdmissionLimits, Narrower, Node, PartialInterpretation, RegionLimits, Theory};
@@ -143,7 +143,7 @@ fn traverse(
         })
         .unwrap()
     {
-        let Visit::Leaf(region, _) = visit;
+        let Candidate(region, _) = visit;
         let first_free = theory.atom_count() - FREE_ATOMS;
         assert!((0..first_free).all(|atom| region.is_true(atom)));
         let code = (0..FREE_ATOMS).fold(0, |code, bit| {

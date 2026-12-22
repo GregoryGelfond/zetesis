@@ -131,7 +131,8 @@ Section 4, Proposition 2). This is how the solver represents classical negation:
 positive form, and a constraint keeps `p` and `-p` apart.
 
 **Candidate.** A total partial interpretation that the search produced and that is not yet verified to be
-an answer set. **A term of this project.**
+an answer set. **A term of this project.** *In the code:* `zetesis_algebra::search::Candidate`; the search
+for a counterexample hands over its total partial interpretations with the same type.
 
 **Counterexample.** For a candidate `M`, a model of the reduct relative to `M` that is a proper subset of
 `M`. A candidate with a counterexample is not an answer set. **A term of this project**; older text says

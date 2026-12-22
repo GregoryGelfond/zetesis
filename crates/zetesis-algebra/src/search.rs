@@ -67,13 +67,18 @@ pub fn inspect<S>(entry: &Entry<S>, narrowing: Narrowing) -> Step {
     }
 }
 
-/// One region the traversal hands to the caller, with what the caller
-/// carries alongside it.
+/// A candidate, with what the caller carried alongside it: a total partial
+/// interpretation that the search produced and that is not yet verified to
+/// belong to the family sought, such as the answer sets of a program or the
+/// counterexamples of a candidate. The name is the name of record of ruling
+/// 0020, a term of this project that the manual's glossary defines.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Visit<S = ()> {
-    /// Every atom is decided: the region is one candidate.
-    Leaf(PartialInterpretation, S),
-}
+pub struct Candidate<S = ()>(
+    /// The total partial interpretation: every atom is true or false.
+    pub PartialInterpretation,
+    /// The caller's state at this candidate.
+    pub S,
+);
 
 /// The regions a traversal visited, by outcome.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -226,7 +231,7 @@ impl<S> Search<S> {
     pub fn next<E: From<Stop>>(
         &mut self,
         narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
-    ) -> Result<Option<Visit<S>>, E>
+    ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
     {
@@ -258,7 +263,7 @@ impl<S> Search<S> {
         context: &mut C,
         narrow: impl FnMut(&mut C, &mut Entry<S>) -> Result<Narrowing, E>,
         mut copy: impl FnMut(&mut C, &S) -> Result<S, E>,
-    ) -> Result<Option<Visit<S>>, E> {
+    ) -> Result<Option<Candidate<S>>, E> {
         self.next_with_split(
             context,
             narrow,
@@ -290,7 +295,7 @@ impl<S> Search<S> {
         &mut self,
         mut narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
         mut reserve: impl FnMut(&mut Vec<Entry<S>>, usize) -> Result<(), E>,
-    ) -> Result<Option<Visit<S>>, E>
+    ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
     {
@@ -326,7 +331,7 @@ impl<S> Search<S> {
             usize,
             bool,
         ) -> Result<(Entry<S>, Entry<S>), (E, Entry<S>)>,
-    ) -> Result<Option<Visit<S>>, E> {
+    ) -> Result<Option<Candidate<S>>, E> {
         loop {
             let Some(mut entry) = self.regions.pop() else {
                 return Ok(None);
@@ -364,7 +369,7 @@ impl<S> Search<S> {
                 Step::Leaf => {
                     self.statistics.leaves += 1;
                     let (region, state) = entry.into_parts();
-                    return Ok(Some(Visit::Leaf(region, state)));
+                    return Ok(Some(Candidate(region, state)));
                 }
                 Step::Split(atom) => atom,
             };

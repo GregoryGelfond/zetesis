@@ -199,8 +199,9 @@ Decided by Gregory Gelfond in
 2026-12-19; the [table of names](names.md) gives each name's source and state.
 
 The algebra's names for the object of the search become words of the theory.
-Only names change: each signature keeps its shape, and no answer, statistic,
-printed label or JSON key changes. Replace each old name by the new one.
+Only names change, except that `Visit`, an enum of one variant, becomes a
+struct. No answer, statistic, printed label or JSON key changes. Replace each
+old name by the new one.
 
 #### `region::Region` is `partial_interpretation::PartialInterpretation`
 
@@ -236,6 +237,16 @@ new names are proposed, open, or decided for a later change.
   `frontier::Statistics` at its new path, and `RegionFrontierStatistics` still
   names it.
 - `Walk` is `Search`, with the same constructors and methods.
+
+#### `walk::Visit` is `search::Candidate`, a struct
+
+`Visit` had one variant, `Visit::Leaf(region, state)`. It is now the tuple
+struct `Candidate(region, state)`, with the same two fields and the same
+derived traits; its `Debug` output names `Candidate` in place of `Leaf`.
+Replace each pattern `Visit::Leaf(region, state)` by
+`Candidate(region, state)`. The section on `Counting` binds a visit with
+`let Visit::Leaf(region, state) = visit;`; that binding is now
+`let Candidate(region, state) = candidate;`.
 
 ### Additive
 

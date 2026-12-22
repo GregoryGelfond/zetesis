@@ -50,8 +50,8 @@ fn represented(region: &PartialInterpretation) -> Vec<usize> {
         .collect()
 }
 
-fn leaf(visit: Option<Visit>) -> usize {
-    let Some(Visit::Leaf(region, ())) = visit else {
+fn leaf(visit: Option<Candidate>) -> usize {
+    let Some(Candidate(region, ())) = visit else {
         panic!("a leaf remains")
     };
     let values = represented(&region);

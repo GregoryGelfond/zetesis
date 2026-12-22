@@ -27,7 +27,7 @@ use std::sync::Arc;
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
     partial_interpretation::{Entry, Narrowing, PartialInterpretation},
-    search::{self, Search, Visit},
+    search::{self, Candidate, Search},
 };
 use zetesis_ferraris::{
     BoundLearningStatistics, ChoiceHeads, ClosedQuery, ConflictLearningStatistics,
@@ -1060,7 +1060,7 @@ impl RegionSearch {
         }
         match visit? {
             None => Ok(None),
-            Some(Visit::Leaf(region, _)) => leaf_interpretation(theory, &region).map(Some),
+            Some(Candidate(region, _)) => leaf_interpretation(theory, &region).map(Some),
         }
     }
 }
@@ -1608,7 +1608,7 @@ impl<'a> ReductQuery<'a> {
                 Ok(None) => {
                     return Ok(Queried::Decided(None));
                 }
-                Ok(Some(Visit::Leaf(region, _))) => {
+                Ok(Some(Candidate(region, _))) => {
                     // The candidate models its own reduct and is no
                     // countermodel; every other leaf is a proper subset.
                     if candidate.atoms().all(|atom| region.is_true(atom)) {
