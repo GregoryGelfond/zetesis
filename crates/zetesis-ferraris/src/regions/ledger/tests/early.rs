@@ -88,7 +88,7 @@ fn early_rows_preserve_every_answer_in_all_partial_regions() {
         excluded += counts.support_explanations.cut + counts.support_explanations.refuted;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }
@@ -200,7 +200,7 @@ fn a_later_held_head_has_capture_priority() {
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(counts.support_explanations.certified, 1);
     assert_eq!(scratch.learning.explanations.len(), 1);

@@ -109,7 +109,7 @@ impl Images {
                     *destination = members & !cut;
                 }
                 if possible.next_from_with(0, || budget.charge(1))?.is_none() {
-                    return Ok(Narrowing::Refuted);
+                    return Ok(Narrowing::Inconsistent);
                 }
                 for (target, forbidden) in self.forbidden.iter().enumerate() {
                     if region.is_false(target) {
@@ -119,7 +119,7 @@ impl Images {
                         .is_subset_of(Words::new(&forbidden[..]), &mut || budget.charge(1))?
                     {
                         if !region.assign(target, false) {
-                            return Ok(Narrowing::Refuted);
+                            return Ok(Narrowing::Inconsistent);
                         }
                         round_changed = true;
                     }
@@ -206,13 +206,13 @@ fn an_empty_mandatory_group_or_unsupported_held_target_refutes() {
     assert!(empty.assign(1, false));
     assert_eq!(
         images.narrow(&owner, &mut empty).unwrap(),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let mut held = PartialInterpretation::new(3);
     assert!(held.assign(2, true));
     assert_eq!(
         images.narrow(&owner, &mut held).unwrap(),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
@@ -303,7 +303,7 @@ fn scalar(
                 .filter(|&a| !region.is_false(a))
                 .collect();
             if possible.is_empty() {
-                return Narrowing::Refuted;
+                return Narrowing::Inconsistent;
             }
             for target in 0..region.len() {
                 if !region.is_false(target)
@@ -312,7 +312,7 @@ fn scalar(
                     })
                 {
                     if !region.assign(target, false) {
-                        return Narrowing::Refuted;
+                        return Narrowing::Inconsistent;
                     }
                     round_changed = true;
                 }
@@ -378,7 +378,7 @@ fn every_small_pair_relation_preserves_all_original_models() {
                 if contains(&before, model) {
                     assert_ne!(
                         actual,
-                        Narrowing::Refuted,
+                        Narrowing::Inconsistent,
                         "relation={relation}, model={model}"
                     );
                     assert!(

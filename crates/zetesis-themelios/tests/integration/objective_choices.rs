@@ -405,7 +405,7 @@ fn prepaid_cost_refutes_an_unaffordable_open_group() {
     // contributes at least two, exceeding the incumbent seven.
     assert_eq!(
         narrow_holding(strengthened.theory(), held),
-        zetesis_algebra::partial_interpretation::Narrowing::Refuted
+        zetesis_algebra::partial_interpretation::Narrowing::Inconsistent
     );
     preserves_models(SOURCE, 2);
 }

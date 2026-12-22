@@ -94,10 +94,10 @@ fn every_used_attempt_has_the_whole_work_allowance() {
     let held: Vec<usize> = std::iter::once(A).chain(IDLE).collect();
     let costly = region(&theory, &held, &[B]);
     let (verdict, spent) = narrow(&narrower, &owner, costly, &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!((spent.attempts, spent.declined), (1, 1));
     let (verdict, next) = narrow(&narrower, &owner, c_without_d(&theory), &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!((next.attempts, next.certified), (1, 1));
 }
 
@@ -117,13 +117,13 @@ fn used_attempts_ignore_the_work_full_attempts_spent() {
     );
     let mut scratch = NarrowingScratch::default();
     let (verdict, spent) = narrow(&narrower, &full, c_without_d(&theory), &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!((spent.attempts, spent.declined), (1, 1));
     let used = LearningOwner::theory(
         &theory,
         used_limits(least_used_allowance(&theory, &narrower)),
     );
     let (verdict, next) = narrow(&narrower, &used, c_without_d(&theory), &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!((next.attempts, next.certified), (1, 1));
 }

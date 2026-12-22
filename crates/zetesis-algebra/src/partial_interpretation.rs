@@ -479,8 +479,9 @@ impl<S> Pending<S> {
 /// The outcome of narrowing one region.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Narrowing {
-    /// No accepted candidate lies in the region.
-    Refuted,
+    /// Inconsistent, by the name of record of ruling 0020: no accepted
+    /// candidate lies in the region.
+    Inconsistent,
     /// The fixed point, and whether the narrowing decided an atom.
     Fixed {
         /// Whether any atom was decided by the narrowing.
@@ -515,7 +516,7 @@ impl RefinementOutcome {
         match self {
             Self::Unchanged => Narrowing::Fixed { changed: false },
             Self::Refined => Narrowing::Fixed { changed: true },
-            Self::Inconsistent => Narrowing::Refuted,
+            Self::Inconsistent => Narrowing::Inconsistent,
         }
     }
 }

@@ -91,7 +91,7 @@ fn held_contributions_exclude_over_capacity_alternatives() {
                 &mut NarrowingScratch::default()
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert_eq!(
             close(
@@ -102,7 +102,7 @@ fn held_contributions_exclude_over_capacity_alternatives() {
                 &mut NarrowingScratch::default()
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
     }
 }
@@ -122,7 +122,7 @@ fn repeated_necessary_conditions_count_once() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_true(4) && region.is_true(5));
 }
@@ -143,7 +143,7 @@ fn nonroot_implications_supply_no_alias() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_true(4) && region.is_true(5));
 }
@@ -207,7 +207,7 @@ fn capacity_preserves_every_compatible_original_model() {
                 .0;
                 for &model in &models {
                     if agrees(&before, model) {
-                        assert_ne!(result, Narrowing::Refuted);
+                        assert_ne!(result, Narrowing::Inconsistent);
                         assert!(agrees(&region, model));
                     }
                 }

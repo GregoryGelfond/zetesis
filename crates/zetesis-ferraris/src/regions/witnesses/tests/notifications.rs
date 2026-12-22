@@ -59,7 +59,7 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
         };
         assert_ne!(
             close(&mut region, &mut known, &mut scratch).0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert!(if disjunction {
             region.assign(1, false)
@@ -67,7 +67,7 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
             region.assign(1, true)
         });
         let (outcome, statistics) = close(&mut region, &mut known, &mut scratch);
-        assert_ne!(outcome, Narrowing::Refuted);
+        assert_ne!(outcome, Narrowing::Inconsistent);
         // This leaf has one immediate chain parent. Its neutral change cannot
         // affect any already-settled ancestor. Only its ordinary truth event
         // should enter the propagation loop; no witness check remains.
@@ -120,7 +120,7 @@ fn newly_required_root_restarts_its_witness_check() {
     assert!(inherited.assign(1, false));
     assert_ne!(
         close(&mut inherited, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(
         [0, 2, 3]
@@ -133,7 +133,7 @@ fn newly_required_root_restarts_its_witness_check() {
     assert!(inherited.assign(2, true));
     assert_ne!(
         close(&mut inherited, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(inherited.value(0), Some(true));
     assert_eq!(inherited.value(3), Some(true));
@@ -146,7 +146,7 @@ fn newly_required_root_restarts_its_witness_check() {
             &mut index.knowledge(),
             &mut NarrowingScratch::default()
         ),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     // Retained branch preferences may differ; the closed atom decisions may not.
     for atom in 0..theory.atom_count() {

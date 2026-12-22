@@ -142,7 +142,7 @@ impl Walked {
             &Cancellation::default(),
         );
         self.preferred = attempt.preferred;
-        attempt.result.unwrap() != Narrowing::Refuted
+        attempt.result.unwrap() != Narrowing::Inconsistent
     }
 
     /// The score of each open atom; a decided atom has none to rank.

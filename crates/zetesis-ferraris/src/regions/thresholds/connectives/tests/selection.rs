@@ -95,7 +95,7 @@ fn delayed(theory: &Theory, index: &Narrower) -> (PartialInterpretation, Knowled
         &mut known,
         &mut NarrowingScratch::default(),
     );
-    assert_ne!(result.0, Narrowing::Refuted);
+    assert_ne!(result.0, Narrowing::Inconsistent);
     assert!((0..theory.atom_count()).all(|atom| region.is_undefined(atom)));
     (region, known)
 }
@@ -186,7 +186,7 @@ fn selected_rows_preserve_order_and_closed_knowledge() {
                 &mut expected,
                 &mut NarrowingScratch::default(),
             );
-            assert_ne!(result.0, Narrowing::Refuted);
+            assert_ne!(result.0, Narrowing::Inconsistent);
             assert_eq!(expected_region, region);
             assert_closed(compact(&mut actual), compact(&mut expected));
         }

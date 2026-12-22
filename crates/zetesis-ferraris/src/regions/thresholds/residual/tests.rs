@@ -72,7 +72,7 @@ fn grouped_divisibility_refutes_beyond_intervals() {
         &mut index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result.0, Narrowing::Refuted);
+    assert_eq!(result.0, Narrowing::Inconsistent);
     assert_eq!(scratch.common.threshold_rows.capacity(), 0);
     assert!(scratch.common.residual_rows.capacity() >= 1);
 }
@@ -91,7 +91,7 @@ fn completed_residue_reuses_its_last_interval_check() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");
@@ -133,7 +133,7 @@ fn condition_changes_recheck_inherited_residues() {
     let mut root = PartialInterpretation::new(66);
     assert_ne!(
         close(&theory, &index, &mut root, &mut parent, &mut scratch).0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!((0..66).all(|atom| root.is_undefined(atom)));
     // Two unit conditions admit either parity. Cutting one and deciding the
@@ -157,8 +157,8 @@ fn condition_changes_recheck_inherited_residues() {
             &mut NarrowingScratch::default(),
         )
         .0;
-        assert_eq!(inherited_result == Narrowing::Refuted, !value);
-        assert_eq!(fresh_result == Narrowing::Refuted, !value);
+        assert_eq!(inherited_result == Narrowing::Inconsistent, !value);
+        assert_eq!(fresh_result == Narrowing::Inconsistent, !value);
     }
 }
 
@@ -263,7 +263,7 @@ fn every_small_satisfying_extension_is_preserved() {
                     if agrees(&before, mask, 4) {
                         assert_ne!(
                             outcome,
-                            Narrowing::Refuted,
+                            Narrowing::Inconsistent,
                             "target={target}, region={code}"
                         );
                         assert!(agrees(&after, mask, 4));
@@ -332,7 +332,7 @@ fn correlated_conditions_keep_all_models() {
         .0;
         for &mask in &models {
             if agrees(&before, mask, 3) {
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 assert!(agrees(&after, mask, 3));
             }
         }
@@ -358,7 +358,7 @@ fn grouped_coefficients_retain_i128_width() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
@@ -408,7 +408,7 @@ fn closed_refutation_work(theory: &Theory, region: &mut PartialInterpretation) -
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");
@@ -490,7 +490,7 @@ fn unit_rows_do_not_allocate_residual_queue() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(scratch.common.threshold_rows.capacity(), 0);
     assert_eq!(scratch.common.pending_thresholds.capacity(), 0);

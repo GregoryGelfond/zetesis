@@ -187,7 +187,7 @@ fn original_narrowing_keeps_every_compatible_model() {
                 );
                 for &model in &models {
                     if agrees(&before, model) {
-                        assert_ne!(result.0, Narrowing::Refuted);
+                        assert_ne!(result.0, Narrowing::Inconsistent);
                         assert!(agrees(&after, model));
                     }
                 }

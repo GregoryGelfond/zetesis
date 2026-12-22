@@ -91,6 +91,8 @@ Notable changes by release. Versions follow Semantic Versioning.
   - `partial_interpretation::Entry` is `partial_interpretation::Pending`.
   - The variants `Refuted`, `Leaf` and `Split` of `search::Step` are
     `Inconsistent`, `Total` and `Choose`.
+  - `partial_interpretation::Narrowing::Refuted` is
+    `Narrowing::Inconsistent`.
 
 ### Fixed
 

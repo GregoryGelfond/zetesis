@@ -1836,7 +1836,7 @@ impl Narrower {
         if closure.close(subject, self, region, work, statistics)? == Step::Contradiction {
             drop(closure);
             self.remember_refuted_conflict(subject, region, known, scratch, work, statistics)?;
-            return Ok(Narrowing::Refuted);
+            return Ok(Narrowing::Inconsistent);
         }
         // The atoms this closure learned decide the region; the region's own
         // decisions, the split's and those made here, are then all seen.

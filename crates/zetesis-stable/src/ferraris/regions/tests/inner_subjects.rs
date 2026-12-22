@@ -545,9 +545,9 @@ fn the_parity_tier_refutes_a_region_that_contradicts_a_basis_row() {
         region.assign(fixture.valid, false) && region.assign(2, true) && region.assign(3, false)
     );
     let (frozen_only, _, _) = narrow(&fixture, &narrower, &region, None);
-    assert_ne!(frozen_only, Narrowing::Refuted);
+    assert_ne!(frozen_only, Narrowing::Inconsistent);
     let (with_rows, _, counts) = narrow(&fixture, &narrower, &region, Some(&preparation));
-    assert_eq!(with_rows, Narrowing::Refuted);
+    assert_eq!(with_rows, Narrowing::Inconsistent);
     assert_ne!(counts.arithmetic, ArithmeticCounts::default());
 }
 
@@ -559,7 +559,7 @@ fn the_parity_tier_forces_the_last_open_atom_of_a_row() {
     let mut region = root.clone();
     assert!(region.assign(fixture.valid, false) && region.assign(2, true));
     let (frozen_only, entry, _) = narrow(&fixture, &narrower, &region, None);
-    assert_ne!(frozen_only, Narrowing::Refuted);
+    assert_ne!(frozen_only, Narrowing::Inconsistent);
     assert!(entry.region.is_undefined(3));
     let (with_rows, entry, _) = narrow(&fixture, &narrower, &region, Some(&preparation));
     assert_eq!(with_rows, Narrowing::Fixed { changed: true });

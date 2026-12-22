@@ -40,7 +40,7 @@ fn residual_checks_wait_for_witness_events() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");

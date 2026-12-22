@@ -77,7 +77,7 @@ impl Program {
             if force_recomputation {
                 invalidate(&mut knowledge);
             }
-            if self.close(&mut region, &mut knowledge, &mut scratch).0 == Narrowing::Refuted {
+            if self.close(&mut region, &mut knowledge, &mut scratch).0 == Narrowing::Inconsistent {
                 continue;
             }
             let open = region.open().next();

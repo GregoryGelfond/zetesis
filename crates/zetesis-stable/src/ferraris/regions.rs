@@ -1141,7 +1141,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     };
     let mut late = subjects::late(&reading, filter);
     let result = joint(eager, &mut late, region, knowledge, scratch, budget, counts)?;
-    if result == Narrowing::Refuted {
+    if result == Narrowing::Inconsistent {
         let cancellation = budget.cancellation;
         let mut quota = BudgetQuota { budget };
         let mut meter = Meter::reserved(&mut quota);
@@ -1158,7 +1158,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     if scratch.small_active()
         && narrow_small(original, restrictions, region, scratch, budget, counts)?
     {
-        return Ok(Narrowing::Refuted);
+        return Ok(Narrowing::Inconsistent);
     }
     let cancellation = budget.cancellation;
     let mut quota = BudgetQuota { budget };
@@ -1579,7 +1579,7 @@ impl<'a> ReductQuery<'a> {
                 let closure = narrow_region(reading, preparation.installed(), entry, &mut working)
                     .map_err(Interrupt::Stopped)?;
                 let mut result = closure.narrowing;
-                if preparation.is_pending() && result != Narrowing::Refuted {
+                if preparation.is_pending() && result != Narrowing::Inconsistent {
                     let (installed, after_units) = prepare_at_root(closure, entry, limits, working)
                         .map_err(Interrupt::Stopped)?;
                     preparation = InnerPreparation::Prepared(installed);
@@ -1659,7 +1659,7 @@ impl<'a> ReductQuery<'a> {
         };
         let closure = narrow_region(reading, query.preparation, entry, &mut working)?;
         let mut narrowing = closure.narrowing;
-        if query.prepare_root && narrowing != Narrowing::Refuted {
+        if query.prepare_root && narrowing != Narrowing::Inconsistent {
             // The query published before its root closed: this region is
             // that root, and its server prepares what the publisher would.
             let (prepared, after_units) = prepare_at_root(closure, entry, limits, working)?;
@@ -1935,7 +1935,7 @@ fn prepare_at_root<Q: Quota>(
         .iter()
         .all(|&atom| entry.region.assign(atom, false))
     {
-        return Ok((Some(installed), Narrowing::Refuted));
+        return Ok((Some(installed), Narrowing::Inconsistent));
     }
     let narrowed = narrow_inner(
         reading,

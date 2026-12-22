@@ -36,7 +36,7 @@ fn a_refuted_carrier_region_certifies_a_conflict_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.certified, 0);
     assert_eq!(counts.conflict_explanations.attempts, 1);
     assert_eq!(counts.conflict_explanations.certified, 1);
@@ -58,14 +58,14 @@ fn a_fresh_sibling_reuses_the_conflict_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.certified, 1);
     let (again, counts) = program.close(
         &mut region(&dead_end()),
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(again, Narrowing::Refuted);
+    assert_eq!(again, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.conflict_explanations.attempts, 0);
@@ -121,7 +121,7 @@ fn the_conflict_attempt_cap_declines_further_rows() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 0);
     assert_eq!(counts.conflict_explanations.certified, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
@@ -386,7 +386,7 @@ fn minimized_decline_keeps_the_original_refutation() {
             &mut program.index.knowledge(),
             &mut scratch,
         );
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(scratch.learning.explanations.len(), 0);
     }
 }
@@ -415,7 +415,7 @@ fn minimized_and_off_keep_the_same_complete_candidate_family() {
                 &mut program.index.knowledge(),
                 &mut scratch,
             );
-            if result != Narrowing::Refuted {
+            if result != Narrowing::Inconsistent {
                 family.push(mask);
             }
         }

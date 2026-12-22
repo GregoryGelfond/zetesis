@@ -127,7 +127,7 @@ impl Fixture {
                         .is_none_or(|value| value == selected.binary_search(&atom).is_ok())
                 })
             {
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 assert!((0..atoms).all(|atom| {
                     region
                         .value(atom)

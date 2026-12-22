@@ -24,7 +24,7 @@ fn refutation_precedes_every_region_shape() {
         for code in 0..3_usize.pow(u32::try_from(atoms).unwrap()) {
             let entry = Pending::new(region(code, atoms), ());
             assert_eq!(
-                inspect(&entry, Narrowing::Refuted),
+                inspect(&entry, Narrowing::Inconsistent),
                 Step::Inconsistent,
                 "{atoms} atoms, region code {code}"
             );

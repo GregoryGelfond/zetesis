@@ -44,7 +44,7 @@ impl SubjectAttempt {
     /// neither reruns the narrower nor adds a second account owner.
     pub(crate) fn from_narrowing(attempt: &NarrowingAttempt<Incomplete>) -> Self {
         let result = attempt.result.map(|result| match result {
-            Narrowing::Refuted => RefinementOutcome::Inconsistent,
+            Narrowing::Inconsistent => RefinementOutcome::Inconsistent,
             Narrowing::Fixed { changed: false } => RefinementOutcome::Unchanged,
             Narrowing::Fixed { changed: true } => RefinementOutcome::Refined,
         });
@@ -148,7 +148,7 @@ where
                 &mut SubjectContext { budget, counts },
             );
             match attempt.account(counts)? {
-                RefinementOutcome::Inconsistent => return Ok(Narrowing::Refuted),
+                RefinementOutcome::Inconsistent => return Ok(Narrowing::Inconsistent),
                 RefinementOutcome::Refined => {
                     changed = true;
                     revisit |= index != 0;
@@ -168,7 +168,7 @@ where
                 &mut SubjectContext { budget, counts },
             );
             match attempt.account(counts)? {
-                RefinementOutcome::Inconsistent => return Ok(Narrowing::Refuted),
+                RefinementOutcome::Inconsistent => return Ok(Narrowing::Inconsistent),
                 RefinementOutcome::Refined => {
                     changed = true;
                     pass = Pass::Continue;

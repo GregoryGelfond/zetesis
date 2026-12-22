@@ -197,7 +197,7 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
             )
             .result
             .unwrap();
-        assert_ne!(outcome, Narrowing::Refuted);
+        assert_ne!(outcome, Narrowing::Inconsistent);
         for (index, atom) in admitted.atoms.atoms().iter().enumerate() {
             let expected = match atom.predicate().name() {
                 "a" => true,

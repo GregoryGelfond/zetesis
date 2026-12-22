@@ -4,7 +4,7 @@ use crate::partial_interpretation::{Narrowing, RefinementOutcome};
 fn completed_subject_progress_preserves_its_refutation_and_change() {
     assert_eq!(
         RefinementOutcome::Inconsistent.narrowing(),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(
         RefinementOutcome::Refined.narrowing(),

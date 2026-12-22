@@ -66,7 +66,7 @@ fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Par
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     region
 }
 
@@ -143,7 +143,7 @@ fn an_interval_between_attainable_sums_is_refuted_without_decisions() {
         )
         .result
         .unwrap();
-    assert_eq!(outcome, Narrowing::Refuted);
+    assert_eq!(outcome, Narrowing::Inconsistent);
     assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 

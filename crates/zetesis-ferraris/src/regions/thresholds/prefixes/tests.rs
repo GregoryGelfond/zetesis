@@ -282,11 +282,11 @@ fn inherited_bounds_are_closed_and_branch_local() {
             .0;
             // A fresh closure rediscovers the already incorporated root fact.
             assert_eq!(
-                matches!(inherited, Narrowing::Refuted),
-                matches!(expected, Narrowing::Refuted)
+                matches!(inherited, Narrowing::Inconsistent),
+                matches!(expected, Narrowing::Inconsistent)
             );
             assert_eq!(region, fresh_region);
-            if !matches!(inherited, Narrowing::Refuted) {
+            if !matches!(inherited, Narrowing::Inconsistent) {
                 assert_closed_equivalent(&index, &child, &fresh);
             }
             assert_eq!(snapshot(&parent), before);

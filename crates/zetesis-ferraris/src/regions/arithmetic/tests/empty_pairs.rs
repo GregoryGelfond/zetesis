@@ -95,7 +95,7 @@ fn empty_relation_agrees_with_the_indexed_kernel_on_every_small_region() {
             assert_eq!(empty.peak, 0);
             assert!(empty.work < indexed.work);
             let expected = if members & !region.decision_words().1[0] == 0 {
-                Narrowing::Refuted
+                Narrowing::Inconsistent
             } else {
                 Narrowing::Fixed { changed: false }
             };
@@ -122,13 +122,13 @@ fn empty_relation_checks_later_groups_and_word_boundaries() {
         assert_eq!(possible.work, 5 + 2 * (1 + 3 * region.mask_words() as u64));
         assert!(region.assign(atoms - 1, false));
         let empty = close(&groups, &region, false, u64::MAX);
-        assert_eq!(empty.result, Ok(Narrowing::Refuted));
+        assert_eq!(empty.result, Ok(Narrowing::Inconsistent));
         assert_eq!(empty.work, 4 + 3 * region.mask_words() as u64);
         assert_eq!((empty.rounds, empty.cuts), (0, 0));
     }
     let region = PartialInterpretation::new(3);
     let later_empty = close(&[vec![1], vec![0]], &region, false, u64::MAX);
-    assert_eq!(later_empty.result, Ok(Narrowing::Refuted));
+    assert_eq!(later_empty.result, Ok(Narrowing::Inconsistent));
     assert_eq!(
         (later_empty.work, later_empty.rounds, later_empty.cuts),
         (11, 0, 0)

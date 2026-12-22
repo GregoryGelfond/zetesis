@@ -65,7 +65,7 @@ pub enum Step {
 #[must_use]
 pub fn inspect<S>(entry: &Pending<S>, narrowing: Narrowing) -> Step {
     match narrowing {
-        Narrowing::Refuted => Step::Inconsistent,
+        Narrowing::Inconsistent => Step::Inconsistent,
         Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Total, Step::Choose),
     }
 }
@@ -353,7 +353,7 @@ impl<S> Search<S> {
             };
             self.statistics.regions += 1;
             if entry.take_deferred()
-                && narrowing != Narrowing::Refuted
+                && narrowing != Narrowing::Inconsistent
                 && self.deferrals < self.regions.len()
             {
                 self.deferrals += 1;

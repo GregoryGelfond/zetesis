@@ -40,7 +40,7 @@ fn a_refuted_bound_carrier_certifies_a_bound_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.certified, 0);
     assert_eq!(counts.conflict_explanations.certified, 0);
     assert_eq!(counts.bound_explanations.attempts, 1);
@@ -58,14 +58,14 @@ fn a_fresh_sibling_reuses_the_bound_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.bound_explanations.certified, 1);
     let (again, counts) = program.close(
         &mut region(&dead_end()),
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(again, Narrowing::Refuted);
+    assert_eq!(again, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.bound_explanations.attempts, 0);
@@ -85,7 +85,7 @@ fn the_bound_attempt_cap_declines_further_rows() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.bound_explanations.attempts, 0);
     assert_eq!(counts.bound_explanations.certified, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
@@ -100,7 +100,7 @@ fn a_theory_carrier_does_not_apply_a_bound_row() {
         &mut bound.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.bound_explanations.certified, 1);
 
     let mut store = LearningStore::new();
@@ -129,7 +129,7 @@ fn a_theory_carrier_does_not_apply_a_bound_row() {
         &mut theory.index.knowledge(),
         &mut seeded,
     );
-    assert_eq!(again, Narrowing::Refuted);
+    assert_eq!(again, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.matched, 0);
     assert_eq!(counts.conflict_explanations.certified, 1);
     assert_eq!(counts.bound_explanations.certified, 0);
@@ -145,7 +145,7 @@ fn dropping_the_bound_class_keeps_theory_rows() {
         &mut bound.index.knowledge(),
         &mut bound_scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.bound_explanations.certified, 1);
 
     let mut theory = Program::new(false);
@@ -156,7 +156,7 @@ fn dropping_the_bound_class_keeps_theory_rows() {
         &mut theory.index.knowledge(),
         &mut theory_scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.certified, 1);
 
     let mut store = LearningStore::new();
@@ -233,7 +233,7 @@ fn minimized_bound_rows_cannot_survive_a_relaxed_theory_class() {
         &mut bound.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.bound_explanations.certified, 1);
     let mut store = LearningStore::new();
     let result = crate::test_support::stop_learning(&scratch.deliver_learning(

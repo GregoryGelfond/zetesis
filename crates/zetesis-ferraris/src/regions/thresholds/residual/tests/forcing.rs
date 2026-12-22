@@ -51,7 +51,7 @@ fn a_batch_keeps_its_processed_snapshot_until_events_drain() {
         let mut knowledge = index.knowledge();
         assert_ne!(
             close(&theory, &index, &mut region, &mut knowledge, &mut scratch).0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         for (condition, truth) in expected.into_iter().enumerate() {
             assert_eq!(region.value(condition), Some(truth));
@@ -81,7 +81,7 @@ fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_true(0));
     assert!(region.is_true(1));
@@ -102,7 +102,7 @@ fn one_small_coefficient_can_be_forced_and_two_open_choices_remain() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_undefined(0) && region.is_undefined(1));
 }
@@ -126,7 +126,7 @@ fn wide_intervals_skip_complement_storage() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!((0..8).all(|atom| region.is_undefined(atom)));
     assert_eq!(scratch.common.residual_suffix.capacity(), 0);
@@ -201,7 +201,7 @@ fn correlated_forced_conditions_return_through_the_boolean_queues() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let cancellation = Cancellation::default();
     assert!((0..4).all(|mask| {
@@ -268,7 +268,7 @@ fn inherited_enumeration_matches_independent_complete_families() {
             let mut actual = Vec::new();
             while let Some((mut region, mut knowledge)) = pending.pop() {
                 if close(&theory, &index, &mut region, &mut knowledge, &mut scratch).0
-                    == Narrowing::Refuted
+                    == Narrowing::Inconsistent
                 {
                     continue;
                 }
@@ -313,7 +313,7 @@ fn stopped_forcing_batches_leave_only_reusable_scratch_capacity() {
         &mut index.knowledge(),
         &mut scratch,
     );
-    assert_ne!(completed.0, Narrowing::Refuted);
+    assert_ne!(completed.0, Narrowing::Inconsistent);
     assert!(scratch.common.residual_suffix.capacity() >= 4);
     for failure in [Stop::WorkLimit, Stop::Cancelled, Stop::Deadline] {
         for limit in 0..completed.1.work {
@@ -391,7 +391,7 @@ fn suffix_storage_is_metered_and_does_not_cross_owners_or_siblings() {
                 &mut scratch
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert_eq!(region.is_true(2), target == 15);
         assert_eq!(region.is_true(0), target == 16);

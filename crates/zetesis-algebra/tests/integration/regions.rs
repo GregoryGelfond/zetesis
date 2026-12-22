@@ -426,7 +426,7 @@ fn a_refuted_region_is_skipped_with_its_whole_subtree() {
         .next(|entry| {
             let region = &mut entry.region;
             if region.is_true(2) {
-                Ok::<_, Stop>(Narrowing::Refuted)
+                Ok::<_, Stop>(Narrowing::Inconsistent)
             } else {
                 Ok(Narrowing::Fixed { changed: false })
             }
@@ -456,7 +456,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
         let alike =
             (region.is_false(1) && region.is_false(2)) || (region.is_true(1) && region.is_true(2));
         Ok::<_, Stop>(if alike {
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         } else {
             Narrowing::Fixed { changed: false }
         })
@@ -594,7 +594,7 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
                 let (region, depth) = entry.parts_mut();
                 *depth += 1;
                 if region.is_true(3) && region.is_true(2) {
-                    Ok::<_, Stop>(Narrowing::Refuted)
+                    Ok::<_, Stop>(Narrowing::Inconsistent)
                 } else {
                     Ok(Narrowing::Fixed { changed: false })
                 }

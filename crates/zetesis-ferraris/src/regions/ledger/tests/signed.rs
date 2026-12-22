@@ -59,7 +59,7 @@ fn a_cut_presence_output_refutes_a_complete_condition() {
     );
     assert!(matches!(without_row, Narrowing::Fixed { .. }));
     let (with_row, counts) = carrier(&program, &mut initial.clone(), &mut presence_row(&program));
-    assert_eq!(with_row, Narrowing::Refuted);
+    assert_eq!(with_row, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
 }
 
@@ -110,7 +110,7 @@ fn presence_rows_preserve_every_answer_in_all_partial_regions() {
         forced += counts.support_explanations.forced;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }

@@ -129,7 +129,7 @@ fn held_atoms_do_not_seed_their_own_cycles() {
     let owner = cycle();
     let mut region = PartialInterpretation::new(2);
     region.assign(0, true);
-    assert_eq!(narrow(&owner, &mut region), Narrowing::Refuted);
+    assert_eq!(narrow(&owner, &mut region), Narrowing::Inconsistent);
 }
 
 #[test]
@@ -336,7 +336,7 @@ fn every_tiny_cut_preserves_stable_completions() {
                     .result
                     .unwrap();
                 match result {
-                    Narrowing::Refuted => {
+                    Narrowing::Inconsistent => {
                         assert!(expected.is_empty(), "roots={left},{right}; region={code}");
                     }
                     Narrowing::Fixed { .. } => {

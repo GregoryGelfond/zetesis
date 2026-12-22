@@ -112,7 +112,7 @@ pub(super) fn run() {
             assert_eq!(is_model, expected, "{} mask={mask}", representation.label());
             if is_model {
                 model_count += 1;
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 for atom in 0..4 {
                     if let Some(value) = region.value(atom) {
                         assert_eq!(value, mask & (1 << atom) != 0);

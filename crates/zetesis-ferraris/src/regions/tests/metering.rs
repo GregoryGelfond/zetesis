@@ -62,7 +62,7 @@ fn reserved(theory: &Theory, limit: u64, batch: u64) -> (Run, Allowance) {
     ));
     let outcome = attempt
         .result
-        .map(|narrowing| matches!(narrowing, crate::Narrowing::Refuted));
+        .map(|narrowing| matches!(narrowing, crate::Narrowing::Inconsistent));
     ((outcome, attempt.statistics.work, region), allowance)
 }
 
@@ -204,7 +204,7 @@ fn a_fixed_ceiling_stops_at_the_per_read_point() {
         let ceiling_outcome = ceiling
             .result
             .as_ref()
-            .map(|narrowing| matches!(narrowing, crate::Narrowing::Refuted))
+            .map(|narrowing| matches!(narrowing, crate::Narrowing::Inconsistent))
             .map_err(|stop| *stop);
         assert_eq!(ceiling_outcome, outcome, "limit {limit}");
         assert_eq!(ceiling.statistics.work, work, "limit {limit}");

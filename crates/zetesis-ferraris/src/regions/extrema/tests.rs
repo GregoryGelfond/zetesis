@@ -93,7 +93,7 @@ fn repeated_conditions_preserve_extreme_witnesses() {
         let cut = cuts(&mut nodes, &[0, 1, 0], &[1, 2, 3], 5, &[guard])[0];
         let theory = finish(nodes, 2, vec![cut]);
         let mut region = PartialInterpretation::new(2);
-        assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
+        assert_ne!(close(&theory, &mut region, None), Narrowing::Inconsistent);
         assert_eq!(region.value(0), Some(true));
         assert_eq!(region.value(1), None);
     }
@@ -120,7 +120,10 @@ fn composite_witness_units_survive_native_cuts() {
     let theory = compound();
     for original in [None, Some(1)] {
         let mut region = PartialInterpretation::new(3);
-        assert_ne!(close(&theory, &mut region, original), Narrowing::Refuted);
+        assert_ne!(
+            close(&theory, &mut region, original),
+            Narrowing::Inconsistent
+        );
         assert_eq!(region.value(0), Some(true));
     }
 }
@@ -138,7 +141,7 @@ fn ordered_cuts_propagate_without_choosing_a_witness() {
         let observed = push_committed(&mut nodes, NodeView::Implies(roots[1], 3));
         let theory = finish(nodes, 4, vec![roots[0], observed]);
         let mut region = PartialInterpretation::new(4);
-        assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
+        assert_ne!(close(&theory, &mut region, None), Narrowing::Inconsistent);
         assert_eq!(region.value(3), Some(true));
         assert!((0..3).all(|atom| region.value(atom).is_none()));
     }
@@ -165,7 +168,10 @@ fn equal_witness_cuts_transfer_between_different_rows() {
     let theory = finish(nodes, 4, vec![first, observed]);
     for original in [None, Some(9)] {
         let mut region = PartialInterpretation::new(4);
-        assert_ne!(close(&theory, &mut region, original), Narrowing::Refuted);
+        assert_ne!(
+            close(&theory, &mut region, original),
+            Narrowing::Inconsistent
+        );
         assert_eq!(region.value(3), Some(true));
     }
 }
@@ -184,7 +190,7 @@ fn equal_compound_witnesses_transfer_to_boolean_chains() {
     let observed = push_committed(&mut nodes, NodeView::Implies(either, 2));
     let theory = finish(nodes, 3, vec![cut, observed]);
     let mut region = PartialInterpretation::new(3);
-    assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
+    assert_ne!(close(&theory, &mut region, None), Narrowing::Inconsistent);
     assert_eq!(region.value(2), Some(true));
     assert_eq!(region.value(0), None);
     assert_eq!(region.value(1), None);
@@ -208,7 +214,7 @@ fn unit_rows_receive_native_cut_witnesses() {
     let observed = push_committed(&mut nodes, NodeView::Implies(thresholds.start, 3));
     let theory = finish(nodes, 4, vec![cut, observed]);
     let mut region = PartialInterpretation::new(4);
-    assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
+    assert_ne!(close(&theory, &mut region, None), Narrowing::Inconsistent);
     assert_eq!(region.value(3), Some(true));
 }
 
@@ -240,7 +246,7 @@ fn endpoint_cuts_respect_empty_extrema() {
     let theory = finish(nodes, 1, required);
     assert_ne!(
         close(&theory, &mut PartialInterpretation::new(1), None),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
@@ -291,7 +297,7 @@ fn native_closure_preserves_arbitrary_frozen_models() {
                 if satisfies {
                     assert_ne!(
                         outcome,
-                        Narrowing::Refuted,
+                        Narrowing::Inconsistent,
                         "outer={outer},inner={inner},code={code}"
                     );
                     for atom in 0..3 {
@@ -393,7 +399,7 @@ fn fingerprint_collisions_do_not_establish_equality() {
     let theory = finish(nodes, 9, vec![first, observed]);
     let mut region = PartialInterpretation::new(9);
     assert!(region.assign(8, false));
-    assert_ne!(close(&theory, &mut region, None), Narrowing::Refuted);
+    assert_ne!(close(&theory, &mut region, None), Narrowing::Inconsistent);
     assert_eq!(region.value(3), None);
     assert_eq!(region.value(4), None);
     let model = Interpretation::new(&theory, [3]).unwrap();
@@ -429,7 +435,7 @@ fn an_ordinal_cut_is_weighed_as_the_disjunction_it_is() {
             )
             .result
             .unwrap();
-        assert_ne!(narrowing, Narrowing::Refuted);
+        assert_ne!(narrowing, Narrowing::Inconsistent);
     };
     narrow(&mut region, &mut known);
     assert!(!known.shortened());

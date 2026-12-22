@@ -434,7 +434,7 @@ fn a_refuted_narrowing_publishes_no_preference() {
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(attempt.preferred, None);
 }
 
@@ -598,7 +598,7 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
         (attempt, region, quota.granted - quota.refunded)
     };
     let (complete, _, total) = run(false, u64::MAX);
-    assert_eq!(complete.result, Ok(Narrowing::Refuted));
+    assert_eq!(complete.result, Ok(Narrowing::Inconsistent));
     for allowance in 0..=total {
         let (ranked, expected, ranked_work) = run(true, allowance);
         let (deferred, actual, work) = run(false, allowance);
@@ -609,7 +609,7 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
         assert_eq!(work, allowance, "{allowance}");
         assert_eq!(deferred.preferred, None, "{allowance}");
         if allowance == total {
-            assert_eq!(deferred.result, Ok(Narrowing::Refuted));
+            assert_eq!(deferred.result, Ok(Narrowing::Inconsistent));
         } else {
             assert_eq!(
                 deferred.result,
@@ -661,7 +661,7 @@ fn splits_before_and_after_a_cut(theory: &Theory) -> (Option<usize>, Option<usiz
             RegionLimits::default(),
             &Cancellation::default(),
         );
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     let before = close(&mut region, &mut known);
@@ -707,7 +707,7 @@ fn a_countermodel_walk_ranks_by_shortened_chains() {
             &Cancellation::default(),
             &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
         ));
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     assert_eq!(close(&mut region), Some(3));
@@ -733,7 +733,7 @@ fn a_frozen_mask_shortens_a_disjunction_before_any_split() {
         &Cancellation::default(),
         &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
     ));
-    assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert!(known.shortened());
     assert_eq!(attempt.preferred, Some(1));
 }
@@ -757,7 +757,7 @@ fn a_settled_chain_leaves_the_count_ranking() {
             RegionLimits::default(),
             &Cancellation::default(),
         );
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     close(&mut region, &mut known);
@@ -825,7 +825,7 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
                         &Cancellation::default(),
                         &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
                     ));
-                attempt.result.unwrap() != Narrowing::Refuted
+                attempt.result.unwrap() != Narrowing::Inconsistent
             };
             let mut reached = close(&mut region);
             for &(atom, value) in &path {

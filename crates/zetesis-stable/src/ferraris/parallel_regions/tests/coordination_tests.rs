@@ -165,7 +165,7 @@ fn a_split_preserves_both_children_and_counts_the_net_gain() {
                 None,
             )
             .unwrap(),
-            Narrowing::Refuted,
+            Narrowing::Inconsistent,
         );
     }
     assert!(cut.region.is_false(0) && held.region.is_true(0));

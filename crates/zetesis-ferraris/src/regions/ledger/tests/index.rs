@@ -226,7 +226,7 @@ fn indexed_matching_agrees_with_scanning_in_every_partial_region() {
         let (wanted, wanted_counts) = close(&mut expected, &mut scanned);
         let (result, counts) = close(&mut actual, &mut indexed);
         assert_eq!(result, wanted);
-        if result != Narrowing::Refuted {
+        if result != Narrowing::Inconsistent {
             for atom in 0..5 {
                 assert_eq!(actual.value(atom), expected.value(atom));
             }

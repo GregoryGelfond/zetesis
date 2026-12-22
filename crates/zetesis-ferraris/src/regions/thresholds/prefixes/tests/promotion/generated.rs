@@ -221,10 +221,10 @@ fn branches(
         )
         .0;
         assert_eq!(
-            actual_result == Narrowing::Refuted,
-            expected_result == Narrowing::Refuted
+            actual_result == Narrowing::Inconsistent,
+            expected_result == Narrowing::Inconsistent
         );
-        if actual_result != Narrowing::Refuted {
+        if actual_result != Narrowing::Inconsistent {
             assert_eq!(actual_region, expected_region);
             assert_same_choice(index, &actual_region, &actual, &expected);
         }
@@ -264,7 +264,7 @@ fn verify(case: &Case) {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 
     let mut expected_region = initial;
@@ -278,7 +278,7 @@ fn verify(case: &Case) {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let schedules = schedules(&index, &seed);
     assert_ne!(

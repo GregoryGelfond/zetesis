@@ -404,7 +404,7 @@ mod tests {
         let theory = theory(&[], &[], &[1], false);
         assert_eq!(
             close(&theory, &mut PartialInterpretation::new(3)),
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
     }
 
@@ -463,7 +463,7 @@ mod tests {
                             if result.is_model() {
                                 assert_ne!(
                                     outcome,
-                                    Narrowing::Refuted,
+                                    Narrowing::Inconsistent,
                                     "weights={weights:?}, bound={bound}, code={code}, mask={mask}"
                                 );
                                 assert!(agrees(&region), "narrowing removed an original model");

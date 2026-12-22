@@ -222,7 +222,7 @@ with exactly one producer able to support it forces that producer's body.
 A choice supports its atom whenever its body is not impossible. Every stable model of
 the region survives the narrowing, and a refuted region holds none.
 
-The result is `Refuted`, or `Fixed` with whether any atom was decided; the
+The result is `Inconsistent`, or `Fixed` with whether any atom was decided; the
 statistics count charged node visits and producer checks, the propagation
 events, and the atoms held and cut. Ordinary node events follow newly learned truth bits.
 Threshold-row events follow stricter bounds; coalesced witness notices track

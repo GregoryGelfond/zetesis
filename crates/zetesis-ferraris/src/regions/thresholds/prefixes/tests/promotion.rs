@@ -74,7 +74,7 @@ impl Fixture {
                 &mut NarrowingScratch::default(),
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert!((0..6).all(|atom| region.is_undefined(atom)));
         Self {
@@ -262,7 +262,7 @@ fn promoted_residual_keeps_closed_split_knowledge() {
                 &mut NarrowingScratch::default()
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert_eq!(region.value(1), Some(true));
         assert_eq!(region.value(2), Some(true));
@@ -290,7 +290,7 @@ fn promoted_residual_keeps_transfer_contradictions() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!((0..5).all(|atom| region.is_undefined(atom)));
     for promoted in [false, true] {

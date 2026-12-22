@@ -714,7 +714,7 @@ fn a_refuted_sibling_does_not_force_the_next_full_pass() {
     assert!(refuted.assign(0, false) && refuted.assign(1, true));
     assert!(matches!(
         close(&mut refuted, &mut known.clone(), &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     ));
     assert_ne!(scratch.common.founded.local.touched, [] as [usize; 0]);
     // Its sibling inherits the same completed parent and replays locally: one

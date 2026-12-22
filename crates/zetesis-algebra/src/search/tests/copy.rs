@@ -174,7 +174,7 @@ fn siblings_own_independent_inherited_state() {
 
 #[test]
 fn a_terminal_entry_needs_no_state_copy() {
-    for narrowing in [Narrowing::Refuted, Narrowing::Fixed { changed: false }] {
+    for narrowing in [Narrowing::Inconsistent, Narrowing::Fixed { changed: false }] {
         let mut walk =
             Search::with_state(PartialInterpretation::new(0), State { path: Vec::new() });
         let result = walk
@@ -184,7 +184,7 @@ fn a_terminal_entry_needs_no_state_copy() {
                 |(), _| panic!("a terminal entry has no sibling"),
             )
             .unwrap();
-        assert_eq!(result.is_none(), narrowing == Narrowing::Refuted);
+        assert_eq!(result.is_none(), narrowing == Narrowing::Inconsistent);
         assert_eq!(walk.pending(), 0);
     }
 }

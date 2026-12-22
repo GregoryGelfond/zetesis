@@ -40,7 +40,7 @@ fn refuted(theory: &Theory, narrower: &Narrower) -> Knowledge {
         narrow(theory, narrower, &mut region, &mut knowledge, u64::MAX)
             .unwrap()
             .0,
-        Narrowing::Refuted,
+        Narrowing::Inconsistent,
     );
     knowledge
 }

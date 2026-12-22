@@ -76,7 +76,7 @@ fn a_refuted_narrowing_leaves_nothing_for_the_next_region() {
         )
         .result
         .unwrap();
-    assert_eq!(narrowing, Narrowing::Refuted);
+    assert_eq!(narrowing, Narrowing::Inconsistent);
     assert_clean_after(&theory, &narrower, scratch);
 }
 

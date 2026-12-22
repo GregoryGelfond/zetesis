@@ -149,7 +149,7 @@ fn mixed_cut_anchors_keep_dynamic_discovery() {
             &mut index.knowledge(),
             &mut NarrowingScratch::default(),
         );
-        assert_ne!(result.0, Narrowing::Refuted);
+        assert_ne!(result.0, Narrowing::Inconsistent);
         assert_eq!(region.value(4), Some(true));
         assert!((0..4).all(|atom| region.is_undefined(atom)));
     }

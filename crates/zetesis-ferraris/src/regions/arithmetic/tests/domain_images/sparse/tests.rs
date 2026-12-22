@@ -69,7 +69,7 @@ fn sparse_pivots_match_every_small_original_image_closure() {
             let mut reference = input.clone();
             let expected = scalar(&groups, &pairs, &mut reference);
             assert_eq!(outcome, expected);
-            if outcome != Narrowing::Refuted {
+            if outcome != Narrowing::Inconsistent {
                 assert_eq!(actual, reference);
             }
             assert_eq!(
@@ -78,7 +78,7 @@ fn sparse_pivots_match_every_small_original_image_closure() {
             );
             for &model in &models {
                 if original_contains(&input, model) {
-                    assert_ne!(outcome, Narrowing::Refuted);
+                    assert_ne!(outcome, Narrowing::Inconsistent);
                     assert!(original_contains(&actual, model));
                 }
             }
@@ -134,7 +134,7 @@ fn sparse_images_handle_overlaps_zero_degree_and_missing_sources() {
     assert!(input.assign(0, false) && input.assign(1, false));
     assert_eq!(
         finish(&owner, &input).result.unwrap().unwrap().1,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
@@ -282,7 +282,7 @@ fn sparse_images_close_a_mandatory_chain_and_refute_a_short_domain() {
         assert_eq!(outcome, scalar(&groups, &pairs, &mut reference));
         if values == 2 {
             assert_eq!(admitted_models, [] as [usize; 0]);
-            assert_eq!(outcome, Narrowing::Refuted);
+            assert_eq!(outcome, Narrowing::Inconsistent);
         } else {
             let unique = (1 << 0) | (1 << 4) | (1 << 8);
             assert_eq!(admitted_models, [unique]);

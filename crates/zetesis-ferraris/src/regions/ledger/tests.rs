@@ -102,7 +102,7 @@ impl Program {
         let mut known = self.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         let (result, counts) = self.close(&mut region, &mut known, &mut scratch);
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(counts.support_explanations.certified, 1);
         assert_eq!(counts.support_explanations.refuted, 0);
         assert!(scratch.common.founded.passes > 0);
@@ -260,7 +260,7 @@ fn the_founded_output_limit_declines_a_wider_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(counts.support_explanations.declined, 1);
     assert_eq!(scratch.learning.explanations.len(), 0);
@@ -274,7 +274,7 @@ fn fresh_sibling_knowledge_reuses_a_complete_explanation() {
     let mut sibling = region(&[(0, true), (2, false), (3, true), (4, true)]);
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
@@ -333,7 +333,7 @@ fn all_partial_regions_preserve_every_original_answer() {
         forced += counts.support_explanations.forced;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }
@@ -417,7 +417,7 @@ fn frozen_and_inventory_free_visits_suspend_original_explanations() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(original, Narrowing::Refuted);
+    assert_eq!(original, Narrowing::Inconsistent);
     assert_eq!(original_counts.support_explanations.refuted, 1);
 }
 

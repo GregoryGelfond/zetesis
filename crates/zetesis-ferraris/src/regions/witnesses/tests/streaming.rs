@@ -73,7 +73,7 @@ fn required_witness_checks_stop_after_two_open_leaves() {
         );
         let outcome = attempt.result.unwrap();
         let statistics = attempt.statistics;
-        assert_ne!(outcome, Narrowing::Refuted);
+        assert_ne!(outcome, Narrowing::Inconsistent);
         assert!((0..theory.atom_count()).all(|atom| region.is_undefined(atom)));
         assert!(scratch.common.witnesses.visited(0) && scratch.common.witnesses.visited(1));
         assert!(!scratch.common.witnesses.visited(tail));

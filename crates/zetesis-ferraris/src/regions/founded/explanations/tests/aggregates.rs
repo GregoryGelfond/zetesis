@@ -49,7 +49,7 @@ fn ordinary_closure_reuses_native_aggregate_explanations() {
         let mut sibling = PartialInterpretation::new(4);
         assert!(sibling.assign(0, true) && sibling.assign(2, false) && sibling.assign(3, false));
         let (result, reused) = close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(reused.support_explanations.refuted, 1);
         assert_eq!(reused.support_explanations.attempts, 0);
         assert_eq!(scratch.common.founded.passes, passes);

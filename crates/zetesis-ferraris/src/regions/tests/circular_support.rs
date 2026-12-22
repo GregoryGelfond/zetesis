@@ -89,7 +89,7 @@ fn an_alias_pair_falls_with_its_source() {
 #[test]
 fn a_held_alias_without_its_source_refutes_the_region() {
     let (narrowing, _, _) = narrowed(&pair(false), &[3], &[0]);
-    assert_eq!(narrowing, Narrowing::Refuted);
+    assert_eq!(narrowing, Narrowing::Inconsistent);
 }
 
 #[test]
@@ -294,7 +294,7 @@ fn close(
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    (attempt.result.unwrap() != Narrowing::Refuted).then_some(region)
+    (attempt.result.unwrap() != Narrowing::Inconsistent).then_some(region)
 }
 
 /// Every region the inventory without marks refutes, the marked one refutes;
@@ -390,7 +390,7 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
                     RegionLimits::default(),
                     &Cancellation::default(),
                 );
-                if attempt.result.unwrap() == Narrowing::Refuted {
+                if attempt.result.unwrap() == Narrowing::Inconsistent {
                     stepwise = None;
                     break;
                 }

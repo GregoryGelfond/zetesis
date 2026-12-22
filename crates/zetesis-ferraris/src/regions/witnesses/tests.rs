@@ -154,7 +154,7 @@ fn check_models(
         };
         assert_eq!(actual, expected, "mask={mask}");
         if actual {
-            assert_ne!(closure.0, Narrowing::Refuted);
+            assert_ne!(closure.0, Narrowing::Inconsistent);
             for atom in 0..4 {
                 if let Some(value) = closure.1.value(atom) {
                     assert_eq!(value, mask & (1 << atom) != 0, "atom={atom}, mask={mask}");
@@ -234,14 +234,14 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
     };
     assert_ne!(
         close(&mut region, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_undefined(0) && region.is_undefined(1));
     assert!(region.assign(1, false));
     let mut fresh = region.clone();
     assert_ne!(
         close(&mut region, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_ne!(
         close(
@@ -249,7 +249,7 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default()
         ),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(region, fresh);
     assert_eq!(region.value(0), Some(true));
@@ -340,7 +340,7 @@ fn associative_units_preserve_every_original_and_frozen_model() {
                 if satisfies {
                     assert_ne!(
                         outcome,
-                        Narrowing::Refuted,
+                        Narrowing::Inconsistent,
                         "outer={outer}, inner={inner}, code={code}"
                     );
                     for atom in 0..3 {
@@ -426,7 +426,7 @@ fn shared_conjunctions_retain_the_dual_unit_consequence() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     assert_eq!(region.value(0), Some(false));
     assert_eq!(region.value(2), Some(false));
 }
@@ -465,7 +465,7 @@ fn opaque_and_expanded_native_bridges_both_survive() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     assert_eq!(region.value(3), Some(true));
     assert_eq!(region.value(4), Some(true));
     assert!((0..3).all(|atom| region.is_undefined(atom)));
@@ -556,7 +556,7 @@ fn compound_cuts_transport_boolean_witnesses() {
                 )
                 .result
                 .unwrap();
-            assert_ne!(outcome, Narrowing::Refuted);
+            assert_ne!(outcome, Narrowing::Inconsistent);
             assert_eq!(region.value(4), Some(true));
             assert!((0..4).all(|atom| region.is_undefined(atom)));
         }
@@ -617,7 +617,11 @@ fn compound_cut_inference_preserves_original_models() {
                     {
                         continue;
                     }
-                    assert_ne!(outcome, Narrowing::Refuted, "region={code}, mask={mask}");
+                    assert_ne!(
+                        outcome,
+                        Narrowing::Inconsistent,
+                        "region={code}, mask={mask}"
+                    );
                     for atom in 0..5 {
                         if let Some(value) = after.value(atom) {
                             assert_eq!(value, mask & (1 << atom) != 0);
@@ -673,7 +677,11 @@ fn compound_cut_inference_leaves_arbitrary_frozen_worlds_sound() {
                     )
                     .unwrap()
                     {
-                        assert_ne!(outcome, Narrowing::Refuted, "outer={outer}, inner={inner}");
+                        assert_ne!(
+                            outcome,
+                            Narrowing::Inconsistent,
+                            "outer={outer}, inner={inner}"
+                        );
                         for atom in 0..5 {
                             if let Some(value) = after.value(atom) {
                                 assert_eq!(value, inner & (1 << atom) != 0);
@@ -725,7 +733,7 @@ fn a_native_upper_bound_refutes_its_smaller_boolean_conjunction() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     assert_eq!(region.value(4), Some(true));
     assert!((0..4).all(|atom| region.is_undefined(atom)));
 }

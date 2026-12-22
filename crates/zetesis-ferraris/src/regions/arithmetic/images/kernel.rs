@@ -67,7 +67,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
             let pivot = words::first(possible, &mut |work| budget.charge(work))?;
             let Some(pivot) = pivot else {
                 budget.charge(1)?;
-                return Ok(Narrowing::Refuted);
+                return Ok(Narrowing::Inconsistent);
             };
             for &target in &pairs[pivot] {
                 budget.charge(1)?; // read this incidence occurrence, including duplicates
@@ -82,7 +82,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
                 if possible.is_subset_of(Words::new(&forbidden[..]), &mut || budget.charge(1))? {
                     if contains(region.decision_words().0, target, budget)? {
                         budget.charge(1)?;
-                        return Ok(Narrowing::Refuted);
+                        return Ok(Narrowing::Inconsistent);
                     }
                     budget.charge(11)?; // this coordinate is known open
                     assert!(region.assign(target, false));
@@ -118,7 +118,7 @@ fn empty_relation<'a, Q: Quota + ?Sized>(
         budget.charge(1)?; // read this mandatory support descriptor
         if Words::new(group).is_subset_of(Words::new(cut), &mut || budget.charge(1))? {
             budget.charge(1)?;
-            return Ok(Narrowing::Refuted);
+            return Ok(Narrowing::Inconsistent);
         }
     }
     budget.charge(1)?; // complete the no-change round

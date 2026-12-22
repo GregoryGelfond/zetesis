@@ -202,7 +202,7 @@ fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
     )
     .unwrap()
     .0;
-    assert_eq!(carried_outcome, Narrowing::Refuted);
+    assert_eq!(carried_outcome, Narrowing::Inconsistent);
     assert_eq!(fresh_outcome, carried_outcome);
     assert_eq!(decisions(&fresh), decisions(&carried));
 }

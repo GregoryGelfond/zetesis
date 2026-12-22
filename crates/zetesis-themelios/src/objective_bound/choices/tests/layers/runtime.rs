@@ -42,7 +42,7 @@ fn actual_tier_bound_refutes_two_remaining_expensive_choices() {
     let baseline = narrow(preceding.theory());
     let candidate = narrow(layered.theory());
     assert!(matches!(baseline.result, Ok(Narrowing::Fixed { .. })));
-    assert_eq!(candidate.result, Ok(Narrowing::Refuted));
+    assert_eq!(candidate.result, Ok(Narrowing::Inconsistent));
     eprintln!(
         "choice_layers preparation_work={} baseline_bound_work={} layered_bound_work={} baseline_narrow_work={} layered_narrow_work={}",
         preparation.work,
@@ -98,7 +98,7 @@ fn late_layer_preparation_refusal_keeps_the_previous_complete_owner() {
     let incumbent = Score::from_costs(vec![(1, 9), (0, 0)]).unwrap();
     assert_eq!(
         narrow(fixture::bound(&plan, &incumbent, false).theory()).result,
-        Ok(Narrowing::Refuted)
+        Ok(Narrowing::Inconsistent)
     );
 }
 

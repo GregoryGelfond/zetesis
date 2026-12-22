@@ -70,7 +70,7 @@ fn close(
         &Cancellation::default(),
         &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
     ));
-    assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
 }
 
 fn closed(theory: &Theory) -> (Narrower, PartialInterpretation, Knowledge) {
@@ -302,7 +302,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
                 &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
             ));
             let result = attempt.result?;
-            if result != Narrowing::Refuted {
+            if result != Narrowing::Inconsistent {
                 let selected = crate::test_support::stop_preference(
                     &known.preferred_atom_with_secondary_reserved(
                         region,

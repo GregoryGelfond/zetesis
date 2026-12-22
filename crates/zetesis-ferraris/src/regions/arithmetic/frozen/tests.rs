@@ -1022,7 +1022,7 @@ fn prepared_from(
             &mut meter,
         )
     };
-    assert_ne!(closed.result.unwrap(), Narrowing::Refuted);
+    assert_ne!(closed.result.unwrap(), Narrowing::Inconsistent);
     let query = ClosedQuery {
         narrower: &narrower,
         producers: Some(&producers),

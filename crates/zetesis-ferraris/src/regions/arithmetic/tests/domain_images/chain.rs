@@ -114,6 +114,6 @@ fn mandatory_images_refute_a_chain_one_value_too_short() {
     assert!(region.open().next().is_some());
     assert_eq!(
         images.narrow(&owner, &mut region).unwrap(),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }

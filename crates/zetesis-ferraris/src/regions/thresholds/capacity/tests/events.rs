@@ -47,7 +47,7 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(expected.is_undefined(7));
     let mut actual = initial;
@@ -60,7 +60,7 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(actual.is_true(7));
     assert!(

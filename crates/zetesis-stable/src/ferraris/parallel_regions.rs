@@ -2413,7 +2413,7 @@ fn requeue_deferred(
     narrowing: zetesis_algebra::partial_interpretation::Narrowing,
 ) -> Result<Option<Pending>, Incomplete> {
     if !entry.take_deferred()
-        || narrowing == zetesis_algebra::partial_interpretation::Narrowing::Refuted
+        || narrowing == zetesis_algebra::partial_interpretation::Narrowing::Inconsistent
         || shared.frontier.queue(index).is_empty()
     {
         return Ok(Some(entry));

@@ -39,7 +39,7 @@ fn distinct_query_trees_add_their_levels() {
                 region.assign(1, true);
             }
             if region.is_true(2) && region.is_true(1) {
-                Narrowing::Refuted
+                Narrowing::Inconsistent
             } else {
                 FIXED
             }

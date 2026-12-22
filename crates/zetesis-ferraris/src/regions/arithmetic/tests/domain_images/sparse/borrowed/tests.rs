@@ -93,12 +93,12 @@ fn borrowed_bounds_preserve_each_small_original_model() {
             let (actual, result) = actual.result.unwrap().unwrap();
             let (old, old_result) = old.result.unwrap().unwrap();
             assert_eq!(result, old_result);
-            if result != super::super::Narrowing::Refuted {
+            if result != super::super::Narrowing::Inconsistent {
                 assert_eq!(actual, old);
             }
             for &model in &models {
                 if contains(&input, model) {
-                    assert_ne!(result, super::super::Narrowing::Refuted);
+                    assert_ne!(result, super::super::Narrowing::Inconsistent);
                     assert!(contains(&actual, model));
                 }
             }

@@ -127,7 +127,7 @@ fn narrowing_keeps_all_arbitrary_frozen_models() {
                         if agrees(&before, tested) {
                             assert_ne!(
                                 outcome,
-                                Narrowing::Refuted,
+                                Narrowing::Inconsistent,
                                 "M={candidate}, J={tested}, bound={bound}, shape={shape}, region={code}"
                             );
                             assert!(

@@ -79,7 +79,7 @@ fn a_large_complement_gcd_retains_productive_forcing() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(region.is_true(0) && region.is_true(1));
     assert!(region.is_undefined(2) && region.is_undefined(3));
@@ -109,7 +109,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
                 &mut scratch
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert!(region.is_true(1) && region.is_true(2) && region.is_false(3));
         assert!(scratch.common.residual_suffix.capacity() >= 5);
@@ -139,7 +139,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
                 &mut scratch
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert!(region.is_true(0) && region.is_true(2));
         assert!(region.is_undefined(3) && region.is_undefined(4));

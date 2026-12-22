@@ -42,7 +42,7 @@ fn the_exclusive_endpoint_does_not_supply_a_witness() {
                 &mut NarrowingScratch::default(),
             )
             .0,
-            Narrowing::Refuted,
+            Narrowing::Inconsistent,
         );
     }
 }
@@ -72,7 +72,7 @@ fn a_decided_unit_cannot_hide_a_residual_contradiction() {
                 &mut NarrowingScratch::default(),
             )
             .0,
-            Narrowing::Refuted,
+            Narrowing::Inconsistent,
         );
     }
 }
@@ -118,7 +118,7 @@ fn grouped_unit_occurrences_do_not_supply_a_unit_witness() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted,
+        Narrowing::Inconsistent,
     );
 }
 
@@ -160,7 +160,7 @@ fn a_stopped_width_witness_preserves_closed_state_and_can_retry() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted,
+        Narrowing::Inconsistent,
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");

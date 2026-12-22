@@ -95,7 +95,7 @@ fn preserves(
     let after_models: Vec<_> = model_masks
         .iter()
         .copied()
-        .filter(|&mask| outcome != Narrowing::Refuted && compatible(after, count, mask))
+        .filter(|&mask| outcome != Narrowing::Inconsistent && compatible(after, count, mask))
         .collect();
     assert_eq!(before_models, after_models, "{context}");
 }

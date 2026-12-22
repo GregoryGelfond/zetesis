@@ -71,7 +71,7 @@ fn an_unattainable_value_with_unit_gcd_refutes() {
             &mut scratch,
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(
         scratch.common.possible_sums.capacity() > 0,
@@ -823,7 +823,7 @@ fn scratch_is_accounted_and_contains_no_sibling_authority() {
             &mut index.knowledge(),
             &mut scratch,
         );
-        assert_eq!(result.0 == Narrowing::Refuted, target == 12);
+        assert_eq!(result.0 == Narrowing::Inconsistent, target == 12);
         assert!(scratch.common.possible_sums.capacity() > 0);
         let before = scratch.retained_bytes();
         let capacity = scratch.common.possible_sums.capacity();
@@ -901,7 +901,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
         )
         .0;
         for mask in compatible {
-            assert_ne!(outcome, Narrowing::Refuted);
+            assert_ne!(outcome, Narrowing::Inconsistent);
             assert!((0..3).all(|atom| {
                 region
                     .value(atom)

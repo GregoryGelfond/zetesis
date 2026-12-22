@@ -383,5 +383,5 @@ fn frozen_atom_root_stays_false_when_its_atom_is_held() {
         )
         .result
         .unwrap();
-    assert!(matches!(result, Narrowing::Refuted));
+    assert!(matches!(result, Narrowing::Inconsistent));
 }

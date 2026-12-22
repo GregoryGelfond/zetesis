@@ -274,6 +274,13 @@ Replace each pattern `Visit::Leaf(region, state)` by
   `Step::Inconsistent`, `Step::Total` and `Step::Choose(a)`. `inspect` returns
   them in the same cases; the type keeps its name.
 
+#### `Narrowing::Refuted` is `Narrowing::Inconsistent`
+
+- The variant `Refuted` of `partial_interpretation::Narrowing`, which
+  `zetesis_ferraris` re-exports, is `Inconsistent`, and
+  `RefinementOutcome::narrowing` gives it for `RefinementOutcome::Inconsistent`.
+  `Narrowing` and its variant `Fixed` keep their names.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

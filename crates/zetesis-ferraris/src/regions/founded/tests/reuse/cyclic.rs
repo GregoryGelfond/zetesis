@@ -193,7 +193,7 @@ fn family(program: &Program, global: bool) -> BTreeSet<usize> {
         if global {
             invalidate(&mut known);
         }
-        if program.close(&mut region, &mut known, &mut scratch).0 == Narrowing::Refuted {
+        if program.close(&mut region, &mut known, &mut scratch).0 == Narrowing::Inconsistent {
             continue;
         }
         let open = region.open().next();

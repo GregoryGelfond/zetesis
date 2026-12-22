@@ -114,7 +114,7 @@ fn known_node_signs_hold_in_every_stable_completion() {
             {
                 continue;
             }
-            assert_ne!(step, Narrowing::Refuted);
+            assert_ne!(step, Narrowing::Inconsistent);
             assert!(
                 region
                     .decided()
@@ -177,7 +177,7 @@ fn a_countermodel_operand_sign_is_local_to_its_branch() {
         assert_eq!(sign(&child), (false, false));
         let (step, _) =
             crate::test_support::close(&theory, &index, &mut branch, &mut child, &mut scratch);
-        assert_ne!(step, Narrowing::Refuted);
+        assert_ne!(step, Narrowing::Inconsistent);
         assert_eq!(sign(&child), (implication_true, !implication_true));
         let candidate = crate::test_support::world(&theory, mask);
         assert!(crate::models(&theory, &candidate, limits, &cancel).unwrap());
@@ -260,7 +260,7 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         &mut ordinary,
         &mut NarrowingScratch::default(),
     );
-    assert_ne!(ordinary_step, Narrowing::Refuted);
+    assert_ne!(ordinary_step, Narrowing::Inconsistent);
     assert!(!super::super::bit(
         super::compact(&ordinary).masks.slices()[0],
         6
@@ -281,7 +281,7 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
         )
         .result
         .unwrap();
-    assert_ne!(step, Narrowing::Refuted);
+    assert_ne!(step, Narrowing::Inconsistent);
     let masks = super::compact(&known).masks.slices();
     assert!(
         super::super::bit(masks[0], 6),

@@ -142,7 +142,7 @@ impl<'a> Probe<'a> {
                 cancellation,
                 budget.meter_mut(),
             );
-            if attempt.result? == Narrowing::Refuted {
+            if attempt.result? == Narrowing::Inconsistent {
                 return Ok(true);
             }
             let Some(system) = rows else {

@@ -52,7 +52,7 @@ pub(super) fn run<Q: Quota + ?Sized>(
     statistics.completed_rounds = counts.rounds;
     statistics.applied_cuts = counts.cuts;
     let narrowed = narrowed?;
-    statistics.root_refuted = narrowed == Narrowing::Refuted;
+    statistics.root_refuted = narrowed == Narrowing::Inconsistent;
     storage.release(groups)?;
     let start = budget.work();
     let released = pairs::release(pairs, &mut storage, budget);
@@ -127,8 +127,8 @@ fn publish<Q: Quota + ?Sized>(
             drop(old);
             storage.release_record(old_payload + size_of::<PartialInterpretation>() as u128)?;
         }
-        Narrowing::Fixed { changed: false } | Narrowing::Refuted => {
-            if narrowed == Narrowing::Refuted {
+        Narrowing::Fixed { changed: false } | Narrowing::Inconsistent => {
+            if narrowed == Narrowing::Inconsistent {
                 budget.charge(1)?;
                 prepared.image_refuted = true;
             }

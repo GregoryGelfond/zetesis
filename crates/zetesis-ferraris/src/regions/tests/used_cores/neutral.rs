@@ -24,7 +24,7 @@ fn captured(ordinal: bool, negate: bool, stale: usize) -> (Vec<Deduction>, [u64;
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
     scratch.learning.current().prepare(&owner);
     let Width::Compact16(known) = &mut knowledge.width else {

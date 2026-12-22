@@ -204,7 +204,7 @@ fn refutation_accounts_its_prefix_and_absorbs_remaining_subjects() {
         (vec![Action::Unchanged], vec![Action::Refuted, Action::Fail]),
     ] {
         let observed = run(&eager, &late, RegionCounts::default());
-        assert_eq!(observed.result, Ok(Narrowing::Refuted));
+        assert_eq!(observed.result, Ok(Narrowing::Inconsistent));
         let expected = 1 + u64::from(matches!(eager[0], Action::Unchanged));
         assert_eq!(observed.counts.work, expected);
         assert_eq!(observed.search.work, expected);

@@ -219,7 +219,7 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
                 )
                 .result
                 .unwrap();
-            assert_ne!(outcome, Narrowing::Refuted, "M={outer}, J={inner}");
+            assert_ne!(outcome, Narrowing::Inconsistent, "M={outer}, J={inner}");
             for atom in 0..3 {
                 if let Some(value) = region.value(atom) {
                     assert_eq!(value, inner & (1 << atom) != 0, "M={outer}, J={inner}");

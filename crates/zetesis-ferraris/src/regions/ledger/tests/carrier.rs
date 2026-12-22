@@ -29,7 +29,7 @@ fn a_plain_original_subject_captures_no_row() {
         &mut region(&[(0, true), (2, false), (3, true), (4, false)]),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
 }

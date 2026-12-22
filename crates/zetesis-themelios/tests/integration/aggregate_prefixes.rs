@@ -26,7 +26,7 @@ fn observer(source: &str, native_guards: usize) -> Option<bool> {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     let mut observer = None;
     for (atom, value) in program.atoms().iter().enumerate() {
         if value.predicate().name() == "z" {

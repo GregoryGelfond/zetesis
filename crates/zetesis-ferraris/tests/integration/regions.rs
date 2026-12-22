@@ -109,7 +109,7 @@ fn narrowing_keeps_every_stable_model(theory: &Theory) {
             })
             .collect();
         match narrowed(theory, &mut region) {
-            Narrowing::Refuted => {
+            Narrowing::Inconsistent => {
                 assert!(inside.is_empty(), "region {code} refuted with {inside:?}");
             }
             Narrowing::Fixed { .. } => {
@@ -154,7 +154,7 @@ fn disjunctive() -> Theory {
 fn an_impossible_root_refutes_the_region() {
     let t = theory(1, vec![Node::atom(0)], vec![0]);
     let mut cut = region(&t, &[], &[0]);
-    assert!(matches!(narrowed(&t, &mut cut), Narrowing::Refuted));
+    assert!(matches!(narrowed(&t, &mut cut), Narrowing::Inconsistent));
     let mut open = region(&t, &[], &[]);
     assert!(matches!(
         narrowed(&t, &mut open),
@@ -202,7 +202,7 @@ fn a_constraint_whose_body_is_sure_refutes_the_region() {
     // With s held, p is forced and the constraint fires.
     let t = derived_head_under_a_constraint();
     let mut held = region(&t, &[2], &[]);
-    assert!(matches!(narrowed(&t, &mut held), Narrowing::Refuted));
+    assert!(matches!(narrowed(&t, &mut held), Narrowing::Inconsistent));
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn an_atom_no_producer_can_support_is_cut() {
     // p cut: q is forced by the unit disjunction, r by its sure body, and
     // the constraint :- q, r then refutes the region.
     let mut cut = region(&t, &[], &[1]);
-    assert!(matches!(narrowed(&t, &mut cut), Narrowing::Refuted));
+    assert!(matches!(narrowed(&t, &mut cut), Narrowing::Inconsistent));
 }
 
 #[test]
@@ -271,7 +271,7 @@ fn a_choice_is_supported_by_its_body_alone() {
     assert!(open.is_true(0) && open.is_undefined(1));
     let mut cut = region(&t, &[], &[0]);
     assert!(
-        matches!(narrowed(&t, &mut cut), Narrowing::Refuted),
+        matches!(narrowed(&t, &mut cut), Narrowing::Inconsistent),
         "b is a fact"
     );
 }
@@ -325,7 +325,7 @@ fn narrowing_keeps_every_stable_model_of_every_region() {
 #[test]
 fn the_leaves_of_the_region_tree_are_the_stable_models() {
     fn leaves(theory: &Theory, mut region: PartialInterpretation, found: &mut Vec<usize>) {
-        if matches!(narrowed(theory, &mut region), Narrowing::Refuted) {
+        if matches!(narrowed(theory, &mut region), Narrowing::Inconsistent) {
             return;
         }
         match region.highest_open() {
@@ -388,7 +388,7 @@ fn a_held_atom_no_producer_can_support_refutes_the_region() {
     ];
     let t = theory(4, nodes, vec![0, 5, 8, 10]);
     let mut held = region(&t, &[3], &[]);
-    assert!(matches!(narrowed(&t, &mut held), Narrowing::Refuted));
+    assert!(matches!(narrowed(&t, &mut held), Narrowing::Inconsistent));
     narrowing_keeps_every_stable_model(&t);
 }
 
@@ -518,7 +518,7 @@ fn a_clause_of_three_literals_forces_its_last_open_one() {
     ));
     assert!(one_cut.is_undefined(0) && one_cut.is_undefined(2));
     let mut all_cut = region(&t, &[], &[0, 1, 2]);
-    assert!(matches!(by_readings(&mut all_cut), Narrowing::Refuted));
+    assert!(matches!(by_readings(&mut all_cut), Narrowing::Inconsistent));
 }
 
 #[test]
@@ -544,7 +544,7 @@ fn a_node_reached_on_both_sides_of_a_chain_is_one_operand() {
         )
         .unwrap()
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     ));
     let mut a_cut = region(&t, &[], &[0]);
     assert!(matches!(
@@ -702,10 +702,10 @@ fn carried_knowledge_narrows_every_region_as_a_fresh_narrowing_does() {
                 .result
                 .unwrap();
             assert_eq!(
-                matches!(from_fresh, Narrowing::Refuted),
-                matches!(from_carried, Narrowing::Refuted)
+                matches!(from_fresh, Narrowing::Inconsistent),
+                matches!(from_carried, Narrowing::Inconsistent)
             );
-            if matches!(from_fresh, Narrowing::Refuted) {
+            if matches!(from_fresh, Narrowing::Inconsistent) {
                 continue;
             }
             for atom in 0..t.atom_count() {
@@ -824,7 +824,7 @@ fn a_same_connective_node_reached_on_both_sides_is_absorbed_once() {
         &Cancellation::default(),
     )
     .unwrap();
-    assert!(matches!(narrowing, Narrowing::Refuted));
+    assert!(matches!(narrowing, Narrowing::Inconsistent));
     // The same shape over an atom forces the atom: the root holds, so its
     // one operand does.
     let t = theory(

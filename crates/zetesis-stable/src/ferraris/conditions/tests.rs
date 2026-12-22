@@ -78,7 +78,7 @@ fn a_new_generation_discards_old_dag_knowledge() {
             None,
         )
         .unwrap(),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(entry.region.is_true(0) && entry.region.is_true(1));
 }

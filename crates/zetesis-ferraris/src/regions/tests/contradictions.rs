@@ -287,7 +287,7 @@ fn root_refutation_stops_seeding() {
     );
     let result = attempt.result.unwrap();
     let receipt = attempt.statistics;
-    assert_eq!(result, crate::Narrowing::Refuted);
+    assert_eq!(result, crate::Narrowing::Inconsistent);
     assert_eq!(receipt.work, 0);
     assert_eq!(scratch.common.nodes, [(0, false)]);
     assert_eq!(scratch.common.heads, [] as [usize; 0]);
@@ -319,7 +319,7 @@ fn decision_refutation_restores_unadvanced_seen_storage() {
         )
         .result
         .unwrap();
-    assert_eq!(result, crate::Narrowing::Refuted);
+    assert_eq!(result, crate::Narrowing::Inconsistent);
     let known = compact_mut(&mut knowledge);
     assert_eq!(&*known.seen, &[0]);
     assert!(!known.atom_sure.contains(1));

@@ -163,7 +163,7 @@ the name *tight*. The library's statement and its limits are listed under "The e
 **Closure.** The operation that extends a partial interpretation by what the program forces, up to a fixed
 point. Its result is a partial interpretation that extends the input, or *inconsistent* when it has shown
 that no answer set extends the input: the program forces an atom to be both true and false, or the body of
-a constraint is forced true. *In the code:* narrowing.
+a constraint is forced true. *In the code:* narrowing; its inconsistent result is `Narrowing::Inconsistent`.
 
 **Determining set.** A set `S` of atoms of a program such that two answer sets that agree on `S` are equal.
 **A term of this project.** For a program whose rules have at most one head atom, the atoms that occur
