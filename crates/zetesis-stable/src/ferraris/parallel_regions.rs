@@ -81,7 +81,7 @@ use std::time::{Duration, Instant};
 
 use zetesis_algebra::Meter;
 use zetesis_algebra::partial_interpretation::PartialInterpretation;
-use zetesis_algebra::walk;
+use zetesis_algebra::search;
 use zetesis_ferraris::{
     BoundLearningStatistics, ConflictLearningStatistics, Interpretation, LearningOccupancy,
     Narrower, NarrowingScratch, SupportExplanationStatistics, Theory,
@@ -2358,14 +2358,14 @@ fn step<'a>(
     let Some(entry) = requeue_deferred(shared, index, entry, narrowing)? else {
         return Ok(Stepped::Split);
     };
-    let atom = match walk::inspect(&entry, narrowing) {
-        walk::Step::Refuted => {
+    let atom = match search::inspect(&entry, narrowing) {
+        search::Step::Refuted => {
             report.regions.refuted += 1;
             Live::add(&shared.live.refuted, 1);
             workspaces.retired_knowledge = Some(entry.state);
             return Ok(Stepped::Resolved(None));
         }
-        walk::Step::Leaf => {
+        search::Step::Leaf => {
             report.regions.leaves += 1;
             Live::add(&shared.live.leaves, 1);
             return leaf(
@@ -2378,7 +2378,7 @@ fn step<'a>(
                 WalkPublication::new(shared, index, timing),
             );
         }
-        walk::Step::Split(atom) => atom,
+        search::Step::Split(atom) => atom,
     };
     budget.decide()?;
     let cut_knowledge =

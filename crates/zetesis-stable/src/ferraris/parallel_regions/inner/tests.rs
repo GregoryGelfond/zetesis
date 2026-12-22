@@ -540,7 +540,7 @@ fn a_declined_publication_leaves_the_query_to_decide_inline() {
             _: &[bool],
             _: &Interpretation,
             _: &mut InnerPreparation,
-            traversal: &mut Walk<CountermodelKnowledge>,
+            traversal: &mut Search<CountermodelKnowledge>,
         ) -> Option<()> {
             self.offered += 1;
             assert!(traversal.pending() >= 1);

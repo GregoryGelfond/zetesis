@@ -100,7 +100,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use zetesis_algebra::walk;
+use zetesis_algebra::search;
 use zetesis_ferraris::{Interpretation, Narrower, NarrowingScratch, Theory};
 
 use super::conditions::{Bound, CandidateKnowledge, Conditions};
@@ -998,16 +998,16 @@ impl<'filter> SlateFill<'_, 'filter> {
         // trigger.
         self.parts
             .visited(&mut workspace.tier, &mut workspace.scratch, budget, counts)?;
-        match walk::inspect(entry, narrowing) {
-            walk::Step::Refuted => {
+        match search::inspect(entry, narrowing) {
+            search::Step::Refuted => {
                 counts.refuted = 1;
                 return Ok(Step::Refuted);
             }
-            walk::Step::Split(atom) => {
+            search::Step::Split(atom) => {
                 budget.decide()?;
                 return Ok(Step::Split(atom));
             }
-            walk::Step::Leaf => {}
+            search::Step::Leaf => {}
         }
         if self.remaining == 0 {
             return Err(Incomplete::CandidateLimit);

@@ -6,9 +6,9 @@
 
 use std::collections::VecDeque;
 
-use zetesis_algebra::walk::frontier::{Frontier, Payload, reserve_entries};
+use zetesis_algebra::search::frontier::{Frontier, Payload, reserve_entries};
 
-pub(super) use zetesis_algebra::walk::frontier::{Attempt, Busy, Termination};
+pub(super) use zetesis_algebra::search::frontier::{Attempt, Busy, Termination};
 
 use super::conditions::CandidateKnowledge;
 use crate::Incomplete;

@@ -227,6 +227,16 @@ The other methods keep their 0.9.0 names (`len`, `is_empty`, `highest_open`,
 `decided_since`, `snapshot_decided`, `decision_words`, `retained_bytes`): their
 new names are proposed, open, or decided for a later change.
 
+#### `walk::Walk` is `search::Search`
+
+- The module `zetesis_algebra::walk` is `zetesis_algebra::search`; `Step`,
+  `inspect`, `RegionStatistics`, `Visit` and the module `frontier` move with it,
+  so `walk::frontier::Frontier` is `search::frontier::Frontier`. The field
+  `RegionSearchStatistics::frontier` of `zetesis-stable` holds the same
+  `frontier::Statistics` at its new path, and `RegionFrontierStatistics` still
+  names it.
+- `Walk` is `Search`, with the same constructors and methods.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

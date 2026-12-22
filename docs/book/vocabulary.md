@@ -97,7 +97,7 @@ pass. A representation's name alone establishes no coverage or membership law.
 | None (source lowering) | `zetesis-themelios/src/formula_anonymous_ir.rs` (`AnonymousWitnesses`), `zetesis-themelios/src/formula_conditional_unpool.rs` | Gringo-style anonymous-variable lowering, expanded to a negated witness disjunction `not (w1 ∨ … ∨ wn)` with no auxiliary rules, and conditional-literal pool unpooling. Neither is `Lifted.Project`, and the witness disjunction goes beyond `Template.negative`, which takes atom lists. |
 | `RuleFactorization` | `zetesis-themelios/src/formula_factor/plan.rs`, `zetesis-themelios/src/formula_factor.rs` | Existential body factorization; source independence and complete support are separate compiler obligations. |
 | `StreamedRegions`, `StreamedConstraints` | `zetesis-themelios/src/formula_hybrid/`, `zetesis-themelios/src/formula_fixed_constraints.rs`; `zetesis-stable/src/constraint_refutation.rs` (`ConstraintRefuter`, a refuting subject: `Algebra.refuting`) | Streamed source checks refute regions or check completed answers; they do not replace reduct membership. |
-| `Algebra.joint`, `Inside`, `Subject` | `zetesis-ferraris/src/regions.rs` (`Narrower`); `zetesis-algebra/src/region.rs` | Joint region narrowing is different from the growing support set's `Least`; neither is a relational join. |
+| `Algebra.joint`, `Inside`, `Subject` | `zetesis-ferraris/src/regions.rs` (`Narrower`); `zetesis-algebra/src/partial_interpretation.rs` | Joint region narrowing is different from the growing support set's `Least`; neither is a relational join. |
 
 ### Shared Rust execution primitives used by grounding
 
@@ -145,5 +145,5 @@ obligations.
 Atom identities are still the registry's discovery positions and term
 deduplication is still the catalog's hash index; the rest of the
 single-interner migration has not happened. Reserved algebra names (`Bind`, `Filter`, `Gate`, `Project`,
-`PartialInterpretation`, `Narrower`, `Closed`, `Walk`, `Reduction`, `Meter`, `Pool`, …) name
+`PartialInterpretation`, `Narrower`, `Closed`, `Search`, `Reduction`, `Meter`, `Pool`, …) name
 only their realizations above.

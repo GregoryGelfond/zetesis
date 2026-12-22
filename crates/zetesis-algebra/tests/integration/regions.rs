@@ -10,11 +10,11 @@ use zetesis_algebra::partial_interpretation::Entry;
 use zetesis_algebra::Stop;
 use zetesis_algebra::{
     partial_interpretation::{Narrowing, PartialInterpretation},
-    walk::{RegionStatistics, Visit, Walk},
+    search::{RegionStatistics, Search, Visit},
 };
 
 /// Every visit of a traversal, with a narrowing that never decides anything.
-fn visits(mut traversal: Walk) -> Vec<Visit> {
+fn visits(mut traversal: Search) -> Vec<Visit> {
     let mut visits = Vec::new();
     while let Some(visit) = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
@@ -383,7 +383,7 @@ fn a_split_decides_the_atom_both_ways_and_drops_the_preference() {
 
 #[test]
 fn every_leaf_is_visited_in_counter_order() {
-    let traversal = Walk::new(PartialInterpretation::new(2));
+    let traversal = Search::new(PartialInterpretation::new(2));
     let leaves: Vec<Vec<usize>> = visits(traversal)
         .iter()
         .map(|Visit::Leaf(region, ())| held(region))
@@ -396,7 +396,7 @@ fn every_leaf_is_visited_in_counter_order() {
 fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
     // Narrowing cuts atom 0 whenever atom 2 is held: the held branch then
     // has one open atom left, which is split, and no leaf holds 0 and 2.
-    let mut traversal = Walk::new(PartialInterpretation::new(3));
+    let mut traversal = Search::new(PartialInterpretation::new(3));
     let mut leaves = Vec::new();
     while let Some(Visit::Leaf(region, ())) = traversal
         .next(|entry| {
@@ -420,7 +420,7 @@ fn a_narrowing_that_decides_an_atom_keeps_splitting_below_it() {
 
 #[test]
 fn a_refuted_region_is_skipped_with_its_whole_subtree() {
-    let mut traversal = Walk::new(PartialInterpretation::new(3));
+    let mut traversal = Search::new(PartialInterpretation::new(3));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -461,7 +461,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
             Narrowing::Fixed { changed: false }
         })
     };
-    let mut traversal = Walk::new(PartialInterpretation::new(3));
+    let mut traversal = Search::new(PartialInterpretation::new(3));
     assert!(traversal.next(narrow).unwrap().is_some());
     let before = traversal.statistics();
     assert_eq!(
@@ -479,7 +479,7 @@ fn splits_since_counts_the_splits_after_its_snapshot() {
 fn a_decided_root_is_one_leaf() {
     let mut root = PartialInterpretation::new(2);
     assert!(root.assign(0, true) && root.assign(1, false));
-    let leaves: Vec<Vec<usize>> = visits(Walk::new(root))
+    let leaves: Vec<Vec<usize>> = visits(Search::new(root))
         .iter()
         .map(|Visit::Leaf(region, ())| held(region))
         .collect();
@@ -488,7 +488,7 @@ fn a_decided_root_is_one_leaf() {
 
 #[test]
 fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
-    let mut traversal = Walk::new(PartialInterpretation::new(2));
+    let mut traversal = Search::new(PartialInterpretation::new(2));
     assert_eq!(
         traversal.next(|_| Err(Stop::WorkLimit)).unwrap_err(),
         Stop::WorkLimit
@@ -502,7 +502,7 @@ fn a_stopped_narrowing_stops_the_traversal_and_keeps_the_region() {
 fn a_narrowing_may_choose_the_split_atom() {
     // Preferring atom 0 at every region visits the leaves with atom 0 as
     // the high bit of the order: empty, {1}, {0}, {0,1}.
-    let mut traversal = Walk::new(PartialInterpretation::new(2));
+    let mut traversal = Search::new(PartialInterpretation::new(2));
     let mut leaves = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -527,7 +527,7 @@ fn each_leaf_carries_the_state_of_its_own_lineage() {
     // regions on its own lineage: each narrowing adds one, so a leaf at
     // depth two has seen three regions, and siblings do not see each
     // other's count.
-    let mut traversal = Walk::with_state(PartialInterpretation::new(2), 0usize);
+    let mut traversal = Search::with_state(PartialInterpretation::new(2), 0usize);
     let mut depths = Vec::new();
     while let Some(visit) = traversal
         .next(|entry| {
@@ -547,7 +547,7 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
     // The caller narrowed the root before the traversal began: the root is
     // split without a narrowing, and every region below it is narrowed
     // once.
-    let mut traversal = Walk::with_narrowed_root(Entry::new(PartialInterpretation::new(2), ()));
+    let mut traversal = Search::with_narrowed_root(Entry::new(PartialInterpretation::new(2), ()));
     let mut narrowed = Vec::new();
     while traversal
         .next(|entry| {
@@ -576,15 +576,15 @@ fn a_traversal_from_a_narrowed_root_does_not_narrow_it_again() {
 
 #[test]
 fn held_first_reverses_an_unrestricted_traversal() {
-    let cut = visits(Walk::new(PartialInterpretation::new(4)));
-    let held = visits(Walk::new(PartialInterpretation::new(4)).with_held_first());
+    let cut = visits(Search::new(PartialInterpretation::new(4)));
+    let held = visits(Search::new(PartialInterpretation::new(4)).with_held_first());
     assert_eq!(held, cut.into_iter().rev().collect::<Vec<_>>());
 }
 
 #[test]
 fn held_first_preserves_refuted_coverage_and_lineage() {
-    fn family(held_first: bool) -> (Vec<Vec<usize>>, zetesis_algebra::walk::RegionStatistics) {
-        let mut walk = Walk::with_state(PartialInterpretation::new(4), 0_usize);
+    fn family(held_first: bool) -> (Vec<Vec<usize>>, zetesis_algebra::search::RegionStatistics) {
+        let mut walk = Search::with_state(PartialInterpretation::new(4), 0_usize);
         if held_first {
             walk = walk.with_held_first();
         }
@@ -617,17 +617,17 @@ fn held_first_preserves_refuted_coverage_and_lineage() {
 
 #[test]
 fn held_first_keeps_a_refused_region_pending() {
-    let mut walk = Walk::new(PartialInterpretation::new(3)).with_held_first();
+    let mut walk = Search::new(PartialInterpretation::new(3)).with_held_first();
     assert_eq!(walk.next(|_| Err(Stop::WorkLimit)), Err(Stop::WorkLimit));
     let after_refusal = visits(walk);
-    let complete = visits(Walk::new(PartialInterpretation::new(3)).with_held_first());
+    let complete = visits(Search::new(PartialInterpretation::new(3)).with_held_first());
     assert_eq!(after_refusal, complete);
     assert_eq!(after_refusal.len(), 8);
 }
 
 #[test]
 fn surrendered_regions_list_the_next_visit_last() {
-    let mut traversal = Walk::new(PartialInterpretation::new(2));
+    let mut traversal = Search::new(PartialInterpretation::new(2));
     let first = traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -643,7 +643,7 @@ fn surrendered_regions_list_the_next_visit_last() {
 
 #[test]
 fn a_surrendering_traversal_ends_with_its_statistics() {
-    let mut traversal = Walk::new(PartialInterpretation::new(2));
+    let mut traversal = Search::new(PartialInterpretation::new(2));
     traversal
         .next(|_| Ok::<_, Stop>(Narrowing::Fixed { changed: false }))
         .unwrap();
@@ -661,7 +661,7 @@ fn a_surrendering_traversal_ends_with_its_statistics() {
 fn surrendered_regions_cover_the_leaves_not_yet_visited() {
     // Visit two leaves, then walk each surrendered region as its own root:
     // together the leaves are the root's, each once.
-    let mut traversal = Walk::new(PartialInterpretation::new(4));
+    let mut traversal = Search::new(PartialInterpretation::new(4));
     let mut leaves = Vec::new();
     for _ in 0..2 {
         let Some(Visit::Leaf(region, ())) = traversal
@@ -673,7 +673,7 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
         leaves.push(held(&region));
     }
     for entry in traversal.surrender() {
-        for visit in visits(Walk::with_entry(entry)) {
+        for visit in visits(Search::with_entry(entry)) {
             let Visit::Leaf(region, ()) = visit;
             leaves.push(held(&region));
         }
@@ -688,7 +688,7 @@ fn surrendered_regions_cover_the_leaves_not_yet_visited() {
 
 #[test]
 fn a_stopped_narrowing_surrenders_its_region() {
-    let mut traversal = Walk::new(PartialInterpretation::new(2));
+    let mut traversal = Search::new(PartialInterpretation::new(2));
     assert_eq!(
         traversal.next(|_| Err::<Narrowing, _>(Stop::WorkLimit)),
         Err(Stop::WorkLimit)
@@ -882,7 +882,7 @@ fn region_identity_does_not_depend_on_walk_preference() {
 
 #[test]
 fn a_surrendered_entry_keeps_its_preference_on_restart() {
-    let mut original = Walk::new(PartialInterpretation::new(3));
+    let mut original = Search::new(PartialInterpretation::new(3));
     assert_eq!(
         original.next(|entry| {
             entry.prefer(0);
@@ -894,7 +894,7 @@ fn a_surrendered_entry_keeps_its_preference_on_restart() {
     assert_eq!(pending.len(), 1);
     let entry = pending.pop().unwrap();
     assert_eq!(entry.split_atom(), Some(0));
-    let resumed = visits(Walk::with_narrowed_root(entry));
+    let resumed = visits(Search::with_narrowed_root(entry));
     // The root splits on its preferred atom 0: four leaves without it, then
     // four with it.
     let holds_zero: Vec<bool> = resumed

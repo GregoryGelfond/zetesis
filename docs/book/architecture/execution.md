@@ -745,12 +745,12 @@ knowledge, whose chains are not the original's, so the score is not read there
 and the degree ranking above is unchanged. The score orders an exhaustive
 split; it is no part of narrowing, of a membership check or of any certificate.
 
-The scalar `zetesis_algebra::walk::Walk` covers candidate and proper-subset
+The scalar `zetesis_algebra::search::Search` covers candidate and proper-subset
 regions with the caller's narrowing. With several workers, `zetesis-stable`'s
 parallel regions walk the same tree: the walk begins on the calling thread,
 and the workers it then starts each own a deque of regions, from which idle
 workers steal. That schedule and the GPU candidate producers share the queue
-and termination protocol in `zetesis_algebra::walk::frontier::Frontier`.
+and termination protocol in `zetesis_algebra::search::frontier::Frontier`.
 Their original-theory and frozen-reduct narrowing remain distinct.
 
 Before a CPU region query searches subsets, an optional checked fragment can

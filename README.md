@@ -28,7 +28,7 @@ program representation and analysis. Its construction, solve and query APIs are
 available through the [zetesis Rust library](https://gregorygelfond.github.io/zetesis/book/rust/agent.html).
 
 Its [shared execution algebra](docs/book/architecture/tour.md#where-the-machine-enters)
-names the reusable operations: `PartialInterpretation` and `Walk` cover interpretations,
+names the reusable operations: `PartialInterpretation` and `Search` cover interpretations,
 `Words` supplies packed operations, `Reduction` combines values, and `Meter`
 accounts for resources. Candidate search and each candidate's frozen-reduct
 check use separate knowledge. These execution choices preserve the reduct

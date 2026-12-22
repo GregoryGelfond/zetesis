@@ -146,8 +146,8 @@ seeds.
 ## Where the machine enters
 
 `zetesis-algebra` is the dependency-free execution foundation: `partial_interpretation::PartialInterpretation`
-represents candidate regions, `walk::Walk` covers them, and `words` supplies the
-shared packed operations. The generic frontier lives under `walk::frontier`;
+represents candidate regions, `search::Search` covers them, and `words` supplies the
+shared packed operations. The generic frontier lives under `search::frontier`;
 semantic source tables live with their relations in `zetesis_core::table`.
 These primitives do not decide answer-set membership.
 

@@ -27,7 +27,7 @@ use std::sync::Arc;
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
     partial_interpretation::{Entry, Narrowing, PartialInterpretation},
-    walk::{self, Visit, Walk},
+    search::{self, Search, Visit},
 };
 use zetesis_ferraris::{
     BoundLearningStatistics, ChoiceHeads, ClosedQuery, ConflictLearningStatistics,
@@ -158,7 +158,7 @@ fn add_count(left: u64, right: u64) -> Result<u64, Incomplete> {
 }
 
 // Keep the public solver receipt name while the generic frontier owns its fields.
-pub use zetesis_algebra::walk::frontier::Statistics as RegionFrontierStatistics;
+pub use zetesis_algebra::search::frontier::Statistics as RegionFrontierStatistics;
 
 /// What the region proposer did, cumulatively: the counts of its walk over
 /// the candidate tree, and whether the theory lies in the producer
@@ -405,7 +405,7 @@ pub(crate) struct RegionSearch {
     /// Each region carries what is known about it under the theory and
     /// under each restriction, in order; a restriction added after a region
     /// was reached gets fresh knowledge when the region is next narrowed.
-    traversal: Walk<CandidateKnowledge>,
+    traversal: Search<CandidateKnowledge>,
     /// Each restriction with its own index.
     restrictions: Conditions<(Theory, Narrower)>,
     /// The worklists every narrowing of this walk reuses, with its tier of
@@ -828,7 +828,7 @@ impl RegionSearch {
         Ok(Self {
             statistics,
             parts,
-            traversal: Walk::with_state(root, CandidateKnowledge::default())
+            traversal: Search::with_state(root, CandidateKnowledge::default())
                 .with_held_first()
                 .with_recomputation(
                     super::region_frontier::KEPT_KNOWLEDGE,
@@ -1554,7 +1554,7 @@ impl<'a> ReductQuery<'a> {
             }
             full
         });
-        let mut traversal = Walk::with_state(root, CountermodelKnowledge::fresh(narrower));
+        let mut traversal = Search::with_state(root, CountermodelKnowledge::fresh(narrower));
         let mut offered = false;
         // The candidate's inner subjects: pending until the root's first
         // closure, then prepared once and read by every later narrowing. A
@@ -1666,12 +1666,12 @@ impl<'a> ReductQuery<'a> {
         }
         let counts = &mut statistics.reduct.regions;
         counts.regions += 1;
-        let atom = match walk::inspect(entry, narrowing) {
-            walk::Step::Refuted => {
+        let atom = match search::inspect(entry, narrowing) {
+            search::Step::Refuted => {
                 counts.refuted += 1;
                 return Ok(Served::Empty);
             }
-            walk::Step::Leaf => {
+            search::Step::Leaf => {
                 let region = &entry.region;
                 counts.leaves += 1;
                 if candidate.atoms().all(|atom| region.is_true(atom)) {
@@ -1683,7 +1683,7 @@ impl<'a> ReductQuery<'a> {
                 )
                 .map(Served::Countermodel);
             }
-            walk::Step::Split(atom) => atom,
+            search::Step::Split(atom) => atom,
         };
         budget.decide()?;
         Ok(Served::Split(atom))
@@ -1749,7 +1749,7 @@ pub(crate) trait Publication {
         truth: &[bool],
         candidate: &Interpretation,
         preparation: &mut InnerPreparation,
-        traversal: &mut Walk<CountermodelKnowledge>,
+        traversal: &mut Search<CountermodelKnowledge>,
     ) -> Option<Self::Receipt>;
 }
 
@@ -1768,7 +1768,7 @@ impl Publication for Inline {
         _: &[bool],
         _: &Interpretation,
         _: &mut InnerPreparation,
-        _: &mut Walk<CountermodelKnowledge>,
+        _: &mut Search<CountermodelKnowledge>,
     ) -> Option<Self::Receipt> {
         None
     }
@@ -1896,7 +1896,7 @@ fn prepare_at_root<Q: Quota>(
     // A decided root already has its one leaf. Let the existing walk either
     // exclude the candidate itself or validate a proper-subset witness; no
     // later narrowing subject can add another member to that singleton.
-    if matches!(walk::inspect(entry, closed.narrowing), walk::Step::Leaf) {
+    if matches!(search::inspect(entry, closed.narrowing), search::Step::Leaf) {
         return Ok((None, closed.narrowing));
     }
     let Working {

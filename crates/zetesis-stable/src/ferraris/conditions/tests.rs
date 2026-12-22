@@ -378,7 +378,7 @@ fn compatible_copies_reuse_the_knowledge_vector() {
 fn candidate_capacity_and_entry_policy_are_counted_once() {
     use std::collections::VecDeque;
     use std::sync::Mutex;
-    use zetesis_algebra::walk::frontier::Payload;
+    use zetesis_algebra::search::frontier::Payload;
 
     use super::super::region_frontier::{RegionFrontier, reserve_regions};
 

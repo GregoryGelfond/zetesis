@@ -292,7 +292,7 @@ subject's atomic choice roots (`ChoiceHeads`, when the subject carries them) com
 any other, then the atom for which the shortened chains weigh the most, then the
 open atom with the most parents still unknown, ties to the
 lowest; without a preference the traversal splits the highest open atom. The traversal that splits regions and
-covers the tree is `zetesis_algebra::walk::Walk`; `zetesis-stable` uses it
+covers the tree is `zetesis_algebra::search::Search`; `zetesis-stable` uses it
 with original-theory narrowing for candidate generation and frozen-reduct
 narrowing for proper-subset queries.
 
@@ -444,7 +444,7 @@ cargo test -p zetesis-ferraris --lib \
 ```
 
 The `traversal_copies_only_live_knowledge_arrays` test wraps actual
-`Walk` state clones at 64, 512 and 4,096 atoms. Each fixture leaves eight
+`Search` state clones at 64, 512 and 4,096 atoms. Each fixture leaves eight
 atoms free, visits all 256 complete candidates and compares native and selected
 counter widths. The receipt counts completed `Knowledge::clone` calls,
 initialized array representation bytes and the returned clones' nonempty
@@ -460,7 +460,7 @@ cargo test -p zetesis-ferraris --lib \
 This structural receipt excludes inline headers, region masks, shared indexes,
 measurement storage and allocator bookkeeping. It is neither an allocator-call
 trace nor a timing, RSS or memory-bus measurement. It covers the sequential
-`Walk` fixture, not application-wide clone traffic or parallel workers'
+`Search` fixture, not application-wide clone traffic or parallel workers'
 active and queued frontier. Those require separate observations; the retained
 bytes reported by a queued frontier do not include active worker state.
 

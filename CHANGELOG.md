@@ -79,8 +79,9 @@ Notable changes by release. Versions follow Semantic Versioning.
   `all_open`, `try_all_open` and `try_all_open_with`, `assign(a, true)` and
   `assign(a, false)` for `hold(a)` and `cut(a)`, and `value`, `is_true`,
   `is_false` and `is_undefined` for `decision`, `is_held`, `is_cut` and
-  `is_open`. A break decided for 0.10.0; no answer or output changes. See
-  `docs/0.10.0/api-changes.md`.
+  `is_open`; and `zetesis_algebra::walk::Walk` is
+  `zetesis_algebra::search::Search`, the module with it. A break decided for
+  0.10.0; no answer or output changes. See `docs/0.10.0/api-changes.md`.
 
 ### Fixed
 

@@ -1,4 +1,5 @@
-//! Shared entry classification and a scalar walk covering a candidate region.
+//! Shared entry classification and the search: a scalar walk covering a
+//! candidate region.
 //!
 //! A region decides some atoms in, some out, and leaves the rest open; its
 //! candidates are the sets that agree with its decisions, the `Region` of
@@ -7,7 +8,7 @@
 //! with a stack: a region is narrowed by a caller-supplied narrowing, and
 //! is then refuted, a leaf when every atom is decided, or split on the open
 //! atom its narrowing preferred or else its highest open atom. By default
-//! the cut branch is visited before the held one; [`Walk::with_held_first`]
+//! the cut branch is visited before the held one; [`Search::with_held_first`]
 //! reverses that preference. With the default branch order, no atom
 //! preference and a narrowing that defers no region, leaves follow a binary
 //! counter over the atoms with atom zero as its low bit
@@ -99,12 +100,13 @@ impl RegionStatistics {
 /// A retained-state window and the operation that sheds state beyond it.
 type Recompute<S> = (usize, fn(&mut S));
 
-/// The coverage tree of a root region, walked depth first. Each region
-/// carries the caller's state `S`, what the narrowing knows about the
-/// region; a split clones it into both children, so that a child starts
-/// from its parent's knowledge and the regions share nothing.
+/// The search, by its name of record in ruling 0020: the coverage tree of a
+/// root partial interpretation, walked depth first. Each region carries the
+/// caller's state `S`, what the narrowing knows about the region; a split
+/// clones it into both children, so that a child starts from its parent's
+/// knowledge and the regions share nothing.
 #[derive(Clone, Debug)]
-pub struct Walk<S = ()> {
+pub struct Search<S = ()> {
     /// The regions still to visit with their state, the next on top.
     regions: Vec<Entry<S>>,
     /// Visit the held child first at future splits; queued entries keep their order.
@@ -121,7 +123,7 @@ pub struct Walk<S = ()> {
     deferrals: usize,
 }
 
-impl Walk {
+impl Search {
     /// A traversal of every candidate of the root, carrying nothing.
     #[must_use]
     pub fn new(root: PartialInterpretation) -> Self {
@@ -129,7 +131,7 @@ impl Walk {
     }
 }
 
-impl<S> Walk<S> {
+impl<S> Search<S> {
     /// A traversal of every candidate of the root, carrying `state` with the
     /// root. The caller's copy operation supplies each later sibling's state.
     #[must_use]

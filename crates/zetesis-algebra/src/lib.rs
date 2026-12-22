@@ -13,7 +13,7 @@ pub mod operators;
 pub mod reduction;
 pub mod partial_interpretation;
 pub mod threads;
-pub mod walk;
+pub mod search;
 pub mod words;
 
 pub use class::{AnswerSetsSought, Class, Countermodels};

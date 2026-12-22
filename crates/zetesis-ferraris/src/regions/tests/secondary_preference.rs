@@ -8,7 +8,7 @@ use crate::{
 };
 use zetesis_algebra::{
     Cancellation, Stop,
-    walk::{Visit, Walk},
+    search::{Search, Visit},
 };
 
 #[derive(Default)]
@@ -287,7 +287,7 @@ fn secondary_preference_keeps_every_satisfying_assignment_once() {
         vec![4, 5],
     );
     let index = Narrower::new(&theory);
-    let mut walk = Walk::with_state(PartialInterpretation::new(4), index.knowledge());
+    let mut walk = Search::with_state(PartialInterpretation::new(4), index.knowledge());
     let mut actual = BTreeSet::new();
     let mut scratch = NarrowingScratch::default();
     while let Some(visit) = walk
