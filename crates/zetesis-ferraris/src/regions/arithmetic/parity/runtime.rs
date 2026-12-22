@@ -458,11 +458,7 @@ fn publish<Q: Quota + ?Sized>(
     // AND/tests4, polarity choice1, OR1 and result tag1. The caller selects
     // the assigned value1 and writes the two already checked receipt fields2.
     charge(work, 14)?;
-    let accepted = if value {
-        region.assign(atom, true)
-    } else {
-        region.assign(atom, false)
-    };
+    let accepted = region.assign(atom, value);
     assert!(
         accepted,
         "an admitted open coordinate accepts either decision"

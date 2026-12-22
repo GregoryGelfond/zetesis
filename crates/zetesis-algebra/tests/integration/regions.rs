@@ -66,11 +66,7 @@ fn open_atoms_preserve_sparse_positions() {
     let expected = [0, 63, 64, 192, 255, 256];
     let mut region = PartialInterpretation::new(atoms);
     for atom in (0..atoms).filter(|atom| !expected.contains(atom)) {
-        if atom % 2 == 0 {
-            assert!(region.assign(atom, true));
-        } else {
-            assert!(region.assign(atom, false));
-        }
+        assert!(region.assign(atom, atom % 2 == 0));
     }
     assert_eq!(region.open().collect::<Vec<_>>(), expected);
 }

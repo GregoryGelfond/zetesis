@@ -164,11 +164,7 @@ fn finish_pending(
         return true;
     }
     for atom in closure.lists.learned.drain(..) {
-        assert!(if closure.known.atom_sure.contains(atom) {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        });
+        assert!(region.assign(atom, closure.known.atom_sure.contains(atom)));
     }
     region.snapshot_decided(&mut closure.known.seen);
     assert_eq!(closure.lists.threshold_rows, [] as [usize; 0]);

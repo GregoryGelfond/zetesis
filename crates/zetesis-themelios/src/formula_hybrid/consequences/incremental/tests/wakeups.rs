@@ -182,11 +182,7 @@ fn default_polarities_retain_relevant_dependencies() {
         assert!(!changed_group(&checker, &[irrelevant], &mut Counters::default()).unwrap());
         let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let relevant = numbered(&owner, "p", 0, 1);
-        assert!(if held {
-            region.assign(relevant, true)
-        } else {
-            region.assign(relevant, false)
-        });
+        assert!(region.assign(relevant, held));
         let q = atom(&owner, "q");
         assert!(
             matches!(pass(&mut checker, &region, ConstraintRegionPass::First), ConstraintConsequence::Cut { atom, .. } if atom == q)

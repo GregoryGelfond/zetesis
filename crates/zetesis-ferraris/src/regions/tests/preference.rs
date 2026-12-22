@@ -833,11 +833,7 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
                     reached = false;
                     break;
                 }
-                assert!(if value {
-                    region.assign(atom, true)
-                } else {
-                    region.assign(atom, false)
-                });
+                assert!(region.assign(atom, value));
                 reached = close(&mut region);
             }
             if !reached {

@@ -37,11 +37,7 @@ fn processed_witnesses_preserve_word_boundaries() {
         assert_eq!(index.chains.len(), chains);
         let mut region = PartialInterpretation::new(atoms);
         for atom in 0..atoms {
-            if (atom / 2) % 2 == 0 {
-                assert!(region.assign(atom, true));
-            } else {
-                assert!(region.assign(atom, false));
-            }
+            assert!(region.assign(atom, (atom / 2) % 2 == 0));
         }
         let expected = region.clone();
         let mut knowledge = index.knowledge();

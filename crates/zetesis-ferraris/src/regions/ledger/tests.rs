@@ -151,11 +151,7 @@ fn add(ledger: &mut Ledger, conditions: &[(usize, bool)], outputs: &[(usize, boo
 fn region(decisions: &[(usize, bool)]) -> PartialInterpretation {
     let mut result = PartialInterpretation::new(5);
     for &(atom, value) in decisions {
-        assert!(if value {
-            result.assign(atom, true)
-        } else {
-            result.assign(atom, false)
-        });
+        assert!(result.assign(atom, value));
     }
     result
 }

@@ -20,11 +20,7 @@ fn disabling_default_reads_keep_completed_evidence() {
         let mut checker = completed(&owner);
         let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let q = atom(&owner, "q");
-        assert!(if held {
-            region.assign(q, true)
-        } else {
-            region.assign(q, false)
-        });
+        assert!(region.assign(q, held));
         synchronized(&mut checker, &region);
         assert_eq!(state(&checker).scans, [Scan::Clean]);
         let substitutions = checker.statistics().substitutions;

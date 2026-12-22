@@ -155,11 +155,7 @@ fn mixed_polarity_changes_produce_new_units() {
         // propagates backwards. In either direction the middle decision
         // disables one occurrence but enables another in the same rule.
         let first = numbered(&owner, "p", if held { 1 } else { 3 });
-        assert!(if held {
-            region.assign(first, true)
-        } else {
-            region.assign(first, false)
-        });
+        assert!(region.assign(first, held));
         let unit = pass(&mut checker, &region, ConstraintRegionPass::First);
         let second = numbered(&owner, "p", 2);
         assert!(match unit {

@@ -133,11 +133,7 @@ fn copy_region(
                 // Polarity choice plus the open PartialInterpretation
                 // decision's eleven units.
                 budget.charge(12)?;
-                let accepted = if value {
-                    region.assign(atom, true)
-                } else {
-                    region.assign(atom, false)
-                };
+                let accepted = region.assign(atom, value);
                 assert!(
                     accepted,
                     "the copied disjoint source masks select an open atom"

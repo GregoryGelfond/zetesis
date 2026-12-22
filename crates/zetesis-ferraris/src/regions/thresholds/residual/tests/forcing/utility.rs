@@ -94,11 +94,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
         let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
         let mut region = PartialInterpretation::new(4);
-        assert!(if held {
-            region.assign(0, true)
-        } else {
-            region.assign(0, false)
-        });
+        assert!(region.assign(0, held));
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(
@@ -124,11 +120,7 @@ fn decided_coefficients_supply_neither_utility_witness() {
         );
         let index = Narrower::new(&theory);
         let mut region = PartialInterpretation::new(5);
-        assert!(if held {
-            region.assign(1, true)
-        } else {
-            region.assign(1, false)
-        });
+        assert!(region.assign(1, held));
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(

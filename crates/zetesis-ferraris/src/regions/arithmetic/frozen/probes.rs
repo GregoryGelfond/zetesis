@@ -117,13 +117,9 @@ impl<'a> Probe<'a> {
         let consistent = budget.meter_mut().bounded(copying, || {
             self.region.clone_from(self.root);
             self.retired.clone_from(self.knowledge);
-            let consistent = decisions.iter().all(|&(atom, held)| {
-                if held {
-                    self.region.assign(atom, true)
-                } else {
-                    self.region.assign(atom, false)
-                }
-            });
+            let consistent = decisions
+                .iter()
+                .all(|&(atom, held)| self.region.assign(atom, held));
             (consistent, copying)
         })?;
         if !consistent {

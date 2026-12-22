@@ -141,11 +141,7 @@ fn condition_changes_recheck_inherited_residues() {
     for value in [false, true, false] {
         let mut child = root.clone();
         assert!(child.assign(1, false));
-        if value {
-            assert!(child.assign(0, true));
-        } else {
-            assert!(child.assign(0, false));
-        }
+        assert!(child.assign(0, value));
         let mut inherited = parent.clone();
         let mut fresh_region = child.clone();
         let inherited_result = close(&theory, &index, &mut child, &mut inherited, &mut scratch).0;

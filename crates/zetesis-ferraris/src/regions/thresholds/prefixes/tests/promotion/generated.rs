@@ -104,11 +104,7 @@ impl Case {
         let mut region = PartialInterpretation::new(6);
         for atom in 0..5 {
             if self.decisions & (1 << atom) != 0 {
-                assert!(if self.selected & (1 << atom) != 0 {
-                    region.assign(atom, true)
-                } else {
-                    region.assign(atom, false)
-                });
+                assert!(region.assign(atom, self.selected & (1 << atom) != 0));
             }
         }
         region
@@ -196,11 +192,7 @@ fn branches(
     };
     for value in [false, true] {
         let mut actual_region = region.clone();
-        assert!(if value {
-            actual_region.assign(atom, true)
-        } else {
-            actual_region.assign(atom, false)
-        });
+        assert!(actual_region.assign(atom, value));
         let mut expected_region = actual_region.clone();
         let mut actual = inherited.clone();
         let mut expected = index.knowledge();

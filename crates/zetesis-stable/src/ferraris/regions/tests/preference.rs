@@ -419,11 +419,7 @@ fn installed_split(
 ) -> Option<usize> {
     let mut region = PartialInterpretation::new(4);
     if let Some((atom, held)) = decided {
-        assert!(if held {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        });
+        assert!(region.assign(atom, held));
     }
     let mut entry = Pending::new(region, CandidateKnowledge::default());
     let result = narrow(

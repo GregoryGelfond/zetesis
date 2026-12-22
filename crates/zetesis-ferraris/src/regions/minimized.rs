@@ -155,11 +155,7 @@ impl Narrower {
             // redundant owned copy. The literal deletion algorithm is unchanged.
             for &(atom, value) in decided[..position].iter().chain(&decided[position + 1..]) {
                 work.tick()?;
-                if !(if value {
-                    trial.assign(atom, true)
-                } else {
-                    trial.assign(atom, false)
-                }) {
+                if !trial.assign(atom, value) {
                     return Err(Stop::InvalidProgram.into());
                 }
             }

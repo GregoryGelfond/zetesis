@@ -56,11 +56,7 @@ fn a_decided_unit_cannot_hide_a_residual_contradiction() {
     let index = Narrower::new(&theory);
     for value in [false, true] {
         let mut region = PartialInterpretation::new(9);
-        if value {
-            assert!(region.assign(0, true));
-        } else {
-            assert!(region.assign(0, false));
-        }
+        assert!(region.assign(0, value));
         // Mandatory closure must consume the decision before arithmetic:
         // neither 5*k nor 1+5*k can be 17. The decided unit is no witness.
         assert_eq!(
@@ -85,11 +81,7 @@ fn the_first_open_coefficient_after_a_decided_tail_can_finish() {
     let theory = interval(9, &terms, [17, 22]);
     for value in [false, true] {
         let mut region = PartialInterpretation::new(9);
-        if value {
-            assert!(region.assign(0, true));
-        } else {
-            assert!(region.assign(0, false));
-        }
+        assert!(region.assign(0, value));
         // Charge the row, the decided unit, and one open coefficient. No
         // separate tail probe precedes this same ordered term traversal.
         assert_eq!(closed_refutation_work(&theory, &mut region), 3);

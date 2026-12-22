@@ -190,11 +190,7 @@ fn compare_children<C: zetesis_algebra::Family>(
     assert!(parent.is_undefined(atom));
     for held in [false, true] {
         let mut child = parent.clone();
-        if held {
-            child.assign(atom, true);
-        } else {
-            child.assign(atom, false);
-        }
+        child.assign(atom, held);
         let mut fresh = child.clone();
         let mut known = inherited.clone();
         let mut fresh_known = index.class_knowledge::<C>();

@@ -66,13 +66,7 @@ fn region(code: usize) -> PartialInterpretation {
 
 fn agrees(region: &PartialInterpretation, mask: usize) -> bool {
     let mut probe = region.clone();
-    (0..3).all(|atom| {
-        if mask & (1 << atom) != 0 {
-            probe.assign(atom, true)
-        } else {
-            probe.assign(atom, false)
-        }
-    })
+    (0..3).all(|atom| probe.assign(atom, mask & (1 << atom) != 0))
 }
 
 #[test]

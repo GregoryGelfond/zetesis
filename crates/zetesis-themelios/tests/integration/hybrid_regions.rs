@@ -94,11 +94,7 @@ fn decided_regions_agree_with_full_model_checks() {
     for mask in 0..1_usize << count {
         let mut region = PartialInterpretation::new(count);
         for atom in 0..count {
-            assert!(if mask & (1 << atom) != 0 {
-                region.assign(atom, true)
-            } else {
-                region.assign(atom, false)
-            });
+            assert!(region.assign(atom, mask & (1 << atom) != 0));
         }
         let region = checker
             .check_region(owner.core_theory(), &region, &cancellation)

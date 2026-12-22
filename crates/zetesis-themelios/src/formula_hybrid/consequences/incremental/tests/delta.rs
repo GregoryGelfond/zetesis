@@ -353,11 +353,7 @@ fn enabling_nonpositive_occurrences_decline_anchors() {
             pass(&mut checker, &region, ConstraintRegionPass::First),
             ConstraintConsequence::NoConsequence
         );
-        assert!(if held {
-            region.assign(atom(&owner, "p"), true)
-        } else {
-            region.assign(atom(&owner, "p"), false)
-        });
+        assert!(region.assign(atom(&owner, "p"), held));
         synchronized(&mut checker, &region);
         assert_eq!(state(&checker).scans, [Scan::Full]);
     }

@@ -22,11 +22,7 @@ fn limits(core: ConflictCore) -> LearningLimits {
 fn region(atoms: usize, decisions: &[(usize, bool)]) -> PartialInterpretation {
     let mut region = PartialInterpretation::new(atoms);
     for &(atom, value) in decisions {
-        assert!(if value {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        });
+        assert!(region.assign(atom, value));
     }
     region
 }

@@ -124,11 +124,7 @@ fn default_negated_dependencies_wake_across_closures() {
         let mut checker = completed(&owner);
         let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let q = atom(&owner, "q");
-        assert!(if hold_q {
-            region.assign(q, true)
-        } else {
-            region.assign(q, false)
-        });
+        assert!(region.assign(q, hold_q));
         let consequence = pass(&mut checker, &region, ConstraintRegionPass::First);
         let ConstraintConsequence::Hold { atom: selected, .. } = consequence else {
             panic!("expected hold");

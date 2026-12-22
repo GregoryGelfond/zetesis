@@ -1308,11 +1308,7 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
     let mut region = PartialInterpretation::new(candidate.theory().atom_count());
     for atom in 0..candidate.theory().atom_count() {
         budget.tick()?;
-        if candidate.contains(atom) {
-            region.assign(atom, true);
-        } else {
-            region.assign(atom, false);
-        }
+        region.assign(atom, candidate.contains(atom));
     }
     for (theory, narrower) in restrictions.iter() {
         let mut knowledge = narrower.knowledge();

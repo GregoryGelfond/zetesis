@@ -252,11 +252,7 @@ fn packed_full_core_keeps_signed_literal_identity() {
     let mut ledger = Ledger::default();
     let mut region = crate::PartialInterpretation::new(130);
     for (atom, value) in [(0, true), (63, false), (64, true), (129, false)] {
-        assert!(if value {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        });
+        assert!(region.assign(atom, value));
     }
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {

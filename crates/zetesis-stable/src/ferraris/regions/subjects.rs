@@ -293,11 +293,7 @@ fn streamed<Q: Quota>(
         checked.add(delta)?;
         context.budget.cancellation.poll()?;
         context.budget.tick()?;
-        let applied = if held {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        };
+        let applied = region.assign(atom, held);
         if !applied {
             return Err(Incomplete::InvalidRegionConsequence);
         }

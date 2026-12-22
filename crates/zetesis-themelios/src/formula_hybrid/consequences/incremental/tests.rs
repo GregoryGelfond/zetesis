@@ -144,11 +144,7 @@ fn completed_rules_wake_on_each_default_polarity() {
         assert_eq!(state(&checker).scans[0], Scan::Clean);
         assert!(region.assign(r, true));
         let q = atom(&owner, "q");
-        assert!(if held {
-            region.assign(q, true)
-        } else {
-            region.assign(q, false)
-        });
+        assert!(region.assign(q, held));
         let p = atom(&owner, "p");
         assert!(
             matches!(pass(&mut checker, &region, ConstraintRegionPass::Continue), ConstraintConsequence::Cut { atom, .. } if atom == p)

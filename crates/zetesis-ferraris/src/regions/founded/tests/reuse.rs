@@ -192,11 +192,7 @@ fn recycled_siblings_receive_only_parent_authority() {
     let mut recycled = knowledge.clone();
     for held in [true, false, true] {
         let mut child = parent.clone();
-        if held {
-            child.assign(2, true);
-        } else {
-            child.assign(2, false);
-        }
+        child.assign(2, held);
         recycled.clone_from(&knowledge);
         let before = scratch.common.founded.passes;
         program.close(&mut child, &mut recycled, &mut scratch);

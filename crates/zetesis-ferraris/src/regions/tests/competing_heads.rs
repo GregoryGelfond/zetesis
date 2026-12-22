@@ -179,11 +179,7 @@ fn single_head_guard_preserves_inherited_children() {
     for held in [false, true] {
         let mut child = parent.region.clone();
         assert!(child.is_undefined(1));
-        assert!(if held {
-            child.assign(1, true)
-        } else {
-            child.assign(1, false)
-        });
+        assert!(child.assign(1, held));
         same(
             &narrow(
                 &theory,

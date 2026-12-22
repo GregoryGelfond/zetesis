@@ -435,13 +435,7 @@ mod tests {
                         for mask in 0_usize..8 {
                             let agrees = |region: &PartialInterpretation| {
                                 let mut probe = region.clone();
-                                (0..3).all(|atom| {
-                                    if mask & (1 << atom) != 0 {
-                                        probe.assign(atom, true)
-                                    } else {
-                                        probe.assign(atom, false)
-                                    }
-                                })
+                                (0..3).all(|atom| probe.assign(atom, mask & (1 << atom) != 0))
                             };
                             if !agrees(&before) {
                                 continue;

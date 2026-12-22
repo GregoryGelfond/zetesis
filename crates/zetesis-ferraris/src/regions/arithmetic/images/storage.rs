@@ -51,11 +51,7 @@ fn copy_decisions<Q: Quota + ?Sized>(
             &mut |(budget, _), work| budget.charge(work),
             &mut |(budget, region), atom| {
                 budget.charge(12)?;
-                let applied = if value {
-                    region.assign(atom, true)
-                } else {
-                    region.assign(atom, false)
-                };
+                let applied = region.assign(atom, value);
                 assert!(applied, "a copied disjoint decision selects an open atom");
                 Ok(())
             },

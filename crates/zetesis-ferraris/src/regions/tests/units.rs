@@ -729,11 +729,7 @@ fn inherited<C: super::super::ReadingClass>(
     for wide in [false, true] {
         let mut parent = PartialInterpretation::new(3);
         let disjunction = index.chains[0].disjunction;
-        assert!(if first {
-            parent.assign(2, true)
-        } else {
-            parent.assign(2, false)
-        });
+        assert!(parent.assign(2, first));
         let fresh = fresh();
         let fresh = if wide { native(&fresh) } else { fresh };
         let mut knowledge = fresh.clone();

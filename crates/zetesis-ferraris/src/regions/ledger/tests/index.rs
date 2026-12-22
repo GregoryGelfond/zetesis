@@ -161,11 +161,7 @@ fn close_carrier(
 fn region_of(program: &Program, decisions: &[(usize, bool)]) -> PartialInterpretation {
     let mut region = PartialInterpretation::new(program.theory.atom_count());
     for &(atom, value) in decisions {
-        assert!(if value {
-            region.assign(atom, true)
-        } else {
-            region.assign(atom, false)
-        });
+        assert!(region.assign(atom, value));
     }
     region
 }

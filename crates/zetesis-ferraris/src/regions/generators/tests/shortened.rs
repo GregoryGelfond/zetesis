@@ -121,11 +121,7 @@ impl Walked {
     /// [`Self::decide`], or nothing when the atom is already decided or the
     /// decision refutes the region.
     fn try_decide(mut self, atom: usize, held: bool) -> Option<Self> {
-        let decided = if held {
-            self.region.assign(atom, true)
-        } else {
-            self.region.assign(atom, false)
-        };
+        let decided = self.region.assign(atom, held);
         (decided && self.close()).then_some(self)
     }
 

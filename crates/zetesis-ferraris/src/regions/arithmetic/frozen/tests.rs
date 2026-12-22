@@ -1161,11 +1161,7 @@ fn the_rows_decide_consistency_under_the_regions_decisions() {
         let mut region = closed.clone();
         assert!(region.assign(valid, false));
         for &(atom, held) in &decisions {
-            assert!(if held {
-                region.assign(atom, true)
-            } else {
-                region.assign(atom, false)
-            });
+            assert!(region.assign(atom, held));
         }
         assert_eq!(
             system.consistent_in_reserved(&region, &mut meter).unwrap(),

@@ -699,11 +699,7 @@ fn seed_root<Q: Quota + ?Sized>(
         budget.charge(1)?;
         let hold = unit.value;
         budget.charge(11)?;
-        let applied = if hold {
-            root.assign(unit.atom, true)
-        } else {
-            root.assign(unit.atom, false)
-        };
+        let applied = root.assign(unit.atom, hold);
         assert!(applied, "units name distinct admitted atoms");
     }
     budget.charge(1)?;

@@ -39,11 +39,7 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
         let mut scratch = NarrowingScratch::default();
         // One absorbing leaf settles every shared prefix before the next
         // decision. The retained knowledge has already propagated that truth.
-        assert!(if disjunction {
-            region.assign(0, true)
-        } else {
-            region.assign(0, false)
-        });
+        assert!(region.assign(0, disjunction));
         let close = |region: &mut PartialInterpretation,
                      known: &mut crate::Knowledge,
                      scratch: &mut NarrowingScratch| {

@@ -88,11 +88,7 @@ fn witness_orders<C: super::super::ReadingClass>(
                 let mut neutral = 0;
                 for (position, atom) in order.into_iter().enumerate() {
                     let value = values & (1 << atom) != 0;
-                    assert!(if value {
-                        region.assign(atom, true)
-                    } else {
-                        region.assign(atom, false)
-                    });
+                    assert!(region.assign(atom, value));
                     if !witnessed {
                         if value == disjunction {
                             witnessed = true;

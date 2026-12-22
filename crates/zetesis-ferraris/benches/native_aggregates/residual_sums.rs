@@ -66,11 +66,7 @@ impl Fixture {
         let knowledge = index.knowledge();
         let mut region = PartialInterpretation::new(atoms);
         if let Some(value) = first {
-            if value {
-                assert!(region.assign(0, true));
-            } else {
-                assert!(region.assign(0, false));
-            }
+            assert!(region.assign(0, value));
         }
         Self {
             name,

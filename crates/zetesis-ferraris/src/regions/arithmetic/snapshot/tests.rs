@@ -291,11 +291,7 @@ fn bad_lineage_stops_at_its_first_missing_word() {
         (false, 128, 22),
     ] {
         let mut prior = PartialInterpretation::new(129);
-        assert!(if held {
-            prior.assign(atom, true)
-        } else {
-            prior.assign(atom, false)
-        });
+        assert!(prior.assign(atom, held));
         let snapshot = saved(&prior);
         let current = PartialInterpretation::new(129);
         for limit in 0..=needed {
