@@ -82,7 +82,7 @@ impl Program {
             }
             let open = region.open().next();
             if let Some(atom) = open {
-                let (cut, held) = region.split(atom);
+                let (cut, held) = region.choose(atom);
                 pending.push((cut, knowledge.clone()));
                 pending.push((held, knowledge));
             } else {

@@ -300,7 +300,7 @@ Carried knowledge requires the same narrower, theory, producer set and frozen
 truth, and a region contained in the ancestor for which that knowledge was
 closed. These preconditions are not checked; sibling or foreign knowledge
 cannot be reused. The packed `PartialInterpretation` API replaces the old `decisions()`
-history with `decided()`'s ascending `(atom, value)` pairs, and `split` consumes
+history with `decided()`'s ascending `(atom, value)` pairs, and `choose` consumes
 its parent. `snapshot_decided` copies only the available destination prefix;
 the narrower supplies all `region.len().div_ceil(64)` words.
 

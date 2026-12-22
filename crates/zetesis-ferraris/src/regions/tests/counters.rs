@@ -219,7 +219,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     }
     let atom = entry.split_atom().unwrap();
     let parent_region = entry.region;
-    let (mut child_region, _) = parent_region.split(atom);
+    let (mut child_region, _) = parent_region.choose(atom);
     narrower
         .narrow_known(
             crate::OriginalSubject::new(&theory, None),

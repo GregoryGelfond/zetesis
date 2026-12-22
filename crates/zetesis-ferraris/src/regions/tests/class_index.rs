@@ -170,7 +170,7 @@ fn a_countermodel_operand_sign_is_local_to_its_branch() {
     let witness = crate::test_support::world(&theory, 0);
     let limits = crate::Limits::default();
     let cancel = Cancellation::default();
-    let (cut, held) = region.split(1);
+    let (cut, held) = region.choose(1);
     let mut child = parent.clone();
     for (mut branch, mask, implication_true) in [(cut, 1, true), (held, 3, false)] {
         child.clone_from(&parent);

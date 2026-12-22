@@ -336,7 +336,7 @@ fn propagated_with_context<C: super::ReadingClass>(
         close(&mut region, &mut knowledge),
         crate::Narrowing::Fixed { changed: false }
     );
-    let (mut child, _) = region.split(63);
+    let (mut child, _) = region.choose(63);
     assert_eq!(
         close(&mut child, &mut knowledge),
         crate::Narrowing::Fixed { changed: true }

@@ -352,7 +352,7 @@ fn the_leaves_of_the_region_tree_are_the_stable_models() {
                 }
             }
             Some(atom) => {
-                let (cut, held) = region.split(atom);
+                let (cut, held) = region.choose(atom);
                 leaves(theory, cut, found);
                 leaves(theory, held, found);
             }
@@ -714,7 +714,7 @@ fn carried_knowledge_narrows_every_region_as_a_fresh_narrowing_does() {
             match carried.highest_open() {
                 None => leaves += 1,
                 Some(atom) => {
-                    let (cut, held) = carried.split(atom);
+                    let (cut, held) = carried.choose(atom);
                     stack.push((held, knowledge.clone()));
                     stack.push((cut, knowledge));
                 }

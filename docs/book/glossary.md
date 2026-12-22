@@ -92,7 +92,9 @@ interpretation is denoted by one total partial interpretation.
 states true or false, the first states the same (the order of VGRS 1991, which they call the natural
 ordering, inclusion). The name *extends* for this order is **a term of this project**.
 
-**Refinement.** A proper extension. **A term of this project.**
+**Refinement.** A proper extension. **A term of this project.** *In the code:*
+`PartialInterpretation::choose(a)` gives the two refinements in which the undefined atom `a` is false and
+true.
 
 **Partial model.** A partial interpretation that can be extended to a total model of the program (VGRS 1991,
 Definition 2.6). The solver's partial interpretations carry no such guarantee, and are not called partial

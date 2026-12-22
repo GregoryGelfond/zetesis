@@ -349,12 +349,14 @@ impl PartialInterpretation {
     pub fn decision_words(&self) -> (&[u64], &[u64]) {
         (&self.held, &self.cut)
     }
-    /// The two regions an open atom splits this one into: cut, then held.
+    /// The two refinements that a choice of the undefined `atom` gives, by the
+    /// name of record of ruling 0020: the atom false, then the atom true (the
+    /// region split into its cut and held children).
     ///
     /// # Panics
     /// Panics unless `atom` is one of the region's open atoms.
     #[must_use]
-    pub fn split(mut self, atom: usize) -> (Self, Self) {
+    pub fn choose(mut self, atom: usize) -> (Self, Self) {
         // A region is split on one of its OPEN atoms: an out-of-range or
         // already-decided atom fails fast, since deciding it would either touch
         // a non-atom bit or leave a narrowing's knowledge out of step with the
@@ -468,7 +470,7 @@ impl<S> Pending<S> {
     /// Panics unless `atom` is one of the region's open atoms.
     #[must_use]
     pub fn split_with(self, atom: usize, states: impl FnOnce(S) -> (S, S)) -> (Self, Self) {
-        let (cut, held) = self.region.split(atom);
+        let (cut, held) = self.region.choose(atom);
         let (cut_state, held_state) = states(self.state);
         (Self::new(cut, cut_state), Self::new(held, held_state))
     }

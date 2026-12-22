@@ -111,7 +111,7 @@ fn children_match_fresh(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, knowledge) = closed_parent(theory, &narrower, frozen);
     let parent_decisions = decisions(&parent);
-    let (cut, held) = parent.split(63);
+    let (cut, held) = parent.choose(63);
     for (mut carried, value) in [(cut, false), (held, true)] {
         // Both paths use the same narrower, producer choice and frozen mask.
         // Carried knowledge comes only from this child's closed ancestor.
@@ -151,7 +151,7 @@ fn children_match_fresh(theory: &Theory, frozen: Option<&[bool]>) {
 fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut child, _) = parent.split(63);
+    let (mut child, _) = parent.choose(63);
     let (outcome, _) = narrow(
         theory,
         &narrower,
@@ -181,7 +181,7 @@ fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
 fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut carried, _) = parent.split(63);
+    let (mut carried, _) = parent.choose(63);
     assert!(carried.assign(129, false));
     let mut fresh = carried.clone();
     let carried_outcome = narrow(
@@ -210,7 +210,7 @@ fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
 fn zero_work_refuses_both_paths(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut carried, _) = parent.split(63);
+    let (mut carried, _) = parent.choose(63);
     let before = carried.clone();
     let mut fresh = carried.clone();
     let carried_result = narrow(

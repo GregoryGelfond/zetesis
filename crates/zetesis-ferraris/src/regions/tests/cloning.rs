@@ -122,7 +122,7 @@ fn reused_siblings_start_from_the_same_parent() {
     let mut parent = narrower.knowledge();
     let mut region = PartialInterpretation::new(theory.atom_count());
     narrow(&theory, &narrower, &mut region, &mut parent, u64::MAX).unwrap();
-    let (cut, held) = region.split(0);
+    let (cut, held) = region.choose(0);
     let saved_parent = parent.clone();
     let mut retired = refuted(&theory, &narrower);
     for mut child in [cut, held] {

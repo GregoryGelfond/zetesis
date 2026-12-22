@@ -198,7 +198,7 @@ fn family(program: &Program, global: bool) -> BTreeSet<usize> {
         }
         let open = region.open().next();
         if let Some(atom) = open {
-            let (cut, held) = region.split(atom);
+            let (cut, held) = region.choose(atom);
             pending.push((cut, known.clone()));
             pending.push((held, known));
         } else {

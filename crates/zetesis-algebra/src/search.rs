@@ -304,7 +304,7 @@ impl<S> Search<S> {
             |(), entry| narrow(entry),
             |(), pending, additional| reserve(pending, additional),
             |(), entry, atom, held_first| {
-                // Preserve the original order: PartialInterpretation::split allocates its
+                // Preserve the original order: PartialInterpretation::choose allocates its
                 // masks before the caller's Clone implementation is invoked.
                 Ok(entry.split_with(atom, |state| {
                     if held_first {

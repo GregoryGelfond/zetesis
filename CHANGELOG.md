@@ -81,7 +81,7 @@ Notable changes by release. Versions follow Semantic Versioning.
     for `all_open`, `try_all_open` and `try_all_open_with`, `assign(a, true)`
     and `assign(a, false)` for `hold(a)` and `cut(a)`, and `value`,
     `is_true`, `is_false` and `is_undefined` for `decision`, `is_held`,
-    `is_cut` and `is_open`.
+    `is_cut` and `is_open`, and `choose` for `split`.
   - `zetesis_algebra::walk::Walk` is `zetesis_algebra::search::Search`, the
     module with it.
   - `Visit`, an enum of one variant, is the struct `search::Candidate` of the

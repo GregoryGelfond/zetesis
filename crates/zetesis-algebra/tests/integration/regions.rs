@@ -174,7 +174,7 @@ fn a_region_reports_its_decisions_with_values_ascending() {
         region.decided().collect::<Vec<_>>(),
         vec![(0, false), (2, true)]
     );
-    let (cut, held) = region.split(1);
+    let (cut, held) = region.choose(1);
     assert_eq!(
         cut.decided().collect::<Vec<_>>(),
         vec![(0, false), (1, false), (2, true)]
@@ -227,7 +227,7 @@ fn decision_words_represent_the_exact_region() {
 #[test]
 fn a_split_partitions_a_region_on_one_atom_cut_first() {
     let region = PartialInterpretation::new(2);
-    let (cut, held) = region.split(1);
+    let (cut, held) = region.choose(1);
     assert!(cut.is_false(1) && cut.is_undefined(0));
     assert!(held.is_true(1) && held.is_undefined(0));
 }
@@ -239,7 +239,7 @@ fn splitting_an_already_decided_atom_fails_fast() {
     // step with the region, so it fails fast rather than desynchronising silently.
     let mut region = PartialInterpretation::new(4);
     assert!(region.assign(2, true));
-    let _ = region.split(2);
+    let _ = region.choose(2);
 }
 
 #[test]
@@ -248,7 +248,7 @@ fn splitting_an_out_of_range_atom_fails_fast() {
     // Atom 100 is beyond the 65-atom universe but inside the top word; it must
     // fail fast rather than set a phantom tail bit.
     let region = PartialInterpretation::new(65);
-    let _ = region.split(100);
+    let _ = region.choose(100);
 }
 
 #[test]

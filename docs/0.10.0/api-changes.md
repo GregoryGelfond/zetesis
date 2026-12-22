@@ -222,9 +222,11 @@ old name by the new one.
   when the atom has the opposite value or is out of range.
 - The queries `decision`, `is_held`, `is_cut` and `is_open` are `value`,
   `is_true`, `is_false` and `is_undefined`.
+- `split(a)` is `choose(a)`: it gives the same two refinements, the atom
+  false and then true, and panics as before unless the atom is undefined.
 
 The other methods keep their 0.9.0 names (`len`, `is_empty`, `highest_open`,
-`held`, `open`, `decided`, `split`, `mask_words`, `open_word`, `open_in`,
+`held`, `open`, `decided`, `mask_words`, `open_word`, `open_in`,
 `decided_since`, `snapshot_decided`, `decision_words`, `retained_bytes`): their
 new names are proposed, open, or decided for a later change.
 
