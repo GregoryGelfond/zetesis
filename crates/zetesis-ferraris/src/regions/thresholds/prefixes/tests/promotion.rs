@@ -144,7 +144,7 @@ fn finish_pending(
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small prefix fixture uses compact counters");
     };
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,

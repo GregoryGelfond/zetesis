@@ -8,7 +8,7 @@
 #![forbid(unsafe_code)]
 
 mod cancellation;
-pub mod class;
+pub mod family;
 pub mod operators;
 pub mod reduction;
 pub mod partial_interpretation;
@@ -16,7 +16,7 @@ pub mod threads;
 pub mod search;
 pub mod words;
 
-pub use class::{AnswerSetsSought, Class, Countermodels};
+pub use family::{AnswerSets, Counterexamples, Family};
 
 pub use cancellation::{
     Cancellation, CancellationPoll, CancellationRun, CancellationSlot, CancellationSlotError,

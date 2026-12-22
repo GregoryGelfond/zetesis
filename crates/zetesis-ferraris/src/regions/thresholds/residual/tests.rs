@@ -102,7 +102,7 @@ fn completed_residue_reuses_its_last_interval_check() {
     // equal gcd operands need no Euclidean remainder step. Rechecking that
     // final progression would exhaust this allowance rather than refute.
     let mut work = Meter::local(10);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),
@@ -176,7 +176,7 @@ fn gcd_one_does_not_claim_attainability() {
     known.thresholds[0].lower = 18;
     known.thresholds[0].upper = Some(19);
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut crate::regions::CommonScratch::default(),
@@ -414,7 +414,7 @@ fn closed_refutation_work(theory: &Theory, region: &mut PartialInterpretation) -
         panic!("the small residual fixture uses compact counters");
     };
     let mut work = Meter::local(u64::MAX);
-    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),

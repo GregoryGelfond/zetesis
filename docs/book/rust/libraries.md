@@ -175,15 +175,15 @@ caller. None of these value operations proves membership, coverage or optimality
 
 ### Candidate and countermodel knowledge
 
-`Narrower::knowledge()` constructs `Knowledge<AnswerSetsSought>` for original
+`Narrower::knowledge()` constructs `Knowledge<AnswerSets>` for original
 formula narrowing, restrictions and objective bounds.
-`Narrower::frozen_knowledge()` constructs `Knowledge<Countermodels>` for a
+`Narrower::frozen_knowledge()` constructs `Knowledge<Counterexamples>` for a
 candidate's frozen reduct. The markers are sealed types from `zetesis_algebra`;
 the two knowledge types cannot be substituted for one another.
 
 Direct callers of frozen narrowing must use `frozen_knowledge()` and explicitly
-name `Knowledge<Countermodels>` wherever they store its result. The default
-`Knowledge` parameter remains `AnswerSetsSought`. Each value still belongs to
+name `Knowledge<Counterexamples>` wherever they store its result. The default
+`Knowledge` parameter remains `AnswerSets`. Each value still belongs to
 the narrower that constructed it; the class marker does not authenticate that
 runtime owner. `NarrowingScratch` retains its worker-owned allocations, while
 frozen execution borrows only the common scratch and cannot read learned rows.

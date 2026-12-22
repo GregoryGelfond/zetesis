@@ -1,6 +1,6 @@
 //! Packed storage preserves the closure's logical tails and stopping boundary.
 
-use zetesis_algebra::{Cancellation, Class, Stop};
+use zetesis_algebra::{Cancellation, Family, Stop};
 
 use crate::{
     AdmissionLimits, FormulaParts, FrozenSubject, Knowledge, Narrower, NarrowingScratch, Node,
@@ -71,7 +71,7 @@ fn processed_witnesses_preserve_word_boundaries() {
     }
 }
 
-fn assert_mask_padding<C: Class>(
+fn assert_mask_padding<C: Family>(
     theory: &Theory,
     index: &Narrower,
     source: &Knowledge<C>,

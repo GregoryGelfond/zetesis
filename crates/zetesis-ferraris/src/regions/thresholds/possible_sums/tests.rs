@@ -238,7 +238,7 @@ fn a_witness_publishes_no_knowledge() {
     let masks = known.masks.slices().map(<[u64]>::to_vec);
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
@@ -756,7 +756,7 @@ fn representation_ineligibility_has_no_work_or_storage() {
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(0);
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
@@ -1039,7 +1039,7 @@ fn logged_possible_sum_hook_retains_both_interval_reasons() {
         log
     };
     {
-        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought, _> {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets, _> {
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,

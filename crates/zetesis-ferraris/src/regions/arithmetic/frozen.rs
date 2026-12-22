@@ -25,7 +25,7 @@ mod tests;
 use std::mem::size_of;
 
 use zetesis_algebra::words::Words;
-use zetesis_algebra::{Cancellation, Countermodels, Failure, Meter, Quota, Refusal, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Failure, Meter, Quota, Refusal, Stop};
 
 use super::{
     CardinalityStatistics, CardinalitySystem, ParityStatistics, ParitySystem, PreparationError,
@@ -57,7 +57,7 @@ pub struct ClosedQuery<'a> {
     /// The query root, closed by the frozen narrowing.
     pub region: &'a PartialInterpretation,
     /// The closed root's knowledge.
-    pub knowledge: &'a Knowledge<Countermodels>,
+    pub knowledge: &'a Knowledge<Counterexamples>,
     /// What the root's first closure charged: with one pass over the index,
     /// what one probe is leased, since a probe narrows that closed root again
     /// with a few more decisions.

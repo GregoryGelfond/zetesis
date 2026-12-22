@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use zetesis_algebra::{AnswerSetsSought, Countermodels, Failure, Meter};
+use zetesis_algebra::{AnswerSets, Counterexamples, Failure, Meter};
 use zetesis_ferraris::{
     ArithmeticAttempt, CardinalitySystem, FrozenPreparation, FrozenSubject, LearningOwner,
     Narrower, NarrowingScratch, OriginalSubject, ParitySystem, RootPreparation, Theory,
@@ -73,7 +73,7 @@ pub(super) enum CandidateSubject<'theory, 'check, 'factory, 'state> {
     },
 }
 
-impl RefinementOperator<AnswerSetsSought> for CandidateSubject<'_, '_, '_, '_> {
+impl RefinementOperator<AnswerSets> for CandidateSubject<'_, '_, '_, '_> {
     type Knowledge = CandidateKnowledge;
 
     fn narrow<Q: Quota>(
@@ -327,7 +327,7 @@ pub(super) enum CountermodelSubject<'a> {
     Cardinality(&'a CardinalitySystem),
 }
 
-impl RefinementOperator<Countermodels> for CountermodelSubject<'_> {
+impl RefinementOperator<Counterexamples> for CountermodelSubject<'_> {
     type Knowledge = CountermodelKnowledge;
 
     fn narrow<Q: Quota>(

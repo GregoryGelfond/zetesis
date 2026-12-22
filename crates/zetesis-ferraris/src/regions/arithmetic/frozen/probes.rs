@@ -5,7 +5,7 @@
 
 use zetesis_algebra::partial_interpretation::RefinementOutcome;
 use zetesis_algebra::words::Words;
-use zetesis_algebra::{Cancellation, Countermodels, Quota};
+use zetesis_algebra::{Cancellation, Counterexamples, Quota};
 
 use super::super::{
     ParitySystem,
@@ -46,9 +46,9 @@ pub(super) struct Probe<'a> {
     narrower: &'a Narrower,
     subject: FrozenSubject<'a>,
     root: &'a PartialInterpretation,
-    knowledge: &'a Knowledge<Countermodels>,
+    knowledge: &'a Knowledge<Counterexamples>,
     region: PartialInterpretation,
-    retired: Knowledge<Countermodels>,
+    retired: Knowledge<Counterexamples>,
 }
 
 impl<'a> Probe<'a> {
@@ -56,7 +56,7 @@ impl<'a> Probe<'a> {
         narrower: &'a Narrower,
         subject: FrozenSubject<'a>,
         root: &'a PartialInterpretation,
-        knowledge: &'a Knowledge<Countermodels>,
+        knowledge: &'a Knowledge<Counterexamples>,
     ) -> Self {
         Self {
             narrower,
@@ -77,11 +77,11 @@ impl<'a> Probe<'a> {
     /// handles. The copied region and knowledge have fixed-size payloads.
     pub(super) fn copy_bytes(
         root: &PartialInterpretation,
-        knowledge: &Knowledge<Countermodels>,
+        knowledge: &Knowledge<Counterexamples>,
     ) -> u128 {
         (size_of::<Self>()
             - size_of::<PartialInterpretation>()
-            - size_of::<Knowledge<Countermodels>>()) as u128
+            - size_of::<Knowledge<Counterexamples>>()) as u128
             + root.retained_bytes()
             + knowledge.retained_bytes()
     }

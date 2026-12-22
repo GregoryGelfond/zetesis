@@ -1,7 +1,7 @@
 mod promotion_tests;
 mod storage_tests;
 
-use zetesis_algebra::{Cancellation, Countermodels, Failure, Meter, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Failure, Meter, Stop};
 
 use super::super::budget::Budget;
 use super::super::source::{MAX_SUPPORT, Support};
@@ -208,7 +208,7 @@ impl Saturation {
     }
 
     /// The query root closed by the frozen narrowing, with its knowledge.
-    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Countermodels>) {
+    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Counterexamples>) {
         let narrower = Narrower::new(&self.theory);
         let mut root = self.query_root();
         let mut knowledge = narrower.frozen_knowledge();

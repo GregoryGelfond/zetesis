@@ -5,7 +5,7 @@
 use super::*;
 use crate::ferraris::conditions::CountermodelKnowledge;
 use crate::ferraris::regions::arithmetic_counts::ArithmeticCounts;
-use zetesis_algebra::Countermodels;
+use zetesis_algebra::Counterexamples;
 use zetesis_ferraris::{
     ClosedQuery, EvaluationLimits, EvaluationWorkspace, FormulaParts, FrozenPreparation,
     FrozenPreparationLimits, FrozenSubject, Knowledge, Narrower, OperandSpan, RegionLimits,
@@ -137,7 +137,7 @@ impl Saturation {
     }
 
     /// The query root closed by the frozen narrowing, with its knowledge.
-    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Countermodels>) {
+    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Counterexamples>) {
         let narrower = Narrower::new(&self.theory);
         let mut root = PartialInterpretation::new(self.theory.atom_count());
         let mut knowledge = narrower.frozen_knowledge();
@@ -166,7 +166,7 @@ impl Saturation {
         &self,
         narrower: &Narrower,
         root: &PartialInterpretation,
-        knowledge: &Knowledge<Countermodels>,
+        knowledge: &Knowledge<Counterexamples>,
     ) -> FrozenPreparation {
         let producers = producers(
             &self.theory,

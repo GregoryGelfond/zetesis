@@ -3,7 +3,7 @@ use std::mem::size_of;
 use super::{Counters, Knowledge, Known, KnownMut, Width};
 
 /// The compact-width closure state the test theories' knowledge uses.
-fn compact<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &Known<u16> {
+fn compact<C: zetesis_algebra::Family>(knowledge: &Knowledge<C>) -> &Known<u16> {
     match &knowledge.width {
         Width::Compact16(known) => known,
         Width::Compact32(_) | Width::Native(_) => panic!("the test theories use compact counters"),
@@ -11,7 +11,7 @@ fn compact<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &Known<u16> {
 }
 
 /// The compact view for an ordinary narrowing or a fixture's mask writes.
-fn compact_mut<C: zetesis_algebra::Class>(
+fn compact_mut<C: zetesis_algebra::Family>(
     knowledge: &mut Knowledge<C>,
 ) -> KnownMut<'_, u16, super::reason_hooks::NoLog> {
     compact_known(knowledge).borrow()
@@ -19,7 +19,7 @@ fn compact_mut<C: zetesis_algebra::Class>(
 
 /// The owned compact record, whose counts a fixture writes directly; a
 /// narrowing's borrowed view reads them only through its hooks.
-fn compact_known<C: zetesis_algebra::Class>(knowledge: &mut Knowledge<C>) -> &mut Known<u16> {
+fn compact_known<C: zetesis_algebra::Family>(knowledge: &mut Knowledge<C>) -> &mut Known<u16> {
     match &mut knowledge.width {
         Width::Compact16(known) => known,
         Width::Compact32(_) | Width::Native(_) => panic!("the test theories use compact counters"),
@@ -240,7 +240,7 @@ fn compact_adjacency_uses_less_retained_storage() {
 #[test]
 fn retained_bytes_counts_all_masks() {
     // 130 atoms give three-word atom masks, and two chains one witness word.
-    let knowledge = Knowledge::<zetesis_algebra::AnswerSetsSought> {
+    let knowledge = Knowledge::<zetesis_algebra::AnswerSets> {
         class: std::marker::PhantomData,
         width: Width::Compact16(Known::empty(5, 2, Counters::zeros(130))),
     };

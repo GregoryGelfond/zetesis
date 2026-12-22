@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::{Knowledge, NarrowingAttempt};
-use zetesis_algebra::{Countermodels, Failure, Quota};
+use zetesis_algebra::{Counterexamples, Failure, Quota};
 
 /// The original interval has a longer weighted prefix neighbour, so both
 /// requirement and residual notifications can remain after an actual refusal.
@@ -178,7 +178,7 @@ impl Quota for Trace<'_> {
 struct Run {
     attempt: NarrowingAttempt<Failure<Stop>>,
     region: PartialInterpretation,
-    knowledge: Knowledge<Countermodels>,
+    knowledge: Knowledge<Counterexamples>,
     events: Vec<Event>,
 }
 

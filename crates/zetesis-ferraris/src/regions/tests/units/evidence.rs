@@ -229,17 +229,16 @@ fn processed_events_preserve_two_count_transitions() {
                             (Meter::local(limit), Meter::local(limit));
                         let mut counts = Counts::new(values);
                         counts.agrees(&actual, disjunction);
-                        let actual_result =
-                            NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
-                                hooks: crate::regions::reason_hooks::NoLog,
-                                known: compact_mut(&mut actual),
-                                lists: &mut actual_scratch.common,
-                                learning: &mut actual_scratch.learning,
-                            }
-                            .operand_changed(&index, 0, operand, value == 3, &mut actual_work)
-                            .map_err(zetesis_algebra::Failure::into_stop);
+                        let actual_result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
+                            hooks: crate::regions::reason_hooks::NoLog,
+                            known: compact_mut(&mut actual),
+                            lists: &mut actual_scratch.common,
+                            learning: &mut actual_scratch.learning,
+                        }
+                        .operand_changed(&index, 0, operand, value == 3, &mut actual_work)
+                        .map_err(zetesis_algebra::Failure::into_stop);
                         let expected_result = counts.changed(
-                            &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                            &mut NarrowingState::<_, zetesis_algebra::AnswerSets> {
                                 hooks: crate::regions::reason_hooks::NoLog,
                                 known: compact_mut(&mut expected),
                                 lists: &mut expected_scratch.common,
@@ -284,7 +283,7 @@ fn downward_teaching_preserves_two_count_transitions() {
                     let (mut actual_work, mut expected_work) =
                         (Meter::local(limit), Meter::local(limit));
                     let counts = Counts::new(values);
-                    let actual_result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    let actual_result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                         hooks: crate::regions::reason_hooks::NoLog,
                         known: compact_mut(&mut actual),
                         lists: &mut actual_scratch.common,
@@ -293,7 +292,7 @@ fn downward_teaching_preserves_two_count_transitions() {
                     .teach_chain(&index, 0, &mut actual_work)
                     .map_err(zetesis_algebra::Failure::into_stop);
                     let expected_result = counts.teach(
-                        &mut NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                        &mut NarrowingState::<_, zetesis_algebra::AnswerSets> {
                             hooks: crate::regions::reason_hooks::NoLog,
                             known: compact_mut(&mut expected),
                             lists: &mut expected_scratch.common,

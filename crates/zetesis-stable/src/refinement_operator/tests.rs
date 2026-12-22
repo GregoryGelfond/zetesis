@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use super::*;
 use crate::budget::LocalQuota;
 use crate::{Cancellation, SearchLimits, SearchStatistics};
-use zetesis_algebra::AnswerSetsSought;
+use zetesis_algebra::AnswerSets;
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -21,7 +21,7 @@ struct Script<'a> {
     trace: &'a RefCell<Vec<(usize, Pass)>>,
 }
 
-impl RefinementOperator<AnswerSetsSought> for Script<'_> {
+impl RefinementOperator<AnswerSets> for Script<'_> {
     type Knowledge = ();
 
     fn narrow<Q: Quota>(

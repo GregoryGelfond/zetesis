@@ -76,7 +76,7 @@ fn close(
 /// may differ because inherited and fresh closures encounter a witness at
 /// different positions. Both must retain the same absorbing root and witness;
 /// neither retired prefix may claim that every operand was neutral.
-fn same_knowledge<C: zetesis_algebra::Class>(
+fn same_knowledge<C: zetesis_algebra::Family>(
     index: &Narrower,
     left: &Knowledge<C>,
     right: &Knowledge<C>,
@@ -125,7 +125,7 @@ fn a_false_body_event_owns_its_support_wakeup() {
     let mut knowledge = index.knowledge();
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(3);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: super::compact_mut(&mut knowledge),
         lists: &mut lists.common,
@@ -178,7 +178,7 @@ fn a_false_body_event_owns_its_support_wakeup() {
 
 /// A closed parent's private state and a fresh state must give the same
 /// complete region and knowledge for both children of the next split.
-fn compare_children<C: zetesis_algebra::Class>(
+fn compare_children<C: zetesis_algebra::Family>(
     index: &Narrower,
     mut parent: PartialInterpretation,
     atom: usize,

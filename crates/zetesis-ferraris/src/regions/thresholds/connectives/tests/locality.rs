@@ -289,7 +289,7 @@ fn native_requirement_authentication_collects_no_cone_result() {
             .common
             .prepare_thresholds(index.thresholds.rows.len())
             .unwrap();
-        let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,

@@ -36,7 +36,7 @@
 //! not the original's, and the degree ranking is unchanged. The score orders
 //! an exhaustive split and is no part of any membership decision.
 
-use zetesis_algebra::{Cancellation, Class, Failure, Quota};
+use zetesis_algebra::{Cancellation, Failure, Family, Quota};
 
 use super::{
     ChoiceHeads, Count, Knowledge, Known, Meter, Narrower, PartialInterpretation,
@@ -78,7 +78,7 @@ impl Narrower {
     ///
     /// # Errors
     /// The meter's refusal, with the units charged before it.
-    pub(super) fn shortened_weight<C: Class, Q: Quota + ?Sized>(
+    pub(super) fn shortened_weight<C: Family, Q: Quota + ?Sized>(
         &self,
         knowledge: &Knowledge<C>,
         atom: usize,
@@ -146,7 +146,7 @@ impl Narrower {
     }
 }
 
-impl<C: Class> Knowledge<C> {
+impl<C: Family> Knowledge<C> {
     /// Whether a closure of the region or of an ancestor shortened a chain.
     /// Without the mark every [`Narrower::shortened_weight`] is zero. A chain
     /// settled since is not forgotten, so with it every weight may be zero

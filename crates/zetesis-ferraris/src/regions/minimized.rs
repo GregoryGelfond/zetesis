@@ -9,7 +9,7 @@ use super::{
 };
 use std::marker::PhantomData;
 use std::mem::size_of;
-use zetesis_algebra::{AnswerSetsSought, Failure, Meter, MeterBytes, Quota, Stop, words::Words};
+use zetesis_algebra::{AnswerSets, Failure, Meter, MeterBytes, Quota, Stop, words::Words};
 
 mod hooks;
 #[cfg(test)]
@@ -222,8 +222,8 @@ impl Narrower {
         &self,
         work: &mut Meter<'_, Q>,
         temporary: &mut Temporary,
-    ) -> Result<Knowledge<AnswerSetsSought>, Failure<Q::Error>> {
-        temporary.own(size_of::<Knowledge<AnswerSetsSought>>() as u128)?;
+    ) -> Result<Knowledge<AnswerSets>, Failure<Q::Error>> {
+        temporary.own(size_of::<Knowledge<AnswerSets>>() as u128)?;
         let width = if compact_fits::<u16>(self.counter_bound) {
             Width::Compact16(self.minimized_known(work, temporary)?)
         } else if compact_fits::<u32>(self.counter_bound) {
@@ -285,7 +285,7 @@ impl Narrower {
 
     fn minimized_probe<W: Count, Q: Quota + ?Sized>(
         &self,
-        subject: Context<'_, AnswerSetsSought>,
+        subject: Context<'_, AnswerSets>,
         region: &mut PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,

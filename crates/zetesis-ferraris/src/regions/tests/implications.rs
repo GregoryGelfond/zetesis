@@ -22,7 +22,7 @@ fn implication(consequent: usize) -> Theory {
     .unwrap()
 }
 
-fn knowledge<C: zetesis_algebra::Class>(
+fn knowledge<C: zetesis_algebra::Family>(
     index: &Narrower,
     values: [Option<bool>; 3],
 ) -> Knowledge<C> {
@@ -111,10 +111,10 @@ fn compare_transition(
         contradiction: false,
     };
     expected.implication(consequent, event.is_some());
-    let mut actual = knowledge::<zetesis_algebra::AnswerSetsSought>(index, values);
+    let mut actual = knowledge::<zetesis_algebra::AnswerSets>(index, values);
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(2);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut actual),
         lists: &mut lists.common,
@@ -199,17 +199,15 @@ fn implication_parent_keeps_two_charged_visits() {
     // The parent's own event remains pending throughout either step.
     for failure in [Stop::WorkLimit, Stop::Cancelled, Stop::Deadline] {
         for limit in 0..=2 {
-            let mut actual = knowledge::<zetesis_algebra::AnswerSetsSought>(
-                &index,
-                [Some(true), None, Some(true)],
-            );
+            let mut actual =
+                knowledge::<zetesis_algebra::AnswerSets>(&index, [Some(true), None, Some(true)]);
             let mut expected = actual.clone();
             let mut lists = NarrowingScratch::default();
             lists.common.prepare(2);
             lists.common.nodes.push((2, true));
             let mut quota = SinglePermits::new(limit, failure);
             let mut work = Meter::reserved(&mut quota);
-            let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                 hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut actual),
                 lists: &mut lists.common,
@@ -254,12 +252,12 @@ fn implication_events_preserve_frozen_boundaries() {
             let truth = [!masked_child, true, !masked_parent];
             let subject = Context::from(crate::FrozenSubject::new(&theory, &truth));
             let values = [Some(false), None, masked_parent.then_some(false)];
-            let mut actual = knowledge::<zetesis_algebra::Countermodels>(&index, values);
+            let mut actual = knowledge::<zetesis_algebra::Counterexamples>(&index, values);
             let mut expected = actual.clone();
             let mut lists = NarrowingScratch::default();
             lists.common.prepare(2);
             let mut work = Meter::local(2);
-            let result = NarrowingState::<_, zetesis_algebra::Countermodels> {
+            let result = NarrowingState::<_, zetesis_algebra::Counterexamples> {
                 hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut actual),
                 lists: &mut lists.common,

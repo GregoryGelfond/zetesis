@@ -93,6 +93,9 @@ Notable changes by release. Versions follow Semantic Versioning.
     `Inconsistent`, `Total` and `Choose`.
   - `partial_interpretation::Narrowing::Refuted` is
     `Narrowing::Inconsistent`.
+  - The sealed trait `zetesis_algebra::Class` is `Family`, and its markers
+    `AnswerSetsSought` and `Countermodels` are `AnswerSets` and
+    `Counterexamples`; the module `class` is `family`.
 
 ### Fixed
 

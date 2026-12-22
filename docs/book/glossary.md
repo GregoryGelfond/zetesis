@@ -141,7 +141,9 @@ for a counterexample hands over its total partial interpretations with the same 
 
 **Counterexample.** For a candidate `M`, a model of the reduct relative to `M` that is a proper subset of
 `M`. A candidate with a counterexample is not an answer set. **A term of this project**; older text says
-*countermodel*.
+*countermodel*. *In the code:* `zetesis_algebra::Counterexamples`, the family of a candidate's
+counterexamples that its reduct search seeks; `AnswerSets` is the family of answer sets, and both are kinds of
+the sealed trait `Family`.
 
 **World view.** In this project, the complete family of a program's answer sets. An enumeration that stopped
 early has not established it.

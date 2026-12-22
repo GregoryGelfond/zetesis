@@ -281,6 +281,15 @@ Replace each pattern `Visit::Leaf(region, state)` by
   `RefinementOutcome::narrowing` gives it for `RefinementOutcome::Inconsistent`.
   `Narrowing` and its variant `Fixed` keep their names.
 
+#### `Class` is `Family`, with its two markers
+
+- The sealed trait `zetesis_algebra::Class` and its markers
+  `AnswerSetsSought` and `Countermodels` are `Family`, `AnswerSets` and
+  `Counterexamples`, and their module `zetesis_algebra::class` is
+  `zetesis_algebra::family`. `zetesis_ferraris::Knowledge` has the bound
+  `Family` and the default `AnswerSets`, and `Narrower::frozen_knowledge`
+  gives `Knowledge<Counterexamples>`. `LearningClass` keeps its name.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

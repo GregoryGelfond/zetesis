@@ -1,6 +1,6 @@
 //! Carried knowledge and fresh closure agree across atom and node mask words.
 
-use zetesis_algebra::{Cancellation, Countermodels, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Stop};
 use zetesis_ferraris::{
     EvaluationLimits, EvaluationWorkspace, Interpretation, Knowledge, Narrower, Narrowing,
     NarrowingStatistics, Node, PartialInterpretation, RegionLimits, Theory,
@@ -33,7 +33,7 @@ enum QueryKnowledge<'a> {
     Original(Knowledge),
     Frozen {
         truth: &'a [bool],
-        knowledge: Knowledge<Countermodels>,
+        knowledge: Knowledge<Counterexamples>,
     },
 }
 

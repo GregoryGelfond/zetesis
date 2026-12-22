@@ -299,7 +299,7 @@ fn multiple_heads_keep_ordered_competitor_wakeups() {
     let mut knowledge = index.knowledge();
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(theory.atom_count());
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut lists.common,

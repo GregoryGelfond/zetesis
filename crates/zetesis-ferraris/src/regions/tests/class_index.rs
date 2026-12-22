@@ -2,7 +2,7 @@
 
 use std::mem::{align_of, size_of, size_of_val};
 
-use zetesis_algebra::{AnswerSetsSought, Cancellation, Countermodels};
+use zetesis_algebra::{AnswerSets, Cancellation, Counterexamples};
 
 use super::super::{Context, LearningAccess, ReadingClass, Width};
 use crate::test_support::theory;
@@ -299,19 +299,19 @@ fn sole_numeric_body_is_known_only_for_stable_completions() {
 
 #[test]
 fn class_markers_do_not_enlarge_regional_knowledge() {
-    assert_eq!(size_of::<Knowledge<AnswerSetsSought>>(), size_of::<Width>());
-    assert_eq!(size_of::<Knowledge<Countermodels>>(), size_of::<Width>());
+    assert_eq!(size_of::<Knowledge<AnswerSets>>(), size_of::<Width>());
+    assert_eq!(size_of::<Knowledge<Counterexamples>>(), size_of::<Width>());
+    assert_eq!(align_of::<Knowledge<AnswerSets>>(), align_of::<Width>());
     assert_eq!(
-        align_of::<Knowledge<AnswerSetsSought>>(),
+        align_of::<Knowledge<Counterexamples>>(),
         align_of::<Width>()
     );
-    assert_eq!(align_of::<Knowledge<Countermodels>>(), align_of::<Width>());
     assert_eq!(
-        size_of::<Context<'_, AnswerSetsSought>>(),
+        size_of::<Context<'_, AnswerSets>>(),
         size_of::<OriginalSubject<'_>>()
     );
     assert_eq!(
-        size_of::<Context<'_, Countermodels>>(),
+        size_of::<Context<'_, Counterexamples>>(),
         size_of::<FrozenSubject<'_>>()
     );
 }
@@ -319,11 +319,11 @@ fn class_markers_do_not_enlarge_regional_knowledge() {
 #[test]
 fn frozen_execution_has_no_learning_borrow() {
     let mut scratch = NarrowingScratch::default();
-    let mut frozen: () = Countermodels::borrow_learning(&mut scratch.learning);
+    let mut frozen: () = Counterexamples::borrow_learning(&mut scratch.learning);
     assert_eq!(size_of_val(&frozen), 0);
     assert!(frozen.state().is_none());
     assert!(frozen.state_mut().is_none());
-    let mut original = AnswerSetsSought::borrow_learning(&mut scratch.learning);
+    let mut original = AnswerSets::borrow_learning(&mut scratch.learning);
     assert!(original.state().is_some());
     assert!(original.state_mut().is_some());
 }

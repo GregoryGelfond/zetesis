@@ -51,7 +51,7 @@ use std::sync::OnceLock;
 
 use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation};
 use zetesis_algebra::{
-    AnswerSetsSought, Cancellation, Class, Countermodels, Failure, Meter, Metered, Quota, Stop,
+    AnswerSets, Cancellation, Counterexamples, Failure, Family, Meter, Metered, Quota, Stop,
     words::Words,
 };
 
@@ -1078,12 +1078,12 @@ fn chains(theory: &Theory) -> (Vec<Chain>, Vec<Option<NonZeroUsize>>, Vec<bool>)
 /// narrowing preconditions still apply. Changed lengths or widths use fresh
 /// storage, with the same infallible allocation boundary as [`Clone::clone`].
 #[derive(Debug)]
-pub struct Knowledge<C: Class = AnswerSetsSought> {
+pub struct Knowledge<C: Family = AnswerSets> {
     width: Width,
     class: PhantomData<C>,
 }
 
-impl<C: Class> Clone for Knowledge<C> {
+impl<C: Family> Clone for Knowledge<C> {
     fn clone(&self) -> Self {
         Self {
             width: self.width.clone(),
@@ -1114,7 +1114,7 @@ enum Width {
     Native(Known<usize>),
 }
 
-impl<C: Class> Knowledge<C> {
+impl<C: Family> Knowledge<C> {
     /// Select the open atom to split on. An open atom marked in `choices`, the
     /// heads of the theory's atomic choice roots, ranks before every unmarked
     /// one: deciding the choices first leaves the atoms they derive to
@@ -1487,7 +1487,7 @@ impl Narrower {
 
     /// Knowledge of nothing, for the root of a tree over this theory.
     #[must_use]
-    pub fn knowledge(&self) -> Knowledge<AnswerSetsSought> {
+    pub fn knowledge(&self) -> Knowledge<AnswerSets> {
         self.class_knowledge()
     }
 
@@ -1495,11 +1495,11 @@ impl Narrower {
     /// passed to original-candidate narrowing. Theory and mask identity remain
     /// the same caller preconditions as frozen narrowing.
     #[must_use]
-    pub fn frozen_knowledge(&self) -> Knowledge<Countermodels> {
+    pub fn frozen_knowledge(&self) -> Knowledge<Counterexamples> {
         self.class_knowledge()
     }
 
-    fn class_knowledge<C: Class>(&self) -> Knowledge<C> {
+    fn class_knowledge<C: Family>(&self) -> Knowledge<C> {
         Knowledge {
             class: PhantomData,
             width: if compact_fits::<u16>(self.counter_bound) {
@@ -1616,7 +1616,7 @@ impl Narrower {
         &self,
         subject: FrozenSubject<'_>,
         region: &mut PartialInterpretation,
-        knowledge: &mut Knowledge<Countermodels>,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         limits: RegionLimits,
         cancellation: &Cancellation,
@@ -1701,7 +1701,7 @@ impl Narrower {
         &self,
         subject: FrozenSubject<'_>,
         region: &mut PartialInterpretation,
-        knowledge: &mut Knowledge<Countermodels>,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1725,7 +1725,7 @@ impl Narrower {
         &self,
         subject: FrozenSubject<'_>,
         region: &mut PartialInterpretation,
-        knowledge: &mut Knowledge<Countermodels>,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1934,7 +1934,7 @@ impl Narrower {
         &self,
         theory: &Theory,
         region: &PartialInterpretation,
-        closure: &mut NarrowingState<'_, W, AnswerSetsSought, H>,
+        closure: &mut NarrowingState<'_, W, AnswerSets, H>,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
     ) -> Result<Step, H::Error<Q::Error>> {
@@ -2573,7 +2573,7 @@ impl CommonScratch {
 struct NarrowingState<
     'a,
     W,
-    C: ReadingClass = AnswerSetsSought,
+    C: ReadingClass = AnswerSets,
     H: reason_hooks::Hooks = reason_hooks::NoLog,
 > {
     known: KnownMut<'a, W, H>,

@@ -11,7 +11,7 @@ use std::borrow::Borrow;
 use std::mem::size_of;
 use std::sync::Arc;
 
-use zetesis_algebra::{AnswerSetsSought, Countermodels};
+use zetesis_algebra::{AnswerSets, Counterexamples};
 use zetesis_ferraris::{
     CardinalityKnowledge, CardinalitySystem, Knowledge, Narrower, ParityKnowledge, ParitySystem,
     Theory,
@@ -112,7 +112,7 @@ impl<R: Borrow<(Theory, Narrower)>> Conditions<R> {
 pub(super) struct CandidateKnowledge {
     /// Original theory first, then permanent restrictions, then the optional
     /// bound. Keeping one vector avoids another allocation on each region copy.
-    entries: Vec<Knowledge<AnswerSetsSought>>,
+    entries: Vec<Knowledge<AnswerSets>>,
     bound_generation: Option<u64>,
     /// Original arithmetic only; neither restrictions nor objective generations
     /// create or replace these system-specific descendant snapshots.
@@ -183,7 +183,7 @@ impl CandidateKnowledge {
         &mut self,
         index: usize,
         narrower: &Narrower,
-    ) -> Result<&mut Knowledge<AnswerSetsSought>, Incomplete> {
+    ) -> Result<&mut Knowledge<AnswerSets>, Incomplete> {
         let permanent = self.entries.len() - usize::from(self.bound_generation.is_some());
         if index == permanent {
             let reserved = if self.entries.is_empty() {
@@ -202,7 +202,7 @@ impl CandidateKnowledge {
     pub(super) fn bound(
         &mut self,
         bound: &Bound,
-    ) -> Result<&mut Knowledge<AnswerSetsSought>, Incomplete> {
+    ) -> Result<&mut Knowledge<AnswerSets>, Incomplete> {
         match self.bound_generation {
             Some(generation) if generation == bound.generation => {}
             Some(_) => {
@@ -231,7 +231,7 @@ impl CandidateKnowledge {
     pub(super) fn preference_subjects<R>(
         &self,
         conditions: &Conditions<R>,
-    ) -> (&Knowledge<AnswerSetsSought>, &Knowledge<AnswerSetsSought>) {
+    ) -> (&Knowledge<AnswerSets>, &Knowledge<AnswerSets>) {
         let current = conditions.permanent.len() + usize::from(conditions.bound.is_some());
         (&self.entries[0], &self.entries[current])
     }
@@ -239,13 +239,11 @@ impl CandidateKnowledge {
     /// Owned allocations only; the enclosing frontier counts this value's
     /// inline vector and generation headers.
     pub(super) fn allocated_bytes(&self) -> u128 {
-        self.entries.capacity() as u128 * size_of::<Knowledge<AnswerSetsSought>>() as u128
+        self.entries.capacity() as u128 * size_of::<Knowledge<AnswerSets>>() as u128
             + self
                 .entries
                 .iter()
-                .map(|known| {
-                    known.retained_bytes() - size_of::<Knowledge<AnswerSetsSought>>() as u128
-                })
+                .map(|known| known.retained_bytes() - size_of::<Knowledge<AnswerSets>>() as u128)
                 .sum::<u128>()
             + self.parity.as_ref().map_or(0, |known| {
                 known.retained_bytes() - size_of::<ParityKnowledge>() as u128
@@ -262,7 +260,7 @@ impl CandidateKnowledge {
 /// creates a slot and carries exactly the frozen knowledge.
 #[derive(Debug)]
 pub(crate) struct CountermodelKnowledge {
-    pub(crate) frozen: Knowledge<Countermodels>,
+    pub(crate) frozen: Knowledge<Counterexamples>,
     pub(crate) parity: Option<ParityKnowledge>,
     pub(crate) cardinality: Option<CardinalityKnowledge>,
 }
@@ -293,7 +291,7 @@ impl CountermodelKnowledge {
         }
     }
 
-    pub(crate) const fn frozen(&mut self) -> &mut Knowledge<Countermodels> {
+    pub(crate) const fn frozen(&mut self) -> &mut Knowledge<Counterexamples> {
         &mut self.frozen
     }
 

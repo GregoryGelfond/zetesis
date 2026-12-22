@@ -7,7 +7,7 @@ use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node,
     PartialInterpretation, RegionLimits, Theory,
 };
-use zetesis_algebra::{Cancellation, Class};
+use zetesis_algebra::{Cancellation, Family};
 
 use super::super::Width;
 use super::super::counters::Count;
@@ -38,7 +38,7 @@ fn copied_known<A: Count, B: Count>(known: &Known<A>) -> Known<B> {
     }
 }
 
-fn copied_width<C: Count, D: Class>(knowledge: &Knowledge<D>) -> Known<C> {
+fn copied_width<C: Count, D: Family>(knowledge: &Knowledge<D>) -> Known<C> {
     match &knowledge.width {
         Width::Compact16(known) => copied_known(known),
         Width::Compact32(known) => copied_known(known),
@@ -47,7 +47,7 @@ fn copied_width<C: Count, D: Class>(knowledge: &Knowledge<D>) -> Known<C> {
 }
 
 /// The same closure state at the native width.
-pub(super) fn native<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
+pub(super) fn native<C: Family>(knowledge: &Knowledge<C>) -> Knowledge<C> {
     Knowledge {
         width: Width::Native(copied_width(knowledge)),
         class: std::marker::PhantomData,
@@ -55,7 +55,7 @@ pub(super) fn native<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
 }
 
 /// The same bounded test state at the intermediate width.
-pub(super) fn compact32<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
+pub(super) fn compact32<C: Family>(knowledge: &Knowledge<C>) -> Knowledge<C> {
     Knowledge {
         width: Width::Compact32(copied_width(knowledge)),
         class: std::marker::PhantomData,
@@ -63,7 +63,7 @@ pub(super) fn compact32<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
 }
 
 /// The two counter arrays of any width, as native values.
-fn counts<C: Class>(knowledge: &Knowledge<C>) -> [Vec<usize>; 2] {
+fn counts<C: Family>(knowledge: &Knowledge<C>) -> [Vec<usize>; 2] {
     fn arrays<C: Count>(known: &Known<C>) -> [Vec<usize>; 2] {
         [values(&known.neutral_operands), values(&known.unknown)]
     }
@@ -87,8 +87,8 @@ fn same_known<A: Count, B: Count>(left: &Known<A>, right: &Known<B>) {
     assert_eq!(left.thresholds, right.thresholds);
 }
 
-pub(super) fn same_knowledge<C: Class>(left: &Knowledge<C>, right: &Knowledge<C>) {
-    fn compare<C: Count, D: Class>(left: &Known<C>, right: &Knowledge<D>) {
+pub(super) fn same_knowledge<C: Family>(left: &Knowledge<C>, right: &Knowledge<C>) {
+    fn compare<C: Count, D: Family>(left: &Known<C>, right: &Knowledge<D>) {
         match &right.width {
             Width::Compact16(r) => same_known(left, r),
             Width::Compact32(r) => same_known(left, r),
@@ -102,7 +102,7 @@ pub(super) fn same_knowledge<C: Class>(left: &Knowledge<C>, right: &Knowledge<C>
     }
 }
 
-fn compare_widths<C: Class>(
+fn compare_widths<C: Family>(
     fresh: &Knowledge<C>,
     apply: impl Fn(&mut PartialInterpretation, &mut Knowledge<C>) -> crate::NarrowingAttempt,
 ) {

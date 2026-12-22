@@ -50,7 +50,7 @@ fn region(values: &[Option<bool>]) -> PartialInterpretation {
     region
 }
 
-fn readings<C: zetesis_algebra::Class>(
+fn readings<C: zetesis_algebra::Family>(
     knowledge: &Knowledge<C>,
     nodes: usize,
 ) -> Vec<Option<bool>> {
@@ -75,7 +75,7 @@ fn readings<C: zetesis_algebra::Class>(
     }
 }
 
-fn states<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &[State] {
+fn states<C: zetesis_algebra::Family>(knowledge: &Knowledge<C>) -> &[State] {
     match &knowledge.width {
         Width::Compact16(known) => &known.thresholds,
         Width::Compact32(known) => &known.thresholds,
@@ -508,7 +508,7 @@ fn copied_rows_preserve_arbitrary_frozen_children() {
             .chain(bounds.iter().map(|&bound| sum >= bound))
             .collect();
         let close = |region: &mut PartialInterpretation,
-                     knowledge: &mut Knowledge<zetesis_algebra::Countermodels>,
+                     knowledge: &mut Knowledge<zetesis_algebra::Counterexamples>,
                      scratch: &mut NarrowingScratch| {
             index
                 .narrow_frozen_known(

@@ -12,7 +12,7 @@ use super::{
     Theory,
 };
 use crate::PartialInterpretation;
-use zetesis_algebra::{AnswerSetsSought, Failure, Quota};
+use zetesis_algebra::{AnswerSets, Failure, Quota};
 
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -123,7 +123,7 @@ impl Narrower {
         let result = self.close_used(
             theory,
             region,
-            &mut NarrowingState::<W, AnswerSetsSought, _> {
+            &mut NarrowingState::<W, AnswerSets, _> {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -176,7 +176,7 @@ impl Narrower {
         let result = self.close_used(
             theory,
             region,
-            &mut NarrowingState::<W, AnswerSetsSought, _> {
+            &mut NarrowingState::<W, AnswerSets, _> {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,

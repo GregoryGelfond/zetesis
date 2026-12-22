@@ -6,7 +6,7 @@
 //! which refinement operators a candidate or frozen query may read.
 
 use zetesis_algebra::{
-    Class,
+    Family,
     partial_interpretation::{Narrowing, PartialInterpretation},
 };
 use zetesis_ferraris::{NarrowingAttempt, NarrowingScratch, NarrowingStatistics};
@@ -98,7 +98,7 @@ pub(crate) struct SubjectContext<'call, 'control, Q: Quota> {
 /// that no member agrees with it. `Algebra.RefinementOperator` of the Lean
 /// library states the laws of one; that an implementation meets them is an
 /// obligation of that implementation.
-pub(crate) trait RefinementOperator<C: Class> {
+pub(crate) trait RefinementOperator<C: Family> {
     type Knowledge;
 
     fn narrow<Q: Quota>(
@@ -130,7 +130,7 @@ pub(crate) fn joint<C, S, Q, I>(
     counts: &mut RegionCounts,
 ) -> Result<Narrowing, Incomplete>
 where
-    C: Class,
+    C: Family,
     S: RefinementOperator<C>,
     Q: Quota,
     I: Iterator<Item = S>,

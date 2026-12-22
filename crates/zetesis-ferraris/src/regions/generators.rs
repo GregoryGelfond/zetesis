@@ -40,7 +40,7 @@
 use std::{fmt, mem::size_of};
 
 use zetesis_algebra::{
-    Cancellation, Class, Failure, Meter, MeterBytes, POLL_INTERVAL, Quota, Stop, words::Words,
+    Cancellation, Failure, Family, Meter, MeterBytes, POLL_INTERVAL, Quota, Stop, words::Words,
 };
 
 use super::{
@@ -251,7 +251,7 @@ impl GeneratorOrder {
     /// Panics if it reads a node or chain outside `knowledge`'s universe: a
     /// knowledge of another theory, of any shape, is not detected, and their
     /// correspondence is the caller's precondition.
-    pub fn preferred_atom_reserved<C: Class, Q: Quota + ?Sized>(
+    pub fn preferred_atom_reserved<C: Family, Q: Quota + ?Sized>(
         &self,
         narrower: &Narrower,
         theory: &Theory,
@@ -272,7 +272,7 @@ impl GeneratorOrder {
         }
     }
 
-    pub(super) fn preferred<C: Class, Q: Quota + ?Sized>(
+    pub(super) fn preferred<C: Family, Q: Quota + ?Sized>(
         &self,
         narrower: &Narrower,
         theory: &Theory,

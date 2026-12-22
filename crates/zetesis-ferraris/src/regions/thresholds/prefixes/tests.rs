@@ -129,7 +129,7 @@ fn gap_theory(positive: bool) -> Theory {
     .unwrap()
 }
 
-fn snapshot<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> (Vec<u64>, Vec<State>) {
+fn snapshot<C: zetesis_algebra::Family>(knowledge: &Knowledge<C>) -> (Vec<u64>, Vec<State>) {
     fn read<C>(known: &Known<C>) -> (Vec<u64>, Vec<State>) {
         (
             known
@@ -401,7 +401,7 @@ fn frozen_closure_never_consumes_prefix_relations() {
                 let mut scratch = NarrowingScratch::default();
                 let run = |index: &Narrower,
                            region: &mut PartialInterpretation,
-                           knowledge: &mut Knowledge<zetesis_algebra::Countermodels>,
+                           knowledge: &mut Knowledge<zetesis_algebra::Counterexamples>,
                            scratch: &mut NarrowingScratch| {
                     let attempt = index.narrow_frozen_known(
                         FrozenSubject::new(&theory, &truth),
