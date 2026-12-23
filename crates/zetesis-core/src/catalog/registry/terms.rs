@@ -3,7 +3,8 @@
 use super::query::{Identity, SlotQuery, SlotSource};
 use super::{
     AtomAppender, AtomRegistry, CatalogRead, DeclaredPredicate, Failure, Limits,
-    PredicateLocations, Query, TermLimits, admit, fmt, population, storage, store_failure,
+    PredicateLocations, Query, TermLimits, admit, fmt, in_owner_numbers, in_store_numbers,
+    population, storage, store_failure,
 };
 use crate::catalog::{
     AssignmentError, AssignmentFailure, AssignmentSlice, ReadError, TermKey, TermRef,
@@ -129,15 +130,9 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_term_with(term, term_limits, &mut before)
-            .map_err(|error| match error {
-                storage::Failure::Storage(error) => store_failure(error, self.metadata, limits),
-                storage::Failure::Stopped(error) => Failure::Stopped(error),
-            })?;
+            .map_err(|error| in_owner_numbers(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
-        Ok(id.map(|id| TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        }))
+        Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
 
     /// Resolve a node whose children are assigned identities from this vocabulary.
@@ -160,15 +155,9 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_constructed_with(descriptor, values.slots, children, term_limits, &mut before)
-            .map_err(|error| match error {
-                storage::Failure::Storage(error) => store_failure(error, self.metadata, limits),
-                storage::Failure::Stopped(error) => Failure::Stopped(error),
-            })?;
+            .map_err(|error| in_owner_numbers(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
-        Ok(id.map(|id| TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        }))
+        Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
 }
 
@@ -248,10 +237,7 @@ impl AtomAppender<'_> {
             store.import_term_with(source, term_limits, &mut before)
         })?;
         before().map_err(Failure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Construct one node from existing canonical child slots, retaining no
@@ -282,10 +268,7 @@ impl AtomAppender<'_> {
             )
         })?;
         before().map_err(Failure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Discover one complete assigned atom through the shared checked entry path.
@@ -387,10 +370,7 @@ impl AtomAppender<'_> {
             let id = projected_argument(read, values, arguments.at(column), &mut before)?;
             self.store
                 .check_projected_term_with(id, term_limits, &mut before)
-                .map_err(|error| match error {
-                    storage::Failure::Storage(error) => Failure::Catalog(error),
-                    storage::Failure::Stopped(error) => Failure::Stopped(error),
-                })?;
+                .map_err(in_store_numbers)?;
         }
         self.insert_projection_at(&projected, locations, limits, before)
     }
@@ -469,16 +449,9 @@ fn projected_argument<E>(
 ) -> Result<storage::TermId, AssignedFailure<E>> {
     before().map_err(Failure::Stopped)?;
     let id = match argument {
-        TemplateTerm::Variable(slot) => values
-            .slots
-            .get(slot)
-            .ok_or(AssignedFailure::Assignment(AssignmentError::Slot {
-                slot,
-                len: values.len(),
-            }))?
-            .ok_or(AssignedFailure::Assignment(AssignmentError::Unbound {
-                slot,
-            }))?,
+        TemplateTerm::Variable(slot) => {
+            values.bound_id(slot).map_err(AssignedFailure::Assignment)?
+        }
         TemplateTerm::Constant(term) => {
             let (source, id) =
                 term.canonical()

@@ -714,7 +714,10 @@ impl<'a> CommittedAtoms<'a> {
 }
 
 /// Translate a store-local byte refusal into its complete named owner scope.
-/// Publication already includes its external metadata and passes zero here.
+/// It applies to a fault of a step that can refuse bytes under the owner's
+/// ceiling, with `extra` the owner's bytes outside the store. A step that
+/// counts the owner's metadata itself, as publication and close do, passes
+/// zero.
 fn store_failure<E>(error: storage::Fault, extra: u128, limits: Limits) -> Failure<E> {
     if let storage::Fault::Storage { required, .. } = &error {
         let Some(required) = required.checked_add(extra) else {
@@ -730,6 +733,28 @@ fn store_failure<E>(error: storage::Fault, extra: u128, limits: Limits) -> Failu
         // that explicit representation limit instead of reporting required <= limit.
     }
     Failure::Catalog(error)
+}
+
+/// State a store failure in owner numbers: a fault through
+/// [`store_failure`] with the owner's `extra` bytes; a stop stays a stop.
+/// It applies to an operation that can refuse bytes under the owner's
+/// ceiling, a lookup whose scratch counts against the owner included.
+fn in_owner_numbers<E>(failure: storage::Failure<E>, extra: u128, limits: Limits) -> Failure<E> {
+    match failure {
+        storage::Failure::Storage(error) => store_failure(error, extra, limits),
+        storage::Failure::Stopped(error) => Failure::Stopped(error),
+    }
+}
+
+/// Keep a store failure in store numbers: a fault becomes
+/// [`Failure::Catalog`]; a stop stays a stop.
+/// It applies to an operation that cannot refuse bytes under the owner's
+/// ceiling: it reserves nothing there, as a measure check does.
+fn in_store_numbers<E>(failure: storage::Failure<E>) -> Failure<E> {
+    match failure {
+        storage::Failure::Storage(error) => Failure::Catalog(error),
+        storage::Failure::Stopped(error) => Failure::Stopped(error),
+    }
 }
 
 /// One immutable search implementation for a complete writer and its append capability.
@@ -927,10 +952,7 @@ impl AtomAppender<'_> {
         };
         let imported = operation(&mut *receipt.store);
         drop(receipt);
-        imported.map_err(|failure| match failure {
-            storage::Failure::Storage(error) => store_failure(error, metadata, limits),
-            storage::Failure::Stopped(error) => Failure::Stopped(error),
-        })
+        imported.map_err(|failure| in_owner_numbers(failure, metadata, limits))
     }
     /// Distinct committed plus pending count.
     #[must_use]

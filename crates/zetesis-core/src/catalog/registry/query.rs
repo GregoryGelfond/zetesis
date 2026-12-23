@@ -4,8 +4,8 @@ use crate::catalog::storage::{self, AtomId, PreparedAtom, Store, TermId};
 use crate::catalog::{AtomRef, PredicateRef, TermRef};
 use crate::{AtomKey, PatternTerms, TemplateTerm};
 
-use super::Failure;
 use super::terms::RowColumn;
+use super::{Failure, in_store_numbers};
 use crate::relation::Row;
 use crate::template::catalog::TermData;
 
@@ -22,13 +22,6 @@ const UNBOUNDED: crate::catalog::Limits = crate::catalog::Limits {
     max_depth: usize::MAX,
     max_bytes: usize::MAX,
 };
-
-fn storage_failure<E>(error: storage::Failure<E>) -> Failure<E> {
-    match error {
-        storage::Failure::Storage(error) => Failure::Catalog(error),
-        storage::Failure::Stopped(error) => Failure::Stopped(error),
-    }
-}
 
 /// Concrete immutable inputs, rather than a stateful caller iterator.
 #[derive(Clone, Copy)]
@@ -153,7 +146,7 @@ impl<'a> Query<'a> {
                     before,
                 )
                 .map(Identity::Local)
-                .map_err(storage_failure);
+                .map_err(in_store_numbers);
         }
         let read = storage::Read::from(store);
         if let Self::Atom(atom) = self
@@ -198,7 +191,7 @@ impl<'a> Query<'a> {
                 before,
             )
             .map(Identity::Local)
-            .map_err(storage_failure)
+            .map_err(in_store_numbers)
     }
 
     pub(super) fn extra_bytes(self) -> u128 {
@@ -251,7 +244,7 @@ impl<'a> Query<'a> {
         let predicate = self.predicate(store);
         let Some(id) = store
             .find_predicate_with(predicate, &mut *before)
-            .map_err(storage_failure)?
+            .map_err(in_store_numbers)?
         else {
             return Ok(None);
         };
@@ -264,7 +257,7 @@ impl<'a> Query<'a> {
         for column in 0..arity {
             let Some(term) = lookup
                 .find_term_with(self.argument(column, store), UNBOUNDED, &mut *before)
-                .map_err(storage_failure)?
+                .map_err(in_store_numbers)?
             else {
                 return Ok(None);
             };
@@ -272,7 +265,7 @@ impl<'a> Query<'a> {
         }
         let prepared = store
             .prepare_atom_by_with(id, arity, |column| terms[column], before)
-            .map_err(storage_failure)?;
+            .map_err(in_store_numbers)?;
         Ok(prepared.present())
     }
 

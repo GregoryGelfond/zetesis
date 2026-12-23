@@ -2,8 +2,8 @@
 
 use super::{
     AssignedFailure, AssignmentError, AssignmentSlice, AtomAppender, Failure, Limits, PatternRef,
-    PredicateLocations, ReadError, SlotQuery, SlotSource, TermLimits, projected_predicate,
-    projected_scope, storage,
+    PredicateLocations, ReadError, SlotQuery, SlotSource, TermLimits, in_store_numbers,
+    projected_predicate, projected_scope, storage,
 };
 use crate::template::catalog::{PatternData, TermData};
 
@@ -70,7 +70,7 @@ impl AtomAppender<'_> {
                 }
                 self.store
                     .check_projected_term_with(id, term_limits, &mut before)
-                    .map_err(assigned_storage)?;
+                    .map_err(in_store_numbers)?;
             }
         }
         before().map_err(Failure::Stopped)?;
@@ -116,16 +116,7 @@ impl AtomAppender<'_> {
         for argument in &pattern.pattern.terms {
             before().map_err(Failure::Stopped)?;
             if let TermData::Variable(slot) = *argument {
-                let id = values
-                    .slots
-                    .get(slot)
-                    .ok_or(AssignedFailure::Assignment(AssignmentError::Slot {
-                        slot,
-                        len: values.len(),
-                    }))?
-                    .ok_or(AssignedFailure::Assignment(AssignmentError::Unbound {
-                        slot,
-                    }))?;
+                let id = values.bound_id(slot).map_err(AssignedFailure::Assignment)?;
                 // Assignment IDs are sealed and scoped. A growing vocabulary
                 // has one live writer; a writer over a frozen vocabulary has
                 // its complete extent. Thus matching scope covers every assigned
@@ -133,7 +124,7 @@ impl AtomAppender<'_> {
                 // whose general lookup must still check each prefix extent.
                 self.store
                     .check_projected_term_with(id, pattern.term_limits, &mut before)
-                    .map_err(assigned_storage)?;
+                    .map_err(in_store_numbers)?;
             }
         }
         let projected = SlotQuery {
@@ -143,14 +134,6 @@ impl AtomAppender<'_> {
         };
         self.insert_projection_at(&projected, Some(pattern.locations), limits, before)
     }
-}
-
-fn assigned_storage<E>(error: storage::Failure<E>) -> AssignedFailure<E> {
-    match error {
-        storage::Failure::Storage(error) => Failure::Catalog(error),
-        storage::Failure::Stopped(error) => Failure::Stopped(error),
-    }
-    .into()
 }
 
 #[cfg(test)]
