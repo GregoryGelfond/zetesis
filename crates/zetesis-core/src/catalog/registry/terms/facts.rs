@@ -110,10 +110,14 @@ impl AtomAppender<'_> {
 
     /// End a prepared block: give back the room its found rows did not use,
     /// so the capacities are those publishing its new rows one at a time
-    /// would have left. Shrinking moves each live cell once.
+    /// would have left. Shrinking moves each live cell once. Each of the
+    /// store's buffers counts its old and new capacity together while it
+    /// shrinks.
     ///
     /// # Errors
-    /// Refuses a different writer or caller work.
+    /// Refuses a different writer, caller work, or named storage beyond
+    /// `limits`, stated in the owner's bytes as [`Failure::Bytes`]. Room not
+    /// yet given back remains reserved.
     pub fn finish_facts_with<E>(
         &mut self,
         facts: PreparedFacts,
@@ -143,9 +147,10 @@ impl AtomAppender<'_> {
             }
             self.pending.shrink_to(target);
         }
+        let metadata = self.bound_store(limits, 0)?;
         self.store
             .trim_atom_rows_with(locations.column, store, &mut before)
-            .map_err(|error| super::in_owner_numbers(error, 0, limits))
+            .map_err(|error| super::in_owner_numbers(error, metadata, limits))
     }
 
     /// Find or publish one row of `facts`: `pattern` must name the prepared
