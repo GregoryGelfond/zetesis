@@ -18,9 +18,9 @@ pub struct TermKey {
 
 impl TermKey {
     /// The key of term `id` in the vocabulary of `read`.
-    /// Precondition, unchecked: `id` must be an identity that the store
-    /// behind `read` issued. The key takes its scope from `read`, so no
-    /// later scope check can refuse an identity that another store issued.
+    /// Precondition, unchecked: `id` names a term of the vocabulary behind
+    /// `read`. The key takes its scope from `read`, so no later scope check
+    /// can refuse an identity that another store issued.
     pub(super) fn new(read: storage::Read<'_>, id: storage::TermId) -> Self {
         Self {
             scope: read.vocabulary_scope(),
