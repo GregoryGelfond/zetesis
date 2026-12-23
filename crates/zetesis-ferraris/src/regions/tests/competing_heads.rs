@@ -4,7 +4,8 @@ use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
     AdmissionLimits, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingAttempt,
-    NarrowingScratch, Node, OriginalSubject, Producers, Region, RegionLimits, Theory,
+    NarrowingScratch, Node, OriginalSubject, PartialInterpretation, Producers, RegionLimits,
+    Theory,
 };
 
 use super::super::{Context, Meter, NarrowingState, SplitSelection, Step};
@@ -71,7 +72,7 @@ fn only_distinct_extracted_heads_enable_competition() {
 
 struct Snapshot {
     attempt: NarrowingAttempt,
-    region: Region,
+    region: PartialInterpretation,
     knowledge: Knowledge,
     scratch: NarrowingScratch,
 }
@@ -80,7 +81,7 @@ fn narrow<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     theory: &Theory,
     index: &Narrower,
     producers: &Producers,
-    initial: (&Region, &Knowledge),
+    initial: (&PartialInterpretation, &Knowledge),
     mut work: Meter<'_, Q>,
 ) -> Snapshot {
     let mut region = initial.0.clone();
@@ -114,12 +115,12 @@ fn same(left: &Snapshot, right: &Snapshot) {
     assert_eq!(left.scratch.common.pending, right.scratch.common.pending);
 }
 
-fn region(mut code: usize) -> Region {
-    let mut region = Region::all_open(3);
+fn region(mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(3);
     for atom in 0..3 {
         match code % 3 {
-            1 => assert!(region.cut(atom)),
-            2 => assert!(region.hold(atom)),
+            1 => assert!(region.assign(atom, false)),
+            2 => assert!(region.assign(atom, true)),
             _ => {}
         }
         code /= 3;
@@ -168,7 +169,7 @@ fn single_head_guard_preserves_inherited_children() {
         &theory,
         &index,
         &producers,
-        (&Region::all_open(3), &index.knowledge()),
+        (&PartialInterpretation::new(3), &index.knowledge()),
         Meter::local(u64::MAX),
     );
     assert!(matches!(parent.attempt.result, Ok(Narrowing::Fixed { .. })));
@@ -177,8 +178,8 @@ fn single_head_guard_preserves_inherited_children() {
     scanning.has_competing_heads = true;
     for held in [false, true] {
         let mut child = parent.region.clone();
-        assert!(child.is_open(1));
-        assert!(if held { child.hold(1) } else { child.cut(1) });
+        assert!(child.is_undefined(1));
+        assert!(child.assign(1, held));
         same(
             &narrow(
                 &theory,
@@ -227,8 +228,8 @@ fn single_head_guard_preserves_refused_prefixes() {
     let index = Narrower::new(&theory);
     let cold_producers = extract(&theory);
     let producers = cold_producers.clone();
-    let mut region = Region::all_open(3);
-    assert!(region.hold(1));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(1, true));
     let knowledge = index.knowledge();
     let initial = (&region, &knowledge);
     let complete = narrow(&theory, &index, &producers, initial, Meter::local(u64::MAX));
@@ -294,7 +295,7 @@ fn multiple_heads_keep_ordered_competitor_wakeups() {
     let mut knowledge = index.knowledge();
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(theory.atom_count());
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut lists.common,

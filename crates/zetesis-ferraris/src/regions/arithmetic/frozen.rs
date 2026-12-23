@@ -25,7 +25,7 @@ mod tests;
 use std::mem::size_of;
 
 use zetesis_algebra::words::Words;
-use zetesis_algebra::{Cancellation, Countermodels, Failure, Meter, Quota, Refusal, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Failure, Meter, Quota, Refusal, Stop};
 
 use super::{
     CardinalityStatistics, CardinalitySystem, ParityStatistics, ParitySystem, PreparationError,
@@ -39,7 +39,8 @@ use super::{
     work::Phase,
 };
 use crate::{
-    FrozenSubject, Interpretation, Knowledge, Narrower, NarrowingScratch, Producers, Region, Theory,
+    FrozenSubject, Interpretation, Knowledge, Narrower, NarrowingScratch, PartialInterpretation,
+    Producers, Theory,
 };
 
 /// A candidate's query root after its first frozen closure, with what reads it.
@@ -54,9 +55,9 @@ pub struct ClosedQuery<'a> {
     /// The candidate whose countermodels the query walks.
     pub candidate: &'a Interpretation,
     /// The query root, closed by the frozen narrowing.
-    pub region: &'a Region,
+    pub region: &'a PartialInterpretation,
     /// The closed root's knowledge.
-    pub knowledge: &'a Knowledge<Countermodels>,
+    pub knowledge: &'a Knowledge<Counterexamples>,
     /// What the root's first closure charged: with one pass over the index,
     /// what one probe is leased, since a probe narrows that closed root again
     /// with a few more decisions.
@@ -382,7 +383,7 @@ fn build<Q: Quota + ?Sized>(
     let open_guards = proposals
         .guards
         .iter()
-        .filter(|&&guard| query.region.is_open(guard))
+        .filter(|&&guard| query.region.is_undefined(guard))
         .count() as u64;
     probing
         .lease
@@ -403,7 +404,7 @@ fn build<Q: Quota + ?Sized>(
             // A guard the root already cuts needs no probe: its clauses hold
             // there unconditionally. An open guard is probed held; one whose
             // narrowing reaches the candidate, or is refuted, is a unit.
-            if query.region.is_open(guard) {
+            if query.region.is_undefined(guard) {
                 let refuted = probe.run(
                     &[(guard, true)],
                     None,
@@ -417,7 +418,7 @@ fn build<Q: Quota + ?Sized>(
                     || query
                         .candidate
                         .atoms()
-                        .all(|atom| probe.region().is_held(atom));
+                        .all(|atom| probe.region().is_true(atom));
                 if !reaches {
                     continue;
                 }

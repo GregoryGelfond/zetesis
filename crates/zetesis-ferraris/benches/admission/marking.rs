@@ -13,7 +13,7 @@ use criterion::{BatchSize, Criterion, Throughput};
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, FormulaNodes, FormulaParts, Narrower, Narrowing, NarrowingScratch, Node,
-    NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 #[derive(Clone, Copy)]
@@ -115,7 +115,7 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 let theory = theory(shape, width, disjunction);
                 let narrower = Narrower::new(&theory);
                 let mut scratch = NarrowingScratch::default();
-                let mut verified = Region::all_open(theory.atom_count());
+                let mut verified = PartialInterpretation::new(theory.atom_count());
                 let attempt = narrower.narrow_known(
                     OriginalSubject::new(&theory, None),
                     &mut verified,
@@ -127,15 +127,20 @@ pub(super) fn benchmark(criterion: &mut Criterion) {
                 let outcome = attempt.result.unwrap();
                 let receipt = attempt.statistics;
                 assert_eq!(outcome, Narrowing::Fixed { changed: true });
-                assert_eq!(verified.decision(width), Some(true));
-                assert!((0..width).all(|atom| verified.is_open(atom)));
+                assert_eq!(verified.value(width), Some(true));
+                assert!((0..width).all(|atom| verified.is_undefined(atom)));
                 let connective = if disjunction { "or_true" } else { "and_false" };
                 let label = format!("{}/{connective}/{width}", shape.label());
                 eprintln!("native_requirement_cones {label}: {receipt:?}");
                 benchmark.throughput(Throughput::Elements(1));
                 benchmark.bench_function(label, |bencher| {
                     bencher.iter_batched(
-                        || (Region::all_open(theory.atom_count()), narrower.knowledge()),
+                        || {
+                            (
+                                PartialInterpretation::new(theory.atom_count()),
+                                narrower.knowledge(),
+                            )
+                        },
                         |(mut region, mut knowledge)| {
                             let attempt = narrower.narrow_known(
                                 OriginalSubject::new(&theory, None),

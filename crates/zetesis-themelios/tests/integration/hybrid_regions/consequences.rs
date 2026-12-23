@@ -8,16 +8,16 @@ use zetesis_themelios::{
 // included, so the pair fixtures here form incomplete components, as a star
 // does.
 
-fn apply(region: &mut Region, consequence: ConstraintConsequence) -> usize {
+fn apply(region: &mut PartialInterpretation, consequence: ConstraintConsequence) -> usize {
     match consequence {
         ConstraintConsequence::Hold { atom, .. } => {
-            assert!(region.is_open(atom));
-            assert!(region.hold(atom));
+            assert!(region.is_undefined(atom));
+            assert!(region.assign(atom, true));
             atom
         }
         ConstraintConsequence::Cut { atom, .. } => {
-            assert!(region.is_open(atom));
-            assert!(region.cut(atom));
+            assert!(region.is_undefined(atom));
+            assert!(region.assign(atom, false));
             atom
         }
         other => panic!("expected an open-atom consequence, got {other:?}"),
@@ -27,7 +27,7 @@ fn apply(region: &mut Region, consequence: ConstraintConsequence) -> usize {
 fn first(
     owner: &HybridFormula,
     checker: &mut ConstraintChecker<'_>,
-    region: &Region,
+    region: &PartialInterpretation,
 ) -> ConstraintConsequence {
     checker
         .consequence_region(
@@ -80,12 +80,12 @@ fn consequences_preserve_every_satisfying_completion() {
                 }
             };
             if let Some((atom, _)) = decision {
-                assert!(region.is_open(atom));
+                assert!(region.is_undefined(atom));
             }
             for mask in 0..1_usize << count {
                 if (0..count).any(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_some_and(|held| held != (mask & (1 << atom) != 0))
                 }) {
                     continue;
@@ -129,14 +129,14 @@ fn same_predicate_pivots_follow_original_occurrences() {
     };
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     for held in [2, 3] {
-        let mut region = Region::all_open(3);
-        assert!(region.hold(atom(held)));
+        let mut region = PartialInterpretation::new(3);
+        assert!(region.assign(atom(held), true));
         assert!(
             matches!(first(&owner, &mut checker, &region), ConstraintConsequence::Cut { atom: cut, .. } if cut == atom(1))
         );
     }
-    let mut region = Region::all_open(3);
-    assert!(region.hold(atom(1)));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(atom(1), true));
     assert!(
         matches!(first(&owner, &mut checker, &region), ConstraintConsequence::Cut { atom: cut, .. } if cut == atom(2) || cut == atom(3))
     );
@@ -152,7 +152,7 @@ fn multiple_open_occurrences_may_decline() {
         let owner = hybrid(source);
         assert!(owner.streamed_templates() > 0, "{source}");
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let region = Region::all_open(owner.atom_catalog().atoms().len());
+        let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         assert_eq!(
             first(&owner, &mut checker, &region),
             ConstraintConsequence::NoConsequence,
@@ -169,7 +169,7 @@ fn normalized_duplicate_literals_still_force() {
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     assert!(matches!(
-        first(&owner, &mut checker, &Region::all_open(1)),
+        first(&owner, &mut checker, &PartialInterpretation::new(1)),
         ConstraintConsequence::Cut { atom: 0, .. }
     ));
 }
@@ -183,7 +183,7 @@ fn no_consequence_does_not_certify_model_satisfaction() {
     let count = owner.atom_catalog().atoms().len();
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     assert_eq!(
-        first(&owner, &mut checker, &Region::all_open(count)),
+        first(&owner, &mut checker, &PartialInterpretation::new(count)),
         ConstraintConsequence::NoConsequence
     );
     // Every atom held violates both rows.
@@ -211,7 +211,7 @@ fn continuation_shares_the_substitution_allowance() {
     let mut checker = owner
         .checker_with_allowance(&allowance, &cancellation)
         .unwrap();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let consequence = first(&owner, &mut checker, &region);
     apply(&mut region, consequence);
     let before = checker.statistics();
@@ -254,7 +254,7 @@ fn continuation_shares_the_scalar_allowance() {
     let source = include_str!("../../fixtures/streamed-consequences/separate-scalar-rules.lp");
     let owner = hybrid(source);
     let mut baseline = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    first(&owner, &mut baseline, &Region::all_open(2));
+    first(&owner, &mut baseline, &PartialInterpretation::new(2));
     let scalar = baseline.statistics().scalar_bytes;
     assert!(scalar > 0, "structural capture consumes the scalar budget");
     let mut checker = owner
@@ -263,7 +263,7 @@ fn continuation_shares_the_scalar_allowance() {
             ..Default::default()
         })
         .unwrap();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let consequence = first(&owner, &mut checker, &region);
     apply(&mut region, consequence);
     let failure = checker
@@ -287,7 +287,7 @@ fn continuation_requires_an_unfinished_closure() {
     ));
     assert_eq!(owner.streamed_templates(), 1);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let before = checker.statistics();
     assert!(matches!(
         checker
@@ -331,7 +331,7 @@ fn ordinary_checks_retire_consequence_closures() {
             ..Default::default()
         })
         .unwrap();
-    let region = Region::all_open(1);
+    let region = PartialInterpretation::new(1);
     for model_check in [false, true] {
         assert!(matches!(
             first(&owner, &mut checker, &region),
@@ -380,7 +380,7 @@ fn consequence_authentication_precedes_source_work() {
     let failure = checker
         .consequence_region(
             other.core_theory(),
-            &Region::all_open(1),
+            &PartialInterpretation::new(1),
             &Cancellation::default(),
             ConstraintRegionPass::First,
         )
@@ -390,7 +390,7 @@ fn consequence_authentication_precedes_source_work() {
     let failure = checker
         .consequence_region(
             owner.core_theory(),
-            &Region::all_open(2),
+            &PartialInterpretation::new(2),
             &Cancellation::default(),
             ConstraintRegionPass::First,
         )
@@ -414,7 +414,7 @@ fn cancelled_consequences_publish_no_decision() {
     let mut checker = owner
         .checker_with_allowance(&allowance, &Cancellation::default())
         .unwrap();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let consequence = first(&owner, &mut checker, &region);
     apply(&mut region, consequence);
     let before = checker.statistics();
@@ -440,7 +440,7 @@ fn consequence_passes_share_every_work_cutoff() {
     let owner = hybrid(source);
     let mut baseline = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let preparation = baseline.statistics().work;
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let consequence = first(&owner, &mut baseline, &region);
     apply(&mut region, consequence);
     let first_work = baseline.statistics().work;
@@ -466,7 +466,7 @@ fn consequence_passes_share_every_work_cutoff() {
         let mut checker = owner
             .checker_with_allowance(&allowance, &Cancellation::default())
             .unwrap();
-        let mut region = Region::all_open(2);
+        let mut region = PartialInterpretation::new(2);
         let initial = checker.consequence_region(
             owner.core_theory(),
             &region,
@@ -512,8 +512,8 @@ fn narrowed_pivots_use_the_complete_scalar_filter() {
         .position(|atom| atom.predicate().name() == "q")
         .unwrap();
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
-    assert!(region.hold(q));
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
+    assert!(region.assign(q, true));
     let ConstraintConsequence::Cut { atom, .. } = first(&owner, &mut checker, &region) else {
         panic!("one p row matches a held q(1, Z)");
     };

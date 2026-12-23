@@ -4,12 +4,12 @@ use super::*;
 
 fn capture_from_pruning(program: &Program) -> NarrowingScratch {
     let mut original = region(&[(2, false), (3, true)]);
-    assert!(!original.is_held(0) && !original.is_held(1));
+    assert!(!original.is_true(0) && !original.is_true(1));
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(original.is_cut(0) && original.is_cut(1));
+    assert!(original.is_false(0) && original.is_false(1));
     assert!(scratch.common.founded.passes > 0);
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(counts.support_explanations.certified, 1);
@@ -34,7 +34,7 @@ fn successful_pruning_supplies_a_sibling_deduction() {
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(sibling.is_cut(0) && sibling.is_cut(1));
+    assert!(sibling.is_false(0) && sibling.is_false(1));
     assert_eq!(counts.support_explanations.cut, 2);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
@@ -48,7 +48,7 @@ fn an_early_explanation_can_force_a_later_open_premise() {
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(sibling.decision(2), Some(true));
+    assert_eq!(sibling.value(2), Some(true));
     assert_eq!(counts.support_explanations.forced, 1);
     assert_eq!(counts.support_explanations.matched, 1);
 }
@@ -72,11 +72,11 @@ fn early_rows_preserve_every_answer_in_all_partial_regions() {
     let mut forced = 0;
     let mut excluded = 0;
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::new(5);
         for atom in 0..5 {
             match code % 3 {
-                1 => assert!(initial.cut(atom)),
-                2 => assert!(initial.hold(atom)),
+                1 => assert!(initial.assign(atom, false)),
+                2 => assert!(initial.assign(atom, true)),
                 _ => {}
             }
             code /= 3;
@@ -88,7 +88,7 @@ fn early_rows_preserve_every_answer_in_all_partial_regions() {
         excluded += counts.support_explanations.cut + counts.support_explanations.refuted;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }
@@ -146,7 +146,7 @@ fn early_rows_are_suspended_without_original_producer_coverage() {
     let counts = attempt.statistics;
     assert_eq!(actual, expected);
     for atom in 0..5 {
-        assert_eq!(frozen.decision(atom), reference.decision(atom));
+        assert_eq!(frozen.value(atom), reference.value(atom));
     }
     assert_eq!(counts.support_explanations.work, 0);
     assert_eq!(scratch.learning.explanations.len(), 1);
@@ -161,7 +161,7 @@ fn early_rows_are_suspended_without_original_producer_coverage() {
     );
     attempt.result.unwrap();
     let counts = attempt.statistics;
-    assert_eq!(restriction.decision(2), None);
+    assert_eq!(restriction.value(2), None);
     assert_eq!(counts.support_explanations.work, 0);
     assert_eq!(scratch.learning.explanations.len(), 1);
 }
@@ -175,7 +175,7 @@ fn a_foreign_owner_discards_early_rows() {
     let (result, counts) =
         foreign.close(&mut narrowed, &mut foreign.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(narrowed.decision(2), None);
+    assert_eq!(narrowed.value(2), None);
     assert_eq!(counts.support_explanations.forced, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
 }
@@ -195,12 +195,12 @@ fn separate_cycles() -> Program {
 #[test]
 fn a_later_held_head_has_capture_priority() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
-    assert!(original.hold(64));
+    let mut original = PartialInterpretation::new(66);
+    assert!(original.assign(64, true));
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(counts.support_explanations.certified, 1);
     assert_eq!(scratch.learning.explanations.len(), 1);
@@ -210,13 +210,13 @@ fn a_later_held_head_has_capture_priority() {
 #[test]
 fn one_completed_pass_captures_at_most_one_open_component() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
+    let mut original = PartialInterpretation::new(66);
     let mut scratch = NarrowingScratch::default();
     let (result, counts) =
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
     for atom in [0, 1, 64, 65] {
-        assert!(original.is_cut(atom));
+        assert!(original.is_false(atom));
     }
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(scratch.learning.explanations.len(), 1);
@@ -226,7 +226,7 @@ fn one_completed_pass_captures_at_most_one_open_component() {
 #[test]
 fn unfinished_optional_discovery_keeps_the_original_cuts() {
     let program = separate_cycles();
-    let mut original = Region::all_open(66);
+    let mut original = PartialInterpretation::new(66);
     let mut scratch = NarrowingScratch::default();
     scratch.learning.explanations.prepare(&program.owner);
     scratch.learning.explanations.remaining = 1;
@@ -234,7 +234,7 @@ fn unfinished_optional_discovery_keeps_the_original_cuts() {
         program.close(&mut original, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
     for atom in [0, 1, 64, 65] {
-        assert!(original.is_cut(atom));
+        assert!(original.is_false(atom));
     }
     assert!(scratch.common.founded.passes > 0);
     assert_eq!(counts.support_explanations.attempts, 0);

@@ -3,7 +3,7 @@
 //! Only the candidate instantiation borrows learned rows. A frozen context owns
 //! no such reference; its shared closure still uses the same queues and kernels.
 
-use zetesis_algebra::{AnswerSetsSought, Class, Countermodels};
+use zetesis_algebra::{AnswerSets, Counterexamples, Family};
 
 use super::{
     ChoiceHeads, FrozenSubject, GeneratorOrder, LearningOwner, LearningScratch, NO_CHOICES,
@@ -13,7 +13,7 @@ use super::{
 /// Private static policy for the two sealed class kinds. It adds no runtime tag
 /// or public extension point, and does not decide whether an interpretation is
 /// a member of either class.
-pub(super) trait ReadingClass: Class {
+pub(super) trait ReadingClass: Family {
     type Data<'a>: Copy;
     type Learning<'a>: LearningAccess;
 
@@ -87,19 +87,19 @@ impl<'a, C: ReadingClass> Context<'a, C> {
     }
 }
 
-impl<'a> From<OriginalSubject<'a>> for Context<'a, AnswerSetsSought> {
+impl<'a> From<OriginalSubject<'a>> for Context<'a, AnswerSets> {
     fn from(data: OriginalSubject<'a>) -> Self {
         Self { data }
     }
 }
 
-impl<'a> From<FrozenSubject<'a>> for Context<'a, Countermodels> {
+impl<'a> From<FrozenSubject<'a>> for Context<'a, Counterexamples> {
     fn from(data: FrozenSubject<'a>) -> Self {
         Self { data }
     }
 }
 
-impl ReadingClass for AnswerSetsSought {
+impl ReadingClass for AnswerSets {
     type Data<'a> = OriginalSubject<'a>;
     type Learning<'a> = &'a mut LearningScratch;
 
@@ -129,7 +129,7 @@ impl ReadingClass for AnswerSetsSought {
     }
 }
 
-impl ReadingClass for Countermodels {
+impl ReadingClass for Counterexamples {
     type Data<'a> = FrozenSubject<'a>;
     type Learning<'a> = ();
 

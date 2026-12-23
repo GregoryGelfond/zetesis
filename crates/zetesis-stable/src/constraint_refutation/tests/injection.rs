@@ -3,12 +3,12 @@
 
 use std::fmt::Debug;
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Theory;
 use zetesis_themelios::ProgramSite;
 
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::{Cancellation, Incomplete, RegionFeasibility, subject::Pass};
+use crate::{Cancellation, Incomplete, RegionFeasibility, refinement_operator::Pass};
 
 pub(crate) trait Source: Debug + Send + Sync {
     fn worker(
@@ -22,14 +22,14 @@ pub(crate) trait Worker: Send {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete>;
 
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         _pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {

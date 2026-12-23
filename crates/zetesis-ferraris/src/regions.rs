@@ -1,7 +1,8 @@
 //! Regions of candidates over a formula theory, narrowed by its readings.
 //!
-//! A region (`zetesis_algebra::region::Region`) holds some atoms in, cuts some
-//! out and leaves the rest open; here it decides over the theory's atoms. A
+//! A region (`zetesis_algebra::partial_interpretation::PartialInterpretation`)
+//! holds some atoms in, cuts some out and leaves the rest open; here it decides
+//! over the theory's atoms. A
 //! formula has two readings under a region: it is *sure* when every seed of
 //! the region satisfies it and *never* when no seed does, with a held atom
 //! sure, a cut atom never, and the connectives combining the readings as
@@ -48,9 +49,9 @@ use std::mem::size_of;
 use std::num::NonZeroUsize;
 use std::sync::OnceLock;
 
-use zetesis_algebra::region::{Narrowing, Region};
+use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation};
 use zetesis_algebra::{
-    AnswerSetsSought, Cancellation, Class, Countermodels, Failure, Meter, Metered, Quota, Stop,
+    AnswerSets, Cancellation, Counterexamples, Failure, Family, Meter, Metered, Quota, Stop,
     words::Words,
 };
 
@@ -213,7 +214,7 @@ impl<'a> OriginalSubject<'a> {
     /// work ceiling. Global work, allocation and control refusals are errors.
     pub fn narrow_small(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         scratch: &mut NarrowingScratch,
         restrictions: &[&Theory],
         limits: RegionLimits,
@@ -235,7 +236,7 @@ impl<'a> OriginalSubject<'a> {
     /// are excluded. This reads the same necessary conditions as `narrow_small`.
     pub fn narrow_small_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         scratch: &mut NarrowingScratch,
         restrictions: &[&Theory],
         cancellation: &Cancellation,
@@ -400,7 +401,7 @@ impl ChoiceHeads {
     /// walk and is returned.
     fn try_for_each_eligible<E>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         mut visit: impl FnMut(usize) -> Result<(), E>,
     ) -> Result<(), E> {
         let words = region.mask_words();
@@ -1077,12 +1078,12 @@ fn chains(theory: &Theory) -> (Vec<Chain>, Vec<Option<NonZeroUsize>>, Vec<bool>)
 /// narrowing preconditions still apply. Changed lengths or widths use fresh
 /// storage, with the same infallible allocation boundary as [`Clone::clone`].
 #[derive(Debug)]
-pub struct Knowledge<C: Class = AnswerSetsSought> {
+pub struct Knowledge<C: Family = AnswerSets> {
     width: Width,
     class: PhantomData<C>,
 }
 
-impl<C: Class> Clone for Knowledge<C> {
+impl<C: Family> Clone for Knowledge<C> {
     fn clone(&self) -> Self {
         Self {
             width: self.width.clone(),
@@ -1113,7 +1114,7 @@ enum Width {
     Native(Known<usize>),
 }
 
-impl<C: Class> Knowledge<C> {
+impl<C: Family> Knowledge<C> {
     /// Select the open atom to split on. An open atom marked in `choices`, the
     /// heads of the theory's atomic choice roots, ranks before every unmarked
     /// one: deciding the choices first leaves the atoms they derive to
@@ -1162,7 +1163,7 @@ impl<C: Class> Knowledge<C> {
     pub fn preferred_atom_reserved<Q: Quota + ?Sized>(
         &self,
         narrower: &Narrower,
-        region: &Region,
+        region: &PartialInterpretation,
         choices: &ChoiceHeads,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1182,7 +1183,7 @@ impl<C: Class> Knowledge<C> {
     fn preferred_atom<Q: Quota + ?Sized>(
         &self,
         narrower: &Narrower,
-        region: &Region,
+        region: &PartialInterpretation,
         choices: &ChoiceHeads,
         work: &mut Meter<'_, Q>,
     ) -> Result<Option<usize>, Failure<Q::Error>> {
@@ -1486,7 +1487,7 @@ impl Narrower {
 
     /// Knowledge of nothing, for the root of a tree over this theory.
     #[must_use]
-    pub fn knowledge(&self) -> Knowledge<AnswerSetsSought> {
+    pub fn knowledge(&self) -> Knowledge<AnswerSets> {
         self.class_knowledge()
     }
 
@@ -1494,11 +1495,11 @@ impl Narrower {
     /// passed to original-candidate narrowing. Theory and mask identity remain
     /// the same caller preconditions as frozen narrowing.
     #[must_use]
-    pub fn frozen_knowledge(&self) -> Knowledge<Countermodels> {
+    pub fn frozen_knowledge(&self) -> Knowledge<Counterexamples> {
         self.class_knowledge()
     }
 
-    fn class_knowledge<C: Class>(&self) -> Knowledge<C> {
+    fn class_knowledge<C: Family>(&self) -> Knowledge<C> {
         Knowledge {
             class: PhantomData,
             width: if compact_fits::<u16>(self.counter_bound) {
@@ -1549,8 +1550,11 @@ impl Narrower {
     ///
     /// ```compile_fail
     /// use zetesis_algebra::Cancellation;
-    /// use zetesis_ferraris::{Narrower, NarrowingScratch, OriginalSubject, Region, RegionLimits};
-    /// fn wrong_class(index: &Narrower, subject: OriginalSubject<'_>, region: &mut Region) {
+    /// use zetesis_ferraris::{
+    ///     Narrower, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits,
+    /// };
+    /// fn wrong_class(index: &Narrower, subject: OriginalSubject<'_>,
+    ///     region: &mut PartialInterpretation) {
     ///     let mut knowledge = index.frozen_knowledge();
     ///     index.narrow_known(subject, region, &mut knowledge, &mut NarrowingScratch::default(),
     ///         RegionLimits::default(), &Cancellation::default());
@@ -1559,7 +1563,7 @@ impl Narrower {
     pub fn narrow_known(
         &self,
         subject: OriginalSubject<'_>,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge,
         scratch: &mut NarrowingScratch,
         limits: RegionLimits,
@@ -1598,8 +1602,11 @@ impl Narrower {
     ///
     /// ```compile_fail
     /// use zetesis_algebra::Cancellation;
-    /// use zetesis_ferraris::{FrozenSubject, Narrower, NarrowingScratch, Region, RegionLimits};
-    /// fn wrong_class(index: &Narrower, subject: FrozenSubject<'_>, region: &mut Region) {
+    /// use zetesis_ferraris::{
+    ///     FrozenSubject, Narrower, NarrowingScratch, PartialInterpretation, RegionLimits,
+    /// };
+    /// fn wrong_class(index: &Narrower, subject: FrozenSubject<'_>,
+    ///     region: &mut PartialInterpretation) {
     ///     let mut knowledge = index.knowledge();
     ///     index.narrow_frozen_known(subject, region, &mut knowledge, &mut NarrowingScratch::default(),
     ///         RegionLimits::default(), &Cancellation::default());
@@ -1608,8 +1615,8 @@ impl Narrower {
     pub fn narrow_frozen_known(
         &self,
         subject: FrozenSubject<'_>,
-        region: &mut Region,
-        knowledge: &mut Knowledge<Countermodels>,
+        region: &mut PartialInterpretation,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         limits: RegionLimits,
         cancellation: &Cancellation,
@@ -1645,7 +1652,7 @@ impl Narrower {
     pub fn narrow_known_reserved<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -1671,7 +1678,7 @@ impl Narrower {
     pub fn propagate_known_reserved<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -1693,8 +1700,8 @@ impl Narrower {
     pub fn narrow_frozen_known_reserved<Q: Quota + ?Sized>(
         &self,
         subject: FrozenSubject<'_>,
-        region: &mut Region,
-        knowledge: &mut Knowledge<Countermodels>,
+        region: &mut PartialInterpretation,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1717,8 +1724,8 @@ impl Narrower {
     pub(crate) fn propagate_frozen_known_reserved<Q: Quota + ?Sized>(
         &self,
         subject: FrozenSubject<'_>,
-        region: &mut Region,
-        knowledge: &mut Knowledge<Countermodels>,
+        region: &mut PartialInterpretation,
+        knowledge: &mut Knowledge<Counterexamples>,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
@@ -1736,7 +1743,7 @@ impl Narrower {
     fn narrow_with<C: ReadingClass, Q: Quota + ?Sized>(
         &self,
         (subject, selection): (Context<'_, C>, SplitSelection),
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Knowledge<C>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -1791,7 +1798,7 @@ impl Narrower {
     fn narrow_known_width<W: Count, C: ReadingClass, Q: Quota + ?Sized>(
         &self,
         subject: Context<'_, C>,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -1829,19 +1836,19 @@ impl Narrower {
         if closure.close(subject, self, region, work, statistics)? == Step::Contradiction {
             drop(closure);
             self.remember_refuted_conflict(subject, region, known, scratch, work, statistics)?;
-            return Ok(Narrowing::Refuted);
+            return Ok(Narrowing::Inconsistent);
         }
         // The atoms this closure learned decide the region; the region's own
         // decisions, the split's and those made here, are then all seen.
         let mut changed = false;
         for atom in closure.lists.learned.drain(..) {
-            let was_open = region.is_open(atom);
+            let was_open = region.is_undefined(atom);
             let decided = if closure.known.atom_sure.contains(atom) {
                 statistics.held += u64::from(was_open);
-                region.hold(atom)
+                region.assign(atom, true)
             } else {
                 statistics.cut += u64::from(was_open);
-                region.cut(atom)
+                region.assign(atom, false)
             };
             debug_assert!(decided, "a learned atom agrees with the region");
             changed |= was_open;
@@ -1858,7 +1865,7 @@ impl Narrower {
     fn remember_refuted_conflict<W: Count, C: ReadingClass, Q: Quota + ?Sized>(
         &self,
         subject: Context<'_, C>,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -1899,7 +1906,7 @@ impl Narrower {
         {
             return self.capture_minimized(original, region, scratch, work, statistics, bound);
         }
-        let input = ledger::ConflictInput::Region(region);
+        let input = ledger::ConflictInput::PartialInterpretation(region);
         let owner = subject.learning().expect("carrier already checked");
         if owner.is_bound() {
             if !scratch.learning.current().can_capture_bound() {
@@ -1926,8 +1933,8 @@ impl Narrower {
     fn close_used<W: Count, Q: Quota + ?Sized, H: reason_hooks::Hooks>(
         &self,
         theory: &Theory,
-        region: &Region,
-        closure: &mut NarrowingState<'_, W, AnswerSetsSought, H>,
+        region: &PartialInterpretation,
+        closure: &mut NarrowingState<'_, W, AnswerSets, H>,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
     ) -> Result<Step, H::Error<Q::Error>> {
@@ -1955,7 +1962,7 @@ impl Narrower {
 /// choice filtering omits atoms that cannot win without changing the ordering.
 fn preferred_split<C: Count, Q: Quota + ?Sized>(
     narrower: &Narrower,
-    region: &Region,
+    region: &PartialInterpretation,
     known: &Known<C>,
     choices: &ChoiceHeads,
     work: &mut Meter<'_, Q>,
@@ -2215,7 +2222,7 @@ impl NarrowingScratch {
     /// completion found outside it lies in another pending region.
     pub fn small_defers<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
     ) -> Metered<bool, Failure<Q::Error>> {
@@ -2228,7 +2235,7 @@ impl NarrowingScratch {
     /// found in `region`, if one is remembered.
     pub fn small_guide<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
     ) -> Metered<Option<usize>, Failure<Q::Error>> {
@@ -2243,7 +2250,7 @@ impl NarrowingScratch {
     /// grants are refunded; an inactive adaptive policy performs no such reads.
     pub fn note_general_refutation<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         work: &mut Meter<'_, Q>,
     ) -> Metered<(), Failure<Q::Error>> {
@@ -2566,7 +2573,7 @@ impl CommonScratch {
 struct NarrowingState<
     'a,
     W,
-    C: ReadingClass = AnswerSetsSought,
+    C: ReadingClass = AnswerSets,
     H: reason_hooks::Hooks = reason_hooks::NoLog,
 > {
     known: KnownMut<'a, W, H>,
@@ -2764,7 +2771,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
             *self.known.founded_closed = false;
         }
         // Only ordinary narrowing publishes newly learned decisions back to
-        // the Region. Bounded replay consumes the verdict and reason cones;
+        // the PartialInterpretation. Bounded replay consumes the verdict and reason cones;
         // its immutable input region never drains this publication queue.
         if !H::BOUNDED {
             self.lists.learned.push(atom);
@@ -2823,7 +2830,7 @@ impl<W: Count, C: ReadingClass, H: reason_hooks::Hooks> NarrowingState<'_, W, C,
         &mut self,
         subject: Context<'_, C>,
         index: &Narrower,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
     ) -> Result<Step, H::Error<Q::Error>> {

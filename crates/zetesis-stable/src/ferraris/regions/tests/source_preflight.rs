@@ -6,8 +6,8 @@ use std::cell::Cell;
 use super::*;
 use crate::budget::Quota;
 use crate::constraint_refutation::{self, RegionFeasibility, Source, tests::injection};
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::Pass;
 use zetesis_themelios::ProgramSite;
 
 #[derive(Clone, Copy, Debug)]
@@ -40,7 +40,7 @@ impl injection::Worker for SourceWorker<'_> {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         panic!("candidate narrowing must request a consequence")
@@ -49,13 +49,13 @@ impl injection::Worker for SourceWorker<'_> {
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         _: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
         assert!(theory.same_instance(&self.0.theory));
         assert_eq!(pass, Pass::First);
-        assert!(region.is_open(0));
+        assert!(region.is_undefined(0));
         let site = ProgramSite::program();
         match self.0.reply {
             Reply::Fail => Err(Incomplete::ConstraintRefutation),
@@ -110,7 +110,7 @@ struct Attempt {
     result: Result<Narrowing, Incomplete>,
     counts: RegionCounts,
     budget: SearchStatistics,
-    region: Region,
+    region: PartialInterpretation,
     work_calls: usize,
     decision_calls: usize,
     source: crate::ConstraintRefutationStatistics,
@@ -119,7 +119,7 @@ struct Attempt {
 fn run(theory: &Theory, reply: Reply, mut counts: RegionCounts) -> Attempt {
     let cancellation = Cancellation::default();
     let narrower = Narrower::new(theory);
-    let mut entry = Entry::new(Region::all_open(1), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(1), CandidateKnowledge::default());
     let mut budget = Budget {
         quota: RecordingQuota::default(),
         limits: SearchLimits {
@@ -236,7 +236,7 @@ fn late_cumulative_overflow_precedes_the_publication_debit_and_mutation() {
         );
         assert_eq!(attempt.decision_calls, 0, "a consequence is not a split");
         assert_eq!(attempt.region, prefix.region);
-        assert!(attempt.region.is_open(0));
+        assert!(attempt.region.is_undefined(0));
         assert_eq!(attempt.source.preparations, 1);
         assert_eq!(attempt.source.checks, 1);
         assert_eq!(attempt.source.refuted, 0);

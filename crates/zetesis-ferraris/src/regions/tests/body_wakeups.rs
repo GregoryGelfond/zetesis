@@ -5,7 +5,8 @@ use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Knowledge, Narrower,
-    Narrowing, NarrowingScratch, Node, OriginalSubject, Producers, Region, RegionLimits, Theory,
+    Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 
 use super::super::{Context, Meter, NarrowingState, Step};
@@ -48,7 +49,7 @@ fn close(
     theory: &Theory,
     index: &Narrower,
     producers: &Producers,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) {
@@ -75,7 +76,7 @@ fn close(
 /// may differ because inherited and fresh closures encounter a witness at
 /// different positions. Both must retain the same absorbing root and witness;
 /// neither retired prefix may claim that every operand was neutral.
-fn same_knowledge<C: zetesis_algebra::Class>(
+fn same_knowledge<C: zetesis_algebra::Family>(
     index: &Narrower,
     left: &Knowledge<C>,
     right: &Knowledge<C>,
@@ -124,7 +125,7 @@ fn a_false_body_event_owns_its_support_wakeup() {
     let mut knowledge = index.knowledge();
     let mut lists = NarrowingScratch::default();
     lists.common.prepare(3);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: super::compact_mut(&mut knowledge),
         lists: &mut lists.common,
@@ -177,23 +178,19 @@ fn a_false_body_event_owns_its_support_wakeup() {
 
 /// A closed parent's private state and a fresh state must give the same
 /// complete region and knowledge for both children of the next split.
-fn compare_children<C: zetesis_algebra::Class>(
+fn compare_children<C: zetesis_algebra::Family>(
     index: &Narrower,
-    mut parent: Region,
+    mut parent: PartialInterpretation,
     atom: usize,
-    mut finish: impl FnMut(&mut Region, &mut Knowledge<C>),
-    check: impl Fn(&Region, bool),
+    mut finish: impl FnMut(&mut PartialInterpretation, &mut Knowledge<C>),
+    check: impl Fn(&PartialInterpretation, bool),
 ) {
     let mut inherited = index.class_knowledge::<C>();
     finish(&mut parent, &mut inherited);
-    assert!(parent.is_open(atom));
+    assert!(parent.is_undefined(atom));
     for held in [false, true] {
         let mut child = parent.clone();
-        if held {
-            child.hold(atom);
-        } else {
-            child.cut(atom);
-        }
+        child.assign(atom, held);
         let mut fresh = child.clone();
         let mut known = inherited.clone();
         let mut fresh_known = index.class_knowledge::<C>();
@@ -212,12 +209,12 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        Region::all_open(4),
+        PartialInterpretation::new(4),
         0,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
         |region, held| {
-            assert_eq!(region.decision(1), Some(!held));
-            assert_eq!(region.decision(2), Some(!held));
+            assert_eq!(region.value(1), Some(!held));
+            assert_eq!(region.value(2), Some(!held));
         },
     );
 }
@@ -226,8 +223,8 @@ fn shared_aliased_bodies_preserve_inherited_closure() {
 fn inherited_failed_bodies_need_no_replayed_event() {
     let theory = aliased_bodies();
     let (index, producers) = prepare(&theory);
-    let mut parent = Region::all_open(4);
-    parent.hold(0);
+    let mut parent = PartialInterpretation::new(4);
+    parent.assign(0, true);
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
@@ -235,8 +232,8 @@ fn inherited_failed_bodies_need_no_replayed_event() {
         3,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
         |region, _| {
-            assert_eq!(region.decision(1), Some(false));
-            assert_eq!(region.decision(2), Some(false));
+            assert_eq!(region.value(1), Some(false));
+            assert_eq!(region.value(2), Some(false));
         },
     );
 }
@@ -262,15 +259,15 @@ fn body_failure_combines_with_competing_head_support() {
         vec![5, 6, 8, 9],
     );
     let (index, producers) = prepare(&theory);
-    let mut parent = Region::all_open(3);
-    parent.hold(1);
+    let mut parent = PartialInterpretation::new(3);
+    parent.assign(1, true);
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
         parent,
         2,
         |region, known| close(&theory, &index, &producers, region, known, &mut scratch),
-        |region, held| assert_eq!(region.decision(0), Some(!held)),
+        |region, held| assert_eq!(region.value(0), Some(!held)),
     );
 }
 
@@ -289,7 +286,7 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
     let mut scratch = NarrowingScratch::default();
     compare_children(
         &index,
-        Region::all_open(4),
+        PartialInterpretation::new(4),
         1,
         |region, known| {
             assert!(matches!(
@@ -309,7 +306,7 @@ fn frozen_failed_bodies_do_not_apply_original_support() {
             assert_eq!(scratch.common.nodes, [] as [(usize, bool); 0]);
             assert_eq!(scratch.common.heads, [] as [usize; 0]);
         },
-        |region, _| assert!(region.is_open(2)),
+        |region, _| assert!(region.is_undefined(2)),
     );
 }
 
@@ -342,8 +339,8 @@ fn refused_body_propagation_keeps_exact_work_receipts() {
     // Compare every refusal against the same cold classification premise as
     // the complete baseline, even after a retry populates its own cache.
     let cold_producers = producers.clone();
-    let mut input = Region::all_open(4);
-    input.hold(0);
+    let mut input = PartialInterpretation::new(4);
+    input.assign(0, true);
     let mut expected = input.clone();
     let mut expected_known = index.knowledge();
     let mut scratch = NarrowingScratch::default();
@@ -357,7 +354,7 @@ fn refused_body_propagation_keeps_exact_work_receipts() {
     );
     attempt.result.unwrap();
     let statistics = attempt.statistics;
-    assert_eq!(expected.decision(1), Some(false));
+    assert_eq!(expected.value(1), Some(false));
     for failure in [Stop::WorkLimit, Stop::Cancelled, Stop::Deadline] {
         for limit in 0..statistics.work {
             let producers = cold_producers.clone();

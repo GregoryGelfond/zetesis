@@ -29,7 +29,7 @@ fn residual_checks_wait_for_witness_events() {
     let index = Narrower::new(&theory);
     let chain = chain_position(index.chain_of[prefix].unwrap());
     assert!(witnesses::participates(&index, chain));
-    let mut region = Region::all_open(65);
+    let mut region = PartialInterpretation::new(65);
     let mut knowledge = index.knowledge();
     assert_ne!(
         close(
@@ -40,7 +40,7 @@ fn residual_checks_wait_for_witness_events() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");
@@ -61,7 +61,7 @@ fn residual_checks_wait_for_witness_events() {
     // which consumer runs first without changing the already closed knowledge.
     scratch.common.queue_residual(0);
     scratch.common.witnesses.queue_dirty(chain);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,

@@ -171,6 +171,33 @@ order; they are not part of it.
 | the generating schedule of the binder | it returns the rows of the filter-only schedule, for a template in which every generated slot has a declared finite domain | a property test (fault 1) |
 | a bridge | the level I object denotes the level T object, and operations agree | Lean |
 
+## What the step 4 branch leaves
+
+The branch `perf/clingo6-lessons/wp-13-partial-interpretation` renames the decided rows of the first three
+tables, with the Lean and the manual, except the following. Each item says where it goes.
+
+- `held()`, `open()` and `decided()` keep their names: a later change, as [api-changes.md](api-changes.md)
+  says.
+- The operation *narrowing* is not yet called *closure*: that rename is its own work package, after the
+  learning lesson. Until then the code and its new documentation say *narrowing* for the operation.
+- In the Rust, the singular *Countermodel* of the last row of the third table keeps its name. No item of the
+  algebra has it; it is a variant of other enums, such as `Oracle`, `Interruption` and `Served`, and its label
+  *countermodel* is printed text (`Oracle::label`), which is not renamed without the owner's recorded
+  approval (see Method, item 1).
+- The Lean constructors `refuted` of `CoverageTree` and `Pending.Step` keep their name, unlike
+  `Step::Inconsistent`: they also close a total candidate that a counterexample refutes.
+- The Lean names that say *countermodel*, such as `ReductRegions.countermodels_exact`,
+  `ReductRegions.stable_iff_no_countermodel`, `Algebra.countermodelVerdict`,
+  `Algebra.countermodel_verdict_independent` and `Algebra.countermodelSubjects`, are renamed later, each
+  theorem with its entry in `proofs/renames.json`.
+- The Lean laws owed for `assign`, for `choose` across the bridge (through `toRegion` its two refinements are
+  `Region.splitFalse` and `Region.splitTrue`) and for a total partial interpretation (through `toRegion` it
+  is a `Region.singleton`) come later, with the move of the laws off `Region`. The branch states the bridge
+  for the objects only.
+- The private enum `Candidate` of `zetesis-themelios/src/formula_hybrid.rs`, whose variant
+  `PartialInterpretation` holds a partial interpretation that need not be total, is renamed later: a
+  candidate is total.
+
 ## Faults found while the names were read
 
 Reading every name against its definition showed places where the code, the Lean and the manual disagree.

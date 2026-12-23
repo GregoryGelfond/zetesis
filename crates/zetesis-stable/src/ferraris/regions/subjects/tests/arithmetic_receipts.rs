@@ -7,8 +7,8 @@ fn parity_application_records_the_real_changed_batch() {
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
-    let mut region = Region::all_open(2);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(2);
+    assert!(region.assign(0, true));
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
         &mut region,
@@ -20,8 +20,8 @@ fn parity_application_records_the_real_changed_batch() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Changed));
-    assert!(region.is_cut(1));
+    assert_eq!(attempt.account(&mut counts), Ok(RefinementOutcome::Refined));
+    assert!(region.is_false(1));
     assert_eq!(
         counts.arithmetic,
         ArithmeticCounts {
@@ -40,8 +40,8 @@ fn parity_refutation_counts_a_batch_but_not_a_root_refutation() {
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, u64::MAX);
-    let mut region = Region::all_open(2);
-    assert!(region.hold(0) && region.hold(1));
+    let mut region = PartialInterpretation::new(2);
+    assert!(region.assign(0, true) && region.assign(1, true));
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
         &mut region,
@@ -53,7 +53,10 @@ fn parity_refutation_counts_a_batch_but_not_a_root_refutation() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Refuted));
+    assert_eq!(
+        attempt.account(&mut counts),
+        Ok(RefinementOutcome::Inconsistent)
+    );
     assert_eq!(
         counts.arithmetic,
         ArithmeticCounts {
@@ -74,7 +77,7 @@ fn an_entry_cancellation_produces_no_arithmetic_activity() {
     let mut budget = budget(&cancellation, 0);
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
-        &mut Region::all_open(2),
+        &mut PartialInterpretation::new(2),
         &mut CandidateKnowledge::default(),
         &mut NarrowingScratch::default(),
         Pass::First,
@@ -94,8 +97,8 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
     let mut saw_failed_application = false;
     let cancellation = Cancellation::default();
     let mut full_budget = budget(&cancellation, u64::MAX);
-    let mut full_region = Region::all_open(2);
-    assert!(full_region.hold(0));
+    let mut full_region = PartialInterpretation::new(2);
+    assert!(full_region.assign(0, true));
     let full = CandidateSubject::Parity(prepared.owner.parity()).narrow(
         &mut full_region,
         &mut CandidateKnowledge::default(),
@@ -106,7 +109,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
             counts: &RegionCounts::default(),
         },
     );
-    assert_eq!(full.result, Ok(SubjectStep::Changed));
+    assert_eq!(full.result, Ok(RefinementOutcome::Refined));
     let complete_work = full.counts.work;
     let mut completed = false;
     let mut previous_work = 0;
@@ -117,8 +120,8 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
         let mut subject = CandidateSubject::Parity(prepared.owner.parity());
         let cancellation = Cancellation::default();
         let mut budget = budget(&cancellation, maximum);
-        let mut region = Region::all_open(2);
-        assert!(region.hold(0));
+        let mut region = PartialInterpretation::new(2);
+        assert!(region.assign(0, true));
         let mut counts = RegionCounts::default();
         let attempt = subject.narrow(
             &mut region,
@@ -133,11 +136,14 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
         let result = attempt.account(&mut counts);
         assert_eq!(counts.work, budget.statistics.work);
         assert!(counts.work <= maximum);
-        assert_eq!(counts.arithmetic.parity_forced, u64::from(region.is_cut(1)));
+        assert_eq!(
+            counts.arithmetic.parity_forced,
+            u64::from(region.is_false(1))
+        );
         assert_eq!(counts.arithmetic.parity_refuted, 0);
         assert_eq!(counts.arithmetic.cardinality_passes, 0);
         match result {
-            Ok(SubjectStep::Changed) => {
+            Ok(RefinementOutcome::Refined) => {
                 assert_eq!(maximum, complete_work);
                 assert_eq!(counts.work, complete_work);
                 assert_eq!(counts.arithmetic.parity_passes, 1);
@@ -146,7 +152,7 @@ fn every_parity_refusal_preserves_its_applied_decision_receipt() {
             }
             Err(Incomplete::WorkLimit) => {
                 assert_eq!(counts.arithmetic.parity_passes, 0);
-                saw_failed_application |= region.is_cut(1);
+                saw_failed_application |= region.is_false(1);
                 if counts.work < maximum {
                     // One more unit still could not admit the next operation.
                     assert_eq!(counts.work, previous_work);
@@ -170,7 +176,7 @@ fn cardinality_completion_does_not_become_parity_activity() {
     let mut budget = budget(&cancellation, u64::MAX);
     let mut counts = RegionCounts::default();
     let attempt = subject.narrow(
-        &mut Region::all_open(2),
+        &mut PartialInterpretation::new(2),
         &mut CandidateKnowledge::default(),
         &mut NarrowingScratch::default(),
         Pass::First,
@@ -179,7 +185,10 @@ fn cardinality_completion_does_not_become_parity_activity() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Unchanged));
+    assert_eq!(
+        attempt.account(&mut counts),
+        Ok(RefinementOutcome::Unchanged)
+    );
     assert_eq!(
         counts.arithmetic,
         ArithmeticCounts {

@@ -78,17 +78,24 @@ established.
 **Partial interpretation.** A consistent set of literals over the atoms of a program, each atom either
 stated true, stated false, or neither (VGRS 1991, Definition 2.4). The negation here is falsity, not
 classical negation. An atom that is neither is *undefined*. *In the code:*
-`zetesis_algebra::region::Region`, whose atoms are *held* (true), *cut* (false) or *open* (undefined).
+`zetesis_algebra::partial_interpretation::PartialInterpretation`: `value` gives an atom's value, `is_true`,
+`is_false` and `is_undefined` test it, and `assign` asserts one. In the Lean library it is
+`PartialInterpretation`, and `PartialInterpretation.toRegion` gives the region of the search that denotes it.
+Older names and comments call it a *region* and its true, false and undefined atoms *held*, *cut* and
+*open*.
 
 **Total.** Said of a partial interpretation that states every atom true or false (VGRS 1991, Definition 2.4).
 A total partial interpretation denotes one interpretation, the set of the atoms it states true, and each
-interpretation is denoted by one total partial interpretation.
+interpretation is denoted by one total partial interpretation. *In the code:* `search::Step::Total`, the step
+of the search for a total pending partial interpretation, beside `Step::Inconsistent` and `Step::Choose`.
 
 **Extends.** One partial interpretation extends another when it contains it: every atom that the second
 states true or false, the first states the same (the order of VGRS 1991, which they call the natural
 ordering, inclusion). The name *extends* for this order is **a term of this project**.
 
-**Refinement.** A proper extension. **A term of this project.**
+**Refinement.** A proper extension. **A term of this project.** *In the code:*
+`PartialInterpretation::choose(a)` gives the two refinements in which the undefined atom `a` is false and
+true.
 
 **Partial model.** A partial interpretation that can be extended to a total model of the program (VGRS 1991,
 Definition 2.6). The solver's partial interpretations carry no such guarantee, and are not called partial
@@ -129,11 +136,14 @@ Section 4, Proposition 2). This is how the solver represents classical negation:
 positive form, and a constraint keeps `p` and `-p` apart.
 
 **Candidate.** A total partial interpretation that the search produced and that is not yet verified to be
-an answer set. **A term of this project.**
+an answer set. **A term of this project.** *In the code:* `zetesis_algebra::search::Candidate`; the search
+for a counterexample hands over its total partial interpretations with the same type.
 
 **Counterexample.** For a candidate `M`, a model of the reduct relative to `M` that is a proper subset of
 `M`. A candidate with a counterexample is not an answer set. **A term of this project**; older text says
-*countermodel*.
+*countermodel*. *In the code:* `zetesis_algebra::Counterexamples`, the family of a candidate's
+counterexamples that its reduct search seeks; `AnswerSets` is the family of answer sets, and both are kinds of
+the sealed trait `Family`.
 
 **World view.** In this project, the complete family of a program's answer sets. An enumeration that stopped
 early has not established it.
@@ -155,7 +165,7 @@ the name *tight*. The library's statement and its limits are listed under "The e
 **Closure.** The operation that extends a partial interpretation by what the program forces, up to a fixed
 point. Its result is a partial interpretation that extends the input, or *inconsistent* when it has shown
 that no answer set extends the input: the program forces an atom to be both true and false, or the body of
-a constraint is forced true. *In the code:* narrowing.
+a constraint is forced true. *In the code:* narrowing; its inconsistent result is `Narrowing::Inconsistent`.
 
 **Determining set.** A set `S` of atoms of a program such that two answer sets that agree on `S` are equal.
 **A term of this project.** For a program whose rules have at most one head atom, the atoms that occur
@@ -170,7 +180,15 @@ reduct. The feasible sets are exactly the parts in `S` of the answer sets. **A t
 the code:* `Semantics.Accept` in the Lean library.
 
 **Pending.** Said of a partial interpretation that the search produced and did not yet process. **A term of
-this project.**
+this project.** *In the code:* `zetesis_algebra::partial_interpretation::Pending`, which also carries the
+search's preference for its next choice and the caller's state; in the Lean library, `Pending` pairs a
+region with the subtree that covers it.
+
+**Refinement operator.** A map that takes a partial interpretation to one that extends it, or to
+*inconsistent*, and removes no member of the family sought: every member that agrees with the input agrees
+with the result. The closure applies a family of them up to a common fixed point. **A term of this
+project**; older text says *subject*. *In the code:* `Algebra.RefinementOperator` in the Lean library,
+which also requires it to be monotone, and the private trait `RefinementOperator` of `zetesis-stable`.
 
 ## Words this manual avoids
 

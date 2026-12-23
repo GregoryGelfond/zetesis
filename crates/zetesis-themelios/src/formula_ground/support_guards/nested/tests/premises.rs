@@ -186,8 +186,8 @@ fn either_existing_premise_propagates_its_condition() {
                 )
                 .unwrap();
                 let region = closed(&theory);
-                assert!(region.is_held(5));
-                assert!((0..5).all(|atom| region.is_open(atom)));
+                assert!(region.is_true(5));
+                assert!((0..5).all(|atom| region.is_undefined(atom)));
             },
         );
     }

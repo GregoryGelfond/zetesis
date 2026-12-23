@@ -3,7 +3,7 @@
 
 use std::cell::Cell;
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::{NARROWING_BATCH, Narrower, Node, Theory};
 
 use super::super::{CandidateKnowledge, CandidateReading, Conditions, RegionCounts, narrow};
@@ -102,8 +102,8 @@ fn cancelled_narrowing<Q: Quota>(quota: Q, cancellation: &Cancellation) -> (Inco
             bound_learning: None,
         },
         &Conditions::<(Theory, Narrower)>::default(),
-        &mut zetesis_algebra::region::Entry::new(
-            Region::all_open(theory.atom_count()),
+        &mut zetesis_algebra::partial_interpretation::Pending::new(
+            PartialInterpretation::new(theory.atom_count()),
             CandidateKnowledge::default(),
         ),
         &mut zetesis_ferraris::NarrowingScratch::default(),

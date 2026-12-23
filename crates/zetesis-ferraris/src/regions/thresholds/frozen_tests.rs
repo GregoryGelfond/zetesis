@@ -2,8 +2,8 @@
 
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FormulaTransaction,
-    FrozenSubject, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch, NodeView, Region,
-    RegionLimits, Theory, models_reduct,
+    FrozenSubject, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch, NodeView,
+    PartialInterpretation, RegionLimits, Theory, models_reduct,
 };
 use zetesis_algebra::Cancellation;
 
@@ -50,13 +50,13 @@ fn world(theory: &Theory, mask: usize) -> Interpretation {
     Interpretation::new(theory, (0..3).filter(|atom| mask & (1 << atom) != 0)).unwrap()
 }
 
-fn region(code: usize) -> Region {
-    let mut result = Region::all_open(3);
+fn region(code: usize) -> PartialInterpretation {
+    let mut result = PartialInterpretation::new(3);
     let mut digits = code;
     for atom in 0..3 {
         match digits % 3 {
-            1 => assert!(result.hold(atom)),
-            2 => assert!(result.cut(atom)),
+            1 => assert!(result.assign(atom, true)),
+            2 => assert!(result.assign(atom, false)),
             _ => {}
         }
         digits /= 3;
@@ -64,15 +64,9 @@ fn region(code: usize) -> Region {
     result
 }
 
-fn agrees(region: &Region, mask: usize) -> bool {
+fn agrees(region: &PartialInterpretation, mask: usize) -> bool {
     let mut probe = region.clone();
-    (0..3).all(|atom| {
-        if mask & (1 << atom) != 0 {
-            probe.hold(atom)
-        } else {
-            probe.cut(atom)
-        }
-    })
+    (0..3).all(|atom| probe.assign(atom, mask & (1 << atom) != 0))
 }
 
 #[test]
@@ -127,7 +121,7 @@ fn narrowing_keeps_all_arbitrary_frozen_models() {
                         if agrees(&before, tested) {
                             assert_ne!(
                                 outcome,
-                                Narrowing::Refuted,
+                                Narrowing::Inconsistent,
                                 "M={candidate}, J={tested}, bound={bound}, shape={shape}, region={code}"
                             );
                             assert!(

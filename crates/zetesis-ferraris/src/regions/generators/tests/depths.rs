@@ -1,7 +1,7 @@
 //! A head's choice depth is the longest chain of choosing components below it.
 
 use super::{choose, prepare, theory};
-use crate::{Node, Region};
+use crate::{Node, PartialInterpretation};
 
 /// `atoms` atoms: each atom set in `chosen` has an atomic choice, and each
 /// pair `(from, to)` in `rules` is the rule `to :- from`.
@@ -109,8 +109,8 @@ fn an_open_head_of_lesser_depth_precedes_an_earlier_component() {
     let order = prepare(&theory).result.unwrap().unwrap();
     assert_eq!(order.depths, [0, 1, 0]);
     assert!(order.ranks[2] < order.ranks[1] && order.ranks[1] < order.ranks[0]);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     assert_eq!(choose(&order, &theory, &region), Some(2));
-    assert!(region.cut(2));
+    assert!(region.assign(2, false));
     assert_eq!(choose(&order, &theory, &region), Some(0));
 }

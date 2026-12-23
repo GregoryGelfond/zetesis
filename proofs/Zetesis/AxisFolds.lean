@@ -957,12 +957,12 @@ end SetStreams
 /-- A walk of a coverage tree that empties its frontier, whoever held its
 regions, folds its emitted leaves to the fold of the tree's outputs: a
 reduction over an axis searched by several workers does not depend on the
-schedule. This is order independence applied to `Pending.Walk.exhausted`. -/
+schedule. This is order independence applied to `Pending.Search.exhausted`. -/
 theorem walk_exhausted_fold {α : Type w} {valid : Atoms α → Prop} {V : Type u}
     (r : Reduction V) (value : Atoms α → V) {c : Region α} (tree : CoverageTree valid c)
-    {emitted : List (Atoms α)} (walk : Pending.Walk [⟨c, tree⟩] [] [] emitted) :
+    {emitted : List (Atoms α)} (walk : Pending.Search [⟨c, tree⟩] [] [] emitted) :
     r.fold value emitted = r.fold value tree.outputs :=
-  r.fold_perm value (Pending.Walk.exhausted tree walk).1
+  r.fold_perm value (Pending.Search.exhausted tree walk).1
 
 /-- **A complete world view decides an idempotent fold.** Any two lists that
 represent a program's world view, its set of answer sets, fold alike, whatever

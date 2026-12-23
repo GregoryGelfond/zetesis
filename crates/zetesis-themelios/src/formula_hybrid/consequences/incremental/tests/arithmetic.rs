@@ -42,7 +42,7 @@ fn literal_remainders_enable_batched_consequences() {
 fn batched_units(source: &str, expected: &[[i32; 2]]) {
     let owner = hybrid(source);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -80,7 +80,7 @@ fn correlated_products_keep_the_original_scan() {
         "../../../../../tests/fixtures/streamed-consequences/arithmetic/correlated-product.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -106,7 +106,7 @@ fn one_partial_rule_keeps_partition_order() {
         "../../../../../tests/fixtures/streamed-consequences/arithmetic/mixed-partition.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert!(matches!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::Cut { .. }
@@ -128,7 +128,7 @@ fn correlated_overflow_declines_batching() {
         "../../../../../tests/fixtures/streamed-consequences/arithmetic/correlated-difference.lp"
     ));
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     assert_eq!(
         pass(&mut checker, &region, ConstraintRegionPass::First),
         ConstraintConsequence::NoConsequence
@@ -148,7 +148,7 @@ fn queens_arithmetic_uses_incremental_scanning() {
         let source = std::fs::read_to_string(corpus.join(name)).unwrap();
         let owner = hybrid(&source);
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let region = Region::all_open(owner.atom_catalog().atoms().len());
+        let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
         let prepared = checker
             .prepared
@@ -179,7 +179,7 @@ fn keyed_send_certifies_generated_binding_scans() {
     let owner = hybrid(&source);
     assert!(owner.keyed_constraints() > 0);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     let prepared = checker.prepared.as_ref().unwrap();
     // The exact-one key rewrite replaces each written carry equation by
@@ -233,7 +233,7 @@ fn unrewritten_send_arithmetic_enables_batching() {
     .unwrap();
     assert_eq!(owner.keyed_constraints(), 0);
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-    let region = Region::all_open(owner.atom_catalog().atoms().len());
+    let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let _ = pass(&mut checker, &region, ConstraintRegionPass::First);
     let prepared = checker
         .prepared
@@ -281,7 +281,7 @@ fn zero_containing_hulls_keep_the_original_scan() {
     ] {
         let owner = hybrid(source);
         let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
-        let region = Region::all_open(owner.atom_catalog().atoms().len());
+        let region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
         assert!(matches!(
             pass(&mut checker, &region, ConstraintRegionPass::First),
             ConstraintConsequence::Cut { .. }

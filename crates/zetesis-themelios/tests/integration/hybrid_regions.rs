@@ -1,6 +1,6 @@
 //! Original-region refutation preserves all unrefuted candidate completions.
 
-use zetesis_algebra::{Cancellation, Stop, region::Region};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::PartialInterpretation};
 use zetesis_core::Model;
 use zetesis_reference_support::hybrid;
 use zetesis_themelios::{
@@ -8,13 +8,13 @@ use zetesis_themelios::{
     ConstraintRegionVerdict, ConstraintVerdict, HybridFormula,
 };
 
-fn ternary_region(count: usize, mut code: usize) -> Region {
-    let mut region = Region::all_open(count);
+fn ternary_region(count: usize, mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(count);
     for atom in 0..count {
         match code % 3 {
             0 => {}
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => unreachable!(),
         }
         code /= 3;
@@ -65,7 +65,7 @@ fn region_refutation_excludes_every_completion() {
             for mask in 0..1_usize << count {
                 if (0..count).any(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_some_and(|held| held != (mask & (1 << atom) != 0))
                 }) {
                     continue;
@@ -92,13 +92,9 @@ fn decided_regions_agree_with_full_model_checks() {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let cancellation = Cancellation::default();
     for mask in 0..1_usize << count {
-        let mut region = Region::all_open(count);
+        let mut region = PartialInterpretation::new(count);
         for atom in 0..count {
-            assert!(if mask & (1 << atom) != 0 {
-                region.hold(atom)
-            } else {
-                region.cut(atom)
-            });
+            assert!(region.assign(atom, mask & (1 << atom) != 0));
         }
         let region = checker
             .check_region(owner.core_theory(), &region, &cancellation)
@@ -121,7 +117,11 @@ fn not_refuted_does_not_establish_any_satisfying_completion() {
     let cancellation = Cancellation::default();
     assert_eq!(
         checker
-            .check_region(owner.core_theory(), &Region::all_open(1), &cancellation)
+            .check_region(
+                owner.core_theory(),
+                &PartialInterpretation::new(1),
+                &cancellation
+            )
             .unwrap(),
         ConstraintRegionVerdict::NotRefuted
     );
@@ -144,7 +144,7 @@ fn region_theory_identity_is_checked_before_decoding() {
     let failure = checker
         .check_region(
             other.core_theory(),
-            &Region::all_open(1),
+            &PartialInterpretation::new(1),
             &Cancellation::default(),
         )
         .unwrap_err();
@@ -161,7 +161,7 @@ fn region_dimension_is_checked_before_decoding() {
         let failure = checker
             .check_region(
                 owner.core_theory(),
-                &Region::all_open(actual),
+                &PartialInterpretation::new(actual),
                 &Cancellation::default(),
             )
             .unwrap_err();
@@ -180,7 +180,11 @@ fn cancellation_precedes_region_index_preparation() {
     let cancellation = Cancellation::default();
     cancellation.cancel();
     let failure = checker
-        .check_region(owner.core_theory(), &Region::all_open(1), &cancellation)
+        .check_region(
+            owner.core_theory(),
+            &PartialInterpretation::new(1),
+            &cancellation,
+        )
         .unwrap_err();
     assert_eq!(failure.stop(), Some(Stop::Cancelled));
     assert_eq!(failure.statistics, before);
@@ -191,7 +195,7 @@ fn region_index_is_reused_between_checks() {
     let owner = hybrid("{p;q}. :-p,not q.");
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let before = checker.statistics().work;
-    let region = Region::all_open(2);
+    let region = PartialInterpretation::new(2);
     let cancellation = Cancellation::default();
     checker
         .check_region(owner.core_theory(), &region, &cancellation)
@@ -225,8 +229,8 @@ fn checkers_sharing_an_allowance_each_check_within_its_ceiling() {
     let mut final_checker = owner
         .checker_with_allowance(&allowance, &cancellation)
         .unwrap();
-    let mut held = Region::all_open(1);
-    assert!(held.hold(0));
+    let mut held = PartialInterpretation::new(1);
+    assert!(held.assign(0, true));
     assert!(matches!(
         region_checker
             .check_region(owner.core_theory(), &held, &cancellation)
@@ -251,7 +255,7 @@ fn unheld_rows_do_not_consume_substitutions() {
             ..Default::default()
         })
         .unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let last = owner
         .atom_catalog()
         .atoms()
@@ -266,7 +270,7 @@ fn unheld_rows_do_not_consume_substitutions() {
                     )])
         })
         .unwrap();
-    assert!(region.hold(last));
+    assert!(region.assign(last, true));
     assert!(matches!(
         checker
             .check_region(owner.core_theory(), &region, &Cancellation::default())
@@ -288,10 +292,10 @@ fn held_negative_predicate_skips_join_substitutions() {
             ..Default::default()
         })
         .unwrap();
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         if atom.predicate().name() == "p" {
-            assert!(region.hold(position));
+            assert!(region.assign(position, true));
         }
     }
     assert_eq!(

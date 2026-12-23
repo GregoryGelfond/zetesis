@@ -12,8 +12,8 @@ use criterion::{BatchSize, BenchmarkId, Criterion, Throughput};
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, FormulaNodes, FormulaParts, Interpretation, Knowledge, Limits, Narrower,
-    Narrowing, NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
-    models,
+    Narrowing, NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation,
+    RegionLimits, Theory, models,
 };
 
 struct Fixture {
@@ -22,7 +22,7 @@ struct Fixture {
     bound: i128,
     theory: Theory,
     index: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     knowledge: Knowledge,
 }
 
@@ -64,13 +64,9 @@ impl Fixture {
         .unwrap();
         let index = Narrower::new(&theory);
         let knowledge = index.knowledge();
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::new(atoms);
         if let Some(value) = first {
-            if value {
-                assert!(region.hold(0));
-            } else {
-                assert!(region.cut(0));
-            }
+            assert!(region.assign(0, value));
         }
         Self {
             name,
@@ -123,14 +119,14 @@ impl Fixture {
             if expected
                 && (0..atoms).all(|atom| {
                     self.region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == selected.binary_search(&atom).is_ok())
                 })
             {
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 assert!((0..atoms).all(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == selected.binary_search(&atom).is_ok())
                 }));
             }

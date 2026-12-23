@@ -1313,4 +1313,37 @@ Review counts for this branch: 368 caught, 3 slipped so far.
   refuse a finish that fits the owner's limit. It has a failing test
   written down and goes on its own branch.
 
-Review counts for this branch: 394 caught, 3 slipped so far.
+## 39. The search takes the names of record
+
+- Branch `perf/clingo6-lessons/wp-13-partial-interpretation`: the decided
+  names of `names.md` for the search (`PartialInterpretation`, `Search`,
+  `Candidate`, `Pending`, `choose`, `RefinementOperator`, `Family`), the
+  Lean module `Zetesis.PartialInterpretation` with its bridge to
+  `Region`, and one simplification of 43 assignments.
+- One review, of `ea39a4ff1`: no P1, 2 P2, 15 P3. No finding is in code.
+  - P2, `proofs/README.md` said that the Lean uses the implementation's
+    names and listed retired ones (`f73780e33`).
+  - P2, a Lean comment and a row of the manual named `Entry`, which no
+    longer exists (`f73780e33`, `12f16fa9f`).
+  - P3, ten fixed: retired words in the prose of `Algebra.lean`, in the
+    guide, in the correspondence page, in the crate and module comments
+    and in one test name; the CHANGELOG gave paths that no release had;
+    `api-changes.md` named one `Debug` output where each renamed type
+    changes; two senses of "literals" in one comment; one comment that
+    did not tell two roles apart (`f73780e33`, `12f16fa9f`, `bffbbd400`,
+    `0827e0da4`).
+  - P3, two recorded in `names.md` with the branch that takes each: Lean
+    names that say "countermodel", and a private `Candidate` of
+    themelios that need not be total (`8718d02d0`).
+  - P3, three not changed: a vocabulary row that names fields that do
+    not exist (fault 4 of `names.md`, for its own branch); a commit that
+    records a direction on fixes in this branch; two senses of
+    "counterexample" in the Lean.
+- No second review: no finding was a P1. The 17 findings are counted as
+  caught.
+- Open: the Lean laws owed for `assign`, for `choose` across the bridge
+  and for a total partial interpretation; `names.md` says where they go.
+  Retired words remain in the prose of other Lean modules and of the
+  correspondence page.
+
+Review counts for this branch: 411 caught, 3 slipped so far.

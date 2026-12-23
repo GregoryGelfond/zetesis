@@ -7,8 +7,8 @@ use crate::{Interpretation, Limits, models};
 
 use super::{
     AdmissionLimits, FormulaNodes, FormulaParts, Knowledge, Meter, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, Region, Theory, Width, assert_same_choice, finish_pending,
-    narrow,
+    NarrowingScratch, Node, NodeView, PartialInterpretation, Theory, Width, assert_same_choice,
+    finish_pending, narrow,
 };
 
 #[derive(Debug)]
@@ -100,15 +100,11 @@ impl Case {
         Theory::new(6, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap()
     }
 
-    fn region(&self) -> Region {
-        let mut region = Region::all_open(6);
+    fn region(&self) -> PartialInterpretation {
+        let mut region = PartialInterpretation::new(6);
         for atom in 0..5 {
             if self.decisions & (1 << atom) != 0 {
-                assert!(if self.selected & (1 << atom) != 0 {
-                    region.hold(atom)
-                } else {
-                    region.cut(atom)
-                });
+                assert!(region.assign(atom, self.selected & (1 << atom) != 0));
             }
         }
         region
@@ -176,7 +172,12 @@ fn schedules(index: &Narrower, knowledge: &Knowledge) -> Vec<(Vec<usize>, Option
     result
 }
 
-fn branches(theory: &Theory, index: &Narrower, region: &Region, inherited: &Knowledge) {
+fn branches(
+    theory: &Theory,
+    index: &Narrower,
+    region: &PartialInterpretation,
+    inherited: &Knowledge,
+) {
     let Some(atom) = inherited
         .preferred_atom(
             index,
@@ -191,11 +192,7 @@ fn branches(theory: &Theory, index: &Narrower, region: &Region, inherited: &Know
     };
     for value in [false, true] {
         let mut actual_region = region.clone();
-        assert!(if value {
-            actual_region.hold(atom)
-        } else {
-            actual_region.cut(atom)
-        });
+        assert!(actual_region.assign(atom, value));
         let mut expected_region = actual_region.clone();
         let mut actual = inherited.clone();
         let mut expected = index.knowledge();
@@ -216,10 +213,10 @@ fn branches(theory: &Theory, index: &Narrower, region: &Region, inherited: &Know
         )
         .0;
         assert_eq!(
-            actual_result == Narrowing::Refuted,
-            expected_result == Narrowing::Refuted
+            actual_result == Narrowing::Inconsistent,
+            expected_result == Narrowing::Inconsistent
         );
-        if actual_result != Narrowing::Refuted {
+        if actual_result != Narrowing::Inconsistent {
             assert_eq!(actual_region, expected_region);
             assert_same_choice(index, &actual_region, &actual, &expected);
         }
@@ -259,7 +256,7 @@ fn verify(case: &Case) {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 
     let mut expected_region = initial;
@@ -273,7 +270,7 @@ fn verify(case: &Case) {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let schedules = schedules(&index, &seed);
     assert_ne!(

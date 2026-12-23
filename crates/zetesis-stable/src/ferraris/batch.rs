@@ -1229,7 +1229,12 @@ impl StableModels {
     fn complete_pending(
         &mut self,
         verdicts: &[BatchVerdict],
-        roots: Option<Vec<(usize, zetesis_algebra::region::Region)>>,
+        roots: Option<
+            Vec<(
+                usize,
+                zetesis_algebra::partial_interpretation::PartialInterpretation,
+            )>,
+        >,
         completion: &mut CompletionExecutor,
     ) -> Result<Vec<bool>, Incomplete> {
         // Completion owns every resident query workspace in this attempt.

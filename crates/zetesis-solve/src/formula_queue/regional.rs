@@ -2,7 +2,7 @@
 
 use std::mem::size_of;
 
-use zetesis_algebra::{region::Region, words::Words};
+use zetesis_algebra::{partial_interpretation::PartialInterpretation, words::Words};
 use zetesis_ferraris::Interpretation;
 use zetesis_stable::{
     BatchVerdict, CompletionExecutor, Incomplete, RegionalOutcome, SlateTicket, StableModels,
@@ -13,7 +13,7 @@ use crate::{SolveError, formula_execution::Failure};
 /// The reserved verdict slots are also present in the pending-row account.
 /// Only excess slot capacity and separately owned regional storage add to it.
 struct RegionalSlate {
-    roots: Vec<(usize, Region)>,
+    roots: Vec<(usize, PartialInterpretation)>,
     authorized: Words<u64>,
     conclusions: Vec<BatchVerdict>,
     root_payload: u128,
@@ -52,7 +52,8 @@ impl CheckedRows {
             let words = count.div_ceil(64);
             let requested = (size_of::<Self>() - size_of::<Vec<BatchVerdict>>()) as u128
                 + count as u128
-                    * (size_of::<(usize, Region)>() + size_of::<BatchVerdict>()) as u128
+                    * (size_of::<(usize, PartialInterpretation)>() + size_of::<BatchVerdict>())
+                        as u128
                 + words as u128 * size_of::<u64>() as u128;
             let room = space(limit, &[pending, u128::from(resident), requested])?;
             let mut excess = reserve(&mut verdicts, count)?;
@@ -97,7 +98,7 @@ impl CheckedRows {
     }
 
     /// Called only in order after the GPU's subject-bound receipt authenticates.
-    pub(crate) fn projected(&mut self, root: Region) -> Result<(), Failure> {
+    pub(crate) fn projected(&mut self, root: PartialInterpretation) -> Result<(), Failure> {
         let slot = self.verdicts.len();
         let regional = self
             .regional
@@ -107,7 +108,7 @@ impl CheckedRows {
                 expected: self.count,
                 actual: slot.saturating_add(1),
             }))?;
-        let payload = root.retained_bytes() - size_of::<Region>() as u128;
+        let payload = root.retained_bytes() - size_of::<PartialInterpretation>() as u128;
         regional.root_payload = regional
             .root_payload
             .checked_add(payload)

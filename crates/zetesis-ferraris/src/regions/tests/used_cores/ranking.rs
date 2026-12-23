@@ -6,7 +6,7 @@ use crate::regions::reason_hooks::{NoLog, Probe, Scope};
 use crate::regions::reasons::{Decline, Refusal};
 use crate::regions::{Context, Counters, Known, NarrowingState, Step, Width};
 use crate::{AdmissionLimits, ExtremumCutRule, ExtremumRow, FormulaNodes, FormulaParts};
-use zetesis_algebra::AnswerSetsSought;
+use zetesis_algebra::AnswerSets;
 
 /// The same binary disjunction is represented by either an ordinary chain or
 /// a native ordinal prefix. There is exactly one guard and no equal-cut class.
@@ -109,7 +109,7 @@ fn used_root_events_leave_poisoned_ranks_untouched() {
                 let mut peak = 0;
                 // The settled count belongs to this replay pass.
                 let mut tagged = Initialized::new(vec![1]);
-                let result = NarrowingState::<_, AnswerSetsSought, _> {
+                let result = NarrowingState::<_, AnswerSets, _> {
                     known: known.borrow(),
                     lists: &mut scratch.common,
                     learning: &mut scratch.learning,
@@ -154,7 +154,7 @@ fn ordinary_root_events_keep_their_ranking_updates() {
             // ordinal leaf reads retain their two existing visits.
             let expected = if ordinal { 5 } else { 1 };
             let mut work = Meter::local(expected);
-            let result = NarrowingState::<_, AnswerSetsSought> {
+            let result = NarrowingState::<_, AnswerSets> {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -195,7 +195,7 @@ fn refused_root_events_preserve_poisoned_ranks() {
                         let mut remaining = initial;
                         let mut peak = 0;
                         let mut tagged = Initialized::new(vec![1]);
-                        let result = NarrowingState::<_, AnswerSetsSought, _> {
+                        let result = NarrowingState::<_, AnswerSets, _> {
                             known: known.borrow(),
                             lists: &mut scratch.common,
                             learning: &mut scratch.learning,
@@ -255,7 +255,7 @@ fn captured(ordinal: bool, value: bool, rank: usize) -> (Vec<Deduction>, [u64; 7
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Used));
     scratch.learning.current().prepare(&owner);
     let Width::Compact16(known) = &mut knowledge.width else {

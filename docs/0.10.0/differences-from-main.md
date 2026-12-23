@@ -49,9 +49,9 @@ and `main` that are not part of a work package.
   `v0.9.0` and not of `v0.8.0`.
 - The fix is on the 0.10.0 line (`d6912a546`), and the changelog
   lists it under 0.10.0. The 0.9.0 release is untouched
-  ([0008](../rulings/0008-preserve-0.9.0.md)). No 0.9.1 is planned
-  for it; that follows the direction given for the first fault and
-  is not yet confirmed for this one.
+  ([0008](../rulings/0008-preserve-0.9.0.md)).
+- Owner direction of 2026-12-22: every fix of a fault goes into
+  0.10.0. There is no 0.9.1 for this one either.
 
 ## A remainder by -1 has the value 0
 

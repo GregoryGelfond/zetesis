@@ -1,10 +1,10 @@
 //! Packed storage preserves the closure's logical tails and stopping boundary.
 
-use zetesis_algebra::{Cancellation, Class, Stop};
+use zetesis_algebra::{Cancellation, Family, Stop};
 
 use crate::{
     AdmissionLimits, FormulaParts, FrozenSubject, Knowledge, Narrower, NarrowingScratch, Node,
-    OriginalSubject, Region, RegionLimits, Theory,
+    OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::Width;
@@ -35,13 +35,9 @@ fn processed_witnesses_preserve_word_boundaries() {
         .unwrap();
         let index = Narrower::new(&theory);
         assert_eq!(index.chains.len(), chains);
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::new(atoms);
         for atom in 0..atoms {
-            if (atom / 2) % 2 == 0 {
-                assert!(region.hold(atom));
-            } else {
-                assert!(region.cut(atom));
-            }
+            assert!(region.assign(atom, (atom / 2) % 2 == 0));
         }
         let expected = region.clone();
         let mut knowledge = index.knowledge();
@@ -71,14 +67,14 @@ fn processed_witnesses_preserve_word_boundaries() {
     }
 }
 
-fn assert_mask_padding<C: Class>(
+fn assert_mask_padding<C: Family>(
     theory: &Theory,
     index: &Narrower,
     source: &Knowledge<C>,
-    narrow: impl FnOnce(&mut Region, &mut Knowledge<C>),
+    narrow: impl FnOnce(&mut PartialInterpretation, &mut Knowledge<C>),
 ) {
     let mut state = source.clone();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     narrow(&mut region, &mut state);
     let mut copied = source.clone();
     copied.clone_from(&state);
@@ -153,8 +149,8 @@ fn cancelled_narrowing_preserves_copied_knowledge() {
     cancellation.cancel();
     for source in [compact.clone(), native(&compact)] {
         let mut copied = source.clone();
-        let mut region = Region::all_open(theory.atom_count());
-        assert!(region.hold(64));
+        let mut region = PartialInterpretation::new(theory.atom_count());
+        assert!(region.assign(64, true));
         let before = region.clone();
         let result = index.narrow_known(
             OriginalSubject::new(&theory, None),

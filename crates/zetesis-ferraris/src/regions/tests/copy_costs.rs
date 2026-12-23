@@ -1,18 +1,18 @@
-//! Payload receipts for the Knowledge clones an actual Walk requests.
+//! Payload receipts for the Knowledge clones an actual Search requests.
 //!
 //! A receipt counts initialized array representation bytes and the returned
 //! clone's nonempty backing allocations. It does not intercept an allocator or
-//! measure memory-bus traffic. Inline headers, Region masks, shared indexes,
+//! measure memory-bus traffic. Inline headers, `PartialInterpretation` masks, shared indexes,
 //! measurement storage and allocator metadata are outside this receipt.
 
 use std::{cell::RefCell, collections::BTreeSet, mem::size_of, rc::Rc};
 
 use zetesis_algebra::{
     Cancellation,
-    walk::{RegionStatistics, Visit, Walk},
+    search::{Candidate, RegionStatistics, Search},
 };
 
-use crate::{AdmissionLimits, Narrower, Node, Region, RegionLimits, Theory};
+use crate::{AdmissionLimits, Narrower, Node, PartialInterpretation, RegionLimits, Theory};
 
 use super::super::{Width, counters::Count};
 use super::{Knowledge, Known, counters::native};
@@ -119,7 +119,8 @@ fn traverse(
         knowledge,
         receipt: Rc::clone(&receipt),
     };
-    let mut traversal = Walk::with_state(Region::all_open(theory.atom_count()), measured);
+    let mut traversal =
+        Search::with_state(PartialInterpretation::new(theory.atom_count()), measured);
     let cancellation = Cancellation::default();
     let mut scratch = crate::NarrowingScratch::default();
     let mut leaves = BTreeSet::new();
@@ -142,11 +143,11 @@ fn traverse(
         })
         .unwrap()
     {
-        let Visit::Leaf(region, _) = visit;
+        let Candidate(region, _) = visit;
         let first_free = theory.atom_count() - FREE_ATOMS;
-        assert!((0..first_free).all(|atom| region.is_held(atom)));
+        assert!((0..first_free).all(|atom| region.is_true(atom)));
         let code = (0..FREE_ATOMS).fold(0, |code, bit| {
-            code | (usize::from(region.decision(first_free + bit).unwrap()) << bit)
+            code | (usize::from(region.value(first_free + bit).unwrap()) << bit)
         });
         assert!(leaves.insert(code), "every complete leaf occurs once");
     }
@@ -173,7 +174,7 @@ fn traversal_copies_only_live_knowledge_arrays() {
         let theory = theory(atoms);
         let narrower = Narrower::new(&theory);
         let selected = narrower.knowledge();
-        // Fixture setup is outside the measured Walk clone calls.
+        // Fixture setup is outside the measured Search clone calls.
         let native = native(&selected);
         let (selected_stats, selected, selected_leaves) = traverse(&theory, &narrower, selected);
         let (native_stats, native, native_leaves) = traverse(&theory, &narrower, native);

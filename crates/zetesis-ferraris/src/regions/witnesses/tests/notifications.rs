@@ -34,39 +34,36 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
     for disjunction in [false, true] {
         let theory = shared_prefixes(disjunction, 64);
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::new(theory.atom_count());
         let mut known = index.knowledge();
         let mut scratch = NarrowingScratch::default();
         // One absorbing leaf settles every shared prefix before the next
         // decision. The retained knowledge has already propagated that truth.
-        assert!(if disjunction {
-            region.hold(0)
-        } else {
-            region.cut(0)
-        });
-        let close =
-            |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-                let attempt = index.narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                );
-                (attempt.result.unwrap(), attempt.statistics)
-            };
+        assert!(region.assign(0, disjunction));
+        let close = |region: &mut PartialInterpretation,
+                     known: &mut crate::Knowledge,
+                     scratch: &mut NarrowingScratch| {
+            let attempt = index.narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            );
+            (attempt.result.unwrap(), attempt.statistics)
+        };
         assert_ne!(
             close(&mut region, &mut known, &mut scratch).0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
         assert!(if disjunction {
-            region.cut(1)
+            region.assign(1, false)
         } else {
-            region.hold(1)
+            region.assign(1, true)
         });
         let (outcome, statistics) = close(&mut region, &mut known, &mut scratch);
-        assert_ne!(outcome, Narrowing::Refuted);
+        assert_ne!(outcome, Narrowing::Inconsistent);
         // This leaf has one immediate chain parent. Its neutral change cannot
         // affect any already-settled ancestor. Only its ordinary truth event
         // should enter the propagation loop; no witness check remains.
@@ -74,9 +71,9 @@ fn settled_shared_prefixes_do_not_queue_dirty_notifications() {
             statistics.propagations, 1,
             "disjunction={disjunction}: {statistics:?}"
         );
-        assert_eq!(region.decision(0), Some(disjunction));
-        assert_eq!(region.decision(1), Some(!disjunction));
-        assert!((2..theory.atom_count()).all(|atom| region.is_open(atom)));
+        assert_eq!(region.value(0), Some(disjunction));
+        assert_eq!(region.value(1), Some(!disjunction));
+        assert!((2..theory.atom_count()).all(|atom| region.is_undefined(atom)));
     }
 }
 
@@ -98,52 +95,57 @@ fn newly_required_root_restarts_its_witness_check() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            index
-                .narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
-    let mut inherited = Region::all_open(4);
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        index
+            .narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
+    let mut inherited = PartialInterpretation::new(4);
     let mut known = index.knowledge();
     let mut scratch = NarrowingScratch::default();
-    assert!(inherited.cut(1));
+    assert!(inherited.assign(1, false));
     assert_ne!(
         close(&mut inherited, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!([0, 2, 3].into_iter().all(|atom| inherited.is_open(atom)));
+    assert!(
+        [0, 2, 3]
+            .into_iter()
+            .all(|atom| inherited.is_undefined(atom))
+    );
 
     // Earlier possibility notifications have drained. Requiring R through x
     // must enqueue its expanded obligation despite no changed operand of R.
-    assert!(inherited.hold(2));
+    assert!(inherited.assign(2, true));
     assert_ne!(
         close(&mut inherited, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert_eq!(inherited.decision(0), Some(true));
-    assert_eq!(inherited.decision(3), Some(true));
+    assert_eq!(inherited.value(0), Some(true));
+    assert_eq!(inherited.value(3), Some(true));
 
-    let mut fresh = Region::all_open(4);
-    assert!(fresh.cut(1) && fresh.hold(2));
+    let mut fresh = PartialInterpretation::new(4);
+    assert!(fresh.assign(1, false) && fresh.assign(2, true));
     assert_ne!(
         close(
             &mut fresh,
             &mut index.knowledge(),
             &mut NarrowingScratch::default()
         ),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     // Retained branch preferences may differ; the closed atom decisions may not.
     for atom in 0..theory.atom_count() {
-        assert_eq!(inherited.decision(atom), fresh.decision(atom));
+        assert_eq!(inherited.value(atom), fresh.value(atom));
     }
 }

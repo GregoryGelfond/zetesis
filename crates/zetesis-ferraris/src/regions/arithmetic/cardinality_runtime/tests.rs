@@ -71,7 +71,7 @@ fn families(system: &CardinalitySystem) -> &Families {
 
 fn run(
     system: &CardinalitySystem,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     known: &mut CardinalityKnowledge,
 ) -> ArithmeticAttempt<Failure<Stop>> {
     system.inspect_reserved(
@@ -83,31 +83,31 @@ fn run(
     )
 }
 
-fn region(atoms: usize, held: usize, cut: usize) -> Region {
+fn region(atoms: usize, held: usize, cut: usize) -> PartialInterpretation {
     assert_eq!(held & cut, 0);
-    let mut region = Region::all_open(atoms);
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         if held & (1 << atom) != 0 {
-            assert!(region.hold(atom));
+            assert!(region.assign(atom, true));
         }
         if cut & (1 << atom) != 0 {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
     region
 }
 
-fn value(bound: &Bound, region: &Region) -> u64 {
+fn value(bound: &Bound, region: &PartialInterpretation) -> u64 {
     let active = bound
         .guard
         .iter()
-        .all(|literal| region.decision(literal.atom) == Some(literal.positive));
+        .all(|literal| region.value(literal.atom) == Some(literal.positive));
     let count: u64 = (0..region.len())
         .filter(|&atom| {
             bound.support.contains(atom)
                 && match bound.side {
-                    BoundSide::Lower => region.decision(atom) == Some(true),
-                    BoundSide::Upper => region.decision(atom) != Some(false),
+                    BoundSide::Lower => region.value(atom) == Some(true),
+                    BoundSide::Upper => region.value(atom) != Some(false),
                 }
         })
         .count()
@@ -120,7 +120,7 @@ fn value(bound: &Bound, region: &Region) -> u64 {
     }
 }
 
-fn fresh(system: &CardinalitySystem, region: &Region) -> Vec<PairSums> {
+fn fresh(system: &CardinalitySystem, region: &PartialInterpretation) -> Vec<PairSums> {
     let families = families(system);
     families
         .pairs
@@ -150,7 +150,9 @@ fn every_descendant_matches_fresh_family_sums() {
             }
             let mut prior = region(3, old_held, old_cut);
             let mut parent = system.knowledge();
-            if run(&system, &mut prior, &mut parent).result.unwrap() == SubjectStep::Refuted {
+            if run(&system, &mut prior, &mut parent).result.unwrap()
+                == RefinementOutcome::Inconsistent
+            {
                 continue;
             }
             assert_eq!(parent.sums, fresh(&system, &prior));
@@ -168,9 +170,9 @@ fn every_descendant_matches_fresh_family_sums() {
                     assert_eq!(
                         attempt.result.unwrap(),
                         if refuted {
-                            SubjectStep::Refuted
+                            RefinementOutcome::Inconsistent
                         } else {
-                            SubjectStep::Unchanged
+                            RefinementOutcome::Unchanged
                         }
                     );
                     assert_eq!(current, before);
@@ -208,17 +210,17 @@ fn a_guard_only_decision_updates_each_pair_occurrence() {
         .iter()
         .map(|occurrence| occurrence.value)
         .collect();
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, vec![PairSums { lower: 1, upper: 2 }; 4]);
-    input.hold(2);
+    input.assign(2, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, vec![PairSums { lower: 1, upper: 1 }; 4]);
     assert_eq!(
@@ -240,17 +242,17 @@ fn multiple_new_atoms_do_not_duplicate_an_occurrence() {
             bound(3, &[0, 1], BoundSide::Upper, 2, &[]),
         ],
     );
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
-    input.hold(0);
-    input.hold(1);
+    input.assign(0, true);
+    input.assign(1, true);
     assert_eq!(
         run(&system, &mut input, &mut known).result.unwrap(),
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     );
     assert_eq!(known.sums, fresh(&system, &input));
     assert!(
@@ -335,7 +337,7 @@ fn every_refused_prefix_preserves_the_caller_error() {
             assert_eq!(attempt.result, Err(Failure::Refused(Refusal::Ticket(41))));
             assert!(!known.snapshot.initialized());
         } else {
-            assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+            assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
             assert_eq!(known.sums, fresh(&system, &input));
         }
     }
@@ -353,7 +355,7 @@ fn entry_cancellation_precedes_any_quota_request() {
     };
     let mut meter = Meter::reserved(&mut account);
     let mut known = system.knowledge();
-    let mut input = Region::all_open(3);
+    let mut input = PartialInterpretation::new(3);
     let attempt = system.inspect_reserved(
         &mut input,
         &mut known,
@@ -378,9 +380,13 @@ fn detected_lineage_misuse_is_not_a_semantic_verdict() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut prior, &mut known).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
-    for mut input in [Region::all_open(3), region(3, 0, 1), Region::all_open(4)] {
+    for mut input in [
+        PartialInterpretation::new(3),
+        region(3, 0, 1),
+        PartialInterpretation::new(4),
+    ] {
         let mut attempted = known.clone();
         assert_eq!(
             run(&system, &mut input, &mut attempted).result,
@@ -399,7 +405,7 @@ fn retained_bytes_count_the_actual_owned_capacities() {
         known.retained_bytes(),
         size_of::<CardinalityKnowledge>() as u128
     );
-    run(&system, &mut Region::all_open(3), &mut known)
+    run(&system, &mut PartialInterpretation::new(3), &mut known)
         .result
         .unwrap();
     assert_eq!(size_of::<PairSums>(), 2 * size_of::<u64>());
@@ -425,7 +431,7 @@ fn no_families_still_publishes_a_complete_snapshot() {
     let mut known = system.knowledge();
     assert_eq!(
         run(&system, &mut input, &mut known).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     assert_eq!(
         known.sums,
@@ -450,8 +456,8 @@ fn prepared_refutation_does_not_initialize_lineage_state() {
     let mut known = system.knowledge();
     let before = known.retained_bytes();
     assert_eq!(
-        run(&system, &mut Region::all_open(2), &mut known).result,
-        Ok(SubjectStep::Refuted)
+        run(&system, &mut PartialInterpretation::new(2), &mut known).result,
+        Ok(RefinementOutcome::Inconsistent)
     );
     assert_eq!(known.retained_bytes(), before);
     assert!(!known.snapshot.initialized());

@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Cancellation, Failure, Meter, Quota, Stop,
-    region::{Region, SubjectStep},
+    partial_interpretation::{PartialInterpretation, RefinementOutcome},
     words::{self, Words},
 };
 
@@ -87,7 +87,7 @@ impl ParitySystem {
     /// payload passes to the snapshot on its first metered initialization.
     pub(in super::super) fn probe_knowledge<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         storage: &mut Storage,
         budget: &mut Budget<'_, '_, Q>,
     ) -> Result<(ParityKnowledge, Vec<u64>), BudgetError<Q::Error>> {
@@ -121,7 +121,7 @@ impl ParitySystem {
     /// The meter's refusal or a stop.
     pub fn consistent_in_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         // The standalone operation has a work account and no optional byte
@@ -143,7 +143,7 @@ impl ParitySystem {
     /// retained row transfers its vector header into that directory.
     pub(in super::super) fn probe_consistent<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         outer: &Storage,
         budget: &mut Budget<'_, '_, Q>,
     ) -> Result<bool, BudgetError<Q::Error>> {
@@ -216,10 +216,10 @@ impl ParitySystem {
     /// permits once and reports all performed work and fresh decisions on
     /// every outcome. After a failure, abandon both region and knowledge.
     /// Worker scratch can be reused: its next invocation resets live contents.
-    /// `Changed` means progress, not a fixed point of this or other subjects.
+    /// `Refined` means progress, not a fixed point of this or other refinement operators.
     pub fn inspect_reserved<Q: Quota + ?Sized>(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut ParityKnowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -232,7 +232,7 @@ impl ParitySystem {
     /// replacement step. Both paths charge the same initialization prefix.
     pub(in super::super) fn inspect_with_buffer<Q: Quota + ?Sized>(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut ParityKnowledge,
         scratch: &mut NarrowingScratch,
         cancellation: &Cancellation,
@@ -271,21 +271,21 @@ fn lowest_bit(words: &[u64]) -> Option<usize> {
 
 fn inspect<Q: Quota + ?Sized>(
     system: &ParitySystem,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     snapshot: &mut Snapshot,
     (scratch, supplied): (&mut ArithmeticScratch, Option<&mut Vec<u64>>),
     work: &mut Meter<'_, Q>,
     statistics: &mut NarrowingStatistics,
-) -> Result<SubjectStep, Failure<Q::Error>> {
+) -> Result<RefinementOutcome, Failure<Q::Error>> {
     charge(work, 1)?;
     scratch.consequences.clear();
     charge(work, 1)?;
     if system.prepared.root_refuted {
-        return Ok(SubjectStep::Refuted);
+        return Ok(RefinementOutcome::Inconsistent);
     }
     charge(work, 1)?;
     if system.prepared.basis.is_empty() {
-        return Ok(SubjectStep::Unchanged);
+        return Ok(RefinementOutcome::Unchanged);
     }
     charge(work, 1)?;
     let index = system
@@ -299,7 +299,7 @@ fn inspect<Q: Quota + ?Sized>(
         // inspected input even when its new decisions touch no parity row.
         snapshot.publish(region, work)?;
         charge(work, 1)?; // the reached unchanged result
-        return Ok(SubjectStep::Unchanged);
+        return Ok(RefinementOutcome::Unchanged);
     }
     prepare_open(region, &mut scratch.open, work)?;
     let (held, _) = region.decision_words();
@@ -320,7 +320,7 @@ fn inspect<Q: Quota + ?Sized>(
             let consistent = collect(row, held, open, consequences, work)?;
             charge(work, 1)?;
             if !consistent {
-                return Ok(SubjectStep::Refuted);
+                return Ok(RefinementOutcome::Inconsistent);
             }
         }
     }
@@ -331,7 +331,7 @@ fn inspect<Q: Quota + ?Sized>(
 }
 
 fn prepare_open<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     open: &mut Words<u64>,
     work: &mut Meter<'_, Q>,
 ) -> Result<(), Failure<Q::Error>> {
@@ -400,17 +400,17 @@ fn first_common<Q: Quota + ?Sized>(
 
 fn apply<Q: Quota + ?Sized>(
     consequences: &[(usize, bool)],
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     work: &mut Meter<'_, Q>,
     statistics: &mut NarrowingStatistics,
-) -> Result<SubjectStep, Failure<Q::Error>> {
+) -> Result<RefinementOutcome, Failure<Q::Error>> {
     charge(work, 1)?;
     let mut changed = false;
     for consequence in consequences {
         charge(work, 2)?; // the two initialized consequence fields
         let (atom, value) = *consequence;
         let decision = work.bounded(9, || {
-            let decision = region.decision(atom);
+            let decision = region.value(atom);
             // Admitted coordinate: bound test1, locate3, held AND/test2;
             // optionally cut AND/test2; then the returned decision tag1.
             (decision, if decision == Some(true) { 7 } else { 9 })
@@ -418,7 +418,7 @@ fn apply<Q: Quota + ?Sized>(
         if let Some(previous) = decision {
             charge(work, 1)?;
             if previous != value {
-                return Ok(SubjectStep::Refuted);
+                return Ok(RefinementOutcome::Inconsistent);
             }
         } else {
             publish(region, atom, value, statistics, work)?;
@@ -428,14 +428,14 @@ fn apply<Q: Quota + ?Sized>(
     }
     charge(work, 1)?; // the reached final progress selection
     Ok(if changed {
-        SubjectStep::Changed
+        RefinementOutcome::Refined
     } else {
-        SubjectStep::Unchanged
+        RefinementOutcome::Unchanged
     })
 }
 
 fn publish<Q: Quota + ?Sized>(
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     atom: usize,
     value: bool,
     statistics: &mut NarrowingStatistics,
@@ -454,15 +454,11 @@ fn publish<Q: Quota + ?Sized>(
     let decided = decisions
         .checked_add(1)
         .expect("a polarity count is bounded by original atoms");
-    // The open-coordinate Region mutation costs 11: bounds1, locate3, two
+    // The open-coordinate PartialInterpretation mutation costs 11: bounds1, locate3, two
     // AND/tests4, polarity choice1, OR1 and result tag1. The caller selects
-    // hold/cut1 and writes the two already checked receipt fields2.
+    // the assigned value1 and writes the two already checked receipt fields2.
     charge(work, 14)?;
-    let accepted = if value {
-        region.hold(atom)
-    } else {
-        region.cut(atom)
-    };
+    let accepted = region.assign(atom, value);
     assert!(
         accepted,
         "an admitted open coordinate accepts either decision"

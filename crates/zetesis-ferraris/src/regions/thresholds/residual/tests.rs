@@ -5,7 +5,7 @@ use crate::test_support::{Allowance, close};
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, FormulaNodes, FormulaParts,
     FrozenSubject, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch, Node, NodeView,
-    OriginalSubject, Region, RegionLimits, Theory, models,
+    OriginalSubject, PartialInterpretation, RegionLimits, Theory, models,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -68,11 +68,11 @@ fn grouped_divisibility_refutes_beyond_intervals() {
     let result = close(
         &theory,
         &index,
-        &mut Region::all_open(8),
+        &mut PartialInterpretation::new(8),
         &mut index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result.0, Narrowing::Refuted);
+    assert_eq!(result.0, Narrowing::Inconsistent);
     assert_eq!(scratch.common.threshold_rows.capacity(), 0);
     assert!(scratch.common.residual_rows.capacity() >= 1);
 }
@@ -86,12 +86,12 @@ fn completed_residue_reuses_its_last_interval_check() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(8),
+            &mut PartialInterpretation::new(8),
             &mut knowledge,
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");
@@ -102,7 +102,7 @@ fn completed_residue_reuses_its_last_interval_check() {
     // equal gcd operands need no Euclidean remainder step. Rechecking that
     // final progression would exhaust this allowance rather than refute.
     let mut work = Meter::local(10);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),
@@ -130,22 +130,18 @@ fn condition_changes_recheck_inherited_residues() {
     let index = Narrower::new(&theory);
     let mut scratch = NarrowingScratch::default();
     let mut parent = index.knowledge();
-    let mut root = Region::all_open(66);
+    let mut root = PartialInterpretation::new(66);
     assert_ne!(
         close(&theory, &index, &mut root, &mut parent, &mut scratch).0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!((0..66).all(|atom| root.is_open(atom)));
+    assert!((0..66).all(|atom| root.is_undefined(atom)));
     // Two unit conditions admit either parity. Cutting one and deciding the
     // other changes no guard truth, but cutting both leaves only even sums.
     for value in [false, true, false] {
         let mut child = root.clone();
-        assert!(child.cut(1));
-        if value {
-            assert!(child.hold(0));
-        } else {
-            assert!(child.cut(0));
-        }
+        assert!(child.assign(1, false));
+        assert!(child.assign(0, value));
         let mut inherited = parent.clone();
         let mut fresh_region = child.clone();
         let inherited_result = close(&theory, &index, &mut child, &mut inherited, &mut scratch).0;
@@ -157,8 +153,8 @@ fn condition_changes_recheck_inherited_residues() {
             &mut NarrowingScratch::default(),
         )
         .0;
-        assert_eq!(inherited_result == Narrowing::Refuted, !value);
-        assert_eq!(fresh_result == Narrowing::Refuted, !value);
+        assert_eq!(inherited_result == Narrowing::Inconsistent, !value);
+        assert_eq!(fresh_result == Narrowing::Inconsistent, !value);
     }
 }
 
@@ -176,7 +172,7 @@ fn gcd_one_does_not_claim_attainability() {
     known.thresholds[0].lower = 18;
     known.thresholds[0].upper = Some(19);
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut crate::regions::CommonScratch::default(),
@@ -197,12 +193,12 @@ fn gcd_one_does_not_claim_attainability() {
     }));
 }
 
-fn partial(mut code: usize, atoms: usize) -> Region {
-    let mut region = Region::all_open(atoms);
+fn partial(mut code: usize, atoms: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         match code % 3 {
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => {}
         }
         code /= 3;
@@ -210,10 +206,10 @@ fn partial(mut code: usize, atoms: usize) -> Region {
     region
 }
 
-fn agrees(region: &Region, mask: usize, atoms: usize) -> bool {
+fn agrees(region: &PartialInterpretation, mask: usize, atoms: usize) -> bool {
     (0..atoms).all(|atom| {
         region
-            .decision(atom)
+            .value(atom)
             .is_none_or(|value| value == (mask & (1 << atom) != 0))
     })
 }
@@ -263,7 +259,7 @@ fn every_small_satisfying_extension_is_preserved() {
                     if agrees(&before, mask, 4) {
                         assert_ne!(
                             outcome,
-                            Narrowing::Refuted,
+                            Narrowing::Inconsistent,
                             "target={target}, region={code}"
                         );
                         assert!(agrees(&after, mask, 4));
@@ -332,7 +328,7 @@ fn correlated_conditions_keep_all_models() {
         .0;
         for &mask in &models {
             if agrees(&before, mask, 3) {
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 assert!(agrees(&after, mask, 3));
             }
         }
@@ -353,12 +349,12 @@ fn grouped_coefficients_retain_i128_width() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(4),
+            &mut PartialInterpretation::new(4),
             &mut index.knowledge(),
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
@@ -395,7 +391,7 @@ fn gcd_refinement_preserves_interval_intersections() {
     }
 }
 
-fn closed_refutation_work(theory: &Theory, region: &mut Region) -> u64 {
+fn closed_refutation_work(theory: &Theory, region: &mut PartialInterpretation) -> u64 {
     let index = Narrower::new(theory);
     assert_eq!(index.thresholds.rows.len(), 1);
     let mut knowledge = index.knowledge();
@@ -408,13 +404,13 @@ fn closed_refutation_work(theory: &Theory, region: &mut Region) -> u64 {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small residual fixture uses compact counters");
     };
     let mut work = Meter::local(u64::MAX);
-    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut crate::regions::CommonScratch::default(),
@@ -435,25 +431,25 @@ fn unit_coefficient_ends_residual_scan() {
         .chain((10..18).map(|atom| (atom, 10)))
         .collect();
     let theory = interval(18, &terms, [17, 18]);
-    let mut region = Region::all_open(18);
+    let mut region = PartialInterpretation::new(18);
     // Two unit coefficients leave no useful complement deduction. The retained
     // whole-row refutation primitive still needs only its row and first term.
     assert_eq!(closed_refutation_work(&theory, &mut region), 2);
-    assert!((0..18).all(|atom| region.is_open(atom)));
+    assert!((0..18).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn intersecting_residue_ends_scan_before_remaining_terms() {
     let theory = residual();
-    let mut region = Region::all_open(65);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(65);
+    assert!(region.assign(0, true));
     // The unit is fixed, so no remaining coefficient can give gcd 1. The first
     // 10 after the 6s gives gcd 2 and admits 17 = 1 + 16; the remaining 10s
     // cannot invalidate that lattice point. Each term read costs a tick, so a
     // receipt smaller than the row proves that the whole row was not scanned.
     assert!(closed_refutation_work(&theory, &mut region) < 65);
-    assert!(region.is_held(0));
-    assert!((1..65).all(|atom| region.is_open(atom)));
+    assert!(region.is_true(0));
+    assert!((1..65).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
@@ -485,12 +481,12 @@ fn unit_rows_do_not_allocate_residual_queue() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(8),
+            &mut PartialInterpretation::new(8),
             &mut index.knowledge(),
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(scratch.common.threshold_rows.capacity(), 0);
     assert_eq!(scratch.common.pending_thresholds.capacity(), 0);
@@ -569,7 +565,7 @@ fn stopped_residual_closures_do_not_poison_reuse() {
     let completed = close(
         &theory,
         &index,
-        &mut Region::all_open(8),
+        &mut PartialInterpretation::new(8),
         &mut index.knowledge(),
         &mut scratch,
     );
@@ -577,7 +573,7 @@ fn stopped_residual_closures_do_not_poison_reuse() {
         for limit in 0..completed.1.work {
             let attempt = crate::test_support::stop_narrowing(&index.narrow_known_reserved(
                 OriginalSubject::new(&theory, None),
-                &mut Region::all_open(8),
+                &mut PartialInterpretation::new(8),
                 &mut index.knowledge(),
                 &mut scratch,
                 &Cancellation::default(),
@@ -591,7 +587,7 @@ fn stopped_residual_closures_do_not_poison_reuse() {
             let actual = close(
                 &theory,
                 &index,
-                &mut Region::all_open(8),
+                &mut PartialInterpretation::new(8),
                 &mut index.knowledge(),
                 &mut scratch,
             );
@@ -624,7 +620,7 @@ fn pre_cancelled_residual_check_mutates_nothing() {
     let cancellation = Cancellation::default();
     cancellation.cancel();
     let mut scratch = NarrowingScratch::default();
-    let mut region = Region::all_open(8);
+    let mut region = PartialInterpretation::new(8);
     let original = region.clone();
     assert_eq!(
         crate::test_support::stop_narrowing(&index.narrow_known_reserved(

@@ -491,27 +491,28 @@ fn capture_reads_the_complete_current_atom_result() {
 
 #[test]
 fn original_false_events_collect_the_whole_interval() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = Example::new(false);
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let mut parent = PartialInterpretation::new(example.owner.atom_count());
     let mut known = example.index.knowledge();
     let mut scratch = NarrowingScratch::default();
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example
-                .index
-                .narrow_known(
-                    OriginalSubject::carrier(&learning, Some(&example.producers)),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example
+            .index
+            .narrow_known(
+                OriginalSubject::carrier(&learning, Some(&example.producers)),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
     assert!(matches!(
         close(&mut parent, &mut known, &mut scratch),
         Narrowing::Fixed { .. }
@@ -531,7 +532,7 @@ fn original_false_events_collect_the_whole_interval() {
         let mut child = parent.clone();
         let mut inherited = known.clone();
         for control in controls {
-            assert!(child.hold(control));
+            assert!(child.assign(control, true));
         }
         let before = scratch.common.founded.local.passes;
         assert!(matches!(
@@ -541,8 +542,8 @@ fn original_false_events_collect_the_whole_interval() {
         // One changed replay publishes the cuts, then one local confirmation
         // consumes the complete publication baseline with no further false input.
         assert_eq!(scratch.common.founded.local.passes, before + 2);
-        assert!((0..4).all(|atom| child.is_cut(atom)));
-        assert!(child.is_open(4) && child.is_open(5));
+        assert!((0..4).all(|atom| child.is_false(atom)));
+        assert!(child.is_undefined(4) && child.is_undefined(5));
     }
 }
 
@@ -669,25 +670,26 @@ fn a_refused_reset_keeps_every_remaining_mark_and_grants_no_authority() {
 
 #[test]
 fn a_refuted_sibling_does_not_force_the_next_full_pass() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = Example::new(false);
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example
-                .index
-                .narrow_known(
-                    OriginalSubject::carrier(&learning, Some(&example.producers)),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example
+            .index
+            .narrow_known(
+                OriginalSubject::carrier(&learning, Some(&example.producers)),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
+    let mut parent = PartialInterpretation::new(example.owner.atom_count());
     let mut known = example.index.knowledge();
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(
@@ -709,16 +711,16 @@ fn a_refuted_sibling_does_not_force_the_next_full_pass() {
     // rule 1 -> 0 during ordinary propagation, after atom 0's false
     // occurrences were recorded and before any founded pass consumed them.
     let mut refuted = parent.clone();
-    assert!(refuted.cut(0) && refuted.hold(1));
+    assert!(refuted.assign(0, false) && refuted.assign(1, true));
     assert!(matches!(
         close(&mut refuted, &mut known.clone(), &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     ));
     assert_ne!(scratch.common.founded.local.touched, [] as [usize; 0]);
     // Its sibling inherits the same completed parent and replays locally: one
     // changed replay publishes the cuts, then one local confirmation.
     let mut sibling = parent.clone();
-    assert!(sibling.hold(6));
+    assert!(sibling.assign(6, true));
     let local = scratch.common.founded.local.passes;
     let passes = scratch.common.founded.passes;
     assert!(matches!(
@@ -727,6 +729,6 @@ fn a_refuted_sibling_does_not_force_the_next_full_pass() {
     ));
     assert_eq!(scratch.common.founded.passes - passes, 2);
     assert_eq!(scratch.common.founded.local.passes - local, 2);
-    assert!(sibling.is_cut(0) && sibling.is_cut(1));
-    assert!(sibling.is_open(4) && sibling.is_open(5));
+    assert!(sibling.is_false(0) && sibling.is_false(1));
+    assert!(sibling.is_undefined(4) && sibling.is_undefined(5));
 }

@@ -4,8 +4,8 @@ use super::{Allowance, extract, prepare, theory};
 use crate::regions::tests::shortening;
 use crate::regions::{GeneratorOrder, Meter};
 use crate::{
-    Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, Region, RegionLimits,
-    Theory,
+    Knowledge, Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation,
+    RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -88,7 +88,7 @@ struct Walked {
     theory: Theory,
     order: GeneratorOrder,
     narrower: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     known: Knowledge,
     /// The split the last closure preferred.
     preferred: Option<usize>,
@@ -100,7 +100,7 @@ impl Walked {
         let order = prepare(&theory).result.unwrap().unwrap();
         let narrower = Narrower::new(&theory);
         let mut walked = Self {
-            region: Region::all_open(theory.atom_count()),
+            region: PartialInterpretation::new(theory.atom_count()),
             known: narrower.knowledge(),
             theory,
             order,
@@ -121,11 +121,7 @@ impl Walked {
     /// [`Self::decide`], or nothing when the atom is already decided or the
     /// decision refutes the region.
     fn try_decide(mut self, atom: usize, held: bool) -> Option<Self> {
-        let decided = if held {
-            self.region.hold(atom)
-        } else {
-            self.region.cut(atom)
-        };
+        let decided = self.region.assign(atom, held);
         (decided && self.close()).then_some(self)
     }
 
@@ -142,14 +138,14 @@ impl Walked {
             &Cancellation::default(),
         );
         self.preferred = attempt.preferred;
-        attempt.result.unwrap() != Narrowing::Refuted
+        attempt.result.unwrap() != Narrowing::Inconsistent
     }
 
     /// The score of each open atom; a decided atom has none to rank.
     fn scores(&self) -> Vec<Option<u64>> {
         (0..self.theory.atom_count())
             .map(|atom| {
-                self.region.is_open(atom).then(|| {
+                self.region.is_undefined(atom).then(|| {
                     self.narrower
                         .shortened_weight(&self.known, atom, &mut Meter::local(u64::MAX))
                         .map_err(zetesis_algebra::Failure::into_stop)
@@ -237,7 +233,7 @@ fn a_known_chain_down_to_one_operand_leaves_no_mark() {
     // The constraint is known to fail, so its last operand is decided with
     // the first: no chain keeps two members.
     let walked = Walked::open(constrained(3, &[&[0, 1]])).decide(0, true);
-    assert!(!walked.region.is_open(1));
+    assert!(!walked.region.is_undefined(1));
     assert!(!walked.known.shortened());
     assert_eq!(walked.preferred, Some(2));
 }

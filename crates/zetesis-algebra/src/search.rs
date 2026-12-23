@@ -1,23 +1,25 @@
-//! Shared entry classification and a scalar walk covering a candidate region.
+//! Shared entry classification and the search: a scalar traversal covering a
+//! candidate region.
 //!
 //! A region decides some atoms in, some out, and leaves the rest open; its
 //! candidates are the sets that agree with its decisions, the `Region` of
-//! `Search.lean` indexed over the atoms of a root. The traversal walks the
+//! `Search.lean` indexed over the atoms of a root. The traversal follows the
 //! coverage tree of that chapter
 //! with a stack: a region is narrowed by a caller-supplied narrowing, and
-//! is then refuted, a leaf when every atom is decided, or split on the open
-//! atom its narrowing preferred or else its highest open atom. By default
-//! the cut branch is visited before the held one; [`Walk::with_held_first`]
-//! reverses that preference. With the default branch order, no atom
-//! preference and a narrowing that defers no region, leaves follow a binary
-//! counter over the atoms with atom zero as its low bit
-//! (`Region.split_partition` and `Region.split_disjoint` of `Search.lean`).
+//! is then refuted, total when every atom is decided, or divided by choosing
+//! the open atom its narrowing preferred or else its highest open atom. By
+//! default the cut branch is visited before the held one;
+//! [`Search::with_held_first`] reverses that preference. With the default
+//! branch order, no atom preference and a narrowing that defers no region, the
+//! total regions follow a binary counter over the atoms with atom zero as its
+//! low bit (`Region.split_partition` and `Region.split_disjoint` of
+//! `Search.lean`).
 //!
 //! The narrowing is the caller's: on the formula route it is the theory's
 //! readings. The traversal only requires that a narrowing never
 //! removes an accepted candidate from the region and never refutes a region
 //! holding one; each visit then keeps every accepted candidate of the root
-//! in exactly one region still to visit or visited as a leaf.
+//! in exactly one region still to visit or visited as a total region.
 //!
 //! Termination: a visit pops one region and pushes at most two, each with
 //! one more atom decided, so the number of regions ever pushed is bounded by
@@ -30,49 +32,58 @@ mod tests;
 
 use crate::{
     Stop,
-    region::{Entry, Narrowing, Region},
+    partial_interpretation::{Narrowing, PartialInterpretation, Pending},
 };
 
-/// The next action of an inspected, narrowed entry.
+/// The next action of an inspected, narrowed entry. The variants have their
+/// names of record from ruling 0020.
 ///
-/// A leaf is a fully decided region, not an accepted answer set.
+/// A total region is a candidate, not an accepted answer set.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    /// The narrowing proved the region empty for its class.
-    Refuted,
-    /// Every atom is decided.
-    Leaf,
-    /// An open atom partitions the region into cut and held children.
-    Split(usize),
+    /// Inconsistent: the narrowing showed that no member of the family sought
+    /// lies in the region.
+    Inconsistent,
+    /// Total: every atom is true or false.
+    Total,
+    /// Choose this undefined atom: its two refinements, the atom false and
+    /// the atom true, partition the region.
+    Choose(usize),
 }
 
 /// Inspect an entry after its caller has completed and accounted narrowing.
 ///
 /// Refutation takes precedence over every shape of region. Otherwise a decided
-/// region is a leaf, and an open region splits on the entry's existing
-/// preference or highest-open fallback.
+/// region is total, and for an open region the step chooses the entry's
+/// existing preference or highest-open fallback.
 ///
 /// This is the allocation-free classification shared by the scalar, parallel,
 /// slate and published-query schedules. It reads no theory, invokes no semantic
 /// checker, consumes no entry, and performs no resource admission. The caller
-/// retains its narrowing, receipt-publication and split-admission order. A
-/// returned split atom is open in the inspected entry; mutating that interval
-/// afterwards requires inspection again before consuming the split.
+/// retains its narrowing, receipt-publication and choice-admission order. The
+/// atom of a returned [`Step::Choose`] is open in the inspected entry; mutating
+/// that interval afterwards requires inspection again before consuming the
+/// choice.
 #[must_use]
-pub fn inspect<S>(entry: &Entry<S>, narrowing: Narrowing) -> Step {
+pub fn inspect<S>(entry: &Pending<S>, narrowing: Narrowing) -> Step {
     match narrowing {
-        Narrowing::Refuted => Step::Refuted,
-        Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Leaf, Step::Split),
+        Narrowing::Inconsistent => Step::Inconsistent,
+        Narrowing::Fixed { .. } => entry.split_atom().map_or(Step::Total, Step::Choose),
     }
 }
 
-/// One region the traversal hands to the caller, with what the caller
-/// carries alongside it.
+/// A candidate, with what the caller carried alongside it: a total partial
+/// interpretation that the search produced and that is not yet verified to
+/// belong to the family sought, such as the answer sets of a program or the
+/// counterexamples of a candidate. The name is the name of record of ruling
+/// 0020, a term of this project that the manual's glossary defines.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Visit<S = ()> {
-    /// Every atom is decided: the region is one candidate.
-    Leaf(Region, S),
-}
+pub struct Candidate<S = ()>(
+    /// The total partial interpretation: every atom is true or false.
+    pub PartialInterpretation,
+    /// The caller's state at this candidate.
+    pub S,
+);
 
 /// The regions a traversal visited, by outcome.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -99,14 +110,15 @@ impl RegionStatistics {
 /// A retained-state window and the operation that sheds state beyond it.
 type Recompute<S> = (usize, fn(&mut S));
 
-/// The coverage tree of a root region, walked depth first. Each region
-/// carries the caller's state `S`, what the narrowing knows about the
-/// region; a split clones it into both children, so that a child starts
-/// from its parent's knowledge and the regions share nothing.
+/// The search, by its name of record in ruling 0020: the coverage tree of a
+/// root partial interpretation, walked depth first. Each region carries the
+/// caller's state `S`, what the narrowing knows about the region; a split
+/// clones it into both children, so that a child starts from its parent's
+/// knowledge and the regions share nothing.
 #[derive(Clone, Debug)]
-pub struct Walk<S = ()> {
+pub struct Search<S = ()> {
     /// The regions still to visit with their state, the next on top.
-    regions: Vec<Entry<S>>,
+    regions: Vec<Pending<S>>,
     /// Visit the held child first at future splits; queued entries keep their order.
     held_first: bool,
     /// The caller narrowed the root before the traversal began, so it is
@@ -121,20 +133,20 @@ pub struct Walk<S = ()> {
     deferrals: usize,
 }
 
-impl Walk {
+impl Search {
     /// A traversal of every candidate of the root, carrying nothing.
     #[must_use]
-    pub fn new(root: Region) -> Self {
+    pub fn new(root: PartialInterpretation) -> Self {
         Self::with_state(root, ())
     }
 }
 
-impl<S> Walk<S> {
+impl<S> Search<S> {
     /// A traversal of every candidate of the root, carrying `state` with the
     /// root. The caller's copy operation supplies each later sibling's state.
     #[must_use]
-    pub fn with_state(root: Region, state: S) -> Self {
-        Self::with_entry(Entry::new(root, state))
+    pub fn with_state(root: PartialInterpretation, state: S) -> Self {
+        Self::with_entry(Pending::new(root, state))
     }
 
     /// Retain the state of at most `window` pending entries below the newest:
@@ -151,7 +163,7 @@ impl<S> Walk<S> {
 
     /// Begin with an owned pending entry, retaining its knowledge and preference.
     #[must_use]
-    pub fn with_entry(root: Entry<S>) -> Self {
+    pub fn with_entry(root: Pending<S>) -> Self {
         Self {
             regions: vec![root],
             held_first: false,
@@ -167,7 +179,7 @@ impl<S> Walk<S> {
     /// leaf when fully decided and otherwise split. Every region below it
     /// is narrowed by the caller's narrowing.
     #[must_use]
-    pub fn with_narrowed_root(root: Entry<S>) -> Self {
+    pub fn with_narrowed_root(root: Pending<S>) -> Self {
         Self {
             narrowed_root: true,
             ..Self::with_entry(root)
@@ -207,7 +219,7 @@ impl<S> Walk<S> {
     /// among them, as is a narrowed parent whose split reservation failed.
     /// The traversal is left with none, so its next visit ends it, and its
     /// statistics keep what it visited.
-    pub fn surrender(&mut self) -> Vec<Entry<S>> {
+    pub fn surrender(&mut self) -> Vec<Pending<S>> {
         std::mem::take(&mut self.regions)
     }
 
@@ -223,8 +235,8 @@ impl<S> Walk<S> {
     /// retrying or surrendering does not refund it.
     pub fn next<E: From<Stop>>(
         &mut self,
-        narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
-    ) -> Result<Option<Visit<S>>, E>
+        narrow: impl FnMut(&mut Pending<S>) -> Result<Narrowing, E>,
+    ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
     {
@@ -254,9 +266,9 @@ impl<S> Walk<S> {
     pub fn next_with_copy<C, E: From<Stop>>(
         &mut self,
         context: &mut C,
-        narrow: impl FnMut(&mut C, &mut Entry<S>) -> Result<Narrowing, E>,
+        narrow: impl FnMut(&mut C, &mut Pending<S>) -> Result<Narrowing, E>,
         mut copy: impl FnMut(&mut C, &S) -> Result<S, E>,
-    ) -> Result<Option<Visit<S>>, E> {
+    ) -> Result<Option<Candidate<S>>, E> {
         self.next_with_split(
             context,
             narrow,
@@ -286,9 +298,9 @@ impl<S> Walk<S> {
     // explicit also lets the stop contract be tested without a global allocator.
     fn next_with_reservation<E: From<Stop>>(
         &mut self,
-        mut narrow: impl FnMut(&mut Entry<S>) -> Result<Narrowing, E>,
-        mut reserve: impl FnMut(&mut Vec<Entry<S>>, usize) -> Result<(), E>,
-    ) -> Result<Option<Visit<S>>, E>
+        mut narrow: impl FnMut(&mut Pending<S>) -> Result<Narrowing, E>,
+        mut reserve: impl FnMut(&mut Vec<Pending<S>>, usize) -> Result<(), E>,
+    ) -> Result<Option<Candidate<S>>, E>
     where
         S: Clone,
     {
@@ -297,7 +309,7 @@ impl<S> Walk<S> {
             |(), entry| narrow(entry),
             |(), pending, additional| reserve(pending, additional),
             |(), entry, atom, held_first| {
-                // Preserve the original order: Region::split allocates its
+                // Preserve the original order: PartialInterpretation::choose allocates its
                 // masks before the caller's Clone implementation is invoked.
                 Ok(entry.split_with(atom, |state| {
                     if held_first {
@@ -316,15 +328,15 @@ impl<S> Walk<S> {
     fn next_with_split<C, E: From<Stop>>(
         &mut self,
         context: &mut C,
-        mut narrow: impl FnMut(&mut C, &mut Entry<S>) -> Result<Narrowing, E>,
-        mut reserve: impl FnMut(&mut C, &mut Vec<Entry<S>>, usize) -> Result<(), E>,
+        mut narrow: impl FnMut(&mut C, &mut Pending<S>) -> Result<Narrowing, E>,
+        mut reserve: impl FnMut(&mut C, &mut Vec<Pending<S>>, usize) -> Result<(), E>,
         mut split: impl FnMut(
             &mut C,
-            Entry<S>,
+            Pending<S>,
             usize,
             bool,
-        ) -> Result<(Entry<S>, Entry<S>), (E, Entry<S>)>,
-    ) -> Result<Option<Visit<S>>, E> {
+        ) -> Result<(Pending<S>, Pending<S>), (E, Pending<S>)>,
+    ) -> Result<Option<Candidate<S>>, E> {
         loop {
             let Some(mut entry) = self.regions.pop() else {
                 return Ok(None);
@@ -343,7 +355,7 @@ impl<S> Walk<S> {
             };
             self.statistics.regions += 1;
             if entry.take_deferred()
-                && narrowing != Narrowing::Refuted
+                && narrowing != Narrowing::Inconsistent
                 && self.deferrals < self.regions.len()
             {
                 self.deferrals += 1;
@@ -355,16 +367,16 @@ impl<S> Walk<S> {
             }
             self.deferrals = 0;
             let atom = match inspect(&entry, narrowing) {
-                Step::Refuted => {
+                Step::Inconsistent => {
                     self.statistics.refuted += 1;
                     continue;
                 }
-                Step::Leaf => {
+                Step::Total => {
                     self.statistics.leaves += 1;
                     let (region, state) = entry.into_parts();
-                    return Ok(Some(Visit::Leaf(region, state)));
+                    return Ok(Some(Candidate(region, state)));
                 }
-                Step::Split(atom) => atom,
+                Step::Choose(atom) => atom,
             };
             if let Err(stop) = reserve(context, &mut self.regions, 2) {
                 // pop vacated one slot, so restoring its parent cannot allocate,

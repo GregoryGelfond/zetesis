@@ -1,15 +1,15 @@
 //! Actual optional-bound propagation and retained-owner failure boundaries.
 use super::*;
-use zetesis_algebra::region::{Narrowing, Region};
+use zetesis_algebra::partial_interpretation::{Narrowing, PartialInterpretation};
 use zetesis_ferraris::{
     Narrower, NarrowingAttempt, NarrowingScratch, OriginalSubject, RegionLimits,
 };
 
 fn narrow(theory: &Theory) -> NarrowingAttempt {
-    let mut region = Region::all_open(theory.atom_count());
-    assert!(region.hold(6));
-    assert!(region.cut(0));
-    assert!(region.cut(3));
+    let mut region = PartialInterpretation::new(theory.atom_count());
+    assert!(region.assign(6, true));
+    assert!(region.assign(0, false));
+    assert!(region.assign(3, false));
     let narrower = Narrower::new(theory);
     narrower.narrow_known(
         OriginalSubject::new(theory, None),
@@ -42,7 +42,7 @@ fn actual_tier_bound_refutes_two_remaining_expensive_choices() {
     let baseline = narrow(preceding.theory());
     let candidate = narrow(layered.theory());
     assert!(matches!(baseline.result, Ok(Narrowing::Fixed { .. })));
-    assert_eq!(candidate.result, Ok(Narrowing::Refuted));
+    assert_eq!(candidate.result, Ok(Narrowing::Inconsistent));
     eprintln!(
         "choice_layers preparation_work={} baseline_bound_work={} layered_bound_work={} baseline_narrow_work={} layered_narrow_work={}",
         preparation.work,
@@ -98,7 +98,7 @@ fn late_layer_preparation_refusal_keeps_the_previous_complete_owner() {
     let incumbent = Score::from_costs(vec![(1, 9), (0, 0)]).unwrap();
     assert_eq!(
         narrow(fixture::bound(&plan, &incumbent, false).theory()).result,
-        Ok(Narrowing::Refuted)
+        Ok(Narrowing::Inconsistent)
     );
 }
 

@@ -220,7 +220,7 @@ fn native_ranked_support_retains_partial_operand_work() {
 #[test]
 fn native_frozen_narrowing_keeps_every_reduct_model_in_each_region() {
     use zetesis_ferraris::{
-        FrozenSubject, Narrower, Narrowing, NarrowingScratch, Region, RegionLimits,
+        FrozenSubject, Narrower, Narrowing, NarrowingScratch, PartialInterpretation, RegionLimits,
     };
     let cancellation = Cancellation::default();
     for width in [3, 65, 129] {
@@ -238,15 +238,15 @@ fn native_frozen_narrowing_keeps_every_reduct_model_in_each_region() {
                     workspace.evaluate(&interpretation, EvaluationLimits::default(), &cancellation);
                 let truth = attempt.result.unwrap();
                 for code in 0..9 {
-                    let mut region = Region::all_open(2);
+                    let mut region = PartialInterpretation::new(2);
                     let mut digits = code;
                     for atom in 0..2 {
                         match digits % 3 {
                             1 => {
-                                assert!(region.hold(atom));
+                                assert!(region.assign(atom, true));
                             }
                             2 => {
-                                assert!(region.cut(atom));
+                                assert!(region.assign(atom, false));
                             }
                             _ => {}
                         }
@@ -267,14 +267,15 @@ fn native_frozen_narrowing_keeps_every_reduct_model_in_each_region() {
                     for tested in 0..4 {
                         let inside = (0..2).all(|atom| {
                             let present = tested & (1 << atom) != 0;
-                            (!before.is_held(atom) || present) && (!before.is_cut(atom) || !present)
+                            (!before.is_true(atom) || present)
+                                && (!before.is_false(atom) || !present)
                         });
                         if inside && eval(theory.view(), root, tested, Some(candidate)) {
                             assert!(matches!(result, Narrowing::Fixed { .. }));
                             for atom in 0..2 {
                                 let present = tested & (1 << atom) != 0;
-                                assert!(!region.is_held(atom) || present);
-                                assert!(!region.is_cut(atom) || !present);
+                                assert!(!region.is_true(atom) || present);
+                                assert!(!region.is_false(atom) || !present);
                             }
                         }
                     }
@@ -287,7 +288,7 @@ fn native_frozen_narrowing_keeps_every_reduct_model_in_each_region() {
 #[test]
 fn frozen_negation_keeps_masked_atom_decisions_free() {
     use zetesis_ferraris::{
-        FrozenSubject, Narrower, Narrowing, NarrowingScratch, Region, RegionLimits,
+        FrozenSubject, Narrower, Narrowing, NarrowingScratch, PartialInterpretation, RegionLimits,
     };
 
     let cancellation = Cancellation::default();
@@ -322,10 +323,10 @@ fn frozen_negation_keeps_masked_atom_decisions_free() {
             assert!(eval(theory.view(), root, tested, Some(0)));
         }
         for decision in 0..3 {
-            let mut region = Region::all_open(1);
+            let mut region = PartialInterpretation::new(1);
             match decision {
-                1 => assert!(region.hold(0)),
-                2 => assert!(region.cut(0)),
+                1 => assert!(region.assign(0, true)),
+                2 => assert!(region.assign(0, false)),
                 _ => {}
             }
             let result = narrower
@@ -343,8 +344,8 @@ fn frozen_negation_keeps_masked_atom_decisions_free() {
                 matches!(result, Narrowing::Fixed { .. }),
                 "duplicate={duplicate}, decision={decision}"
             );
-            assert_eq!(region.is_held(0), decision == 1);
-            assert_eq!(region.is_cut(0), decision == 2);
+            assert_eq!(region.is_true(0), decision == 1);
+            assert_eq!(region.is_false(0), decision == 2);
         }
     }
 }
@@ -352,7 +353,7 @@ fn frozen_negation_keeps_masked_atom_decisions_free() {
 #[test]
 fn frozen_atom_root_stays_false_when_its_atom_is_held() {
     use zetesis_ferraris::{
-        FrozenSubject, Narrower, Narrowing, NarrowingScratch, Region, RegionLimits,
+        FrozenSubject, Narrower, Narrowing, NarrowingScratch, PartialInterpretation, RegionLimits,
     };
 
     let theory = Theory::new(
@@ -368,8 +369,8 @@ fn frozen_atom_root_stays_false_when_its_atom_is_held() {
     let attempt = workspace.evaluate(&candidate, EvaluationLimits::default(), &cancellation);
     let truth = attempt.result.unwrap();
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(1);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(1);
+    assert!(region.assign(0, true));
     assert!(!eval(theory.view(), 1, 1, Some(0)));
     let result = narrower
         .narrow_frozen_known(
@@ -382,5 +383,5 @@ fn frozen_atom_root_stays_false_when_its_atom_is_held() {
         )
         .result
         .unwrap();
-    assert!(matches!(result, Narrowing::Refuted));
+    assert!(matches!(result, Narrowing::Inconsistent));
 }

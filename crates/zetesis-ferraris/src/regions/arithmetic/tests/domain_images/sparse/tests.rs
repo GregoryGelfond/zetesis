@@ -2,7 +2,7 @@ use super::super::{contains as original_contains, fixture, scalar};
 use super::*;
 use crate::{EvaluationLimits, EvaluationWorkspace, test_support::world};
 
-fn finish(owner: &Theory, input: &Region) -> Attempt {
+fn finish(owner: &Theory, input: &PartialInterpretation) -> Attempt {
     run(
         owner,
         owner,
@@ -49,11 +49,11 @@ fn sparse_pivots_match_every_small_original_image_closure() {
         let owner = fixture(4, &groups, &pairs);
         let models = models(&owner);
         for mut code in 0..81 {
-            let mut input = Region::all_open(4);
+            let mut input = PartialInterpretation::new(4);
             for atom in 0..4 {
                 match code % 3 {
-                    1 => assert!(input.hold(atom)),
-                    2 => assert!(input.cut(atom)),
+                    1 => assert!(input.assign(atom, true)),
+                    2 => assert!(input.assign(atom, false)),
                     _ => (),
                 }
                 code /= 3;
@@ -69,13 +69,16 @@ fn sparse_pivots_match_every_small_original_image_closure() {
             let mut reference = input.clone();
             let expected = scalar(&groups, &pairs, &mut reference);
             assert_eq!(outcome, expected);
-            if outcome != Narrowing::Refuted {
+            if outcome != Narrowing::Inconsistent {
                 assert_eq!(actual, reference);
             }
-            assert_eq!(input, before, "the caller's Region is never mutated");
+            assert_eq!(
+                input, before,
+                "the caller's PartialInterpretation is never mutated"
+            );
             for &model in &models {
                 if original_contains(&input, model) {
-                    assert_ne!(outcome, Narrowing::Refuted);
+                    assert_ne!(outcome, Narrowing::Inconsistent);
                     assert!(original_contains(&actual, model));
                 }
             }
@@ -88,13 +91,13 @@ fn sparse_images_keep_held_pivots_duplicates_and_padding_sound() {
     let groups = [vec![0, 64, 129]];
     let pairs = [(0, 128), (64, 128), (129, 128), (0, 128)];
     let owner = fixture(130, &groups, &pairs);
-    let mut input = Region::all_open(130);
-    assert!(input.hold(0));
+    let mut input = PartialInterpretation::new(130);
+    assert!(input.assign(0, true));
     let attempt = finish(&owner, &input);
     exact_account(&attempt);
     let (actual, outcome) = attempt.result.unwrap().unwrap();
     assert_eq!(outcome, Narrowing::Fixed { changed: true });
-    assert!(actual.is_held(0) && actual.is_cut(128));
+    assert!(actual.is_true(0) && actual.is_false(128));
     assert_eq!(actual.open().count(), 128);
     let (_, cut) = actual.decision_words();
     assert_eq!(cut[2] & !3, 0);
@@ -112,33 +115,33 @@ fn sparse_images_handle_overlaps_zero_degree_and_missing_sources() {
     let groups = [vec![0, 1], vec![1, 2]];
     let pairs = [(0, 3), (1, 3)];
     let owner = fixture(4, &groups, &pairs);
-    let input = Region::all_open(4);
+    let input = PartialInterpretation::new(4);
     let (actual, _) = finish(&owner, &input).result.unwrap().unwrap();
-    assert!(actual.is_cut(3));
+    assert!(actual.is_false(3));
     assert!(
         models(&owner)
             .iter()
             .all(|&model| original_contains(&actual, model))
     );
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2)]);
-    let mut input = Region::all_open(3);
-    assert!(input.cut(0) && input.hold(1));
+    let mut input = PartialInterpretation::new(3);
+    assert!(input.assign(0, false) && input.assign(1, true));
     let (actual, outcome) = finish(&owner, &input).result.unwrap().unwrap();
     assert_eq!(outcome, Narrowing::Fixed { changed: false });
     assert_eq!(actual, input);
     let owner = fixture(2, &[vec![0, 1]], &[]);
-    let mut input = Region::all_open(2);
-    assert!(input.cut(0) && input.cut(1));
+    let mut input = PartialInterpretation::new(2);
+    assert!(input.assign(0, false) && input.assign(1, false));
     assert_eq!(
         finish(&owner, &input).result.unwrap().unwrap().1,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
 }
 
 #[test]
 fn sparse_refusals_publish_no_root_and_conserve_each_work_prefix() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2), (1, 2)]);
-    let input = Region::all_open(3);
+    let input = PartialInterpretation::new(3);
     let before = input.clone();
     let complete = finish(&owner, &input);
     exact_account(&complete);
@@ -194,7 +197,7 @@ fn sparse_refusals_publish_no_root_and_conserve_each_work_prefix() {
 #[test]
 fn sparse_storage_decline_and_cancellation_keep_exact_boundaries() {
     let owner = fixture(3, &[vec![0, 1]], &[(0, 2), (1, 2)]);
-    let input = Region::all_open(3);
+    let input = PartialInterpretation::new(3);
     let complete = finish(&owner, &input);
     for bytes in [0, input.retained_bytes() - 1, complete.peak - 1] {
         let attempt = run(
@@ -235,7 +238,7 @@ fn sparse_storage_decline_and_cancellation_keep_exact_boundaries() {
 fn sparse_images_decline_absent_groups_and_reject_foreign_owners() {
     for atoms in [0, 3] {
         let owner = fixture(atoms, &[], &[]);
-        let result = finish(&owner, &Region::all_open(atoms));
+        let result = finish(&owner, &PartialInterpretation::new(atoms));
         exact_account(&result);
         assert!(result.result.unwrap().is_none());
         assert_eq!((result.copying, result.closure), (0, 0));
@@ -245,7 +248,7 @@ fn sparse_images_decline_absent_groups_and_reject_foreign_owners() {
     let foreign = run(
         &owner,
         &other,
-        &Region::all_open(3),
+        &PartialInterpretation::new(3),
         Limits::default(),
         &Cancellation::default(),
     );
@@ -271,7 +274,7 @@ fn sparse_images_close_a_mandatory_chain_and_refute_a_short_domain() {
         }
         let owner = fixture(3 * values, &groups, &pairs);
         let admitted_models = models(&owner);
-        let input = Region::all_open(3 * values);
+        let input = PartialInterpretation::new(3 * values);
         let attempt = finish(&owner, &input);
         exact_account(&attempt);
         let (actual, outcome) = attempt.result.unwrap().unwrap();
@@ -279,7 +282,7 @@ fn sparse_images_close_a_mandatory_chain_and_refute_a_short_domain() {
         assert_eq!(outcome, scalar(&groups, &pairs, &mut reference));
         if values == 2 {
             assert_eq!(admitted_models, [] as [usize; 0]);
-            assert_eq!(outcome, Narrowing::Refuted);
+            assert_eq!(outcome, Narrowing::Inconsistent);
         } else {
             let unique = (1 << 0) | (1 << 4) | (1 << 8);
             assert_eq!(admitted_models, [unique]);
@@ -290,7 +293,7 @@ fn sparse_images_close_a_mandatory_chain_and_refute_a_short_domain() {
                 let possible: Vec<_> = group
                     .iter()
                     .copied()
-                    .filter(|&atom| !actual.is_cut(atom))
+                    .filter(|&atom| !actual.is_false(atom))
                     .collect();
                 assert_eq!(possible, [position * values + position]);
             }

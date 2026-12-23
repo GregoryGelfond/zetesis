@@ -19,7 +19,7 @@ fn presence_row(program: &Program) -> NarrowingScratch {
 
 fn carrier(
     program: &Program,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = program.index.narrow_known(
@@ -39,11 +39,11 @@ fn a_presence_output_holds_its_open_atom() {
     let initial = region(&[(0, true), (3, true)]);
     let mut without_row = initial.clone();
     carrier(&program, &mut without_row, &mut NarrowingScratch::default());
-    assert_eq!(without_row.decision(2), None);
+    assert_eq!(without_row.value(2), None);
     let mut with_row = initial;
     let (result, counts) = carrier(&program, &mut with_row, &mut presence_row(&program));
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(with_row.decision(2), Some(true));
+    assert_eq!(with_row.value(2), Some(true));
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.cut, 0);
 }
@@ -59,7 +59,7 @@ fn a_cut_presence_output_refutes_a_complete_condition() {
     );
     assert!(matches!(without_row, Narrowing::Fixed { .. }));
     let (with_row, counts) = carrier(&program, &mut initial.clone(), &mut presence_row(&program));
-    assert_eq!(with_row, Narrowing::Refuted);
+    assert_eq!(with_row, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
 }
 
@@ -69,11 +69,11 @@ fn a_cut_presence_output_forces_the_open_condition_to_fail() {
     let initial = region(&[(2, false), (3, true)]);
     let mut without_row = initial.clone();
     carrier(&program, &mut without_row, &mut NarrowingScratch::default());
-    assert_eq!(without_row.decision(0), None);
+    assert_eq!(without_row.value(0), None);
     let mut with_row = initial;
     let (result, counts) = carrier(&program, &mut with_row, &mut presence_row(&program));
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert_eq!(with_row.decision(0), Some(false));
+    assert_eq!(with_row.value(0), Some(false));
     assert_eq!(counts.support_explanations.forced, 1);
 }
 
@@ -95,11 +95,11 @@ fn presence_rows_preserve_every_answer_in_all_partial_regions() {
     let mut scratch = presence_row(&program);
     let (mut matched, mut forced) = (0, 0);
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::new(5);
         for atom in 0..5 {
             match code % 3 {
-                1 => assert!(initial.cut(atom)),
-                2 => assert!(initial.hold(atom)),
+                1 => assert!(initial.assign(atom, false)),
+                2 => assert!(initial.assign(atom, true)),
                 _ => {}
             }
             code /= 3;
@@ -110,7 +110,7 @@ fn presence_rows_preserve_every_answer_in_all_partial_regions() {
         forced += counts.support_explanations.forced;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }

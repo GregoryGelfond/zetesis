@@ -11,7 +11,9 @@ use std::num::NonZeroUsize;
 use std::sync::mpsc::sync_channel;
 use std::time::{Duration, Instant};
 
-use zetesis_ferraris::{AdmissionLimits, FormulaParts, Narrower, Node, Region, Theory};
+use zetesis_ferraris::{
+    AdmissionLimits, FormulaParts, Narrower, Node, PartialInterpretation, Theory,
+};
 
 use crate::ferraris::conditions::CountermodelKnowledge;
 use crate::ferraris::regions::InnerPreparation;
@@ -413,7 +415,7 @@ fn a_split_counts_its_gain_before_its_children_are_queued() {
     let knowledge = CountermodelKnowledge::fresh(&Narrower::new(&theory));
     let cut_knowledge = knowledge.clone();
     let mut pending = Some(InnerEntry::new(
-        Entry::new(Region::all_open(theory.atom_count()), knowledge),
+        Pending::new(PartialInterpretation::new(theory.atom_count()), knowledge),
         &cell,
     ));
     shared
@@ -437,10 +439,10 @@ fn a_split_counts_its_gain_before_its_children_are_queued() {
     assert_eq!(cell.outstanding.load(Ordering::Acquire), 2);
     let newest = shared.inner.take_local(1).unwrap();
     assert!(
-        newest.entry.region.is_cut(0),
+        newest.entry.region.is_false(0),
         "the cut child is served first"
     );
-    assert!(shared.inner.take_local(1).unwrap().entry.region.is_held(0));
+    assert!(shared.inner.take_local(1).unwrap().entry.region.is_true(0));
 }
 
 #[test]
@@ -452,7 +454,7 @@ fn a_refused_split_publishes_nothing_and_withdraws_its_gain() {
     let truth = vec![true; theory.nodes().len()];
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 1).unwrap());
     let knowledge = CountermodelKnowledge::fresh(&Narrower::new(&theory));
-    let mut entry = Entry::new(Region::all_open(theory.atom_count()), knowledge);
+    let mut entry = Pending::new(PartialInterpretation::new(theory.atom_count()), knowledge);
     entry.prefer(1);
     let region = entry.region.clone();
     let knowledge_before = format!("{:?}", entry.state);
@@ -498,8 +500,8 @@ fn a_decided_querys_queued_region_is_dropped_unnarrowed() {
     let cell = Arc::new(QueryCell::new(&truth, &candidate, 2).unwrap());
     assert!(cell.absorb(candidate.try_clone().unwrap()));
     let entry = InnerEntry::new(
-        Entry::new(
-            Region::all_open(theory.atom_count()),
+        Pending::new(
+            PartialInterpretation::new(theory.atom_count()),
             CountermodelKnowledge::fresh(&Narrower::new(&theory)),
         ),
         &cell,
@@ -538,7 +540,7 @@ fn a_declined_publication_leaves_the_query_to_decide_inline() {
             _: &[bool],
             _: &Interpretation,
             _: &mut InnerPreparation,
-            traversal: &mut Walk<CountermodelKnowledge>,
+            traversal: &mut Search<CountermodelKnowledge>,
         ) -> Option<()> {
             self.offered += 1;
             assert!(traversal.pending() >= 1);

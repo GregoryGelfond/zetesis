@@ -12,14 +12,14 @@ The signed representation below concerns original truth only. Positive and
 double-negative occurrences share that truth representation; their frozen
 Ferraris reducts are not identified. Soundness is for `ModelsOf T` and can be
 transported only to an actually included consequence class by the existing
-`Subject.toNarrower` law.
+`RefinementOperator.toNarrower` law.
 
 A fixed finite family can be packaged denotationally by its existing `joint`.
 This grouping does not change the operational eager/late schedule. Authentication
 of ground occurrences, successful scalar evaluation, complete cursor coverage,
 retained-witness provenance and typed failure/receipt behavior remain concrete
 Rust refinement obligations. No theorem here turns a partial or failed scan
-into completion or a first-returning callback into a monotone Subject.
+into completion or a first-returning callback into a monotone RefinementOperator.
 -/
 
 namespace Zetesis.StreamedSubjects
@@ -127,7 +127,7 @@ theorem body_excludes (T : Theory A)
       (conditions _ (List.mem_map.mpr ⟨literal, present, rfl⟩))
   exact models _ original bodyTrue
 
-/-- The elementary Subject for one occurrence of an authenticated original body.
+/-- The elementary RefinementOperator for one occurrence of an authenticated original body.
 This uses the existing row operation and its extensiveness, monotonicity and
 class-soundness laws; it introduces no alternative narrowing mechanism. -/
 def occurrenceSubject (T : Theory A)
@@ -135,7 +135,7 @@ def occurrenceSubject (T : Theory A)
     (pivot : StreamedConsequences.Literal A)
     (original : Ferraris.Neg
       (StreamedConsequences.body true (before ++ pivot :: after)) ∈ T) :
-    Subject (ModelsOf T) :=
+    RefinementOperator (ModelsOf T) :=
   Algebra.row ((before ++ after).map truthLiteral)
     [LearnedRegions.negate (truthLiteral pivot)]
     (occurrence_row T before after pivot original)
@@ -194,7 +194,7 @@ theorem fresh_step_reaches (T : Theory A) (r : Region A)
     (original : Ferraris.Neg
       (StreamedConsequences.body true (before ++ pivot :: after)) ∈ T)
     (unit : StreamedConsequences.UnitBody r before pivot after)
-    (family : List (Subject (ModelsOf T)))
+    (family : List (RefinementOperator (ModelsOf T)))
     (listed : occurrenceSubject T before after pivot original ∈ family) :
     Reaches family r (StreamedConsequences.falsify r pivot) := by
   have step : Reaches family r
@@ -216,16 +216,16 @@ theorem occurrence_conditions_persist {r smaller : Region A}
 
 /-! ## Completed fixed-family grouping -/
 
-/-- The completed map of a fixed family is a Subject by the existing joint laws.
+/-- The completed map of a fixed family is a RefinementOperator by the existing joint laws.
 This is a mathematical package, not a replacement runtime eager/late schedule. -/
-def completed {C : Class A} (family : List (Subject C)) : Subject C where
+def completed {C : Family A} (family : List (RefinementOperator C)) : RefinementOperator C where
   narrow := joint family
   extensive := joint_extensive family
   monotone := joint_monotone family
   sound := joint_sound family
 
 /-- Completion fixes exactly the regions already closed under the whole family. -/
-theorem completed_fixed_iff {C : Class A} (family : List (Subject C)) (r : Region A) :
+theorem completed_fixed_iff {C : Family A} (family : List (RefinementOperator C)) (r : Region A) :
     (completed family).narrow r = r ↔ Algebra.Closed family r := by
   constructor
   · intro fixed
@@ -235,10 +235,10 @@ theorem completed_fixed_iff {C : Class A} (family : List (Subject C)) (r : Regio
   · intro closed
     exact joint_of_closed closed
 
-/-- Grouping one fixed family into its completed Subject preserves exactly the
+/-- Grouping one fixed family into its completed RefinementOperator preserves exactly the
 closed regions. This does not identify intermediate steps, costs or failures. -/
-theorem grouped_closed_iff {C : Class A}
-    (eager late : List (Subject C)) (r : Region A) :
+theorem grouped_closed_iff {C : Family A}
+    (eager late : List (RefinementOperator C)) (r : Region A) :
     Algebra.Closed (eager ++ [completed late]) r ↔ Algebra.Closed (eager ++ late) r := by
   constructor
   · intro grouped s listed
@@ -258,8 +258,8 @@ theorem grouped_closed_iff {C : Class A}
 /-- Grouping a fixed late family preserves its completed joint Region, by the
 joint's least-closed-region property. No fair schedule or cursor completeness is
 inferred, and no class is changed. -/
-theorem grouped_joint_eq {C : Class A}
-    (eager late : List (Subject C)) (r : Region A) :
+theorem grouped_joint_eq {C : Family A}
+    (eager late : List (RefinementOperator C)) (r : Region A) :
     joint (eager ++ [completed late]) r = joint (eager ++ late) r := by
   have groupedInside : Inside (joint (eager ++ [completed late]) r)
       (joint (eager ++ late) r) :=
@@ -390,7 +390,7 @@ The recursion is finite in the remaining list, not a source-cursor algorithm. -/
 def occurrenceSubjects (T : Theory A) :
     (before remaining : List (StreamedConsequences.Literal A)) →
     (Ferraris.Neg (StreamedConsequences.body true (before ++ remaining)) ∈ T) →
-    List (Subject (ModelsOf T))
+    List (RefinementOperator (ModelsOf T))
   | _, [], _ => []
   | before, pivot :: after, original =>
     occurrenceSubject T before after pivot original ::
@@ -429,7 +429,7 @@ body exclusion and every ordered occurrence row. Even the empty body keeps its
 exclusion; absence of literals is not absence of an integrity constraint. -/
 def constraintSubjects (T : Theory A) (literals : List (StreamedConsequences.Literal A))
     (original : Ferraris.Neg (StreamedConsequences.body true literals) ∈ T) :
-    List (Subject (ModelsOf T)) :=
+    List (RefinementOperator (ModelsOf T)) :=
   Algebra.exclusion (literals.map truthLiteral) (body_excludes T literals original) ::
     occurrenceSubjects T [] literals (by simpa using original)
 
@@ -460,13 +460,13 @@ structure Instance (T : Theory A) where
 
 /-- The active elementary subjects of one entry. Completion never infers
 success merely from this list being empty; it separately requires a scalar result. -/
-def Instance.subjects {T : Theory A} (entry : Instance T) : List (Subject (ModelsOf T)) :=
+def Instance.subjects {T : Theory A} (entry : Instance T) : List (RefinementOperator (ModelsOf T)) :=
   if passed : entry.scalar = some true then
     constraintSubjects T entry.literals (entry.original passed)
   else []
 
 /-- The fixed finite elementary family for the supplied original-source scope. -/
-def family (T : Theory A) (scope : List (Instance T)) : List (Subject (ModelsOf T)) :=
+def family (T : Theory A) (scope : List (Instance T)) : List (RefinementOperator (ModelsOf T)) :=
   scope.flatMap Instance.subjects
 
 /-- A complete, successfully evaluated no-consequence scan closes the supplied

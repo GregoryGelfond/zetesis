@@ -1,11 +1,11 @@
 //! A processed absorbing witness retires only its chain's bookkeeping.
 
-use zetesis_algebra::{Cancellation, Class, Countermodels, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Family, Stop};
 
 use crate::test_support::SinglePermits;
 use crate::{
     AdmissionLimits, FormulaParts, FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, OperandSpan, OriginalSubject, Region, RegionLimits, Theory,
+    Node, OperandSpan, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Context, Known, Meter, NarrowingState, Step, Width, bit, counters::Count};
@@ -35,7 +35,7 @@ fn theory(disjunction: bool, other_parent: bool) -> Theory {
 }
 
 /// Inspect each counter width without converting the tested state.
-fn evidence<C: Class>(knowledge: &Knowledge<C>) -> (bool, usize, Option<bool>, Vec<usize>) {
+fn evidence<C: Family>(knowledge: &Knowledge<C>) -> (bool, usize, Option<bool>, Vec<usize>) {
     fn inspect<C: Count>(known: &Known<C>) -> (bool, usize, Option<bool>, Vec<usize>) {
         let masks = known.masks.slices();
         let root = if bit(masks[0], 4) {
@@ -82,17 +82,13 @@ fn witness_orders<C: super::super::ReadingClass>(
                     1 => counters::compact32(&fresh),
                     _ => counters::native(&fresh),
                 };
-                let mut region = Region::all_open(4);
+                let mut region = PartialInterpretation::new(4);
                 let mut scratch = NarrowingScratch::default();
                 let mut witnessed = false;
                 let mut neutral = 0;
                 for (position, atom) in order.into_iter().enumerate() {
                     let value = values & (1 << atom) != 0;
-                    assert!(if value {
-                        region.hold(atom)
-                    } else {
-                        region.cut(atom)
-                    });
+                    assert!(region.assign(atom, value));
                     if !witnessed {
                         if value == disjunction {
                             witnessed = true;
@@ -155,7 +151,7 @@ fn witness_retirement_preserves_every_operand_order() {
     }
 }
 
-fn assign<C: Class>(knowledge: &mut Knowledge<C>, node: usize, value: bool) {
+fn assign<C: Family>(knowledge: &mut Knowledge<C>, node: usize, value: bool) {
     let mut known = compact_mut(knowledge);
     let mask = if value {
         &mut known.sure
@@ -185,7 +181,7 @@ fn a_pending_witness_does_not_retire_the_counter() {
         scratch.common.prepare(4);
         scratch.common.nodes.push((1, disjunction));
         let mut work = Meter::local(2);
-        let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,
@@ -224,7 +220,7 @@ fn retired_parents_keep_their_read_permit() {
                     scratch.common.prepare(4);
                     let mut quota = SinglePermits::new(limit, stop);
                     let mut work = Meter::reserved(&mut quota);
-                    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                         hooks: crate::regions::reason_hooks::NoLog,
                         known: compact_mut(&mut knowledge),
                         lists: &mut scratch.common,
@@ -265,7 +261,7 @@ fn a_first_witness_still_refutes_an_opposite_root() {
         let mut scratch = NarrowingScratch::default();
         scratch.common.prepare(4);
         let mut work = Meter::local(2);
-        let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,
@@ -304,7 +300,7 @@ fn a_retired_chain_does_not_hide_another_parent() {
         let mut scratch = NarrowingScratch::default();
         scratch.common.prepare(4);
         let mut work = Meter::local(3);
-        let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,
@@ -338,7 +334,7 @@ fn a_frozen_falsum_parent_never_collects_a_witness() {
         let mut scratch = NarrowingScratch::default();
         scratch.common.prepare(4);
         let mut work = Meter::local(2);
-        let result = NarrowingState::<_, Countermodels> {
+        let result = NarrowingState::<_, Counterexamples> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact_mut(&mut knowledge),
             lists: &mut scratch.common,

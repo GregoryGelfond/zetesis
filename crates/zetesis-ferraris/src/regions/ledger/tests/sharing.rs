@@ -85,7 +85,7 @@ fn delivery_shares_a_longer_row_once_it_hits() {
     let mut sibling = region(&[(0, true), (2, false), (3, true), (4, true)]);
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
     deliver(&program, &mut scratch, &mut store);
     assert_eq!(store.len(), 1);
@@ -133,7 +133,7 @@ fn seeding_lets_a_fresh_tier_reuse_a_delivered_row() {
     let mut sibling = region(&[(0, true), (2, false), (3, true), (4, true)]);
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
 }

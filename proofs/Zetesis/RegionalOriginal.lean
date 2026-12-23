@@ -283,7 +283,7 @@ theorem regional_row_excludes {cols : Columns} {nodes : List (Node α)} {fs T : 
     (matched : matchesKeys bits keys = true) (child : Region α) (descendant : FormulaBounds.Inside child (region atoms))
     (held : Sub (interpretation tested) child.lower) {a : α} (extra : child.lower a)
     (outside : ¬ interpretation tested a) :
-    Models (interpretation old) T ∧ ReductRegions.Countermodel (interpretation old) T (interpretation tested) ∧
+    Models (interpretation old) T ∧ ReductRegions.Counterexample (interpretation old) T (interpretation tested) ∧
       ∀ z, child.Contains z → ¬ Stable z T := by
   obtain ⟨out, complete, sound⟩ := scan_sound atoms seeds cols nodes decoded
     (show Column T (region atoms) [] #[] by simp [Column]) seeded

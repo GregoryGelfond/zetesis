@@ -234,7 +234,7 @@ fn compare_native(oracle: &mut GpuFormulaOracle, theory: &Theory) {
                         };
                         assert_eq!(root.len(), theory.atom_count());
                         for atom in 0..root.len() {
-                            if let Some(value) = root.decision(atom) {
+                            if let Some(value) = root.value(atom) {
                                 assert_eq!(value, tested.contains(atom));
                             }
                         }
@@ -525,7 +525,7 @@ fn qualify_shared_interval(oracle: &mut GpuFormulaOracle) {
         .unwrap();
     let root = residual_root(&results[0], ResidualReason::FixedPoint);
     assert_eq!(root.held().collect::<Vec<_>>(), [1, 2]);
-    assert!(root.is_cut(0));
+    assert!(root.is_false(0));
     assert_eq!(root.open().count(), 0);
     assert_eq!(
         oracle.last_batch_stats().unwrap().propagation,

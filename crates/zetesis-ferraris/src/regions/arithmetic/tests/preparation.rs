@@ -150,7 +150,7 @@ fn complete_definitions_force_a_fact_and_an_unsupported_atom() {
     assert!(result.parity.phases.root_seed > 0);
     let seeded = prepared.take_seeded_root().unwrap();
     assert_eq!(seeded.held().collect::<Vec<_>>(), [0]);
-    assert!(!seeded.is_open(1));
+    assert!(!seeded.is_undefined(1));
     assert!(prepared.take_seeded_root().is_none());
 }
 
@@ -333,8 +333,8 @@ fn a_unit_decides_the_rows_over_its_atom_at_the_root() {
         [(0, false), (1, true)]
     );
     let seeded = prepared.take_seeded_root().unwrap();
-    assert_eq!(seeded.decision(0), Some(false));
-    assert_eq!(seeded.decision(1), Some(true));
+    assert_eq!(seeded.value(0), Some(false));
+    assert_eq!(seeded.value(1), Some(true));
 }
 
 #[test]
@@ -404,8 +404,8 @@ fn a_declined_prefix_of_a_preparation_with_units_publishes_no_part_of_them() {
                 assert_eq!(attempt.images.status, PreparationStatus::WorkDeclined);
                 assert_eq!(prepared.parity.units().collect::<Vec<_>>(), units);
                 let seeded = prepared.take_seeded_root().unwrap();
-                assert_eq!(seeded.decision(0), Some(true), "allowance {work}");
-                assert_eq!(seeded.decision(1), Some(false), "allowance {work}");
+                assert_eq!(seeded.value(0), Some(true), "allowance {work}");
+                assert_eq!(seeded.value(1), Some(false), "allowance {work}");
             }
         }
     }
@@ -509,7 +509,7 @@ fn mandatory_refusal_is_not_optional_decline_or_refutation() {
 fn seeded_root_receipts_follow_actual_constructor_and_units() {
     use super::super::{CardinalitySystem, ParitySystem};
     use std::mem::size_of;
-    use zetesis_algebra::region::Region;
+    use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
     for atoms in [1usize, 2, 64, 65] {
         let theory = constructed_theory(atoms, |_| vec![0]);
@@ -529,7 +529,7 @@ fn seeded_root_receipts_follow_actual_constructor_and_units() {
         let mut prepared = attempt.result.unwrap().unwrap();
         assert!(!prepared.root_refuted());
         assert_eq!(prepared.parity.units().count(), atoms);
-        // Empty-unit test (1), actual Region constructor (11+4W), each
+        // Empty-unit test (1), actual PartialInterpretation constructor (11+4W), each
         // distinct pivot's branch and decision (12), Some publication (1).
         let expected = 13
             + 4 * u64::try_from(atoms.div_ceil(64)).unwrap()
@@ -562,7 +562,10 @@ fn seeded_root_receipts_follow_actual_constructor_and_units() {
             - size_of::<CardinalitySystem>() as u128;
         let root = prepared.seeded_root.as_ref().unwrap();
         let masks = 2 * atoms.div_ceil(64) as u128 * size_of::<u64>() as u128;
-        assert_eq!(root.retained_bytes() - size_of::<Region>() as u128, masks);
+        assert_eq!(
+            root.retained_bytes() - size_of::<PartialInterpretation>() as u128,
+            masks
+        );
         assert!(attempt.peak_bytes >= systems + masks);
         assert_eq!(
             attempt.peak_bytes,
@@ -574,7 +577,7 @@ fn seeded_root_receipts_follow_actual_constructor_and_units() {
         );
         let seeded = prepared.take_seeded_root().unwrap();
         assert_eq!(seeded.held().collect::<Vec<_>>(), [0]);
-        assert!((1..atoms).all(|atom| seeded.decision(atom) == Some(false)));
+        assert!((1..atoms).all(|atom| seeded.value(atom) == Some(false)));
         assert!(prepared.take_seeded_root().is_none());
     }
 }

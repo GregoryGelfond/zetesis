@@ -36,7 +36,7 @@ fn a_refuted_carrier_region_certifies_a_conflict_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.certified, 0);
     assert_eq!(counts.conflict_explanations.attempts, 1);
     assert_eq!(counts.conflict_explanations.certified, 1);
@@ -58,14 +58,14 @@ fn a_fresh_sibling_reuses_the_conflict_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.certified, 1);
     let (again, counts) = program.close(
         &mut region(&dead_end()),
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(again, Narrowing::Refuted);
+    assert_eq!(again, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.conflict_explanations.attempts, 0);
@@ -121,7 +121,7 @@ fn the_conflict_attempt_cap_declines_further_rows() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 0);
     assert_eq!(counts.conflict_explanations.certified, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
@@ -130,9 +130,9 @@ fn the_conflict_attempt_cap_declines_further_rows() {
 #[test]
 fn full_core_width_refusal_allocates_no_literal_storage() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(65);
+    let mut region = crate::PartialInterpretation::new(65);
     for atom in 0..18 {
-        assert!(region.hold(atom));
+        assert!(region.assign(atom, true));
     }
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
@@ -141,7 +141,11 @@ fn full_core_width_refusal_allocates_no_literal_storage() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -161,8 +165,8 @@ fn full_core_discovery_obeys_its_source_allowance() {
         conflict_remaining: 1,
         ..Ledger::default()
     };
-    let mut region = crate::Region::all_open(65);
-    assert!(region.hold(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(64, true));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -170,7 +174,11 @@ fn full_core_discovery_obeys_its_source_allowance() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -183,16 +191,20 @@ fn full_core_discovery_obeys_its_source_allowance() {
 #[test]
 fn full_core_copy_refusal_retains_its_allocation_peak() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(65);
-    assert!(region.hold(0));
-    assert!(region.cut(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(0, true));
+    assert!(region.assign(64, false));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: 3,
         failure: Stop::WorkLimit,
     };
     let mut work = Meter::reserved(&mut quota);
-    let result = ledger.capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts);
+    let result = ledger.capture_conflict(
+        ConflictInput::PartialInterpretation(&region),
+        &mut work,
+        &mut counts,
+    );
     assert_eq!(result.map_err(Failure::into_stop), Err(Stop::WorkLimit));
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.certified, 0);
@@ -211,9 +223,9 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
         conflict_remaining: 3,
         ..Ledger::default()
     };
-    let mut region = crate::Region::all_open(65);
-    assert!(region.hold(0));
-    assert!(region.cut(64));
+    let mut region = crate::PartialInterpretation::new(65);
+    assert!(region.assign(0, true));
+    assert!(region.assign(64, false));
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -221,7 +233,11 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.attempts, 1);
     assert_eq!(counts.declined, 1);
@@ -234,13 +250,9 @@ fn full_core_optional_copy_decline_retains_its_allocation_peak() {
 #[test]
 fn packed_full_core_keeps_signed_literal_identity() {
     let mut ledger = Ledger::default();
-    let mut region = crate::Region::all_open(130);
+    let mut region = crate::PartialInterpretation::new(130);
     for (atom, value) in [(0, true), (63, false), (64, true), (129, false)] {
-        assert!(if value {
-            region.hold(atom)
-        } else {
-            region.cut(atom)
-        });
+        assert!(region.assign(atom, value));
     }
     let mut counts = crate::ConflictLearningStatistics::default();
     let mut quota = Allowance {
@@ -249,7 +261,11 @@ fn packed_full_core_keeps_signed_literal_identity() {
     };
     let mut work = Meter::reserved(&mut quota);
     ledger
-        .capture_conflict(ConflictInput::Region(&region), &mut work, &mut counts)
+        .capture_conflict(
+            ConflictInput::PartialInterpretation(&region),
+            &mut work,
+            &mut counts,
+        )
         .unwrap();
     assert_eq!(counts.certified, 1);
     assert_eq!(
@@ -366,7 +382,7 @@ fn minimized_decline_keeps_the_original_refutation() {
             &mut program.index.knowledge(),
             &mut scratch,
         );
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(scratch.learning.explanations.len(), 0);
     }
 }
@@ -395,7 +411,7 @@ fn minimized_and_off_keep_the_same_complete_candidate_family() {
                 &mut program.index.knowledge(),
                 &mut scratch,
             );
-            if result != Narrowing::Refuted {
+            if result != Narrowing::Inconsistent {
                 family.push(mask);
             }
         }

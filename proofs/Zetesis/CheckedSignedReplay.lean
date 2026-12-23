@@ -340,7 +340,7 @@ theorem checked_row_excludes {cols : Columns} {nodes : List (Node α)} {fs T : L
     (r : Region α) (held : Sub (interpretation tested) r.lower) {a : α}
     (extra : r.lower a) (outside : ¬ interpretation tested a)
     (signs : ∀ k ∈ keys, ∃ F, fs[k.id]? = some F ∧ StableProducerKnowledge.Sign T r F k.sign) :
-    Models (interpretation old) T ∧ ReductRegions.Countermodel (interpretation old) T (interpretation tested) ∧
+    Models (interpretation old) T ∧ ReductRegions.Counterexample (interpretation old) T (interpretation tested) ∧
       ∀ z, r.Contains z → ¬ Stable z T := by
   classical
   cases ran : run old tested cols ⟨#[],#[]⟩ nodes with

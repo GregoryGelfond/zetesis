@@ -6,15 +6,17 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::{
-    Attempt, CandidateKnowledge, Entry, FrontierOrder, Mutex, Outcome, RegionProposals, SlateFill,
-    Step, Termination, Workspace, reserve_regions,
+    Attempt, CandidateKnowledge, FrontierOrder, Mutex, Outcome, Pending, RegionProposals,
+    SlateFill, Step, Termination, Workspace, reserve_regions,
 };
 use crate::budget::{Budget, LocalQuota, SharedBudget};
 use crate::{
     Cancellation, Incomplete, Limits, RegionFeasibility, SearchLimits, SearchStatistics,
     StableModels,
 };
-use zetesis_ferraris::{AdmissionLimits, Interpretation, Narrower, Node, Region, Theory};
+use zetesis_ferraris::{
+    AdmissionLimits, Interpretation, Narrower, Node, PartialInterpretation, Theory,
+};
 
 impl RegionProposals {
     pub(in crate::ferraris) fn enable_region_checks(&mut self) {
@@ -168,7 +170,7 @@ impl Driver {
             match step(&slate, &mut entry) {
                 Step::Split(atom) => {
                     let mut published = entry.region.clone();
-                    assert!(published.cut(atom));
+                    assert!(published.assign(atom, false));
                     let _hand = slate
                         .copy_and_hand_over(index, &mut Some(entry), atom, reserve_regions)
                         .unwrap();
@@ -215,7 +217,7 @@ impl Driver {
 }
 
 /// One step of `entry` under a fresh lease of the slate's allowance.
-fn step(slate: &SlateFill<'_, '_>, entry: &mut Entry) -> Step {
+fn step(slate: &SlateFill<'_, '_>, entry: &mut Pending) -> Step {
     let mut budget = Budget {
         quota: slate.allowance.lease(slate.cancellation),
         limits: slate.limits,
@@ -238,10 +240,10 @@ impl SlateFill<'_, '_> {
     fn copy_and_hand_over(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
-        reserve: impl FnOnce(&mut std::collections::VecDeque<Entry>, usize) -> Result<(), Incomplete>,
-    ) -> Result<Entry, Incomplete> {
+        reserve: impl FnOnce(&mut std::collections::VecDeque<Pending>, usize) -> Result<(), Incomplete>,
+    ) -> Result<Pending, Incomplete> {
         let mut budget = Budget {
             quota: self.allowance.lease(self.cancellation),
             limits: self.limits,
@@ -260,8 +262,11 @@ impl SlateFill<'_, '_> {
     }
 }
 
-fn open(atoms: usize) -> Entry {
-    Entry::new(Region::all_open(atoms), CandidateKnowledge::default())
+fn open(atoms: usize) -> Pending {
+    Pending::new(
+        PartialInterpretation::new(atoms),
+        CandidateKnowledge::default(),
+    )
 }
 
 fn slots(slate: &SlateFill<'_, '_>) -> usize {
@@ -506,8 +511,8 @@ fn a_split_keeps_the_newer_child_in_hand_and_publishes_the_older() {
     let hand = slate
         .copy_and_hand_over(0, &mut Some(root), atom, reserve_regions)
         .unwrap();
-    assert!(hand.region.is_held(0));
-    assert!(slate.frontier.take_local(0).unwrap().region.is_cut(0));
+    assert!(hand.region.is_true(0));
+    assert!(slate.frontier.take_local(0).unwrap().region.is_false(0));
     assert_eq!(slate.frontier.termination.unresolved(), 2);
     assert_eq!(hands(&slate), 1, "the newer child kept the parent's hand");
 }
@@ -928,11 +933,11 @@ impl InjectedWorker for PanicOnDecidedWorker {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         assert!(
-            (0..theory.atom_count()).all(|atom| region.decision(atom).is_none()),
+            (0..theory.atom_count()).all(|atom| region.value(atom).is_none()),
             "injected producer failure"
         );
         Ok(RegionFeasibility::NotRefuted)
@@ -982,7 +987,7 @@ impl InjectedWorker for PanickingWorker<'_> {
     fn check(
         &mut self,
         _: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         _: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         if self.0.fail_check {
@@ -1030,7 +1035,7 @@ fn retain_panicking_checkers(search: &mut StableModels) {
                 .check(
                     &mut workspace.filter,
                     &search.theory,
-                    &Region::all_open(search.theory.atom_count()),
+                    &PartialInterpretation::new(search.theory.atom_count()),
                     &search.cancellation,
                     &mut None,
                 )
@@ -1086,7 +1091,7 @@ fn proposals_split_on_the_original_choice_head_first() {
     assert_eq!(output.len(), 1);
     let pending = proposals.frontier.queue(0);
     assert!(!pending.is_empty());
-    assert!(pending.iter().all(|entry| !entry.region.is_open(0)));
+    assert!(pending.iter().all(|entry| !entry.region.is_undefined(0)));
 }
 
 /// `a0 <- a2`, `a1 <- a0`, `a2 <- a1` beside two atomic choices: the root's

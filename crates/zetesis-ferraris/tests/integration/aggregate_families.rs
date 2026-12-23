@@ -10,14 +10,14 @@ use zetesis_ferraris::{
     AdmissionLimits, AggregateComparison as Comparison, AggregateElement as Element,
     AggregateErrorKind as Error, AggregateFamilyLimits as FamilyLimits, AggregateGuard as Guard,
     AggregateLimits, AggregateProfile, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
     append_aggregate, append_aggregate_family, models, models_reduct,
 };
 
 // Recursive evaluation is only the small independent test interpreter. It
 // materializes neither the production topological mask nor its witness formula.
 
-fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Region {
+fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> PartialInterpretation {
     let cancellation = Cancellation::default();
     let mut nodes = raw((0..4).map(Node::atom).collect());
     let elements = [0, 1, 2].map(|condition| Element {
@@ -54,7 +54,7 @@ fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Reg
     };
     let theory = Theory::new(4, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap();
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -66,36 +66,36 @@ fn boundary_consequence(weights: [i32; 3], bounds: &[i64], premise: bool) -> Reg
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
+    assert_ne!(outcome, Narrowing::Inconsistent);
     region
 }
 
 #[test]
 fn false_interior_guard_refutes_a_stronger_boundary_guard() {
     let region = boundary_consequence([1; 3], &[2, 3], false);
-    assert_eq!(region.decision(3), Some(false));
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_eq!(region.value(3), Some(false));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn true_interior_guard_implies_a_weaker_boundary_guard() {
     let region = boundary_consequence([1; 3], &[2, 1], true);
-    assert_eq!(region.decision(3), Some(true));
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_eq!(region.value(3), Some(true));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn equivalent_all_guards_share_false_consequences() {
     let region = boundary_consequence([2; 3], &[6, 5, 3], false);
-    assert_eq!(region.decision(3), Some(false));
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_eq!(region.value(3), Some(false));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
 fn equivalent_any_guards_share_true_consequences() {
     let region = boundary_consequence([2; 3], &[1, 2, 3], true);
-    assert_eq!(region.decision(3), Some(true));
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_eq!(region.value(3), Some(true));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 #[test]
@@ -131,7 +131,7 @@ fn an_interval_between_attainable_sums_is_refuted_without_decisions() {
     )
     .unwrap();
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -143,8 +143,8 @@ fn an_interval_between_attainable_sums_is_refuted_without_decisions() {
         )
         .result
         .unwrap();
-    assert_eq!(outcome, Narrowing::Refuted);
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_eq!(outcome, Narrowing::Inconsistent);
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 fn holds(comparison: Comparison, value: i128, bound: i64) -> bool {

@@ -5,7 +5,7 @@ use crate::test_support::{SinglePermits, constructed_theory, push, theory, world
 use crate::{
     ConflictCore, EvaluationLimits, EvaluationWorkspace, FrozenSubject, LearningLimits,
     LearningOwner, Narrower, Narrowing, NarrowingScratch, NarrowingStatistics, Node, NodeView,
-    OriginalSubject, Region, RegionLimits, Theory, Threshold,
+    OriginalSubject, PartialInterpretation, RegionLimits, Theory, Threshold,
 };
 use zetesis_algebra::{Cancellation, Failure, Meter, Stop};
 
@@ -19,14 +19,10 @@ fn limits(core: ConflictCore) -> LearningLimits {
     }
 }
 
-fn region(atoms: usize, decisions: &[(usize, bool)]) -> Region {
-    let mut region = Region::all_open(atoms);
+fn region(atoms: usize, decisions: &[(usize, bool)]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(atoms);
     for &(atom, value) in decisions {
-        assert!(if value {
-            region.hold(atom)
-        } else {
-            region.cut(atom)
-        });
+        assert!(region.assign(atom, value));
     }
     region
 }
@@ -34,7 +30,7 @@ fn region(atoms: usize, decisions: &[(usize, bool)]) -> Region {
 fn close(
     index: &Narrower,
     owner: &LearningOwner,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = index.narrow_known(
@@ -136,7 +132,7 @@ fn capture_essential_row(
         &mut region(theory.atom_count(), decisions),
         &mut scratch,
     );
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(first.conflict_explanations.attempts, 1);
     assert_eq!(first.conflict_explanations.certified, 1);
     assert_eq!(first.conflict_explanations.declined, 0);
@@ -150,7 +146,7 @@ fn capture_essential_row(
         &mut region(theory.atom_count(), essential),
         &mut scratch,
     );
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(scratch.learned_rows(), 1);
 }
 
@@ -162,7 +158,7 @@ fn used_keeps_the_two_essential_inputs_among_twenty_two_irrelevant_decisions() {
     let full = LearningOwner::theory(&theory, limits(ConflictCore::Full));
     let mut scratch = NarrowingScratch::default();
     let (verdict, counts) = close(&index, &full, &mut region(24, &decisions), &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 1);
     assert_eq!(counts.conflict_explanations.certified, 0);
     assert_eq!(counts.conflict_explanations.declined, 1);
@@ -347,7 +343,7 @@ fn used_capture_is_absent_from_bound_and_frozen_subjects() {
         &mut region(2, &[(0, true), (1, true)]),
         &mut scratch,
     );
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 0);
     assert_eq!(counts.bound_explanations.attempts, 0);
     assert_eq!(scratch.learned_rows(), 0);
@@ -375,7 +371,7 @@ fn used_capture_is_absent_from_bound_and_frozen_subjects() {
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(attempt.statistics.conflict_explanations.attempts, 0);
     assert_eq!(attempt.statistics.bound_explanations.attempts, 0);
     assert_eq!(scratch.learned_rows(), 0);
@@ -462,7 +458,7 @@ fn a_region_refuted_after_its_classical_fixed_point_makes_no_used_attempt() {
         &Cancellation::default(),
     );
     let trace = super::super::used_capture::take_trace();
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(attempt.statistics.support_explanations.certified, 0);
     // The classical closure was already a fixed point without contradiction,
     // so a fresh classical replay could only survive: nothing is spent on it.
@@ -496,7 +492,7 @@ fn a_later_classical_refutation_still_attempts_capture() {
         &mut region(2, &[(0, true), (1, true)]),
         &mut scratch,
     );
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 1);
     assert_eq!(counts.conflict_explanations.certified, 1);
 }
@@ -537,7 +533,7 @@ fn a_surviving_probe_ends_the_attempt_before_any_log() {
         &Cancellation::default(),
     );
     let trace = super::super::used_capture::take_trace();
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(attempt.statistics.conflict_explanations.attempts, 1);
     assert_eq!(attempt.statistics.conflict_explanations.declined, 1);
     assert_eq!(trace.cheap_completed, 1);
@@ -619,7 +615,7 @@ fn declined_check_narrowing() -> (
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     (theory, index, knowledge, scratch, attempt.statistics)
 }
 
@@ -813,7 +809,7 @@ fn used_replay_ignores_poisoned_support_cursors() {
             &Cancellation::default(),
         );
         let trace = super::super::used_capture::take_trace();
-        assert_eq!(attempt.result, Ok(Narrowing::Refuted));
+        assert_eq!(attempt.result, Ok(Narrowing::Inconsistent));
         assert_eq!(attempt.statistics.conflict_explanations.certified, 1);
         assert_eq!(trace.cheap_contradictions, 1);
         assert_eq!(trace.logs_installed, 1);
@@ -858,7 +854,7 @@ fn primed_implication_row() -> (Theory, Narrower, LearningOwner, NarrowingScratc
         &mut region(4, &[(0, true), (1, false)]),
         &mut scratch,
     );
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.certified, 1);
     assert_eq!(scratch.learned_rows(), 1);
     (theory, index, owner, scratch)
@@ -871,16 +867,16 @@ fn original_implication_row(scratch: &mut NarrowingScratch) {
     let mut work = Meter::local(u64::MAX);
     for code in 0..81 {
         let mut remaining = code;
-        let mut input = Region::all_open(4);
+        let mut input = PartialInterpretation::new(4);
         for atom in 0..4 {
             match remaining % 3 {
-                1 => assert!(input.hold(atom)),
-                2 => assert!(input.cut(atom)),
+                1 => assert!(input.assign(atom, true)),
+                2 => assert!(input.assign(atom, false)),
                 _ => (),
             }
             remaining /= 3;
         }
-        let expected = match (input.decision(0), input.decision(1)) {
+        let expected = match (input.value(0), input.value(1)) {
             (Some(true), _) => Deduction::ForceOutputs,
             (None, Some(false)) => Deduction::Require {
                 atom: 0,
@@ -932,7 +928,7 @@ fn reset_cancellation_preserves_the_old_row_and_fresh_retry() {
         &Cancellation::default(),
     );
     let trace = super::super::used_capture::take_trace();
-    assert_eq!(complete.result, Ok(Narrowing::Refuted));
+    assert_eq!(complete.result, Ok(Narrowing::Inconsistent));
     assert_eq!(complete.statistics.conflict_explanations.certified, 1);
     assert_eq!(scratch.learned_rows(), 2);
     original_implication_row(&mut scratch);
@@ -992,7 +988,7 @@ fn reset_cancellation_preserves_the_old_row_and_fresh_retry() {
             RegionLimits::default(),
             &Cancellation::default(),
         );
-        assert_eq!(retry.result, Ok(Narrowing::Refuted));
+        assert_eq!(retry.result, Ok(Narrowing::Inconsistent));
         assert_eq!(retry.statistics.conflict_explanations.certified, 1);
         assert_eq!(scratch.learned_rows(), 2);
         original_implication_row(&mut scratch);
@@ -1032,7 +1028,7 @@ fn capture_with_learned_queue(empty_capacity: bool) -> [u64; 7] {
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(scratch.learned_rows(), 0);
     assert!(scratch.common.learned.capacity() > 0);
     scratch.common.learned.clear();
@@ -1093,7 +1089,7 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
     let owner = LearningOwner::theory(&theory, limits(ConflictCore::Full));
     let mut input = region(2, &[(0, true)]);
     let mut scratch = NarrowingScratch::default();
-    assert!(input.is_open(1));
+    assert!(input.is_undefined(1));
     let (verdict, counts) = close(&index, &owner, &mut input, &mut scratch);
     assert_eq!(verdict, Narrowing::Fixed { changed: true });
     assert_eq!(input.decision_words().0[0] & 3, 3);
@@ -1107,7 +1103,7 @@ fn full_narrowing_still_publishes_new_atom_decisions() {
 /// Decisions d, e, a, b, c (atoms 0 to 4) all held. `a and b and c -> x`
 /// forces x with a three-literal cone; `d and e -> false` refutes the region
 /// with a two-literal one. The replay meets x's wider cone first.
-fn wide_intermediate_narrow_conflict() -> (Theory, Region) {
+fn wide_intermediate_narrow_conflict() -> (Theory, PartialInterpretation) {
     let theory = theory(
         6,
         vec![
@@ -1145,7 +1141,7 @@ fn a_narrow_conflict_is_kept_past_a_wider_intermediate_cone() {
     );
     let mut scratch = NarrowingScratch::default();
     let (verdict, counts) = close(&index, &owner, &mut input, &mut scratch);
-    assert_eq!(verdict, Narrowing::Refuted);
+    assert_eq!(verdict, Narrowing::Inconsistent);
     assert_eq!(counts.conflict_explanations.attempts, 1);
     assert_eq!(counts.conflict_explanations.certified, 1);
     essential_row(&mut scratch, 6, &[(0, true), (1, true)]);

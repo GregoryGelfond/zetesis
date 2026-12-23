@@ -328,7 +328,9 @@ fn reserve<T>(length: usize) -> Result<Vec<T>, Stop> {
 #[cfg(test)]
 mod tests {
     use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, NodeView, Theory};
-    use crate::{Narrower, Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits};
+    use crate::{
+        Narrower, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits,
+    };
     use zetesis_algebra::Cancellation;
 
     fn theory(conditions: &[usize], weights: &[u64], bounds: &[i128], negative: bool) -> Theory {
@@ -356,7 +358,7 @@ mod tests {
         Theory::new(3, nodes.into_parts(), roots, AdmissionLimits::default()).unwrap()
     }
 
-    fn close(theory: &Theory, region: &mut Region) -> Narrowing {
+    fn close(theory: &Theory, region: &mut PartialInterpretation) -> Narrowing {
         let narrower = Narrower::new(theory);
         narrower
             .narrow_known(
@@ -374,33 +376,36 @@ mod tests {
     #[test]
     fn repeated_condition_weights_force_one_atom() {
         let theory = theory(&[0, 0, 1], &[2, 3, 1], &[5], false);
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         assert_eq!(
             close(&theory, &mut region),
             Narrowing::Fixed { changed: true }
         );
-        assert!(!region.is_open(0));
-        assert!(region.is_open(1));
-        assert!(!region.cut(0));
+        assert!(!region.is_undefined(0));
+        assert!(region.is_undefined(1));
+        assert!(!region.assign(0, false));
     }
 
     #[test]
     fn failed_threshold_cuts_excess_contributions() {
         let theory = theory(&[0, 1, 2], &[2, 3, 4], &[5], true);
-        let mut region = Region::all_open(3);
-        assert!(region.hold(0));
+        let mut region = PartialInterpretation::new(3);
+        assert!(region.assign(0, true));
         assert_eq!(
             close(&theory, &mut region),
             Narrowing::Fixed { changed: true }
         );
-        assert!(!region.hold(1));
-        assert!(!region.hold(2));
+        assert!(!region.assign(1, true));
+        assert!(!region.assign(2, true));
     }
 
     #[test]
     fn empty_false_threshold_refutes_the_root() {
         let theory = theory(&[], &[], &[1], false);
-        assert_eq!(close(&theory, &mut Region::all_open(3)), Narrowing::Refuted);
+        assert_eq!(
+            close(&theory, &mut PartialInterpretation::new(3)),
+            Narrowing::Inconsistent
+        );
     }
 
     #[test]
@@ -411,15 +416,15 @@ mod tests {
                 for negative in [false, true] {
                     let theory = theory(&[0, 0, 1, 2], &weights, &[bound], negative);
                     for code in 0_u32..27 {
-                        let mut region = Region::all_open(3);
+                        let mut region = PartialInterpretation::new(3);
                         let mut rest = code;
                         for atom in 0..3 {
                             match rest % 3 {
                                 1 => {
-                                    assert!(region.hold(atom));
+                                    assert!(region.assign(atom, true));
                                 }
                                 2 => {
-                                    assert!(region.cut(atom));
+                                    assert!(region.assign(atom, false));
                                 }
                                 _ => {}
                             }
@@ -428,15 +433,9 @@ mod tests {
                         let before = region.clone();
                         let outcome = close(&theory, &mut region);
                         for mask in 0_usize..8 {
-                            let agrees = |region: &Region| {
+                            let agrees = |region: &PartialInterpretation| {
                                 let mut probe = region.clone();
-                                (0..3).all(|atom| {
-                                    if mask & (1 << atom) != 0 {
-                                        probe.hold(atom)
-                                    } else {
-                                        probe.cut(atom)
-                                    }
-                                })
+                                (0..3).all(|atom| probe.assign(atom, mask & (1 << atom) != 0))
                             };
                             if !agrees(&before) {
                                 continue;
@@ -458,7 +457,7 @@ mod tests {
                             if result.is_model() {
                                 assert_ne!(
                                     outcome,
-                                    Narrowing::Refuted,
+                                    Narrowing::Inconsistent,
                                     "weights={weights:?}, bound={bound}, code={code}, mask={mask}"
                                 );
                                 assert!(agrees(&region), "narrowing removed an original model");

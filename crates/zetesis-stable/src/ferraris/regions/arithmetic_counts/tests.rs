@@ -5,9 +5,9 @@ use zetesis_ferraris::NarrowingStatistics;
 #[test]
 fn completed_batches_include_unchanged_and_absorbing_results() {
     for result in [
-        SubjectStep::Unchanged,
-        SubjectStep::Changed,
-        SubjectStep::Refuted,
+        RefinementOutcome::Unchanged,
+        RefinementOutcome::Refined,
+        RefinementOutcome::Inconsistent,
     ] {
         let attempt = ArithmeticAttempt::<Incomplete> {
             result: Ok(result),
@@ -19,11 +19,11 @@ fn completed_batches_include_unchanged_and_absorbing_results() {
         assert_eq!(cardinality.cardinality_passes, 1);
         assert_eq!(
             parity.parity_refuted,
-            u64::from(result == SubjectStep::Refuted)
+            u64::from(result == RefinementOutcome::Inconsistent)
         );
         assert_eq!(
             cardinality.cardinality_refuted,
-            u64::from(result == SubjectStep::Refuted)
+            u64::from(result == RefinementOutcome::Inconsistent)
         );
         assert_eq!(parity.cardinality_passes, 0);
         assert_eq!(cardinality.parity_passes, 0);
@@ -113,8 +113,8 @@ fn projection_reads_totals_without_adding_them_again() {
 
 #[test]
 fn common_narrowing_conversion_does_not_attribute_arithmetic() {
-    use crate::subject::SubjectAttempt;
-    use zetesis_algebra::region::Narrowing;
+    use crate::refinement_operator::SubjectAttempt;
+    use zetesis_algebra::partial_interpretation::Narrowing;
     use zetesis_ferraris::NarrowingAttempt;
 
     let mut statistics = NarrowingStatistics::default();

@@ -11,7 +11,7 @@ use super::super::{
     source::{MAX_SUPPORT, Support},
     storage::Storage,
 };
-use crate::{Interpretation, NodeView, Producers, Region, Theory};
+use crate::{Interpretation, NodeView, PartialInterpretation, Producers, Theory};
 
 /// A clause of a guard: the rule whose body, with the conjuncts the closed
 /// root holds dropped, is falsified by holding (`true`) or cutting (`false`)
@@ -90,7 +90,7 @@ struct Masked<'a> {
     producers: &'a Producers,
     candidate: &'a Interpretation,
     truth: &'a [bool],
-    root: &'a Region,
+    root: &'a PartialInterpretation,
 }
 
 /// Propose the guards of `candidate`'s frozen reduct and their clauses.
@@ -120,7 +120,7 @@ pub(super) fn propose<Q: Quota + ?Sized>(
     producers: &Producers,
     candidate: &Interpretation,
     truth: &[bool],
-    root: &Region,
+    root: &PartialInterpretation,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
 ) -> Result<Proposals, BudgetError<Q::Error>> {
@@ -140,7 +140,7 @@ pub(super) fn propose<Q: Quota + ?Sized>(
     let mut falsifiers = storage.reserve_bytes(0, budget)?;
     for guard in (0..theory.atom_count()).filter(|&atom| candidate.contains(atom)) {
         budget.charge(1)?;
-        if root.is_held(guard) {
+        if root.is_true(guard) {
             continue;
         }
         for &rule in &producers.by_head[guard] {
@@ -196,7 +196,7 @@ fn falsifier<Q: Quota + ?Sized>(
     let mut unheld = storage.reserve_bytes(0, budget)?;
     for &atom in &conjuncts {
         budget.charge(1)?;
-        if !masked.root.is_held(atom) {
+        if !masked.root.is_true(atom) {
             storage.push_bytes(&mut unheld, atom, budget)?;
         }
     }
@@ -432,7 +432,7 @@ fn known<Q: Quota + ?Sized>(
         return Ok(Some(false));
     }
     Ok(match budget.node(masked.theory, node)? {
-        NodeView::Atom(atom) => masked.root.decision(atom),
+        NodeView::Atom(atom) => masked.root.value(atom),
         NodeView::False => Some(false),
         NodeView::And(children) => {
             let mut all = Some(true);
@@ -483,7 +483,7 @@ fn settle<Q: Quota + ?Sized>(
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
 ) -> Result<bool, BudgetError<Q::Error>> {
-    if let Some(decided) = masked.root.decision(base) {
+    if let Some(decided) = masked.root.value(base) {
         return Ok(decided != complement);
     }
     storage.push_bytes(reached, Reached { base, complement }, budget)?;

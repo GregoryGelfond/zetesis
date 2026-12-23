@@ -39,7 +39,7 @@ struct Scan {
     rows: u64,
 }
 
-fn scan(owner: &HybridFormula, region: &Region, delta: &[usize]) -> Scan {
+fn scan(owner: &HybridFormula, region: &PartialInterpretation, delta: &[usize]) -> Scan {
     let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
     let prepared = checker.prepared.as_mut().unwrap();
     let observer = Observer::default();
@@ -94,14 +94,14 @@ fn scan(owner: &HybridFormula, region: &Region, delta: &[usize]) -> Scan {
     }
 }
 
-fn held_inputs(owner: &HybridFormula) -> (Region, Vec<usize>, usize) {
-    let mut region = Region::all_open(owner.atom_catalog().atoms().len());
+fn held_inputs(owner: &HybridFormula) -> (PartialInterpretation, Vec<usize>, usize) {
+    let mut region = PartialInterpretation::new(owner.atom_catalog().atoms().len());
     let mut changed = Vec::new();
     let mut q = None;
     for (position, atom) in owner.atom_catalog().atoms().iter().enumerate() {
         match atom.predicate().name() {
             "p" => {
-                assert!(region.hold(position));
+                assert!(region.assign(position, true));
                 changed.push(position);
             }
             "q" => q = Some(position),

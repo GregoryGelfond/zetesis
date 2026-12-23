@@ -230,7 +230,7 @@ fn independent_cycles_share_a_captured_condition() {
             &mut program.index.knowledge(),
             &mut scratch,
         );
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(counts.support_explanations.certified, 1);
     }
     assert_eq!(scratch.learning.explanations.len(), 1);

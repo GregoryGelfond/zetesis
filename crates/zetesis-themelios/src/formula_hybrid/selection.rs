@@ -11,7 +11,7 @@ pub(super) use predicates::RulePredicates;
 
 use crate::ProgramSite;
 use themelios_program::program::DefaultNegation;
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_core::{
     AtomLookup, AtomRow, Model,
     catalog::Atoms,
@@ -284,7 +284,7 @@ pub(super) struct Selection<'a, 'source> {
     pub(super) index: AtomLookup<'a, 'source>,
     /// Present when this filter also serves one prepared source body.
     pub(super) predicates: Option<&'a RulePredicates<'source>>,
-    pub(super) region: &'a Region,
+    pub(super) region: &'a PartialInterpretation,
 }
 
 impl Selection<'_, '_> {
@@ -303,8 +303,8 @@ impl Selection<'_, '_> {
             limits,
             counters,
             |_, negation, position| match negation {
-                DefaultNegation::Not => self.region.is_cut(position),
-                DefaultNegation::None | DefaultNegation::NotNot => self.region.is_held(position),
+                DefaultNegation::Not => self.region.is_false(position),
+                DefaultNegation::None | DefaultNegation::NotNot => self.region.is_true(position),
             },
         )
     }
@@ -455,9 +455,9 @@ impl ConsequenceSelection<'_, '_> {
             |occurrence, negation, atom| {
                 let region = self.selection.region;
                 match negation {
-                    DefaultNegation::None => self.mode.accepts(occurrence, region.decision(atom)),
-                    DefaultNegation::Not => !region.is_held(atom),
-                    DefaultNegation::NotNot => !region.is_cut(atom),
+                    DefaultNegation::None => self.mode.accepts(occurrence, region.value(atom)),
+                    DefaultNegation::Not => !region.is_true(atom),
+                    DefaultNegation::NotNot => !region.is_false(atom),
                 }
             },
         )
@@ -499,7 +499,7 @@ impl<'a, 'source> ConsequenceSelection<'a, 'source> {
             let mut open = false;
             for row in rows {
                 counters.work(limits, rule.location)?;
-                let decision = selection.region.decision(row.position());
+                let decision = selection.region.value(row.position());
                 possible = match negation {
                     DefaultNegation::None => decision == Some(true),
                     DefaultNegation::Not => decision != Some(true),
@@ -573,7 +573,7 @@ impl BindRestriction for ConsequenceSelection<'_, '_> {
         else {
             return Ok(RowSelection::Possible);
         };
-        let decision = self.selection.region.decision(atom);
+        let decision = self.selection.region.value(atom);
         if !self.mode.accepts(occurrence, decision) {
             return Ok(RowSelection::Rejected);
         }
@@ -631,7 +631,7 @@ impl BindRestriction for Selection<'_, '_> {
         Ok(
             match self.position(source, row, limits, counters, location)? {
                 None => RowSelection::Possible,
-                Some(position) if self.region.is_held(position) => RowSelection::Held,
+                Some(position) if self.region.is_true(position) => RowSelection::Held,
                 Some(_) => RowSelection::Rejected,
             },
         )

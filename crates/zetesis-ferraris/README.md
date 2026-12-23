@@ -202,7 +202,7 @@ See [support API](src/support.rs) and [complete small-family controls](tests/int
 
 ## Narrowing regions by the theory's readings
 
-A `Region` (`zetesis_algebra::region`) holds some atoms in every candidate, cuts
+A `PartialInterpretation` (`zetesis_algebra::partial_interpretation`) holds some atoms in every candidate, cuts
 some from every candidate and leaves the rest open; here it decides over the
 theory's atoms. Under a region every node of the DAG has
 two readings: *sure* when every candidate of the region satisfies it and
@@ -222,7 +222,7 @@ with exactly one producer able to support it forces that producer's body.
 A choice supports its atom whenever its body is not impossible. Every stable model of
 the region survives the narrowing, and a refuted region holds none.
 
-The result is `Refuted`, or `Fixed` with whether any atom was decided; the
+The result is `Inconsistent`, or `Fixed` with whether any atom was decided; the
 statistics count charged node visits and producer checks, the propagation
 events, and the atoms held and cut. Ordinary node events follow newly learned truth bits.
 Threshold-row events follow stricter bounds; coalesced witness notices track
@@ -292,15 +292,15 @@ subject's atomic choice roots (`ChoiceHeads`, when the subject carries them) com
 any other, then the atom for which the shortened chains weigh the most, then the
 open atom with the most parents still unknown, ties to the
 lowest; without a preference the traversal splits the highest open atom. The traversal that splits regions and
-covers the tree is `zetesis_algebra::walk::Walk`; `zetesis-stable` uses it
+covers the tree is `zetesis_algebra::search::Search`; `zetesis-stable` uses it
 with original-theory narrowing for candidate generation and frozen-reduct
 narrowing for proper-subset queries.
 
 Carried knowledge requires the same narrower, theory, producer set and frozen
 truth, and a region contained in the ancestor for which that knowledge was
 closed. These preconditions are not checked; sibling or foreign knowledge
-cannot be reused. The packed `Region` API replaces the old `decisions()`
-history with `decided()`'s ascending `(atom, value)` pairs, and `split` consumes
+cannot be reused. The packed `PartialInterpretation` API replaces the old `decisions()`
+history with `decided()`'s ascending `(atom, value)` pairs, and `choose` consumes
 its parent. `snapshot_decided` copies only the available destination prefix;
 the narrower supplies all `region.len().div_ceil(64)` words.
 
@@ -444,7 +444,7 @@ cargo test -p zetesis-ferraris --lib \
 ```
 
 The `traversal_copies_only_live_knowledge_arrays` test wraps actual
-`Walk` state clones at 64, 512 and 4,096 atoms. Each fixture leaves eight
+`Search` state clones at 64, 512 and 4,096 atoms. Each fixture leaves eight
 atoms free, visits all 256 complete candidates and compares native and selected
 counter widths. The receipt counts completed `Knowledge::clone` calls,
 initialized array representation bytes and the returned clones' nonempty
@@ -460,7 +460,7 @@ cargo test -p zetesis-ferraris --lib \
 This structural receipt excludes inline headers, region masks, shared indexes,
 measurement storage and allocator bookkeeping. It is neither an allocator-call
 trace nor a timing, RSS or memory-bus measurement. It covers the sequential
-`Walk` fixture, not application-wide clone traffic or parallel workers'
+`Search` fixture, not application-wide clone traffic or parallel workers'
 active and queued frontier. Those require separate observations; the retained
 bytes reported by a queued frontier do not include active worker state.
 

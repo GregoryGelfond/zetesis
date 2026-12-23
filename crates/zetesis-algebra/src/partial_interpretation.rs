@@ -1,20 +1,33 @@
-//! Regions of a candidate space and the outcome of narrowing them.
+//! Partial interpretations, and the outcome of narrowing one.
 //!
-//! A region decides some atoms in, some out, and leaves the rest open. Its
-//! candidates are the sets agreeing with those decisions, the `Region` of
-//! `Search.lean` indexed over a root's atoms. [`crate::walk::Walk`] covers
-//! the region by applying the caller's narrowing and splitting open atoms.
+//! A partial interpretation gives each atom of a universe one of three
+//! values: true, false or undefined (Van Gelder, Ross and Schlipf 1991,
+//! Definition 2.4). It represents the candidates that agree with it: the
+//! sets of atoms that contain every true atom and no false one. In the Lean
+//! it is `PartialInterpretation` of `PartialInterpretation.lean`, whose
+//! `toRegion` is the `Region` of `Search.lean` with the true atoms as its
+//! lower set and the atoms that are not false as its upper set; that this
+//! type denotes it is an implementation obligation. [`crate::search::Search`]
+//! covers one by applying the caller's narrowing and choosing undefined
+//! atoms.
 
 use std::mem::size_of;
 
 use crate::{Stop, words::Words};
 
-/// A region of candidates: every atom held, cut or open. Its decisions are two
-/// atom bitmasks, one for held and one for cut; a narrowing that carries
-/// knowledge from the region's parent applies only the decisions the parent
-/// had not yet seen, by diffing this region's decided mask against a snapshot.
+/// A partial interpretation of the atoms below [`Self::len`]: a consistent set
+/// of atoms and negated atoms, so each atom is true, false or undefined
+/// (Van Gelder, Ross and Schlipf 1991, Definition 2.4). False is not strong
+/// negation: a program's literals `p` and `-p` are two atoms here, and making
+/// `p` false asserts nothing of `-p`.
+///
+/// Its values are two atom bitmasks, one of true and one of false atoms. The
+/// older words of this crate call it a *region*, a true atom *held*, a false
+/// atom *cut* and an undefined atom *open*. A narrowing that carries
+/// knowledge from a parent applies only the values the parent had not yet
+/// seen, by diffing this interpretation's decided mask against a snapshot.
 #[derive(Debug)]
-pub struct Region {
+pub struct PartialInterpretation {
     /// Bit set iff the atom is held. Disjoint from `cut` word for word, and
     /// bits at `[atoms, 64*words)` are always zero and are not atoms.
     held: Words<u64, Box<[u64]>>,
@@ -24,7 +37,7 @@ pub struct Region {
     atoms: usize,
 }
 
-impl Clone for Region {
+impl Clone for PartialInterpretation {
     fn clone(&self) -> Self {
         Self {
             held: self.held.clone(),
@@ -50,14 +63,14 @@ const fn words(atoms: usize) -> usize {
 /// Two regions are the same when they decide the same atoms the same way over
 /// the same universe. Decision order and a walk's split preference are history
 /// and policy, not the interval's identity.
-impl PartialEq for Region {
+impl PartialEq for PartialInterpretation {
     fn eq(&self, other: &Self) -> bool {
         self.atoms == other.atoms && self.held == other.held && self.cut == other.cut
     }
 }
-impl Eq for Region {}
+impl Eq for PartialInterpretation {}
 
-impl Region {
+impl PartialInterpretation {
     /// Header and owned vector capacities in bytes, including unused capacity.
     /// Excludes allocator bookkeeping; this is not a process-memory estimate.
     #[must_use]
@@ -66,9 +79,10 @@ impl Region {
             + (self.held.len() + self.cut.len()) as u128 * size_of::<u64>() as u128
     }
 
-    /// The region in which every atom is open: every candidate lies in it.
+    /// The partial interpretation of `atoms` atoms in which every atom is
+    /// undefined: every candidate agrees with it.
     #[must_use]
-    pub fn all_open(atoms: usize) -> Self {
+    pub fn new(atoms: usize) -> Self {
         Self::with_masks(
             atoms,
             &mut (),
@@ -78,16 +92,16 @@ impl Region {
         .unwrap_or_else(|never| match never {})
     }
 
-    /// The all-open region, with fallible reservation of its two masks.
+    /// [`Self::new`], with fallible reservation of its two masks.
     /// No partially initialized region escapes an allocation refusal.
     ///
     /// # Errors
     /// Returns [`Stop::Allocation`] if either mask cannot be reserved.
-    pub fn try_all_open(atoms: usize) -> Result<Self, Stop> {
-        Self::try_all_open_with(atoms, &mut (), &mut |(), _| Ok(()), &mut |(), _| Ok(()))
+    pub fn try_new(atoms: usize) -> Result<Self, Stop> {
+        Self::try_new_with(atoms, &mut (), &mut |(), _| Ok(()), &mut |(), _| Ok(()))
     }
 
-    /// Construct an all-open region with fallible work and storage admission.
+    /// Construct [`Self::new`] with fallible work and storage admission.
     ///
     /// `before` admits each logical word operation before it executes. Each
     /// mask initializes a three-word vector header, two words per appended zero
@@ -105,7 +119,7 @@ impl Region {
     /// # Errors
     /// Preserves either callback's error. Failed mask reservation returns
     /// [`Stop::Allocation`] converted into `E`.
-    pub fn try_all_open_with<C, E: From<Stop>>(
+    pub fn try_new_with<C, E: From<Stop>>(
         atoms: usize,
         context: &mut C,
         before: &mut impl FnMut(&mut C, u64) -> Result<(), E>,
@@ -166,17 +180,14 @@ impl Region {
     pub fn is_empty(&self) -> bool {
         self.atoms == 0
     }
-    /// Hold an atom in every candidate; `false` when the atom is cut or
-    /// outside the region.
-    pub fn hold(&mut self, atom: usize) -> bool {
-        self.decide(atom, true)
-    }
-    /// Cut an atom from every candidate; `false` when the atom is held or
-    /// outside the region.
-    pub fn cut(&mut self, atom: usize) -> bool {
-        self.decide(atom, false)
-    }
-    fn decide(&mut self, atom: usize, value: bool) -> bool {
+    /// Assign `value` to `atom`: make it true in every candidate when `value`
+    /// is `true`, and false in every candidate otherwise. An assignment never
+    /// overwrites. It returns `true` when the atom now has `value`: it was
+    /// undefined, or it had `value` already. It returns `false`, and changes
+    /// nothing, when the atom has the opposite value, so the assignment is
+    /// inconsistent, and also when `atom` is not below [`Self::len`], an
+    /// error of use that this result does not tell apart.
+    pub fn assign(&mut self, atom: usize, value: bool) -> bool {
         if atom >= self.atoms {
             return false;
         }
@@ -194,9 +205,10 @@ impl Region {
         }
         true
     }
-    /// The atom's decision: held, cut, or open; `None` outside the region too.
+    /// The value of `atom`: `Some(true)` when it is true, `Some(false)` when
+    /// it is false, and `None` when it is undefined or not below [`Self::len`].
     #[must_use]
-    pub fn decision(&self, atom: usize) -> Option<bool> {
+    pub fn value(&self, atom: usize) -> Option<bool> {
         if atom >= self.atoms {
             return None;
         }
@@ -209,19 +221,20 @@ impl Region {
             None
         }
     }
-    /// Whether every candidate holds the atom.
+    /// Whether `atom` is true: every candidate contains it.
     #[must_use]
-    pub fn is_held(&self, atom: usize) -> bool {
-        self.decision(atom) == Some(true)
+    pub fn is_true(&self, atom: usize) -> bool {
+        self.value(atom) == Some(true)
     }
-    /// Whether no candidate holds the atom.
+    /// Whether `atom` is false: no candidate contains it.
     #[must_use]
-    pub fn is_cut(&self, atom: usize) -> bool {
-        self.decision(atom) == Some(false)
+    pub fn is_false(&self, atom: usize) -> bool {
+        self.value(atom) == Some(false)
     }
-    /// Whether the atom is open: some candidates hold it and some do not.
+    /// Whether `atom`, below [`Self::len`], is undefined: some candidates
+    /// contain it and some do not.
     #[must_use]
-    pub fn is_open(&self, atom: usize) -> bool {
+    pub fn is_undefined(&self, atom: usize) -> bool {
         atom < self.atoms && {
             let (word, bit) = Words::<u64>::locate(atom);
             (self.held[word] | self.cut[word]) & bit == 0
@@ -336,18 +349,20 @@ impl Region {
     pub fn decision_words(&self) -> (&[u64], &[u64]) {
         (&self.held, &self.cut)
     }
-    /// The two regions an open atom splits this one into: cut, then held.
+    /// The two refinements that a choice of the undefined `atom` gives, by the
+    /// name of record of ruling 0020: the atom false, then the atom true (the
+    /// region split into its cut and held children).
     ///
     /// # Panics
     /// Panics unless `atom` is one of the region's open atoms.
     #[must_use]
-    pub fn split(mut self, atom: usize) -> (Self, Self) {
+    pub fn choose(mut self, atom: usize) -> (Self, Self) {
         // A region is split on one of its OPEN atoms: an out-of-range or
         // already-decided atom fails fast, since deciding it would either touch
         // a non-atom bit or leave a narrowing's knowledge out of step with the
         // region's decision (a reader's seen-mask already covers a decided atom).
         assert!(
-            self.is_open(atom),
+            self.is_undefined(atom),
             "a region is split on one of its open atoms"
         );
         let (word, bit) = Words::<u64>::locate(atom);
@@ -360,15 +375,17 @@ impl Region {
     }
 }
 
-/// A region with its walk policy and caller-owned lineage state.
+/// A pending partial interpretation, by its name of record in ruling 0020: one
+/// that the search produced and has not yet processed, with its walk policy and
+/// caller-owned lineage state.
 ///
 /// Preference is not part of the region's interval identity. It is accepted
 /// only for an open atom, checked again after narrowing, and reset in both
 /// children. Pending entries retain this policy when handed to another schedule.
 #[derive(Clone, Debug)]
-pub struct Entry<S = ()> {
+pub struct Pending<S = ()> {
     /// The interval this entry still represents.
-    pub region: Region,
+    pub region: PartialInterpretation,
     /// Knowledge or other state carried along this entry's lineage.
     pub state: S,
     policy: Policy,
@@ -392,10 +409,10 @@ impl Policy {
     };
 }
 
-impl<S> Entry<S> {
+impl<S> Pending<S> {
     /// Start an entry with no preference, using the highest open atom by default.
     #[must_use]
-    pub const fn new(region: Region, state: S) -> Self {
+    pub const fn new(region: PartialInterpretation, state: S) -> Self {
         Self {
             region,
             state,
@@ -404,20 +421,20 @@ impl<S> Entry<S> {
     }
 
     /// Borrow the semantic interval and lineage state without discarding policy.
-    pub fn parts_mut(&mut self) -> (&mut Region, &mut S) {
+    pub fn parts_mut(&mut self) -> (&mut PartialInterpretation, &mut S) {
         (&mut self.region, &mut self.state)
     }
 
     /// Consume a terminal entry, releasing its no-longer-needed walk policy.
     /// Pending entries should be transferred as entries instead.
     #[must_use]
-    pub fn into_parts(self) -> (Region, S) {
+    pub fn into_parts(self) -> (PartialInterpretation, S) {
         (self.region, self.state)
     }
 
     /// Prefer an open atom for the next split; a decided atom is not retained.
     pub fn prefer(&mut self, atom: usize) {
-        self.policy.preferred = self.region.is_open(atom);
+        self.policy.preferred = self.region.is_undefined(atom);
         self.policy.atom = atom;
     }
 
@@ -437,7 +454,7 @@ impl<S> Entry<S> {
     #[must_use]
     pub fn split_atom(&self) -> Option<usize> {
         Some(self.policy.atom)
-            .filter(|&atom| self.policy.preferred && self.region.is_open(atom))
+            .filter(|&atom| self.policy.preferred && self.region.is_undefined(atom))
             .or_else(|| self.region.highest_open())
     }
 
@@ -453,7 +470,7 @@ impl<S> Entry<S> {
     /// Panics unless `atom` is one of the region's open atoms.
     #[must_use]
     pub fn split_with(self, atom: usize, states: impl FnOnce(S) -> (S, S)) -> (Self, Self) {
-        let (cut, held) = self.region.split(atom);
+        let (cut, held) = self.region.choose(atom);
         let (cut_state, held_state) = states(self.state);
         (Self::new(cut, cut_state), Self::new(held, held_state))
     }
@@ -462,8 +479,9 @@ impl<S> Entry<S> {
 /// The outcome of narrowing one region.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Narrowing {
-    /// No accepted candidate lies in the region.
-    Refuted,
+    /// Inconsistent, by the name of record of ruling 0020: no accepted
+    /// candidate lies in the region.
+    Inconsistent,
     /// The fixed point, and whether the narrowing decided an atom.
     Fixed {
         /// Whether any atom was decided by the narrowing.
@@ -471,29 +489,34 @@ pub enum Narrowing {
     },
 }
 
-/// Progress from one application of a region subject, not joint agreement.
+/// The outcome of one application of a refinement operator, not of the joint
+/// agreement of several. The type and its variants have their names of
+/// record from ruling 0020.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SubjectStep {
-    /// The applicable inspection completed without a new region decision.
+pub enum RefinementOutcome {
+    /// The applicable inspection completed without assigning a value.
     Unchanged,
-    /// At least one sound decision was applied; further closure may be needed.
-    Changed,
-    /// The region contains no member of the subject's class.
-    Refuted,
+    /// At least one sound value was assigned, so the partial interpretation is
+    /// a refinement of its input; further closure may be needed.
+    Refined,
+    /// No member of the operator's family agrees with the partial
+    /// interpretation.
+    Inconsistent,
 }
 
-impl SubjectStep {
-    /// Convert a subject whose complete local closure has been established.
+impl RefinementOutcome {
+    /// Convert the outcome of an operator whose complete local closure has
+    /// been established.
     ///
-    /// The caller must establish that closure separately: `Changed` alone is
+    /// The caller must establish that closure separately: `Refined` alone is
     /// not evidence of a fixed point. Partial late passes must not use this
     /// conversion; their joint driver first re-establishes eager agreement.
     #[must_use]
     pub fn narrowing(self) -> Narrowing {
         match self {
             Self::Unchanged => Narrowing::Fixed { changed: false },
-            Self::Changed => Narrowing::Fixed { changed: true },
-            Self::Refuted => Narrowing::Refuted,
+            Self::Refined => Narrowing::Fixed { changed: true },
+            Self::Inconsistent => Narrowing::Inconsistent,
         }
     }
 }

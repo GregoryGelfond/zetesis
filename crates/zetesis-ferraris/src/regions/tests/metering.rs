@@ -5,7 +5,7 @@
 use zetesis_algebra::{Cancellation, Failure, Stop};
 
 use crate::regions::{Meter, NARROWING_BATCH};
-use crate::{Narrower, Region, RegionLimits, Theory};
+use crate::{Narrower, PartialInterpretation, RegionLimits, Theory};
 
 use super::implication_chain;
 
@@ -35,7 +35,7 @@ impl zetesis_algebra::Quota for Allowance {
 }
 
 /// Outcome, recorded work and region of one narrowing.
-type Run = (Result<bool, Stop>, u64, Region);
+type Run = (Result<bool, Stop>, u64, PartialInterpretation);
 
 /// Per-read charging of the same allowance: one permit per reservation.
 fn per_read(theory: &Theory, limit: u64) -> Run {
@@ -45,7 +45,7 @@ fn per_read(theory: &Theory, limit: u64) -> Run {
 fn reserved(theory: &Theory, limit: u64, batch: u64) -> (Run, Allowance) {
     let narrower = Narrower::new(theory);
     let mut knowledge = narrower.knowledge();
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut allowance = Allowance {
         remaining: limit,
         batch,
@@ -62,7 +62,7 @@ fn reserved(theory: &Theory, limit: u64, batch: u64) -> (Run, Allowance) {
     ));
     let outcome = attempt
         .result
-        .map(|narrowing| matches!(narrowing, crate::Narrowing::Refuted));
+        .map(|narrowing| matches!(narrowing, crate::Narrowing::Inconsistent));
     ((outcome, attempt.statistics.work, region), allowance)
 }
 
@@ -192,7 +192,7 @@ fn a_fixed_ceiling_stops_at_the_per_read_point() {
         let (outcome, work, region) = per_read(&theory, limit);
         let narrower = Narrower::new(&theory);
         let mut knowledge = narrower.knowledge();
-        let mut ceiling_region = Region::all_open(theory.atom_count());
+        let mut ceiling_region = PartialInterpretation::new(theory.atom_count());
         let ceiling = narrower.narrow_known(
             crate::OriginalSubject::new(&theory, None),
             &mut ceiling_region,
@@ -204,7 +204,7 @@ fn a_fixed_ceiling_stops_at_the_per_read_point() {
         let ceiling_outcome = ceiling
             .result
             .as_ref()
-            .map(|narrowing| matches!(narrowing, crate::Narrowing::Refuted))
+            .map(|narrowing| matches!(narrowing, crate::Narrowing::Inconsistent))
             .map_err(|stop| *stop);
         assert_eq!(ceiling_outcome, outcome, "limit {limit}");
         assert_eq!(ceiling.statistics.work, work, "limit {limit}");

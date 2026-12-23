@@ -4,7 +4,7 @@
 use crate::regions::{Context, Meter, NarrowingState, NarrowingStatistics, Step, Width};
 use crate::{
     AdmissionLimits, FormulaNodes, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, NodeView, Region, Theory,
+    Node, NodeView, PartialInterpretation, Theory,
 };
 
 use super::{assert_closed_equivalent, close as narrow};
@@ -12,7 +12,7 @@ use super::{assert_closed_equivalent, close as narrow};
 struct Fixture {
     theory: Theory,
     index: Narrower,
-    region: Region,
+    region: PartialInterpretation,
     knowledge: Knowledge,
     endpoints: [usize; 2],
 }
@@ -63,7 +63,7 @@ impl Fixture {
         assert!(index.thresholds.has_relations());
         let mut without = index.clone();
         without.thresholds.relations = None;
-        let mut region = Region::all_open(6);
+        let mut region = PartialInterpretation::new(6);
         let mut knowledge = index.knowledge();
         assert_ne!(
             narrow(
@@ -74,9 +74,9 @@ impl Fixture {
                 &mut NarrowingScratch::default(),
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
-        assert!((0..6).all(|atom| region.is_open(atom)));
+        assert!((0..6).all(|atom| region.is_undefined(atom)));
         Self {
             theory,
             index,
@@ -108,7 +108,12 @@ impl Fixture {
 
     /// Enter the existing closure directly: the public narrowing wrapper clears
     /// scratch first and would erase the pending schedules this test compares.
-    fn finish(&self, promoted: bool, region: &mut Region, knowledge: &mut Knowledge) -> bool {
+    fn finish(
+        &self,
+        promoted: bool,
+        region: &mut PartialInterpretation,
+        knowledge: &mut Knowledge,
+    ) -> bool {
         let [initial, extended] = self.endpoints;
         let Width::Compact16(before) = &knowledge.width else {
             panic!("the small prefix fixture uses compact counters");
@@ -132,14 +137,14 @@ impl Fixture {
 fn finish_pending(
     theory: &Theory,
     index: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
 ) -> bool {
     let Width::Compact16(known) = &mut knowledge.width else {
         panic!("the small prefix fixture uses compact counters");
     };
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,
@@ -159,11 +164,7 @@ fn finish_pending(
         return true;
     }
     for atom in closure.lists.learned.drain(..) {
-        assert!(if closure.known.atom_sure.contains(atom) {
-            region.hold(atom)
-        } else {
-            region.cut(atom)
-        });
+        assert!(region.assign(atom, closure.known.atom_sure.contains(atom)));
     }
     region.snapshot_decided(&mut closure.known.seen);
     assert_eq!(closure.lists.threshold_rows, [] as [usize; 0]);
@@ -185,7 +186,12 @@ fn finish_pending(
     false
 }
 
-fn assert_same_choice(index: &Narrower, region: &Region, left: &Knowledge, right: &Knowledge) {
+fn assert_same_choice(
+    index: &Narrower,
+    region: &PartialInterpretation,
+    left: &Knowledge,
+    right: &Knowledge,
+) {
     assert_closed_equivalent(index, left, right);
     let (Width::Compact16(left_known), Width::Compact16(right_known)) = (&left.width, &right.width)
     else {
@@ -232,13 +238,13 @@ fn promoted_residual_keeps_closed_split_knowledge() {
     assert!(!fixture.finish(true, &mut left_region, &mut left));
     assert!(!fixture.finish(false, &mut right_region, &mut right));
     assert_eq!(left_region, right_region);
-    assert_eq!(left_region.decision(5), Some(true));
-    assert!((0..5).all(|atom| left_region.is_open(atom)));
+    assert_eq!(left_region.value(5), Some(true));
+    assert!((0..5).all(|atom| left_region.is_undefined(atom)));
     assert_same_choice(&fixture.index, &left_region, &left, &right);
 
     // Different forcing cursors must also remain interchangeable after a split.
-    assert!(left_region.cut(0));
-    assert!(right_region.cut(0));
+    assert!(left_region.assign(0, false));
+    assert!(right_region.assign(0, false));
     for (region, knowledge) in [
         (&mut left_region, &mut left),
         (&mut right_region, &mut right),
@@ -252,10 +258,10 @@ fn promoted_residual_keeps_closed_split_knowledge() {
                 &mut NarrowingScratch::default()
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
-        assert_eq!(region.decision(1), Some(true));
-        assert_eq!(region.decision(2), Some(true));
+        assert_eq!(region.value(1), Some(true));
+        assert_eq!(region.value(2), Some(true));
     }
     assert_eq!(left_region, right_region);
     assert_same_choice(&fixture.index, &left_region, &left, &right);
@@ -265,7 +271,7 @@ fn promoted_residual_keeps_closed_split_knowledge() {
 fn promoted_residual_keeps_transfer_contradictions() {
     let fixture = Fixture::new();
     let mut region = fixture.region.clone();
-    assert!(region.cut(5));
+    assert!(region.assign(5, false));
     // No single-row forcing establishes the conflict. The complete prefix
     // relation must carry A's lower 3 to C, or C's upper 3 back to A.
     let mut without = fixture.index.clone();
@@ -280,9 +286,9 @@ fn promoted_residual_keeps_transfer_contradictions() {
             &mut NarrowingScratch::default()
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!((0..5).all(|atom| region.is_open(atom)));
+    assert!((0..5).all(|atom| region.is_undefined(atom)));
     for promoted in [false, true] {
         assert!(fixture.finish(promoted, &mut region.clone(), &mut knowledge.clone()));
     }

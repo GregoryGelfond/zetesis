@@ -180,7 +180,9 @@ impl ResidualHandoverByReason {
 }
 
 #[cfg(feature = "gpu")]
-pub(crate) fn open_atoms(root: &zetesis_algebra::region::Region) -> u64 {
+pub(crate) fn open_atoms(
+    root: &zetesis_algebra::partial_interpretation::PartialInterpretation,
+) -> u64 {
     let (held, cut) = root.decision_words();
     let decided: usize = held
         .iter()

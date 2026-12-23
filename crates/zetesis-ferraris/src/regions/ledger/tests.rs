@@ -7,8 +7,8 @@ use crate::regions::{Meter, SupportExplanationStatistics, Width};
 use crate::test_support::{SinglePermits, theory, world};
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Knowledge, Narrower, Narrowing,
-    NarrowingScratch, NarrowingStatistics, Node, OriginalSubject, Producers, Region, RegionLimits,
-    Theory,
+    NarrowingScratch, NarrowingStatistics, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -82,7 +82,7 @@ impl Program {
 
     fn close(
         &self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         known: &mut Knowledge,
         scratch: &mut NarrowingScratch,
     ) -> (Narrowing, NarrowingStatistics) {
@@ -102,7 +102,7 @@ impl Program {
         let mut known = self.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         let (result, counts) = self.close(&mut region, &mut known, &mut scratch);
-        assert_eq!(result, Narrowing::Refuted);
+        assert_eq!(result, Narrowing::Inconsistent);
         assert_eq!(counts.support_explanations.certified, 1);
         assert_eq!(counts.support_explanations.refuted, 0);
         assert!(scratch.common.founded.passes > 0);
@@ -148,22 +148,18 @@ fn add(ledger: &mut Ledger, conditions: &[(usize, bool)], outputs: &[(usize, boo
         .unwrap()
 }
 
-fn region(decisions: &[(usize, bool)]) -> Region {
-    let mut result = Region::all_open(5);
+fn region(decisions: &[(usize, bool)]) -> PartialInterpretation {
+    let mut result = PartialInterpretation::new(5);
     for &(atom, value) in decisions {
-        assert!(if value {
-            result.hold(atom)
-        } else {
-            result.cut(atom)
-        });
+        assert!(result.assign(atom, value));
     }
     result
 }
 
-fn compatible(region: &Region, mask: usize) -> bool {
+fn compatible(region: &PartialInterpretation, mask: usize) -> bool {
     (0..5).all(|atom| {
-        (!region.is_held(atom) || mask & (1 << atom) != 0)
-            && (!region.is_cut(atom) || mask & (1 << atom) == 0)
+        (!region.is_true(atom) || mask & (1 << atom) != 0)
+            && (!region.is_false(atom) || mask & (1 << atom) == 0)
     })
 }
 
@@ -260,7 +256,7 @@ fn the_founded_output_limit_declines_a_wider_row() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 1);
     assert_eq!(counts.support_explanations.declined, 1);
     assert_eq!(scratch.learning.explanations.len(), 0);
@@ -274,7 +270,7 @@ fn fresh_sibling_knowledge_reuses_a_complete_explanation() {
     let mut sibling = region(&[(0, true), (2, false), (3, true), (4, true)]);
     let (result, counts) =
         program.close(&mut sibling, &mut program.index.knowledge(), &mut scratch);
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.refuted, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
@@ -288,7 +284,7 @@ fn matching_conditions_cut_open_unsupported_atoms() {
     let mut child = region(&[(2, false), (3, true)]);
     let (result, counts) = program.close(&mut child, &mut program.index.knowledge(), &mut scratch);
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.cut, 2);
     assert_eq!(counts.support_explanations.refuted, 0);
@@ -313,14 +309,14 @@ fn all_partial_regions_preserve_every_original_answer() {
     let mut matched = 0;
     let mut forced = 0;
     for mut code in 0..243 {
-        let mut initial = Region::all_open(5);
+        let mut initial = PartialInterpretation::new(5);
         for atom in 0..5 {
             match code % 3 {
                 1 => {
-                    assert!(initial.cut(atom));
+                    assert!(initial.assign(atom, false));
                 }
                 2 => {
-                    assert!(initial.hold(atom));
+                    assert!(initial.assign(atom, true));
                 }
                 _ => {}
             }
@@ -333,7 +329,7 @@ fn all_partial_regions_preserve_every_original_answer() {
         forced += counts.support_explanations.forced;
         for &answer in &answers {
             if compatible(&initial, answer) {
-                assert_ne!(result, Narrowing::Refuted);
+                assert_ne!(result, Narrowing::Inconsistent);
                 assert!(compatible(&narrowed, answer));
             }
         }
@@ -417,7 +413,7 @@ fn frozen_and_inventory_free_visits_suspend_original_explanations() {
         &mut program.index.knowledge(),
         &mut scratch,
     );
-    assert_eq!(original, Narrowing::Refuted);
+    assert_eq!(original, Narrowing::Inconsistent);
     assert_eq!(original_counts.support_explanations.refuted, 1);
 }
 

@@ -83,17 +83,17 @@ fn padded_incidence_columns_reach_every_occurrence() {
         let rows = pair_count * 3;
         assert_eq!(index.rows, rows);
         assert_eq!(index.row_words, rows.div_ceil(128) * 2);
-        let mut input = Region::all_open(3);
+        let mut input = PartialInterpretation::new(3);
         let mut known = system.knowledge();
         assert_eq!(
             run(&system, &mut input, &mut known).result,
-            Ok(SubjectStep::Unchanged)
+            Ok(RefinementOutcome::Unchanged)
         );
         assert_eq!(
             known.sums,
             vec![PairSums { lower: 0, upper: 2 }; pair_count]
         );
-        input.hold(2);
+        input.assign(2, true);
         let mut scratch = NarrowingScratch::default();
         let attempt = system.inspect_reserved(
             &mut input,
@@ -102,7 +102,7 @@ fn padded_incidence_columns_reach_every_occurrence() {
             &Cancellation::default(),
             &mut Meter::local(u64::MAX),
         );
-        assert_eq!(attempt.result, Ok(SubjectStep::Unchanged));
+        assert_eq!(attempt.result, Ok(RefinementOutcome::Unchanged));
         assert_eq!(
             known.sums,
             vec![PairSums { lower: 2, upper: 2 }; pair_count]
@@ -127,11 +127,11 @@ fn padded_incidence_columns_reach_every_occurrence() {
 #[test]
 fn semantic_refutation_omits_the_later_family_suffix() {
     let system = guarded();
-    let mut root = Region::all_open(3);
+    let mut root = PartialInterpretation::new(3);
     let mut parent = system.knowledge();
     assert_eq!(
         run(&system, &mut root, &mut parent).result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     let input = region(3, 7, 0);
     let families = families(&system);

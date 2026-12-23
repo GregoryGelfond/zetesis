@@ -5,8 +5,8 @@ use crate::test_support::theory;
 use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
-    Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, Producers, Region, RegionLimits,
-    Theory,
+    Narrower, Narrowing, NarrowingScratch, Node, OriginalSubject, PartialInterpretation, Producers,
+    RegionLimits, Theory,
 };
 
 /// Free choices `e` and `f` (atoms 0 and 1) and a pair `a`, `b` (atoms 2 and
@@ -44,15 +44,19 @@ fn producers(theory: &Theory) -> Producers {
 
 /// Narrow the region holding and cutting the given atoms; return the verdict,
 /// the narrowed region and whether the theory kept a positive cycle.
-fn narrowed(theory: &Theory, held: &[usize], cut: &[usize]) -> (Narrowing, Region, Option<bool>) {
+fn narrowed(
+    theory: &Theory,
+    held: &[usize],
+    cut: &[usize],
+) -> (Narrowing, PartialInterpretation, Option<bool>) {
     let producers = producers(theory);
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     for &atom in held {
-        region.hold(atom);
+        region.assign(atom, true);
     }
     for &atom in cut {
-        region.cut(atom);
+        region.assign(atom, false);
     }
     let attempt = narrower.narrow_known(
         OriginalSubject::new(theory, Some(&producers)),
@@ -71,21 +75,21 @@ fn a_held_alias_forces_the_source_of_its_pair() {
     // `b` needs `a`, and the only producer of `a` outside the pair is `a ← e`.
     let (narrowing, region, _) = narrowed(&pair(false), &[3], &[]);
     assert_eq!(narrowing, Narrowing::Fixed { changed: true });
-    assert!(region.is_held(2) && region.is_held(0));
-    assert!(!region.is_held(1) && !region.is_cut(1));
+    assert!(region.is_true(2) && region.is_true(0));
+    assert!(!region.is_true(1) && !region.is_false(1));
 }
 
 #[test]
 fn an_alias_pair_falls_with_its_source() {
     let (narrowing, region, _) = narrowed(&pair(false), &[], &[0]);
     assert_eq!(narrowing, Narrowing::Fixed { changed: true });
-    assert!(region.is_cut(2) && region.is_cut(3));
+    assert!(region.is_false(2) && region.is_false(3));
 }
 
 #[test]
 fn a_held_alias_without_its_source_refutes_the_region() {
     let (narrowing, _, _) = narrowed(&pair(false), &[3], &[0]);
-    assert_eq!(narrowing, Narrowing::Refuted);
+    assert_eq!(narrowing, Narrowing::Inconsistent);
 }
 
 #[test]
@@ -101,8 +105,8 @@ fn a_pair_founded_twice_keeps_both_supports() {
     // `a ← b` may support `a`.
     let (narrowing, region, _) = narrowed(&pair(true), &[3], &[]);
     assert_eq!(narrowing, Narrowing::Fixed { changed: true });
-    assert!(region.is_held(2));
-    assert!(!region.is_held(0) && !region.is_held(1));
+    assert!(region.is_true(2));
+    assert!(!region.is_true(0) && !region.is_true(1));
 }
 
 #[test]
@@ -111,7 +115,7 @@ fn a_pair_founded_twice_keeps_its_positive_cycle() {
     // possible founded support establishes.
     let (narrowing, region, cyclic) = narrowed(&pair(true), &[], &[0, 1]);
     assert_eq!(narrowing, Narrowing::Fixed { changed: true });
-    assert!(region.is_cut(2) && region.is_cut(3));
+    assert!(region.is_false(2) && region.is_false(3));
     assert_eq!(cyclic, Some(true));
 }
 
@@ -250,24 +254,24 @@ fn unmarked(theory: &Theory, limits: RegionLimits) -> Result<super::super::Extra
 
 /// Every way to leave open, hold or cut each of the two choices, with at most
 /// one of the three derived atoms held.
-fn regions() -> Vec<Region> {
+fn regions() -> Vec<PartialInterpretation> {
     let mut regions = Vec::new();
     for choices in 0..9 {
         for derived in [None, Some(2), Some(3), Some(4)] {
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::new(5);
             for (atom, state) in [(0, choices % 3), (1, choices / 3)] {
                 match state {
                     1 => {
-                        region.hold(atom);
+                        region.assign(atom, true);
                     }
                     2 => {
-                        region.cut(atom);
+                        region.assign(atom, false);
                     }
                     _ => {}
                 }
             }
             if let Some(atom) = derived {
-                region.hold(atom);
+                region.assign(atom, true);
             }
             regions.push(region);
         }
@@ -280,8 +284,8 @@ fn regions() -> Vec<Region> {
 fn close(
     (theory, narrower): (&Theory, &Narrower),
     (producers, scratch): (&Producers, &mut NarrowingScratch),
-    mut region: Region,
-) -> Option<Region> {
+    mut region: PartialInterpretation,
+) -> Option<PartialInterpretation> {
     let attempt = narrower.narrow_known(
         OriginalSubject::new(theory, Some(producers)),
         &mut region,
@@ -290,7 +294,7 @@ fn close(
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    (attempt.result.unwrap() != Narrowing::Refuted).then_some(region)
+    (attempt.result.unwrap() != Narrowing::Inconsistent).then_some(region)
 }
 
 /// Every region the inventory without marks refutes, the marked one refutes;
@@ -321,11 +325,11 @@ fn never_weaker(pool: fn(usize) -> Theory) {
             };
             for atom in 0..5 {
                 assert!(
-                    !without.is_cut(atom) || with.is_cut(atom),
+                    !without.is_false(atom) || with.is_false(atom),
                     "rules {selected:#014b}: atom {atom} is cut only without marks"
                 );
                 assert!(
-                    !without.is_held(atom) || with.is_held(atom),
+                    !without.is_true(atom) || with.is_true(atom),
                     "rules {selected:#014b}: atom {atom} is held only without marks"
                 );
             }
@@ -366,16 +370,16 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
         let producers = producers(&theory);
         let narrower = Narrower::new(&theory);
         for decisions in 0..4_usize {
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::new(5);
             let mut knowledge = narrower.knowledge();
             let mut scratch = NarrowingScratch::default();
             let mut stepwise = Some(());
             for step in [None, Some(0), Some(1)] {
                 if let Some(atom) = step {
                     if decisions & (1 << atom) == 0 {
-                        region.cut(atom);
+                        region.assign(atom, false);
                     } else {
-                        region.hold(atom);
+                        region.assign(atom, true);
                     }
                 }
                 let attempt = narrower.narrow_known(
@@ -386,17 +390,17 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
                     RegionLimits::default(),
                     &Cancellation::default(),
                 );
-                if attempt.result.unwrap() == Narrowing::Refuted {
+                if attempt.result.unwrap() == Narrowing::Inconsistent {
                     stepwise = None;
                     break;
                 }
             }
-            let mut decided = Region::all_open(5);
+            let mut decided = PartialInterpretation::new(5);
             for atom in 0..2 {
                 if decisions & (1 << atom) == 0 {
-                    decided.cut(atom);
+                    decided.assign(atom, false);
                 } else {
-                    decided.hold(atom);
+                    decided.assign(atom, true);
                 }
             }
             let direct = close(
@@ -409,8 +413,8 @@ fn stepwise_matches_direct(pool: fn(usize) -> Theory) {
                 (Some(()), Some(direct)) => {
                     for atom in 0..5 {
                         assert_eq!(
-                            (region.is_held(atom), region.is_cut(atom)),
-                            (direct.is_held(atom), direct.is_cut(atom)),
+                            (region.is_true(atom), region.is_false(atom)),
+                            (direct.is_true(atom), direct.is_false(atom)),
                             "rules {selected:#014b}, decisions {decisions:#04b}, atom {atom}"
                         );
                     }
@@ -866,12 +870,12 @@ fn mixed_body_marking_preserves_the_complete_answer_family() {
             if accepted {
                 expected.push(mask);
             }
-            let mut region = Region::all_open(4);
+            let mut region = PartialInterpretation::new(4);
             for atom in 0..4 {
                 if mask & (1 << atom) == 0 {
-                    region.cut(atom);
+                    region.assign(atom, false);
                 } else {
-                    region.hold(atom);
+                    region.assign(atom, true);
                 }
             }
             for (inventory, family) in inventories.iter().zip(&mut actual) {

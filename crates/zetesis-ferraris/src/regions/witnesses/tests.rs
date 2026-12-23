@@ -9,7 +9,7 @@ mod streaming;
 use crate::{
     AdmissionLimits, AggregateComparison, AggregateExtremum, AggregateFamilyLimits,
     AggregateLimits, FormulaNodes, FormulaParts, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, OriginalSubject, Region, RegionLimits, Theory,
+    NarrowingScratch, Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
     ValueExtremumElement, ValueExtremumGuard, append_value_extremum_family_refs,
     append_value_extremum_refs, models,
 };
@@ -120,9 +120,9 @@ fn theory(preparation: Preparation, repeated_condition: bool) -> Theory {
     Theory::new(4, nodes.into_parts(), roots, limits).unwrap()
 }
 
-fn close(theory: &Theory) -> (Narrowing, Region) {
+fn close(theory: &Theory) -> (Narrowing, PartialInterpretation) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let outcome = narrower
         .narrow_known(
             OriginalSubject::new(theory, None),
@@ -137,7 +137,11 @@ fn close(theory: &Theory) -> (Narrowing, Region) {
     (outcome, region)
 }
 
-fn check_models(theory: &Theory, repeated_condition: bool, closure: &(Narrowing, Region)) {
+fn check_models(
+    theory: &Theory,
+    repeated_condition: bool,
+    closure: &(Narrowing, PartialInterpretation),
+) {
     let cancellation = Cancellation::default();
     for mask in 0_u32..16 {
         let candidate =
@@ -150,9 +154,9 @@ fn check_models(theory: &Theory, repeated_condition: bool, closure: &(Narrowing,
         };
         assert_eq!(actual, expected, "mask={mask}");
         if actual {
-            assert_ne!(closure.0, Narrowing::Refuted);
+            assert_ne!(closure.0, Narrowing::Inconsistent);
             for atom in 0..4 {
-                if let Some(value) = closure.1.decision(atom) {
+                if let Some(value) = closure.1.value(atom) {
                     assert_eq!(value, mask & (1 << atom) != 0, "atom={atom}, mask={mask}");
                 }
             }
@@ -168,10 +172,10 @@ fn shared_equality_family_preserves_the_native_nonempty_bound() {
     let shared_closure = close(&shared);
     check_models(&scalar, false, &scalar_closure);
     check_models(&shared, false, &shared_closure);
-    assert_eq!(scalar_closure.1.decision(3), Some(true));
-    assert_eq!(shared_closure.1.decision(3), Some(true));
-    assert!((0..3).all(|atom| scalar_closure.1.is_open(atom)));
-    assert!((0..3).all(|atom| shared_closure.1.is_open(atom)));
+    assert_eq!(scalar_closure.1.value(3), Some(true));
+    assert_eq!(shared_closure.1.value(3), Some(true));
+    assert!((0..3).all(|atom| scalar_closure.1.is_undefined(atom)));
+    assert!((0..3).all(|atom| shared_closure.1.is_undefined(atom)));
 }
 
 #[test]
@@ -182,10 +186,10 @@ fn shared_equality_family_preserves_repeated_condition_units() {
     let shared_closure = close(&shared);
     check_models(&scalar, true, &scalar_closure);
     check_models(&shared, true, &shared_closure);
-    assert_eq!(scalar_closure.1.decision(0), Some(true));
+    assert_eq!(scalar_closure.1.value(0), Some(true));
     // The extra occurrence is a different tuple with the same condition. The
     // min/max measure is unchanged; Boolean unit consequences should be too.
-    assert_eq!(shared_closure.1.decision(0), Some(true));
+    assert_eq!(shared_closure.1.value(0), Some(true));
 }
 
 fn compound_witness() -> Theory {
@@ -212,31 +216,32 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
     let narrower = Narrower::new(&theory);
     let mut known = narrower.knowledge();
     let mut scratch = NarrowingScratch::default();
-    let mut region = Region::all_open(3);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            narrower
-                .narrow_known(
-                    OriginalSubject::new(&theory, None),
-                    region,
-                    known,
-                    scratch,
-                    RegionLimits::default(),
-                    &Cancellation::default(),
-                )
-                .result
-                .unwrap()
-        };
+    let mut region = PartialInterpretation::new(3);
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        narrower
+            .narrow_known(
+                OriginalSubject::new(&theory, None),
+                region,
+                known,
+                scratch,
+                RegionLimits::default(),
+                &Cancellation::default(),
+            )
+            .result
+            .unwrap()
+    };
     assert_ne!(
         close(&mut region, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!(region.is_open(0) && region.is_open(1));
-    assert!(region.cut(1));
+    assert!(region.is_undefined(0) && region.is_undefined(1));
+    assert!(region.assign(1, false));
     let mut fresh = region.clone();
     assert_ne!(
         close(&mut region, &mut known, &mut scratch),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_ne!(
         close(
@@ -244,11 +249,11 @@ fn an_undecided_shared_parent_forwards_a_child_wakeup() {
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default()
         ),
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert_eq!(region, fresh);
-    assert_eq!(region.decision(0), Some(true));
-    assert_eq!(region.decision(2), Some(true));
+    assert_eq!(region.value(0), Some(true));
+    assert_eq!(region.value(2), Some(true));
     assert_eq!(scratch.common.witnesses.dirty, [] as [usize; 0]);
     assert!(
         scratch
@@ -268,12 +273,12 @@ fn associative_units_preserve_every_original_and_frozen_model() {
     let cancellation = Cancellation::default();
     let mut scratch = NarrowingScratch::default();
     for code in 0..27 {
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         let mut choices = code;
         for atom in 0..3 {
             match choices % 3 {
-                1 => assert!(region.hold(atom)),
-                2 => assert!(region.cut(atom)),
+                1 => assert!(region.assign(atom, true)),
+                2 => assert!(region.assign(atom, false)),
                 _ => {}
             }
             choices /= 3;
@@ -312,7 +317,7 @@ fn associative_units_preserve_every_original_and_frozen_model() {
             for inner in 0..8 {
                 if (0..3).any(|atom| {
                     before
-                        .decision(atom)
+                        .value(atom)
                         .is_some_and(|value| value != (inner & (1 << atom) != 0))
                 }) {
                     continue;
@@ -335,11 +340,11 @@ fn associative_units_preserve_every_original_and_frozen_model() {
                 if satisfies {
                     assert_ne!(
                         outcome,
-                        Narrowing::Refuted,
+                        Narrowing::Inconsistent,
                         "outer={outer}, inner={inner}, code={code}"
                     );
                     for atom in 0..3 {
-                        if let Some(value) = after.decision(atom) {
+                        if let Some(value) = after.value(atom) {
                             assert_eq!(value, inner & (1 << atom) != 0);
                         }
                     }
@@ -408,8 +413,8 @@ fn shared_conjunctions_retain_the_dual_unit_consequence() {
     .unwrap();
     let theory = Theory::new(3, parts, vec![5, 7], AdmissionLimits::default()).unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(3);
-    assert!(region.hold(1));
+    let mut region = PartialInterpretation::new(3);
+    assert!(region.assign(1, true));
     let outcome = index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -421,9 +426,9 @@ fn shared_conjunctions_retain_the_dual_unit_consequence() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
-    assert_eq!(region.decision(0), Some(false));
-    assert_eq!(region.decision(2), Some(false));
+    assert_ne!(outcome, Narrowing::Inconsistent);
+    assert_eq!(region.value(0), Some(false));
+    assert_eq!(region.value(2), Some(false));
 }
 
 #[test]
@@ -448,7 +453,7 @@ fn opaque_and_expanded_native_bridges_both_survive() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(5);
+    let mut region = PartialInterpretation::new(5);
     let outcome = index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -460,10 +465,10 @@ fn opaque_and_expanded_native_bridges_both_survive() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
-    assert_eq!(region.decision(3), Some(true));
-    assert_eq!(region.decision(4), Some(true));
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert_ne!(outcome, Narrowing::Inconsistent);
+    assert_eq!(region.value(3), Some(true));
+    assert_eq!(region.value(4), Some(true));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
 }
 
 #[derive(Clone, Copy)]
@@ -539,7 +544,7 @@ fn compound_cuts_transport_boolean_witnesses() {
         for transfer in [Transfer::BooleanToNative, Transfer::NativeToBoolean] {
             let theory = mixed_cut(disjunction, transfer);
             let index = Narrower::new(&theory);
-            let mut region = Region::all_open(5);
+            let mut region = PartialInterpretation::new(5);
             let outcome = index
                 .narrow_known(
                     OriginalSubject::new(&theory, None),
@@ -551,9 +556,9 @@ fn compound_cuts_transport_boolean_witnesses() {
                 )
                 .result
                 .unwrap();
-            assert_ne!(outcome, Narrowing::Refuted);
-            assert_eq!(region.decision(4), Some(true));
-            assert!((0..4).all(|atom| region.is_open(atom)));
+            assert_ne!(outcome, Narrowing::Inconsistent);
+            assert_eq!(region.value(4), Some(true));
+            assert!((0..4).all(|atom| region.is_undefined(atom)));
         }
     }
 }
@@ -580,12 +585,12 @@ fn compound_cut_inference_preserves_original_models() {
                 .collect();
             let mut scratch = NarrowingScratch::default();
             for code in 0..243 {
-                let mut before = Region::all_open(5);
+                let mut before = PartialInterpretation::new(5);
                 let mut choices = code;
                 for atom in 0..5 {
                     match choices % 3 {
-                        1 => assert!(before.hold(atom)),
-                        2 => assert!(before.cut(atom)),
+                        1 => assert!(before.assign(atom, true)),
+                        2 => assert!(before.assign(atom, false)),
                         _ => {}
                     }
                     choices /= 3;
@@ -606,15 +611,19 @@ fn compound_cut_inference_preserves_original_models() {
                     if !satisfies
                         || (0..5).any(|atom| {
                             before
-                                .decision(atom)
+                                .value(atom)
                                 .is_some_and(|value| value != (mask & (1 << atom) != 0))
                         })
                     {
                         continue;
                     }
-                    assert_ne!(outcome, Narrowing::Refuted, "region={code}, mask={mask}");
+                    assert_ne!(
+                        outcome,
+                        Narrowing::Inconsistent,
+                        "region={code}, mask={mask}"
+                    );
                     for atom in 0..5 {
-                        if let Some(value) = after.decision(atom) {
+                        if let Some(value) = after.value(atom) {
                             assert_eq!(value, mask & (1 << atom) != 0);
                         }
                     }
@@ -641,7 +650,7 @@ fn compound_cut_inference_leaves_arbitrary_frozen_worlds_sound() {
                 let evaluation =
                     workspace.evaluate(&candidate, EvaluationLimits::default(), &cancellation);
                 let truth = evaluation.result.unwrap();
-                let mut after = Region::all_open(5);
+                let mut after = PartialInterpretation::new(5);
                 let outcome = index
                     .narrow_frozen_known(
                         FrozenSubject::new(&theory, truth.truth()),
@@ -668,9 +677,13 @@ fn compound_cut_inference_leaves_arbitrary_frozen_worlds_sound() {
                     )
                     .unwrap()
                     {
-                        assert_ne!(outcome, Narrowing::Refuted, "outer={outer}, inner={inner}");
+                        assert_ne!(
+                            outcome,
+                            Narrowing::Inconsistent,
+                            "outer={outer}, inner={inner}"
+                        );
                         for atom in 0..5 {
-                            if let Some(value) = after.decision(atom) {
+                            if let Some(value) = after.value(atom) {
                                 assert_eq!(value, inner & (1 << atom) != 0);
                             }
                         }
@@ -708,7 +721,7 @@ fn a_native_upper_bound_refutes_its_smaller_boolean_conjunction() {
     )
     .unwrap();
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(5);
+    let mut region = PartialInterpretation::new(5);
     let outcome = index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -720,9 +733,9 @@ fn a_native_upper_bound_refutes_its_smaller_boolean_conjunction() {
         )
         .result
         .unwrap();
-    assert_ne!(outcome, Narrowing::Refuted);
-    assert_eq!(region.decision(4), Some(true));
-    assert!((0..4).all(|atom| region.is_open(atom)));
+    assert_ne!(outcome, Narrowing::Inconsistent);
+    assert_eq!(region.value(4), Some(true));
+    assert!((0..4).all(|atom| region.is_undefined(atom)));
 }
 
 /// Witness scratch begun for `index`'s parents with unbounded work.

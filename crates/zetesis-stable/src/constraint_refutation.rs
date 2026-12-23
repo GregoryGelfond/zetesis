@@ -1,17 +1,17 @@
 //! Original candidate consequences, independent of the frozen-reduct traversal.
 //!
 //! The source owner is concrete: the admitted hybrid program supplies the
-//! checker, and the candidate Subject applies its validated consequence.
+//! checker, and the candidate `RefinementOperator` applies its validated consequence.
 //! No caller code can refute regions or decide atoms during a search.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::Theory;
 
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::{self, ConstraintConsequence, StreamedConstraints};
-use crate::subject::Pass;
 use crate::timing::{self, Phase};
 use crate::{Cancellation, Incomplete, SearchPhaseTimings};
 
@@ -60,7 +60,7 @@ impl Checker<'_> {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         match self {
@@ -73,7 +73,7 @@ impl Checker<'_> {
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -155,7 +155,7 @@ impl ConstraintRefuter {
         &'a self,
         worker: &mut Option<Worker<'a>>,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         timings: &mut Option<SearchPhaseTimings>,
     ) -> Result<RegionFeasibility, Incomplete> {
@@ -199,7 +199,7 @@ impl Worker<'_> {
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         self.filter.increment(&self.filter.checks);
@@ -215,7 +215,7 @@ impl Worker<'_> {
     fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -228,7 +228,7 @@ impl Worker<'_> {
                 match consequence {
                     ConstraintConsequence::Hold { atom, .. }
                     | ConstraintConsequence::Cut { atom, .. }
-                        if !region.is_open(atom) =>
+                        if !region.is_undefined(atom) =>
                     {
                         Err(Incomplete::InvalidRegionConsequence)
                     }
@@ -258,7 +258,7 @@ impl Check<'_, '_> {
     pub(crate) fn consequence(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {

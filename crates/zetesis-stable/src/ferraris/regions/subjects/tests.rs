@@ -122,8 +122,8 @@ fn prepared_arithmetic_uses_the_declared_late_order() {
 fn parity_progress_keeps_its_decisions_and_receipt() {
     let (_, prepared) = fixture();
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
-    let mut region = Region::all_open(2);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(2);
+    assert!(region.assign(0, true));
     let mut knowledge = CandidateKnowledge::default();
     let mut scratch = NarrowingScratch::default();
     let cancellation = Cancellation::default();
@@ -139,7 +139,7 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
             counts: &counts,
         },
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Changed));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Refined));
     assert_eq!(
         (
             attempt.counts.held,
@@ -149,9 +149,9 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
         (0, 1, 1)
     );
     assert!(attempt.counts.work > 0);
-    assert_eq!(attempt.account(&mut counts), Ok(SubjectStep::Changed));
+    assert_eq!(attempt.account(&mut counts), Ok(RefinementOutcome::Refined));
     assert_eq!(counts.work, budget.statistics.work);
-    assert!(region.is_held(0) && region.is_cut(1));
+    assert!(region.is_true(0) && region.is_false(1));
     assert_eq!(budget.statistics.decisions, 0);
 }
 
@@ -159,7 +159,7 @@ fn parity_progress_keeps_its_decisions_and_receipt() {
 fn arithmetic_refusal_is_not_a_semantic_refutation() {
     let (_, prepared) = fixture();
     let mut subject = CandidateSubject::Parity(prepared.owner.parity());
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let before = region.clone();
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, 0);

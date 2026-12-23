@@ -3,9 +3,9 @@
 //! `Zetesis.Algebra.entailed_by_refutations`; any other outcome allows the
 //! pattern.
 
-use zetesis_algebra::region::SubjectStep;
+use zetesis_algebra::partial_interpretation::RefinementOutcome;
 use zetesis_algebra::words::Words;
-use zetesis_algebra::{Cancellation, Countermodels, Quota};
+use zetesis_algebra::{Cancellation, Counterexamples, Quota};
 
 use super::super::{
     ParitySystem,
@@ -13,7 +13,9 @@ use super::super::{
     storage::Storage,
 };
 use super::proposals::Group;
-use crate::{FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch, Region};
+use crate::{
+    FrozenSubject, Knowledge, Narrower, Narrowing, NarrowingScratch, PartialInterpretation,
+};
 
 /// Rows already established, narrowing beside the frozen reading in a probe:
 /// sound for the class, as the frozen reading is, so their joint closure
@@ -43,18 +45,18 @@ pub(super) struct Probed {
 pub(super) struct Probe<'a> {
     narrower: &'a Narrower,
     subject: FrozenSubject<'a>,
-    root: &'a Region,
-    knowledge: &'a Knowledge<Countermodels>,
-    region: Region,
-    retired: Knowledge<Countermodels>,
+    root: &'a PartialInterpretation,
+    knowledge: &'a Knowledge<Counterexamples>,
+    region: PartialInterpretation,
+    retired: Knowledge<Counterexamples>,
 }
 
 impl<'a> Probe<'a> {
     pub(super) fn new(
         narrower: &'a Narrower,
         subject: FrozenSubject<'a>,
-        root: &'a Region,
-        knowledge: &'a Knowledge<Countermodels>,
+        root: &'a PartialInterpretation,
+        knowledge: &'a Knowledge<Counterexamples>,
     ) -> Self {
         Self {
             narrower,
@@ -73,8 +75,13 @@ impl<'a> Probe<'a> {
 
     /// Bytes of this private probe, including both copies and its borrowed
     /// handles. The copied region and knowledge have fixed-size payloads.
-    pub(super) fn copy_bytes(root: &Region, knowledge: &Knowledge<Countermodels>) -> u128 {
-        (size_of::<Self>() - size_of::<Region>() - size_of::<Knowledge<Countermodels>>()) as u128
+    pub(super) fn copy_bytes(
+        root: &PartialInterpretation,
+        knowledge: &Knowledge<Counterexamples>,
+    ) -> u128 {
+        (size_of::<Self>()
+            - size_of::<PartialInterpretation>()
+            - size_of::<Knowledge<Counterexamples>>()) as u128
             + root.retained_bytes()
             + knowledge.retained_bytes()
     }
@@ -84,7 +91,7 @@ impl<'a> Probe<'a> {
     }
 
     /// The region the last probe narrowed.
-    pub(super) const fn region(&self) -> &Region {
+    pub(super) const fn region(&self) -> &PartialInterpretation {
         &self.region
     }
 
@@ -110,13 +117,9 @@ impl<'a> Probe<'a> {
         let consistent = budget.meter_mut().bounded(copying, || {
             self.region.clone_from(self.root);
             self.retired.clone_from(self.knowledge);
-            let consistent = decisions.iter().all(|&(atom, held)| {
-                if held {
-                    self.region.hold(atom)
-                } else {
-                    self.region.cut(atom)
-                }
-            });
+            let consistent = decisions
+                .iter()
+                .all(|&(atom, held)| self.region.assign(atom, held));
             (consistent, copying)
         })?;
         if !consistent {
@@ -135,7 +138,7 @@ impl<'a> Probe<'a> {
                 cancellation,
                 budget.meter_mut(),
             );
-            if attempt.result? == Narrowing::Refuted {
+            if attempt.result? == Narrowing::Inconsistent {
                 return Ok(true);
             }
             let Some(system) = rows else {
@@ -155,11 +158,11 @@ impl<'a> Probe<'a> {
                 budget.meter_mut(),
             );
             match inspected.result? {
-                SubjectStep::Refuted => return Ok(true),
-                SubjectStep::Changed => {}
+                RefinementOutcome::Inconsistent => return Ok(true),
+                RefinementOutcome::Refined => {}
                 // The rows one at a time are at their fixed point; as a
                 // linear system under the decisions they may still contradict.
-                SubjectStep::Unchanged => {
+                RefinementOutcome::Unchanged => {
                     return Ok(!system.probe_consistent(&self.region, &storage, budget)?);
                 }
             }

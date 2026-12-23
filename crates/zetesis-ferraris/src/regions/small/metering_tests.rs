@@ -61,7 +61,7 @@ fn interrupted_adoption_returns_the_prefix_and_does_not_consume_the_generation()
     shared
         .publish(&vec![u64::MAX; 130], &mut Meter::local(u64::MAX))
         .unwrap();
-    let region = Region::all_open(130 * 64);
+    let region = PartialInterpretation::new(130 * 64);
     let cancellation = Cancellation::default();
     let mut scratch = guided(&shared);
     let refused = scratch.attempt(&cancellation, &mut Meter::local(7), |s, w| {
@@ -99,7 +99,7 @@ fn interrupted_adoption_returns_the_prefix_and_does_not_consume_the_generation()
 
 #[test]
 fn observation_and_refutation_notice_do_not_turn_a_refusal_into_deferral() {
-    let region = Region::all_open(192);
+    let region = PartialInterpretation::new(192);
     let cancellation = Cancellation::default();
     let mut scratch = SmallScratch::default();
     scratch.following = Some(vec![u64::MAX; 3]);

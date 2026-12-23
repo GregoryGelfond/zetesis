@@ -46,7 +46,7 @@ mod tests;
 
 use std::{fmt, mem::size_of};
 
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_algebra::{Cancellation, Failure, Meter, Stop};
 
 use super::Producers;
@@ -341,7 +341,7 @@ impl CardinalitySystem {
 pub struct RootPreparation {
     parity: ParitySystem,
     cardinality: Option<CardinalitySystem>,
-    seeded_root: Option<Region>,
+    seeded_root: Option<PartialInterpretation>,
     image_refuted: bool,
 }
 
@@ -520,7 +520,7 @@ impl RootPreparation {
     /// Transfer checked original-root consequences, at most once.
     /// `None` means there were no units, preparation refuted the root, or the
     /// caller already took it. Check `root_refuted` before creating a walk.
-    pub fn take_seeded_root(&mut self) -> Option<Region> {
+    pub fn take_seeded_root(&mut self) -> Option<PartialInterpretation> {
         self.seeded_root.take()
     }
 }
@@ -670,14 +670,14 @@ fn seed_root<Q: Quota + ?Sized>(
     parity: &ParitySystem,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
-) -> Result<Option<Region>, BudgetError<Q::Error>> {
+) -> Result<Option<PartialInterpretation>, BudgetError<Q::Error>> {
     budget.charge(1)?;
     if parity.prepared.units.is_empty() {
         budget.charge(1)?;
         return Ok(None);
     }
-    let baseline = storage.bytes() - size_of::<Region>() as u128;
-    let mut root = Region::try_all_open_with(
+    let baseline = storage.bytes() - size_of::<PartialInterpretation>() as u128;
+    let mut root = PartialInterpretation::try_new_with(
         theory.atom_count(),
         budget,
         &mut |budget, work| budget.charge(work),
@@ -688,19 +688,18 @@ fn seed_root<Q: Quota + ?Sized>(
             budget.admit_bytes(required)
         },
     )?;
-    storage.admit_record(root.retained_bytes() - size_of::<Region>() as u128, budget)?;
+    storage.admit_record(
+        root.retained_bytes() - size_of::<PartialInterpretation>() as u128,
+        budget,
+    )?;
     for unit in &parity.prepared.units {
-        // Select the operation, then execute Region::decide's open-atom path:
+        // Select the operation, then execute PartialInterpretation::assign's open-atom path:
         // bounds (1), locate (3), held/cut tests (4), polarity (1), OR (1),
         // and successful result (1). Distinct atoms remain open here.
         budget.charge(1)?;
         let hold = unit.value;
         budget.charge(11)?;
-        let applied = if hold {
-            root.hold(unit.atom)
-        } else {
-            root.cut(unit.atom)
-        };
+        let applied = root.assign(unit.atom, hold);
         assert!(applied, "units name distinct admitted atoms");
     }
     budget.charge(1)?;

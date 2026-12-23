@@ -1,9 +1,9 @@
 //! Carried knowledge and fresh closure agree across atom and node mask words.
 
-use zetesis_algebra::{Cancellation, Countermodels, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Stop};
 use zetesis_ferraris::{
     EvaluationLimits, EvaluationWorkspace, Interpretation, Knowledge, Narrower, Narrowing,
-    NarrowingStatistics, Node, Region, RegionLimits, Theory,
+    NarrowingStatistics, Node, PartialInterpretation, RegionLimits, Theory,
 };
 
 const ATOMS: usize = 130;
@@ -33,7 +33,7 @@ enum QueryKnowledge<'a> {
     Original(Knowledge),
     Frozen {
         truth: &'a [bool],
-        knowledge: Knowledge<Countermodels>,
+        knowledge: Knowledge<Counterexamples>,
     },
 }
 
@@ -50,7 +50,7 @@ fn query_knowledge<'a>(narrower: &Narrower, frozen: Option<&'a [bool]>) -> Query
 fn narrow(
     theory: &Theory,
     narrower: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut QueryKnowledge<'_>,
     limits: RegionLimits,
 ) -> Result<(Narrowing, NarrowingStatistics), Stop> {
@@ -81,15 +81,15 @@ fn closed_parent<'a>(
     theory: &Theory,
     narrower: &Narrower,
     frozen: Option<&'a [bool]>,
-) -> (Region, QueryKnowledge<'a>) {
-    let mut region = Region::all_open(ATOMS);
+) -> (PartialInterpretation, QueryKnowledge<'a>) {
+    let mut region = PartialInterpretation::new(ATOMS);
     if frozen.is_some() {
         for atom in (0..ATOMS).filter(|atom| !CANDIDATE.contains(atom)) {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
-    assert!(region.hold(0));
-    assert!(region.cut(128));
+    assert!(region.assign(0, true));
+    assert!(region.assign(128, false));
     let mut knowledge = query_knowledge(narrower, frozen);
     let (outcome, _) = narrow(
         theory,
@@ -103,15 +103,15 @@ fn closed_parent<'a>(
     (region, knowledge)
 }
 
-fn decisions(region: &Region) -> Vec<Option<bool>> {
-    (0..ATOMS).map(|atom| region.decision(atom)).collect()
+fn decisions(region: &PartialInterpretation) -> Vec<Option<bool>> {
+    (0..ATOMS).map(|atom| region.value(atom)).collect()
 }
 
 fn children_match_fresh(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, knowledge) = closed_parent(theory, &narrower, frozen);
     let parent_decisions = decisions(&parent);
-    let (cut, held) = parent.split(63);
+    let (cut, held) = parent.choose(63);
     for (mut carried, value) in [(cut, false), (held, true)] {
         // Both paths use the same narrower, producer choice and frozen mask.
         // Carried knowledge comes only from this child's closed ancestor.
@@ -151,7 +151,7 @@ fn children_match_fresh(theory: &Theory, frozen: Option<&[bool]>) {
 fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut child, _) = parent.split(63);
+    let (mut child, _) = parent.choose(63);
     let (outcome, _) = narrow(
         theory,
         &narrower,
@@ -161,7 +161,7 @@ fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
     )
     .unwrap();
     assert_eq!(outcome, Narrowing::Fixed { changed: true });
-    assert!(child.is_held(64) && child.is_held(129));
+    assert!(child.is_true(64) && child.is_true(129));
     let before = child.clone();
     let (outcome, statistics) = narrow(
         theory,
@@ -181,8 +181,8 @@ fn repeated_closure_is_idle(theory: &Theory, frozen: Option<&[bool]>) {
 fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut carried, _) = parent.split(63);
-    assert!(carried.cut(129));
+    let (mut carried, _) = parent.choose(63);
+    assert!(carried.assign(129, false));
     let mut fresh = carried.clone();
     let carried_outcome = narrow(
         theory,
@@ -202,7 +202,7 @@ fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
     )
     .unwrap()
     .0;
-    assert_eq!(carried_outcome, Narrowing::Refuted);
+    assert_eq!(carried_outcome, Narrowing::Inconsistent);
     assert_eq!(fresh_outcome, carried_outcome);
     assert_eq!(decisions(&fresh), decisions(&carried));
 }
@@ -210,7 +210,7 @@ fn conflicting_descendant_is_refuted(theory: &Theory, frozen: Option<&[bool]>) {
 fn zero_work_refuses_both_paths(theory: &Theory, frozen: Option<&[bool]>) {
     let narrower = Narrower::new(theory);
     let (parent, mut knowledge) = closed_parent(theory, &narrower, frozen);
-    let (mut carried, _) = parent.split(63);
+    let (mut carried, _) = parent.choose(63);
     let before = carried.clone();
     let mut fresh = carried.clone();
     let carried_result = narrow(

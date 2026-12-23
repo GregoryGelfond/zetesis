@@ -4,7 +4,7 @@ use super::*;
 use crate::test_support::{learning, theory, world};
 use crate::{
     FrozenSubject, Interpretation, Limits, Narrowing, NarrowingAttempt, NarrowingScratch, Node,
-    OriginalSubject, Region, RegionLimits,
+    OriginalSubject, PartialInterpretation, RegionLimits,
 };
 use zetesis_algebra::Cancellation;
 
@@ -71,7 +71,7 @@ fn producers(owner: &Theory) -> Producers {
         .unwrap()
 }
 
-fn narrow(owner: &Theory, region: &mut Region) -> Narrowing {
+fn narrow(owner: &Theory, region: &mut PartialInterpretation) -> Narrowing {
     let index = Narrower::new(owner);
     let learning = learning(owner);
     index
@@ -114,12 +114,12 @@ fn accepted(owner: &Theory, mask: usize) -> bool {
 #[test]
 fn unseeded_cycles_are_cut_before_a_candidate() {
     let owner = cycle();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(0) && region.is_cut(1));
+    assert!(region.is_false(0) && region.is_false(1));
     assert!(accepted(&owner, 0));
     assert!(!accepted(&owner, 3));
 }
@@ -127,9 +127,9 @@ fn unseeded_cycles_are_cut_before_a_candidate() {
 #[test]
 fn held_atoms_do_not_seed_their_own_cycles() {
     let owner = cycle();
-    let mut region = Region::all_open(2);
-    region.hold(0);
-    assert_eq!(narrow(&owner, &mut region), Narrowing::Refuted);
+    let mut region = PartialInterpretation::new(2);
+    region.assign(0, true);
+    assert_eq!(narrow(&owner, &mut region), Narrowing::Inconsistent);
 }
 
 #[test]
@@ -148,13 +148,13 @@ fn disjunctive_facts_seed_all_possible_heads() {
     // Excluding the other held head from each disjunctive producer would
     // incorrectly turn this stable positive disjunctive cycle into no support.
     assert!(accepted(&owner, 3));
-    let mut region = Region::all_open(2);
-    region.hold(0);
+    let mut region = PartialInterpretation::new(2);
+    region.assign(0, true);
     assert!(matches!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { .. }
     ));
-    assert!(region.is_held(0) && region.is_held(1));
+    assert!(region.is_true(0) && region.is_true(1));
 }
 
 #[test]
@@ -173,12 +173,12 @@ fn atomic_choice_permission_seeds_positive_cycles() {
         vec![4, 5, 6],
     );
     assert!(accepted(&owner, 0) && accepted(&owner, 3));
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { changed: false }
     );
-    assert!(region.is_open(0) && region.is_open(1));
+    assert!(region.is_undefined(0) && region.is_undefined(1));
 }
 
 #[test]
@@ -198,12 +198,12 @@ fn conditional_choices_need_founded_bodies() {
     );
     assert!(accepted(&owner, 0));
     assert!(!accepted(&owner, 3));
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(0) && region.is_cut(1));
+    assert!(region.is_false(0) && region.is_false(1));
 }
 
 #[test]
@@ -222,12 +222,12 @@ fn unresolved_negations_supply_possible_support() {
         vec![5, 6],
     );
     assert!(accepted(&owner, 1) && accepted(&owner, 2));
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { changed: false }
     );
-    assert!(region.is_open(0) && region.is_open(1));
+    assert!(region.is_undefined(0) && region.is_undefined(1));
 }
 
 #[test]
@@ -243,31 +243,31 @@ fn disjunctive_bodies_keep_external_seeds() {
         vec![1, 3],
     );
     assert!(accepted(&owner, 3));
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert!(matches!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { .. }
     ));
-    assert!(region.is_held(0) && region.is_held(1));
+    assert!(region.is_true(0) && region.is_true(1));
 }
 
-fn compatible(region: &Region, candidate: &Interpretation) -> bool {
+fn compatible(region: &PartialInterpretation, candidate: &Interpretation) -> bool {
     (0..candidate.theory().atom_count()).all(|atom| {
         region
-            .decision(atom)
+            .value(atom)
             .is_none_or(|value| value == candidate.contains(atom))
     })
 }
 
-fn partial_region(mut code: usize, atoms: usize) -> Region {
-    let mut region = Region::all_open(atoms);
+fn partial_region(mut code: usize, atoms: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
         match code % 3 {
             1 => {
-                region.cut(atom);
+                region.assign(atom, false);
             }
             2 => {
-                region.hold(atom);
+                region.assign(atom, true);
             }
             _ => {}
         }
@@ -336,7 +336,7 @@ fn every_tiny_cut_preserves_stable_completions() {
                     .result
                     .unwrap();
                 match result {
-                    Narrowing::Refuted => {
+                    Narrowing::Inconsistent => {
                         assert!(expected.is_empty(), "roots={left},{right}; region={code}");
                     }
                     Narrowing::Fixed { .. } => {
@@ -360,7 +360,7 @@ fn frozen_queries_do_not_compute_possible_support() {
     let owner = cycle();
     let index = Narrower::new(&owner);
     let truth = vec![true; owner.nodes().len()];
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let mut scratch = NarrowingScratch::default();
     let result = index
         .narrow_frozen_known(
@@ -382,7 +382,7 @@ fn frozen_queries_do_not_compute_possible_support() {
 fn incomplete_producer_inventory_does_not_cut_cycles() {
     let owner = cycle();
     let index = Narrower::new(&owner);
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let mut scratch = NarrowingScratch::default();
     let result = index
         .narrow_known(
@@ -420,7 +420,7 @@ fn limited(owner: &Theory, scratch: &mut NarrowingScratch, work: u64) -> Narrowi
     limited_region(
         owner,
         scratch,
-        &mut Region::all_open(owner.atom_count()),
+        &mut PartialInterpretation::new(owner.atom_count()),
         work,
     )
 }
@@ -428,7 +428,7 @@ fn limited(owner: &Theory, scratch: &mut NarrowingScratch, work: u64) -> Narrowi
 fn limited_region(
     owner: &Theory,
     scratch: &mut NarrowingScratch,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     work: u64,
 ) -> NarrowingAttempt {
     let index = Narrower::new(owner);
@@ -446,7 +446,7 @@ fn limited_region(
 #[test]
 fn interrupted_foundation_passes_leave_no_stale_support() {
     let owner = cycle();
-    let mut complete_region = Region::all_open(owner.atom_count());
+    let mut complete_region = PartialInterpretation::new(owner.atom_count());
     let complete = limited_region(
         &owner,
         &mut NarrowingScratch::default(),
@@ -454,7 +454,7 @@ fn interrupted_foundation_passes_leave_no_stale_support() {
         u64::MAX,
     );
     assert_eq!(complete.result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!(complete_region.is_cut(0) && complete_region.is_cut(1));
+    assert!(complete_region.is_false(0) && complete_region.is_false(1));
     let mut retained_prefixes = 0;
     for ceiling in 0..complete.statistics.work {
         let mut scratch = NarrowingScratch::default();
@@ -471,7 +471,7 @@ fn interrupted_foundation_passes_leave_no_stale_support() {
             assert_eq!(scratch.learning.explanations.absent_outputs(0), [0, 1]);
             retained_prefixes += 1;
         }
-        let mut retry_region = Region::all_open(owner.atom_count());
+        let mut retry_region = PartialInterpretation::new(owner.atom_count());
         let reused = limited_region(&owner, &mut scratch, &mut retry_region, u64::MAX);
         assert_eq!(reused.result, complete.result);
         assert_eq!(retry_region, complete_region);
@@ -582,12 +582,12 @@ fn positive_cycles_retain_foundedness_propagation() {
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap()
     );
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     assert_eq!(
         narrow(&owner, &mut region),
         Narrowing::Fixed { changed: true }
     );
-    assert!(region.is_cut(0) && region.is_cut(1));
+    assert!(region.is_false(0) && region.is_false(1));
 }
 
 #[test]

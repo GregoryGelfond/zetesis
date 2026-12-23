@@ -3,7 +3,7 @@
 //! The region search's routes, which prepare checkers on their own threads, are
 //! tested with the streamed constraints in zetesis-stable.
 
-use zetesis_algebra::{Cancellation, region::Region};
+use zetesis_algebra::{Cancellation, partial_interpretation::PartialInterpretation};
 
 use crate::{ConstraintCheckLimits, ConstraintChecker, HybridFormula};
 
@@ -38,9 +38,9 @@ fn checkers_on_several_threads_borrow_the_core_selection() {
     assert_eq!(owner.streamed_instances(), 6);
     let theory = owner.core_theory();
     let atoms = theory.atom_count();
-    let mut held = Region::all_open(atoms);
+    let mut held = PartialInterpretation::new(atoms);
     for atom in 0..atoms {
-        held.hold(atom);
+        held.assign(atom, true);
     }
     // Separate checkers keep one core: the first preparation publishes the
     // selection, and every later one, on any thread, borrows it.
@@ -50,7 +50,7 @@ fn checkers_on_several_threads_borrow_the_core_selection() {
                 let mut checker = owner.checker(ConstraintCheckLimits::default()).unwrap();
                 let cancellation = Cancellation::default();
                 checker
-                    .check_region(theory, &Region::all_open(atoms), &cancellation)
+                    .check_region(theory, &PartialInterpretation::new(atoms), &cancellation)
                     .unwrap();
                 assert_borrows(&checker, &owner);
                 checker.check_region(theory, &held, &cancellation).unwrap();

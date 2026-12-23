@@ -333,9 +333,9 @@ fn prefix_guards_use_only_covered_producer_evidence() {
     assert_eq!(&origins[old_origins.len()..], [expected.clone(), expected]);
     assert_eq!(&origins[..old_origins.len()], old_origins);
     let before = closed(&baseline);
-    assert!(before.is_open(0) && before.is_open(1));
+    assert!(before.is_undefined(0) && before.is_undefined(1));
     let after = closed(&candidate);
-    assert!(after.is_held(0) && after.is_held(1));
+    assert!(after.is_true(0) && after.is_true(1));
 }
 
 #[test]
@@ -427,14 +427,14 @@ fn shared_nested_conditions_follow_a_required_head_disjunction() {
     });
     assert_eq!(added, 2);
     let before = closed(&baseline.result.unwrap().0);
-    assert!(before.is_open(0) && before.is_open(1));
+    assert!(before.is_undefined(0) && before.is_undefined(1));
     let after = closed(&candidate.result.unwrap().0);
-    assert!(after.is_held(0) && after.is_held(1));
+    assert!(after.is_true(0) && after.is_true(1));
 }
 
-fn closed(theory: &Theory) -> zetesis_ferraris::Region {
+fn closed(theory: &Theory) -> zetesis_ferraris::PartialInterpretation {
     let narrower = zetesis_ferraris::Narrower::new(theory);
-    let mut region = zetesis_ferraris::Region::all_open(theory.atom_count());
+    let mut region = zetesis_ferraris::PartialInterpretation::new(theory.atom_count());
     let outcome = narrower
         .narrow_known(
             zetesis_ferraris::OriginalSubject::new(theory, None),

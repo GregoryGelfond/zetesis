@@ -5,7 +5,7 @@ use super::*;
 
 fn plain(
     program: &Program,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     scratch: &mut NarrowingScratch,
 ) -> (Narrowing, NarrowingStatistics) {
     let attempt = program.index.narrow_known(
@@ -29,7 +29,7 @@ fn a_plain_original_subject_captures_no_row() {
         &mut region(&[(0, true), (2, false), (3, true), (4, false)]),
         &mut scratch,
     );
-    assert_eq!(result, Narrowing::Refuted);
+    assert_eq!(result, Narrowing::Inconsistent);
     assert_eq!(counts.support_explanations.attempts, 0);
     assert_eq!(scratch.learning.explanations.len(), 0);
 }
@@ -66,7 +66,7 @@ fn a_carrier_without_producers_still_matches() {
     let result = attempt.result.unwrap();
     let counts = attempt.statistics;
     assert!(matches!(result, Narrowing::Fixed { .. }));
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(counts.support_explanations.matched, 1);
     assert_eq!(counts.support_explanations.attempts, 0);
 }

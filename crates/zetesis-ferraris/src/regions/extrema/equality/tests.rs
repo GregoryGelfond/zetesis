@@ -6,7 +6,7 @@ use crate::test_support::push_committed;
 use crate::{
     AdmissionLimits, EvaluationLimits, EvaluationWorkspace, ExtremumCutRule, ExtremumRow,
     FormulaNodes, FormulaParts, FrozenSubject, Interpretation, Limits, Narrower, Narrowing,
-    NarrowingScratch, Node, NodeView, Region, RegionLimits, Theory, models_reduct,
+    NarrowingScratch, Node, NodeView, PartialInterpretation, RegionLimits, Theory, models_reduct,
 };
 use zetesis_algebra::{Cancellation, Stop};
 
@@ -202,11 +202,11 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
             {
                 continue;
             }
-            let mut region = Region::all_open(3);
+            let mut region = PartialInterpretation::new(3);
             if inner & 2 == 0 {
-                assert!(region.cut(1));
+                assert!(region.assign(1, false));
             } else {
-                assert!(region.hold(1));
+                assert!(region.assign(1, true));
             }
             let outcome = index
                 .narrow_frozen_known(
@@ -219,9 +219,9 @@ fn exact_classes_preserve_arbitrary_frozen_models() {
                 )
                 .result
                 .unwrap();
-            assert_ne!(outcome, Narrowing::Refuted, "M={outer}, J={inner}");
+            assert_ne!(outcome, Narrowing::Inconsistent, "M={outer}, J={inner}");
             for atom in 0..3 {
-                if let Some(value) = region.decision(atom) {
+                if let Some(value) = region.value(atom) {
                     assert_eq!(value, inner & (1 << atom) != 0, "M={outer}, J={inner}");
                 }
             }

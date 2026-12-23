@@ -1,22 +1,23 @@
-//! Shared execution primitives: cancellation, regions, walks, packed words,
-//! and the relational operators Bind, Filter, Project, Union, Join, and Least.
+//! Shared execution primitives: cancellation, partial interpretations,
+//! searches, packed words, and the relational operators Bind, Filter, Project,
+//! Union, Join, and Least.
 //!
-//! Cancellation, regions, walks and words carry no program semantics. The
-//! relational operators implement the Lean relations of the same names;
-//! callers still establish that a concrete grounder or GPU kernel uses them
-//! soundly, and decide answer-set membership through the reduct.
+//! Cancellation, partial interpretations, searches and words carry no program
+//! semantics. The relational operators implement the Lean relations of the same
+//! names; callers still establish that a concrete grounder or GPU kernel uses
+//! them soundly, and decide answer-set membership through the reduct.
 #![forbid(unsafe_code)]
 
 mod cancellation;
-pub mod class;
+pub mod family;
 pub mod operators;
 pub mod reduction;
-pub mod region;
+pub mod partial_interpretation;
 pub mod threads;
-pub mod walk;
+pub mod search;
 pub mod words;
 
-pub use class::{AnswerSetsSought, Class, Countermodels};
+pub use family::{AnswerSets, Counterexamples, Family};
 
 pub use cancellation::{
     Cancellation, CancellationPoll, CancellationRun, CancellationSlot, CancellationSlotError,

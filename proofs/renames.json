@@ -1,10 +1,21 @@
 {
+  "Zetesis.Algebra.Subject.apply_sound": "Zetesis.Algebra.RefinementOperator.apply_sound",
+  "Zetesis.Algebra.Subject.cohort_empty": "Zetesis.Algebra.RefinementOperator.cohort_empty",
+  "Zetesis.Algebra.Subject.cohort_extensive": "Zetesis.Algebra.RefinementOperator.cohort_extensive",
+  "Zetesis.Algebra.Subject.cohort_members_iff": "Zetesis.Algebra.RefinementOperator.cohort_members_iff",
+  "Zetesis.Algebra.Subject.cohort_monotone": "Zetesis.Algebra.RefinementOperator.cohort_monotone",
+  "Zetesis.Algebra.Subject.cohort_refuted_iff": "Zetesis.Algebra.RefinementOperator.cohort_refuted_iff",
+  "Zetesis.Algebra.Subject.cohort_sound": "Zetesis.Algebra.RefinementOperator.cohort_sound",
+  "Zetesis.Algebra.Subject.narrow_ideal": "Zetesis.Algebra.RefinementOperator.narrow_ideal",
+  "Zetesis.Algebra.Subject.sound_of_narrower": "Zetesis.Algebra.RefinementOperator.sound_of_narrower",
   "Zetesis.Bounds.gate_sandwich": "Zetesis.Bounds.remains_sandwich",
   "Zetesis.Examples.missing_constraint_gate_loses_model": "Zetesis.Examples.missing_constraint_negation_loses_model",
   "Zetesis.Examples.missing_constraint_gate_not_carrier": "Zetesis.Examples.missing_constraint_negation_not_within",
   "Zetesis.FiniteClosure.gates_do_not_seed_truth": "Zetesis.FiniteClosure.double_negation_does_not_seed_truth",
   "Zetesis.FiniteClosure.gates_exact": "Zetesis.FiniteClosure.remains_exact",
   "Zetesis.NormalSupport.propose_gate_independent": "Zetesis.NormalSupport.propose_negation_independent",
+  "Zetesis.Pending.Walk.exhausted": "Zetesis.Pending.Search.exhausted",
+  "Zetesis.Pending.Walk.perm": "Zetesis.Pending.Search.perm",
   "Zetesis.RegionBounds.gate_readings_exact": "Zetesis.RegionBounds.remains_readings_exact",
   "Zetesis.Semantics.gate_eq_on": "Zetesis.Semantics.remains_eq_on"
 }

@@ -1,7 +1,8 @@
 //! Sparse pivot closure over authenticated mandatory groups and forbidden pairs.
 
 use super::{
-    Adjacency, Budget, BudgetError, Narrowing, Quota, Region, Storage, Words, contains, words,
+    Adjacency, Budget, BudgetError, Narrowing, PartialInterpretation, Quota, Storage, Words,
+    contains, words,
 };
 
 #[derive(Default)]
@@ -13,7 +14,7 @@ pub(in crate::regions::arithmetic) struct Counts {
 pub(in crate::regions::arithmetic) fn close<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
     pairs: Option<&Adjacency>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
     counts: &mut Counts,
@@ -46,7 +47,7 @@ pub(in crate::regions::arithmetic) fn close<'a, Q: Quota + ?Sized>(
 fn rounds<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
     pairs: &Adjacency,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     possible: &mut Words<u64>,
     forbidden: &mut Words<u64>,
     budget: &mut Budget<'_, '_, Q>,
@@ -66,7 +67,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
             let pivot = words::first(possible, &mut |work| budget.charge(work))?;
             let Some(pivot) = pivot else {
                 budget.charge(1)?;
-                return Ok(Narrowing::Refuted);
+                return Ok(Narrowing::Inconsistent);
             };
             for &target in &pairs[pivot] {
                 budget.charge(1)?; // read this incidence occurrence, including duplicates
@@ -81,10 +82,10 @@ fn rounds<'a, Q: Quota + ?Sized>(
                 if possible.is_subset_of(Words::new(&forbidden[..]), &mut || budget.charge(1))? {
                     if contains(region.decision_words().0, target, budget)? {
                         budget.charge(1)?;
-                        return Ok(Narrowing::Refuted);
+                        return Ok(Narrowing::Inconsistent);
                     }
                     budget.charge(11)?; // this coordinate is known open
-                    assert!(region.cut(target));
+                    assert!(region.assign(target, false));
                     counts.cuts += 1;
                     budget.charge(1)?;
                     round_changed = true;
@@ -107,7 +108,7 @@ fn rounds<'a, Q: Quota + ?Sized>(
 /// same admitted universe; the shared packed subset check needs no scratch.
 fn empty_relation<'a, Q: Quota + ?Sized>(
     groups: &(impl Iterator<Item = &'a [u64]> + Clone),
-    region: &Region,
+    region: &PartialInterpretation,
     budget: &mut Budget<'_, '_, Q>,
     counts: &mut Counts,
 ) -> Result<Narrowing, BudgetError<Q::Error>> {
@@ -117,7 +118,7 @@ fn empty_relation<'a, Q: Quota + ?Sized>(
         budget.charge(1)?; // read this mandatory support descriptor
         if Words::new(group).is_subset_of(Words::new(cut), &mut || budget.charge(1))? {
             budget.charge(1)?;
-            return Ok(Narrowing::Refuted);
+            return Ok(Narrowing::Inconsistent);
         }
     }
     budget.charge(1)?; // complete the no-change round

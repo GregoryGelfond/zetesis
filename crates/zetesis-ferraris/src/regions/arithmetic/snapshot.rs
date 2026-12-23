@@ -9,7 +9,7 @@ use std::mem::size_of;
 
 use zetesis_algebra::{
     Failure, Meter, Quota, Stop,
-    region::Region,
+    partial_interpretation::PartialInterpretation,
     words::{self, Words},
 };
 
@@ -80,7 +80,7 @@ impl Snapshot {
     /// This does not authenticate the prepared system or map false to an error.
     pub(super) fn is_ancestor<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<bool, Failure<Q::Error>> {
         runtime::charge(work, 1)?;
@@ -111,7 +111,7 @@ impl Snapshot {
     /// semantic refutation.
     pub(super) fn validate<Q: Quota + ?Sized>(
         &self,
-        region: &Region,
+        region: &PartialInterpretation,
         expected_atoms: usize,
         work: &mut Meter<'_, Q>,
     ) -> Result<(), Failure<Q::Error>> {
@@ -132,7 +132,7 @@ impl Snapshot {
     /// `open` is temporary fresh-decision scratch and is overwritten by P1 later.
     pub(super) fn select<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         index: &Index,
         scratch: &mut ArithmeticScratch,
         work: &mut Meter<'_, Q>,
@@ -144,7 +144,7 @@ impl Snapshot {
     /// first allocation. Repeated rounds reuse the snapshot as usual.
     pub(super) fn select_using<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         index: &Index,
         scratch: &mut ArithmeticScratch,
         supplied: Option<&mut Vec<u64>>,
@@ -192,7 +192,7 @@ impl Snapshot {
     /// On failure the caller must abandon the partially overwritten snapshot.
     pub(super) fn publish<Q: Quota + ?Sized>(
         &mut self,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
     ) -> Result<(), Failure<Q::Error>> {
         let (held, cut) = region.decision_words();

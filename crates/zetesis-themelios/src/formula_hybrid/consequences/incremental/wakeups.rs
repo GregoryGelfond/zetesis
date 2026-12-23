@@ -56,7 +56,7 @@ pub(super) fn classify(
     dependencies: &[usize],
     changes: &[Change],
     prepared: &PreparedConstraints<'_>,
-    region: &zetesis_algebra::region::Region,
+    region: &zetesis_algebra::partial_interpretation::PartialInterpretation,
     counters: &mut Counters,
 ) -> Result<super::Scan, FormulaFailure> {
     let mut groups = dependencies.iter();
@@ -94,7 +94,7 @@ pub(super) fn classify(
                     )? {
                         relevant = true;
                         let (negation, _) = literal_atom(literal).expect("an atom occurrence");
-                        match region.decision(position) {
+                        match region.value(position) {
                             // Disabling one read cannot create a violation or
                             // unit. Keep inspecting: an alias later in this
                             // body can read the same atom with another polarity.

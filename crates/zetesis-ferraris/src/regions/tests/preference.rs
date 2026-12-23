@@ -2,9 +2,9 @@
 
 use crate::{
     AdmissionLimits, ChoiceHeads, FormulaParts, Knowledge, Narrower, Narrowing, NarrowingScratch,
-    Node, OriginalSubject, Region, RegionLimits, Theory,
+    Node, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
 };
-use zetesis_algebra::{Cancellation, Stop, region::Entry};
+use zetesis_algebra::{Cancellation, Stop, partial_interpretation::Pending};
 
 #[derive(Default)]
 struct Allowance {
@@ -63,9 +63,9 @@ fn theory() -> Theory {
 }
 
 /// The theory's index, its open region closed, and the closure's knowledge.
-fn closed(theory: &Theory) -> (Narrower, Region, Knowledge) {
+fn closed(theory: &Theory) -> (Narrower, PartialInterpretation, Knowledge) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut known = narrower.knowledge();
     narrower
         .narrow_known(
@@ -86,7 +86,7 @@ fn deferred_preference_preserves_existing_split_choice() {
     let theory = theory();
     let narrower = Narrower::new(&theory);
     let mut known = narrower.knowledge();
-    let mut entry = Entry::new(Region::all_open(3), ());
+    let mut entry = Pending::new(PartialInterpretation::new(3), ());
     entry.prefer(2);
     let attempt = crate::test_support::stop_narrowing(&narrower.propagate_known_reserved(
         OriginalSubject::new(&theory, None),
@@ -105,7 +105,7 @@ fn deferred_preference_preserves_existing_split_choice() {
 fn separate_preference_has_the_original_narrowing_receipt() {
     let theory = theory();
     let narrower = Narrower::new(&theory);
-    let mut ordinary = Region::all_open(3);
+    let mut ordinary = PartialInterpretation::new(3);
     let attempt = narrower.narrow_known(
         OriginalSubject::new(&theory, None),
         &mut ordinary,
@@ -116,7 +116,7 @@ fn separate_preference_has_the_original_narrowing_receipt() {
     );
     attempt.result.unwrap();
     let expected = attempt.statistics;
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     let mut known = narrower.knowledge();
     let mut allowance = Allowance::new(1000);
     let propagated = crate::test_support::stop_narrowing(&narrower.propagate_known_reserved(
@@ -199,7 +199,7 @@ fn zero_parent_counts_prefer_the_lowest_open_atom() {
     let (narrower, mut region, known) = closed(&theory);
     for atom in 0..130 {
         if atom != 64 && atom != 129 {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
     let selected = crate::test_support::stop_preference(&known.preferred_atom_reserved(
@@ -273,7 +273,7 @@ fn choice_heads_rank_before_more_constrained_atoms() {
         .producers
         .expect("every root is in the producer fragment");
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut known = narrower.knowledge();
     narrower
         .narrow_known(
@@ -331,7 +331,7 @@ fn a_subject_with_choices_splits_on_a_choice_head() {
         crate::producers(&theory, RegionLimits::default(), &Cancellation::default()).unwrap();
     let narrower = Narrower::new(&theory);
     let split = |subject: OriginalSubject<'_>| {
-        let mut entry = Entry::new(Region::all_open(theory.atom_count()), ());
+        let mut entry = Pending::new(PartialInterpretation::new(theory.atom_count()), ());
         let attempt = narrower.narrow_known(
             subject,
             &mut entry.region,
@@ -365,9 +365,9 @@ fn closed_and_outside_choice_bits_do_not_hide_open_atoms() {
     )
     .unwrap();
     let (narrower, mut region, known) = closed(&theory);
-    assert!(region.hold(0));
-    assert!(region.cut(64));
-    assert!(region.cut(129));
+    assert!(region.assign(0, true));
+    assert!(region.assign(64, false));
+    assert!(region.assign(129, false));
     let choices = ChoiceHeads {
         words: vec![1, 1, !3, u64::MAX].into(),
     };
@@ -401,7 +401,7 @@ fn a_stopped_narrowing_publishes_no_partial_preference() {
     let run = |max_work| {
         narrower.narrow_known(
             OriginalSubject::new(&owner, None),
-            &mut Region::all_open(owner.atom_count()),
+            &mut PartialInterpretation::new(owner.atom_count()),
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default(),
             RegionLimits { max_work },
@@ -428,13 +428,13 @@ fn a_refuted_narrowing_publishes_no_preference() {
     let narrower = Narrower::new(&owner);
     let attempt = narrower.narrow_known(
         OriginalSubject::new(&owner, None),
-        &mut Region::all_open(owner.atom_count()),
+        &mut PartialInterpretation::new(owner.atom_count()),
         &mut narrower.knowledge(),
         &mut NarrowingScratch::default(),
         RegionLimits::default(),
         &Cancellation::default(),
     );
-    assert_eq!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_eq!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert_eq!(attempt.preferred, None);
 }
 
@@ -464,13 +464,13 @@ fn frozen_probe_narrowing(
     choose: bool,
     allowance: u64,
     cancellation: &Cancellation,
-) -> (crate::NarrowingAttempt, Region, u64) {
+) -> (crate::NarrowingAttempt, PartialInterpretation, u64) {
     let owner = theory();
     let narrower = Narrower::new(&owner);
     // The interpretation holding all three atoms satisfies every node.
     let truth = [true; 5];
     let subject = crate::FrozenSubject::new(&owner, &truth);
-    let mut region = Region::all_open(owner.atom_count());
+    let mut region = PartialInterpretation::new(owner.atom_count());
     let mut known = narrower.frozen_knowledge();
     let mut quota = Allowance::new(allowance);
     let attempt = {
@@ -555,7 +555,7 @@ fn frozen_probe_propagation_honors_preexisting_cancellation() {
         assert_eq!(attempt.result, Err(Stop::Cancelled));
         assert_eq!(attempt.statistics.work, 0);
         assert_eq!(attempt.preferred, None);
-        assert_eq!(region, Region::all_open(3));
+        assert_eq!(region, PartialInterpretation::new(3));
         assert_eq!(work, 0);
     }
 }
@@ -567,10 +567,10 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
     let truth = [true; 5];
     let subject = crate::FrozenSubject::new(&owner, &truth);
     let run = |choose, allowance| {
-        let mut region = Region::all_open(3);
-        assert!(region.cut(0));
-        assert!(region.hold(1));
-        assert!(region.hold(2));
+        let mut region = PartialInterpretation::new(3);
+        assert!(region.assign(0, false));
+        assert!(region.assign(1, true));
+        assert!(region.assign(2, true));
         let mut known = narrower.frozen_knowledge();
         let mut quota = Allowance::new(allowance);
         let attempt = {
@@ -598,7 +598,7 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
         (attempt, region, quota.granted - quota.refunded)
     };
     let (complete, _, total) = run(false, u64::MAX);
-    assert_eq!(complete.result, Ok(Narrowing::Refuted));
+    assert_eq!(complete.result, Ok(Narrowing::Inconsistent));
     for allowance in 0..=total {
         let (ranked, expected, ranked_work) = run(true, allowance);
         let (deferred, actual, work) = run(false, allowance);
@@ -609,7 +609,7 @@ fn refuted_frozen_propagation_has_the_unchanged_receipt() {
         assert_eq!(work, allowance, "{allowance}");
         assert_eq!(deferred.preferred, None, "{allowance}");
         if allowance == total {
-            assert_eq!(deferred.result, Ok(Narrowing::Refuted));
+            assert_eq!(deferred.result, Ok(Narrowing::Inconsistent));
         } else {
             assert_eq!(
                 deferred.result,
@@ -650,9 +650,9 @@ fn disjunction_beside_a_busier_atom(busier: bool) -> Theory {
 /// first's knowledge: the preferred split of each.
 fn splits_before_and_after_a_cut(theory: &Theory) -> (Option<usize>, Option<usize>) {
     let narrower = Narrower::new(theory);
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut known = narrower.knowledge();
-    let close = |region: &mut Region, known: &mut Knowledge| {
+    let close = |region: &mut PartialInterpretation, known: &mut Knowledge| {
         let attempt = narrower.narrow_known(
             OriginalSubject::new(theory, None),
             region,
@@ -661,11 +661,11 @@ fn splits_before_and_after_a_cut(theory: &Theory) -> (Option<usize>, Option<usiz
             RegionLimits::default(),
             &Cancellation::default(),
         );
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     let before = close(&mut region, &mut known);
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     (before, close(&mut region, &mut known))
 }
 
@@ -696,9 +696,9 @@ fn a_countermodel_walk_ranks_by_shortened_chains() {
     let narrower = Narrower::new(&owner);
     let truth = [true; 9];
     let subject = crate::FrozenSubject::new(&owner, &truth);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut known = narrower.frozen_knowledge();
-    let mut close = |region: &mut Region| {
+    let mut close = |region: &mut PartialInterpretation| {
         let attempt = crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
             subject,
             region,
@@ -707,11 +707,11 @@ fn a_countermodel_walk_ranks_by_shortened_chains() {
             &Cancellation::default(),
             &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
         ));
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     assert_eq!(close(&mut region), Some(3));
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     assert_eq!(close(&mut region), Some(1));
 }
 
@@ -723,7 +723,7 @@ fn a_frozen_mask_shortens_a_disjunction_before_any_split() {
     let narrower = Narrower::new(&owner);
     // Under {1, 2, 3}: 0 and `3 -> 0` fail, every other node holds.
     let truth = [false, true, true, true, true, true, false, true, true];
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut known = narrower.frozen_knowledge();
     let attempt = crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
         crate::FrozenSubject::new(&owner, &truth),
@@ -733,7 +733,7 @@ fn a_frozen_mask_shortens_a_disjunction_before_any_split() {
         &Cancellation::default(),
         &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
     ));
-    assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+    assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
     assert!(known.shortened());
     assert_eq!(attempt.preferred, Some(1));
 }
@@ -746,9 +746,9 @@ fn a_settled_chain_leaves_the_count_ranking() {
     // second is now known, which leaves 3 two unknown parents and 2 one.
     let theory = disjunction_beside_a_busier_atom(false);
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut known = narrower.knowledge();
-    let close = |region: &mut Region, known: &mut Knowledge| {
+    let close = |region: &mut PartialInterpretation, known: &mut Knowledge| {
         let attempt = narrower.narrow_known(
             OriginalSubject::new(&theory, None),
             region,
@@ -757,13 +757,13 @@ fn a_settled_chain_leaves_the_count_ranking() {
             RegionLimits::default(),
             &Cancellation::default(),
         );
-        assert_ne!(attempt.result.unwrap(), Narrowing::Refuted);
+        assert_ne!(attempt.result.unwrap(), Narrowing::Inconsistent);
         attempt.preferred
     };
     close(&mut region, &mut known);
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     assert_eq!(close(&mut region, &mut known), Some(1));
-    assert!(region.hold(1));
+    assert!(region.assign(1, true));
     let preferred = close(&mut region, &mut known);
     assert!(known.shortened());
     for atom in [2, 3] {
@@ -813,9 +813,9 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
             paths.extend(steps.iter().map(|&second| vec![first, second]));
         }
         for path in paths {
-            let mut region = Region::all_open(4);
+            let mut region = PartialInterpretation::new(4);
             let mut known = narrower.frozen_knowledge();
-            let mut close = |region: &mut Region| {
+            let mut close = |region: &mut PartialInterpretation| {
                 let attempt =
                     crate::test_support::stop_narrowing(&narrower.narrow_frozen_known_reserved(
                         crate::FrozenSubject::new(&owner, &truth),
@@ -825,19 +825,15 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
                         &Cancellation::default(),
                         &mut zetesis_algebra::Meter::reserved(&mut Allowance::new(u64::MAX)),
                     ));
-                attempt.result.unwrap() != Narrowing::Refuted
+                attempt.result.unwrap() != Narrowing::Inconsistent
             };
             let mut reached = close(&mut region);
             for &(atom, value) in &path {
-                if !reached || !region.is_open(atom) {
+                if !reached || !region.is_undefined(atom) {
                     reached = false;
                     break;
                 }
-                assert!(if value {
-                    region.hold(atom)
-                } else {
-                    region.cut(atom)
-                });
+                assert!(region.assign(atom, value));
                 reached = close(&mut region);
             }
             if !reached {
@@ -848,7 +844,7 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
                 continue;
             }
             unmarked += 1;
-            for &atom in atoms.iter().filter(|&&atom| region.is_open(atom)) {
+            for &atom in atoms.iter().filter(|&&atom| region.is_undefined(atom)) {
                 let score = narrower
                     .shortened_weight(&known, atom, &mut zetesis_algebra::Meter::local(u64::MAX))
                     .map_err(zetesis_algebra::Failure::into_stop)
@@ -867,10 +863,10 @@ fn a_frozen_region_without_the_mark_scores_nothing() {
 }
 
 /// The closed region of `disjunction_beside_a_busier_atom(false)` with 0 cut.
-fn shortened_disjunction() -> (Narrower, Region, Knowledge) {
+fn shortened_disjunction() -> (Narrower, PartialInterpretation, Knowledge) {
     let theory = disjunction_beside_a_busier_atom(false);
     let (narrower, mut region, mut known) = closed(&theory);
-    assert!(region.cut(0));
+    assert!(region.assign(0, false));
     narrower
         .narrow_known(
             OriginalSubject::new(&theory, None),

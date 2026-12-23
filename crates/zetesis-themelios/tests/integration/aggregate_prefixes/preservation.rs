@@ -8,8 +8,8 @@
 use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Limits, Narrower,
-    Narrowing, NarrowingScratch, OriginalSubject, Region, RegionLimits, Theory, models,
-    models_reduct,
+    Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
+    models, models_reduct,
 };
 use zetesis_reference_support::formula;
 
@@ -54,13 +54,13 @@ fn interpretation(theory: &Theory, mask: usize) -> Interpretation {
     .unwrap()
 }
 
-fn partial_region(count: usize, mut code: usize) -> Region {
-    let mut region = Region::all_open(count);
+fn partial_region(count: usize, mut code: usize) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(count);
     for atom in 0..count {
         match code % 3 {
             0 => {}
-            1 => assert!(region.hold(atom)),
-            2 => assert!(region.cut(atom)),
+            1 => assert!(region.assign(atom, true)),
+            2 => assert!(region.assign(atom, false)),
             _ => unreachable!(),
         }
         code /= 3;
@@ -69,10 +69,10 @@ fn partial_region(count: usize, mut code: usize) -> Region {
     region
 }
 
-fn compatible(region: &Region, count: usize, mask: usize) -> bool {
+fn compatible(region: &PartialInterpretation, count: usize, mask: usize) -> bool {
     (0..count).all(|atom| {
         region
-            .decision(atom)
+            .value(atom)
             .is_none_or(|value| value == (mask & (1 << atom) != 0))
     })
 }
@@ -82,8 +82,8 @@ fn compatible(region: &Region, count: usize, mask: usize) -> bool {
 fn preserves(
     count: usize,
     model_masks: &[usize],
-    before: &Region,
-    after: &Region,
+    before: &PartialInterpretation,
+    after: &PartialInterpretation,
     outcome: Narrowing,
     context: &str,
 ) {
@@ -95,7 +95,7 @@ fn preserves(
     let after_models: Vec<_> = model_masks
         .iter()
         .copied()
-        .filter(|&mask| outcome != Narrowing::Refuted && compatible(after, count, mask))
+        .filter(|&mask| outcome != Narrowing::Inconsistent && compatible(after, count, mask))
         .collect();
     assert_eq!(before_models, after_models, "{context}");
 }

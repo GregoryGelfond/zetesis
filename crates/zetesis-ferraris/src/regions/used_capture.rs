@@ -11,8 +11,8 @@ use super::{
     Count, Known, Meter, Narrower, NarrowingScratch, NarrowingState, NarrowingStatistics, Step,
     Theory,
 };
-use crate::Region;
-use zetesis_algebra::{AnswerSetsSought, Failure, Quota};
+use crate::PartialInterpretation;
+use zetesis_algebra::{AnswerSets, Failure, Quota};
 
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,7 +50,7 @@ impl Narrower {
     pub(super) fn capture_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -83,7 +83,7 @@ impl Narrower {
     fn replay_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         capture: &mut UsedCapture,
@@ -123,7 +123,7 @@ impl Narrower {
         let result = self.close_used(
             theory,
             region,
-            &mut NarrowingState::<W, AnswerSetsSought, _> {
+            &mut NarrowingState::<W, AnswerSets, _> {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,
@@ -153,7 +153,7 @@ impl Narrower {
     fn probe_used<W: Count, Q: Quota + ?Sized>(
         &self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         capture: &mut UsedCapture,
@@ -176,7 +176,7 @@ impl Narrower {
         let result = self.close_used(
             theory,
             region,
-            &mut NarrowingState::<W, AnswerSetsSought, _> {
+            &mut NarrowingState::<W, AnswerSets, _> {
                 known: known.borrow(),
                 lists: &mut scratch.common,
                 learning: &mut scratch.learning,

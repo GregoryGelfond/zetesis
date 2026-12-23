@@ -4,12 +4,12 @@
 
 use super::{
     Context, Count, Counters, Knowledge, Known, Masks, Narrower, NarrowingScratch, NarrowingState,
-    NarrowingStatistics, OriginalSubject, Region, Step, Width, compact_fits, ledger::Literals,
-    support,
+    NarrowingStatistics, OriginalSubject, PartialInterpretation, Step, Width, compact_fits,
+    ledger::Literals, support,
 };
 use std::marker::PhantomData;
 use std::mem::size_of;
-use zetesis_algebra::{AnswerSetsSought, Failure, Meter, MeterBytes, Quota, Stop, words::Words};
+use zetesis_algebra::{AnswerSets, Failure, Meter, MeterBytes, Quota, Stop, words::Words};
 
 mod hooks;
 #[cfg(test)]
@@ -85,7 +85,7 @@ impl Narrower {
     pub(super) fn capture_minimized<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &Region,
+        region: &PartialInterpretation,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
         statistics: &mut NarrowingStatistics,
@@ -126,7 +126,7 @@ impl Narrower {
     fn minimized_core<Q: Quota + ?Sized>(
         &self,
         subject: OriginalSubject<'_>,
-        region: &Region,
+        region: &PartialInterpretation,
         work: &mut Meter<'_, Q>,
         capture: Core<'_>,
     ) -> Result<Option<Literals>, Failure<Q::Error>> {
@@ -144,7 +144,7 @@ impl Narrower {
         while position < decided.len() && decided.len() > 1 {
             work.poll()?;
             let core_bytes = temporary.live;
-            let mut trial = Region::try_all_open_with(
+            let mut trial = PartialInterpretation::try_new_with(
                 context.theory().atom_count(),
                 &mut (&mut *work, &mut *temporary),
                 &mut |(work, _), amount| work.bounded(amount, || ((), amount)),
@@ -155,11 +155,7 @@ impl Narrower {
             // redundant owned copy. The literal deletion algorithm is unchanged.
             for &(atom, value) in decided[..position].iter().chain(&decided[position + 1..]) {
                 work.tick()?;
-                if !(if value {
-                    trial.hold(atom)
-                } else {
-                    trial.cut(atom)
-                }) {
+                if !trial.assign(atom, value) {
                     return Err(Stop::InvalidProgram.into());
                 }
             }
@@ -222,8 +218,8 @@ impl Narrower {
         &self,
         work: &mut Meter<'_, Q>,
         temporary: &mut Temporary,
-    ) -> Result<Knowledge<AnswerSetsSought>, Failure<Q::Error>> {
-        temporary.own(size_of::<Knowledge<AnswerSetsSought>>() as u128)?;
+    ) -> Result<Knowledge<AnswerSets>, Failure<Q::Error>> {
+        temporary.own(size_of::<Knowledge<AnswerSets>>() as u128)?;
         let width = if compact_fits::<u16>(self.counter_bound) {
             Width::Compact16(self.minimized_known(work, temporary)?)
         } else if compact_fits::<u32>(self.counter_bound) {
@@ -285,8 +281,8 @@ impl Narrower {
 
     fn minimized_probe<W: Count, Q: Quota + ?Sized>(
         &self,
-        subject: Context<'_, AnswerSetsSought>,
-        region: &mut Region,
+        subject: Context<'_, AnswerSets>,
+        region: &mut PartialInterpretation,
         known: &mut Known<W>,
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
@@ -320,7 +316,7 @@ impl Narrower {
 }
 
 fn collect<Q: Quota + ?Sized>(
-    region: &Region,
+    region: &PartialInterpretation,
     work: &mut Meter<'_, Q>,
     temporary: &mut Temporary,
 ) -> Result<Vec<Literal>, Failure<Q::Error>> {

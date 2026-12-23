@@ -4,10 +4,10 @@ use std::mem::size_of;
 
 use super::partial_region;
 use crate::{
-    AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node, Region,
-    RegionLimits, Theory,
+    AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node,
+    PartialInterpretation, RegionLimits, Theory,
 };
-use zetesis_algebra::{Cancellation, Class};
+use zetesis_algebra::{Cancellation, Family};
 
 use super::super::Width;
 use super::super::counters::Count;
@@ -38,7 +38,7 @@ fn copied_known<A: Count, B: Count>(known: &Known<A>) -> Known<B> {
     }
 }
 
-fn copied_width<C: Count, D: Class>(knowledge: &Knowledge<D>) -> Known<C> {
+fn copied_width<C: Count, D: Family>(knowledge: &Knowledge<D>) -> Known<C> {
     match &knowledge.width {
         Width::Compact16(known) => copied_known(known),
         Width::Compact32(known) => copied_known(known),
@@ -47,7 +47,7 @@ fn copied_width<C: Count, D: Class>(knowledge: &Knowledge<D>) -> Known<C> {
 }
 
 /// The same closure state at the native width.
-pub(super) fn native<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
+pub(super) fn native<C: Family>(knowledge: &Knowledge<C>) -> Knowledge<C> {
     Knowledge {
         width: Width::Native(copied_width(knowledge)),
         class: std::marker::PhantomData,
@@ -55,7 +55,7 @@ pub(super) fn native<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
 }
 
 /// The same bounded test state at the intermediate width.
-pub(super) fn compact32<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
+pub(super) fn compact32<C: Family>(knowledge: &Knowledge<C>) -> Knowledge<C> {
     Knowledge {
         width: Width::Compact32(copied_width(knowledge)),
         class: std::marker::PhantomData,
@@ -63,7 +63,7 @@ pub(super) fn compact32<C: Class>(knowledge: &Knowledge<C>) -> Knowledge<C> {
 }
 
 /// The two counter arrays of any width, as native values.
-fn counts<C: Class>(knowledge: &Knowledge<C>) -> [Vec<usize>; 2] {
+fn counts<C: Family>(knowledge: &Knowledge<C>) -> [Vec<usize>; 2] {
     fn arrays<C: Count>(known: &Known<C>) -> [Vec<usize>; 2] {
         [values(&known.neutral_operands), values(&known.unknown)]
     }
@@ -87,8 +87,8 @@ fn same_known<A: Count, B: Count>(left: &Known<A>, right: &Known<B>) {
     assert_eq!(left.thresholds, right.thresholds);
 }
 
-pub(super) fn same_knowledge<C: Class>(left: &Knowledge<C>, right: &Knowledge<C>) {
-    fn compare<C: Count, D: Class>(left: &Known<C>, right: &Knowledge<D>) {
+pub(super) fn same_knowledge<C: Family>(left: &Knowledge<C>, right: &Knowledge<C>) {
+    fn compare<C: Count, D: Family>(left: &Known<C>, right: &Knowledge<D>) {
         match &right.width {
             Width::Compact16(r) => same_known(left, r),
             Width::Compact32(r) => same_known(left, r),
@@ -102,9 +102,9 @@ pub(super) fn same_knowledge<C: Class>(left: &Knowledge<C>, right: &Knowledge<C>
     }
 }
 
-fn compare_widths<C: Class>(
+fn compare_widths<C: Family>(
     fresh: &Knowledge<C>,
-    apply: impl Fn(&mut Region, &mut Knowledge<C>) -> crate::NarrowingAttempt,
+    apply: impl Fn(&mut PartialInterpretation, &mut Knowledge<C>) -> crate::NarrowingAttempt,
 ) {
     assert_eq!(
         matches!(fresh.width, Width::Compact16(_)),
@@ -117,7 +117,7 @@ fn compare_widths<C: Class>(
         let mut intermediate = compact32(fresh);
         let mut intermediate_region = compact_region.clone();
         let mut native = native(fresh);
-        let close = |region: &mut Region, knowledge: &mut Knowledge<C>| {
+        let close = |region: &mut PartialInterpretation, knowledge: &mut Knowledge<C>| {
             let attempt = apply(region, knowledge);
             (attempt.result, attempt.statistics, attempt.preferred)
         };
@@ -200,7 +200,7 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     let theory = shared_occurrences();
     let narrower = Narrower::new(&theory);
     let mut parent = narrower.knowledge();
-    let mut parent_region = Region::all_open(4);
+    let mut parent_region = PartialInterpretation::new(4);
     let cancellation = Cancellation::default();
     let attempt = narrower.narrow_known(
         crate::OriginalSubject::new(&theory, None),
@@ -213,13 +213,13 @@ fn child_propagation_keeps_parent_knowledge_unchanged() {
     attempt.result.unwrap();
     let before = native(&parent);
     let mut child = parent.clone();
-    let mut entry = zetesis_algebra::region::Entry::new(parent_region, ());
+    let mut entry = zetesis_algebra::partial_interpretation::Pending::new(parent_region, ());
     if let Some(atom) = attempt.preferred {
         entry.prefer(atom);
     }
     let atom = entry.split_atom().unwrap();
     let parent_region = entry.region;
-    let (mut child_region, _) = parent_region.split(atom);
+    let (mut child_region, _) = parent_region.choose(atom);
     narrower
         .narrow_known(
             crate::OriginalSubject::new(&theory, None),
@@ -338,7 +338,7 @@ fn chain_counts_cross_the_smallest_width_without_truncation() {
         let mut knowledge = narrower.knowledge();
         assert_eq!(narrower.counter_bound, atoms);
         assert_bound_width(&knowledge, atoms);
-        let mut region = Region::all_open(atoms);
+        let mut region = PartialInterpretation::new(atoms);
         narrower
             .narrow_known(
                 crate::OriginalSubject::new(&theory, None),
@@ -351,7 +351,7 @@ fn chain_counts_cross_the_smallest_width_without_truncation() {
             .result
             .unwrap();
         assert_eq!(counts(&knowledge)[0], [atoms]);
-        assert!((0..atoms).all(|atom| region.is_held(atom)));
+        assert!((0..atoms).all(|atom| region.is_true(atom)));
     }
 }
 
@@ -376,8 +376,8 @@ fn atom_counts_include_every_node_occurrence() {
         assert_eq!(narrower.counter_bound, occurrences);
         assert_bound_width(&knowledge, occurrences);
         assert_eq!(counts(&knowledge)[1], [occurrences]);
-        let mut region = Region::all_open(1);
-        assert!(region.hold(0));
+        let mut region = PartialInterpretation::new(1);
+        assert!(region.assign(0, true));
         narrower
             .narrow_known(
                 crate::OriginalSubject::new(&theory, None),

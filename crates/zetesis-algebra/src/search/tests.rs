@@ -20,13 +20,13 @@ impl From<Stop> for Failure {
     }
 }
 
-fn reserve<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failure> {
+fn reserve<S>(pending: &mut Vec<Pending<S>>, additional: usize) -> Result<(), Failure> {
     pending
         .try_reserve(additional)
         .map_err(|_| Failure::from(Stop::Allocation))
 }
 
-fn refuse<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failure> {
+fn refuse<S>(pending: &mut Vec<Pending<S>>, additional: usize) -> Result<(), Failure> {
     assert_eq!(
         additional, 2,
         "the existing scalar split reserves two slots"
@@ -36,11 +36,11 @@ fn refuse<S>(pending: &mut Vec<Entry<S>>, additional: usize) -> Result<(), Failu
     reserve(pending, usize::MAX)
 }
 
-fn unchanged() -> impl FnMut(&mut Entry<()>) -> Result<Narrowing, Failure> {
+fn unchanged() -> impl FnMut(&mut Pending<()>) -> Result<Narrowing, Failure> {
     |_| Ok(Narrowing::Fixed { changed: false })
 }
 
-fn represented(region: &Region) -> Vec<usize> {
+fn represented(region: &PartialInterpretation) -> Vec<usize> {
     (0..1 << region.len())
         .filter(|mask| {
             region
@@ -50,8 +50,8 @@ fn represented(region: &Region) -> Vec<usize> {
         .collect()
 }
 
-fn leaf(visit: Option<Visit>) -> usize {
-    let Some(Visit::Leaf(region, ())) = visit else {
+fn leaf(visit: Option<Candidate>) -> usize {
+    let Some(Candidate(region, ())) = visit else {
         panic!("a leaf remains")
     };
     let values = represented(&region);
@@ -62,7 +62,7 @@ fn leaf(visit: Option<Visit>) -> usize {
 #[test]
 fn a_refused_root_split_keeps_the_whole_partition() {
     for held_first in [false, true] {
-        let mut walk = Walk::new(Region::all_open(3));
+        let mut walk = Search::new(PartialInterpretation::new(3));
         walk.held_first = held_first;
         assert_eq!(
             walk.next_with_reservation(unchanged(), refuse),
@@ -114,11 +114,11 @@ fn a_refused_split_keeps_narrowing_and_does_not_clone_lineage() {
         visits: 0,
         clones: Rc::clone(&clones),
     };
-    let mut walk = Walk::with_state(Region::all_open(4), state);
+    let mut walk = Search::with_state(PartialInterpretation::new(4), state);
     let result = walk.next_with_reservation(
         |entry| {
-            assert!(entry.region.hold(0));
-            assert!(entry.region.cut(3));
+            assert!(entry.region.assign(0, true));
+            assert!(entry.region.assign(3, false));
             entry.prefer(1);
             entry.state.visits += 1;
             Ok::<_, Failure>(Narrowing::Fixed { changed: true })
@@ -148,7 +148,7 @@ fn a_refused_split_keeps_narrowing_and_does_not_clone_lineage() {
 #[test]
 fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
     for held_first in [false, true] {
-        let mut walk = Walk::new(Region::all_open(3));
+        let mut walk = Search::new(PartialInterpretation::new(3));
         walk.held_first = held_first;
         let mut emitted = vec![leaf(walk.next(unchanged()).unwrap())];
         emitted.push(leaf(walk.next(unchanged()).unwrap()));
@@ -163,9 +163,9 @@ fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
         assert_eq!(walk.pending(), 2);
         let pending = walk.surrender();
         // The failed in-hand parent is last, above the older root sibling.
-        assert_eq!(pending[1].region.decision(2), Some(held_first));
-        assert_eq!(pending[1].region.decision(1), Some(!held_first));
-        assert!(pending[1].region.is_open(0));
+        assert_eq!(pending[1].region.value(2), Some(held_first));
+        assert_eq!(pending[1].region.value(1), Some(!held_first));
+        assert!(pending[1].region.is_undefined(0));
         for entry in pending {
             emitted.extend(represented(&entry.region));
         }
@@ -176,7 +176,7 @@ fn a_later_refused_split_surrenders_every_unvisited_leaf_once() {
 
 #[test]
 fn retrying_a_refused_root_split_visits_every_leaf() {
-    let mut walk = Walk::new(Region::all_open(2));
+    let mut walk = Search::new(PartialInterpretation::new(2));
     assert_eq!(
         walk.next_with_reservation(unchanged(), refuse),
         Err(Failure::Stopped(Stop::Allocation))
@@ -196,7 +196,7 @@ fn retrying_a_refused_root_split_visits_every_leaf() {
 
 #[test]
 fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
-    let mut walk = Walk::with_narrowed_root(Entry::new(Region::all_open(2), ()));
+    let mut walk = Search::with_narrowed_root(Pending::new(PartialInterpretation::new(2), ()));
     assert_eq!(
         walk.next_with_reservation(
             |_| -> Result<Narrowing, Failure> { panic!("root was already narrowed") },
@@ -232,7 +232,7 @@ fn a_refused_pre_narrowed_root_keeps_its_narrowing_flag() {
 
 #[test]
 fn a_zero_atom_root_needs_no_split_reservation() {
-    let mut walk = Walk::new(Region::all_open(0));
+    let mut walk = Search::new(PartialInterpretation::new(0));
     let visit = walk
         .next_with_reservation(unchanged(), |_, _| -> Result<(), Failure> {
             panic!("a decided root needs no split capacity")
@@ -246,10 +246,10 @@ fn a_zero_atom_root_needs_no_split_reservation() {
 
 #[test]
 fn a_narrowing_failure_keeps_its_typed_payload_and_partial_state() {
-    let mut walk = Walk::with_state(Region::all_open(3), 0);
+    let mut walk = Search::with_state(PartialInterpretation::new(3), 0);
     let result = walk.next_with_reservation(
         |entry| {
-            assert!(entry.region.hold(1));
+            assert!(entry.region.assign(1, true));
             entry.state += 1;
             Err(Failure::Narrowing(23))
         },

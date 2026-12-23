@@ -4,8 +4,8 @@ use crate::test_support::SinglePermits;
 use zetesis_algebra::{Cancellation, Stop};
 
 use crate::{
-    AdmissionLimits, FormulaParts, Narrower, Node, OperandSpan, OriginalSubject, Region,
-    RegionLimits, Theory,
+    AdmissionLimits, FormulaParts, Narrower, Node, OperandSpan, OriginalSubject,
+    PartialInterpretation, RegionLimits, Theory,
 };
 
 use super::super::{Context, Meter, NarrowingScratch, NarrowingState, Step, producers};
@@ -55,7 +55,7 @@ fn chain_refutation_visits_only_its_prefix() {
                     scratch.common.prepare(9);
                     let mut quota = SinglePermits::new(limit, failure);
                     let mut work = Meter::reserved(&mut quota);
-                    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+                    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                         hooks: crate::regions::reason_hooks::NoLog,
                         known: compact_mut(&mut knowledge),
                         lists: &mut scratch.common,
@@ -109,7 +109,7 @@ fn parent_refutation_visits_only_its_prefix() {
             scratch.common.prepare(9);
             let mut quota = SinglePermits::new(limit, failure);
             let mut work = Meter::reserved(&mut quota);
-            let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                 hooks: crate::regions::reason_hooks::NoLog,
                 known: compact_mut(&mut knowledge),
                 lists: &mut scratch.common,
@@ -164,7 +164,7 @@ fn downward_refutation_omits_support_wakeups() {
     let mut scratch = NarrowingScratch::default();
     scratch.common.prepare(3);
     let mut work = Meter::local(u64::MAX);
-    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
@@ -194,7 +194,7 @@ fn early_refutation_leaves_no_scratch_authority() {
     known.never[0] |= 1 << 4;
     let mut scratch = NarrowingScratch::default();
     scratch.common.prepare(9);
-    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
@@ -205,7 +205,7 @@ fn early_refutation_leaves_no_scratch_authority() {
     assert!(result == Ok(Step::Contradiction));
     assert_eq!(scratch.common.nodes.len(), 4);
     let close = |scratch: &mut NarrowingScratch| {
-        let mut region = Region::all_open(9);
+        let mut region = PartialInterpretation::new(9);
         let result = index.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,
@@ -240,7 +240,7 @@ fn atom_refutation_stops_before_later_occurrences() {
     compact_mut(&mut knowledge).never[0] |= 1 << 1;
     let mut scratch = NarrowingScratch::default();
     scratch.common.prepare(1);
-    let result = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let result = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: compact_mut(&mut knowledge),
         lists: &mut scratch.common,
@@ -279,7 +279,7 @@ fn root_refutation_stops_seeding() {
     let mut scratch = NarrowingScratch::default();
     let attempt = index.narrow_known(
         OriginalSubject::new(&theory, Some(&producers)),
-        &mut Region::all_open(1),
+        &mut PartialInterpretation::new(1),
         &mut knowledge,
         &mut scratch,
         RegionLimits::default(),
@@ -287,7 +287,7 @@ fn root_refutation_stops_seeding() {
     );
     let result = attempt.result.unwrap();
     let receipt = attempt.statistics;
-    assert_eq!(result, crate::Narrowing::Refuted);
+    assert_eq!(result, crate::Narrowing::Inconsistent);
     assert_eq!(receipt.work, 0);
     assert_eq!(scratch.common.nodes, [(0, false)]);
     assert_eq!(scratch.common.heads, [] as [usize; 0]);
@@ -305,9 +305,9 @@ fn decision_refutation_restores_unadvanced_seen_storage() {
     .unwrap();
     let index = Narrower::new(&theory);
     let mut knowledge = index.knowledge();
-    let mut region = Region::all_open(2);
-    assert!(region.cut(0));
-    assert!(region.hold(1));
+    let mut region = PartialInterpretation::new(2);
+    assert!(region.assign(0, false));
+    assert!(region.assign(1, true));
     let result = index
         .narrow_known(
             OriginalSubject::new(&theory, None),
@@ -319,7 +319,7 @@ fn decision_refutation_restores_unadvanced_seen_storage() {
         )
         .result
         .unwrap();
-    assert_eq!(result, crate::Narrowing::Refuted);
+    assert_eq!(result, crate::Narrowing::Inconsistent);
     let known = compact_mut(&mut knowledge);
     assert_eq!(&*known.seen, &[0]);
     assert!(!known.atom_sure.contains(1));

@@ -19,7 +19,7 @@ pub(super) fn results(candidates: usize) -> Result<u64, Incomplete> {
     slot_bytes::<Option<Outcome>>(candidates)
 }
 
-/// A pending Region moves into the same slot used for its joined result.
+/// A pending `PartialInterpretation` moves into the same slot used for its joined result.
 pub(super) fn regional_results(candidates: usize) -> Result<u64, Incomplete> {
     slot_bytes::<super::RegionalJob>(candidates)
 }

@@ -99,16 +99,16 @@ fn budget(shared: &Shared) -> Budget<'_, WorkLease<'_>> {
 
 /// The walker's idle wait: under the gate, the walk's end and a steal are
 /// re-checked first.
-fn wait_for_work(shared: &Shared, index: usize, timeout: Duration) -> Option<Entry> {
+fn wait_for_work(shared: &Shared, index: usize, timeout: Duration) -> Option<Pending> {
     shared
         .frontier
         .wait_for_work(timeout, |_| shared.frontier.steal(index))
 }
 
 /// The candidate region a worker took, where only candidate regions exist.
-fn region(work: Work) -> Entry {
+fn region(work: Work) -> Pending {
     match work {
-        Work::Region(entry) => entry,
+        Work::PartialInterpretation(entry) => entry,
         Work::Published(..) => panic!("no query was published"),
     }
 }
@@ -145,7 +145,7 @@ fn a_split_preserves_both_children_and_counts_the_net_gain() {
     // Held is pushed last (on top of the LIFO deque), cut beneath it.
     let mut held = search.shared.frontier.take_local(0).unwrap();
     let mut cut = search.shared.frontier.take_local(0).unwrap();
-    assert!(cut.region.is_cut(0) && held.region.is_held(0));
+    assert!(cut.region.is_false(0) && held.region.is_true(0));
     let conditions = search.shared.restrictions.read().unwrap();
     // Narrowing the cut child learns that atom 0 is false. Its sibling must
     // retain independent knowledge and still admit the opposite decision.
@@ -165,10 +165,10 @@ fn a_split_preserves_both_children_and_counts_the_net_gain() {
                 None,
             )
             .unwrap(),
-            Narrowing::Refuted,
+            Narrowing::Inconsistent,
         );
     }
-    assert!(cut.region.is_cut(0) && held.region.is_held(0));
+    assert!(cut.region.is_false(0) && held.region.is_true(0));
     assert!(search.shared.frontier.take_local(0).is_none());
 }
 
@@ -218,18 +218,18 @@ fn a_split_overwrites_retired_knowledge() {
     let second = search.shared.frontier.take_local(0).unwrap();
     let split_atoms: Vec<_> = (0..2)
         .filter(|&atom| {
-            first.region.is_cut(atom) && second.region.is_held(atom)
-                || first.region.is_held(atom) && second.region.is_cut(atom)
+            first.region.is_false(atom) && second.region.is_true(atom)
+                || first.region.is_true(atom) && second.region.is_false(atom)
         })
         .collect();
     assert_eq!(split_atoms.len(), 1);
     let atom = split_atoms[0];
-    let (cut, held) = if first.region.is_cut(atom) {
+    let (cut, held) = if first.region.is_false(atom) {
         (first, second)
     } else {
         (second, first)
     };
-    assert!(cut.region.is_cut(atom) && held.region.is_held(atom));
+    assert!(cut.region.is_false(atom) && held.region.is_true(atom));
     // The cut child becomes contradictory after a new permanent restriction.
     let restriction = theory(2, vec![Node::atom(atom)], vec![0]);
     let narrower = Narrower::new(&restriction);
@@ -331,7 +331,7 @@ const IDLE: Duration = Duration::from_mins(1);
 /// Hold the root in hand, so one region is outstanding and no deque holds
 /// work, let a thief wait for the walk to end, then end it with `end`. The
 /// thief must be back within `WAIT`, not after its `IDLE` wait.
-fn idle_thief_after(end: impl FnOnce(&Shared)) -> Option<Entry> {
+fn idle_thief_after(end: impl FnOnce(&Shared)) -> Option<Pending> {
     let (search, _) = search(2);
     let _root = search.shared.frontier.take_local(0).unwrap();
     let shared = Arc::clone(&search.shared);
@@ -441,8 +441,8 @@ fn an_owner_and_thief_acquire_distinct_split_children() {
         let stolen = find_work(&search.shared, 1, IDLE_WAIT).map(region).unwrap();
         (local.join().unwrap(), stolen)
     });
-    assert!(local.region.is_held(0));
-    assert!(stolen.region.is_cut(0));
+    assert!(local.region.is_true(0));
+    assert!(stolen.region.is_false(0));
     assert!(search.shared.frontier.take_local(0).is_none());
     assert_eq!(outstanding(&search.shared), 2);
 }
@@ -520,7 +520,7 @@ fn children_become_stealable_after_the_split_commit() {
         ));
         release.send(()).unwrap();
         let stolen = find_work(&search.shared, 1, IDLE_WAIT).map(region).unwrap();
-        assert!(stolen.region.is_cut(0));
+        assert!(stolen.region.is_false(0));
         assert_eq!(outstanding(&search.shared), 2);
         publisher.join().unwrap().unwrap();
     });
@@ -531,7 +531,7 @@ fn children_become_stealable_after_the_split_commit() {
             .take_local(0)
             .unwrap()
             .region
-            .is_held(0)
+            .is_true(0)
     );
     assert!(search.shared.frontier.take_local(0).is_none());
 }
@@ -675,12 +675,12 @@ impl crate::constraint_refutation::tests::injection::Worker for RefuseChildrenWo
     fn check(
         &mut self,
         theory: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<crate::RegionFeasibility, Incomplete> {
         cancellation.poll()?;
         assert!(theory.same_instance(self.0));
-        if region.decision(0).is_some() {
+        if region.value(0).is_some() {
             return Err(Incomplete::Allocation);
         }
         Ok(crate::RegionFeasibility::NotRefuted)
@@ -947,7 +947,7 @@ fn a_worker_splits_the_root_on_the_original_choice_head() {
     let held = search.shared.frontier.take_local(0).unwrap();
     let cut = search.shared.frontier.take_local(0).unwrap();
     let split: Vec<_> = (0..theory.atom_count())
-        .filter(|&atom| cut.region.is_cut(atom) && held.region.is_held(atom))
+        .filter(|&atom| cut.region.is_false(atom) && held.region.is_true(atom))
         .collect();
     assert_eq!(split, [0]);
 }
@@ -1015,8 +1015,8 @@ fn split_copy_work() -> (SearchStatistics, RegionCounts, u64) {
         "the split copies knowledge initialized by a parity inspection"
     );
     assert!(matches!(
-        walk::inspect(&entry, narrowing),
-        walk::Step::Split(_)
+        search::inspect(&entry, narrowing),
+        search::Step::Choose(_)
     ));
     budget.decide().unwrap();
     let prefix = budget.statistics;
@@ -1110,6 +1110,6 @@ fn an_inclusive_copy_allowance_publishes_both_children() {
     assert_eq!(outstanding(&search.shared), 2);
     let held = search.shared.frontier.take_local(0).unwrap();
     let cut = search.shared.frontier.take_local(0).unwrap();
-    assert!(held.region.is_held(0) && cut.region.is_cut(0));
+    assert!(held.region.is_true(0) && cut.region.is_false(0));
     assert_eq!(search.shared.stopped(), None);
 }

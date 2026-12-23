@@ -14,7 +14,7 @@ struct Context {
     refuse_copy: bool,
 }
 
-fn narrow(context: &mut Context, _: &mut Entry<State>) -> Narrowing {
+fn narrow(context: &mut Context, _: &mut Pending<State>) -> Narrowing {
     context.visits += 1;
     Narrowing::Fixed { changed: false }
 }
@@ -36,12 +36,12 @@ fn a_refused_copy_preserves_the_attempted_split() {
         refuse_copy: true,
         ..Context::default()
     };
-    let mut walk = Walk::with_state(Region::all_open(3), State { path: vec![true] });
+    let mut walk = Search::with_state(PartialInterpretation::new(3), State { path: vec![true] });
     let result = walk.next_with_copy(
         &mut context,
         |context, entry| {
             context.visits += 1;
-            assert!(entry.region.hold(2));
+            assert!(entry.region.assign(2, true));
             entry.prefer(0);
             entry.state.path.push(false);
             Ok(Narrowing::Fixed { changed: true })
@@ -68,8 +68,10 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
             refuse_copy: true,
             ..Context::default()
         };
-        let mut walk =
-            Walk::with_narrowed_root(Entry::new(Region::all_open(2), State { path: Vec::new() }));
+        let mut walk = Search::with_narrowed_root(Pending::new(
+            PartialInterpretation::new(2),
+            State { path: Vec::new() },
+        ));
         walk.held_first = held_first;
         assert_eq!(
             walk.next_with_copy(
@@ -83,7 +85,7 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
         assert!(walk.narrowed_root);
         context.refuse_copy = false;
         let mut values = Vec::new();
-        while let Some(Visit::Leaf(region, _)) = walk
+        while let Some(Candidate(region, _)) = walk
             .next_with_copy(
                 &mut context,
                 |context, entry| Ok(narrow(context, entry)),
@@ -91,7 +93,7 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
             )
             .unwrap()
         {
-            values.push(region.decision(1));
+            values.push(region.value(1));
         }
         // Two leaves on each side of the root's atom 1, the preferred side first.
         assert_eq!(
@@ -116,7 +118,8 @@ fn a_refused_pre_narrowed_copy_keeps_root_policy() {
 fn copying_without_clone_retains_complete_coverage() {
     for held_first in [false, true] {
         let mut context = Context::default();
-        let mut walk = Walk::with_state(Region::all_open(3), State { path: Vec::new() });
+        let mut walk =
+            Search::with_state(PartialInterpretation::new(3), State { path: Vec::new() });
         walk.held_first = held_first;
         let mut values = Vec::new();
         while let Some(visit) = walk
@@ -127,7 +130,7 @@ fn copying_without_clone_retains_complete_coverage() {
             )
             .unwrap()
         {
-            let Visit::Leaf(region, _) = visit;
+            let Candidate(region, _) = visit;
             values.extend(represented(&region));
         }
         let mut expected = (0..8).collect::<Vec<_>>();
@@ -143,13 +146,13 @@ fn copying_without_clone_retains_complete_coverage() {
 #[test]
 fn siblings_own_independent_inherited_state() {
     let mut context = Context::default();
-    let mut walk = Walk::with_state(Region::all_open(1), State { path: vec![true] });
+    let mut walk = Search::with_state(PartialInterpretation::new(1), State { path: vec![true] });
     let mut seen = Vec::new();
-    while let Some(Visit::Leaf(region, state)) = walk
+    while let Some(Candidate(region, state)) = walk
         .next_with_copy(
             &mut context,
             |_, entry| {
-                if let Some(value) = entry.region.decision(0) {
+                if let Some(value) = entry.region.value(0) {
                     entry.state.path.push(value);
                 }
                 Ok::<_, Failure>(Narrowing::Fixed { changed: false })
@@ -158,7 +161,7 @@ fn siblings_own_independent_inherited_state() {
         )
         .unwrap()
     {
-        seen.push((region.decision(0), state.path));
+        seen.push((region.value(0), state.path));
     }
     assert_eq!(
         seen,
@@ -171,8 +174,9 @@ fn siblings_own_independent_inherited_state() {
 
 #[test]
 fn a_terminal_entry_needs_no_state_copy() {
-    for narrowing in [Narrowing::Refuted, Narrowing::Fixed { changed: false }] {
-        let mut walk = Walk::with_state(Region::all_open(0), State { path: Vec::new() });
+    for narrowing in [Narrowing::Inconsistent, Narrowing::Fixed { changed: false }] {
+        let mut walk =
+            Search::with_state(PartialInterpretation::new(0), State { path: Vec::new() });
         let result = walk
             .next_with_copy(
                 &mut (),
@@ -180,14 +184,14 @@ fn a_terminal_entry_needs_no_state_copy() {
                 |(), _| panic!("a terminal entry has no sibling"),
             )
             .unwrap();
-        assert_eq!(result.is_none(), narrowing == Narrowing::Refuted);
+        assert_eq!(result.is_none(), narrowing == Narrowing::Inconsistent);
         assert_eq!(walk.pending(), 0);
     }
 }
 
 #[test]
 fn reservation_refusal_precedes_state_copy() {
-    let mut walk = Walk::with_state(Region::all_open(1), State { path: Vec::new() });
+    let mut walk = Search::with_state(PartialInterpretation::new(1), State { path: Vec::new() });
     let result = walk.next_with_split(
         &mut Context::default(),
         |context, entry| Ok(narrow(context, entry)),
@@ -200,7 +204,7 @@ fn reservation_refusal_precedes_state_copy() {
 
 #[test]
 fn a_narrowing_refusal_precedes_state_copy() {
-    let mut walk = Walk::with_state(Region::all_open(1), State { path: Vec::new() });
+    let mut walk = Search::with_state(PartialInterpretation::new(1), State { path: Vec::new() });
     let result = walk.next_with_copy(
         &mut (),
         |(), _| Err(Failure::Narrowing(23)),
@@ -218,7 +222,8 @@ fn recomputation_sheds_state_beyond_the_window_and_keeps_coverage() {
     }
     let visit = |window: Option<usize>| {
         let mut context = Context::default();
-        let mut walk = Walk::with_state(Region::all_open(4), State { path: vec![true] });
+        let mut walk =
+            Search::with_state(PartialInterpretation::new(4), State { path: vec![true] });
         if let Some(window) = window {
             walk = walk.with_recomputation(window, shed);
         }
@@ -238,7 +243,7 @@ fn recomputation_sheds_state_beyond_the_window_and_keeps_coverage() {
                 .filter(|entry| !entry.state.path.is_empty())
                 .count();
             deepest = deepest.max(kept);
-            let Visit::Leaf(region, _) = visit;
+            let Candidate(region, _) = visit;
             leaves.push(represented(&region));
         }
         (leaves, deepest)

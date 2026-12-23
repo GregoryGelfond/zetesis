@@ -51,10 +51,10 @@ fn any_included_occurrence_invalidates_a_false_atom() {
     assert!(!scratch.common.founded.may_affect_body(2));
     assert!(scratch.common.founded.may_affect_body(9));
     let before = scratch.common.founded.passes;
-    child.cut(2);
+    child.assign(2, false);
     program.close(&mut child, &mut knowledge, &mut scratch);
     assert_eq!(scratch.common.founded.passes, before + 1);
-    assert!(child.is_open(0) && child.is_open(1));
+    assert!(child.is_undefined(0) && child.is_undefined(1));
     assert!(completed(&knowledge));
 }
 
@@ -65,9 +65,9 @@ fn a_cut_output_can_invalidate_an_opaque_body() {
     assert!(!scratch.common.founded.may_affect_body(2));
     assert!(scratch.common.founded.may_affect_body(5));
     let before = scratch.common.founded.passes;
-    child.cut(2);
+    child.assign(2, false);
     program.close(&mut child, &mut knowledge, &mut scratch);
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(scratch.common.founded.passes, before + 2);
     assert!(completed(&knowledge));
 }
@@ -78,9 +78,9 @@ fn a_new_true_negative_body_preserves_completion() {
     let (mut child, mut knowledge, mut scratch) = program.closed();
     assert!(!scratch.common.founded.may_affect_body(2));
     let before = scratch.common.founded.passes;
-    child.cut(2);
+    child.assign(2, false);
     program.close(&mut child, &mut knowledge, &mut scratch);
-    assert!(child.is_held(0) && child.is_held(1));
+    assert!(child.is_true(0) && child.is_true(1));
     assert_eq!(scratch.common.founded.passes, before);
     assert!(completed(&knowledge));
 }
@@ -98,7 +98,7 @@ fn unknown_projection_invalidates_output_atoms() {
         let before = scratch.common.founded.passes;
         let mut child = parent.clone();
         let mut knowledge = inherited.clone();
-        child.cut(2);
+        child.assign(2, false);
         program.close(&mut child, &mut knowledge, &mut scratch);
         assert_eq!(scratch.common.founded.passes, before + 1);
         assert!(completed(&knowledge));
@@ -143,7 +143,7 @@ fn stopped_output_events_retry_from_the_parent() {
     let program = Program::new(independent_choice());
     let (parent, inherited, mut scratch) = program.closed();
     let mut expected = parent.clone();
-    expected.cut(2);
+    expected.assign(2, false);
     let mut expected_known = inherited.clone();
     let (expected_result, statistics) =
         program.close(&mut expected, &mut expected_known, &mut scratch);
@@ -153,7 +153,7 @@ fn stopped_output_events_retry_from_the_parent() {
         for ceiling in 0..statistics.work {
             let (_, _, mut scratch) = program.closed();
             let mut child = parent.clone();
-            child.cut(2);
+            child.assign(2, false);
             let mut partial = inherited.clone();
             let attempt = program.attempt(
                 &mut child,
@@ -168,7 +168,7 @@ fn stopped_output_events_retry_from_the_parent() {
             assert_eq!(attempt.statistics.work, ceiling);
             assert_eq!(scratch.common.founded.passes, 1);
             let mut retry = parent.clone();
-            retry.cut(2);
+            retry.assign(2, false);
             partial.clone_from(&inherited);
             let (actual, _) = program.close(&mut retry, &mut partial, &mut scratch);
             assert_eq!(actual, expected_result);

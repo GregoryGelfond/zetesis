@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use super::*;
 use crate::budget::LocalQuota;
 use crate::{Cancellation, SearchLimits, SearchStatistics};
-use zetesis_algebra::AnswerSetsSought;
+use zetesis_algebra::AnswerSets;
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -21,12 +21,12 @@ struct Script<'a> {
     trace: &'a RefCell<Vec<(usize, Pass)>>,
 }
 
-impl Subject<AnswerSetsSought> for Script<'_> {
+impl RefinementOperator<AnswerSets> for Script<'_> {
     type Knowledge = ();
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         _knowledge: &mut (),
         _scratch: &mut NarrowingScratch,
         pass: Pass,
@@ -41,18 +41,18 @@ impl Subject<AnswerSetsSought> for Script<'_> {
             ..RegionCounts::default()
         };
         let result = match self.action {
-            Action::Unchanged => Ok(SubjectStep::Unchanged),
+            Action::Unchanged => Ok(RefinementOutcome::Unchanged),
             Action::Hold { atom, after } => {
-                if after.is_none_or(|other| region.is_held(other)) && region.is_open(atom) {
-                    assert!(region.hold(atom));
+                if after.is_none_or(|other| region.is_true(other)) && region.is_undefined(atom) {
+                    assert!(region.assign(atom, true));
                     counts.held = 1;
                     counts.propagations = 1;
-                    Ok(SubjectStep::Changed)
+                    Ok(RefinementOutcome::Refined)
                 } else {
-                    Ok(SubjectStep::Unchanged)
+                    Ok(RefinementOutcome::Unchanged)
                 }
             }
-            Action::Refuted => Ok(SubjectStep::Refuted),
+            Action::Refuted => Ok(RefinementOutcome::Inconsistent),
             Action::Fail => Err(Incomplete::InvalidWitness),
         };
         SubjectAttempt { result, counts }
@@ -61,7 +61,7 @@ impl Subject<AnswerSetsSought> for Script<'_> {
 
 struct Observation {
     result: Result<Narrowing, Incomplete>,
-    region: Region,
+    region: PartialInterpretation,
     counts: RegionCounts,
     trace: Vec<(usize, Pass)>,
     search: SearchStatistics,
@@ -109,7 +109,7 @@ fn run_optional(
             })
         })
         .collect();
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     let result = joint(
         eager,
         &mut late,
@@ -156,8 +156,8 @@ fn a_late_change_reenters_eager_before_the_next_late_subject() {
             (2, Pass::Continue),
         ]
     );
-    assert!(observed.region.is_held(0) && observed.region.is_held(1));
-    assert!(observed.region.is_open(2));
+    assert!(observed.region.is_true(0) && observed.region.is_true(1));
+    assert!(observed.region.is_undefined(2));
     assert_eq!(observed.counts.work, 5);
     assert_eq!(observed.counts.held, 2);
     assert_eq!(observed.counts.propagations, 2);
@@ -204,7 +204,7 @@ fn refutation_accounts_its_prefix_and_absorbs_remaining_subjects() {
         (vec![Action::Unchanged], vec![Action::Refuted, Action::Fail]),
     ] {
         let observed = run(&eager, &late, RegionCounts::default());
-        assert_eq!(observed.result, Ok(Narrowing::Refuted));
+        assert_eq!(observed.result, Ok(Narrowing::Inconsistent));
         let expected = 1 + u64::from(matches!(eager[0], Action::Unchanged));
         assert_eq!(observed.counts.work, expected);
         assert_eq!(observed.search.work, expected);

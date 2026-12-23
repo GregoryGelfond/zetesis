@@ -723,7 +723,7 @@ fn submission_receipt(backend: GpuApi) {
     };
     // Setup already asserts the sole semantic atom used as the original root.
     assert_eq!(root.len(), 1);
-    assert!(root.is_held(0));
+    assert!(root.is_true(0));
     let performed: Vec<_> = checks
         .iter()
         .map(super::super::FormulaCheck::statistics)

@@ -118,7 +118,7 @@ fn stopped_postpublication_replay_requires_full_retry() {
 
 #[test]
 fn partial_publication_does_not_rearm_replay() {
-    use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Knowledge, Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     fn publication_flags(known: &mut Knowledge) -> (bool, bool, bool) {
         fn flags<C>(known: &mut crate::regions::Known<C>) -> (bool, bool, bool) {
             let view = known.borrow::<crate::regions::reason_hooks::NoLog>();
@@ -136,18 +136,20 @@ fn partial_publication_does_not_rearm_replay() {
     }
     let example = Example::new(false);
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut Knowledge, scratch: &mut NarrowingScratch, ceiling| {
-            example.index.narrow_known(
-                OriginalSubject::carrier(&learning, Some(&example.producers)),
-                region,
-                known,
-                scratch,
-                RegionLimits { max_work: ceiling },
-                &Cancellation::default(),
-            )
-        };
-    let mut parent = Region::all_open(example.owner.atom_count());
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut Knowledge,
+                 scratch: &mut NarrowingScratch,
+                 ceiling| {
+        example.index.narrow_known(
+            OriginalSubject::carrier(&learning, Some(&example.producers)),
+            region,
+            known,
+            scratch,
+            RegionLimits { max_work: ceiling },
+            &Cancellation::default(),
+        )
+    };
+    let mut parent = PartialInterpretation::new(example.owner.atom_count());
     let mut inherited = example.index.knowledge();
     assert!(matches!(
         close(
@@ -162,7 +164,7 @@ fn partial_publication_does_not_rearm_replay() {
     ));
     let child = || {
         let mut region = parent.clone();
-        assert!(region.hold(6) && region.hold(7));
+        assert!(region.assign(6, true) && region.assign(7, true));
         region
     };
     let prepared = || NarrowingScratch {
@@ -258,23 +260,24 @@ fn cascading_example() -> Example {
 
 #[test]
 fn opaque_events_after_publication_preserve_completions() {
-    use crate::{Narrowing, NarrowingScratch, OriginalSubject, Region};
+    use crate::{Narrowing, NarrowingScratch, OriginalSubject, PartialInterpretation};
     let example = cascading_example();
     let learning = crate::test_support::learning(&example.owner);
-    let close =
-        |region: &mut Region, known: &mut crate::Knowledge, scratch: &mut NarrowingScratch| {
-            example.index.narrow_known(
-                OriginalSubject::carrier(&learning, Some(&example.producers)),
-                region,
-                known,
-                scratch,
-                RegionLimits::default(),
-                &Cancellation::default(),
-            )
-        };
+    let close = |region: &mut PartialInterpretation,
+                 known: &mut crate::Knowledge,
+                 scratch: &mut NarrowingScratch| {
+        example.index.narrow_known(
+            OriginalSubject::carrier(&learning, Some(&example.producers)),
+            region,
+            known,
+            scratch,
+            RegionLimits::default(),
+            &Cancellation::default(),
+        )
+    };
     let mut endpoints = Vec::new();
     for force_full in [false, true] {
-        let mut region = Region::all_open(example.owner.atom_count());
+        let mut region = PartialInterpretation::new(example.owner.atom_count());
         let mut known = example.index.knowledge();
         let mut scratch = NarrowingScratch::default();
         assert!(matches!(
@@ -293,7 +296,7 @@ fn opaque_events_after_publication_preserve_completions() {
             .map_err(zetesis_algebra::Failure::into_stop)
             .unwrap();
         scratch.common.founded.local.force_full = force_full;
-        assert!(region.hold(6));
+        assert!(region.assign(6, true));
         let before = scratch.common.founded.local.passes;
         let result = close(&mut region, &mut known, &mut scratch);
         assert!(matches!(result.result.unwrap(), Narrowing::Fixed { .. }));
@@ -303,13 +306,13 @@ fn opaque_events_after_publication_preserve_completions() {
             scratch.common.founded.local.passes - before,
             if force_full { 0 } else { 3 }
         );
-        assert!((0..4).all(|atom| region.is_cut(atom)));
-        assert!(region.is_open(4) && region.is_open(5));
+        assert!((0..4).all(|atom| region.is_false(atom)));
+        assert!(region.is_undefined(4) && region.is_undefined(5));
         endpoints.push(region);
     }
     assert_eq!(endpoints[0], endpoints[1]);
     // Exhaust the entire authored eight-atom universe with the maintained
-    // reduct reference kernel, retaining the complete family below hold(6).
+    // reduct reference kernel, retaining the complete family below assign(6, true).
     // This checks membership separately from either founded replay route.
     let answers: Vec<_> = (0..1 << example.owner.atom_count())
         .filter(|mask| mask & (1 << 6) != 0)
@@ -332,7 +335,7 @@ fn opaque_events_after_publication_preserve_completions() {
             .filter(|mask| {
                 (0..example.owner.atom_count()).all(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|held| held == (mask & (1 << atom) != 0))
                 })
             })

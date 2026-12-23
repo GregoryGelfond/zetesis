@@ -2,7 +2,8 @@
 
 use super::super::{CardinalitySystem, ParitySystem};
 use super::{
-    Budget, BudgetError, Construction, Quota, Region, RootPreparation, Storage, Words, words,
+    Budget, BudgetError, Construction, PartialInterpretation, Quota, RootPreparation, Storage,
+    Words, words,
 };
 
 pub(super) fn retained(prepared: &RootPreparation) -> u128 {
@@ -12,18 +13,18 @@ pub(super) fn retained(prepared: &RootPreparation) -> u128 {
             system.retained_bytes() - size_of::<CardinalitySystem>() as u128
         })
         + prepared.seeded_root.as_ref().map_or(0, |root| {
-            root.retained_bytes() - size_of::<Region>() as u128
+            root.retained_bytes() - size_of::<PartialInterpretation>() as u128
         })
 }
 
 pub(super) fn copy_root<Q: Quota + ?Sized>(
     atoms: usize,
-    input: Option<&Region>,
+    input: Option<&PartialInterpretation>,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
-) -> Result<Region, BudgetError<Q::Error>> {
+) -> Result<PartialInterpretation, BudgetError<Q::Error>> {
     let baseline = storage.bytes();
-    let mut region = Region::try_all_open_with(
+    let mut region = PartialInterpretation::try_new_with(
         atoms,
         budget,
         &mut |budget, work| budget.charge(work),
@@ -38,8 +39,8 @@ pub(super) fn copy_root<Q: Quota + ?Sized>(
 }
 
 fn copy_decisions<Q: Quota + ?Sized>(
-    input: &Region,
-    region: &mut Region,
+    input: &PartialInterpretation,
+    region: &mut PartialInterpretation,
     budget: &mut Budget<'_, '_, Q>,
 ) -> Result<(), BudgetError<Q::Error>> {
     let (held, cut) = input.decision_words();
@@ -50,11 +51,7 @@ fn copy_decisions<Q: Quota + ?Sized>(
             &mut |(budget, _), work| budget.charge(work),
             &mut |(budget, region), atom| {
                 budget.charge(12)?;
-                let applied = if value {
-                    region.hold(atom)
-                } else {
-                    region.cut(atom)
-                };
+                let applied = region.assign(atom, value);
                 assert!(applied, "a copied disjoint decision selects an open atom");
                 Ok(())
             },

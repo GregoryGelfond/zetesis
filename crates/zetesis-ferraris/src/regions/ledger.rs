@@ -532,7 +532,7 @@ impl Literals {
         peak: &mut u128,
     ) -> Result<Option<Self>, Failure<Q::Error>> {
         match input {
-            ConflictInput::Region(region) => {
+            ConflictInput::PartialInterpretation(region) => {
                 Self::from_region(region, max_conditions, remaining, work, peak)
             }
         }
@@ -543,7 +543,7 @@ impl Literals {
     /// charges each held/cut word pair and each copied literal; an over-wide
     /// core is declined at the first word proving it cannot fit.
     fn from_region<Q: Quota + ?Sized>(
-        region: &crate::Region,
+        region: &crate::PartialInterpretation,
         max_conditions: usize,
         remaining: &mut u64,
         work: &mut Meter<'_, Q>,
@@ -610,7 +610,7 @@ pub(in crate::regions) enum Source {
 /// The full path reads packed masks before admitting any literal storage.
 #[derive(Clone, Copy)]
 pub(in crate::regions) enum ConflictInput<'a> {
-    Region(&'a crate::Region),
+    PartialInterpretation(&'a crate::PartialInterpretation),
 }
 
 /// A retained row with what eviction and sharing read about it.

@@ -26,8 +26,8 @@ use std::sync::Arc;
 
 use zetesis_algebra::{Failure, Meter, Refusal, Stop};
 use zetesis_algebra::{
-    region::{Entry, Narrowing, Region},
-    walk::{self, Visit, Walk},
+    partial_interpretation::{Narrowing, PartialInterpretation, Pending},
+    search::{self, Candidate, Search},
 };
 use zetesis_ferraris::{
     BoundLearningStatistics, ChoiceHeads, ClosedQuery, ConflictLearningStatistics,
@@ -41,7 +41,7 @@ use super::conditions::{Bound, CandidateKnowledge, Conditions, CountermodelKnowl
 use super::learned::{LearnedStore, Tier};
 use super::original_index::IndexedTheory;
 use crate::budget::{Budget, Quota};
-use crate::subject::{SubjectAttempt, SubjectStep, joint};
+use crate::refinement_operator::{RefinementOutcome, SubjectAttempt, joint};
 use crate::{Cancellation, Incomplete};
 
 pub(crate) mod arithmetic_counts;
@@ -158,7 +158,7 @@ fn add_count(left: u64, right: u64) -> Result<u64, Incomplete> {
 }
 
 // Keep the public solver receipt name while the generic frontier owns its fields.
-pub use zetesis_algebra::walk::frontier::Statistics as RegionFrontierStatistics;
+pub use zetesis_algebra::search::frontier::Statistics as RegionFrontierStatistics;
 
 /// What the region proposer did, cumulatively: the counts of its walk over
 /// the candidate tree, and whether the theory lies in the producer
@@ -405,7 +405,7 @@ pub(crate) struct RegionSearch {
     /// Each region carries what is known about it under the theory and
     /// under each restriction, in order; a restriction added after a region
     /// was reached gets fresh knowledge when the region is next narrowed.
-    traversal: Walk<CandidateKnowledge>,
+    traversal: Search<CandidateKnowledge>,
     /// Each restriction with its own index.
     restrictions: Conditions<(Theory, Narrower)>,
     /// The worklists every narrowing of this walk reuses, with its tier of
@@ -620,7 +620,7 @@ pub(crate) struct Opened {
     pub(crate) parts: OriginalParts,
     pub(crate) statistics: RegionSearchStatistics,
     /// Absent only after an absorbing original-answer refutation.
-    pub(crate) root: Option<Region>,
+    pub(crate) root: Option<PartialInterpretation>,
 }
 
 /// Opening result with every settled preparation prefix, even on failure.
@@ -784,7 +784,7 @@ fn open_recording(
             arithmetic
                 .as_mut()
                 .and_then(|prepared| prepared.owner.take_seeded_root())
-                .unwrap_or_else(|| Region::all_open(theory.atom_count())),
+                .unwrap_or_else(|| PartialInterpretation::new(theory.atom_count())),
         )
     };
     Ok(Opened {
@@ -805,7 +805,7 @@ fn open_recording(
 /// The interpretation a leaf proposes: the atoms the region holds.
 pub(crate) fn leaf_interpretation(
     theory: &Theory,
-    region: &Region,
+    region: &PartialInterpretation,
 ) -> Result<Interpretation, Incomplete> {
     let mut selected = crate::budget::storage(theory.atom_count())?;
     selected.extend(region.held());
@@ -828,7 +828,7 @@ impl RegionSearch {
         Ok(Self {
             statistics,
             parts,
-            traversal: Walk::with_state(root, CandidateKnowledge::default())
+            traversal: Search::with_state(root, CandidateKnowledge::default())
                 .with_held_first()
                 .with_recomputation(
                     super::region_frontier::KEPT_KNOWLEDGE,
@@ -1060,7 +1060,7 @@ impl RegionSearch {
         }
         match visit? {
             None => Ok(None),
-            Some(Visit::Leaf(region, _)) => leaf_interpretation(theory, &region).map(Some),
+            Some(Candidate(region, _)) => leaf_interpretation(theory, &region).map(Some),
         }
     }
 }
@@ -1101,7 +1101,7 @@ impl Drop for RegionSearch {
 pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     reading: CandidateReading<'_>,
     restrictions: &Conditions<R>,
-    entry: &mut Entry<CandidateKnowledge>,
+    entry: &mut Pending<CandidateKnowledge>,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1141,7 +1141,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     };
     let mut late = subjects::late(&reading, filter);
     let result = joint(eager, &mut late, region, knowledge, scratch, budget, counts)?;
-    if result == Narrowing::Refuted {
+    if result == Narrowing::Inconsistent {
         let cancellation = budget.cancellation;
         let mut quota = BudgetQuota { budget };
         let mut meter = Meter::reserved(&mut quota);
@@ -1158,7 +1158,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     if scratch.small_active()
         && narrow_small(original, restrictions, region, scratch, budget, counts)?
     {
-        return Ok(Narrowing::Refuted);
+        return Ok(Narrowing::Inconsistent);
     }
     let cancellation = budget.cancellation;
     let mut quota = BudgetQuota { budget };
@@ -1201,7 +1201,7 @@ pub(super) fn narrow<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
 fn narrow_small<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
     original: OriginalSubject<'_>,
     restrictions: &Conditions<R>,
-    region: &Region,
+    region: &PartialInterpretation,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1247,7 +1247,7 @@ fn narrow_small<Q: Quota, R: std::borrow::Borrow<(Theory, Narrower)>>(
 fn prefer_split<Q: Quota, R>(
     (original, narrower): (OriginalSubject<'_>, &Narrower),
     conditions: &Conditions<R>,
-    region: &Region,
+    region: &PartialInterpretation,
     knowledge: &CandidateKnowledge,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,
@@ -1305,14 +1305,10 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
     if restrictions.is_empty() && filter.is_none() {
         return Ok(true);
     }
-    let mut region = Region::all_open(candidate.theory().atom_count());
+    let mut region = PartialInterpretation::new(candidate.theory().atom_count());
     for atom in 0..candidate.theory().atom_count() {
         budget.tick()?;
-        if candidate.contains(atom) {
-            region.hold(atom);
-        } else {
-            region.cut(atom);
-        }
+        region.assign(atom, candidate.contains(atom));
     }
     for (theory, narrower) in restrictions.iter() {
         let mut knowledge = narrower.knowledge();
@@ -1326,7 +1322,9 @@ pub(super) fn permits<R: std::borrow::Borrow<(Theory, Narrower)>>(
                 meter,
             )
         });
-        if SubjectAttempt::from_narrowing(&attempt).account(counts)? == SubjectStep::Refuted {
+        if SubjectAttempt::from_narrowing(&attempt).account(counts)?
+            == RefinementOutcome::Inconsistent
+        {
             return Ok(false);
         }
     }
@@ -1467,7 +1465,7 @@ impl<'a> ReductQuery<'a> {
     pub(super) fn check_region<Q: Quota>(
         self,
         evaluated: &zetesis_ferraris::FormulaEvaluation<'_>,
-        root: Region,
+        root: PartialInterpretation,
         limits: crate::Limits,
         budget: &mut Budget<'_, Q>,
         workspace: (&mut crate::Statistics, &mut NarrowingScratch),
@@ -1538,7 +1536,7 @@ impl<'a> ReductQuery<'a> {
         budget: &mut Budget<'_, Q>,
         (statistics, scratch): (&mut crate::Statistics, &mut NarrowingScratch),
         (publication, mut observation): (&mut P, O),
-        root: Option<Region>,
+        root: Option<PartialInterpretation>,
     ) -> Result<Queried<P::Receipt, Option<Interpretation>>, Incomplete> {
         let (theory, narrower) = self.index.subject(evaluated.theory())?;
         let candidate = evaluated.interpretation();
@@ -1548,13 +1546,13 @@ impl<'a> ReductQuery<'a> {
             return Err(Incomplete::WrongTheory);
         }
         let root = root.unwrap_or_else(|| {
-            let mut full = Region::all_open(theory.atom_count());
+            let mut full = PartialInterpretation::new(theory.atom_count());
             for atom in (0..theory.atom_count()).filter(|&atom| !candidate.contains(atom)) {
-                full.cut(atom);
+                full.assign(atom, false);
             }
             full
         });
-        let mut traversal = Walk::with_state(root, CountermodelKnowledge::fresh(narrower));
+        let mut traversal = Search::with_state(root, CountermodelKnowledge::fresh(narrower));
         let mut offered = false;
         // The candidate's inner subjects: pending until the root's first
         // closure, then prepared once and read by every later narrowing. A
@@ -1577,7 +1575,7 @@ impl<'a> ReductQuery<'a> {
                 let closure = narrow_region(reading, preparation.installed(), entry, &mut working)
                     .map_err(Interrupt::Stopped)?;
                 let mut result = closure.narrowing;
-                if preparation.is_pending() && result != Narrowing::Refuted {
+                if preparation.is_pending() && result != Narrowing::Inconsistent {
                     let (installed, after_units) = prepare_at_root(closure, entry, limits, working)
                         .map_err(Interrupt::Stopped)?;
                     preparation = InnerPreparation::Prepared(installed);
@@ -1608,10 +1606,10 @@ impl<'a> ReductQuery<'a> {
                 Ok(None) => {
                     return Ok(Queried::Decided(None));
                 }
-                Ok(Some(Visit::Leaf(region, _))) => {
+                Ok(Some(Candidate(region, _))) => {
                     // The candidate models its own reduct and is no
                     // countermodel; every other leaf is a proper subset.
-                    if candidate.atoms().all(|atom| region.is_held(atom)) {
+                    if candidate.atoms().all(|atom| region.is_true(atom)) {
                         continue;
                     }
                     let subset = leaf_interpretation(theory, &region)?;
@@ -1641,7 +1639,7 @@ impl<'a> ReductQuery<'a> {
     pub(crate) fn serve<Q: Quota>(
         self,
         query: PublishedQuery<'_>,
-        entry: &mut Entry<CountermodelKnowledge>,
+        entry: &mut Pending<CountermodelKnowledge>,
         limits: crate::Limits,
         budget: &mut Budget<'_, Q>,
         (statistics, scratch): (&mut crate::Statistics, &mut NarrowingScratch),
@@ -1657,7 +1655,7 @@ impl<'a> ReductQuery<'a> {
         };
         let closure = narrow_region(reading, query.preparation, entry, &mut working)?;
         let mut narrowing = closure.narrowing;
-        if query.prepare_root && narrowing != Narrowing::Refuted {
+        if query.prepare_root && narrowing != Narrowing::Inconsistent {
             // The query published before its root closed: this region is
             // that root, and its server prepares what the publisher would.
             let (prepared, after_units) = prepare_at_root(closure, entry, limits, working)?;
@@ -1666,15 +1664,15 @@ impl<'a> ReductQuery<'a> {
         }
         let counts = &mut statistics.reduct.regions;
         counts.regions += 1;
-        let atom = match walk::inspect(entry, narrowing) {
-            walk::Step::Refuted => {
+        let atom = match search::inspect(entry, narrowing) {
+            search::Step::Inconsistent => {
                 counts.refuted += 1;
                 return Ok(Served::Empty);
             }
-            walk::Step::Leaf => {
+            search::Step::Total => {
                 let region = &entry.region;
                 counts.leaves += 1;
-                if candidate.atoms().all(|atom| region.is_held(atom)) {
+                if candidate.atoms().all(|atom| region.is_true(atom)) {
                     return Ok(Served::Empty);
                 }
                 let subset = leaf_interpretation(theory, region)?;
@@ -1683,7 +1681,7 @@ impl<'a> ReductQuery<'a> {
                 )
                 .map(Served::Countermodel);
             }
-            walk::Step::Split(atom) => atom,
+            search::Step::Choose(atom) => atom,
         };
         budget.decide()?;
         Ok(Served::Split(atom))
@@ -1749,7 +1747,7 @@ pub(crate) trait Publication {
         truth: &[bool],
         candidate: &Interpretation,
         preparation: &mut InnerPreparation,
-        traversal: &mut Walk<CountermodelKnowledge>,
+        traversal: &mut Search<CountermodelKnowledge>,
     ) -> Option<Self::Receipt>;
 }
 
@@ -1768,7 +1766,7 @@ impl Publication for Inline {
         _: &[bool],
         _: &Interpretation,
         _: &mut InnerPreparation,
-        _: &mut Walk<CountermodelKnowledge>,
+        _: &mut Search<CountermodelKnowledge>,
     ) -> Option<Self::Receipt> {
         None
     }
@@ -1859,7 +1857,7 @@ struct Narrowed<'a> {
 fn narrow_region<'a, Q: Quota>(
     reading: InnerReading<'a>,
     preparation: Option<&FrozenPreparation>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     working: &mut Working<'_, '_, Q>,
 ) -> Result<Narrowed<'a>, Incomplete> {
     let before = working.statistics.reduct.regions.work;
@@ -1889,14 +1887,17 @@ fn narrow_region<'a, Q: Quota>(
 /// As [`prepare_inner`] and [`narrow_inner`].
 fn prepare_at_root<Q: Quota>(
     closed: Narrowed<'_>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     limits: crate::Limits,
     working: Working<'_, '_, Q>,
 ) -> Result<(Option<Box<FrozenPreparation>>, Narrowing), Incomplete> {
     // A decided root already has its one leaf. Let the existing walk either
     // exclude the candidate itself or validate a proper-subset witness; no
     // later narrowing subject can add another member to that singleton.
-    if matches!(walk::inspect(entry, closed.narrowing), walk::Step::Leaf) {
+    if matches!(
+        search::inspect(entry, closed.narrowing),
+        search::Step::Total
+    ) {
         return Ok((None, closed.narrowing));
     }
     let Working {
@@ -1925,8 +1926,12 @@ fn prepare_at_root<Q: Quota>(
     let Some(installed) = preparation.map(Box::new) else {
         return Ok((None, closed.narrowing));
     };
-    if !installed.units().iter().all(|&atom| entry.region.cut(atom)) {
-        return Ok((Some(installed), Narrowing::Refuted));
+    if !installed
+        .units()
+        .iter()
+        .all(|&atom| entry.region.assign(atom, false))
+    {
+        return Ok((Some(installed), Narrowing::Inconsistent));
     }
     let narrowed = narrow_inner(
         reading,
@@ -1979,7 +1984,7 @@ fn prepare_inner<Q: Quota>(
 fn narrow_inner<Q: Quota>(
     reading: InnerReading<'_>,
     preparation: Option<&FrozenPreparation>,
-    entry: &mut Entry<CountermodelKnowledge>,
+    entry: &mut Pending<CountermodelKnowledge>,
     scratch: &mut NarrowingScratch,
     budget: &mut Budget<'_, Q>,
     counts: &mut RegionCounts,

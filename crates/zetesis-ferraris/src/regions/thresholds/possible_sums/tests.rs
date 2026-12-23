@@ -3,7 +3,7 @@
 use super::*;
 use crate::regions::Width;
 use crate::test_support::{SinglePermits, close, constructed_theory, push, world};
-use crate::{Limits, Narrowing, NarrowingScratch, NodeView, Region, models};
+use crate::{Limits, Narrowing, NarrowingScratch, NodeView, PartialInterpretation, models};
 use zetesis_algebra::Cancellation;
 
 fn interval(atoms: usize, terms: &[(usize, u64)], bounds: [i128; 2]) -> crate::Theory {
@@ -66,12 +66,12 @@ fn an_unattainable_value_with_unit_gcd_refutes() {
         close(
             &theory,
             &index,
-            &mut Region::all_open(4),
+            &mut PartialInterpretation::new(4),
             &mut index.knowledge(),
             &mut scratch,
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
     assert!(
         scratch.common.possible_sums.capacity() > 0,
@@ -238,7 +238,7 @@ fn a_witness_publishes_no_knowledge() {
     let masks = known.masks.slices().map(<[u64]>::to_vec);
     let mut scratch = NarrowingScratch::default();
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
@@ -756,7 +756,7 @@ fn representation_ineligibility_has_no_work_or_storage() {
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(0);
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
@@ -819,11 +819,11 @@ fn scratch_is_accounted_and_contains_no_sibling_authority() {
         let result = close(
             &theory,
             &index,
-            &mut Region::all_open(4),
+            &mut PartialInterpretation::new(4),
             &mut index.knowledge(),
             &mut scratch,
         );
-        assert_eq!(result.0 == Narrowing::Refuted, target == 12);
+        assert_eq!(result.0 == Narrowing::Inconsistent, target == 12);
         assert!(scratch.common.possible_sums.capacity() > 0);
         let before = scratch.retained_bytes();
         let capacity = scratch.common.possible_sums.capacity();
@@ -872,11 +872,11 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
     assert_ne!(expected, [] as [usize; 0]);
     for code in 0..27 {
         let mut remainder = code;
-        let mut region = Region::all_open(3);
+        let mut region = PartialInterpretation::new(3);
         for atom in 0..3 {
             match remainder % 3 {
-                1 => assert!(region.hold(atom)),
-                2 => assert!(region.cut(atom)),
+                1 => assert!(region.assign(atom, true)),
+                2 => assert!(region.assign(atom, false)),
                 _ => {}
             }
             remainder /= 3;
@@ -887,7 +887,7 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
             .filter(|&mask| {
                 (0..3).all(|atom| {
                     region
-                        .decision(atom)
+                        .value(atom)
                         .is_none_or(|value| value == (mask & (1 << atom) != 0))
                 })
             })
@@ -901,10 +901,10 @@ fn repeated_and_correlated_conditions_preserve_every_model() {
         )
         .0;
         for mask in compatible {
-            assert_ne!(outcome, Narrowing::Refuted);
+            assert_ne!(outcome, Narrowing::Inconsistent);
             assert!((0..3).all(|atom| {
                 region
-                    .decision(atom)
+                    .value(atom)
                     .is_none_or(|value| value == (mask & (1 << atom) != 0))
             }));
         }
@@ -1039,7 +1039,7 @@ fn logged_possible_sum_hook_retains_both_interval_reasons() {
         log
     };
     {
-        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought, _> {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets, _> {
             known: known.borrow(),
             lists: &mut scratch.common,
             learning: &mut scratch.learning,

@@ -3,8 +3,8 @@
 use crate::constraint_refutation::tests::injection::{
     Source as InjectedSource, Worker as InjectedWorker,
 };
+use crate::refinement_operator::Pass;
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::Pass;
 use zetesis_themelios::ProgramSite;
 
 use std::collections::BTreeSet;
@@ -15,13 +15,14 @@ use std::sync::{Arc, Mutex};
 use crate::{
     BatchError, Cancellation, Incomplete, Limits, RegionFeasibility, SearchLimits, StableModels,
 };
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_ferraris::{Node, Theory};
 use zetesis_theory_support::theories::theory;
 
 use super::support::{ROUTES, Route, batch, choices, residual, stable_models};
 
-type Callback = fn(&Region, Pass, &Cancellation) -> Result<ConstraintConsequence, Incomplete>;
+type Callback =
+    fn(&PartialInterpretation, Pass, &Cancellation) -> Result<ConstraintConsequence, Incomplete>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Observation {
@@ -81,7 +82,7 @@ impl InjectedWorker for Worker<'_> {
     fn check(
         &mut self,
         subject: &Theory,
-        _: &Region,
+        _: &PartialInterpretation,
         cancellation: &Cancellation,
     ) -> Result<RegionFeasibility, Incomplete> {
         assert!(subject.same_instance(&self.0.subject));
@@ -93,7 +94,7 @@ impl InjectedWorker for Worker<'_> {
     fn consequence(
         &mut self,
         subject: &Theory,
-        region: &Region,
+        region: &PartialInterpretation,
         cancellation: &Cancellation,
         pass: Pass,
     ) -> Result<ConstraintConsequence, Incomplete> {
@@ -101,9 +102,7 @@ impl InjectedWorker for Worker<'_> {
         cancellation.poll()?;
         self.0.observations.lock().unwrap().push(Observation {
             pass,
-            decisions: (0..region.len())
-                .map(|atom| region.decision(atom))
-                .collect(),
+            decisions: (0..region.len()).map(|atom| region.value(atom)).collect(),
         });
         (self.0.callback)(region, pass, cancellation)
     }
@@ -146,12 +145,12 @@ fn limited(route: Route, subject: &Theory, max_work: u64) -> StableModels {
 }
 
 fn require_first(
-    region: &Region,
+    region: &PartialInterpretation,
     _: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
     cancellation.poll()?;
-    Ok(match region.decision(0) {
+    Ok(match region.value(0) {
         None => ConstraintConsequence::Hold {
             atom: 0,
             site: ProgramSite::program(),
@@ -164,23 +163,23 @@ fn require_first(
 }
 
 fn cascade(
-    region: &Region,
+    region: &PartialInterpretation,
     _: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
     cancellation.poll()?;
     // The external original constraints are :- not a. and :- b,c.
     Ok(
-        if region.is_cut(0) || (region.is_held(1) && region.is_held(2)) {
+        if region.is_false(0) || (region.is_true(1) && region.is_true(2)) {
             ConstraintConsequence::Refuted {
                 site: ProgramSite::program(),
             }
-        } else if region.is_open(0) {
+        } else if region.is_undefined(0) {
             ConstraintConsequence::Hold {
                 atom: 0,
                 site: ProgramSite::program(),
             }
-        } else if region.is_held(1) && region.is_open(2) {
+        } else if region.is_true(1) && region.is_undefined(2) {
             ConstraintConsequence::Cut {
                 atom: 2,
                 site: ProgramSite::program(),
@@ -347,7 +346,7 @@ fn source_consequences_never_enter_frozen_queries() {
 }
 
 fn out_of_range(
-    _: &Region,
+    _: &PartialInterpretation,
     _: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -381,7 +380,7 @@ fn out_of_range_consequences_are_typed_failures() {
 }
 
 fn stale_hold(
-    _: &Region,
+    _: &PartialInterpretation,
     _: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -393,7 +392,7 @@ fn stale_hold(
 }
 
 fn stale_cut(
-    _: &Region,
+    _: &PartialInterpretation,
     pass: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -442,7 +441,7 @@ fn decided_consequences_are_typed_failures() {
 }
 
 fn cancelled_force(
-    _: &Region,
+    _: &PartialInterpretation,
     _: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -476,7 +475,7 @@ fn cancellation_refuses_a_returned_consequence() {
 }
 
 fn failed_continuation(
-    _: &Region,
+    _: &PartialInterpretation,
     pass: Pass,
     _: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -516,7 +515,7 @@ fn failed_continuation_retains_the_applied_prefix() {
 }
 
 fn refuted_continuation(
-    _: &Region,
+    _: &PartialInterpretation,
     pass: Pass,
     cancellation: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {
@@ -553,7 +552,7 @@ fn refuted_continuation_preserves_the_attempt_receipt() {
 }
 
 fn refused_pass(
-    _: &Region,
+    _: &PartialInterpretation,
     _: Pass,
     _: &Cancellation,
 ) -> Result<ConstraintConsequence, Incomplete> {

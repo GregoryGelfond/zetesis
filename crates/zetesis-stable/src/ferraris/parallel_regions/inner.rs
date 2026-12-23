@@ -52,7 +52,7 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 
-use zetesis_algebra::{region::Entry, walk::Walk};
+use zetesis_algebra::{partial_interpretation::Pending, search::Search};
 use zetesis_ferraris::{FrozenPreparation, Interpretation};
 
 use super::{
@@ -170,12 +170,12 @@ impl QueryCell {
 
 /// A region of a published query, with its knowledge and the query's cell.
 pub(super) struct InnerEntry {
-    entry: Entry<CountermodelKnowledge>,
+    entry: Pending<CountermodelKnowledge>,
     cell: Arc<QueryCell>,
 }
 
 impl InnerEntry {
-    fn new(entry: Entry<CountermodelKnowledge>, cell: &Arc<QueryCell>) -> Self {
+    fn new(entry: Pending<CountermodelKnowledge>, cell: &Arc<QueryCell>) -> Self {
         Self {
             entry,
             cell: Arc::clone(cell),
@@ -242,7 +242,7 @@ impl InnerDeques {
         &self,
         index: usize,
         cell: &Arc<QueryCell>,
-        traversal: &mut Walk<CountermodelKnowledge>,
+        traversal: &mut Search<CountermodelKnowledge>,
         termination: &Termination,
         reserve: impl FnOnce(&mut VecDeque<InnerEntry>, usize) -> Result<(), Incomplete>,
     ) -> Result<(), Incomplete> {
@@ -400,7 +400,7 @@ impl Publication for WalkPublication<'_, '_> {
         truth: &[bool],
         candidate: &Interpretation,
         preparation: &mut InnerPreparation,
-        traversal: &mut Walk<CountermodelKnowledge>,
+        traversal: &mut Search<CountermodelKnowledge>,
     ) -> Option<()> {
         let pending = traversal.pending();
         // A cell counting no region would never be decided.

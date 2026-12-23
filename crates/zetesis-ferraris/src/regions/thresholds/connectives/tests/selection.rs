@@ -83,10 +83,10 @@ fn compact(knowledge: &mut Knowledge) -> &mut Known<u16> {
 /// Delaying just this bridge closes the same fixed all-open region with its
 /// explicitly required subset of row bounds. The test then invokes the actual
 /// bridge kernel and drains its pending events, rather than inventing sums.
-fn delayed(theory: &Theory, index: &Narrower) -> (Region, Knowledge) {
+fn delayed(theory: &Theory, index: &Narrower) -> (PartialInterpretation, Knowledge) {
     let mut without = index.clone();
     without.thresholds.connectives = None;
-    let mut region = Region::all_open(theory.atom_count());
+    let mut region = PartialInterpretation::new(theory.atom_count());
     let mut known = without.knowledge();
     let result = close(
         theory,
@@ -95,8 +95,8 @@ fn delayed(theory: &Theory, index: &Narrower) -> (Region, Knowledge) {
         &mut known,
         &mut NarrowingScratch::default(),
     );
-    assert_ne!(result.0, Narrowing::Refuted);
-    assert!((0..theory.atom_count()).all(|atom| region.is_open(atom)));
+    assert_ne!(result.0, Narrowing::Inconsistent);
+    assert!((0..theory.atom_count()).all(|atom| region.is_undefined(atom)));
     (region, known)
 }
 
@@ -148,7 +148,7 @@ fn selected_rows_preserve_order_and_closed_knowledge() {
             let mut scratch = warmed(&index, chain);
             let bytes = scratch.common.witnesses.retained_bytes();
             let mut work = Meter::local(u64::MAX);
-            let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                 hooks: crate::regions::reason_hooks::NoLog,
                 known: compact(&mut actual).borrow(),
                 lists: &mut scratch.common,
@@ -186,7 +186,7 @@ fn selected_rows_preserve_order_and_closed_knowledge() {
                 &mut expected,
                 &mut NarrowingScratch::default(),
             );
-            assert_ne!(result.0, Narrowing::Refuted);
+            assert_ne!(result.0, Narrowing::Inconsistent);
             assert_eq!(expected_region, region);
             assert_closed(compact(&mut actual), compact(&mut expected));
         }
@@ -214,7 +214,7 @@ fn opposite_bounds_survive_selection_until_refuted() {
             state.lower = 4;
         }
         let mut scratch = warmed(&index, chain);
-        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact(&mut known).borrow(),
             lists: &mut scratch.common,
@@ -262,7 +262,7 @@ fn interrupted_selection_retries_without_partial_ids() {
         scratch: &mut NarrowingScratch,
         work: &mut Meter<'_, Q>,
     ) -> Result<Step, Stop> {
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: compact(knowledge).borrow(),
             lists: &mut scratch.common,

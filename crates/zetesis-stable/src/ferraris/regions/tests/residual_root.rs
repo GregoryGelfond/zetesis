@@ -4,7 +4,7 @@ use super::*;
 fn from_root(
     theory: &Theory,
     present: &[usize],
-    root: Region,
+    root: PartialInterpretation,
     decisions: u64,
     trace: Option<(&mut depth::QueryDepth, Option<&mut depth::DepthWorkspace>)>,
 ) -> (Result<Option<Interpretation>, Incomplete>, Statistics) {
@@ -51,8 +51,8 @@ fn a_residual_singleton_is_narrowed_before_leaf_validation() {
         ],
         vec![5],
     );
-    let mut empty = Region::all_open(1);
-    assert!(empty.cut(0));
+    let mut empty = PartialInterpretation::new(1);
+    assert!(empty.assign(0, false));
     let (check, trace) = from_root(&theory, &[0], empty, u64::MAX, None);
     assert!(matches!(check, Ok(None)));
     assert_eq!(trace.reduct.regions.regions, 1);
@@ -68,8 +68,8 @@ fn a_countermodel_in_a_residual_singleton_is_validated() {
         vec![Node::atom(0), Node::implies(0, 0)],
         vec![1],
     );
-    let mut empty = Region::all_open(1);
-    assert!(empty.cut(0));
+    let mut empty = PartialInterpretation::new(1);
+    assert!(empty.assign(0, false));
     let (check, trace) = from_root(&theory, &[0], empty, u64::MAX, None);
     let Ok(Some(witness)) = check else {
         panic!("the empty subset satisfies the candidate's frozen reduct");
@@ -83,7 +83,7 @@ fn a_countermodel_in_a_residual_singleton_is_validated() {
 #[test]
 fn the_validated_witness_ends_its_depth_prefix() {
     let theory = zetesis_theory_support::theories::theory(2, vec![], vec![]);
-    let root = Region::all_open(2);
+    let root = PartialInterpretation::new(2);
     let reference = from_root(&theory, &[0, 1], root.clone(), u64::MAX, None);
     let mut trace = depth::QueryDepth::default();
     let mut worker = depth::DepthWorkspace::new(2, u128::MAX).unwrap();
@@ -116,7 +116,7 @@ fn the_validated_witness_ends_its_depth_prefix() {
 #[test]
 fn decision_refusal_retains_the_actual_visit_prefix() {
     let theory = zetesis_theory_support::theories::theory(2, vec![], vec![]);
-    let root = Region::all_open(2);
+    let root = PartialInterpretation::new(2);
     let reference = from_root(&theory, &[0, 1], root.clone(), 0, None);
     let mut trace = depth::QueryDepth::default();
     let mut worker = depth::DepthWorkspace::new(2, u128::MAX).unwrap();
@@ -152,8 +152,8 @@ fn a_disjunctive_body_does_not_establish_a_particular_head_in_a_residual() {
         Node::implies(13, guard),
     ]);
     let theory = zetesis_theory_support::theories::theory(7, nodes, vec![condition, 9, 10, 12, 14]);
-    let mut root = Region::all_open(7);
-    assert!(root.cut(guard));
+    let mut root = PartialInterpretation::new(7);
+    assert!(root.assign(guard, false));
     let (check, _) = from_root(
         &theory,
         &[condition, first, second, third, left, right, guard],
@@ -182,8 +182,8 @@ fn a_masked_antecedent_cannot_activate_a_disjunction_in_a_residual() {
         Node::implies(right_head, guard),
     ]);
     let theory = zetesis_theory_support::theories::theory(6, nodes, vec![9, 10, 11]);
-    let mut root = Region::all_open(6);
-    assert!(root.cut(first) && root.cut(second) && root.cut(guard));
+    let mut root = PartialInterpretation::new(6);
+    assert!(root.assign(first, false) && root.assign(second, false) && root.assign(guard, false));
     let (check, _) = from_root(
         &theory,
         &[first, other_body, left_head, right_head, guard],
@@ -215,8 +215,8 @@ fn an_open_body_does_not_establish_a_particular_binary_head_in_a_residual() {
         Node::implies(16, guard),
     ]);
     let theory = zetesis_theory_support::theories::theory(8, nodes, vec![8, 9, 10, 12, 13, 15, 17]);
-    let mut root = Region::all_open(8);
-    assert!(root.cut(guard));
+    let mut root = PartialInterpretation::new(8);
+    assert!(root.assign(guard, false));
     let (check, _) = from_root(
         &theory,
         &[
@@ -236,7 +236,13 @@ fn an_open_body_does_not_establish_a_particular_binary_head_in_a_residual() {
 #[test]
 fn a_decided_candidate_root_skips_inner_preparation() {
     let theory = positive();
-    let (check, statistics) = from_root(&theory, &[0, 1], Region::all_open(2), u64::MAX, None);
+    let (check, statistics) = from_root(
+        &theory,
+        &[0, 1],
+        PartialInterpretation::new(2),
+        u64::MAX,
+        None,
+    );
     assert!(matches!(check, Ok(None)));
     assert_eq!(statistics.reduct.regions.regions, 1);
     assert_eq!(statistics.reduct.regions.leaves, 1);
@@ -255,8 +261,8 @@ fn a_decided_countermodel_skips_inner_preparation() {
         vec![Node::atom(0), Node::implies(0, 0)],
         vec![1],
     );
-    let mut root = Region::all_open(1);
-    assert!(root.cut(0));
+    let mut root = PartialInterpretation::new(1);
+    assert!(root.assign(0, false));
     let (check, statistics) = from_root(&theory, &[0], root, u64::MAX, None);
     let witness = check.unwrap().expect("the empty subset is a countermodel");
     assert!(witness.theory().same_instance(&theory));
@@ -286,7 +292,10 @@ fn a_served_decided_root_skips_inner_preparation() {
         .unwrap();
     assert!(evaluated.is_model());
     let (_, narrower) = index.subject(&theory).unwrap();
-    let mut entry = Entry::new(Region::all_open(2), CountermodelKnowledge::fresh(narrower));
+    let mut entry = Pending::new(
+        PartialInterpretation::new(2),
+        CountermodelKnowledge::fresh(narrower),
+    );
     let mut statistics = Statistics::default();
     let mut query_budget = budget(&cancellation, u64::MAX);
     let mut preparation = InnerPreparation::Pending;

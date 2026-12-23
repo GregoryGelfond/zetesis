@@ -7,7 +7,7 @@ use zetesis_algebra::Cancellation;
 use zetesis_core::Value;
 use zetesis_ferraris::{
     AggregateErrorKind, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch, NodeView,
-    OriginalSubject, Region, RegionLimits, models, models_reduct,
+    OriginalSubject, PartialInterpretation, RegionLimits, models, models_reduct,
 };
 
 fn with_family<T>(
@@ -185,7 +185,7 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
             !matches!(theory.view().node(index).unwrap(), NodeView::Or(row) if row.len() > 2)
         }));
         let narrower = Narrower::new(theory);
-        let mut region = Region::all_open(theory.atom_count());
+        let mut region = PartialInterpretation::new(theory.atom_count());
         let outcome = narrower
             .narrow_known(
                 OriginalSubject::new(theory, None),
@@ -197,14 +197,14 @@ fn shared_extrema_preserve_nonempty_unit_consequences() {
             )
             .result
             .unwrap();
-        assert_ne!(outcome, Narrowing::Refuted);
+        assert_ne!(outcome, Narrowing::Inconsistent);
         for (index, atom) in admitted.atoms.atoms().iter().enumerate() {
             let expected = match atom.predicate().name() {
                 "a" => true,
                 "b" => false,
                 other => panic!("unexpected atom {other}"),
             };
-            assert_eq!(region.decision(index), Some(expected), "{source}");
+            assert_eq!(region.value(index), Some(expected), "{source}");
         }
     }
 }

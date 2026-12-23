@@ -192,6 +192,109 @@ been counted. Under the default branch order, with no atom preference and a
 narrowing that defers no region, the leaves come in increasing binary order,
 atom 0 the low bit.
 
+### The search takes the names of record
+
+Decided by Gregory Gelfond in
+[ruling 0020](../rulings/0020-names-levels-and-the-literature.md), confirmed on
+2026-12-19; the [table of names](names.md) gives each name's source and state.
+
+The algebra's names for the object of the search become words of the theory.
+Only names change, except that `Visit`, an enum of one variant, becomes a
+struct. No answer, statistic, printed label or JSON key changes. `Debug` output
+gives the new names, with the same field names: those of
+`PartialInterpretation`, `Pending`, `Search` and `Candidate`, and of the
+variants of `Step`, `Narrowing` and `RefinementOutcome`, wherever a value holds
+one, and the type path that `zetesis_ferraris::Knowledge` prints for its
+marker, such as `zetesis_algebra::family::AnswerSets`. Replace each old name by
+the new one.
+
+#### `region::Region` is `partial_interpretation::PartialInterpretation`
+
+- The module `zetesis_algebra::region` is `zetesis_algebra::partial_interpretation`;
+  `Entry` (now `Pending`, below) and `Narrowing` move with it.
+- `Region` is `PartialInterpretation`, and `zetesis_ferraris` re-exports it as
+  `PartialInterpretation` in place of `Region`. Every signature and field of the
+  0.9.0 surface that names the type names the new one: the 18 items of
+  `zetesis-ferraris` that take, return or hold a `Region` (among them
+  `ClosedQuery::region`, `Narrower::narrow_known` and
+  `RootPreparation::take_seeded_root`), `StableModels::begin_regional_pass` of
+  `zetesis-stable`, and `ConstraintChecker::check_region` and
+  `consequence_region` of `zetesis-themelios`.
+- The constructors `all_open(n)`, `try_all_open` and `try_all_open_with` are
+  `new(n)`, `try_new` and `try_new_with`.
+- The assertions `hold(a)` and `cut(a)` are `assign(a, true)` and
+  `assign(a, false)`. The result is the same: `false`, with nothing changed,
+  when the atom has the opposite value or is out of range.
+- The queries `decision`, `is_held`, `is_cut` and `is_open` are `value`,
+  `is_true`, `is_false` and `is_undefined`.
+- `split(a)` is `choose(a)`: it gives the same two refinements, the atom
+  false and then true, and panics as before unless the atom is undefined.
+
+The other methods keep their 0.9.0 names (`len`, `is_empty`, `highest_open`,
+`held`, `open`, `decided`, `mask_words`, `open_word`, `open_in`,
+`decided_since`, `snapshot_decided`, `decision_words`, `retained_bytes`): their
+new names are proposed, open, or decided for a later change.
+
+#### `walk::Walk` is `search::Search`
+
+- The module `zetesis_algebra::walk` is `zetesis_algebra::search`; `Step`,
+  `inspect`, `RegionStatistics`, `Visit` and the module `frontier` move with it,
+  so `walk::frontier::Frontier` is `search::frontier::Frontier`. The field
+  `RegionSearchStatistics::frontier` of `zetesis-stable` holds the same
+  `frontier::Statistics` at its new path, and `RegionFrontierStatistics` still
+  names it.
+- `Walk` is `Search`, with the same constructors and methods.
+
+#### `walk::Visit` is `search::Candidate`, a struct
+
+`Visit` had one variant, `Visit::Leaf(region, state)`. It is now the tuple
+struct `Candidate(region, state)`, with the same two fields and the same
+derived traits; its `Debug` output names `Candidate` in place of `Leaf`.
+Replace each pattern `Visit::Leaf(region, state)` by
+`Candidate(region, state)`. The section on `Counting` binds a visit with
+`let Visit::Leaf(region, state) = visit;`; that binding is now
+`let Candidate(region, state) = candidate;`.
+
+#### `SubjectStep` is `RefinementOutcome`
+
+- `region::SubjectStep` is `partial_interpretation::RefinementOutcome`: it
+  moves with its module and takes its new name. Its variants `Unchanged`,
+  `Changed` and `Refuted` are `Unchanged`, `Refined` and `Inconsistent`, in
+  that order; `narrowing` keeps its name and its result for each.
+- The field `ArithmeticAttempt::result` of `zetesis-ferraris` is a
+  `Result<RefinementOutcome, E>`.
+
+#### `Entry` is `Pending`
+
+- `region::Entry<S>` is `partial_interpretation::Pending<S>`: a partial
+  interpretation that the search produced and has not yet processed, with the
+  same fields, methods and trait implementations, `frontier::Payload` among
+  them. The methods of `Search` that take or return one (`next`,
+  `next_with_copy`, `surrender`, `with_entry`, `with_narrowed_root`) and
+  `search::inspect` name the new type.
+
+#### The variants of `Step`
+
+- `search::Step::Refuted`, `Step::Leaf` and `Step::Split(a)` are
+  `Step::Inconsistent`, `Step::Total` and `Step::Choose(a)`. `inspect` returns
+  them in the same cases; the type keeps its name.
+
+#### `Narrowing::Refuted` is `Narrowing::Inconsistent`
+
+- The variant `Refuted` of `partial_interpretation::Narrowing`, which
+  `zetesis_ferraris` re-exports, is `Inconsistent`, and
+  `RefinementOutcome::narrowing` gives it for `RefinementOutcome::Inconsistent`.
+  `Narrowing` and its variant `Fixed` keep their names.
+
+#### `Class` is `Family`, with its two markers
+
+- The sealed trait `zetesis_algebra::Class` and its markers
+  `AnswerSetsSought` and `Countermodels` are `Family`, `AnswerSets` and
+  `Counterexamples`, and their module `zetesis_algebra::class` is
+  `zetesis_algebra::family`. `zetesis_ferraris::Knowledge` has the bound
+  `Family` and the default `AnswerSets`, and `Narrower::frozen_knowledge`
+  gives `Knowledge<Counterexamples>`. `LearningClass` keeps its name.
+
 ### Additive
 
 - `zetesis_themelios::ConstantBindings` (`parse` under a source's

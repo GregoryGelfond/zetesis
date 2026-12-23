@@ -19,7 +19,7 @@ use super::{
     PreparationStatus, RootPreparation, Storage,
 };
 use crate::regions::adjacency::{Adjacency, Construction};
-use crate::{Narrowing, Region, Theory};
+use crate::{Narrowing, PartialInterpretation, Theory};
 use storage::{IndexConstruction, contains};
 
 /// Exact original-root image preparation observations. No per-entry activity is included.

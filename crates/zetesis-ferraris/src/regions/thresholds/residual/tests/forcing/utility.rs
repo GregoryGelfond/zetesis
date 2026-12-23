@@ -13,7 +13,7 @@ fn coprime_complements_need_no_suffix_storage() {
     let before = known.thresholds[0];
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(8);
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut scratch.common,
@@ -47,7 +47,7 @@ fn a_partial_gcd_witness_avoids_the_unread_tail() {
     let mut scratch = NarrowingScratch::default();
     let mut work = Meter::local(8);
     assert!(matches!(
-        NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,
@@ -68,7 +68,7 @@ fn a_partial_gcd_witness_avoids_the_unread_tail() {
 fn a_large_complement_gcd_retains_productive_forcing() {
     let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 10)], [17, 18]);
     let index = Narrower::new(&theory);
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     let mut scratch = NarrowingScratch::default();
     assert_ne!(
         close(
@@ -79,10 +79,10 @@ fn a_large_complement_gcd_retains_productive_forcing() {
             &mut scratch
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!(region.is_held(0) && region.is_held(1));
-    assert!(region.is_open(2) && region.is_open(3));
+    assert!(region.is_true(0) && region.is_true(1));
+    assert!(region.is_undefined(2) && region.is_undefined(3));
     assert!(scratch.common.residual_suffix.capacity() >= 5);
 }
 
@@ -93,8 +93,8 @@ fn decided_coefficients_supply_neither_utility_witness() {
         let target = 16 + i128::from(held);
         let theory = interval(4, &[(0, 1), (1, 6), (2, 10), (3, 15)], [target, target + 1]);
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(4);
-        assert!(if held { region.hold(0) } else { region.cut(0) });
+        let mut region = PartialInterpretation::new(4);
+        assert!(region.assign(0, held));
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(
@@ -105,9 +105,9 @@ fn decided_coefficients_supply_neither_utility_witness() {
                 &mut scratch
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
-        assert!(region.is_held(1) && region.is_held(2) && region.is_cut(3));
+        assert!(region.is_true(1) && region.is_true(2) && region.is_false(3));
         assert!(scratch.common.residual_suffix.capacity() >= 5);
 
         // A decided odd coefficient cannot reduce the open even complement's
@@ -119,8 +119,8 @@ fn decided_coefficients_supply_neither_utility_witness() {
             [target, target + 1],
         );
         let index = Narrower::new(&theory);
-        let mut region = Region::all_open(5);
-        assert!(if held { region.hold(1) } else { region.cut(1) });
+        let mut region = PartialInterpretation::new(5);
+        assert!(region.assign(1, held));
         let mut scratch = NarrowingScratch::default();
         assert_ne!(
             close(
@@ -131,10 +131,10 @@ fn decided_coefficients_supply_neither_utility_witness() {
                 &mut scratch
             )
             .0,
-            Narrowing::Refuted
+            Narrowing::Inconsistent
         );
-        assert!(region.is_held(0) && region.is_held(2));
-        assert!(region.is_open(3) && region.is_open(4));
+        assert!(region.is_true(0) && region.is_true(2));
+        assert!(region.is_undefined(3) && region.is_undefined(4));
         assert!(scratch.common.residual_suffix.capacity() >= 6);
     }
 }
@@ -152,7 +152,7 @@ fn interrupted_utility_checks_publish_no_state() {
             };
             let before = known.thresholds[0];
             let mut scratch = NarrowingScratch::default();
-            let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+            let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
                 hooks: crate::regions::reason_hooks::NoLog,
                 known: known.borrow(),
                 lists: &mut scratch.common,

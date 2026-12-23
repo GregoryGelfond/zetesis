@@ -1,7 +1,7 @@
 //! Decoded reasons survive the separate exact-completion boundary.
 
 use super::{Failure, FormulaResidualStatistics, decoded_verdict};
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 use zetesis_stable::{BatchVerdict, Incomplete};
 use zetesis_wgpu::{FormulaVerdict, ResidualReason};
 
@@ -25,7 +25,7 @@ fn decoded_verdicts_count_only_their_residual_reason() {
         assert!(matches!(
             decoded_verdict(
                 &mut counts,
-                FormulaVerdict::Residual(reason, Region::all_open(1))
+                FormulaVerdict::Residual(reason, PartialInterpretation::new(1))
             )
             .unwrap_or_else(|_| panic!("counter unexpectedly refused")),
             (BatchVerdict::Residual, Some(_))
@@ -57,7 +57,7 @@ fn residual_counter_overflow_preserves_its_receipt() {
         assert!(matches!(
             decoded_verdict(
                 &mut counts,
-                FormulaVerdict::Residual(reason, Region::all_open(1))
+                FormulaVerdict::Residual(reason, PartialInterpretation::new(1))
             ),
             Err(Failure::Search(Incomplete::CounterOverflow))
         ));
@@ -97,7 +97,7 @@ fn decoded_reasons_survive_exact_completion_refusal() {
     let mut counts = FormulaResidualStatistics::default();
     let (provisional, root) = decoded_verdict(
         &mut counts,
-        FormulaVerdict::Residual(ResidualReason::RoundLimit, Region::all_open(1)),
+        FormulaVerdict::Residual(ResidualReason::RoundLimit, PartialInterpretation::new(1)),
     )
     .unwrap_or_else(|_| panic!("decoded reason fits"));
     let begin = models.begin_regional_pass(
@@ -222,7 +222,7 @@ fn compare_regional_slate(
             FormulaVerdict::Residual(reason, root) => {
                 assert_eq!(reason, expected_reason);
                 if candidate.contains(0) {
-                    assert_eq!(root.decision(0), narrowed.then_some(false));
+                    assert_eq!(root.value(0), narrowed.then_some(false));
                 }
                 tags.push(BatchVerdict::Residual);
                 roots.push((slot, root));

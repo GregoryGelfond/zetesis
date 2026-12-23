@@ -1,6 +1,6 @@
 //! Fault injection at the production worker accounting and failure boundaries.
 use super::*;
-use zetesis_algebra::region::Narrowing;
+use zetesis_algebra::partial_interpretation::Narrowing;
 
 /// Test-only observation of actual joined candidate workers.
 pub(super) fn record_candidate_worker(report: &WorkerReport) {
@@ -71,8 +71,8 @@ fn shared_narrowing_never_executes_an_unleased_read() {
         statistics: SearchStatistics::default(),
     };
     let narrower = Narrower::new(&theory);
-    let mut entry = Entry::new(
-        Region::all_open(theory.atom_count()),
+    let mut entry = Pending::new(
+        PartialInterpretation::new(theory.atom_count()),
         CandidateKnowledge::default(),
     );
     let mut counts = RegionCounts::default();

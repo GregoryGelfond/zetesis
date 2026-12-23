@@ -7,7 +7,8 @@ use zetesis_algebra::Cancellation;
 use zetesis_ferraris::{
     AdmissionLimits, AggregateComparison, AggregateElement, AggregateFamilyLimits, AggregateGuard,
     FormulaNodes, FormulaParts, Interpretation, Limits, Narrower, Narrowing, NarrowingScratch,
-    Node, NodeView, OriginalSubject, Region, RegionLimits, Theory, append_aggregate_family, models,
+    Node, NodeView, OriginalSubject, PartialInterpretation, RegionLimits, Theory,
+    append_aggregate_family, models,
 };
 
 #[derive(Clone, Copy)]
@@ -90,7 +91,7 @@ pub(super) fn run() {
     ] {
         let theory = theory(representation, &control);
         let narrower = Narrower::new(&theory);
-        let mut region = Region::all_open(4);
+        let mut region = PartialInterpretation::new(4);
         let attempt = narrower.narrow_known(
             OriginalSubject::new(&theory, None),
             &mut region,
@@ -111,9 +112,9 @@ pub(super) fn run() {
             assert_eq!(is_model, expected, "{} mask={mask}", representation.label());
             if is_model {
                 model_count += 1;
-                assert_ne!(outcome, Narrowing::Refuted);
+                assert_ne!(outcome, Narrowing::Inconsistent);
                 for atom in 0..4 {
-                    if let Some(value) = region.decision(atom) {
+                    if let Some(value) = region.value(atom) {
                         assert_eq!(value, mask & (1 << atom) != 0);
                     }
                 }
@@ -123,7 +124,7 @@ pub(super) fn run() {
             "boundary_probe representation={} outcome={outcome:?} decisions={:?} \
              preferred={:?} propagation={statistics:?} checked_models={model_count}",
             representation.label(),
-            (0..4).map(|atom| region.decision(atom)).collect::<Vec<_>>(),
+            (0..4).map(|atom| region.value(atom)).collect::<Vec<_>>(),
             attempt.preferred.or_else(|| region.highest_open()),
         );
     }

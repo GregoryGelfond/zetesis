@@ -1,7 +1,7 @@
 mod promotion_tests;
 mod storage_tests;
 
-use zetesis_algebra::{Cancellation, Countermodels, Failure, Meter, Stop};
+use zetesis_algebra::{Cancellation, Counterexamples, Failure, Meter, Stop};
 
 use super::super::budget::Budget;
 use super::super::source::{MAX_SUPPORT, Support};
@@ -14,8 +14,8 @@ use super::{
 use crate::test_support::{Allowance, constructed_theory, push};
 use crate::{
     EvaluationLimits, EvaluationWorkspace, FrozenSubject, Interpretation, Knowledge, Narrower,
-    Narrowing, NarrowingScratch, NodeView, Producers, Region, RegionLimits, Theory, Threshold,
-    producers,
+    Narrowing, NarrowingScratch, NodeView, PartialInterpretation, Producers, RegionLimits, Theory,
+    Threshold, producers,
 };
 
 /// The saturation shape of the quantified fixtures over `n` universal
@@ -178,10 +178,10 @@ impl Saturation {
     }
 
     /// The query root: every atom of the candidate open, every other cut.
-    fn query_root(&self) -> Region {
-        let mut root = Region::all_open(self.theory.atom_count());
+    fn query_root(&self) -> PartialInterpretation {
+        let mut root = PartialInterpretation::new(self.theory.atom_count());
         for atom in (0..self.theory.atom_count()).filter(|&atom| !self.candidate.contains(atom)) {
-            root.cut(atom);
+            root.assign(atom, false);
         }
         root
     }
@@ -208,7 +208,7 @@ impl Saturation {
     }
 
     /// The query root closed by the frozen narrowing, with its knowledge.
-    fn closed(&self) -> (Narrower, Region, Knowledge<Countermodels>) {
+    fn closed(&self) -> (Narrower, PartialInterpretation, Knowledge<Counterexamples>) {
         let narrower = Narrower::new(&self.theory);
         let mut root = self.query_root();
         let mut knowledge = narrower.frozen_knowledge();
@@ -227,7 +227,7 @@ impl Saturation {
             &mut meter,
         );
         assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-        assert!(root.is_held(self.current));
+        assert!(root.is_true(self.current));
         (narrower, root, knowledge)
     }
 
@@ -306,9 +306,9 @@ impl Saturation {
     ) -> FrozenPreparationAttempt<Failure<Stop>> {
         let producers = self.producers();
         let narrower = Narrower::new(&self.theory);
-        let mut root = Region::all_open(self.theory.atom_count());
+        let mut root = PartialInterpretation::new(self.theory.atom_count());
         for atom in (0..self.theory.atom_count()).filter(|&atom| !candidate.contains(atom)) {
-            root.cut(atom);
+            root.assign(atom, false);
         }
         let mut knowledge = narrower.frozen_knowledge();
         let mut scratch = NarrowingScratch::default();
@@ -869,7 +869,7 @@ fn a_nested_conjunction_body_is_read_through() {
         .unwrap()
         .producers
         .unwrap();
-    let root = Region::all_open(theory.atom_count());
+    let root = PartialInterpretation::new(theory.atom_count());
     let mut quota = Allowance {
         remaining: u64::MAX,
         failure: Stop::WorkLimit,
@@ -956,7 +956,7 @@ fn an_unreadable_definition_decided_at_the_root_contributes_nothing() {
     // The query root closed by the frozen reading decides the fact-defined
     // atoms and leaves the guard open.
     let narrower = Narrower::new(&theory);
-    let mut root = Region::all_open(theory.atom_count());
+    let mut root = PartialInterpretation::new(theory.atom_count());
     let mut knowledge = narrower.frozen_knowledge();
     let mut quota = Allowance {
         remaining: u64::MAX,
@@ -973,10 +973,7 @@ fn an_unreadable_definition_decided_at_the_root_contributes_nothing() {
         &mut meter,
     );
     assert_eq!(attempt.result.unwrap(), Narrowing::Fixed { changed: true });
-    assert_eq!(
-        (root.decision(index), root.decision(valid)),
-        (Some(true), None)
-    );
+    assert_eq!((root.value(index), root.value(valid)), (Some(true), None));
     let mut budget = Budget::new(&mut meter, u64::MAX, usize::MAX, &cancellation);
     let proposals = propose(
         &theory,
@@ -1003,7 +1000,7 @@ fn an_unreadable_definition_decided_at_the_root_contributes_nothing() {
 /// residual root a walk or a device handed over.
 fn prepared_from(
     fixture: &Saturation,
-    decide: impl FnOnce(&mut Region),
+    decide: impl FnOnce(&mut PartialInterpretation),
 ) -> FrozenPreparationAttempt<Failure<Stop>> {
     let producers = fixture.producers();
     let (narrower, mut root, mut knowledge) = fixture.closed();
@@ -1025,7 +1022,7 @@ fn prepared_from(
             &mut meter,
         )
     };
-    assert_ne!(closed.result.unwrap(), Narrowing::Refuted);
+    assert_ne!(closed.result.unwrap(), Narrowing::Inconsistent);
     let query = ClosedQuery {
         narrower: &narrower,
         producers: Some(&producers),
@@ -1045,7 +1042,7 @@ fn a_guard_cut_at_the_root_needs_no_probe() {
     // unit probe and nothing is cut again.
     let fixture = Saturation::build(3, &gate(0, 1, 2), &[]);
     let valid = fixture.valid;
-    let attempt = prepared_from(&fixture, |root| assert!(root.cut(valid)));
+    let attempt = prepared_from(&fixture, |root| assert!(root.assign(valid, false)));
     let preparation = attempt.result.unwrap().unwrap();
     assert_eq!(attempt.statistics.guards, 1);
     assert_eq!(attempt.statistics.probes, 4);
@@ -1069,7 +1066,7 @@ fn a_preparation_with_nothing_to_install_is_not_prepared() {
     clauses.remove(3);
     let fixture = Saturation::build(3, &clauses, &[]);
     let valid = fixture.valid;
-    let attempt = prepared_from(&fixture, |root| assert!(root.cut(valid)));
+    let attempt = prepared_from(&fixture, |root| assert!(root.assign(valid, false)));
     assert!(attempt.result.unwrap().is_none());
     assert_eq!(
         (
@@ -1146,7 +1143,7 @@ fn the_rows_decide_consistency_under_the_regions_decisions() {
     clauses.extend(gate(0, 1, 3));
     let fixture = Saturation::build(4, &clauses, &[]);
     let valid = fixture.valid;
-    let attempt = prepared_from(&fixture, |root| assert!(root.cut(valid)));
+    let attempt = prepared_from(&fixture, |root| assert!(root.assign(valid, false)));
     let preparation = attempt.result.unwrap().unwrap();
     let system = preparation.parity().expect("rows");
     let (_, closed, _) = fixture.closed();
@@ -1162,13 +1159,9 @@ fn the_rows_decide_consistency_under_the_regions_decisions() {
         (vec![(0, true), (1, true), (2, false), (3, false)], true),
     ] {
         let mut region = closed.clone();
-        assert!(region.cut(valid));
+        assert!(region.assign(valid, false));
         for &(atom, held) in &decisions {
-            assert!(if held {
-                region.hold(atom)
-            } else {
-                region.cut(atom)
-            });
+            assert!(region.assign(atom, held));
         }
         assert_eq!(
             system.consistent_in_reserved(&region, &mut meter).unwrap(),

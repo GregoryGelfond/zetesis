@@ -3,7 +3,7 @@ use std::mem::size_of;
 use super::{Counters, Knowledge, Known, KnownMut, Width};
 
 /// The compact-width closure state the test theories' knowledge uses.
-fn compact<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &Known<u16> {
+fn compact<C: zetesis_algebra::Family>(knowledge: &Knowledge<C>) -> &Known<u16> {
     match &knowledge.width {
         Width::Compact16(known) => known,
         Width::Compact32(_) | Width::Native(_) => panic!("the test theories use compact counters"),
@@ -11,7 +11,7 @@ fn compact<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &Known<u16> {
 }
 
 /// The compact view for an ordinary narrowing or a fixture's mask writes.
-fn compact_mut<C: zetesis_algebra::Class>(
+fn compact_mut<C: zetesis_algebra::Family>(
     knowledge: &mut Knowledge<C>,
 ) -> KnownMut<'_, u16, super::reason_hooks::NoLog> {
     compact_known(knowledge).borrow()
@@ -19,7 +19,7 @@ fn compact_mut<C: zetesis_algebra::Class>(
 
 /// The owned compact record, whose counts a fixture writes directly; a
 /// narrowing's borrowed view reads them only through its hooks.
-fn compact_known<C: zetesis_algebra::Class>(knowledge: &mut Knowledge<C>) -> &mut Known<u16> {
+fn compact_known<C: zetesis_algebra::Family>(knowledge: &mut Knowledge<C>) -> &mut Known<u16> {
     match &mut knowledge.width {
         Width::Compact16(known) => known,
         Width::Compact32(_) | Width::Native(_) => panic!("the test theories use compact counters"),
@@ -240,7 +240,7 @@ fn compact_adjacency_uses_less_retained_storage() {
 #[test]
 fn retained_bytes_counts_all_masks() {
     // 130 atoms give three-word atom masks, and two chains one witness word.
-    let knowledge = Knowledge::<zetesis_algebra::AnswerSetsSought> {
+    let knowledge = Knowledge::<zetesis_algebra::AnswerSets> {
         class: std::marker::PhantomData,
         width: Width::Compact16(Known::empty(5, 2, Counters::zeros(130))),
     };
@@ -258,7 +258,7 @@ fn retained_bytes_counts_all_masks() {
 fn propagated_decisions_are_seen(frozen: bool) {
     use crate::{
         AdmissionLimits, EvaluationLimits, EvaluationWorkspace, Interpretation, Narrower, Node,
-        Region, Theory,
+        PartialInterpretation, Theory,
     };
     use zetesis_algebra::Cancellation;
 
@@ -281,14 +281,14 @@ fn propagated_decisions_are_seen(frozen: bool) {
         .unwrap();
     assert!(evaluation.is_model());
     let narrower = Narrower::new(&theory);
-    let mut region = Region::all_open(130);
+    let mut region = PartialInterpretation::new(130);
     if frozen {
         for atom in (0..130).filter(|atom| !candidate_atoms.contains(atom)) {
-            assert!(region.cut(atom));
+            assert!(region.assign(atom, false));
         }
     }
-    assert!(region.hold(0));
-    assert!(region.cut(128));
+    assert!(region.assign(0, true));
+    assert!(region.assign(128, false));
     let expected = if frozen {
         [u64::MAX, u64::MAX, 3]
     } else {
@@ -314,12 +314,12 @@ fn propagated_decisions_are_seen(frozen: bool) {
 fn propagated_with_context<C: super::ReadingClass>(
     context: super::Context<'_, C>,
     narrower: &crate::Narrower,
-    mut region: crate::Region,
+    mut region: crate::PartialInterpretation,
     expected: [u64; 3],
 ) {
     let mut knowledge = narrower.class_knowledge::<C>();
     let mut scratch = crate::NarrowingScratch::default();
-    let mut close = |region: &mut crate::Region, knowledge: &mut Knowledge<C>| {
+    let mut close = |region: &mut crate::PartialInterpretation, knowledge: &mut Knowledge<C>| {
         narrow_context(
             narrower,
             context,
@@ -336,7 +336,7 @@ fn propagated_with_context<C: super::ReadingClass>(
         close(&mut region, &mut knowledge),
         crate::Narrowing::Fixed { changed: false }
     );
-    let (mut child, _) = region.split(63);
+    let (mut child, _) = region.choose(63);
     assert_eq!(
         close(&mut child, &mut knowledge),
         crate::Narrowing::Fixed { changed: true }
@@ -367,12 +367,12 @@ pub(in crate::regions) fn shortening(written: u32, now: u32) -> u64 {
 
 /// The region over four atoms that `code` spells in base three, one digit per
 /// atom from the least significant: open, cut or held.
-pub(super) fn partial_region(mut code: usize) -> crate::Region {
-    let mut region = crate::Region::all_open(4);
+pub(super) fn partial_region(mut code: usize) -> crate::PartialInterpretation {
+    let mut region = crate::PartialInterpretation::new(4);
     for atom in 0..4 {
         match code % 3 {
-            1 => assert!(region.cut(atom)),
-            2 => assert!(region.hold(atom)),
+            1 => assert!(region.assign(atom, false)),
+            2 => assert!(region.assign(atom, true)),
             _ => {}
         }
         code /= 3;
@@ -384,7 +384,7 @@ pub(super) fn partial_region(mut code: usize) -> crate::Region {
 fn narrow_context<C: super::ReadingClass>(
     index: &super::Narrower,
     context: super::Context<'_, C>,
-    region: &mut crate::Region,
+    region: &mut crate::PartialInterpretation,
     knowledge: &mut Knowledge<C>,
     scratch: &mut crate::NarrowingScratch,
     limits: crate::RegionLimits,

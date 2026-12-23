@@ -38,7 +38,7 @@ fn an_irrelevant_false_node_keeps_completed_foundation() {
     assert!(!scratch.common.founded.may_affect_body(4));
     let bytes = scratch.common.founded.retained_bytes();
     let mut child = parent.clone();
-    child.hold(2);
+    child.assign(2, true);
     let mut knowledge = inherited.clone();
     let before = scratch.common.founded.passes;
     let (result, _) = program.close(&mut child, &mut knowledge, &mut scratch);
@@ -55,7 +55,7 @@ fn an_irrelevant_false_node_keeps_completed_foundation() {
     assert_eq!(scratch.common.founded.retained_bytes(), bytes);
 
     let mut reference = parent;
-    reference.hold(2);
+    reference.assign(2, true);
     let mut reference_known = inherited;
     invalidate(&mut reference_known);
     let (reference_result, _) = program.close(&mut reference, &mut reference_known, &mut scratch);
@@ -70,9 +70,9 @@ fn false_output_atoms_keep_completed_foundation() {
     let (mut child, mut knowledge, mut scratch) = program.closed();
     assert!(!scratch.common.founded.may_affect_body(2));
     let before = scratch.common.founded.passes;
-    child.cut(2);
+    child.assign(2, false);
     program.close(&mut child, &mut knowledge, &mut scratch);
-    assert!(child.is_cut(2));
+    assert!(child.is_false(2));
     assert_eq!(scratch.common.founded.passes, before);
     assert!(completed(&knowledge));
 }
@@ -87,11 +87,11 @@ fn blocked_body_nodes_remain_inputs_across_siblings() {
         // invalidation rather than a retained row cutting the cycle first.
         scratch.learning.explanations = crate::regions::ledger::Ledger::default();
         let mut child = parent.clone();
-        child.hold(2);
+        child.assign(2, true);
         let mut knowledge = inherited.clone();
         let before = scratch.common.founded.passes;
         let (_, counts) = program.close(&mut child, &mut knowledge, &mut scratch);
-        assert!(child.is_cut(0) && child.is_cut(1));
+        assert!(child.is_false(0) && child.is_false(1));
         assert_eq!(counts.support_explanations.matched, 0);
         assert_eq!(counts.support_explanations.cut, 0);
         assert_eq!(scratch.common.founded.passes, before + 2);
@@ -107,7 +107,7 @@ fn unprepared_workers_invalidate_even_outside_nodes() {
     let (mut child, mut knowledge, _) = program.closed();
     let mut scratch = NarrowingScratch::default();
     assert!(scratch.common.founded.may_affect_body(4));
-    child.hold(2);
+    child.assign(2, true);
     program.close(&mut child, &mut knowledge, &mut scratch);
     assert_eq!(
         scratch.common.founded.passes, 1,
@@ -124,10 +124,10 @@ fn foreign_outside_nodes_cannot_hide_changed_bodies() {
     assert!(!scratch.common.founded.may_affect_body(4));
     let program = Program::new(negative_seed());
     let (mut child, mut knowledge, _) = program.closed();
-    child.hold(2);
+    child.assign(2, true);
     let before = scratch.common.founded.passes;
     program.close(&mut child, &mut knowledge, &mut scratch);
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert_eq!(scratch.common.founded.passes, before + 2);
     assert!(completed(&knowledge));
 }
@@ -154,9 +154,9 @@ fn interrupted_projection_has_no_outside_authority() {
     assert!(matches!(scratch.common.founded.states[4], State::Outside));
     assert!(scratch.common.founded.owner.is_none());
     assert!(scratch.common.founded.may_affect_body(4));
-    child.hold(2);
+    child.assign(2, true);
     program.close(&mut child, &mut knowledge, &mut scratch);
-    assert!(child.is_cut(0) && child.is_cut(1));
+    assert!(child.is_false(0) && child.is_false(1));
     assert!(completed(&knowledge));
 }
 
@@ -183,7 +183,7 @@ fn stopped_irrelevant_events_keep_retry_authority_local() {
     let program = Program::new(independent_choice());
     let (parent, inherited, mut scratch) = program.closed();
     let mut expected = parent.clone();
-    expected.hold(2);
+    expected.assign(2, true);
     let mut expected_known = inherited.clone();
     let (expected_result, statistics) =
         program.close(&mut expected, &mut expected_known, &mut scratch);
@@ -193,7 +193,7 @@ fn stopped_irrelevant_events_keep_retry_authority_local() {
         for ceiling in 0..statistics.work {
             let (_, _, mut scratch) = program.closed();
             let mut child = parent.clone();
-            child.hold(2);
+            child.assign(2, true);
             let mut partial = inherited.clone();
             let attempt = program.attempt(
                 &mut child,
@@ -209,7 +209,7 @@ fn stopped_irrelevant_events_keep_retry_authority_local() {
             assert_eq!(scratch.common.founded.passes, 1);
             // Discard failed knowledge, preserving only the successful parent.
             let mut retry = parent.clone();
-            retry.hold(2);
+            retry.assign(2, true);
             partial.clone_from(&inherited);
             let (actual, _) = program.close(&mut retry, &mut partial, &mut scratch);
             assert_eq!(actual, expected_result);

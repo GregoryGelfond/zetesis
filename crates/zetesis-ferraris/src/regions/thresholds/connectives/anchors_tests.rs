@@ -470,7 +470,7 @@ fn an_unanchored_chain_skips_connective_discovery() {
             .prepare_thresholds(index.thresholds.rows.len())
             .unwrap();
         let mut work = Meter::local(u64::MAX);
-        let step = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+        let step = NarrowingState::<_, zetesis_algebra::AnswerSets> {
             hooks: crate::regions::reason_hooks::NoLog,
             known: known.borrow(),
             lists: &mut scratch.common,

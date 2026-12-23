@@ -2,8 +2,8 @@
 
 use super::super::uniform::BoundSide;
 use super::{
-    Budget, BudgetError, Narrowing, Quota, Region, RootImageStatistics, RootPreparation, Stop,
-    Storage, Theory, kernel, pairs, storage,
+    Budget, BudgetError, Narrowing, PartialInterpretation, Quota, RootImageStatistics,
+    RootPreparation, Stop, Storage, Theory, kernel, pairs, storage,
 };
 use zetesis_algebra::reduction::{All, Reduction};
 
@@ -52,7 +52,7 @@ pub(super) fn run<Q: Quota + ?Sized>(
     statistics.completed_rounds = counts.rounds;
     statistics.applied_cuts = counts.cuts;
     let narrowed = narrowed?;
-    statistics.root_refuted = narrowed == Narrowing::Refuted;
+    statistics.root_refuted = narrowed == Narrowing::Inconsistent;
     storage.release(groups)?;
     let start = budget.work();
     let released = pairs::release(pairs, &mut storage, budget);
@@ -110,7 +110,7 @@ fn select<'a, Q: Quota + ?Sized>(
 
 fn publish<Q: Quota + ?Sized>(
     prepared: &mut RootPreparation,
-    region: Region,
+    region: PartialInterpretation,
     narrowed: Narrowing,
     storage: &mut Storage,
     budget: &mut Budget<'_, '_, Q>,
@@ -122,13 +122,13 @@ fn publish<Q: Quota + ?Sized>(
             budget.charge(6)?;
             let old = prepared.seeded_root.replace(region);
             let old_payload = old.as_ref().map_or(0, |root| {
-                root.retained_bytes() - size_of::<Region>() as u128
+                root.retained_bytes() - size_of::<PartialInterpretation>() as u128
             });
             drop(old);
-            storage.release_record(old_payload + size_of::<Region>() as u128)?;
+            storage.release_record(old_payload + size_of::<PartialInterpretation>() as u128)?;
         }
-        Narrowing::Fixed { changed: false } | Narrowing::Refuted => {
-            if narrowed == Narrowing::Refuted {
+        Narrowing::Fixed { changed: false } | Narrowing::Inconsistent => {
+            if narrowed == Narrowing::Inconsistent {
                 budget.charge(1)?;
                 prepared.image_refuted = true;
             }

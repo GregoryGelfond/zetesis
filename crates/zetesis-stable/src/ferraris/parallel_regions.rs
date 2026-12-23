@@ -80,8 +80,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use zetesis_algebra::Meter;
-use zetesis_algebra::region::Region;
-use zetesis_algebra::walk;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
+use zetesis_algebra::search;
 use zetesis_ferraris::{
     BoundLearningStatistics, ConflictLearningStatistics, Interpretation, LearningOccupancy,
     Narrower, NarrowingScratch, SupportExplanationStatistics, Theory,
@@ -90,7 +90,7 @@ use zetesis_ferraris::{
 use super::certified::{self, Certification};
 use super::conditions::{Bound, CandidateKnowledge, Conditions};
 use super::original_index::IndexedTheory;
-use super::region_frontier::{Entry, RegionFrontier, reserve_regions};
+use super::region_frontier::{Pending, RegionFrontier, reserve_regions};
 use super::regions::arithmetic_counts::ArithmeticCounts;
 use super::regions::{
     Queried, QueryDivisionStatistics, RegionCounts, RegionSearchStatistics, RegionWalkEngagement,
@@ -660,10 +660,10 @@ impl Shared {
     fn publish_split(
         &self,
         index: usize,
-        pending: &mut Option<Entry>,
+        pending: &mut Option<Pending>,
         atom: usize,
         cut_knowledge: CandidateKnowledge,
-        reserve: impl FnOnce(&mut std::collections::VecDeque<Entry>, usize) -> Result<(), Incomplete>,
+        reserve: impl FnOnce(&mut std::collections::VecDeque<Pending>, usize) -> Result<(), Incomplete>,
     ) -> Result<(), Incomplete> {
         let parent = pending.take().expect("publication has a pending parent");
         match self.frontier.publish_split_shedding(
@@ -958,7 +958,7 @@ impl ParallelRegions {
         } = opened;
         let root = root.ok_or(Incomplete::InvalidWitness)?;
         let (sender, receiver) = sync_channel(workers.get() * CHANNEL_SLACK);
-        let root = Entry::new(root, CandidateKnowledge::default());
+        let root = Pending::new(root, CandidateKnowledge::default());
         let frontier = RegionFrontier::new(workers.get(), root)?;
         let inner = InnerDeques::new(workers.get())?;
         // The positive checks run on the calling thread with the coordinator's
@@ -1979,7 +1979,7 @@ fn merge_receipts(
 fn advance<'a>(
     shared: &'a Shared,
     original: &IndexedTheory,
-    (entry, index): (Entry, usize),
+    (entry, index): (Pending, usize),
     workspaces: &mut Workspaces<'a>,
     budget: &mut Budget<'a, WorkLease<'a>>,
     (report, reported): (&mut WorkerReport, &mut SearchPhaseTimings),
@@ -2042,7 +2042,12 @@ fn worker(
             .inner
             .take_local(index)
             .map(|entry| Work::Published(entry, Taken::Own))
-            .or_else(|| shared.frontier.take_local(index).map(Work::Region));
+            .or_else(|| {
+                shared
+                    .frontier
+                    .take_local(index)
+                    .map(Work::PartialInterpretation)
+            });
         if local.is_none() {
             quota.settle();
         }
@@ -2056,7 +2061,7 @@ fn worker(
             statistics: search,
         };
         let model = match work {
-            Work::Region(entry) => advance(
+            Work::PartialInterpretation(entry) => advance(
                 shared,
                 original,
                 (entry, index),
@@ -2172,10 +2177,12 @@ fn publish_counts(shared: &Shared, before: &RegionCounts, after: &RegionCounts) 
         .add_learning_occupancy(&before.learning_occupancy, &after.learning_occupancy);
 }
 
-/// What a worker takes: a region of the candidate tree, or a region of a
-/// published query, from its own deque or a peer's.
+/// What a worker takes, from its own deque or a peer's.
 enum Work {
-    Region(Entry),
+    /// A pending partial interpretation of the candidate search.
+    PartialInterpretation(Pending),
+    /// A pending partial interpretation of a published query, one candidate's
+    /// counterexample search, and where it was taken from.
     Published(InnerEntry, Taken),
 }
 
@@ -2201,7 +2208,12 @@ fn find_work(shared: &Shared, index: usize, idle_wait: Duration) -> Option<Work>
                 .inner
                 .steal(index)
                 .map(|entry| Work::Published(entry, Taken::Stolen))
-                .or_else(|| shared.frontier.steal(index).map(Work::Region))
+                .or_else(|| {
+                    shared
+                        .frontier
+                        .steal(index)
+                        .map(Work::PartialInterpretation)
+                })
         },
         |error| shared.stop(error),
     )
@@ -2280,7 +2292,7 @@ impl Workspaces<'_> {
 fn step<'a>(
     shared: &'a Shared,
     original: &IndexedTheory,
-    (mut entry, index): (Entry, usize),
+    (mut entry, index): (Pending, usize),
     workspaces: &mut Workspaces<'a>,
     budget: &mut Budget<'a, WorkLease<'a>>,
     report: &mut WorkerReport,
@@ -2348,14 +2360,14 @@ fn step<'a>(
     let Some(entry) = requeue_deferred(shared, index, entry, narrowing)? else {
         return Ok(Stepped::Split);
     };
-    let atom = match walk::inspect(&entry, narrowing) {
-        walk::Step::Refuted => {
+    let atom = match search::inspect(&entry, narrowing) {
+        search::Step::Inconsistent => {
             report.regions.refuted += 1;
             Live::add(&shared.live.refuted, 1);
             workspaces.retired_knowledge = Some(entry.state);
             return Ok(Stepped::Resolved(None));
         }
-        walk::Step::Leaf => {
+        search::Step::Total => {
             report.regions.leaves += 1;
             Live::add(&shared.live.leaves, 1);
             return leaf(
@@ -2368,7 +2380,7 @@ fn step<'a>(
                 WalkPublication::new(shared, index, timing),
             );
         }
-        walk::Step::Split(atom) => atom,
+        search::Step::Choose(atom) => atom,
     };
     budget.decide()?;
     let cut_knowledge =
@@ -2399,11 +2411,11 @@ fn step<'a>(
 fn requeue_deferred(
     shared: &Shared,
     index: usize,
-    mut entry: Entry,
-    narrowing: zetesis_algebra::region::Narrowing,
-) -> Result<Option<Entry>, Incomplete> {
+    mut entry: Pending,
+    narrowing: zetesis_algebra::partial_interpretation::Narrowing,
+) -> Result<Option<Pending>, Incomplete> {
     if !entry.take_deferred()
-        || narrowing == zetesis_algebra::region::Narrowing::Refuted
+        || narrowing == zetesis_algebra::partial_interpretation::Narrowing::Inconsistent
         || shared.frontier.queue(index).is_empty()
     {
         return Ok(Some(entry));
@@ -2426,7 +2438,7 @@ fn requeue_deferred(
 fn leaf<'a>(
     shared: &Shared,
     original: &IndexedTheory,
-    region: &Region,
+    region: &PartialInterpretation,
     budget: &mut Budget<'a, WorkLease<'a>>,
     (membership, workspace): (&mut crate::reduct::State, &mut certified::Workspace),
     report: &mut WorkerReport,

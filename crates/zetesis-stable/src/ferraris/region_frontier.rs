@@ -6,9 +6,9 @@
 
 use std::collections::VecDeque;
 
-use zetesis_algebra::walk::frontier::{Frontier, Payload, reserve_entries};
+use zetesis_algebra::search::frontier::{Frontier, Payload, reserve_entries};
 
-pub(super) use zetesis_algebra::walk::frontier::{Attempt, Busy, Termination};
+pub(super) use zetesis_algebra::search::frontier::{Attempt, Busy, Termination};
 
 use super::conditions::CandidateKnowledge;
 use crate::Incomplete;
@@ -17,7 +17,7 @@ use crate::Incomplete;
 mod tests;
 
 /// A candidate interval and its lineage, using the shared entry policy.
-pub(super) type Entry = zetesis_algebra::region::Entry<CandidateKnowledge>;
+pub(super) type Pending = zetesis_algebra::partial_interpretation::Pending<CandidateKnowledge>;
 
 impl Payload for CandidateKnowledge {
     fn allocated_bytes(&self) -> u128 {
@@ -32,16 +32,16 @@ impl Payload for CandidateKnowledge {
 pub(super) const KEPT_KNOWLEDGE: usize = 64;
 
 /// Shed one pending entry's knowledge.
-pub(super) fn shed(entry: &mut Entry) {
+pub(super) fn shed(entry: &mut Pending) {
     entry.state.shed();
 }
 
 /// The sole frontier protocol specialized to candidate state and solver errors.
-pub(super) type RegionFrontier = Frontier<Entry, Incomplete>;
+pub(super) type RegionFrontier = Frontier<Pending, Incomplete>;
 
 /// Preserve the caller's typed allocation refusal at the shared reservation.
 pub(super) fn reserve_regions(
-    queue: &mut VecDeque<Entry>,
+    queue: &mut VecDeque<Pending>,
     additional: usize,
 ) -> Result<(), Incomplete> {
     reserve_entries(queue, additional)

@@ -1,12 +1,13 @@
 //! Original degree breaks ties after joint propagation of candidate restrictions.
 
 use super::super::{
-    CandidateKnowledge, CandidateReading, Conditions, Narrower, Region, RegionCounts, narrow,
+    CandidateKnowledge, CandidateReading, Conditions, Narrower, PartialInterpretation,
+    RegionCounts, narrow,
 };
 use super::{budget, theory};
 use crate::ferraris::conditions::Bound;
 use crate::{Cancellation, Incomplete};
-use zetesis_algebra::region::Entry;
+use zetesis_algebra::partial_interpretation::Pending;
 use zetesis_ferraris::{
     ChoiceHeads, LearningLimits, Narrowing, NarrowingScratch, Node, OriginalSubject, RegionLimits,
     SmallPolicy, Theory,
@@ -74,7 +75,7 @@ fn closed(
     limit: u64,
 ) -> (
     Result<Narrowing, Incomplete>,
-    Entry<CandidateKnowledge>,
+    Pending<CandidateKnowledge>,
     RegionCounts,
     u64,
 ) {
@@ -90,7 +91,7 @@ fn closed_with(
     limit: u64,
 ) -> (
     Result<Narrowing, Incomplete>,
-    Entry<CandidateKnowledge>,
+    Pending<CandidateKnowledge>,
     RegionCounts,
     u64,
 ) {
@@ -98,7 +99,7 @@ fn closed_with(
     let cancellation = Cancellation::default();
     let mut budget = budget(&cancellation, limit);
     let mut counts = RegionCounts::default();
-    let mut entry = Entry::new(Region::all_open(3), CandidateKnowledge::default());
+    let mut entry = Pending::new(PartialInterpretation::new(3), CandidateKnowledge::default());
     let mut scratch = NarrowingScratch::default();
     // Preference accounting uses the measured policy independently of the
     // process environment; three open atoms are below its learned-search floor.
@@ -174,11 +175,11 @@ fn a_restriction_still_propagates_before_split_selection() {
     };
     let (result, entry, _, _) = closed(&conditions, u64::MAX);
     assert_eq!(result.unwrap(), Narrowing::Fixed { changed: true });
-    assert!(entry.region.is_held(1));
+    assert!(entry.region.is_true(1));
     assert!(
         entry
             .split_atom()
-            .is_some_and(|atom| entry.region.is_open(atom))
+            .is_some_and(|atom| entry.region.is_undefined(atom))
     );
 }
 
@@ -191,7 +192,7 @@ fn joint_closure_charges_one_composed_preference_scan() {
         let narrower = Narrower::new(subject);
         let attempt = narrower.narrow_known(
             OriginalSubject::new(subject, None),
-            &mut Region::all_open(3),
+            &mut PartialInterpretation::new(3),
             &mut narrower.knowledge(),
             &mut NarrowingScratch::default(),
             RegionLimits::default(),
@@ -392,7 +393,7 @@ fn active_restrictions_keep_primary_preference() {
     };
     let narrower = Narrower::new(&original);
     for (conditions, expected) in [(Conditions::default(), 1), (restriction, 0), (bound, 2)] {
-        let mut entry = Entry::new(Region::all_open(3), CandidateKnowledge::default());
+        let mut entry = Pending::new(PartialInterpretation::new(3), CandidateKnowledge::default());
         let mut allowance = budget(&cancellation, u64::MAX);
         let result = narrow(
             opened.parts.reading(&original, &narrower).unwrap(),
@@ -416,15 +417,11 @@ fn installed_split(
     decided: Option<(usize, bool)>,
     cancellation: &Cancellation,
 ) -> Option<usize> {
-    let mut region = Region::all_open(4);
+    let mut region = PartialInterpretation::new(4);
     if let Some((atom, held)) = decided {
-        assert!(if held {
-            region.hold(atom)
-        } else {
-            region.cut(atom)
-        });
+        assert!(region.assign(atom, held));
     }
-    let mut entry = Entry::new(region, CandidateKnowledge::default());
+    let mut entry = Pending::new(region, CandidateKnowledge::default());
     let result = narrow(
         reading,
         conditions,

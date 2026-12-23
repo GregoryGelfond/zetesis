@@ -1,7 +1,7 @@
 //! Original arithmetic snapshots have one lazy owner and one charged copy.
 
 use super::*;
-use zetesis_algebra::{Failure, Meter, Stop, region::SubjectStep};
+use zetesis_algebra::{Failure, Meter, Stop, partial_interpretation::RefinementOutcome};
 use zetesis_ferraris::{NarrowingScratch, PreparationLimits, RootPreparation};
 
 /// Exactly one of two atoms, expressed by its two original constraints.
@@ -39,7 +39,7 @@ fn prepared() -> (Theory, RootPreparation) {
 }
 
 fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     let mut scratch = NarrowingScratch::default();
     let cancellation = Cancellation::default();
     assert_eq!(
@@ -53,7 +53,7 @@ fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
     let system = prepared.cardinality().unwrap();
     assert_eq!(
@@ -66,7 +66,7 @@ fn initialize(prepared: &RootPreparation, knowledge: &mut CandidateKnowledge) {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Unchanged)
+        Ok(RefinementOutcome::Unchanged)
     );
 }
 
@@ -141,8 +141,8 @@ fn changing_a_bound_preserves_original_arithmetic_slots() {
             knowledge.cardinality.as_ref().unwrap().retained_bytes(),
         )
     );
-    let mut region = Region::all_open(2);
-    assert!(region.hold(0));
+    let mut region = PartialInterpretation::new(2);
+    assert!(region.assign(0, true));
     let attempt = prepared.parity().inspect_reserved(
         &mut region,
         knowledge.parity(prepared.parity()),
@@ -150,8 +150,8 @@ fn changing_a_bound_preserves_original_arithmetic_slots() {
         &Cancellation::default(),
         &mut Meter::local(u64::MAX),
     );
-    assert_eq!(attempt.result, Ok(SubjectStep::Changed));
-    assert!(region.is_cut(1));
+    assert_eq!(attempt.result, Ok(RefinementOutcome::Refined));
+    assert!(region.is_false(1));
 }
 
 #[test]
@@ -173,8 +173,8 @@ fn metered_copy_preserves_recycled_formula_storage() {
     assert_ne!(target.entries.as_ptr(), source.entries.as_ptr());
     assert_eq!(target.bound_generation, source.bound_generation);
     assert_eq!(target.allocated_bytes(), source.allocated_bytes());
-    let mut child = Region::all_open(2);
-    assert!(child.hold(0));
+    let mut child = PartialInterpretation::new(2);
+    assert!(child.assign(0, true));
     assert_eq!(
         prepared
             .parity()
@@ -186,10 +186,10 @@ fn metered_copy_preserves_recycled_formula_storage() {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
-    let mut sibling = Region::all_open(2);
-    assert!(sibling.cut(0));
+    let mut sibling = PartialInterpretation::new(2);
+    assert!(sibling.assign(0, false));
     assert_eq!(
         prepared
             .parity()
@@ -201,9 +201,9 @@ fn metered_copy_preserves_recycled_formula_storage() {
                 &mut Meter::local(u64::MAX),
             )
             .result,
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     );
-    assert!(child.is_cut(1) && sibling.is_held(1));
+    assert!(child.is_false(1) && sibling.is_true(1));
 }
 
 #[test]

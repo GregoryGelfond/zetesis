@@ -4,7 +4,7 @@ use crate::regions::{
     Context, Knowledge, Meter, Narrower, NarrowingScratch, NarrowingState, NarrowingStatistics,
     RegionLimits, Step, Width, bit,
 };
-use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, Region, Theory};
+use crate::{AdmissionLimits, FormulaNodes, FormulaParts, Node, PartialInterpretation, Theory};
 use zetesis_algebra::{Cancellation, Stop};
 
 use super::State;
@@ -38,19 +38,19 @@ fn decisions(mut code: usize, length: usize) -> Vec<Option<bool>> {
         .collect()
 }
 
-fn region(values: &[Option<bool>]) -> Region {
-    let mut region = Region::all_open(values.len());
+fn region(values: &[Option<bool>]) -> PartialInterpretation {
+    let mut region = PartialInterpretation::new(values.len());
     for (atom, value) in values.iter().enumerate() {
         match value {
-            Some(true) => assert!(region.hold(atom)),
-            Some(false) => assert!(region.cut(atom)),
+            Some(true) => assert!(region.assign(atom, true)),
+            Some(false) => assert!(region.assign(atom, false)),
             None => {}
         }
     }
     region
 }
 
-fn readings<C: zetesis_algebra::Class>(
+fn readings<C: zetesis_algebra::Family>(
     knowledge: &Knowledge<C>,
     nodes: usize,
 ) -> Vec<Option<bool>> {
@@ -75,7 +75,7 @@ fn readings<C: zetesis_algebra::Class>(
     }
 }
 
-fn states<C: zetesis_algebra::Class>(knowledge: &Knowledge<C>) -> &[State] {
+fn states<C: zetesis_algebra::Family>(knowledge: &Knowledge<C>) -> &[State] {
     match &knowledge.width {
         Width::Compact16(known) => &known.thresholds,
         Width::Compact32(known) => &known.thresholds,
@@ -285,7 +285,7 @@ fn counters_match_scalar_frozen_closure() {
 fn close(
     theory: &Theory,
     index: &Narrower,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     knowledge: &mut Knowledge,
     scratch: &mut NarrowingScratch,
     limit: u64,
@@ -339,7 +339,7 @@ fn copied_row_state_has_independent_branch_authority() {
     let theory = family(3, &[0, 0, 1, 2], &[2, 3, 1, 4], &[3, 5, 7]);
     let index = Narrower::new(&theory);
     let mut parent = index.knowledge();
-    let mut root = Region::all_open(3);
+    let mut root = PartialInterpretation::new(3);
     let mut scratch = NarrowingScratch::default();
     close(
         &theory,
@@ -507,8 +507,8 @@ fn copied_rows_preserve_arbitrary_frozen_children() {
             .map(|node| mask & (1 << node) != 0)
             .chain(bounds.iter().map(|&bound| sum >= bound))
             .collect();
-        let close = |region: &mut Region,
-                     knowledge: &mut Knowledge<zetesis_algebra::Countermodels>,
+        let close = |region: &mut PartialInterpretation,
+                     knowledge: &mut Knowledge<zetesis_algebra::Counterexamples>,
                      scratch: &mut NarrowingScratch| {
             index
                 .narrow_frozen_known(
@@ -524,7 +524,11 @@ fn copied_rows_preserve_arbitrary_frozen_children() {
         };
         let mut parent = index.frozen_knowledge();
         let mut scratch = NarrowingScratch::default();
-        close(&mut Region::all_open(3), &mut parent, &mut scratch);
+        close(
+            &mut PartialInterpretation::new(3),
+            &mut parent,
+            &mut scratch,
+        );
         let before = states(&parent).to_vec();
         let mut copied = parent.clone();
         for code in 0..27 {
@@ -578,7 +582,7 @@ fn zero_rows_keep_extreme_bounds_constant() {
     let index = Narrower::new(&theory);
     assert!(index.thresholds.incidences.is_empty());
     let mut knowledge = index.knowledge();
-    let mut region = Region::all_open(3);
+    let mut region = PartialInterpretation::new(3);
     close(
         &theory,
         &index,
@@ -588,7 +592,7 @@ fn zero_rows_keep_extreme_bounds_constant() {
         u64::MAX,
     )
     .unwrap();
-    assert!((0..3).all(|atom| region.is_open(atom)));
+    assert!((0..3).all(|atom| region.is_undefined(atom)));
     assert_eq!(
         readings(&knowledge, 7),
         [
@@ -640,7 +644,7 @@ fn frozen_false_guard_updates_its_parent_row() {
     // when J holds atom 0, so the outer root must obtain its weight from atom 1.
     let truth = [false, true, false, true];
     let mut knowledge = index.frozen_knowledge();
-    let mut region = Region::all_open(2);
+    let mut region = PartialInterpretation::new(2);
     index
         .narrow_frozen_known(
             crate::FrozenSubject::new(&theory, &truth),
@@ -652,8 +656,8 @@ fn frozen_false_guard_updates_its_parent_row() {
         )
         .result
         .unwrap();
-    assert!(region.is_open(0));
-    assert!(region.is_held(1));
+    assert!(region.is_undefined(0));
+    assert!(region.is_true(1));
     assert_eq!(
         (states(&knowledge)[1].known, states(&knowledge)[1].possible),
         (1, 1)

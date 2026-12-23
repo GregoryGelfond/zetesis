@@ -5,7 +5,7 @@ use crate::regions::{Known, Meter, NarrowingState, Step, bit};
 use crate::test_support::{SinglePermits, close};
 use crate::{
     AdmissionLimits, FormulaNodes, FormulaParts, Narrower, Narrowing, NarrowingScratch, Node,
-    NodeView, Region, Theory,
+    NodeView, PartialInterpretation, Theory,
 };
 use zetesis_algebra::Stop;
 
@@ -35,8 +35,8 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
     let index = Narrower::new(&theory);
     let mut without = index.clone();
     without.thresholds.capacity = None;
-    let mut initial = Region::all_open(8);
-    initial.hold(2);
+    let mut initial = PartialInterpretation::new(8);
+    initial.assign(2, true);
     let mut expected = initial.clone();
     assert_ne!(
         close(
@@ -47,9 +47,9 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!(expected.is_open(7));
+    assert!(expected.is_undefined(7));
     let mut actual = initial;
     assert_ne!(
         close(
@@ -60,13 +60,13 @@ fn disjunctive_antecedents_supply_necessary_aliases() {
             &mut NarrowingScratch::default(),
         )
         .0,
-        Narrowing::Refuted
+        Narrowing::Inconsistent
     );
-    assert!(actual.is_held(7));
+    assert!(actual.is_true(7));
     assert!(
         (0..7)
             .filter(|&atom| atom != 2)
-            .all(|atom| actual.is_open(atom))
+            .all(|atom| actual.is_undefined(atom))
     );
 }
 
@@ -103,7 +103,7 @@ fn pending_truth_waits_for_its_counted_event() {
     known.thresholds[0].upper = Some(3);
     let mut lists = NarrowingScratch::default();
     lists.common.prepare_thresholds(1).unwrap();
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut lists.common,
@@ -165,7 +165,7 @@ fn attempt<Q: zetesis_algebra::Quota<Error = Stop> + ?Sized>(
     known.thresholds[0].known = 1;
     known.thresholds[0].upper = Some(3);
     let mut lists = NarrowingScratch::default();
-    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSetsSought> {
+    let mut closure = NarrowingState::<_, zetesis_algebra::AnswerSets> {
         hooks: crate::regions::reason_hooks::NoLog,
         known: known.borrow(),
         lists: &mut lists.common,

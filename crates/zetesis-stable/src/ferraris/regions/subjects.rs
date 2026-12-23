@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use zetesis_algebra::{AnswerSetsSought, Countermodels, Failure, Meter};
+use zetesis_algebra::{AnswerSets, Counterexamples, Failure, Meter};
 use zetesis_ferraris::{
     ArithmeticAttempt, CardinalitySystem, FrozenPreparation, FrozenSubject, LearningOwner,
     Narrower, NarrowingScratch, OriginalSubject, ParitySystem, RootPreparation, Theory,
@@ -13,10 +13,12 @@ use super::arithmetic_counts::ArithmeticKind;
 use super::{BudgetQuota, CandidateReading, meter_failure};
 use crate::budget::{Budget, Quota};
 use crate::constraint_refutation::Check;
+use crate::refinement_operator::{
+    Pass, RefinementOperator, RefinementOutcome, SubjectAttempt, SubjectContext,
+};
 use crate::streamed_constraints::ConstraintConsequence;
-use crate::subject::{Pass, Subject, SubjectAttempt, SubjectContext, SubjectStep};
 use crate::{Cancellation, Incomplete, RegionCounts};
-use zetesis_algebra::region::Region;
+use zetesis_algebra::partial_interpretation::PartialInterpretation;
 
 /// Checked arithmetic for the original root. Candidate-region inspections
 /// have a separate cost and are disabled in the release configuration.
@@ -71,12 +73,12 @@ pub(super) enum CandidateSubject<'theory, 'check, 'factory, 'state> {
     },
 }
 
-impl Subject<AnswerSetsSought> for CandidateSubject<'_, '_, '_, '_> {
+impl RefinementOperator<AnswerSets> for CandidateSubject<'_, '_, '_, '_> {
     type Knowledge = CandidateKnowledge;
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Self::Knowledge,
         scratch: &mut NarrowingScratch,
         _pass: Pass,
@@ -250,7 +252,7 @@ pub(in crate::ferraris) fn copy_knowledge<Q: Quota>(
 fn streamed<Q: Quota>(
     theory: &Theory,
     check: &mut Check<'_, '_>,
-    region: &mut Region,
+    region: &mut PartialInterpretation,
     pass: &mut Pass,
     context: &mut SubjectContext<'_, '_, Q>,
 ) -> SubjectAttempt {
@@ -266,13 +268,13 @@ fn streamed<Q: Quota>(
     let (atom, held) = match consequence {
         ConstraintConsequence::NoConsequence => {
             return SubjectAttempt {
-                result: Ok(SubjectStep::Unchanged),
+                result: Ok(RefinementOutcome::Unchanged),
                 counts: RegionCounts::default(),
             };
         }
         ConstraintConsequence::Refuted { .. } => {
             return SubjectAttempt {
-                result: Ok(SubjectStep::Refuted),
+                result: Ok(RefinementOutcome::Inconsistent),
                 counts: RegionCounts::default(),
             };
         }
@@ -291,15 +293,11 @@ fn streamed<Q: Quota>(
         checked.add(delta)?;
         context.budget.cancellation.poll()?;
         context.budget.tick()?;
-        let applied = if held {
-            region.hold(atom)
-        } else {
-            region.cut(atom)
-        };
+        let applied = region.assign(atom, held);
         if !applied {
             return Err(Incomplete::InvalidRegionConsequence);
         }
-        Ok(SubjectStep::Changed)
+        Ok(RefinementOutcome::Refined)
     })();
     match result {
         Ok(step) => SubjectAttempt {
@@ -325,12 +323,12 @@ pub(super) enum CountermodelSubject<'a> {
     Cardinality(&'a CardinalitySystem),
 }
 
-impl Subject<Countermodels> for CountermodelSubject<'_> {
+impl RefinementOperator<Counterexamples> for CountermodelSubject<'_> {
     type Knowledge = CountermodelKnowledge;
 
     fn narrow<Q: Quota>(
         &mut self,
-        region: &mut Region,
+        region: &mut PartialInterpretation,
         knowledge: &mut Self::Knowledge,
         scratch: &mut NarrowingScratch,
         _pass: Pass,
