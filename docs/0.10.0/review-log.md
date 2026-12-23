@@ -1283,4 +1283,34 @@ Review counts for this branch: 368 caught, 3 slipped so far.
   not counted as a slip. A census of the concepts that zetesis and
   themelios both hold found it.
 
-Review counts for this branch: 381 caught, 3 slipped so far.
+## 38. Duplication in zetesis-core
+
+- Branch `perf/clingo6-lessons/wp-14-core-duplication`: an assignment
+  slot is read in one place, a store failure is translated in one
+  place, and a term key is named from its reader in one place. No
+  behaviour, failure value, work charge or public item changes.
+- An extra reading of `8a03b0f08`, before the review: 9 P3. Four were
+  fixed: tests of the slot reads beyond a frame of three slots
+  (`871fa5a98`), comments of the new helpers (`4ec907ebd`) and two
+  names (`2ac1d427c`, `e81989686`). The other five were remarks on code
+  that the branch does not change.
+- One review, of `e81989686`: no P1, no P2, 4 P3.
+  - P3, `owner_failure` and `catalog_failure` took words that name other
+    things in `zetesis_core::relation`. They are `in_owner_numbers` and
+    `in_store_numbers` (`bdbd8d189`).
+  - P3, the comments of the three translations gave two tests, and only
+    one decides. Each now gives that one: whether the step can refuse
+    bytes under the owner's ceiling (`bdbd8d189`).
+  - P3, the precondition of `TermKey::new` named the issuing store and so
+    excluded a writer over a closed catalog. It names the vocabulary
+    (`e6074926b`).
+  - P3, the message of `8a03b0f08` calls two lookups admissions. Not
+    changed: the commit stays as it is.
+- No second review: no finding was a P1. The 13 findings are counted as
+  caught.
+- Open, in code that the branch does not change: near the byte limit
+  `finish_facts_with` states a refused trim in store numbers, and can
+  refuse a finish that fits the owner's limit. It has a failing test
+  written down and goes on its own branch.
+
+Review counts for this branch: 394 caught, 3 slipped so far.
