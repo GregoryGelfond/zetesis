@@ -147,9 +147,22 @@ impl AtomAppender<'_> {
             }
             self.pending.shrink_to(target);
         }
+        self.trim_rows_with((locations.column, store), limits, &mut before)
+    }
+
+    /// Give back the store's room reserved at `start` for rows found rather
+    /// than published, `column` naming their column block, under the bound
+    /// an import takes: `limits` less the owner's bytes outside the store. A
+    /// refusal is stated in the owner's bytes.
+    fn trim_rows_with<E>(
+        &mut self,
+        (column, start): (usize, storage::RowsStart),
+        limits: Limits,
+        before: impl FnMut() -> Result<(), E>,
+    ) -> Result<(), Failure<E>> {
         let metadata = self.bound_store(limits, 0)?;
         self.store
-            .trim_atom_rows_with(locations.column, store, &mut before)
+            .trim_atom_rows_with(column, start, before)
             .map_err(|error| super::in_owner_numbers(error, metadata, limits))
     }
 
