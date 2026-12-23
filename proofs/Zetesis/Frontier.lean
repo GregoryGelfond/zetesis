@@ -142,7 +142,7 @@ theorem outputs_perm {frontier frontier' : List (Pending valid)}
 
 /-- Deferring a pending region, moving it to the far end of the frontier with
 no step, keeps the leaves the frontier holds, up to order: the walk's deferral
-(`Entry::defer` in `Search`, `requeue_oldest` in the work-stealing frontier)
+(`Pending::defer` in `Search`, `requeue_oldest` in the work-stealing frontier)
 changes which region a later step takes, never the family, and so composes with
 `Search.perm`. That a deferred region is returned to the frontier unchanged, or
 narrowed by a `narrowed` step first, is the Rust obligation.

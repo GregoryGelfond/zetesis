@@ -19,21 +19,21 @@ that hold for every instance.
 | --- | --- | --- |
 | `Region` | atoms every member holds (`lower`) and atoms a member may hold (`upper`); a consistent region is a partial interpretation, the implementation's `PartialInterpretation` (`PartialInterpretation.toRegion`) | an interval of interpretations; under `FormulaBounds.Inside`, the precision order, a poset, so a thin category |
 | `Family` | the interpretations a search enumerates: `AnswerSets` or `Counterexamples` | a set of interpretations |
-| `RefinementOperator` | a narrowing that only adds decisions, is `Monotone` and is sound for its class | a monotone inflationary map, a pointed endofunctor of the thin category |
+| `RefinementOperator` | a narrowing that only adds decisions, is `Monotone` and is sound for its family | a monotone inflationary map, a pointed endofunctor of the thin category |
 | `joint` | the least region inside a start that every refinement operator of a family leaves unchanged | a closure operator, so an idempotent monad on the thin category |
-| search | a class, refinement operators sound for it, a leaf decision (`LeafVerdict`) and a schedule; certified by `Search.CoverageTree`, stepped by `Frontier.Pending.Search` | a recursive coalgebra whose unfold is the covering tree |
+| search | a family, refinement operators sound for it, a leaf decision (`LeafVerdict`) and a schedule; certified by `Search.CoverageTree`, stepped by `Frontier.Pending.Search` | a recursive coalgebra whose unfold is the covering tree |
 | `Reduction` | `AxisFolds.Reduction`, folded over a search's accepted leaves, with a `FoldVerdict` when the search may stop | a commutative monoid; a fold is a monoid homomorphism |
 | meter | work charged as performed | a cost monoid; an implementation obligation, not stated here |
 
-A search narrows regions by its refinement operators and splits them. A decided
-region no refinement operator refutes is a **candidate**, and the search's leaf
-decision accepts it, refutes it or leaves it undecided. The definition of an
-answer set is a nested search. The
+A search narrows regions by its refinement operators and divides them by choosing
+an atom. A decided region no refinement operator refutes is a **candidate**, and
+the search's leaf decision accepts it, refutes it or leaves it undecided. The
+definition of an answer set is a nested search. The
 candidate search's candidates are classical models (`FormulaBounds.decided_leaf_models`),
-and its leaf decision is each candidate's countermodel search (`answerSetVerdict`);
-the countermodel search's leaf decision accepts every candidate but `M` itself
+and its leaf decision is each candidate's counterexample search (`answerSetVerdict`);
+the counterexample search's leaf decision accepts every candidate but `M` itself
 (`countermodelVerdict`), and the `any` reduction over its accepted leaves, whose
-absorbing element `true` stops at the first countermodel, is the verdict
+absorbing element `true` stops at the first counterexample, is the verdict
 (`inner_verdict`, `answerSetVerdict_accepts`, `answer_sets_nested`).
 
 The laws, by the numbering of the algebraic-core design:
@@ -57,8 +57,8 @@ The laws, by the numbering of the algebraic-core design:
   constraint propagation (Apt 1999). It needs the family fixed: across learned
   rows, a tightening bound, added restrictions or declined allowances, only the
   answer sets stay identical (L1, L2).
-- **L6, class discipline:** a refinement operator sound for a class is sound for every
-  narrower class (`RefinementOperator.sound_of_narrower`). The membership check is constructed
+- **L6, family discipline:** a refinement operator sound for a family is sound for every
+  narrower family (`RefinementOperator.sound_of_narrower`). The membership check is constructed
   from the theory and the candidate alone (`countermodelSubjects`), and its verdict
   depends on them alone (`countermodel_verdict_independent`).
 
@@ -73,16 +73,16 @@ with Kleene's strong three-valued connectives in both directions, and the
 frozen operator reads the Ferraris reduct under the candidate. The downward
 direction is constraint propagation, not an approximator of an
 immediate-consequence operator, and learned and algebraic rows are consequences
-of their class. So the joint fixed point is a sound closure relative to a class,
+of their family. So the joint fixed point is a sound closure relative to a family,
 not a fixpoint of approximation fixpoint theory.
 
 **Not proved here.** That the Rust narrower computes these refinement operators, that its
 joint loop applies each operator until none decides more, that its searches are
 `Frontier` searches, and that the meter charges the work performed are
 implementation obligations; `ReductRegions.masked_known_sound` already relates
-propagation under the frozen mask to the frozen operator's readings. The split is
-chosen from the knowledge after the fixed point, so the same region gives the same
-split only if the Rust closure equals the inductive closure `FormulaBounds.Known`.
+propagation under the frozen mask to the frozen operator's readings. The choice is
+made from the knowledge after the fixed point, so the same region gives the same
+choice only if the Rust closure equals the inductive closure `FormulaBounds.Known`.
 The support cut, the streamed constraints and the objective bound are not yet
 instances.
 
@@ -134,21 +134,21 @@ theorem narrow_to_inside {r r' : Region α} (inside : Inside r' r) :
     show Region.mk (Union r.lower lower') (Inter r.upper upper') = Region.mk lower' upper'
     rw [sameLower, sameUpper]
 
-/-! ## Classes -/
+/-! ## Families -/
 
 /-- A **family** of interpretations given by a property, by its name of record
-in ruling 0020: the interpretations a walk enumerates. -/
+in ruling 0020: the interpretations a search enumerates. -/
 abbrev Family (α : Type u) := Atoms α → Prop
 
 /-- **The answer sets**, by the name of record of ruling 0020: the stable models
 of `T` that satisfy the restrictions `R`, the objective bound among them.
-Candidate generation walks this class, and its subjects may use whatever holds in
-every member. -/
+Candidate generation searches this family, and its refinement operators may use
+whatever holds in every member. -/
 def AnswerSets (T R : Theory α) : Family α := fun z => Stable z T ∧ Models z R
 
 /-- **The counterexamples** of a candidate `M`, by the name of record of ruling
 0020: the proper subsets of `M` that model the frozen reduct of `T`. The
-membership check walks this class, and `M` is stable exactly when it is empty
+membership check searches this family, and `M` is stable exactly when it is empty
 (`ReductRegions.stable_iff_no_countermodel`). -/
 def Counterexamples (T : Theory α) (M : Atoms α) : Family α := ReductRegions.Counterexample M T
 
@@ -163,7 +163,7 @@ defines `Monotone`; this is the notion for regions under `Inside`. -/
 def Monotone (f : Region α → Region α) : Prop :=
   ∀ {r r' : Region α}, Inside r' r → Inside (f r') (f r)
 
-/-- A **refinement operator** for a class `C`, by its name of record in ruling 0020
+/-- A **refinement operator** for a family `C`, by its name of record in ruling 0020
 (older text says *subject*): a narrowing of regions that only adds decisions,
 is monotone in the precision order, and is sound for `C`: every member of `C` in a
 region is a member of its narrowing. A narrowing that refutes a region narrows it
@@ -178,32 +178,34 @@ structure RefinementOperator (C : Family α) where
   extensive : ∀ r, Inside (narrow r) r
   /-- A more precise region narrows to a more precise region. -/
   monotone : Monotone narrow
-  /-- No member of the class is lost. -/
+  /-- No member of the family is lost. -/
   sound : ∀ {r : Region α} {z : Atoms α}, r.Contains z → C z → (narrow r).Contains z
 
 namespace RefinementOperator
 
 variable {C D : Family α}
 
-/-- **L6, a narrower class.** A subject sound for `C` is sound for every class
-inside `C`: soundness can only be lost by widening the class. This generalizes
-`LearnedRegions.row_of_narrower_class` from rows to subjects. -/
+/-- **L6, a narrower family.** A refinement operator sound for `C` is sound for every
+family inside `C`: soundness can only be lost by widening the family. This generalizes
+`LearnedRegions.row_of_narrower_class` from rows to refinement operators. -/
 theorem sound_of_narrower (s : RefinementOperator C) (inclusion : ∀ z, D z → C z)
     {r : Region α} {z : Atoms α} (inside : r.Contains z) (member : D z) :
     (s.narrow r).Contains z :=
   s.sound inside (inclusion z member)
 
-/-- The same narrowing, as a subject of a narrower class (`sound_of_narrower`). -/
+/-- The same narrowing, as a refinement operator for a narrower family
+(`sound_of_narrower`). -/
 def toNarrower (s : RefinementOperator C) (inclusion : ∀ z, D z → C z) : RefinementOperator D where
   narrow := s.narrow
   extensive := s.extensive
   monotone := s.monotone
   sound := fun inside member => s.sound_of_narrower inclusion inside member
 
-/-- **A narrowing is a node of the walk's certificate.** Narrowing a region by a
-subject sound for `C` gives a `narrowed` node of the coverage tree whose valid
-seeds are `C`. By `CoverageTree.mem_outputs_iff` (L2), the completed tree's leaves
-are then exactly the members of `C` in its root, whichever subjects narrowed it. -/
+/-- **A narrowing is a node of the search's certificate.** Narrowing a region by a
+refinement operator sound for `C` gives a `narrowed` node of the coverage tree whose
+valid seeds are `C`. By `CoverageTree.mem_outputs_iff` (L2), the completed tree's
+leaves are then exactly the members of `C` in its root, whichever refinement
+operators narrowed it. -/
 def node (s : RefinementOperator C) (r : Region α) (child : CoverageTree C (s.narrow r)) :
     CoverageTree C r :=
   .narrowed r (s.narrow r).lower (s.narrow r).upper
@@ -211,12 +213,13 @@ def node (s : RefinementOperator C) (r : Region α) (child : CoverageTree C (s.n
     (fun _ inside member => (s.sound inside member).2)
     (cast (congrArg (CoverageTree C) (narrow_to_inside (s.extensive r)).symm) child)
 
-/-- Apply a schedule of subjects, first to last. -/
+/-- Apply a schedule of refinement operators, first to last. -/
 def apply (schedule : List (RefinementOperator C)) (r : Region α) : Region α :=
   schedule.foldl (fun region s => s.narrow region) r
 
-/-- **L1, soundness composes.** Every member of the class in a region is a member
-of the region's narrowing by any schedule of subjects sound for the class. -/
+/-- **L1, soundness composes.** Every member of the family in a region is a member
+of the region's narrowing by any schedule of refinement operators sound for the
+family. -/
 theorem apply_sound (schedule : List (RefinementOperator C)) {r : Region α} {z : Atoms α}
     (inside : r.Contains z) (member : C z) : (apply schedule r).Contains z := by
   induction schedule generalizing r with
@@ -225,15 +228,15 @@ theorem apply_sound (schedule : List (RefinementOperator C)) {r : Region α} {z 
 
 /-! ### Pointwise lifting to a finite cohort
 
-A cohort here is just a finite indexed family of existing regions. Each position
-keeps its own class and subject. Applying those subjects pointwise introduces no
-new region representation and no schedule, storage layout or leaf decision.
-The class may be the same at every position, or may differ, as for countermodel
-queries belonging to different candidates. No membership assumption passes from
-one position to another.
+A cohort here is just finitely many existing regions, indexed by position. Each
+position keeps its own family and refinement operator. Applying those operators
+pointwise introduces no new region representation and no schedule, storage layout
+or leaf decision. The family may be the same at every position, or may differ, as
+for counterexample queries belonging to different candidates. No membership
+assumption passes from one position to another.
 -/
 
-/-- Pointwise application of subjects only adds decisions in each region.
+/-- Pointwise application of refinement operators only adds decisions in each region.
 The finite product uses the componentwise precision order. -/
 theorem cohort_extensive {n : Nat} {classes : Fin n → Family α}
     (subjects : (i : Fin n) → RefinementOperator (classes i))
@@ -242,9 +245,9 @@ theorem cohort_extensive {n : Nat} {classes : Fin n → Family α}
   intro i
   exact (subjects i).extensive (regions i)
 
-/-- Pointwise application is monotone when each position uses the same subject
-on both families. This does not compare different learned rows, objective bounds
-or subject families. -/
+/-- Pointwise application is monotone when each position uses the same refinement
+operator on both cohorts. This does not compare different learned rows, objective
+bounds or families of refinement operators. -/
 theorem cohort_monotone {n : Nat} {classes : Fin n → Family α}
     (subjects : (i : Fin n) → RefinementOperator (classes i))
     {regions smaller : Fin n → Region α}
@@ -254,8 +257,8 @@ theorem cohort_monotone {n : Nat} {classes : Fin n → Family α}
   intro i
   exact (subjects i).monotone (inside i)
 
-/-- Pointwise application retains every supplied class member in its own
-region. Class membership is a premise; a cohort of candidate regions does not
+/-- Pointwise application retains every supplied family member in its own
+region. Family membership is a premise; a cohort of candidate regions does not
 thereby become a cohort of accepted answer sets. -/
 theorem cohort_sound {n : Nat} {classes : Fin n → Family α}
     (subjects : (i : Fin n) → RefinementOperator (classes i))
@@ -266,7 +269,7 @@ theorem cohort_sound {n : Nat} {classes : Fin n → Family α}
   intro i
   exact (subjects i).sound (inside i) (member i)
 
-/-- Each position keeps exactly its original class members. Extensivity gives
+/-- Each position keeps exactly its original family members. Extensivity gives
 containment back in the original region; soundness gives the reverse direction.
 The other positions need not have any members. -/
 theorem cohort_members_iff {n : Nat} {classes : Fin n → Family α}
@@ -285,7 +288,7 @@ theorem cohort_members_iff {n : Nat} {classes : Fin n → Family α}
       (subjects i).sound original.1 original.2
     exact ⟨retained, original.2⟩
 
-/-- A position has no class member after pointwise narrowing exactly when it
+/-- A position has no family member after pointwise narrowing exactly when it
 had none before. This is a local semantic refutation law, not an executable
 procedure for detecting emptiness and not a refutation of any other position.
 
@@ -304,7 +307,7 @@ theorem cohort_refuted_iff {n : Nat} {classes : Fin n → Family α}
     rcases narrowed with ⟨z, witness⟩
     exact noOriginal ⟨z, (cohort_members_iff subjects regions i z).mp witness⟩
 
-/-- Applying subjects to an empty indexed family leaves that family unchanged.
+/-- Applying refinement operators to an empty cohort leaves that cohort unchanged.
 There is no position to visit. This creates neither an interpretation nor a
 claim that a search is complete. -/
 theorem cohort_empty (classes : Fin 0 → Family α)
@@ -320,15 +323,15 @@ end RefinementOperator
 
 variable {C : Family α}
 
-/-- A region every subject of the family leaves unchanged. -/
+/-- A region every refinement operator of the family leaves unchanged. -/
 def Closed (family : List (RefinementOperator C)) (r : Region α) : Prop :=
   ∀ s ∈ family, s.narrow r = r
 
-/-- **The joint fixed point** of a family of subjects from a region `r`: it holds
-what every closed region inside `r` holds and admits what some closed region
-inside `r` admits. It is the meet, in the precision order, of the closed regions
-inside `r`; `joint_closed` and `joint_least` make it the least closed region
-inside `r`, the least common fixed point of the subjects above `r`. -/
+/-- **The joint fixed point** of a family of refinement operators from a region `r`:
+it holds what every closed region inside `r` holds and admits what some closed
+region inside `r` admits. It is the meet, in the precision order, of the closed
+regions inside `r`; `joint_closed` and `joint_least` make it the least closed region
+inside `r`, the least common fixed point of the operators above `r`. -/
 def joint (family : List (RefinementOperator C)) (r : Region α) : Region α :=
   ⟨fun a => ∀ q, Closed family q → Inside q r → q.lower a,
    fun a => ∃ q, Closed family q ∧ Inside q r ∧ q.upper a⟩
@@ -351,13 +354,13 @@ theorem joint_extensive (family : List (RefinementOperator C)) (r : Region α) :
     Inside (joint family r) r :=
   joint_most_precise_bound fun _ _ inside => inside
 
-/-- **Closed.** Every subject of the family leaves the joint fixed point
-unchanged.
+/-- **Closed.** Every refinement operator of the family leaves the joint fixed
+point unchanged.
 
-Proof outline: a subject's narrowing of the joint fixed point lies inside it, since
-the subject only adds decisions. Conversely, every closed region inside the start
-lies inside the joint fixed point, so by monotonicity it lies inside the subject's
-narrowing of it, as the subject leaves the closed region unchanged. Every closed
+Proof outline: an operator's narrowing of the joint fixed point lies inside it, since
+the operator only adds decisions. Conversely, every closed region inside the start
+lies inside the joint fixed point, so by monotonicity it lies inside the operator's
+narrowing of it, as the operator leaves the closed region unchanged. Every closed
 region inside the start thus lies inside the narrowing, and so does the joint
 fixed point, their meet (`joint_most_precise_bound`). The two inclusions make
 the narrowing equal to the joint fixed point. -/
@@ -391,22 +394,22 @@ theorem joint_idempotent (family : List (RefinementOperator C)) (r : Region α) 
     joint family (joint family r) = joint family r :=
   joint_of_closed (joint_closed family r)
 
-/-- **More subjects never lose precision.** The joint fixed point of a larger
-family lies inside that of a smaller one. -/
+/-- **More refinement operators never lose precision.** The joint fixed point of a
+larger family lies inside that of a smaller one. -/
 theorem joint_more_subjects {family more : List (RefinementOperator C)}
     (included : ∀ s ∈ family, s ∈ more) (r : Region α) :
     Inside (joint more r) (joint family r) :=
   joint_least (fun s listed => joint_closed more r s (included s listed)) (joint_extensive more r)
 
-/-- **The ideal narrowing** of a region for a class: the most precise region holding
-every member of the class in the region. It is the abstraction of the class's
+/-- **The ideal narrowing** of a region for a family: the most precise region holding
+every member of the family in the region. It is the abstraction of the family's
 members in the region under the Galois insertion between sets of interpretations
 and regions. Computing it decides whether the region holds any member at all, so
-subjects approximate it from outside (`RefinementOperator.narrow_ideal`). -/
+refinement operators approximate it from outside (`RefinementOperator.narrow_ideal`). -/
 def ideal (C : Family α) (r : Region α) : Region α :=
   ⟨fun a => ∀ z, r.Contains z → C z → z a, fun a => ∃ z, r.Contains z ∧ C z ∧ z a⟩
 
-/-- Every member of the class in the region is a member of its ideal narrowing. -/
+/-- Every member of the family in the region is a member of its ideal narrowing. -/
 theorem ideal_contains {r : Region α} {z : Atoms α} (inside : r.Contains z) (member : C z) :
     (ideal C r).Contains z :=
   ⟨fun _ held => held z inside member, fun _ present => ⟨z, inside, member, present⟩⟩
@@ -415,16 +418,16 @@ theorem ideal_contains {r : Region α} {z : Atoms α} (inside : r.Contains z) (m
 theorem ideal_inside (C : Family α) (r : Region α) : Inside (ideal C r) r :=
   ⟨fun a held _ inside _ => inside.1 a held, fun a ⟨_, inside, _, present⟩ => inside.2 a present⟩
 
-/-- **No subject narrows past the ideal.** A sound subject's narrowing lies between
-its region and the region's ideal narrowing. -/
+/-- **No refinement operator narrows past the ideal.** A sound operator's narrowing
+lies between its region and the region's ideal narrowing. -/
 theorem RefinementOperator.narrow_ideal (s : RefinementOperator C) (r : Region α) :
     Inside (ideal C r) (s.narrow r) :=
   ⟨fun a held _ inside member => (s.sound inside member).1 a held,
    fun a ⟨_, inside, member, present⟩ => (s.sound inside member).2 a present⟩
 
-/-- Every family of subjects sound for the class leaves the ideal narrowing
-unchanged: a subject keeps every member of the class, and the ideal narrowing is
-already the most precise region that does. -/
+/-- Every family of refinement operators sound for `C` leaves the ideal narrowing
+unchanged: a refinement operator keeps every member of `C`, and the ideal narrowing
+is already the most precise region that does. -/
 theorem ideal_closed (family : List (RefinementOperator C)) (r : Region α) :
     Closed family (ideal C r) := by
   intro s _
@@ -436,7 +439,7 @@ theorem ideal_closed (family : List (RefinementOperator C)) (r : Region α) :
      fun a ⟨z, inside, member, present⟩ => (members z inside member).2 a present⟩
   exact inside_antisymm more less
 
-/-- **Sound.** Every member of the class in a region is a member of its joint fixed
+/-- **Sound.** Every member of `C` in a region is a member of its joint fixed
 point: the ideal narrowing is closed and inside the region, so it lies inside the
 joint fixed point. -/
 theorem joint_sound (family : List (RefinementOperator C)) {r : Region α} {z : Atoms α}
@@ -446,8 +449,8 @@ theorem joint_sound (family : List (RefinementOperator C)) {r : Region α} {z : 
 
 /-! ## Chaotic iteration -/
 
-/-- **A chaotic iteration**: the family's subjects applied in any order, any number
-of times. -/
+/-- **A chaotic iteration**: the family's refinement operators applied in any order,
+any number of times. -/
 inductive Reaches (family : List (RefinementOperator C)) : Region α → Region α → Prop
   | stay (r : Region α) : Reaches family r r
   | step {r p : Region α} (s : RefinementOperator C) (listed : s ∈ family)
@@ -463,7 +466,7 @@ theorem inside {r p : Region α} (reach : Reaches family r p) : Inside p r := by
   | stay r => exact inside_refl r
   | step s _ _ ih => exact inside_trans ih (s.extensive _)
 
-/-- **L1 for iterations.** Every member of the class in the start is a member of the
+/-- **L1 for iterations.** Every member of `C` in the start is a member of the
 iteration's region. -/
 theorem sound {r p : Region α} (reach : Reaches family r p) :
     ∀ {z : Atoms α}, r.Contains z → C z → p.Contains z := by
@@ -471,7 +474,7 @@ theorem sound {r p : Region α} (reach : Reaches family r p) :
   | stay r => exact fun inside _ => inside
   | step s _ _ ih => exact fun inside member => ih (s.sound inside member) member
 
-/-- An iteration followed by one more of the family's subjects is an iteration. -/
+/-- An iteration followed by one more of the family's operators is an iteration. -/
 theorem snoc {r p : Region α} (reach : Reaches family r p) {s : RefinementOperator C}
     (listed : s ∈ family) : Reaches family r (s.narrow p) := by
   induction reach with
@@ -491,21 +494,21 @@ theorem below_closed {r p q : Region α} (reach : Reaches family r p)
     rwa [closed s listed] at narrowed
 
 /-- **L5, order independence.** A chaotic iteration that stops at a region every
-subject leaves unchanged has reached the joint fixed point, whatever order applied
-the subjects.
+operator leaves unchanged has reached the joint fixed point, whatever order applied
+the operators.
 
-The family is fixed throughout. The solver's candidate subjects change during a
-walk: learned rows arrive at tier boundaries, the bound tightens, restrictions are
-added and optional allowances decline. Across such changes the answer sets stay
-identical (L1 and L2), but regions and trees are identical only while the ledger
-tier, the bound, the restrictions and the allowances are held fixed. -/
+The family is fixed throughout. The operators of the solver's candidate search
+change during the search: learned rows arrive at tier boundaries, the bound tightens,
+restrictions are added and optional allowances decline. Across such changes the
+answer sets stay identical (L1 and L2), but regions and trees are identical only
+while the ledger tier, the bound, the restrictions and the allowances are held fixed. -/
 theorem eq_joint {r p : Region α} (reach : Reaches family r p) (closed : Closed family p) :
     p = joint family r :=
   inside_antisymm (joint_least closed reach.inside)
     (reach.below_closed (joint_closed family r) (joint_extensive family r))
 
 /-- **L5, terminal agreement.** Two chaotic iterations of one fixed family from one
-region that each stop at a region every subject leaves unchanged stop at the same
+region that each stop at a region every operator leaves unchanged stop at the same
 region. A refuted region is one without members, so both refute or neither does. -/
 theorem terminal_agreement {r p q : Region α} (first : Reaches family r p)
     (firstClosed : Closed family p) (second : Reaches family r q) (secondClosed : Closed family q) :
@@ -522,12 +525,12 @@ def iterate (schedule : Nat → RefinementOperator C) (r : Region α) : Nat → 
   | 0 => r
   | n + 1 => (schedule n).narrow (iterate schedule r n)
 
-/-- A schedule is **fair** for a family when it applies only the family's subjects
+/-- A schedule is **fair** for a family when it applies only the family's operators
 and applies each of them infinitely often. -/
 def Fair (family : List (RefinementOperator C)) (schedule : Nat → RefinementOperator C) : Prop :=
   (∀ n, schedule n ∈ family) ∧ ∀ s ∈ family, ∀ n, ∃ k, n ≤ k ∧ schedule k = s
 
-/-- A schedule's iterates are iterations of any family that holds its subjects. -/
+/-- A schedule's iterates are iterations of any family that holds its operators. -/
 theorem iterate_reaches {family : List (RefinementOperator C)} {schedule : Nat → RefinementOperator C}
     (uses : ∀ n, schedule n ∈ family) (r : Region α) :
     ∀ n, Reaches family r (iterate schedule r n)
@@ -575,10 +578,10 @@ theorem iterate_stabilizes (wf : WellFounded (fun r' r : Region α => Refines r'
 /-- **L5, a fair iteration reaches the joint fixed point.** When strict refinement is
 well founded, as it is over finitely many atoms (`refines_wf`), the iterates of
 every fair schedule are eventually the joint fixed point: whatever order applies the
-subjects, the iteration ends at the same region.
+operators, the iteration ends at the same region.
 
 Proof outline: the iterates stop changing (`iterate_stabilizes`). Fairness applies
-every subject after that point, so the final region is closed, and an iteration
+every operator after that point, so the final region is closed, and an iteration
 that stops at a closed region has reached the joint fixed point
 (`Reaches.eq_joint`). -/
 theorem fair_iteration_reaches_joint (wf : WellFounded (fun r' r : Region α => Refines r' r))
@@ -728,7 +731,7 @@ theorem fair_iteration_reaches_joint_of_atoms (atoms : List α) (every : ∀ a, 
 def Contradicted (U : Theory α) (r : Region α) : Prop :=
   ∃ F, Known U r F true ∧ Known U r F false
 
-/-- **The readings subject** of a theory `U`: it holds the atoms `U`'s knowledge
+/-- **The readings operator** of a theory `U`: it holds the atoms `U`'s knowledge
 under the region says hold (`FormulaBounds.Known`), cuts the atoms it says fail,
 and refutes the region when some formula is known both ways. It is sound for the
 classical models of `U` by `known_sound`, and monotone by `known_mono`. -/
@@ -760,21 +763,21 @@ def readings (U : Theory α) : RefinementOperator (ModelsOf U) where
       exact fun ⟨F, sure, never⟩ =>
         (known_sound U r inside models never).2 rfl ((known_sound U r inside models sure).1 rfl)
 
-/-- **The original subject**: the readings of the original theory, a subject of the
-answer sets sought, since every stable model is a classical model. -/
+/-- **The original operator**: the readings of the original theory, a refinement
+operator for the answer sets sought, since every stable model is a classical model. -/
 def original (T R : Theory α) : RefinementOperator (AnswerSets T R) :=
   (readings T).toNarrower fun _ sought => sought.1.1
 
-/-- **The restriction subject**: the readings of the restrictions, the objective
+/-- **The restriction operator**: the readings of the restrictions, the objective
 bound among them, without producers (`FormulaBounds.restricted_stable_narrowing`). -/
 def restriction (T R : Theory α) : RefinementOperator (AnswerSets T R) :=
   (readings R).toNarrower fun _ sought => sought.2
 
-/-- **The frozen subject** of a candidate `M`: the readings of `T`'s frozen reduct
-under `M`, a subject of the countermodels. It is built from `T` and `M` alone. The
-Rust narrower propagates under the candidate's frozen mask instead of building the
-reduct; `ReductRegions.masked_known_sound` says that propagation knows only what
-these readings know. -/
+/-- **The frozen operator** of a candidate `M`: the readings of `T`'s frozen reduct
+under `M`, a refinement operator for the counterexamples. It is built from `T` and
+`M` alone. The Rust narrower propagates under the candidate's frozen mask instead
+of building the reduct; `ReductRegions.masked_known_sound` says that propagation
+knows only what these readings know. -/
 noncomputable def frozen (T : Theory α) (M : Atoms α) : RefinementOperator (Counterexamples T M) :=
   (readings (ReductTheory M T)).toNarrower fun _ countermodel => countermodel.2
 
@@ -785,12 +788,12 @@ theorem decides_mono {r r' : Region α} (inside : Inside r' r) {l : Literal α}
   · exact fun possible => decided (inside.2 a possible)
   · exact inside.1 a decided
 
-/-- **The row subject** of a row of a class: once a region decides every condition,
+/-- **The row operator** of a row of a family: once a region decides every condition,
 it holds the outputs required present and cuts those required absent
 (`LearnedRegions.consequence_row_narrows`). Learned rows and the rows of algebraic
 forcing (`AlgebraicRows.equation_forces_true`, `equation_forces_false`) are its
-instances. A row is a subject of its own class and of narrower ones only: a row of
-the answer sets sought is not a subject of a candidate's countermodels. -/
+instances. A row is a refinement operator for its own family and for narrower ones
+only: a row of the answer sets sought is not one for a candidate's counterexamples. -/
 def row {C : Family α} (B O : List (Literal α)) (of : RowOf C B O) : RefinementOperator C where
   narrow r :=
     ⟨fun a => r.lower a ∨ ((∀ l ∈ B, Decides r l) ∧ required O a),
@@ -815,9 +818,9 @@ def row {C : Family α} (B O : List (Literal α)) (of : RowOf C B O) : Refinemen
     · exact (Region.contains_narrow.mp
         (consequence_row_narrows C B O of r decided z inside member)).2.2 a present
 
-/-- **A refuting subject**: it refutes every region a condition marks, narrowing it
+/-- **A refuting operator**: it refutes every region a condition marks, narrowing it
 to a region with no members, and leaves every other region unchanged. The mark must
-persist into the regions inside a marked one, and exclude the class from a marked
+persist into the regions inside a marked one, and exclude the family from a marked
 region. -/
 def refuting {C : Family α} (Marks : Region α → Prop)
     (persists : ∀ {r r' : Region α}, Inside r' r → Marks r → Marks r')
@@ -840,7 +843,7 @@ def refuting {C : Family α} (Marks : Region α → Prop)
       · exact absurd member (excludes marked inside)
     · exact excludes marked inside member
 
-/-- **The exclusion subject** of conditions that exclude a class, the refutation of an
+/-- **The exclusion operator** of conditions that exclude a family, the refutation of an
 algebraic row (`AlgebraicRows.equation_excludes`): it refutes every region deciding
 the conditions (`AlgebraicRows.excludes_region`). -/
 def exclusion {C : Family α} (B : List (Literal α)) (excluded : AlgebraicRows.Excludes C B) :
@@ -850,7 +853,7 @@ def exclusion {C : Family α} (B : List (Literal α)) (excluded : AlgebraicRows.
     (fun decided inside member =>
       AlgebraicRows.excludes_region C B excluded _ decided _ inside member)
 
-/-- **The double-count subject** of an ordered commutative monoid: it refutes every
+/-- **The double-count operator** of an ordered commutative monoid: it refutes every
 region in which two families of rows covering the same terms have lower bounds
 whose fold does not lie below their upper bounds' fold
 (`AlgebraicRows.double_count_excludes_region`), the pigeonhole principle refuted by
@@ -879,9 +882,9 @@ def doubleCount {V : Type v} (o : AlgebraicRows.OrderedReduction V) (C : Family 
 
 /-! ## Guarded counting bounds
 
-These are values of the existing counting reduction, not a second subject
-algebra. A signed guard activates a bound only when every literal is decided.
-The fallback is the held or possible measure of the same terms.
+These are values of the existing counting reduction, not a second algebra of
+refinement operators. A signed guard activates a bound only when every literal is
+decided. The fallback is the held or possible measure of the same terms.
 -/
 
 section GuardedCounting
@@ -904,8 +907,8 @@ noncomputable def guardedUpper (r : Region α) (terms : List (Term α Nat))
     min bound (measure counting.toReduction r.upper terms)
   else measure counting.toReduction r.upper terms
 
-/-- The effective lower bound holds for every member of the class in the
-region, provided the original guarded bound holds for that class.
+/-- The effective lower bound holds for every member of the family in the
+region, provided the original guarded bound holds for that family.
 
 Proof. Held atoms already give a lower bound. When the guard is decided,
 every contained interpretation satisfies it, so the original bound holds too;
@@ -927,8 +930,8 @@ theorem guardedLower_sound (C : Family α) (r : Region α)
     simpa only [guardedLower, if_pos active] using (Nat.max_le.mpr ⟨released, held⟩)
   · simpa only [guardedLower, if_neg active] using held
 
-/-- The effective upper bound holds for every member of the class in the
-region, provided the original guarded bound holds for that class.
+/-- The effective upper bound holds for every member of the family in the
+region, provided the original guarded bound holds for that family.
 
 Proof. Possible atoms give an upper bound. A decided guard also releases the
 original upper bound; the minimum of the two is still an upper bound. -/
@@ -997,13 +1000,13 @@ theorem guardedUpper_antitone {r r' : Region α} (inside : Inside r' r)
 
 end GuardedCounting
 
-/-! ## Folds over walks that may stop -/
+/-! ## Folds over searches that may stop -/
 
-/-- **The verdict of a fold over a walk that may stop.** A walk's reduction decides
+/-- **The verdict of a fold over a search that may stop.** A search's reduction decides
 early only when its value reaches an absorbing element, and then names the members
-that decided it. Otherwise it decides only when the walk is exhausted: the fold of
+that decided it. Otherwise it decides only when the search is exhausted: the fold of
 a family with members, or `empty` for a family without members, which is never the
-reduction's unit. A stopped walk that did not absorb is `undecided` and establishes
+reduction's unit. A stopped search that did not absorb is `undecided` and establishes
 no value. The reduction itself stays the monoid, `AxisFolds.Reduction`. -/
 inductive FoldVerdict (V : Type v) (M : Type u) where
   | absorbed (value : V) (witnesses : List M)
@@ -1011,8 +1014,8 @@ inductive FoldVerdict (V : Type v) (M : Type u) where
   | empty
   | undecided
 
-/-- The verdict of folding a walk's emitted members, given a test for the
-reduction's absorbing elements and whether the walk was exhausted. -/
+/-- The verdict of folding a search's emitted members, given a test for the
+reduction's absorbing elements and whether the search was exhausted. -/
 def foldVerdict {V : Type v} {M : Type u} (r : AxisFolds.Reduction V) (absorbs : V → Bool)
     (value : M → V) (emitted : List M) (exhausted : Bool) : FoldVerdict V M :=
   if absorbs (r.fold value emitted) && !emitted.isEmpty then
@@ -1027,8 +1030,8 @@ variable {V : Type v} {M : Type u} (r : AxisFolds.Reduction V) (absorbs : V → 
   (value : M → V) (emitted : List M) (exhausted : Bool)
 
 /-- **L4, an early decision is final.** When the verdict is `absorbed`, every
-continuation of the walk folds to the same value, whatever it emits next. This
-needs only that the members come from one walk, which emits each leaf once
+continuation of the search folds to the same value, whatever it emits next. This
+needs only that the members come from one search, which emits each leaf once
 (`AxisFolds.walk_exhausted_fold`). Over a world view, where members may repeat,
 `AxisFolds.world_view_fold_decided` asks for an idempotent reduction instead, so a
 count must fold distinct members there. -/
@@ -1047,7 +1050,7 @@ theorem foldVerdict_absorbed (absorbing : ∀ v, absorbs v = true → r.Absorbin
     · cases verdict
 
 /-- **L4, otherwise only on completion.** A value that did not come from absorption
-comes from an exhausted walk with at least one member, and is the fold of its
+comes from an exhausted search with at least one member, and is the fold of its
 members. -/
 theorem foldVerdict_complete {v : V}
     (verdict : foldVerdict r absorbs value emitted exhausted = .complete v) :
@@ -1064,7 +1067,7 @@ theorem foldVerdict_complete {v : V}
         exact ⟨done, fun none => nonempty (List.isEmpty_iff.mpr none), rfl⟩
     · cases verdict
 
-/-- An exhausted walk without members gives `empty`, never the reduction's unit. -/
+/-- An exhausted search without members gives `empty`, never the reduction's unit. -/
 theorem foldVerdict_empty
     (verdict : foldVerdict r absorbs value emitted exhausted = .empty) :
     exhausted = true ∧ emitted = [] := by
@@ -1079,7 +1082,7 @@ theorem foldVerdict_empty
       · cases verdict
     · cases verdict
 
-/-- A walk whose verdict is undecided was stopped. -/
+/-- A search whose verdict is undecided was stopped. -/
 theorem foldVerdict_undecided
     (verdict : foldVerdict r absorbs value emitted exhausted = .undecided) :
     exhausted = false := by
@@ -1093,7 +1096,7 @@ theorem foldVerdict_undecided
 
 /-- **A reduction without an absorbing element decides only on completion.**
 Optimization's `min` is such a reduction in general: its verdict is `complete`,
-`empty` or `undecided`, so a verified incumbent of a stopped walk is not a proved
+`empty` or `undecided`, so a verified incumbent of a stopped search is not a proved
 optimum. -/
 theorem foldVerdict_without_absorber (never : ∀ v, absorbs v = false) (v : V)
     (witnesses : List M) : foldVerdict r absorbs value emitted exhausted ≠ .absorbed v witnesses := by
@@ -1109,11 +1112,11 @@ theorem foldVerdict_without_absorber (never : ∀ v, absorbs v = false) (v : V)
 
 end FoldVerdicts
 
-/-! ## Walks decide their leaves -/
+/-! ## Searches decide their leaves -/
 
-/-- **A leaf verdict** for a candidate `z` of a walk of class `C`: a candidate is a
-decided region no subject refutes, and the walk's leaf decision accepts it as a
-member of `C`, refutes it, or leaves it undecided, when the decision stopped. -/
+/-- **A leaf verdict** for a candidate `z` of a search of family `C`: a candidate is a
+decided region no refinement operator refutes, and the search's leaf decision accepts
+it as a member of `C`, refutes it, or leaves it undecided, when the decision stopped. -/
 inductive LeafVerdict (C : Family α) (z : Atoms α) : Type where
   | accepted (member : C z)
   | refuted (excluded : ¬ C z)
@@ -1132,7 +1135,7 @@ def Accepts : LeafVerdict C z → Prop
 /-- The certificate leaf a decided verdict gives: an accepted or a refuted
 singleton. An undecided verdict gives none, so a stopped leaf decision certifies
 neither acceptance nor exhaustion. With these leaves, `CoverageTree.mem_outputs_iff`
-(L2) says the completed walk's accepted leaves are exactly the members of `C` in
+(L2) says the completed search's accepted leaves are exactly the members of `C` in
 its root: L2 is a statement about accepted leaves, not about candidates. -/
 def node : LeafVerdict C z → Option (CoverageTree C (Region.singleton z))
   | .accepted member => some (.accepted z member)
@@ -1162,25 +1165,25 @@ theorem any_true_eq_false_iff {β : Type v} (members : List β) :
       cases isEmpty
 
 /-- **The inner verdict (L3).** A classical model `M` of `T` is stable exactly when the
-`any` fold over the accepted leaves of its countermodel walk is `false`, whichever
-subjects of the countermodels narrowed the walk. -/
+`any` fold over the accepted leaves of its counterexample search is `false`, whichever
+refinement operators for the counterexamples narrowed the search. -/
 theorem inner_verdict (T : Theory α) (M : Atoms α) (original : Models M T)
     (inner : CoverageTree (Counterexamples T M) (ReductRegions.query M)) :
     AxisFolds.any.fold (fun _ => true) inner.outputs = false ↔ Stable M T :=
   (any_true_eq_false_iff inner.outputs).trans
     (ReductRegions.stable_iff_no_countermodel M T original inner).symm
 
-/-- **The countermodel walk's leaf decision.** A candidate `J` of the inner walk, a
-model of the frozen reduct inside `M`, validated independently, is accepted as a
-countermodel unless it is `M` itself, which models its own reduct and is no
-countermodel. The decision depends on `T` and `M` alone. -/
+/-- **The counterexample search's leaf decision.** A candidate `J` of the inner search,
+a model of the frozen reduct inside `M`, validated independently, is accepted as a
+counterexample unless it is `M` itself, which models its own reduct and is no
+counterexample. The decision depends on `T` and `M` alone. -/
 noncomputable def countermodelVerdict (T : Theory α) (M J : Atoms α)
     (models : Models J (ReductTheory M T)) (inside : Sub J M) : LeafVerdict (Counterexamples T M) J :=
   open Classical in
   if whole : Sub M J then .refuted fun countermodel => countermodel.1.2 whole
   else .accepted ⟨⟨inside, whole⟩, models⟩
 
-/-- The countermodel walk's leaf decision accepts exactly the countermodels. -/
+/-- The counterexample search's leaf decision accepts exactly the counterexamples. -/
 theorem countermodelVerdict_accepts (T : Theory α) (M J : Atoms α)
     (models : Models J (ReductTheory M T)) (inside : Sub J M) :
     (countermodelVerdict T M J models inside).Accepts ↔ Counterexamples T M J := by
@@ -1191,10 +1194,10 @@ theorem countermodelVerdict_accepts (T : Theory α) (M J : Atoms α)
   · rename_i proper
     exact ⟨fun _ => ⟨⟨inside, proper⟩, models⟩, fun _ => trivial⟩
 
-/-- **The candidate walk's leaf decision is the inner walk.** A candidate `M`, a
-classical model of `T` and the restrictions, is decided by its countermodel walk:
-a completed walk accepts it when the `any` fold over its accepted leaves is `false`
-and refutes it otherwise, and a stopped walk, `none`, leaves it undecided. -/
+/-- **The candidate search's leaf decision is the inner search.** A candidate `M`, a
+classical model of `T` and the restrictions, is decided by its counterexample search:
+a completed search accepts it when the `any` fold over its accepted leaves is `false`
+and refutes it otherwise, and a stopped search, `none`, leaves it undecided. -/
 def answerSetVerdict (T R : Theory α) (M : Atoms α) (modelsT : Models M T) (modelsR : Models M R) :
     Option (CoverageTree (Counterexamples T M) (ReductRegions.query M)) →
       LeafVerdict (AnswerSets T R) M
@@ -1205,11 +1208,11 @@ def answerSetVerdict (T R : Theory α) (M : Atoms α) (modelsT : Models M T) (mo
     else
       .refuted fun sought => verdict ((inner_verdict T M modelsT inner).mpr sought.1)
 
-/-- **The answer sets are a nested walk.** A completed countermodel walk decides its
-candidate exactly: the candidate walk's leaf decision accepts it if and only if it
-is an answer set sought. The outer walk's accepted leaves are then exactly the
+/-- **The answer sets are a nested search.** A completed counterexample search decides
+its candidate exactly: the candidate search's leaf decision accepts it if and only if
+it is an answer set sought. The outer search's accepted leaves are then exactly the
 answer sets sought in its root (`answer_sets_nested`), each accepted by its own
-inner walk's `any` verdict (`inner_verdict`). -/
+inner search's `any` verdict (`inner_verdict`). -/
 theorem answerSetVerdict_accepts (T R : Theory α) (M : Atoms α) (modelsT : Models M T)
     (modelsR : Models M R) (inner : CoverageTree (Counterexamples T M) (ReductRegions.query M)) :
     (answerSetVerdict T R M modelsT modelsR (some inner)).Accepts ↔ AnswerSets T R M := by
@@ -1221,7 +1224,7 @@ theorem answerSetVerdict_accepts (T R : Theory α) (M : Atoms α) (modelsT : Mod
     exact ⟨False.elim, fun sought => verdict ((inner_verdict T M modelsT inner).mpr sought.1)⟩
 
 /-- **The definition at the outermost level (L2 with L3).** The accepted leaves of a
-completed candidate walk, whose leaves the inner walks decided, are exactly the
+completed candidate search, whose leaves the inner searches decided, are exactly the
 answer sets sought in its root: the stable models of the theory that satisfy the
 restrictions. -/
 theorem answer_sets_nested (T R : Theory α) (root : Region α)
@@ -1229,8 +1232,8 @@ theorem answer_sets_nested (T R : Theory α) (root : Region α)
     M ∈ outer.outputs ↔ root.Contains M ∧ Stable M T ∧ Models M R :=
   outer.mem_outputs_iff M
 
-/-- A countermodel walk lists no accepted leaf exactly when the candidate has no
-countermodel. -/
+/-- A counterexample search lists no accepted leaf exactly when the candidate has no
+counterexample. -/
 theorem countermodel_outputs_empty_iff (T : Theory α) (M : Atoms α)
     (inner : CoverageTree (Counterexamples T M) (ReductRegions.query M)) :
     inner.outputs = [] ↔ ∀ J, ¬ Counterexamples T M J := by
@@ -1247,8 +1250,8 @@ theorem countermodel_outputs_empty_iff (T : Theory α) (M : Atoms α)
       exact absurd ((ReductRegions.countermodels_exact M T inner J).mp listed) (none J)
 
 /-- **L6, membership depends on the theory and the candidate alone.** Two completed
-walks of a candidate's countermodels, whatever subjects of the countermodels
-narrowed them, reach the same `any` verdict. -/
+searches of a candidate's counterexamples, whatever refinement operators for the
+counterexamples narrowed them, reach the same `any` verdict. -/
 theorem countermodel_verdict_independent (T : Theory α) (M : Atoms α)
     (first second : CoverageTree (Counterexamples T M) (ReductRegions.query M)) :
     AxisFolds.any.fold (fun _ => true) first.outputs =
@@ -1265,7 +1268,7 @@ theorem countermodel_verdict_independent (T : Theory α) (M : Atoms α)
   · exact Bool.noConfusion (hf.symm.trans (sameVerdict.mpr hs))
   · rfl
 
-/-! ## Rows of the countermodels from refuted patterns -/
+/-! ## Rows of the counterexamples from refuted patterns -/
 
 /-- The region deciding every atom of `S` as `σ` does, inside `r`: an atom of `S`
 that `σ` holds joins the lower bound, one it rejects leaves the upper bound. -/
@@ -1285,8 +1288,8 @@ theorem contains_decideAll {r : Region α} {S : List α} {z σ : Atoms α}
   · intro a held
     exact ⟨inside.2 a held, fun rejected => rejected.2 ((agree a rejected.1).mpr held)⟩
 
-/-- **Rows from refuted patterns.** For a subject `s` sound for `C` and a region
-`r`: if every pattern over the support `S` outside `Allowed`, taken as an
+/-- **Rows from refuted patterns.** For a refinement operator `s` sound for `C` and a
+region `r`: if every pattern over the support `S` outside `Allowed`, taken as an
 interpretation supported on `S`, is refuted by narrowing the region that decides
 it, then every member of `C` in `r` is allowed. `Allowed` depends on `S` alone.
 
@@ -1294,12 +1297,12 @@ Proof. A member lies in the region deciding its own restriction to `S`
 (`contains_decideAll`); soundness keeps it in the narrowing, so its restriction is
 not among the refuted patterns, and `Allowed` transfers to the member. The Rust
 discharges the premise by the refutations of each probe's narrowing: in the first
-probing round the frozen subject's, whose soundness is the walk's own obligation
-(`ReductRegions.masked_known_sound`), and in a later round the frozen subject's
-composed with the row subjects of the round before, sound for the class as their
+probing round the frozen operator's, whose soundness is the search's own obligation
+(`ReductRegions.masked_known_sound`), and in a later round the frozen operator's
+composed with the row operators of the round before, sound for `C` as their
 joint closure is (`joint_sound`); with
 `AlgebraicRows.measure_congr` an equation holding on every allowed pattern is an
-equation of the class in `r`, and `AlgebraicRows.bounds_of_allowed` gives its
+equation of `C` in `r`, and `AlgebraicRows.bounds_of_allowed` gives its
 count bounds. -/
 theorem entailed_by_refutations (C : Family α) (s : RefinementOperator C) (r : Region α) (S : List α)
     (Allowed : Atoms α → Prop)
@@ -1320,12 +1323,12 @@ theorem entailed_by_refutations (C : Family α) (s : RefinementOperator C) (r : 
     s.sound (contains_decideAll inside agree) member
   exact refuted _ supported restrictionNotAllowed z narrowed member
 
-/-- **Saturation units.** For a candidate `M` and a subject `s` sound for its
-countermodels: if narrowing the query root with `a` held leaves only interpretations
-that contain `M` or are no countermodel, then `¬ a` is a row of the countermodels
-with no conditions. A countermodel holding `a` lies in that narrowing, so it would
-contain `M`, contradicting `ProperSub`, or it is no countermodel. The Rust probes
-from the closed root, `s.narrow (query M)`, with `a` held: a countermodel holding
+/-- **Saturation units.** For a candidate `M` and a refinement operator `s` sound for its
+counterexamples: if narrowing the query root with `a` held leaves only interpretations
+that contain `M` or are no counterexample, then `¬ a` is a row of the counterexamples
+with no conditions. A counterexample holding `a` lies in that narrowing, so it would
+contain `M`, contradicting `ProperSub`, or it is no counterexample. The Rust probes
+from the closed root, `s.narrow (query M)`, with `a` held: a counterexample holding
 `a` lies in the query root and, by `s`'s soundness, in the closed root and in that
 probe's region, so a probe that reaches `M` or is refuted discharges the premise. -/
 theorem saturation_unit (T : Theory α) (M : Atoms α) (s : RefinementOperator (Counterexamples T M))
@@ -1350,19 +1353,19 @@ theorem saturation_unit (T : Theory α) (M : Atoms α) (s : RefinementOperator (
   | inl contains => exact member.1.2 contains
   | inr none => exact none member
 
-/-- **The membership check's construction.** The countermodel walk takes only the
-theory and the candidate: its root is `ReductRegions.query M` and its subjects are
-built from `T` and `M` alone: the frozen subject; the parity rows and units a
-preparation installs, each a subject of the class through `row` with a `RowOf`
-proof from `entailed_by_refutations` or `saturation_unit`, over the frozen subject
-in the first probing round and, in a later round, over the frozen subject composed
-with the rows of the round before (`joint_sound`); and its count bounds, subjects
-through `doubleCount` and the guarded bounds, with `LowerOf` and `UpperOf` from
-`AlgebraicRows.bounds_of_allowed`, `upper_of_clique`, `lower_of_cover` and
-`lower_of_clause`.
-It takes no supplied subject and no supplied root knowledge. That the Rust reduct
-query keeps to this construction, probing from the closed query root and never
-sharing a preparation across candidates, is an implementation obligation, a
+/-- **The membership check's construction.** The counterexample search takes only the
+theory and the candidate: its root is `ReductRegions.query M` and its refinement
+operators are built from `T` and `M` alone: the frozen operator; the parity rows and
+units a preparation installs, each a refinement operator for the family through `row`
+with a `RowOf` proof from `entailed_by_refutations` or `saturation_unit`, over the
+frozen operator in the first probing round and, in a later round, over the frozen
+operator composed with the rows of the round before (`joint_sound`); and its count
+bounds, refinement operators through `doubleCount` and the guarded bounds, with
+`LowerOf` and `UpperOf` from `AlgebraicRows.bounds_of_allowed`, `upper_of_clique`,
+`lower_of_cover` and `lower_of_clause`.
+It takes no supplied refinement operator and no supplied root knowledge. That the
+Rust reduct query keeps to this construction, probing from the closed query root and
+never sharing a preparation across candidates, is an implementation obligation, a
 discipline made visible here, not a type fact. -/
 noncomputable def countermodelSubjects (T : Theory α) (M : Atoms α)
     (rows : List (RefinementOperator (Counterexamples T M))) :
