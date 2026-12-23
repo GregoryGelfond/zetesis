@@ -72,10 +72,7 @@ impl VocabularyBuilder {
     ) -> Result<TermKey, VocabularyFailure<E>> {
         let id = self.store.import_term_with(term, limits, &mut before)?;
         before().map_err(VocabularyFailure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Construct one term node over child slots from this vocabulary. Child
@@ -106,10 +103,7 @@ impl VocabularyBuilder {
                 VocabularyFailure::Stopped(error) => AssignmentFailure::Stopped(error),
             })?;
         before().map_err(AssignmentFailure::Stopped)?;
-        Ok(TermKey {
-            scope: self.read().0.vocabulary_scope(),
-            id,
-        })
+        Ok(TermKey::new(self.read().0, id))
     }
 
     /// Declare a signed predicate without fabricating an atom or membership.

@@ -16,6 +16,19 @@ pub struct TermKey {
     pub(super) id: storage::TermId,
 }
 
+impl TermKey {
+    /// The key of term `id` in the vocabulary of `read`.
+    /// Precondition, unchecked: `id` names a term of the vocabulary behind
+    /// `read`. The key takes its scope from `read`, so no later scope check
+    /// can refuse an identity that another store issued.
+    pub(super) fn new(read: storage::Read<'_>, id: storage::TermId) -> Self {
+        Self {
+            scope: read.vocabulary_scope(),
+            id,
+        }
+    }
+}
+
 /// Optional variable slots in one vocabulary. Absence is not an ASP value.
 /// Copying a frame uses the checked operation, not an implicit payload clone.
 #[derive(Debug)]
@@ -382,14 +395,7 @@ impl TermAssignment {
         source_slot: usize,
         before: impl FnMut() -> Result<(), E>,
     ) -> Result<(), AssignmentFailure<E>> {
-        let id = source
-            .slots
-            .get(source_slot)
-            .ok_or(AssignmentError::Slot {
-                slot: source_slot,
-                len: source.len(),
-            })?
-            .ok_or(AssignmentError::Unbound { slot: source_slot })?;
+        let id = source.bound_id(source_slot)?;
         self.set_id_with(slot, id, self.scope.same(source.scope), before)
     }
 
@@ -459,6 +465,27 @@ impl TermAssignment {
 }
 
 impl<'a> AssignmentSlice<'a> {
+    /// The cell of a slot: its term identity, or `None` when the slot is
+    /// unbound.
+    /// # Errors
+    /// Refuses a slot beyond this slice with [`AssignmentError::Slot`],
+    /// whose `len` is the length of this slice.
+    fn cell(self, slot: usize) -> Result<Option<storage::TermId>, AssignmentError> {
+        self.slots.get(slot).copied().ok_or(AssignmentError::Slot {
+            slot,
+            len: self.len(),
+        })
+    }
+
+    /// The term identity of a bound slot.
+    /// # Errors
+    /// Refuses a slot beyond this slice with [`AssignmentError::Slot`],
+    /// whose `len` is the length of this slice, and an unbound slot with
+    /// [`AssignmentError::Unbound`].
+    pub(super) fn bound_id(self, slot: usize) -> Result<storage::TermId, AssignmentError> {
+        self.cell(slot)?.ok_or(AssignmentError::Unbound { slot })
+    }
+
     pub(super) fn validate_with<'read, E>(
         self,
         read: impl Into<TermRead<'read>>,
@@ -472,14 +499,7 @@ impl<'a> AssignmentSlice<'a> {
         }
         for &slot in selected {
             before().map_err(AssignmentFailure::Stopped)?;
-            let id = self
-                .slots
-                .get(slot)
-                .ok_or(AssignmentError::Slot {
-                    slot,
-                    len: self.len(),
-                })?
-                .ok_or(AssignmentError::Unbound { slot })?;
+            let id = self.bound_id(slot)?;
             before().map_err(AssignmentFailure::Stopped)?;
             if !read.contains(id) {
                 return Err(AssignmentError::Read(ReadError::OutsidePrefix).into());
@@ -504,15 +524,11 @@ impl<'a> AssignmentSlice<'a> {
             return Err(AssignmentError::Read(ReadError::ForeignCatalog).into());
         }
         before().map_err(AssignmentFailure::Stopped)?;
-        let id = self.slots.get(slot).ok_or(AssignmentError::Slot {
-            slot,
-            len: self.len(),
-        })?;
-        let Some(id) = id else {
+        let Some(id) = self.cell(slot)? else {
             return Ok(None);
         };
         before().map_err(AssignmentFailure::Stopped)?;
-        read.resolve(*id)
+        read.resolve(id)
             .map(Some)
             .ok_or_else(|| AssignmentError::Read(ReadError::OutsidePrefix).into())
     }
@@ -544,30 +560,16 @@ impl<'a> AssignmentSlice<'a> {
     /// # Errors
     /// Refuses an invalid slot instead of treating it as absent.
     pub fn is_bound(self, slot: usize) -> Result<bool, AssignmentError> {
-        Ok(self
-            .slots
-            .get(slot)
-            .ok_or(AssignmentError::Slot {
-                slot,
-                len: self.len(),
-            })?
-            .is_some())
+        Ok(self.cell(slot)?.is_some())
     }
     /// Retain one transient scope witness for a present term.
     /// # Errors
     /// Refuses an invalid slot; absent valid slots return None.
     pub fn key(self, slot: usize) -> Result<Option<TermKey>, AssignmentError> {
-        Ok(self
-            .slots
-            .get(slot)
-            .ok_or(AssignmentError::Slot {
-                slot,
-                len: self.len(),
-            })?
-            .map(|id| TermKey {
-                scope: self.scope.clone(),
-                id,
-            }))
+        Ok(self.cell(slot)?.map(|id| TermKey {
+            scope: self.scope.clone(),
+            id,
+        }))
     }
     /// Compare a present slot and a key by canonical identity order.
     /// This order is useful for an index within one vocabulary. It is not ASP
@@ -582,14 +584,7 @@ impl<'a> AssignmentSlice<'a> {
         if !self.scope.same(&key.scope) {
             return Err(ReadError::ForeignCatalog.into());
         }
-        let id = self
-            .slots
-            .get(slot)
-            .ok_or(AssignmentError::Slot {
-                slot,
-                len: self.len(),
-            })?
-            .ok_or(AssignmentError::Unbound { slot })?;
+        let id = self.bound_id(slot)?;
         Ok(id.identity_order(key.id))
     }
     /// Compare two present slots by canonical identity order without allocating
@@ -609,22 +604,8 @@ impl<'a> AssignmentSlice<'a> {
         if !self.scope.same(other.scope) {
             return Err(ReadError::ForeignCatalog.into());
         }
-        let left = self
-            .slots
-            .get(slot)
-            .ok_or(AssignmentError::Slot {
-                slot,
-                len: self.len(),
-            })?
-            .ok_or(AssignmentError::Unbound { slot })?;
-        let right = other
-            .slots
-            .get(other_slot)
-            .ok_or(AssignmentError::Slot {
-                slot: other_slot,
-                len: other.len(),
-            })?
-            .ok_or(AssignmentError::Unbound { slot: other_slot })?;
+        let left = self.bound_id(slot)?;
+        let right = other.bound_id(other_slot)?;
         Ok(left.identity_order(right))
     }
     /// Copy only ID slots, with one witness for the resulting frame.
