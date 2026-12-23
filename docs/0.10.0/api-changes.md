@@ -200,8 +200,13 @@ Decided by Gregory Gelfond in
 
 The algebra's names for the object of the search become words of the theory.
 Only names change, except that `Visit`, an enum of one variant, becomes a
-struct. No answer, statistic, printed label or JSON key changes. Replace each
-old name by the new one.
+struct. No answer, statistic, printed label or JSON key changes. `Debug` output
+gives the new names, with the same field names: those of
+`PartialInterpretation`, `Pending`, `Search` and `Candidate`, and of the
+variants of `Step`, `Narrowing` and `RefinementOutcome`, wherever a value holds
+one, and the type path that `zetesis_ferraris::Knowledge` prints for its
+marker, such as `zetesis_algebra::family::AnswerSets`. Replace each old name by
+the new one.
 
 #### `region::Region` is `partial_interpretation::PartialInterpretation`
 

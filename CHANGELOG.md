@@ -88,11 +88,11 @@ Notable changes by release. Versions follow Semantic Versioning.
     same two fields.
   - `SubjectStep` is `RefinementOutcome`, with `Refined` and `Inconsistent`
     for `Changed` and `Refuted`.
-  - `partial_interpretation::Entry` is `partial_interpretation::Pending`.
+  - `region::Entry` is `partial_interpretation::Pending`.
   - The variants `Refuted`, `Leaf` and `Split` of `search::Step` are
     `Inconsistent`, `Total` and `Choose`.
-  - `partial_interpretation::Narrowing::Refuted` is
-    `Narrowing::Inconsistent`.
+  - `region::Narrowing::Refuted` is
+    `partial_interpretation::Narrowing::Inconsistent`.
   - The sealed trait `zetesis_algebra::Class` is `Family`, and its markers
     `AnswerSetsSought` and `Countermodels` are `AnswerSets` and
     `Counterexamples`; the module `class` is `family`.
