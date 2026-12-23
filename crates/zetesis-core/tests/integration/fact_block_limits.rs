@@ -22,6 +22,13 @@ const DISTINCT: usize = 24;
 /// reaches 64 cells for the 48 rows reserved, and 32 for the 24 published.
 const HALF: u128 = 32;
 
+/// A cell of the discovery positions or of an argument column: an atom's or
+/// a term's identity.
+const IDENTITY: u128 = size_of::<u32>() as u128;
+
+/// A cell of the row locators: a predicate's identity and two positions.
+const LOCATOR: u128 = size_of::<(u32, usize, usize)>() as u128;
+
 /// Caller work that never stops an operation.
 const PERMIT: fn() -> Result<(), Infallible> = || Ok(());
 
@@ -76,11 +83,7 @@ fn block(limits: Limits) -> (AtomRegistry, PreparedFacts) {
 /// greatest sum: `held`, less the halves the positions and both columns
 /// gave back, plus the locators' new buffer.
 fn finish_peak(held: u128) -> u128 {
-    // An atom's or a term's identity.
-    let identity = size_of::<u32>() as u128;
-    // A predicate's identity and two positions.
-    let locator = size_of::<(u32, usize, usize)>() as u128;
-    held - 3 * HALF * identity + HALF * locator
+    held - 3 * HALF * IDENTITY + HALF * LOCATOR
 }
 
 /// The bytes the owner holds after the block's rows, under ample limits.
@@ -135,4 +138,21 @@ fn a_finish_is_bounded_by_its_own_limit() {
             if required == peak && limit == peak - 1),
         "{result:?}"
     );
+}
+
+#[test]
+fn an_owner_beyond_the_finish_limit_is_refused_before_the_trim() {
+    // The rows run under ample limits. Zero is below even the owner's bytes
+    // outside the store, for which no store ceiling leaves room: the finish
+    // must refuse on the owner's own count.
+    let (mut owner, facts) = block(AMPLE);
+    // The discovery positions give back their half first.
+    let held = owner.storage_bytes() - HALF * IDENTITY;
+    let result = owner.appender().finish_facts_with(facts, bytes(0), PERMIT);
+    assert!(
+        matches!(result, Err(Failure::Bytes { required, limit: 0 }) if required == held),
+        "{result:?}"
+    );
+    // No buffer of the store gave back its room.
+    assert_eq!(owner.storage_bytes(), held);
 }
