@@ -2,7 +2,7 @@
 
 use super::{
     AssignedFailure, AtomAppender, Failure, Limits, PatternRef, PreparedPattern, ReadError,
-    SlotQuery, SlotSource, TermData, TermLimits, catalog_failure, storage,
+    SlotQuery, SlotSource, TermData, TermLimits, in_store_numbers, storage,
 };
 use crate::catalog::AssignmentError;
 use crate::catalog::registry::query::RowArguments;
@@ -193,7 +193,7 @@ impl AtomAppender<'_> {
                         .1;
                     self.store
                         .check_projected_term_with(id, prepared.pattern.term_limits, &mut before)
-                        .map_err(catalog_failure)?;
+                        .map_err(in_store_numbers)?;
                 }
             }
         }

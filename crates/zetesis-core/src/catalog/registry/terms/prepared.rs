@@ -2,7 +2,7 @@
 
 use super::{
     AssignedFailure, AssignmentError, AssignmentSlice, AtomAppender, Failure, Limits, PatternRef,
-    PredicateLocations, ReadError, SlotQuery, SlotSource, TermLimits, catalog_failure,
+    PredicateLocations, ReadError, SlotQuery, SlotSource, TermLimits, in_store_numbers,
     projected_predicate, projected_scope, storage,
 };
 use crate::template::catalog::{PatternData, TermData};
@@ -70,7 +70,7 @@ impl AtomAppender<'_> {
                 }
                 self.store
                     .check_projected_term_with(id, term_limits, &mut before)
-                    .map_err(catalog_failure)?;
+                    .map_err(in_store_numbers)?;
             }
         }
         before().map_err(Failure::Stopped)?;
@@ -124,7 +124,7 @@ impl AtomAppender<'_> {
                 // whose general lookup must still check each prefix extent.
                 self.store
                     .check_projected_term_with(id, pattern.term_limits, &mut before)
-                    .map_err(catalog_failure)?;
+                    .map_err(in_store_numbers)?;
             }
         }
         let projected = SlotQuery {

@@ -3,8 +3,8 @@
 use super::query::{Identity, SlotQuery, SlotSource};
 use super::{
     AtomAppender, AtomRegistry, CatalogRead, DeclaredPredicate, Failure, Limits,
-    PredicateLocations, Query, TermLimits, admit, catalog_failure, fmt, owner_failure, population,
-    storage, store_failure,
+    PredicateLocations, Query, TermLimits, admit, fmt, in_owner_numbers, in_store_numbers,
+    population, storage, store_failure,
 };
 use crate::catalog::{
     AssignmentError, AssignmentFailure, AssignmentSlice, ReadError, TermKey, TermRef,
@@ -130,7 +130,7 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_term_with(term, term_limits, &mut before)
-            .map_err(|error| owner_failure(error, self.metadata, limits))?;
+            .map_err(|error| in_owner_numbers(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
         Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
@@ -155,7 +155,7 @@ impl<'a> TermLookup<'a> {
         let id = self
             .storage
             .find_constructed_with(descriptor, values.slots, children, term_limits, &mut before)
-            .map_err(|error| owner_failure(error, self.metadata, limits))?;
+            .map_err(|error| in_owner_numbers(error, self.metadata, limits))?;
         before().map_err(Failure::Stopped)?;
         Ok(id.map(|id| TermKey::new(self.read().0, id)))
     }
@@ -370,7 +370,7 @@ impl AtomAppender<'_> {
             let id = projected_argument(read, values, arguments.at(column), &mut before)?;
             self.store
                 .check_projected_term_with(id, term_limits, &mut before)
-                .map_err(catalog_failure)?;
+                .map_err(in_store_numbers)?;
         }
         self.insert_projection_at(&projected, locations, limits, before)
     }

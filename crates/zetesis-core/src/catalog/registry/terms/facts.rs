@@ -145,7 +145,7 @@ impl AtomAppender<'_> {
         }
         self.store
             .trim_atom_rows_with(locations.column, store, &mut before)
-            .map_err(|error| super::owner_failure(error, 0, limits))
+            .map_err(|error| super::in_owner_numbers(error, 0, limits))
     }
 
     /// Find or publish one row of `facts`: `pattern` must name the prepared
