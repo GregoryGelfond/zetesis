@@ -2704,20 +2704,20 @@ prove the relation sentence or a Rust refinement.
 
 The representations need not have identical names or fields. In particular,
 Rust `Pending` and Lean `Pending` differ in their fields, while a concrete
-`Frontier` must realize the pending-partition invariant of a Lean walk. The
+`Frontier` must realize the pending-partition invariant of a Lean search. The
 tables state those relations and their remaining obligations explicitly.
 
 `Algebra.RefinementOperator.cohort_extensive`, `cohort_monotone` and `cohort_sound`
-lift existing subjects pointwise to a finite indexed family of regions.
-Each position retains its own class and subject; `cohort_members_iff` preserves
-exactly that position's class members, and `cohort_refuted_iff` keeps refutation
-local to it. `cohort_empty` leaves the empty family unchanged. These laws specify
-no batching layout or execution schedule and establish no candidate's membership.
-For countermodel queries, different candidates keep their different
-`Counterexamples T M` classes. The candidate and countercandidate quantifiers,
-and their reductions, remain those of `answer_sets_nested`; the atom axis stays
-inside each region. Concrete cohort rounds, their receipts, and their refinement
-to these pointwise applications remain implementation obligations.
+lift existing refinement operators pointwise to a finite cohort of regions.
+Each position retains its own family and refinement operator; `cohort_members_iff`
+preserves exactly that position's family members, and `cohort_refuted_iff` keeps
+refutation local to it. `cohort_empty` leaves the empty cohort unchanged. These
+laws specify no batching layout or execution schedule and establish no
+candidate's membership. For counterexample queries, different candidates keep
+their different `Counterexamples T M` families. The candidate and counterexample
+quantifiers, and their reductions, remain those of `answer_sets_nested`; the atom
+axis stays inside each region. Concrete cohort rounds, their receipts, and their
+refinement to these pointwise applications remain implementation obligations.
 
 ### Intervals, classes and coverage
 
@@ -2732,7 +2732,7 @@ to these pointwise applications remain implementation obligations.
 | `zetesis_stable::refinement_operator::joint` (private function) | `Zetesis.Algebra.joint` (def) | Completed eager/late iteration must realize the common closure for a fixed authenticated subject family. Learned rows, bounds, restrictions and declined allowances can change that family; fixed-family order independence does not cover those changes, and stopped prefixes are not agreement. |
 | `zetesis_algebra::search::Search` (struct) | `Zetesis.Pending.Search` (inductive) | The runtime traversal must realize pending coverage and accepted-leaf steps of the Lean search; scheduling and splitting do not provide the semantic leaf decision, and stopping does not establish exhaustion. |
 | `zetesis_algebra::partial_interpretation::Pending` (struct) | `Zetesis.Pending` (structure) | The Rust `Pending` owns a concrete interval, lineage state and split preference, while the Lean `Pending` carries the interval and a coverage subtree. Their relation is a coverage invariant, not field or layout equality. |
-| `zetesis_algebra::search::frontier::Frontier` (struct) | `Zetesis.Pending.Search.exhausted` (theorem) | For stable search instantiated with Entry, queued and active ownership together must realize the Lean pending partition. Only resolved complete coverage yields the theorem; closing or abandoning workers is not exhaustion. |
+| `zetesis_algebra::search::frontier::Frontier` (struct) | `Zetesis.Pending.Search.exhausted` (theorem) | For stable search instantiated with `Pending`, queued and active ownership together must realize the Lean pending partition. Only resolved complete coverage yields the theorem; closing or abandoning workers is not exhaustion. |
 | `zetesis_algebra::words::Words` (struct, re-export) | `Zetesis.Refinement.PackedInterpretations.pack` (def) | Words is storage-transparent and has no logical universe. Its 64-bit interpretation instances are related to pack under the owners' carrier, length, bounds and zero-padding invariants; this is not identification of the entire generic lane/storage owner with a 64-bit packing function. |
 | `zetesis_algebra::words::storage::Words::half32` (method) | `Zetesis.Refinement.PackedInterpretations.half32` (def) | For an in-bounds half index in a 64-bit backing word, low-half-first extraction denotes the Lean numeric 32-bit half. Matching the byte round trip, logical export length and padding remain concrete obligations; other u32/u64 method families are separate instances. |
 
