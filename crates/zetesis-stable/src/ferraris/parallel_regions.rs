@@ -2177,10 +2177,12 @@ fn publish_counts(shared: &Shared, before: &RegionCounts, after: &RegionCounts) 
         .add_learning_occupancy(&before.learning_occupancy, &after.learning_occupancy);
 }
 
-/// What a worker takes: a region of the candidate tree, or a region of a
-/// published query, from its own deque or a peer's.
+/// What a worker takes, from its own deque or a peer's.
 enum Work {
+    /// A pending partial interpretation of the candidate search.
     PartialInterpretation(Pending),
+    /// A pending partial interpretation of a published query, one candidate's
+    /// counterexample search, and where it was taken from.
     Published(InnerEntry, Taken),
 }
 

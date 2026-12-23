@@ -1,7 +1,7 @@
 use crate::partial_interpretation::{Narrowing, RefinementOutcome};
 
 #[test]
-fn completed_subject_progress_preserves_its_refutation_and_change() {
+fn completed_refinement_outcome_preserves_its_inconsistency_and_refinement() {
     assert_eq!(
         RefinementOutcome::Inconsistent.narrowing(),
         Narrowing::Inconsistent

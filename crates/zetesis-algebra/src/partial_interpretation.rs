@@ -8,7 +8,7 @@
 //! `toRegion` is the `Region` of `Search.lean` with the true atoms as its
 //! lower set and the atoms that are not false as its upper set; that this
 //! type denotes it is an implementation obligation. [`crate::search::Search`]
-//! covers one by applying the caller's narrowing and splitting undefined
+//! covers one by applying the caller's narrowing and choosing undefined
 //! atoms.
 
 use std::mem::size_of;
@@ -16,10 +16,10 @@ use std::mem::size_of;
 use crate::{Stop, words::Words};
 
 /// A partial interpretation of the atoms below [`Self::len`]: a consistent set
-/// of literals, so each atom is true, false or undefined (Van Gelder, Ross
-/// and Schlipf 1991, Definition 2.4). False is not strong negation:
-/// a program's literals `p` and `-p` are two atoms here, and making `p` false
-/// asserts nothing of `-p`.
+/// of atoms and negated atoms, so each atom is true, false or undefined
+/// (Van Gelder, Ross and Schlipf 1991, Definition 2.4). False is not strong
+/// negation: a program's literals `p` and `-p` are two atoms here, and making
+/// `p` false asserts nothing of `-p`.
 ///
 /// Its values are two atom bitmasks, one of true and one of false atoms. The
 /// older words of this crate call it a *region*, a true atom *held*, a false

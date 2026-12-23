@@ -1,24 +1,25 @@
-//! Shared entry classification and the search: a scalar walk covering a
+//! Shared entry classification and the search: a scalar traversal covering a
 //! candidate region.
 //!
 //! A region decides some atoms in, some out, and leaves the rest open; its
 //! candidates are the sets that agree with its decisions, the `Region` of
-//! `Search.lean` indexed over the atoms of a root. The traversal walks the
+//! `Search.lean` indexed over the atoms of a root. The traversal follows the
 //! coverage tree of that chapter
 //! with a stack: a region is narrowed by a caller-supplied narrowing, and
-//! is then refuted, a leaf when every atom is decided, or split on the open
-//! atom its narrowing preferred or else its highest open atom. By default
-//! the cut branch is visited before the held one; [`Search::with_held_first`]
-//! reverses that preference. With the default branch order, no atom
-//! preference and a narrowing that defers no region, leaves follow a binary
-//! counter over the atoms with atom zero as its low bit
-//! (`Region.split_partition` and `Region.split_disjoint` of `Search.lean`).
+//! is then refuted, total when every atom is decided, or divided by choosing
+//! the open atom its narrowing preferred or else its highest open atom. By
+//! default the cut branch is visited before the held one;
+//! [`Search::with_held_first`] reverses that preference. With the default
+//! branch order, no atom preference and a narrowing that defers no region, the
+//! total regions follow a binary counter over the atoms with atom zero as its
+//! low bit (`Region.split_partition` and `Region.split_disjoint` of
+//! `Search.lean`).
 //!
 //! The narrowing is the caller's: on the formula route it is the theory's
 //! readings. The traversal only requires that a narrowing never
 //! removes an accepted candidate from the region and never refutes a region
 //! holding one; each visit then keeps every accepted candidate of the root
-//! in exactly one region still to visit or visited as a leaf.
+//! in exactly one region still to visit or visited as a total region.
 //!
 //! Termination: a visit pops one region and pushes at most two, each with
 //! one more atom decided, so the number of regions ever pushed is bounded by
@@ -53,15 +54,16 @@ pub enum Step {
 /// Inspect an entry after its caller has completed and accounted narrowing.
 ///
 /// Refutation takes precedence over every shape of region. Otherwise a decided
-/// region is a leaf, and an open region splits on the entry's existing
-/// preference or highest-open fallback.
+/// region is total, and for an open region the step chooses the entry's
+/// existing preference or highest-open fallback.
 ///
 /// This is the allocation-free classification shared by the scalar, parallel,
 /// slate and published-query schedules. It reads no theory, invokes no semantic
 /// checker, consumes no entry, and performs no resource admission. The caller
-/// retains its narrowing, receipt-publication and split-admission order. A
-/// returned split atom is open in the inspected entry; mutating that interval
-/// afterwards requires inspection again before consuming the split.
+/// retains its narrowing, receipt-publication and choice-admission order. The
+/// atom of a returned [`Step::Choose`] is open in the inspected entry; mutating
+/// that interval afterwards requires inspection again before consuming the
+/// choice.
 #[must_use]
 pub fn inspect<S>(entry: &Pending<S>, narrowing: Narrowing) -> Step {
     match narrowing {
