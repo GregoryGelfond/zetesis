@@ -38,6 +38,10 @@ set, and false outside it. Here the bodies are formulas.
 - Every answer set in a region lies within the region's possibly founded atoms
   (`stable_sub_possibly_founded`). This is `stable_sub_possible`, with
   `body_upper_sound` for the relaxation and `known_sound` for its marks.
+- Containment: a family of refinement operators whose common fixed points are
+  fixed points of `operator` has a joint fixed point inside that operator's
+  (`containment`). For a family for the same answer sets that lists the
+  operator, this is `Algebra.joint_more_subjects`.
 
 ## Scope
 
@@ -62,7 +66,7 @@ variable {α : Type u}
 
 open Ferraris DisjunctiveSupport
 open FormulaBounds (Inside Known known_mono known_sound)
-open Algebra (AnswerSets RefinementOperator)
+open Algebra (AnswerSets Family RefinementOperator joint joint_closed joint_extensive joint_least)
 
 /-- The formulas that the theory's knowledge under the region says fail. -/
 def KnownFalse (T : Theory α) (c : Region α) : Formula α → Prop :=
@@ -202,5 +206,29 @@ def operator (T R : Theory α) (rules : List (Producer α)) (choices : List (Cho
     exact ⟨inside.1, fun a present =>
       ⟨inside.2 a present,
         stable_sub_possibly_founded T rules choices covered inside sought.1 a present⟩⟩
+
+/-- **The containment law**, for bodies that are formulas. Let the common
+fixed points of a family of refinement operators be fixed points of the
+operator of the possibly founded atoms. Then, from every region, the family's
+joint fixed point lies inside the joint fixed point of that operator alone:
+the family makes at least the same atoms false. The family may be for any
+class of interpretations.
+
+Proof outline. The family's joint fixed point is one of its common fixed
+points, so the operator leaves it unchanged, and it lies inside the region. The
+operator's joint fixed point is the least such region (`joint_least`). -/
+theorem containment (T R : Theory α) (rules : List (Producer α))
+    (choices : List (ChoiceProducer α)) (covered : CoveredWithChoices T rules choices)
+    {C : Family α} {family : List (RefinementOperator C)}
+    (fixed : ∀ q, Algebra.Closed family q →
+      (operator T R rules choices covered).narrow q = q)
+    (r : Region α) :
+    Inside (joint family r) (joint [operator T R rules choices covered] r) := by
+  have closed :
+      Algebra.Closed [operator T R rules choices covered] (joint family r) := by
+    intro s listed
+    obtain rfl : s = operator T R rules choices covered := List.mem_singleton.mp listed
+    exact fixed (joint family r) (joint_closed family r)
+  exact joint_least closed (joint_extensive family r)
 
 end Zetesis.PossibleFoundedness

@@ -30,7 +30,7 @@ definition.
 - `a.` The model makes the fact true, and consistency then keeps it not false.
 - `a → b`, `b → a` as a theory of formulas, with its two producers. No atom is
   possibly founded in any region, so the operator of the possibly founded
-  atoms makes both false.
+  atoms makes both false, alone and in one family with the readings.
 - `a` as a theory of one formula. With its fact as the producer, the atom is
   possibly founded. With no producer listed it is not, though `{a}` is the
   answer set: the law that keeps the answer sets needs the producers to cover
@@ -411,12 +411,33 @@ theorem loop_theory_nothing_founded (c : Region Atom) (atom : Atom) :
       cases listed
   exact founded Empty emptyClosed
 
-/-- The operator of the possibly founded atoms makes both atoms of the loop's
-theory false, from the undecided region and under any restrictions. -/
+/-- The operator of the possibly founded atoms for the loop's theory, under
+any restrictions `R`. -/
+def loopOperator (R : Ferraris.Theory Atom) :
+    Algebra.RefinementOperator (Algebra.AnswerSets loopTheory R) :=
+  PossibleFoundedness.operator loopTheory R loopProducers [] loop_theory_covered
+
+/-- The operator makes both atoms of the loop's theory false, from the
+undecided region. -/
 theorem loop_theory_cut (R : Ferraris.Theory Atom) (atom : Atom) :
-    ¬ ((PossibleFoundedness.operator loopTheory R loopProducers []
-        loop_theory_covered).narrow Bounds.undecided).upper atom :=
+    ¬ ((loopOperator R).narrow Bounds.undecided).upper atom :=
   fun admitted => loop_theory_nothing_founded Bounds.undecided atom admitted.2
+
+/-- **In one family with the readings, the joint fixed point makes both atoms
+of the loop's theory false.** The joint fixed point is a fixed point of the
+operator, and no atom is possibly founded in any region. -/
+theorem loop_theory_family_cut (R : Ferraris.Theory Atom) (atom : Atom) :
+    ¬ (Algebra.joint [Algebra.original loopTheory R, loopOperator R]
+        Bounds.undecided).upper atom := by
+  intro admitted
+  have unchanged :
+      (loopOperator R).narrow
+          (Algebra.joint [Algebra.original loopTheory R, loopOperator R] Bounds.undecided) =
+        Algebra.joint [Algebra.original loopTheory R, loopOperator R] Bounds.undecided :=
+    Algebra.joint_closed _ _ (loopOperator R)
+      (List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl)))
+  rw [← unchanged] at admitted
+  exact loop_theory_nothing_founded _ atom admitted.2
 
 /-- **A fact's head is possibly founded** wherever the region admits it: the
 set is not empty in general. -/
