@@ -1,14 +1,16 @@
 import Zetesis.AlternatingFixpoint
+import Zetesis.PossibleFoundednessOperator
 import Zetesis.Examples
 import Zetesis.Examples.Choices
 
 /-!
 # The well-founded operator on small programs
 
-Proved propositions on programs of one to three rules. Each one shows that a
-definition or a law of `WellFounded`, `WellFoundedModel` and
-`AlternatingFixpoint` says something: it would fail for a weaker statement or
-for another definition.
+Proved propositions on programs of one to three rules and on theories of one
+and two formulas. Each one shows that a definition or a law of `WellFounded`,
+`WellFoundedModel`, `AlternatingFixpoint` and `PossibleFoundednessOperator`
+says something: it would fail for a weaker statement or for another
+definition.
 
 - `b :- a.` with `a` made true. No rule derives `a`, so `a` is not possible and
   the operator finds the conflict. A reading that took the true atoms as seeds
@@ -26,6 +28,13 @@ for another definition.
   not derived: the model decides nothing. The alternating fixpoint makes the
   atom false, so it is the well-founded model only without `not not`.
 - `a.` The model makes the fact true, and consistency then keeps it not false.
+- `a → b`, `b → a` as a theory of formulas, with its two producers. No atom is
+  possibly founded in any region, so the operator of the possibly founded
+  atoms makes both false.
+- `a` as a theory of one formula. With its fact as the producer, the atom is
+  possibly founded. With no producer listed it is not, though `{a}` is the
+  answer set: the law that keeps the answer sets needs the producers to cover
+  the theory's roots.
 
 These are examples of the mathematical operator. They state nothing about the
 Rust solver.
@@ -360,5 +369,88 @@ theorem choice_alternating_differs :
     admitted
   rw [choice_gamma] at least
   exact least_le emptyClosed () least
+
+/-! ## Producers whose bodies are formulas -/
+
+/-- The theory `a → b`, `b → a`: the positive loop, as formulas. -/
+def loopTheory : Ferraris.Theory Atom :=
+  [.imp (.atom .a) (.atom .b), .imp (.atom .b) (.atom .a)]
+
+/-- The two producers of the loop's theory. -/
+def loopProducers : List (DisjunctiveSupport.Producer Atom) :=
+  [.rule (.atom .a) (.atom .b), .rule (.atom .b) (.atom .a)]
+
+/-- The two producers cover the roots of the loop's theory. -/
+theorem loop_theory_covered :
+    DisjunctiveSupport.CoveredWithChoices loopTheory loopProducers [] := by
+  intro F listed
+  rcases List.mem_cons.mp listed with rfl | rest
+  · exact Or.inl ⟨.rule (.atom .a) (.atom .b), List.mem_cons.mpr (Or.inl rfl), rfl⟩
+  · obtain rfl : F = .imp (.atom .b) (.atom .a) := List.mem_singleton.mp rest
+    exact Or.inl ⟨.rule (.atom .b) (.atom .a),
+      List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl)), rfl⟩
+
+/-- **No atom of the loop's theory is possibly founded**, in any region: the
+empty set is closed, because each producer needs the other's head. This holds
+also in a region that makes an atom true: a true atom is not a seed. -/
+theorem loop_theory_nothing_founded (c : Region Atom) (atom : Atom) :
+    ¬ PossibleFoundedness.PossiblyFounded loopTheory loopProducers [] c atom := by
+  intro founded
+  have emptyClosed : PossibleFoundedness.ClosedIn loopTheory loopProducers [] c Empty := by
+    constructor
+    · intro r listed enabled head inHead admitted
+      rcases List.mem_cons.mp listed with rfl | rest
+      · have body :
+            ¬ PossibleFoundedness.KnownFalse loopTheory c (.atom .a) ∧ Empty Atom.a := enabled
+        exact body.2
+      · obtain rfl : r = .rule (.atom .b) (.atom .a) := List.mem_singleton.mp rest
+        have body :
+            ¬ PossibleFoundedness.KnownFalse loopTheory c (.atom .b) ∧ Empty Atom.b := enabled
+        exact body.2
+    · intro ch listed
+      cases listed
+  exact founded Empty emptyClosed
+
+/-- The operator of the possibly founded atoms makes both atoms of the loop's
+theory false, from the undecided region and under any restrictions. -/
+theorem loop_theory_cut (R : Ferraris.Theory Atom) (atom : Atom) :
+    ¬ ((PossibleFoundedness.operator loopTheory R loopProducers []
+        loop_theory_covered).narrow Bounds.undecided).upper atom :=
+  fun admitted => loop_theory_nothing_founded Bounds.undecided atom admitted.2
+
+/-- **A fact's head is possibly founded** wherever the region admits it: the
+set is not empty in general. -/
+theorem fact_theory_founded (c : Region Atom) (admitted : c.upper .a) :
+    PossibleFoundedness.PossiblyFounded [.atom .a] [.fact (.atom .a)] [] c .a :=
+  fun _ closed =>
+    closed.1 (.fact (.atom .a)) (List.mem_singleton.mpr rfl) True.intro .a rfl admitted
+
+/-- The interpretation `{a}`. -/
+def onlyA : Atoms Atom := fun atom => atom = .a
+
+/-- `{a}` is an answer set of the theory `a`: it satisfies the formula, and a
+set that satisfies the reduct holds `a`. -/
+theorem fact_theory_answer_set : Ferraris.Stable onlyA [.atom .a] := by
+  constructor
+  · intro F listed
+    obtain rfl : F = .atom .a := List.mem_singleton.mp listed
+    exact rfl
+  · rintro ⟨J, ⟨_, notSub⟩, models⟩
+    have holds : Ferraris.Satisfies J (Ferraris.Reduct onlyA (.atom .a)) :=
+      models _ (List.mem_singleton.mpr rfl)
+    have inJ : J .a := ((Ferraris.atom_reduct onlyA J .a).mp holds).2
+    exact notSub (fun atom isA => isA ▸ inJ)
+
+/-- **The producers must cover the theory's roots.** With no producer listed
+for the theory `a`, no atom is possibly founded, so its answer set `{a}` does
+not lie within the possibly founded atoms. `stable_sub_possibly_founded` would
+be false without its premise. -/
+theorem fact_theory_uncovered :
+    ¬ Sub onlyA (PossibleFoundedness.PossiblyFounded [.atom .a] [] [] Bounds.undecided) := by
+  intro within
+  have emptyClosed :
+      PossibleFoundedness.ClosedIn [.atom Atom.a] [] [] Bounds.undecided Empty :=
+    ⟨fun _ listed => (nomatch listed), fun _ listed => (nomatch listed)⟩
+  exact within .a rfl Empty emptyClosed
 
 end Zetesis.Examples.WellFounded
