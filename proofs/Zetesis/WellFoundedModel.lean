@@ -16,11 +16,11 @@ this is the reduct definition of an answer set, up to the constraints, which
 the operator does not read: `M` is an answer set exactly when it is a fixed
 point and satisfies the constraints of its reduct (`stable_iff_w_fixed`; with
 no constraint, `stable_iff_w_fixed_of_no_constraint`, Theorem 5.4 of the
-paper). So propagation meets the membership check at a total interpretation:
-where the operator changes nothing, only the constraints remain to be
-checked. `total_fixed_iff_stable` says the same of a total
-`PartialInterpretation`. For a total region, the fixed points of the narrowing
-and of `W_P` are the same (`narrow_singleton_fixed_iff`).
+paper). For a total region, the fixed points of the narrowing and of `W_P` are
+the same (`narrow_singleton_fixed_iff`). So propagation meets the membership
+check at a total interpretation: where the narrowing changes nothing, only the
+constraints remain to be checked (`stable_iff_narrow_fixed`).
+`total_fixed_iff_stable` says the same of a total `PartialInterpretation`.
 
 ## The well-founded model
 
@@ -30,6 +30,8 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
 
 - Every answer set is in it (`model_contains`; Corollary 5.7), and
   `answer_set_extends_model` says so for partial interpretations.
+- A family of refinement operators under the containment law reaches, from the
+  undecided region, a region inside it (`joint_inside_model`).
 - It is consistent, for every program and every type of atoms
   (`model_consistent`). The paper proves this by transfinite induction along
   the iterates (Lemma 3.4). Here it follows from leastness alone
@@ -250,14 +252,30 @@ theorem stable_iff_w_fixed_of_no_constraint (P : Program α)
   · intro fixed
     exact (stable_iff_w_fixed P M).mpr ⟨fixed, constraints⟩
 
-/-- **A total partial interpretation is a fixed point of `W_P` and satisfies
-the constraints of its reduct exactly when its true atoms are an answer set.**
-A total partial interpretation is the total region of its true atoms, so this
-is `stable_iff_w_fixed`. -/
+/-- **An interpretation is an answer set exactly when the well-founded
+narrowing leaves its total region unchanged and it satisfies the constraints of
+its reduct.** At a total region the operator of the search and the membership
+check meet: where the narrowing changes nothing, only the constraints remain to
+be checked. This is `stable_iff_w_fixed` with `narrow_singleton_fixed_iff`. -/
+theorem stable_iff_narrow_fixed (P : Program α) (M : Atoms α) :
+    Stable P M ↔
+      narrow P (Region.singleton M) = Region.singleton M ∧ ConstraintsOK P M M := by
+  constructor
+  · intro stable
+    have fixed := (stable_iff_w_fixed P M).mp stable
+    exact ⟨(narrow_singleton_fixed_iff P M).mpr fixed.1, fixed.2⟩
+  · intro fixed
+    exact (stable_iff_w_fixed P M).mpr ⟨(narrow_singleton_fixed_iff P M).mp fixed.1, fixed.2⟩
+
+/-- **The true atoms of a total partial interpretation are an answer set
+exactly when the well-founded narrowing leaves it unchanged and it satisfies
+the constraints of its reduct.** A total partial interpretation is the total
+region of its true atoms, so this is `stable_iff_narrow_fixed`. -/
 theorem total_fixed_iff_stable (P : Program α) (I : PartialInterpretation α)
     (total : I.Total) :
     Stable P I.toRegion.lower ↔
-      W P I.toRegion = I.toRegion ∧ ConstraintsOK P I.toRegion.lower I.toRegion.lower := by
+      narrow P I.toRegion = I.toRegion ∧
+        ConstraintsOK P I.toRegion.lower I.toRegion.lower := by
   have decided : ∀ a, I.toRegion.upper a ↔ I.toRegion.lower a := by
     intro a
     show I.value a ≠ some false ↔ I.value a = some true
@@ -267,7 +285,7 @@ theorem total_fixed_iff_stable (P : Program α) (I : PartialInterpretation α)
   have totalRegion : I.toRegion = Region.singleton I.toRegion.lower :=
     inside_antisymm ⟨fun _ held => held, fun a held => (decided a).mp held⟩
       ⟨fun _ held => held, fun a held => (decided a).mpr held⟩
-  have reading := stable_iff_w_fixed P I.toRegion.lower
+  have reading := stable_iff_narrow_fixed P I.toRegion.lower
   rw [← totalRegion] at reading
   exact reading
 
@@ -313,6 +331,17 @@ theorem model_contains (P : Program α) {M : Atoms α} (stable : Stable P M) :
   have undecided : (Bounds.undecided : Region α).Contains M :=
     ⟨fun _ never => never.elim, fun _ _ => trivial⟩
   joint_sound [operator P] undecided stable
+
+/-- **A family under the containment law reaches, from the undecided region, a
+region inside the well-founded model.** This is `containment` at the undecided
+region. Its premise, that the family's common fixed points are fixed points of
+the well-founded operator, is what the propagation steps of a solver would have
+to be shown to meet. It is not shown here for the Rust solver. -/
+theorem joint_inside_model (P : Program α) {C : Family α}
+    {family : List (RefinementOperator C)}
+    (fixed : ∀ q, Algebra.Closed family q → narrow P q = q) :
+    Inside (joint family Bounds.undecided) (model P) :=
+  containment P fixed Bounds.undecided
 
 /-- **The least fixed point of `W_P` is consistent**: it makes no atom both
 true and false. VGRS 1991 prove this along the iterates, by transfinite

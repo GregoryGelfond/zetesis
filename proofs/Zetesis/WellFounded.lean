@@ -56,7 +56,8 @@ conflict.
   possible atoms, is still closed under its own reduct.
 - Containment: a family of refinement operators whose common fixed points are
   fixed points of this operator has a joint fixed point inside this operator's
-  (`containment`).
+  (`containment`). A family that lists the operator is one
+  (`joint_inside_of_listed`).
 
 ## The rule form
 
@@ -463,5 +464,20 @@ theorem containment (P : Program α) {C : Family α} {family : List (RefinementO
     obtain rfl : s = operator P := List.mem_singleton.mp listed
     exact fixed q closedQ
   exact joint_inside_of_closed closed r
+
+/-- A family that lists a refinement operator with the well-founded narrowing
+meets the premise of `containment`. `operator P` and `translated P R` are such
+operators. Where the family is for the program's answer sets, this is
+`Algebra.joint_more_subjects`. -/
+theorem joint_inside_of_listed (P : Program α) {C : Family α}
+    {family : List (RefinementOperator C)} {s : RefinementOperator C}
+    (listed : s ∈ family) (same : s.narrow = narrow P) (r : Region α) :
+    Inside (joint family r) (joint [operator P] r) := by
+  have fixed : ∀ q, Algebra.Closed family q → narrow P q = q := by
+    intro q closed
+    have unchanged : s.narrow q = q := closed s listed
+    rw [same] at unchanged
+    exact unchanged
+  exact containment P fixed r
 
 end Zetesis.WellFounded
