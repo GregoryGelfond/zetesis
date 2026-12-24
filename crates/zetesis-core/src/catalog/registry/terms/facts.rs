@@ -110,9 +110,11 @@ impl AtomAppender<'_> {
 
     /// End a prepared block: give back the room its found rows did not use,
     /// so the capacities are those publishing its new rows one at a time
-    /// would have left. Shrinking moves each live cell once. Each of the
-    /// store's buffers counts its old and new capacity together while it
-    /// shrinks, and is admitted with both before it starts.
+    /// would have left. Shrinking moves each live cell once. The store's
+    /// buffers shrink as an import grows them, under `limits` less the
+    /// owner's bytes outside the store: each counts its old and new capacity
+    /// together while it shrinks, is admitted with both before it starts, and
+    /// leaves the greatest sum in the owner's peak.
     ///
     /// # Errors
     /// Refuses a different writer, caller work, or named storage beyond
@@ -129,7 +131,7 @@ impl AtomAppender<'_> {
             owner,
             locations,
             pending: (len, capacity),
-            store,
+            store: rows,
             ..
         } = facts;
         before().map_err(Failure::Stopped)?;
@@ -148,23 +150,9 @@ impl AtomAppender<'_> {
             }
             self.pending.shrink_to(target);
         }
-        self.trim_rows_with((locations.column, store), limits, &mut before)
-    }
-
-    /// Give back the store's room reserved at `start` for rows found rather
-    /// than published, `column` naming their column block, under the bound
-    /// an import takes: `limits` less the owner's bytes outside the store. A
-    /// refusal is stated in the owner's bytes.
-    fn trim_rows_with<E>(
-        &mut self,
-        (column, start): (usize, storage::RowsStart),
-        limits: Limits,
-        before: impl FnMut() -> Result<(), E>,
-    ) -> Result<(), Failure<E>> {
-        let metadata = self.bound_store(limits, 0)?;
-        self.store
-            .trim_atom_rows_with(column, start, before)
-            .map_err(|error| super::in_owner_numbers(error, metadata, limits))
+        self.import_with_extra(limits, 0, |store| {
+            store.trim_atom_rows_with(locations.column, rows, before)
+        })
     }
 
     /// Find or publish one row of `facts`: `pattern` must name the prepared

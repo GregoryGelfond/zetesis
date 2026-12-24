@@ -933,23 +933,6 @@ impl AtomAppender<'_> {
         extra: u128,
         operation: impl FnOnce(&mut Store) -> Result<R, storage::Failure<E>>,
     ) -> Result<R, Failure<E>> {
-        let metadata = self.bound_store(limits, extra)?;
-        self.store.restart_peak();
-        let receipt = ImportPeak {
-            store: self.store,
-            peak: &mut *self.peak,
-            metadata,
-        };
-        let imported = operation(&mut *receipt.store);
-        drop(receipt);
-        imported.map_err(|failure| in_owner_numbers(failure, metadata, limits))
-    }
-
-    /// Bound the store by the owner's remaining capacity: admit the owner's
-    /// bytes with `extra`, then give the store what `limits` leaves beside
-    /// the rest. Returns the owner's bytes outside the store with `extra`,
-    /// by which [`in_owner_numbers`] states the store's failures.
-    fn bound_store<E>(&mut self, limits: Limits, extra: u128) -> Result<u128, Failure<E>> {
         let metadata = (self.storage_bytes() - self.store.current_bytes())
             .checked_add(extra)
             .ok_or(Failure::Overflow)?;
@@ -961,7 +944,15 @@ impl AtomAppender<'_> {
         self.store
             .ceiling(usize::try_from(available).unwrap_or(usize::MAX))
             .map_err(|error| store_failure(error, metadata, limits))?;
-        Ok(metadata)
+        self.store.restart_peak();
+        let receipt = ImportPeak {
+            store: self.store,
+            peak: &mut *self.peak,
+            metadata,
+        };
+        let imported = operation(&mut *receipt.store);
+        drop(receipt);
+        imported.map_err(|failure| in_owner_numbers(failure, metadata, limits))
     }
     /// Distinct committed plus pending count.
     #[must_use]

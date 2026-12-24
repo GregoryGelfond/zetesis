@@ -149,6 +149,19 @@ fn a_finish_is_bounded_by_its_own_limit() {
 }
 
 #[test]
+fn a_finish_records_the_least_limit_that_admits_it() {
+    let (mut owner, facts) = block(AMPLE);
+    let peak = finish_peak(owner.storage_bytes());
+    owner.restart_storage_peak();
+    owner
+        .appender()
+        .finish_facts_with(facts, with_max_bytes(peak), PERMIT)
+        .unwrap();
+    // One byte less is refused: a_finish_is_bounded_by_its_own_limit.
+    assert_eq!(owner.storage_peak_bytes(), peak);
+}
+
+#[test]
 fn a_refused_finish_leaves_the_refused_buffer_reserved() {
     // The rows run under ample limits; the finish is refused at the
     // locators, the first shrink whose new buffer the limit cannot hold.

@@ -175,28 +175,32 @@ Notable changes by release. Versions follow Semantic Versioning.
   Each such comparison is charged one unit of work for each step of the
   term-order comparison, as the row-at-a-time join charges it, so a rule of
   this kind can meet a work limit sooner.
-- A fact block's finish is bounded by its own byte limit, and states a
-  refusal in the owner's bytes. `AtomAppender::finish_facts_with` gives
-  back the room of rows found rather than published. It shrank the store's
-  buffers under the bound that the last import had set, not under its own
-  `limits`: near the byte limit it refused a finish that fits, it could
-  accept one that does not, and it stated a refusal in the store's own
-  numbers, as `Failure::Catalog(Error::Storage { .. })`. It now bounds the
-  store by its `limits` less the owner's bytes outside the store. It admits
-  each of the store's buffers with its old and new capacity before the
-  buffer shrinks, as a reservation is admitted before it grows, where it
-  checked the sum only after the shrink. It refuses with `Failure::Bytes`,
-  whose `required` is the owner's bytes with the new buffer beside the old;
-  a refused shrink has not started, and the buffers shrunk before it have
-  given back their room. An owner beyond its `limits` once the discovery positions shrink is
+- A fact block's finish is bounded by its own byte limit, records its
+  peak, and states a refusal in the owner's bytes.
+  `AtomAppender::finish_facts_with` gives back the room of rows found
+  rather than published. It shrank the store's buffers under the bound
+  that the last import had set, not under its own `limits`: near the byte
+  limit it refused a finish that fits, it could accept one that does not,
+  and it stated a refusal in the store's own numbers, as
+  `Failure::Catalog(Error::Storage { .. })`. It now shrinks them as an
+  import grows them, under its `limits` less the owner's bytes outside the
+  store. It admits each buffer with its old and new capacity before the
+  buffer shrinks, where it checked the sum only after the shrink, and it
+  records the greatest sum in the owner's peak (`storage_peak_bytes`),
+  which left it out. It refuses with `Failure::Bytes`, whose `required` is
+  the owner's bytes with the new buffer beside the old; a refused shrink
+  has not started, and the buffers shrunk before it have given back their
+  room. An owner beyond its `limits` once the discovery positions shrink is
   now refused before the store shrinks, with the owner's bytes alone as
   `required`, also when there is nothing to give back; such a finish could
-  succeed before. Support completion ends each fact block this way, and
+  succeed before. Support completion ends each fact block this way. It
   reports such a refusal as the support byte limit
   (`FormulaLimits::max_support_bytes`, resource `SupportBytes`, which the
   command line sets to a quarter of `--memory`) in place of canonical atom
-  storage. A finish that succeeds charges the same work as before the fix,
-  and leaves the same bytes. Release 0.9.0 has this defect.
+  storage, and the support peak it records after a block
+  (`SupportPeakBytes`) now includes the finish's. A finish that succeeds
+  charges the same work as before the fix, and leaves the same bytes.
+  Release 0.9.0 has this defect.
 
 ## 0.9.0 — 2026-11-30
 
