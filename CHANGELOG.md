@@ -199,9 +199,10 @@ Notable changes by release. Versions follow Semantic Versioning.
   (`FormulaLimits::max_support_bytes`, resource `SupportBytes`, which the
   command line sets to a quarter of `--memory`) in place of canonical atom
   storage, and the support peak it records after a block
-  (`SupportPeakBytes`) now includes the finish's. A finish that succeeds
-  charges the same work as before the fix, and leaves the same bytes.
-  Release 0.9.0 has this defect.
+  (`GroundingWork::support_peak_bytes`) now counts the owner's bytes
+  during the finish. A finish that succeeds charges the same work as
+  before the fix, and leaves the same bytes. Release 0.9.0 has this
+  defect.
 
 ## 0.9.0 — 2026-11-30
 
