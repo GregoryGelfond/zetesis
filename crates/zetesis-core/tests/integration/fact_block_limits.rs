@@ -289,6 +289,25 @@ fn a_finish_with_nothing_to_give_back_needs_only_the_bytes_held() {
 }
 
 #[test]
+fn an_owner_beyond_its_limit_is_refused_with_nothing_to_give_back() {
+    // The block of the test above; the owner holds one byte more than the
+    // finish's limit, and no buffer would shrink.
+    let mut owner = Owner::new(ARITY);
+    let facts = owner.block(4, 3, AMPLE);
+    let held = owner.registry.storage_bytes();
+    let short = with_max_bytes(held - 1);
+    let result = owner
+        .registry
+        .appender()
+        .finish_facts_with(facts, short, PERMIT);
+    assert!(
+        matches!(result, Err(Failure::Bytes { required, limit })
+            if required == held && limit == held - 1),
+        "{result:?}"
+    );
+}
+
+#[test]
 fn a_block_that_only_finds_rows_gives_back_all_it_reserved() {
     let mut owner = Owner::new(ARITY);
     let first = owner.block(ROWS, DISTINCT, AMPLE);
