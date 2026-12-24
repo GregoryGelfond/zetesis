@@ -1,5 +1,6 @@
 import Zetesis.Algebra
 import Zetesis.Bounds
+import Zetesis.NormalFerraris
 
 /-!
 # The well-founded operator
@@ -9,9 +10,8 @@ Schlipf (VGRS 1991) read a program under a partial interpretation `I` twice:
 `T_P(I)` holds the atoms a rule derives, and the greatest unfounded set
 `U_P(I)` holds the atoms no rule can come to support. Their operator `W_P`
 makes the first true and the second false (Definition 3.3). This module states
-those objects for the library's ground rules and proves the three laws of
-`I ⊔ W_P(I)`: it keeps what a region states, it is monotone, and it loses no
-answer set.
+those objects for the library's ground rules and proves that `I ⊔ W_P(I)` is a
+refinement operator of the solver's algebra: it loses no answer set.
 
 ## Objects
 
@@ -34,7 +34,9 @@ conflict.
   whose bodies are not false in `I`, and the least set closed under that step.
   It is built from nothing: an atom that `I` makes true is not a seed.
 - `W`: `W_P(I)` as a region, with `Derived` below and `Possible` above.
-- `narrow`: `I ⊔ W_P(I)`, the region with what `W_P` concludes from it.
+- `narrow` and `operator`: `I ⊔ W_P(I)`, as a function and as a refinement
+  operator for the answer sets. `translated` is the same operator for the
+  answer sets of the program's Ferraris translation.
 
 ## Laws
 
@@ -50,6 +52,9 @@ conflict.
   `narrow_sound`). The argument for the possible atoms is that of
   `PossibleFoundedness.stable_sub_possible`: the answer set, cut down to the
   possible atoms, is still closed under its own reduct.
+- Containment: a family of refinement operators whose common fixed points are
+  fixed points of this operator has a joint fixed point inside this operator's
+  (`containment`).
 
 ## The rule form
 
@@ -411,5 +416,50 @@ theorem narrow_sound {P : Program α} {c : Region α} {M : Atoms α}
     (inside : c.Contains M) (stable : Stable P M) : (narrow P c).Contains M :=
   have image : (W P c).Contains M := w_sound inside stable
   Region.contains_narrow.mpr ⟨inside, image.1, image.2⟩
+
+/-! ## The refinement operator -/
+
+/-- **The well-founded operator** of a program, as a refinement operator for
+the program's answer sets: `narrow P` with its three laws. So the algebra's
+laws of the joint fixed point apply to it, `joint_sound` and `joint_least`
+among them. The name of the operator is this project's; the paper writes
+`W_P`. -/
+def operator (P : Program α) : RefinementOperator (Stable P) where
+  narrow := narrow P
+  extensive := narrow_extensive P
+  monotone := narrow_monotone P
+  sound := narrow_sound
+
+/-- The well-founded operator for the answer sets of the program's Ferraris
+translation under any second theory `R`. `NormalFerraris.answer_set_iff` makes
+those answer sets answer sets of the program, so the operator can stand in one
+family with the algebra's operators for a theory. -/
+def translated (P : Program α) (R : Ferraris.Theory α) :
+    RefinementOperator (AnswerSets (NormalFerraris.translate P) R) :=
+  (operator P).toNarrower fun z member => (NormalFerraris.answer_set_iff P z).mpr member.1
+
+/-- A family whose closed regions are closed for another family has a joint
+fixed point inside the other's, from every region. The joint fixed point of the
+first family is closed for the second and lies inside the region. The two
+families may be for different classes of interpretations. -/
+theorem joint_inside_of_closed {C D : Family α} {family : List (RefinementOperator C)}
+    {other : List (RefinementOperator D)}
+    (closed : ∀ q, Algebra.Closed family q → Algebra.Closed other q) (r : Region α) :
+    Inside (joint family r) (joint other r) :=
+  joint_least (closed (joint family r) (joint_closed family r)) (joint_extensive family r)
+
+/-- **The containment law.** Let the common fixed points of a family of
+refinement operators be fixed points of the well-founded operator. Then, from
+every region, the family's joint fixed point lies inside the joint fixed point
+of the well-founded operator alone: the family concludes at least as much. The
+family may be for any class of interpretations. -/
+theorem containment (P : Program α) {C : Family α} {family : List (RefinementOperator C)}
+    (fixed : ∀ q, Algebra.Closed family q → narrow P q = q) (r : Region α) :
+    Inside (joint family r) (joint [operator P] r) := by
+  have closed : ∀ q, Algebra.Closed family q → Algebra.Closed [operator P] q := by
+    intro q closedQ s listed
+    obtain rfl : s = operator P := List.mem_singleton.mp listed
+    exact fixed q closedQ
+  exact joint_inside_of_closed closed r
 
 end Zetesis.WellFounded
