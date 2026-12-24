@@ -85,9 +85,10 @@ operator, which may be stronger or weaker than this one. Its laws are
 elsewhere: `FormulaBounds` (the readings of formulas and the unsupported cut,
 `unsupported_cut_with_choices`), `PossibleFoundedness` (a set closed under
 every possible producer holds every answer set, for bodies that are arbitrary
-formulas), `ExternalSupport` and `DisjunctiveSupport` (support by producers),
-`AggregateBodyWitnesses` (aggregate bodies) and `Bounds` (the bounds of the
-reduct's least model).
+formulas), `PossibleFoundednessOperator` (the least such set in a region, and
+the refinement operator that makes every other atom false), `ExternalSupport`
+and `DisjunctiveSupport` (support by producers), `AggregateBodyWitnesses`
+(aggregate bodies) and `Bounds` (the bounds of the reduct's least model).
 
 Not proved: that the propagation steps of the Rust solver reach this
 operator's closure, and any correspondence between these definitions and the
