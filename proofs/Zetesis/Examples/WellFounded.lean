@@ -1,0 +1,364 @@
+import Zetesis.AlternatingFixpoint
+import Zetesis.Examples
+import Zetesis.Examples.Choices
+
+/-!
+# The well-founded operator on small programs
+
+Proved propositions on programs of one to three rules. Each one shows that a
+definition or a law of `WellFounded`, `WellFoundedModel` and
+`AlternatingFixpoint` says something: it would fail for a weaker statement or
+for another definition.
+
+- `b :- a.` with `a` made true. No rule derives `a`, so `a` is not possible and
+  the operator finds the conflict. A reading that took the true atoms as seeds
+  would keep `a` possible, and it would not be monotone. A family of operators
+  that lists this one finds the same conflict.
+- `a :- not b. b :- not a.` The well-founded model decides nothing: the model
+  is partial. `{a}` is a total fixed point, and the interpretation with both
+  atoms is not one.
+- `a :- b. b :- a.` The two atoms form an unfounded set. The well-founded model
+  makes both false; it is total, and the empty interpretation is the one answer
+  set.
+- `a :- not b. b :- not a. :- b.` `{b}` is a total fixed point and not an
+  answer set: the operator does not read the constraint.
+- `a ← not not a`, the normalized choice `{a}`. The atom stays possible and is
+  not derived: the model decides nothing. The alternating fixpoint makes the
+  atom false, so it is the well-founded model only without `not not`.
+- `a.` The model makes the fact true, and consistency then keeps it not false.
+
+These are examples of the mathematical operator. They state nothing about the
+Rust solver.
+-/
+
+namespace Zetesis.Examples.WellFounded
+
+open Semantics
+open FormulaBounds (Inside)
+open Algebra (inside_antisymm)
+open Zetesis.WellFounded
+open Choices (Atom)
+
+/-- No body is false in the undecided region: it makes no atom true and no atom
+false. -/
+theorem not_body_false_undecided {α : Type} (r : Rule α) :
+    ¬ BodyFalse r Bounds.undecided := by
+  intro bodyFalse
+  rcases bodyFalse with ⟨_, _, excluded⟩ | ⟨_, _, excluded⟩ | ⟨_, _, held⟩
+  · exact excluded trivial
+  · exact excluded trivial
+  · exact held
+
+/-! ## A true atom is not a seed -/
+
+/-- The program `b :- a.` -/
+def seedProgram : Program Atom :=
+  [⟨some .b, [.a], [], [], True⟩]
+
+/-- The region that makes `a` true and decides nothing else. -/
+def aTrue : Region Atom :=
+  ⟨fun atom => atom = .a, fun _ => True⟩
+
+/-- The empty set is closed for `b :- a.` in every region: the rule derives
+nothing from it. -/
+theorem seed_empty_closed (c : Region Atom) :
+    Closed (PossibleConsequence seedProgram c) Empty := by
+  intro atom step
+  obtain ⟨r, inP, head, filter, usable, body⟩ := step
+  obtain rfl : r = ⟨some .b, [.a], [], [], True⟩ := List.mem_singleton.mp inP
+  exact body .a (List.mem_singleton.mpr rfl)
+
+/-- **A true atom is not a seed.** With `a` made true, no atom of `b :- a.` is
+possible, `a` included: no rule derives `a`. -/
+theorem seed_nothing_possible (atom : Atom) : ¬ Possible seedProgram aTrue atom :=
+  possible_least (seed_empty_closed aTrue) atom
+
+/-- The operator finds the true atom that nothing supports: the narrowing makes
+`a` both true and false, so the region holds no answer set. -/
+theorem seed_conflict : ¬ (narrow seedProgram aTrue).Consistent := by
+  intro consistent
+  have stated : (narrow seedProgram aTrue).lower .a := Or.inl rfl
+  have admitted : aTrue.upper .a ∧ Possible seedProgram aTrue .a := consistent .a stated
+  exact seed_nothing_possible .a admitted.2
+
+/-- The rule itself still derives: with `a` true, `b` is a derived atom. -/
+theorem seed_derives_b : Derived seedProgram aTrue .b :=
+  ⟨⟨some .b, [.a], [], [], True⟩, List.mem_singleton.mpr rfl, rfl, trivial,
+    by simp [BodyTrue, aTrue]⟩
+
+/-- The seeded reading of the possible atoms, which the library does not use:
+the least closed set that also holds the atoms the region makes true. -/
+def seededPossible (c : Region Atom) : Atoms Atom :=
+  Least (fun Y => Union c.lower (PossibleConsequence seedProgram c Y))
+
+/-- **The seeded reading is not monotone.** In the undecided region it leaves no
+atom of `b :- a.` possible. With `a` made true it holds `a` possible again: the
+more precise region concludes less. -/
+theorem seeded_not_antitone :
+    ¬ ∀ c' c : Region Atom, Inside c' c → Sub (seededPossible c') (seededPossible c) := by
+  intro antitone
+  have seeded : seededPossible aTrue .a := fun _ closed => closed .a (Or.inl rfl)
+  have emptyClosed :
+      Closed (fun Y => Union (Bounds.undecided : Region Atom).lower
+        (PossibleConsequence seedProgram Bounds.undecided Y)) Empty := by
+    intro atom step
+    rcases step with never | derived
+    · exact never
+    · exact seed_empty_closed Bounds.undecided atom derived
+  have possibleUndecided : seededPossible Bounds.undecided .a :=
+    antitone aTrue Bounds.undecided (inside_undecided aTrue) .a seeded
+  exact possibleUndecided Empty emptyClosed
+
+/-- **A family that lists the operator finds the conflict.** Take the algebra's
+two operators for the Ferraris translation of `b :- a.` and the well-founded
+operator for the same answer sets. From `a` made true their joint fixed point
+is not consistent. By the containment law it is inside the operator's own joint
+fixed point; that one is inside the narrowing, which makes `a` true and
+false. -/
+theorem seed_family_conflict (R : Ferraris.Theory Atom) :
+    ¬ (Algebra.joint
+        [Algebra.original (NormalFerraris.translate seedProgram) R,
+          Algebra.restriction (NormalFerraris.translate seedProgram) R,
+          translated seedProgram R] aTrue).Consistent := by
+  intro consistent
+  have insideOperator :=
+    joint_inside_of_listed seedProgram
+      (family := [Algebra.original (NormalFerraris.translate seedProgram) R,
+        Algebra.restriction (NormalFerraris.translate seedProgram) R,
+        translated seedProgram R])
+      (s := translated seedProgram R)
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton.mpr rfl))) rfl aTrue
+  have closed :
+      narrow seedProgram (Algebra.joint [operator seedProgram] aTrue) =
+        Algebra.joint [operator seedProgram] aTrue :=
+    Algebra.joint_closed [operator seedProgram] aTrue (operator seedProgram)
+      (List.mem_singleton.mpr rfl)
+  have insideNarrow :
+      Inside (Algebra.joint [operator seedProgram] aTrue) (narrow seedProgram aTrue) := by
+    rw [← closed]
+    exact narrow_monotone seedProgram (Algebra.joint_extensive [operator seedProgram] aTrue)
+  have inside := Algebra.inside_trans insideOperator insideNarrow
+  have narrowConsistent : (narrow seedProgram aTrue).Consistent :=
+    fun atom held => inside.2 atom (consistent atom (inside.1 atom held))
+  exact seed_conflict narrowConsistent
+
+/-! ## A partial well-founded model -/
+
+/-- **The well-founded model of `a :- not b. b :- not a.` decides nothing.**
+The undecided region is closed: neither body is true in it, and each rule keeps
+its head possible. The program has the answer sets `{a}` and `{b}`, so no atom
+is in both or in neither. -/
+theorem choices_model_undecided : model Choices.program = Bounds.undecided := by
+  have closed : Inside Bounds.undecided (W Choices.program Bounds.undecided) := by
+    constructor
+    · intro atom derived
+      obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+      rcases List.mem_cons.mp inP with rfl | inRest
+      · exact False.elim (bodyTrue.2.2 .b (List.mem_singleton.mpr rfl) trivial)
+      · obtain rfl : r = ⟨some .b, [], [], [.a], True⟩ := List.mem_singleton.mp inRest
+        exact False.elim (bodyTrue.2.2 .a (List.mem_singleton.mpr rfl) trivial)
+    · intro atom _
+      cases atom
+      · exact possible_closed Choices.program Bounds.undecided .a
+          ⟨⟨some .a, [], [], [.b], True⟩, List.mem_cons.mpr (Or.inl rfl), rfl, trivial,
+            not_body_false_undecided _, by simp [Body]⟩
+      · exact possible_closed Choices.program Bounds.undecided .b
+          ⟨⟨some .b, [], [], [.a], True⟩,
+            List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl)), rfl, trivial,
+            not_body_false_undecided _, by simp [Body]⟩
+  exact inside_antisymm (inside_undecided _) (model_least Choices.program closed)
+
+/-- `{a}` is a total fixed point of `W_P`: it is the least model of its own
+reduct, which `Choices.candidate_closure` computes. -/
+theorem choices_candidate_fixed :
+    W Choices.program (Region.singleton Choices.candidate) =
+      Region.singleton Choices.candidate :=
+  (singleton_fixed_iff_gamma Choices.program Choices.candidate).mpr Choices.candidate_closure
+
+/-- The interpretation with both atoms is not a fixed point of `W_P`: its
+reduct has no rule left, so the least model of the reduct is empty. -/
+theorem choices_full_not_fixed :
+    W Choices.program (Region.singleton Full) ≠ Region.singleton Full := by
+  intro fixed
+  have gammaFixed : Gamma Choices.program Full = Full :=
+    (singleton_fixed_iff_gamma Choices.program Full).mp fixed
+  have emptyClosed : Closed (Consequence Choices.program Full) Empty := by
+    intro atom step
+    obtain ⟨r, inP, head, filter, remains, body⟩ := step
+    rcases List.mem_cons.mp inP with rfl | inRest
+    · exact remains.2 .b (List.mem_singleton.mpr rfl) trivial
+    · obtain rfl : r = ⟨some .b, [], [], [.a], True⟩ := List.mem_singleton.mp inRest
+      exact remains.2 .a (List.mem_singleton.mpr rfl) trivial
+  have inLeast : Gamma Choices.program Full .a := by
+    rw [gammaFixed]
+    exact True.intro
+  exact gamma_le emptyClosed .a inLeast
+
+/-! ## A positive loop -/
+
+/-- The program `a :- b. b :- a.` -/
+def loopProgram : Program Atom :=
+  [⟨some .a, [.b], [], [], True⟩, ⟨some .b, [.a], [], [], True⟩]
+
+/-- **The two atoms of the loop form an unfounded set**, with respect to every
+region: each rule has its positive atom in the set. -/
+theorem loop_unfounded (c : Region Atom) : Unfounded loopProgram c Full := by
+  intro r inP filter atom head member
+  rcases List.mem_cons.mp inP with rfl | inRest
+  · exact Or.inr ⟨.b, List.mem_singleton.mpr rfl, trivial⟩
+  · obtain rfl : r = ⟨some .b, [.a], [], [], True⟩ := List.mem_singleton.mp inRest
+    exact Or.inr ⟨.a, List.mem_singleton.mpr rfl, trivial⟩
+
+/-- Hence no atom of the loop is possible in any region: the possible atoms are
+the complement of the greatest unfounded set. -/
+theorem loop_nothing_possible (c : Region Atom) (atom : Atom) :
+    ¬ Possible loopProgram c atom :=
+  (greatest_unfounded_iff_not_possible loopProgram c atom).mp
+    ⟨Full, loop_unfounded c, trivial⟩
+
+/-- **The well-founded model of the loop makes both atoms false.** It is
+total. -/
+theorem loop_model : model loopProgram = Region.singleton Empty := by
+  have closed : Inside (Region.singleton Empty) (W loopProgram (Region.singleton Empty)) := by
+    constructor
+    · intro atom derived
+      obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+      rcases List.mem_cons.mp inP with rfl | inRest
+      · exact False.elim (bodyTrue.1 .b (List.mem_singleton.mpr rfl))
+      · obtain rfl : r = ⟨some .b, [.a], [], [], True⟩ := List.mem_singleton.mp inRest
+        exact False.elim (bodyTrue.1 .a (List.mem_singleton.mpr rfl))
+    · intro atom never
+      exact False.elim never
+  have nothingAdmitted : ∀ atom, (model loopProgram).upper atom → False := by
+    intro atom admitted
+    have image : (W loopProgram (model loopProgram)).upper atom := by
+      rw [model_fixed loopProgram]
+      exact admitted
+    exact loop_nothing_possible (model loopProgram) atom image
+  exact inside_antisymm ⟨fun _ never => False.elim never, nothingAdmitted⟩
+    (model_least loopProgram closed)
+
+/-- The empty interpretation is an answer set of the loop: the well-founded
+model is total, and the program has no constraint. -/
+theorem loop_answer_set : Stable loopProgram Empty := by
+  have constraints : ConstraintsOK loopProgram Empty Empty := by
+    intro r inP noHead
+    rcases List.mem_cons.mp inP with rfl | inRest
+    · simp at noHead
+    · obtain rfl : r = ⟨some .b, [.a], [], [], True⟩ := List.mem_singleton.mp inRest
+      simp at noHead
+  exact stable_of_model_total loopProgram loop_model constraints
+
+/-- It is the only answer set of the loop. -/
+theorem loop_answer_set_unique {N : Atoms Atom} (stable : Stable loopProgram N) :
+    N = Empty :=
+  answer_set_eq_of_model_total loopProgram loop_model stable
+
+/-! ## A constraint is not read -/
+
+/-- The program `a :- not b. b :- not a. :- b.` -/
+def constrainedProgram : Program Atom :=
+  [⟨some .a, [], [], [.b], True⟩, ⟨some .b, [], [], [.a], True⟩, ⟨none, [.b], [], [], True⟩]
+
+/-- The interpretation `{b}`. -/
+def onlyB : Atoms Atom := fun atom => atom = .b
+
+/-- `{b}` is a total fixed point of `W_P` for the program with the constraint:
+it is the least model of its own reduct. -/
+theorem constrained_fixed :
+    W constrainedProgram (Region.singleton onlyB) = Region.singleton onlyB := by
+  have consequence (X : Atoms Atom) (atom : Atom) :
+      Consequence constrainedProgram onlyB X atom ↔ onlyB atom := by
+    cases atom <;> simp [Consequence, constrainedProgram, Remains, Body, onlyB]
+  have closed : Closed (Consequence constrainedProgram onlyB) onlyB :=
+    fun atom derived => (consequence onlyB atom).mp derived
+  have generated : Sub onlyB (Gamma constrainedProgram onlyB) :=
+    fun atom present => gamma_closed constrainedProgram onlyB atom
+      ((consequence (Gamma constrainedProgram onlyB) atom).mpr present)
+  exact (singleton_fixed_iff_gamma constrainedProgram onlyB).mpr
+    (sub_antisymm (gamma_le closed) generated)
+
+/-- **`{b}` is not an answer set**: the constraint remains in its reduct, and
+its body holds. So the condition on the constraints in `stable_iff_w_fixed`
+cannot be dropped. -/
+theorem constrained_not_stable : ¬ Stable constrainedProgram onlyB := by
+  intro stable
+  have constraints : ConstraintsOK constrainedProgram onlyB onlyB := stable.1.2
+  have remains : Remains (⟨none, [.b], [], [], True⟩ : Rule Atom) onlyB := by
+    simp [Remains]
+  have body : Body (⟨none, [.b], [], [], True⟩ : Rule Atom) onlyB := by
+    simp [Body, onlyB]
+  exact constraints ⟨none, [.b], [], [], True⟩ (by simp [constrainedProgram]) rfl trivial
+    remains body
+
+/-! ## A choice and a fact -/
+
+/-- **The well-founded model of the choice `{a}`, the rule `a ← not not a`,
+decides nothing.** The rule keeps its head possible, and derives it only where
+the head is already true. -/
+theorem choice_model_undecided : model ChoiceProgram = Bounds.undecided := by
+  have closed : Inside Bounds.undecided (W ChoiceProgram Bounds.undecided) := by
+    constructor
+    · intro atom derived
+      obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+      obtain rfl : r = ChoiceRule := List.mem_singleton.mp inP
+      exact False.elim (bodyTrue.2.1 () (List.mem_singleton.mpr rfl))
+    · intro atom _
+      exact possible_closed ChoiceProgram Bounds.undecided atom
+        ⟨ChoiceRule, List.mem_singleton.mpr rfl, rfl, trivial,
+          not_body_false_undecided _, by simp [Body, ChoiceRule]⟩
+  exact inside_antisymm (inside_undecided _) (model_least ChoiceProgram closed)
+
+/-- **The well-founded model of the fact `a.` makes `a` true.** The fact's body
+is true in every region, so the model derives `a`; the model is consistent, so
+it does not make `a` false. -/
+theorem fact_model : model [FactRule] = Region.singleton Full := by
+  have derived : ∀ atom, (model [FactRule]).lower atom := by
+    intro atom
+    have image : (W [FactRule] (model [FactRule])).lower atom :=
+      ⟨FactRule, List.mem_singleton.mpr rfl, rfl, trivial, by simp [BodyTrue, FactRule]⟩
+    rw [model_fixed [FactRule]] at image
+    exact image
+  have admitted : ∀ atom, (model [FactRule]).upper atom :=
+    fun atom => model_consistent [FactRule] atom (derived atom)
+  exact inside_antisymm ⟨fun atom _ => derived atom, fun _ _ => True.intro⟩
+    ⟨fun _ _ => True.intro, fun atom _ => admitted atom⟩
+
+/-! ## The alternating fixpoint -/
+
+/-- The alternating fixpoint of `a :- not b. b :- not a.` decides nothing: the
+program has no atom under `not not`, so it is the well-founded model. -/
+theorem choices_alternating_undecided :
+    alternatingFixpoint Choices.program = Bounds.undecided := by
+  have plain : ∀ r, r ∈ Choices.program → r.doubleNegative = [] := by
+    intro r inP
+    rcases List.mem_cons.mp inP with rfl | inRest
+    · rfl
+    · obtain rfl : r = ⟨some .b, [], [], [.a], True⟩ := List.mem_singleton.mp inRest
+      rfl
+  rw [← model_eq_alternating Choices.program plain]
+  exact choices_model_undecided
+
+/-- **With `not not` the alternating fixpoint is not the well-founded model.**
+For the choice `a ← not not a` the reduct's least model is the interpretation
+itself, so the alternating fixpoint makes `a` false, and the well-founded model
+leaves it undecided. The premise of `model_eq_alternating` cannot be dropped. -/
+theorem choice_alternating_differs :
+    model ChoiceProgram ≠ alternatingFixpoint ChoiceProgram := by
+  intro same
+  have emptyClosed :
+      Closed (Compose (Gamma ChoiceProgram) (Gamma ChoiceProgram)) Empty := by
+    intro atom twice
+    have once : Gamma ChoiceProgram (Gamma ChoiceProgram Empty) atom := twice
+    rw [choice_gamma, choice_gamma] at once
+    exact once
+  have admitted : (alternatingFixpoint ChoiceProgram).upper () := by
+    rw [← same, choice_model_undecided]
+    exact True.intro
+  have least :
+      Gamma ChoiceProgram (Least (Compose (Gamma ChoiceProgram) (Gamma ChoiceProgram))) () :=
+    admitted
+  rw [choice_gamma] at least
+  exact least_le emptyClosed () least
+
+end Zetesis.Examples.WellFounded
