@@ -112,12 +112,13 @@ impl AtomAppender<'_> {
     /// so the capacities are those publishing its new rows one at a time
     /// would have left. Shrinking moves each live cell once. Each of the
     /// store's buffers counts its old and new capacity together while it
-    /// shrinks.
+    /// shrinks, and is admitted with both before it starts.
     ///
     /// # Errors
     /// Refuses a different writer, caller work, or named storage beyond
-    /// `limits`, stated in the owner's bytes as [`Failure::Bytes`]. Room not
-    /// yet given back remains reserved.
+    /// `limits`, stated in the owner's bytes as [`Failure::Bytes`]. A refused
+    /// shrink has not started: the buffers shrunk before it have given back
+    /// their room, and it and the later ones keep theirs.
     pub fn finish_facts_with<E>(
         &mut self,
         facts: PreparedFacts,

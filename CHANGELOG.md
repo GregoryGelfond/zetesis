@@ -182,10 +182,13 @@ Notable changes by release. Versions follow Semantic Versioning.
   `limits`: near the byte limit it refused a finish that fits, it could
   accept one that does not, and it stated a refusal in the store's own
   numbers, as `Failure::Catalog(Error::Storage { .. })`. It now bounds the
-  store by its `limits` less the owner's bytes outside the store, and
-  refuses with `Failure::Bytes`, whose `required` is the owner's bytes with
-  the old and new capacity of the buffer being shrunk, as a reservation's
-  is. An owner beyond its `limits` once the discovery positions shrink is
+  store by its `limits` less the owner's bytes outside the store. It admits
+  each of the store's buffers with its old and new capacity before the
+  buffer shrinks, as a reservation is admitted before it grows, where it
+  checked the sum only after the shrink. It refuses with `Failure::Bytes`,
+  whose `required` is the owner's bytes with the new buffer beside the old;
+  a refused shrink has not started, and the buffers shrunk before it have
+  given back their room. An owner beyond its `limits` once the discovery positions shrink is
   now refused before the store shrinks, with the owner's bytes alone as
   `required`, also when there is nothing to give back; such a finish could
   succeed before. Support completion ends each fact block this way, and

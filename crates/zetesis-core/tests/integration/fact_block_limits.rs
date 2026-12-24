@@ -149,6 +149,23 @@ fn a_finish_is_bounded_by_its_own_limit() {
 }
 
 #[test]
+fn a_refused_finish_leaves_the_refused_buffer_reserved() {
+    // The rows run under ample limits; the finish is refused at the
+    // locators, the first shrink whose new buffer the limit cannot hold.
+    let (mut owner, facts) = block(AMPLE);
+    let held = owner.storage_bytes();
+    let short = with_max_bytes(finish_peak(held) - 1);
+    let result = owner.appender().finish_facts_with(facts, short, PERMIT);
+    assert!(matches!(result, Err(Failure::Bytes { .. })), "{result:?}");
+    // The positions and both columns gave back their halves; the locators,
+    // whose shrink was refused, and the links after them keep their room.
+    assert_eq!(
+        owner.storage_bytes(),
+        held - 3 * HALF_CELLS * IDENTITY_BYTES
+    );
+}
+
+#[test]
 fn an_owner_beyond_the_finish_limit_is_refused_before_the_trim() {
     // The rows run under ample limits. Zero is below even the owner's bytes
     // outside the store, for which no store ceiling leaves room: the finish

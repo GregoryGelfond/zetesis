@@ -154,11 +154,7 @@ impl<'a, E> Work<'a, E> {
         let target = budget::chain_capacity(len, capacity, pushed).map_err(Failure::Storage)?;
         if values.capacity() > target {
             self.steps(values.len())?;
-            let before = budget::capacity(values);
-            values.shrink_to(target);
-            budget
-                .observed(before, budget::capacity(values))
-                .map_err(Failure::Storage)?;
+            budget::trim_rows(values, target, budget).map_err(Failure::Storage)?;
         }
         Ok(())
     }
