@@ -9,7 +9,9 @@ Schlipf (VGRS 1991) read a program under a partial interpretation `I` twice:
 `T_P(I)` holds the atoms a rule derives, and the greatest unfounded set
 `U_P(I)` holds the atoms no rule can come to support. Their operator `W_P`
 makes the first true and the second false (Definition 3.3). This module states
-those objects for the library's ground rules.
+those objects for the library's ground rules and proves the three laws of
+`I ⊔ W_P(I)`: it keeps what a region states, it is monotone, and it loses no
+answer set.
 
 ## Objects
 
@@ -40,6 +42,14 @@ conflict.
   (`unfounded_iff_complement_closed`). Hence the greatest unfounded set is
   unfounded and is the complement of the possible atoms
   (`greatest_unfounded_is_unfounded`, `greatest_unfounded_iff_not_possible`).
+- Extensive: the operator keeps what the region states (`narrow_extensive`).
+- Monotone: a more precise region derives more atoms and leaves fewer possible
+  (`w_monotone`, `narrow_monotone`). Neither bound of the region needs to lie
+  within the other.
+- Sound: an answer set in a region is in its image (`w_sound`,
+  `narrow_sound`). The argument for the possible atoms is that of
+  `PossibleFoundedness.stable_sub_possible`: the answer set, cut down to the
+  possible atoms, is still closed under its own reduct.
 
 ## The rule form
 
@@ -262,5 +272,144 @@ set: the region `W` is the operator of the paper. -/
 theorem w_false_iff_greatest_unfounded (P : Program α) (c : Region α) (a : α) :
     ¬ (W P c).upper a ↔ GreatestUnfounded P c a :=
   (greatest_unfounded_iff_not_possible P c a).symm
+
+/-! ## The three laws -/
+
+/-- A body true in a region is true in every more precise region. -/
+theorem body_true_of_inside {r : Rule α} {c' c : Region α} (inside : Inside c' c)
+    (bodyTrue : BodyTrue r c) : BodyTrue r c' :=
+  ⟨fun a inBody => inside.1 a (bodyTrue.1 a inBody),
+   fun a inBody => inside.1 a (bodyTrue.2.1 a inBody),
+   fun a inBody possible => bodyTrue.2.2 a inBody (inside.2 a possible)⟩
+
+/-- A body false in a region is false in every more precise region. -/
+theorem body_false_of_inside {r : Rule α} {c' c : Region α} (inside : Inside c' c)
+    (bodyFalse : BodyFalse r c) : BodyFalse r c' := by
+  rcases bodyFalse with ⟨a, inBody, excluded⟩ | ⟨a, inBody, excluded⟩ | ⟨a, inBody, held⟩
+  · exact Or.inl ⟨a, inBody, fun possible => excluded (inside.2 a possible)⟩
+  · exact Or.inr (Or.inl ⟨a, inBody, fun possible => excluded (inside.2 a possible)⟩)
+  · exact Or.inr (Or.inr ⟨a, inBody, inside.1 a held⟩)
+
+/-- A more precise region derives at least the same atoms. -/
+theorem derived_mono (P : Program α) {c' c : Region α} (inside : Inside c' c) :
+    Sub (Derived P c) (Derived P c') := by
+  intro a derived
+  obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+  exact ⟨r, inP, head, filter, body_true_of_inside inside bodyTrue⟩
+
+/-- A more precise region leaves at most the same atoms possible: it makes more
+bodies false, so its step derives less, and so does the least closed set. -/
+theorem possible_antitone (P : Program α) {c' c : Region α} (inside : Inside c' c) :
+    Sub (Possible P c') (Possible P c) := by
+  have fewerRules : TBelow (PossibleConsequence P c') (PossibleConsequence P c) :=
+    Bounds.selected_consequence_refines P
+      fun _ usable bodyFalse => usable (body_false_of_inside inside bodyFalse)
+  exact least_mono fewerRules
+
+/-- **`W_P` is monotone** (VGRS 1991, Lemma 3.3): a more precise region has a
+more precise image. The bounds of the regions need not be consistent. -/
+theorem w_monotone (P : Program α) : Monotone (W P) :=
+  fun inside => ⟨derived_mono P inside, possible_antitone P inside⟩
+
+/-- **Law 1, extensive.** The narrowing keeps every atom that the region makes
+true and every atom that it makes false. -/
+theorem narrow_extensive (P : Program α) (c : Region α) : Inside (narrow P c) c :=
+  ⟨fun _ held => Or.inl held, fun _ possible => possible.1⟩
+
+/-- **Law 2, monotone.** A more precise region has a more precise narrowing.
+It holds from every region, whether or not its lower bound lies within its
+upper bound. -/
+theorem narrow_monotone (P : Program α) : Monotone (narrow P) := by
+  intro c c' inside
+  constructor
+  · intro a held
+    rcases held with stated | derived
+    · exact Or.inl (inside.1 a stated)
+    · exact Or.inr (derived_mono P inside a derived)
+  · intro a held
+    exact ⟨inside.2 a held.1, possible_antitone P inside a held.2⟩
+
+/-- A body true in a region remains in the reduct of each interpretation the
+region contains, and its positive atoms hold there. -/
+theorem remains_of_body_true {r : Rule α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (bodyTrue : BodyTrue r c) : Remains r M ∧ Body r M :=
+  ⟨⟨fun a inBody => inside.1 a (bodyTrue.2.1 a inBody),
+    fun a inBody held => bodyTrue.2.2 a inBody (inside.2 a held)⟩,
+   fun a inBody => inside.1 a (bodyTrue.1 a inBody)⟩
+
+/-- A rule that remains in the reduct of an interpretation and whose positive
+atoms hold there has a body that is false in no region containing the
+interpretation. -/
+theorem not_body_false_of_remains {r : Rule α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (remains : Remains r M) (body : Body r M) :
+    ¬ BodyFalse r c := by
+  intro bodyFalse
+  rcases bodyFalse with ⟨a, inBody, excluded⟩ | ⟨a, inBody, excluded⟩ | ⟨a, inBody, held⟩
+  · exact excluded (inside.2 a (body a inBody))
+  · exact excluded (inside.2 a (remains.1 a inBody))
+  · exact remains.2 a inBody (inside.1 a held)
+
+/-- An interpretation that is the least model of its own reduct is closed under
+the reduct's rules. -/
+theorem closed_of_gamma_fixed {P : Program α} {M : Atoms α} (fixed : Gamma P M = M) :
+    Closed (Consequence P M) M := by
+  have closed : Closed (Consequence P M) (Gamma P M) := gamma_closed P M
+  rw [fixed] at closed
+  exact closed
+
+/-- The derived atoms of a region hold in each interpretation of the region
+that is the least model of its own reduct: a body true in the region remains
+in the reduct and holds, so the reduct derives the head. -/
+theorem derived_sub_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (fixed : Gamma P M = M) : Sub (Derived P c) M := by
+  intro a derived
+  obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+  have reading : Remains r M ∧ Body r M := remains_of_body_true inside bodyTrue
+  exact closed_of_gamma_fixed fixed a ⟨r, inP, head, filter, reading.1, reading.2⟩
+
+/-- **An interpretation that is the least model of its own reduct lies in the
+possible atoms of every region containing it.**
+
+Proof outline. Let `J` be the atoms of `M` that are possible in `c`. `J` is
+closed under the reduct of `M`: a rule that remains and whose positive atoms
+are in `J` has a body that is not false in `c`, so its head is possible, and
+its head is in `M` because `M` is closed under its reduct. The least model of
+the reduct is therefore within `J`, and that least model is `M`. This is the
+argument of `PossibleFoundedness.stable_sub_possible`, read for this rule
+form. -/
+theorem sub_possible_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (fixed : Gamma P M = M) : Sub M (Possible P c) := by
+  have closedM : Closed (Consequence P M) M := closed_of_gamma_fixed fixed
+  have closedJ : Closed (Consequence P M) (Inter M (Possible P c)) := by
+    intro a step
+    obtain ⟨r, inP, head, filter, remains, body⟩ := step
+    have bodyM : Body r M := fun b inBody => (body b inBody).1
+    have bodyPossible : Body r (Possible P c) := fun b inBody => (body b inBody).2
+    have usable : ¬ BodyFalse r c := not_body_false_of_remains inside remains bodyM
+    exact ⟨closedM a ⟨r, inP, head, filter, remains, bodyM⟩,
+      possible_closed P c a ⟨r, inP, head, filter, usable, bodyPossible⟩⟩
+  have leastWithin : Sub (Gamma P M) (Inter M (Possible P c)) := gamma_le closedJ
+  intro a member
+  have inLeast : Gamma P M a := by
+    rw [fixed]
+    exact member
+  exact (leastWithin a inLeast).2
+
+/-- **`W_P` is sound for the answer sets.** An answer set in a region is in the
+region's image: it holds the derived atoms and lies within the possible ones.
+An answer set is the least model of its own reduct (`stable_iff_gamma`), and
+the two inclusions are `derived_sub_of_gamma_fixed` and
+`sub_possible_of_gamma_fixed`. The constraints of the program are not used. -/
+theorem w_sound {P : Program α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (stable : Stable P M) : (W P c).Contains M :=
+  have fixed : Gamma P M = M := ((stable_iff_gamma P M).mp stable).1
+  ⟨derived_sub_of_gamma_fixed inside fixed, sub_possible_of_gamma_fixed inside fixed⟩
+
+/-- **Law 3, sound.** An answer set in a region is in the region's narrowing:
+no answer set is lost. -/
+theorem narrow_sound {P : Program α} {c : Region α} {M : Atoms α}
+    (inside : c.Contains M) (stable : Stable P M) : (narrow P c).Contains M :=
+  have image : (W P c).Contains M := w_sound inside stable
+  Region.contains_narrow.mpr ⟨inside, image.1, image.2⟩
 
 end Zetesis.WellFounded
