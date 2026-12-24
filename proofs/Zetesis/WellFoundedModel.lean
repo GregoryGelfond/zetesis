@@ -47,6 +47,10 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
 - A total well-founded model is the only candidate for an answer set
   (`answer_set_eq_of_model_total`, `stable_of_model_total`; Corollary 5.6).
 
+The paper's programs are normal. For a program with an atom under `not not`,
+`model P` is the least fixed point of the same operator, and each law above
+holds for it; no source read for this module gives that region a name.
+
 ## Not proved
 
 The least fixed point of `W_P` is taken as the definition of the well-founded
