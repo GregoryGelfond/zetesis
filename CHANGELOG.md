@@ -178,17 +178,22 @@ Notable changes by release. Versions follow Semantic Versioning.
 - A fact block's finish is bounded by its own byte limit, and states a
   refusal in the owner's bytes. `AtomAppender::finish_facts_with` gives
   back the room of rows found rather than published. It shrank the store's
-  buffers under the bound that the block's last published row had set, not
-  under its own `limits`: near the byte limit it refused a finish that fits,
-  it could accept one that does not, and it stated a refusal in the store's
-  own numbers, as `Failure::Catalog(Error::Storage { .. })`. It now bounds
-  the store by its `limits` less the owner's bytes outside the store, and
+  buffers under the bound that the last import had set, not under its own
+  `limits`: near the byte limit it refused a finish that fits, it could
+  accept one that does not, and it stated a refusal in the store's own
+  numbers, as `Failure::Catalog(Error::Storage { .. })`. It now bounds the
+  store by its `limits` less the owner's bytes outside the store, and
   refuses with `Failure::Bytes`, whose `required` is the owner's bytes with
   the old and new capacity of the buffer being shrunk, as a reservation's
-  is. Support completion ends each fact block this way, and reports such a
-  refusal as the support byte limit (`--max-support-bytes`) in place of
-  canonical atom storage. A finish that succeeds charges the same work and
-  keeps the same bytes. Release 0.9.0 has this defect.
+  is. An owner beyond its `limits` once the discovery positions shrink is
+  now refused before the store shrinks, with the owner's bytes alone as
+  `required`, also when there is nothing to give back; such a finish could
+  succeed before. Support completion ends each fact block this way, and
+  reports such a refusal as the support byte limit
+  (`FormulaLimits::max_support_bytes`, resource `SupportBytes`, which the
+  command line sets to a quarter of `--memory`) in place of canonical atom
+  storage. A finish that succeeds charges the same work as before the fix,
+  and leaves the same bytes. Release 0.9.0 has this defect.
 
 ## 0.9.0 — 2026-11-30
 
