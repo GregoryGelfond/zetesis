@@ -194,15 +194,12 @@ Notable changes by release. Versions follow Semantic Versioning.
   nothing to give back; such a finish could succeed before. Otherwise
   `required` is the owner's bytes with the new buffer beside the old: a
   refused shrink has not started, and the buffers shrunk before it have
-  given back their room. Support completion ends each fact block this
-  way. It reports such a refusal as the support byte limit
-  (`FormulaLimits::max_support_bytes`, resource `SupportBytes`, which the
-  command line sets to a quarter of `--memory`) in place of canonical atom
-  storage, and the support peak it records after a block
-  (`GroundingWork::support_peak_bytes`) now counts the owner's bytes
-  during the finish. A finish that succeeds charges the same work and
-  leaves the same bytes as before the fix. Release 0.9.0 has this
-  defect.
+  given back their room. A finish that succeeds charges the same work and
+  leaves the same bytes as before the fix. Support completion ends each
+  fact block this way, but in no program measured is a finish the first
+  step to exceed the support byte limit
+  (`FormulaLimits::max_support_bytes`), and no answer, refusal or
+  statistic of the solver changed. Release 0.9.0 has this defect.
 
 ## 0.9.0 — 2026-11-30
 
