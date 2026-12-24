@@ -5,6 +5,7 @@ use std::convert::Infallible;
 
 use zetesis_core::catalog::Limits as TermLimits;
 use zetesis_core::catalog::registry::{AtomRegistry, Failure, Limits, PreparedFacts};
+use zetesis_core::catalog::{DeclaredPredicate, TermKey};
 use zetesis_core::{PatternRef, Predicate, TemplateTerm, Value};
 
 /// Room for every operation of the block.
@@ -47,48 +48,77 @@ const FINISH_PERMITS: usize = 2 + DISTINCT + 1 + (ARITY + 2) * (1 + DISTINCT);
 /// Caller work that never stops an operation.
 const PERMIT: fn() -> Result<(), Infallible> = || Ok(());
 
-/// An owner with `edge/arity` and the numbers below [`DISTINCT`] committed,
-/// and a block of `edge/arity` prepared and filled under `limits`: the rows
-/// `edge(n, 0, ..)`, each twice.
-fn block(arity: usize, limits: Limits) -> (AtomRegistry, PreparedFacts) {
-    let mut owner = AtomRegistry::new();
-    let edge = owner
-        .declare_predicate_with(&Predicate::new("edge", arity).unwrap(), AMPLE, PERMIT)
-        .unwrap();
-    let mut append = owner.appender();
-    let numbers: Vec<_> = (0..DISTINCT)
-        .map(|n| {
-            let number = Value::Number(i32::try_from(n).expect("a small number"));
-            append
-                .import_term_with((&number).into(), TermLimits::default(), AMPLE, PERMIT)
-                .unwrap()
-        })
-        .collect();
-    owner.commit_with(AMPLE, PERMIT).unwrap();
-    let (prefix, mut append) = owner.split();
-    let read = prefix.read();
-    let predicate = read.predicate(&edge).unwrap();
-    let values = read.assignment();
-    let facts = append
-        .prepare_facts_with(predicate, ROWS, limits, PERMIT)
-        .unwrap();
-    for row in 0..ROWS {
-        let terms: Vec<_> = (0..arity)
-            .map(|column| if column == 0 { row % DISTINCT } else { 0 })
-            .map(|n| TemplateTerm::Constant(read.term(&numbers[n]).unwrap()))
-            .collect();
-        let pattern = PatternRef::from_parts(predicate, &terms).unwrap();
-        append
-            .insert_fact_with(
-                &facts,
-                pattern,
-                values.as_slice(),
-                (TermLimits::default(), limits),
-                PERMIT,
-            )
+/// An owner with `edge/arity` declared and the numbers below [`DISTINCT`]
+/// committed.
+struct Owner {
+    registry: AtomRegistry,
+    edge: DeclaredPredicate,
+    numbers: Vec<TermKey>,
+    arity: usize,
+}
+
+impl Owner {
+    fn new(arity: usize) -> Self {
+        let mut registry = AtomRegistry::new();
+        let edge = registry
+            .declare_predicate_with(&Predicate::new("edge", arity).unwrap(), AMPLE, PERMIT)
             .unwrap();
+        let mut append = registry.appender();
+        let numbers = (0..DISTINCT)
+            .map(|n| {
+                let number = Value::Number(i32::try_from(n).expect("a small number"));
+                append
+                    .import_term_with((&number).into(), TermLimits::default(), AMPLE, PERMIT)
+                    .unwrap()
+            })
+            .collect();
+        registry.commit_with(AMPLE, PERMIT).unwrap();
+        Self {
+            registry,
+            edge,
+            numbers,
+            arity,
+        }
     }
-    (owner, facts)
+
+    /// A block of `edge/arity` prepared for `rows` rows and filled under
+    /// `limits`: the rows `edge(n % distinct, 0, ..)` for each `n` below
+    /// `rows`.
+    fn block(&mut self, rows: usize, distinct: usize, limits: Limits) -> PreparedFacts {
+        let (prefix, mut append) = self.registry.split();
+        let read = prefix.read();
+        let predicate = read.predicate(&self.edge).unwrap();
+        let values = read.assignment();
+        let facts = append
+            .prepare_facts_with(predicate, rows, limits, PERMIT)
+            .unwrap();
+        for row in 0..rows {
+            let terms: Vec<_> = (0..self.arity)
+                .map(|column| if column == 0 { row % distinct } else { 0 })
+                .map(|n| TemplateTerm::Constant(read.term(&self.numbers[n]).unwrap()))
+                .collect();
+            let pattern = PatternRef::from_parts(predicate, &terms).unwrap();
+            append
+                .insert_fact_with(
+                    &facts,
+                    pattern,
+                    values.as_slice(),
+                    (TermLimits::default(), limits),
+                    PERMIT,
+                )
+                .unwrap();
+        }
+        facts
+    }
+}
+
+/// An owner with `edge/arity` and a block of it prepared and filled under
+/// `limits`: the rows `edge(n, 0, ..)` for `n` below [`DISTINCT`], each
+/// twice.
+fn block(arity: usize, limits: Limits) -> (AtomRegistry, PreparedFacts) {
+    let mut owner = Owner::new(arity);
+    let facts = owner.block(ROWS, DISTINCT, limits);
+    (owner.registry, facts)
 }
 
 /// The owner's bytes the block's finish must admit, when the owner holds
@@ -240,6 +270,41 @@ fn an_owner_beyond_the_finish_limit_is_refused_before_any_shrink() {
     );
     // Neither the positions nor any buffer of the store gave back room.
     assert_eq!(owner.storage_bytes(), held);
+}
+
+#[test]
+fn a_finish_with_nothing_to_give_back_needs_only_the_bytes_held() {
+    // Room for four rows, three of them published: one-at-a-time growth
+    // reaches four cells for either, so no buffer shrinks.
+    let mut owner = Owner::new(ARITY);
+    let facts = owner.block(4, 3, AMPLE);
+    let held = owner.registry.storage_bytes();
+    let result = owner
+        .registry
+        .appender()
+        .finish_facts_with(facts, with_max_bytes(held), PERMIT);
+    assert!(result.is_ok(), "{result:?}");
+}
+
+#[test]
+fn a_block_that_only_finds_rows_gives_back_all_it_reserved() {
+    let mut owner = Owner::new(ARITY);
+    let first = owner.block(ROWS, DISTINCT, AMPLE);
+    owner
+        .registry
+        .appender()
+        .finish_facts_with(first, AMPLE, PERMIT)
+        .unwrap();
+    let held = owner.registry.storage_bytes();
+    // The same rows again: each is found, and none is published.
+    let again = owner.block(ROWS, DISTINCT, AMPLE);
+    assert!(owner.registry.storage_bytes() > held, "room is reserved");
+    owner
+        .registry
+        .appender()
+        .finish_facts_with(again, AMPLE, PERMIT)
+        .unwrap();
+    assert_eq!(owner.registry.storage_bytes(), held);
 }
 
 #[test]
