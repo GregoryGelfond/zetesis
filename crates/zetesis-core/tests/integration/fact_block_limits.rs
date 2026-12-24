@@ -1,5 +1,7 @@
-//! A fact block's finish is bounded by its own byte limit, and a refusal
-//! states the owner's bytes.
+//! A fact block's finish: its own byte limit bounds it, a refusal states the
+//! owner's bytes, the owner's peak records it, it charges a permit for each
+//! step and moved cell, and it gives back the room of rows found rather than
+//! published.
 
 use std::convert::Infallible;
 
@@ -22,8 +24,8 @@ const DISTINCT: usize = 24;
 /// The arity of the block's predicate, `edge/2`.
 const ARITY: usize = 2;
 /// An arity at which the finish's greatest step is the discovery positions'
-/// shrink: six columns give back more before the row locators shrink than
-/// the locators' new buffer takes.
+/// shrink: the positions and six columns give back more before the row
+/// locators shrink than the locators' new buffer takes.
 const WIDE: usize = 6;
 
 /// Cells a buffer of the block gives back, and keeps: one-at-a-time growth
@@ -39,10 +41,10 @@ const IDENTITY_BYTES: u128 = size_of::<u32>() as u128;
 const LOCATOR_BYTES: u128 = size_of::<(u32, usize, usize)>() as u128;
 
 /// The permits the block's finish charges: two of its own, one for each
-/// discovery position it moves, one for the store's trim, and, for each of
-/// the store's buffers it shrinks (each argument column, the row locators
-/// and the atom index's links), one and one for each cell it moves. Every
-/// one of these buffers holds a cell for each published row.
+/// discovery position it moves, one for the store's trim, one for each of
+/// the store's buffers it visits (each argument column, the row locators and
+/// the atom index's links), and one for each cell it moves in them. Each of
+/// these buffers shrinks here, and holds a cell for each published row.
 const FINISH_PERMITS: usize = 2 + DISTINCT + 1 + (ARITY + 2) * (1 + DISTINCT);
 
 /// Caller work that never stops an operation.
