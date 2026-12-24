@@ -15,6 +15,7 @@ each entry below says so under "In the code". The planned names are in the repos
 - **GL 1988**: Gelfond and Lifschitz, *The Stable Model Semantics for Logic Programming* (1988).
 - **GL 1991**: Gelfond and Lifschitz, *Classical Negation in Logic Programs and Disjunctive Databases* (1991).
 - **VGRS 1991**: Van Gelder, Ross and Schlipf, *The Well-Founded Semantics for General Logic Programs* (1991).
+- **VG 1993**: Van Gelder, *The Alternating Fixpoint of Logic Programs with Negation* (1993).
 - **Fages 1994**: Fages, *Consistency of Clark's Completion and Existence of Stable Models* (1994).
 - **LTT 1999**: Lifschitz, Tang and Turner, *Nested Expressions in Logic Programs* (1999).
 - **EL 2003**: Erdem and Lifschitz, *Tight Logic Programs* (2003).
@@ -101,10 +102,38 @@ true.
 Definition 2.6). The solver's partial interpretations carry no such guarantee, and are not called partial
 models.
 
+**Unfounded set.** A set `X` of atoms is unfounded with respect to a partial interpretation `I` when each
+rule whose head is in `X` has a body literal that is false in `I`, or a positive body atom in `X` (VGRS 1991,
+Definition 3.1). No such rule can be the first to derive an atom of `X`. *In the code:* `WellFounded.Unfounded`
+in the Lean library.
+
+**Greatest unfounded set.** The union of the sets that are unfounded with respect to `I` (VGRS 1991,
+Definition 3.2). It is an unfounded set. *In the code:* `WellFounded.GreatestUnfounded` in the Lean library.
+Its complement there is `WellFounded.Possible`, the least set closed under the rules whose bodies are not
+false in `I`.
+
+**Well-founded operator.** The transformation `W_P` of VGRS 1991 (Definition 3.3). From a partial
+interpretation `I` it concludes true the head of each rule whose body is true in `I`, and false each atom of
+the greatest unfounded set with respect to `I`. It is monotone (Lemma 3.3). VGRS 1991 name it by its letter;
+a source for the name *well-founded operator* is still to be cited, and until then the name stands as the
+project's. *In the code:* `WellFounded.W` in the Lean library. `WellFounded.narrow` joins its conclusions to
+`I`, and `WellFounded.operator` is that narrowing as a refinement operator. It is the specification of the
+solver's negative propagation; no Rust item is claimed to compute it.
+
 **Well-founded model.** The least fixed point of the operator of VGRS 1991 (Definition 3.3): a partial model
 of the program (Theorem 3.6). Every stable model, read as a total partial interpretation, extends it
 (Corollary 5.7): an atom that it states true is in every stable model, and one that it states false is in
-none.
+none. *In the code:* `WellFounded.model` in the Lean library, for the rules of `Semantics.Rule`; it does not
+read constraints. `WellFounded.model_partial_model` and `WellFounded.model_contains` prove the two
+properties for it.
+
+**Alternating fixpoint.** The least fixed point of the *alternating transformation* of a program. The
+transformation takes a set of atoms as false, derives what the rules then give, takes the atoms not derived
+as false, and does the same once more (VG 1993, Definitions 4.2 and 5.1). With the atoms derived from it, it
+is the *alternating fixpoint partial model* (Definition 5.2), which is identical to the well-founded partial
+model (Theorem 7.8). *In the code:* `WellFounded.alternatingFixpoint` in the Lean library, stated by the
+least model of the reduct; the paper's transformation on negative literals is not restated there.
+`WellFounded.model_eq_alternating` proves it the well-founded model for a program with no nested literal.
 
 ## Answer sets
 

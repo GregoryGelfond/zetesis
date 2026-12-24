@@ -227,6 +227,22 @@
 'Zetesis.AlgebraicRows.count_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.AlgebraicRows.lower_of_clause' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.AlgebraicRows.double_count_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.may_remain_of_not_body_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.reduct_closed_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.bounds_narrow_fixed_iff' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.model_bounds_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.remains_iff_of_plain' does not depend on any axioms
+'Zetesis.WellFounded.gamma_antitone' does not depend on any axioms
+'Zetesis.WellFounded.lower_gamma_eq' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.upper_gamma_eq' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.gamma_sub_possible' does not depend on any axioms
+'Zetesis.WellFounded.alternating_lower_eq' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.alternating_upper_fixed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.reduct_closed_inside_alternating' does not depend on any axioms
+'Zetesis.WellFounded.alternating_upper_greatest' does not depend on any axioms
+'Zetesis.WellFounded.alternating_closed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.model_eq_alternating' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.model_least_bounds_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ArithmeticFamilies.empty_admissible' depends on axioms: [propext]
 'Zetesis.ArithmeticFamilies.empty_unwarned' depends on axioms: [propext]
 'Zetesis.ArithmeticFamilies.fatal_refused' does not depend on any axioms
@@ -836,6 +852,27 @@
 'Zetesis.Examples.missing_constraint_negation_not_within' depends on axioms: [propext]
 'Zetesis.Examples.Choices.candidate_closure' depends on axioms: [propext, Quot.sound]
 'Zetesis.Examples.Choices.candidate_answer_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.not_body_false_undecided' does not depend on any axioms
+'Zetesis.Examples.WellFounded.seed_empty_closed' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.seed_nothing_possible' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.seed_conflict' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.seed_derives_b' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.seeded_not_antitone' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.seed_family_conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.choices_model_undecided' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.choices_candidate_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.choices_full_not_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_unfounded' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.loop_nothing_possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_answer_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_answer_set_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.constrained_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.constrained_not_stable' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.choice_model_undecided' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.fact_model' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.choices_alternating_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.choice_alternating_differs' depends on axioms: [propext, Quot.sound]
 'Zetesis.ExternalSupport.required_of_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ExternalSupport.producer_withdrawal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ExternalSupport.choice_withdrawal' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2626,6 +2663,60 @@
 'Zetesis.WeightedHeadActivity.same_rows_preserve_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.WeightedHeadActivity.bound_frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.WeightedHeadActivity.stable_in_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.possible_closed' does not depend on any axioms
+'Zetesis.WellFounded.possible_least' does not depend on any axioms
+'Zetesis.WellFounded.unfounded_iff_complement_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.closed_iff_complement_unfounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.greatest_unfounded_is_unfounded' does not depend on any axioms
+'Zetesis.WellFounded.unfounded_sub_greatest' does not depend on any axioms
+'Zetesis.WellFounded.not_possible_unfounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.greatest_unfounded_iff_not_possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.w_false_iff_greatest_unfounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.body_true_of_inside' does not depend on any axioms
+'Zetesis.WellFounded.body_false_of_inside' does not depend on any axioms
+'Zetesis.WellFounded.derived_mono' does not depend on any axioms
+'Zetesis.WellFounded.possible_antitone' does not depend on any axioms
+'Zetesis.WellFounded.w_monotone' does not depend on any axioms
+'Zetesis.WellFounded.narrow_extensive' does not depend on any axioms
+'Zetesis.WellFounded.narrow_monotone' does not depend on any axioms
+'Zetesis.WellFounded.remains_of_body_true' does not depend on any axioms
+'Zetesis.WellFounded.not_body_false_of_remains' does not depend on any axioms
+'Zetesis.WellFounded.closed_of_gamma_fixed' does not depend on any axioms
+'Zetesis.WellFounded.derived_sub_of_gamma_fixed' does not depend on any axioms
+'Zetesis.WellFounded.sub_possible_of_gamma_fixed' does not depend on any axioms
+'Zetesis.WellFounded.w_sound' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.narrow_sound' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.joint_inside_of_closed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.containment' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.joint_inside_of_listed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.inside_undecided' does not depend on any axioms
+'Zetesis.WellFounded.narrow_fixed_iff' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.closed_operator_iff' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.body_true_singleton' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.not_body_false_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.possible_singleton_sub_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.singleton_closed_iff_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.singleton_fixed_iff_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.narrow_singleton_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.stable_iff_w_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.stable_iff_w_fixed_of_no_constraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.stable_iff_narrow_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.total_fixed_iff_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.model_closed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.model_least' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.model_fixed' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.model_contains' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.joint_inside_model' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.consistent_of_least_fixed' does not depend on any axioms
+'Zetesis.WellFounded.model_consistent' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.consistent_of_model_inside' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.reached_consistent' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.iterate_consistent' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.iterate_reaches_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.model_partial_model' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.answer_set_eq_of_model_total' depends on axioms: [propext, Quot.sound]
+'Zetesis.WellFounded.stable_of_model_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.WellFounded.answer_set_extends_model' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ParallelGrounding.WitnessReplay.unchanged_prefix_reconstructs' does not depend on any axioms
 'Zetesis.ParallelGrounding.WitnessReplay.unchanged_projection_exact' does not depend on any axioms
 'Zetesis.ParallelGrounding.WitnessReplay.task_boundary_reset' depends on axioms: [propext]
