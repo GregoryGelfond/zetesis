@@ -13,6 +13,7 @@ mod canonical_spelling;
 mod canonical_traversal;
 mod catalog_order_retry;
 mod contracts;
+mod fact_block_limits;
 mod interpretation;
 mod model_order;
 mod model_ownership;

@@ -175,6 +175,31 @@ Notable changes by release. Versions follow Semantic Versioning.
   Each such comparison is charged one unit of work for each step of the
   term-order comparison, as the row-at-a-time join charges it, so a rule of
   this kind can meet a work limit sooner.
+- A fact block's finish is bounded by its own byte limit, records its
+  peak, and states a refusal in the owner's bytes.
+  `AtomAppender::finish_facts_with` gives back the room of rows found
+  rather than published. It shrank the store's buffers under the bound
+  that the last import had set, not under its own `limits`: near the byte
+  limit it refused a finish that fits, it could accept one that does not,
+  and it stated a refusal in the store's own numbers, as
+  `Failure::Catalog(Error::Storage { .. })`. It now shrinks them as an
+  import grows them, under its `limits` less the owner's bytes outside the
+  store. It admits each buffer it shrinks, the discovery positions first,
+  with its old and new capacity before the buffer shrinks, where it checked
+  the store's buffers only after their shrink and the positions not at all,
+  and it records the greatest sum in the owner's peak
+  (`storage_peak_bytes`), which left it out. It refuses with
+  `Failure::Bytes`. An owner already beyond its `limits` is refused before
+  anything shrinks, with its own bytes as `required`, also when there is
+  nothing to give back; such a finish could succeed before. Otherwise
+  `required` is the owner's bytes with the new buffer beside the old: a
+  refused shrink has not started, and the buffers shrunk before it have
+  given back their room. A finish that succeeds charges the same work and
+  leaves the same bytes as before the fix. Support completion ends each
+  fact block this way, but in no program measured is a finish the first
+  step to exceed the support byte limit
+  (`FormulaLimits::max_support_bytes`), and no answer, refusal or
+  statistic of the solver changed. Release 0.9.0 has this defect.
 
 ## 0.9.0 — 2026-11-30
 
