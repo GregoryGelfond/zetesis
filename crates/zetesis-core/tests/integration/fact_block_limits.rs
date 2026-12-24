@@ -289,6 +289,20 @@ fn a_finish_with_nothing_to_give_back_needs_only_the_bytes_held() {
 }
 
 #[test]
+fn a_finish_with_nothing_to_give_back_records_only_the_bytes_held() {
+    let mut owner = Owner::new(ARITY);
+    let facts = owner.block(4, 3, AMPLE);
+    let held = owner.registry.storage_bytes();
+    owner.registry.restart_storage_peak();
+    owner
+        .registry
+        .appender()
+        .finish_facts_with(facts, AMPLE, PERMIT)
+        .unwrap();
+    assert_eq!(owner.registry.storage_peak_bytes(), held);
+}
+
+#[test]
 fn an_owner_beyond_its_limit_is_refused_with_nothing_to_give_back() {
     // The block of the test above; the owner holds one byte more than the
     // finish's limit, and no buffer would shrink.
