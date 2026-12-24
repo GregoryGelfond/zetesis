@@ -4152,108 +4152,143 @@
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 44,
+      "line": 53,
       "name": "Zetesis.Examples.WellFounded.not_body_false_undecided"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 64,
+      "line": 73,
       "name": "Zetesis.Examples.WellFounded.seed_empty_closed"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 73,
+      "line": 82,
       "name": "Zetesis.Examples.WellFounded.seed_nothing_possible"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 78,
+      "line": 87,
       "name": "Zetesis.Examples.WellFounded.seed_conflict"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 85,
+      "line": 94,
       "name": "Zetesis.Examples.WellFounded.seed_derives_b"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 97,
+      "line": 106,
       "name": "Zetesis.Examples.WellFounded.seeded_not_antitone"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 118,
+      "line": 127,
       "name": "Zetesis.Examples.WellFounded.seed_family_conflict"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 151,
+      "line": 160,
       "name": "Zetesis.Examples.WellFounded.choices_model_undecided"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 173,
+      "line": 182,
       "name": "Zetesis.Examples.WellFounded.choices_candidate_fixed"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 180,
+      "line": 189,
       "name": "Zetesis.Examples.WellFounded.choices_full_not_fixed"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 205,
+      "line": 214,
       "name": "Zetesis.Examples.WellFounded.loop_unfounded"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 214,
+      "line": 223,
       "name": "Zetesis.Examples.WellFounded.loop_nothing_possible"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 221,
+      "line": 230,
       "name": "Zetesis.Examples.WellFounded.loop_model"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 243,
+      "line": 252,
       "name": "Zetesis.Examples.WellFounded.loop_answer_set"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 253,
+      "line": 262,
       "name": "Zetesis.Examples.WellFounded.loop_answer_set_unique"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 268,
+      "line": 277,
       "name": "Zetesis.Examples.WellFounded.constrained_fixed"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 284,
+      "line": 293,
       "name": "Zetesis.Examples.WellFounded.constrained_not_stable"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 299,
+      "line": 308,
       "name": "Zetesis.Examples.WellFounded.choice_model_undecided"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 315,
+      "line": 324,
       "name": "Zetesis.Examples.WellFounded.fact_model"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 331,
+      "line": 340,
       "name": "Zetesis.Examples.WellFounded.choices_alternating_undecided"
     },
     {
       "file": "Zetesis/Examples/WellFounded.lean",
-      "line": 346,
+      "line": 355,
       "name": "Zetesis.Examples.WellFounded.choice_alternating_differs"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 384,
+      "name": "Zetesis.Examples.WellFounded.loop_theory_covered"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 396,
+      "name": "Zetesis.Examples.WellFounded.loop_theory_nothing_founded"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 422,
+      "name": "Zetesis.Examples.WellFounded.loop_theory_cut"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 429,
+      "name": "Zetesis.Examples.WellFounded.loop_theory_family_cut"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 444,
+      "name": "Zetesis.Examples.WellFounded.fact_theory_founded"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 454,
+      "name": "Zetesis.Examples.WellFounded.fact_theory_answer_set"
+    },
+    {
+      "file": "Zetesis/Examples/WellFounded.lean",
+      "line": 469,
+      "name": "Zetesis.Examples.WellFounded.fact_theory_uncovered"
     },
     {
       "file": "Zetesis/ExternalSupport.lean",
@@ -8531,6 +8566,41 @@
       "name": "Zetesis.PossibleFoundedness.body_upper_sound"
     },
     {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 95,
+      "name": "Zetesis.PossibleFoundedness.producer_enabled_mono"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 106,
+      "name": "Zetesis.PossibleFoundedness.choice_enabled_mono"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 118,
+      "name": "Zetesis.PossibleFoundedness.possibly_founded_least"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 130,
+      "name": "Zetesis.PossibleFoundedness.possibly_founded_closed"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 150,
+      "name": "Zetesis.PossibleFoundedness.possibly_founded_antitone"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 176,
+      "name": "Zetesis.PossibleFoundedness.stable_sub_possibly_founded"
+    },
+    {
+      "file": "Zetesis/PossibleFoundednessOperator.lean",
+      "line": 220,
+      "name": "Zetesis.PossibleFoundedness.containment"
+    },
+    {
       "file": "Zetesis/PossibleFoundednessPublication.lean",
       "line": 51,
       "name": "Zetesis.PossibleFoundedness.PublicationErasure.erasure_preserves_least_closed"
@@ -12772,272 +12842,272 @@
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 184,
+      "line": 185,
       "name": "Zetesis.WellFounded.possible_closed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 189,
+      "line": 190,
       "name": "Zetesis.WellFounded.possible_least"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 201,
+      "line": 202,
       "name": "Zetesis.WellFounded.unfounded_iff_complement_closed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 221,
+      "line": 222,
       "name": "Zetesis.WellFounded.closed_iff_complement_unfounded"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 244,
+      "line": 245,
       "name": "Zetesis.WellFounded.greatest_unfounded_is_unfounded"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 253,
+      "line": 254,
       "name": "Zetesis.WellFounded.unfounded_sub_greatest"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 258,
+      "line": 259,
       "name": "Zetesis.WellFounded.not_possible_unfounded"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 267,
+      "line": 268,
       "name": "Zetesis.WellFounded.greatest_unfounded_iff_not_possible"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 280,
+      "line": 281,
       "name": "Zetesis.WellFounded.w_false_iff_greatest_unfounded"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 287,
+      "line": 288,
       "name": "Zetesis.WellFounded.body_true_of_inside"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 294,
+      "line": 295,
       "name": "Zetesis.WellFounded.body_false_of_inside"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 302,
+      "line": 303,
       "name": "Zetesis.WellFounded.derived_mono"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 310,
+      "line": 311,
       "name": "Zetesis.WellFounded.possible_antitone"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 319,
+      "line": 320,
       "name": "Zetesis.WellFounded.w_monotone"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 324,
+      "line": 325,
       "name": "Zetesis.WellFounded.narrow_extensive"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 330,
+      "line": 331,
       "name": "Zetesis.WellFounded.narrow_monotone"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 342,
+      "line": 343,
       "name": "Zetesis.WellFounded.remains_of_body_true"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 351,
+      "line": 352,
       "name": "Zetesis.WellFounded.not_body_false_of_remains"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 362,
+      "line": 363,
       "name": "Zetesis.WellFounded.closed_of_gamma_fixed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 371,
+      "line": 372,
       "name": "Zetesis.WellFounded.derived_sub_of_gamma_fixed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 388,
+      "line": 389,
       "name": "Zetesis.WellFounded.sub_possible_of_gamma_fixed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 411,
+      "line": 412,
       "name": "Zetesis.WellFounded.w_sound"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 418,
+      "line": 419,
       "name": "Zetesis.WellFounded.narrow_sound"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 448,
+      "line": 449,
       "name": "Zetesis.WellFounded.joint_inside_of_closed"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 459,
+      "line": 460,
       "name": "Zetesis.WellFounded.containment"
     },
     {
       "file": "Zetesis/WellFounded.lean",
-      "line": 472,
+      "line": 473,
       "name": "Zetesis.WellFounded.joint_inside_of_listed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 71,
+      "line": 75,
       "name": "Zetesis.WellFounded.inside_undecided"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 78,
+      "line": 82,
       "name": "Zetesis.WellFounded.narrow_fixed_iff"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 105,
+      "line": 109,
       "name": "Zetesis.WellFounded.closed_operator_iff"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 118,
+      "line": 122,
       "name": "Zetesis.WellFounded.body_true_singleton"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 125,
+      "line": 129,
       "name": "Zetesis.WellFounded.not_body_false_singleton"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 142,
+      "line": 146,
       "name": "Zetesis.WellFounded.possible_singleton_sub_gamma"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 160,
+      "line": 164,
       "name": "Zetesis.WellFounded.singleton_closed_iff_gamma"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 189,
+      "line": 193,
       "name": "Zetesis.WellFounded.singleton_fixed_iff_gamma"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 220,
+      "line": 224,
       "name": "Zetesis.WellFounded.narrow_singleton_fixed_iff"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 232,
+      "line": 236,
       "name": "Zetesis.WellFounded.stable_iff_w_fixed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 244,
+      "line": 248,
       "name": "Zetesis.WellFounded.stable_iff_w_fixed_of_no_constraint"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 260,
+      "line": 264,
       "name": "Zetesis.WellFounded.stable_iff_narrow_fixed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 274,
+      "line": 278,
       "name": "Zetesis.WellFounded.total_fixed_iff_stable"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 303,
+      "line": 307,
       "name": "Zetesis.WellFounded.model_closed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 309,
+      "line": 313,
       "name": "Zetesis.WellFounded.model_least"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 319,
+      "line": 323,
       "name": "Zetesis.WellFounded.model_fixed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 329,
+      "line": 333,
       "name": "Zetesis.WellFounded.model_contains"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 340,
+      "line": 344,
       "name": "Zetesis.WellFounded.joint_inside_model"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 370,
+      "line": 374,
       "name": "Zetesis.WellFounded.consistent_of_least_fixed"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 435,
+      "line": 439,
       "name": "Zetesis.WellFounded.model_consistent"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 439,
+      "line": 443,
       "name": "Zetesis.WellFounded.consistent_of_model_inside"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 448,
+      "line": 452,
       "name": "Zetesis.WellFounded.reached_consistent"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 455,
+      "line": 459,
       "name": "Zetesis.WellFounded.iterate_consistent"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 463,
+      "line": 467,
       "name": "Zetesis.WellFounded.iterate_reaches_model"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 476,
+      "line": 480,
       "name": "Zetesis.WellFounded.model_partial_model"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 495,
+      "line": 499,
       "name": "Zetesis.WellFounded.answer_set_eq_of_model_total"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 503,
+      "line": 507,
       "name": "Zetesis.WellFounded.stable_of_model_total"
     },
     {
       "file": "Zetesis/WellFoundedModel.lean",
-      "line": 516,
+      "line": 520,
       "name": "Zetesis.WellFounded.answer_set_extends_model"
     },
     {
@@ -13393,6 +13463,7 @@
     "Zetesis/PositiveArguments.lean",
     "Zetesis/PositiveTheory.lean",
     "Zetesis/PossibleFoundedness.lean",
+    "Zetesis/PossibleFoundednessOperator.lean",
     "Zetesis/PossibleFoundednessPublication.lean",
     "Zetesis/ProducerScheduling.lean",
     "Zetesis/ProjectedAnswers.lean",
@@ -13480,8 +13551,8 @@
     "Zetesis/WorldViews.lean"
   ],
   "source_sha256": {
-    "Audit.lean": "35cfdd37e2b611ff01dad14ca434040c4f7cc6cee79eec29ffe3b763a8b444f8",
-    "Zetesis.lean": "2034eb3efdd0bffa870289325c7b1fc31a44158cd26c8e5b3ff0affc33e7b8ce",
+    "Audit.lean": "f0d30817ab77b9ead6b497ff4f9155824ce942e4d55eac2f9ddf6d1273208a14",
+    "Zetesis.lean": "86501aed4c6dca97d6cae5b786e84dbfecb5c557fa84addae46f6e5631410c25",
     "Zetesis/AcyclicEvaluation.lean": "4f4b9e45edb693d3ff6a8cc9e87f6f059ee7c277fdd84bb419cd1d6527522394",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
     "Zetesis/AggregateAssignment.lean": "def2eac0ae638f3801d35c11a3162afaa3e0b9e393601cf899952e449e309639",
@@ -13555,7 +13626,7 @@
     "Zetesis/Events.lean": "ca19932a7b9465055c0b660606bad522c02c2438a384e6d6762a852418c26ee6",
     "Zetesis/Examples.lean": "4c03178d462f72ce578de648d982653a6285b4ace436b9f83d00b4af2a6ae5fc",
     "Zetesis/Examples/Choices.lean": "ee88c98b5a3c6514bff1140b78b03514049d3ce5ccbe642b8438c7035b083b2e",
-    "Zetesis/Examples/WellFounded.lean": "a79e5ec6042891fb82d34a8e30514b1f66ed326a4c46590247d2c5c7883c50fb",
+    "Zetesis/Examples/WellFounded.lean": "2f9811c66a73bd3fe0cbf598b3fb37a05e087a71d08899798b740b31a24b920f",
     "Zetesis/ExternalSupport.lean": "483774ab8bbd77a3e4841234657d2384ce5f0e49aac70092eeccc830d745c0ed",
     "Zetesis/ExtremumCandidates.lean": "412cfbd3a4bdfc757dbb5be010c6c74c806d35bd268c7d87ba4ab50d8c0c8477",
     "Zetesis/ExtremumHeadActivity.lean": "2fbfd68e7f63d1860b667ab296e18c7a483f119be206e075ab443d208bd90681",
@@ -13653,6 +13724,7 @@
     "Zetesis/PositiveArguments.lean": "71e99535d01f24ecf2bc447153cbd48006231bab85babead9f982638e9735bd2",
     "Zetesis/PositiveTheory.lean": "f0168dab6f0bba3a7df30abe4130871d99fff83d1aa0b2c9879530422f0d8a7a",
     "Zetesis/PossibleFoundedness.lean": "472c89cbdc84f9e79441499870f3358028fbf1afe5dd4657331111b3181b1a69",
+    "Zetesis/PossibleFoundednessOperator.lean": "88657b2308992a1cd6bbe97c0596db91cb4bc137dc6dd5d6f0c4f792875c60b6",
     "Zetesis/PossibleFoundednessPublication.lean": "d265d54cededa91b7a496df52ccf2b500d08c036a2b41443e655f52d4478277c",
     "Zetesis/ProducerScheduling.lean": "5589ed3550db848b0b839d354d92e42875929c5a5cf7d24b45d11107703c3a13",
     "Zetesis/ProjectedAnswers.lean": "9c9662842e9cf0108a14d4dadaa0777f1019440ea483916e097311e300229a14",
@@ -13731,8 +13803,8 @@
     "Zetesis/UsedThresholdReasons.lean": "8659f682911d397cd9818b3fa37e3feff01622c4b8aa636b49950396c59078a5",
     "Zetesis/ValueExtrema.lean": "1c8cbda687b98d9a866eec959fd264e05e7f894d55cd7d6439d49d76a95ada24",
     "Zetesis/WeightedHeadActivity.lean": "ee64529c78f7a3746b89029c04abfcd797c0fa52a9ecac7ea96df2f9caea3ad9",
-    "Zetesis/WellFounded.lean": "a4fa24ed52ff0e35a20398b97405d7d822dc808f237885cfc72bb3f474b8a0fa",
-    "Zetesis/WellFoundedModel.lean": "d1124c62de141012e2666bea90eeea5dff3dc3a66ee21842f476dd06f1e9a680",
+    "Zetesis/WellFounded.lean": "4867eda14c409a8616eba770fbb3ed911c4cf472860d57e60e0883cb2f427d13",
+    "Zetesis/WellFoundedModel.lean": "2c39a5ccd7cdc7b92f7750391bb65a229f517558732230c8f600c6844ffa8369",
     "Zetesis/WitnessReplay.lean": "6332188fac9b4786f67df6d603cc5fecc156bf7050e626d934d8041b7a38c6a9",
     "Zetesis/WorkCharge.lean": "22a76b934960f6b636463fba8d1a39a1a43f42bebb3524951b10b59b6b54c213",
     "Zetesis/WorkPermits.lean": "93ab19bf7151f3901a291e8853ea05102f4651cfd2b7bf18f3012298bbe72325",

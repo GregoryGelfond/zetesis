@@ -873,6 +873,13 @@
 'Zetesis.Examples.WellFounded.fact_model' depends on axioms: [propext, Quot.sound]
 'Zetesis.Examples.WellFounded.choices_alternating_undecided' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.Examples.WellFounded.choice_alternating_differs' depends on axioms: [propext, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_theory_covered' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.loop_theory_nothing_founded' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.loop_theory_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.loop_theory_family_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.fact_theory_founded' depends on axioms: [propext]
+'Zetesis.Examples.WellFounded.fact_theory_answer_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.Examples.WellFounded.fact_theory_uncovered' does not depend on any axioms
 'Zetesis.ExternalSupport.required_of_reduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ExternalSupport.producer_withdrawal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.ExternalSupport.choice_withdrawal' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1764,6 +1771,13 @@
  Quot.sound]
 'Zetesis.PossibleFoundedness.body_upper_mono' does not depend on any axioms
 'Zetesis.PossibleFoundedness.body_upper_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PossibleFoundedness.producer_enabled_mono' does not depend on any axioms
+'Zetesis.PossibleFoundedness.choice_enabled_mono' does not depend on any axioms
+'Zetesis.PossibleFoundedness.possibly_founded_least' does not depend on any axioms
+'Zetesis.PossibleFoundedness.possibly_founded_closed' does not depend on any axioms
+'Zetesis.PossibleFoundedness.possibly_founded_antitone' does not depend on any axioms
+'Zetesis.PossibleFoundedness.stable_sub_possibly_founded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zetesis.PossibleFoundedness.containment' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Zetesis.PossibleFoundedness.PublicationErasure.erasure_preserves_least_closed' does not depend on any axioms
 'Zetesis.PossibleFoundedness.PublicationErasure.positive_monotone' does not depend on any axioms
 'Zetesis.PossibleFoundedness.PublicationErasure.positive_direct_erasure' depends on axioms: [propext]

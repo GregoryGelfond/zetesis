@@ -2,11 +2,11 @@
   "assurance_tool": "zetesis-maintenance 0.9.0: retained record consistency; not Lean kernel execution",
   "audit_consistency": {
     "allowed_transitive_axioms_only": "PASS",
-    "indexed_theorems": 2644,
-    "printed_axiom_entries": 2644,
+    "indexed_theorems": 2658,
+    "printed_axiom_entries": 2658,
     "source_index_line_check": "PASS",
-    "source_theorem_declarations": 2644,
-    "unique_qualified_names": 2644
+    "source_theorem_declarations": 2658,
+    "unique_qualified_names": 2658
   },
   "capture_limits": {
     "cleanup_retry_seconds": 2,
@@ -28,11 +28,11 @@
         "--version"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 1.322379208,
+      "elapsed_seconds": 0.551264625,
       "exit_code": 0,
       "log": "verification/current/version.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074466.97457,
+      "started_unix_seconds": 1798119979.991405,
       "stderr_bytes": 0,
       "stdout_bytes": 106,
       "stream_layout": "stdout_then_stderr"
@@ -43,11 +43,11 @@
         "clean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 0.577201291,
+      "elapsed_seconds": 0.413979041,
       "exit_code": 0,
       "log": "verification/current/clean.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074468.298937,
+      "started_unix_seconds": 1798119980.543728,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -58,13 +58,13 @@
         "build"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 34.721786417,
+      "elapsed_seconds": 19.116395458,
       "exit_code": 0,
       "log": "verification/current/build.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074468.877573,
+      "started_unix_seconds": 1798119980.958236,
       "stderr_bytes": 0,
-      "stdout_bytes": 13185,
+      "stdout_bytes": 13450,
       "stream_layout": "stdout_then_stderr"
     },
     {
@@ -244,6 +244,7 @@
         "Zetesis/PositiveArguments.lean",
         "Zetesis/PositiveTheory.lean",
         "Zetesis/PossibleFoundedness.lean",
+        "Zetesis/PossibleFoundednessOperator.lean",
         "Zetesis/PossibleFoundednessPublication.lean",
         "Zetesis/ProducerScheduling.lean",
         "Zetesis/ProjectedAnswers.lean",
@@ -331,11 +332,11 @@
         "Zetesis/WorldViews.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 272.3566795,
+      "elapsed_seconds": 170.78071225,
       "exit_code": 0,
       "log": "verification/current/strict-modules.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074503.601674,
+      "started_unix_seconds": 1798120000.075947,
       "stderr_bytes": 0,
       "stdout_bytes": 0,
       "stream_layout": "stdout_then_stderr"
@@ -350,13 +351,13 @@
         "Audit.lean"
       ],
       "cwd": "proofs",
-      "elapsed_seconds": 1.4857907909999999,
+      "elapsed_seconds": 0.658267167,
       "exit_code": 0,
       "log": "verification/current/audit.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074775.960173,
+      "started_unix_seconds": 1798120170.85721,
       "stderr_bytes": 0,
-      "stdout_bytes": 242327,
+      "stdout_bytes": 243623,
       "stream_layout": "stdout_then_stderr"
     },
     {
@@ -365,11 +366,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.0428255,
+      "elapsed_seconds": 0.022912209,
       "exit_code": 0,
       "log": "verification/current/rustc-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074777.461456,
+      "started_unix_seconds": 1798120171.522629,
       "stderr_bytes": 0,
       "stdout_bytes": 37,
       "stream_layout": "stdout_then_stderr"
@@ -380,11 +381,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.024010125,
+      "elapsed_seconds": 0.009037167,
       "exit_code": 0,
       "log": "verification/current/cargo-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074777.505854,
+      "started_unix_seconds": 1798120171.546146,
       "stderr_bytes": 0,
       "stdout_bytes": 37,
       "stream_layout": "stdout_then_stderr"
@@ -403,12 +404,12 @@
         "proof_records::"
       ],
       "cwd": ".",
-      "elapsed_seconds": 3.780409625,
+      "elapsed_seconds": 0.390069416,
       "exit_code": 0,
       "log": "verification/current/record-regressions.json",
-      "raw_log_sha256": "909759e60ff7ac9cf199eda7463937d084c146f582be58affd8f70f1b6923ccc",
+      "raw_log_sha256": "dbc4c3f11ee1720fdc6dfd4f82d558497bdc71695b106ea2da5809166ffbba4d",
       "result": "PASS",
-      "started_unix_seconds": 1798074777.531422,
+      "started_unix_seconds": 1798120171.55568,
       "stderr_bytes": 0,
       "stdout_bytes": 152,
       "stream_layout": "json_stdout_and_stderr"
@@ -419,11 +420,11 @@
         "--version"
       ],
       "cwd": ".",
-      "elapsed_seconds": 0.145642458,
+      "elapsed_seconds": 0.118297334,
       "exit_code": 0,
       "log": "verification/current/maintenance-version.log",
       "result": "PASS",
-      "started_unix_seconds": 1798074781.315105,
+      "started_unix_seconds": 1798120171.946322,
       "stderr_bytes": 0,
       "stdout_bytes": 26,
       "stream_layout": "stdout_then_stderr"
@@ -431,9 +432,9 @@
   ],
   "external_packages": [],
   "generated_artifact_sha256": {
-    "README.md": "b40a11ed87b42a0d452459e96482ed0183873e26322118b5826c6b43f2f3651c",
-    "axiom-audit.txt": "79b66d1eb6d0954db206d3525a285a96e4275335b606509f14d54eb59fd56bd8",
-    "theorems.json": "b72cf979263983e056f008e44600120bda0d4f85a1fbe26d680c24b170b43eee"
+    "README.md": "fdac157b59a0d30752daf540677370507cb469546a882875e43d657602211cfc",
+    "axiom-audit.txt": "f9ed08da04c81bec9af963159ec0ac7c5f898d5f991845c2e2bc4943718027b6",
+    "theorems.json": "997f9e27499a5575ad63795fbf62454ffd5089411693e80e1631a0e10d8a53fd"
   },
   "inventory_observation": {
     "path": "verification/current/inventory.json",
@@ -456,10 +457,10 @@
   "refinement_boundary": "Kernel-checked mathematical definitions and laws. Concrete parsing, source lowering, grounding, Rust representations, resource behavior, scheduling and WGSL execution remain separate unproved implementation correspondences. Rust record checks establish retained evidence consistency; they do not replace Lean kernel execution.",
   "rust_toolchain": "1.100.1",
   "schema_version": 1,
-  "semantic_modules": 256,
+  "semantic_modules": 257,
   "source_sha256": {
-    "Audit.lean": "35cfdd37e2b611ff01dad14ca434040c4f7cc6cee79eec29ffe3b763a8b444f8",
-    "Zetesis.lean": "2034eb3efdd0bffa870289325c7b1fc31a44158cd26c8e5b3ff0affc33e7b8ce",
+    "Audit.lean": "f0d30817ab77b9ead6b497ff4f9155824ce942e4d55eac2f9ddf6d1273208a14",
+    "Zetesis.lean": "86501aed4c6dca97d6cae5b786e84dbfecb5c557fa84addae46f6e5631410c25",
     "Zetesis/AcyclicEvaluation.lean": "4f4b9e45edb693d3ff6a8cc9e87f6f059ee7c277fdd84bb419cd1d6527522394",
     "Zetesis/AdjacencyRows.lean": "38a19b1c74483a157636321a56e95fea660a2192a04c77930d609e411c8d30d4",
     "Zetesis/AggregateAssignment.lean": "def2eac0ae638f3801d35c11a3162afaa3e0b9e393601cf899952e449e309639",
@@ -533,7 +534,7 @@
     "Zetesis/Events.lean": "ca19932a7b9465055c0b660606bad522c02c2438a384e6d6762a852418c26ee6",
     "Zetesis/Examples.lean": "4c03178d462f72ce578de648d982653a6285b4ace436b9f83d00b4af2a6ae5fc",
     "Zetesis/Examples/Choices.lean": "ee88c98b5a3c6514bff1140b78b03514049d3ce5ccbe642b8438c7035b083b2e",
-    "Zetesis/Examples/WellFounded.lean": "a79e5ec6042891fb82d34a8e30514b1f66ed326a4c46590247d2c5c7883c50fb",
+    "Zetesis/Examples/WellFounded.lean": "2f9811c66a73bd3fe0cbf598b3fb37a05e087a71d08899798b740b31a24b920f",
     "Zetesis/ExternalSupport.lean": "483774ab8bbd77a3e4841234657d2384ce5f0e49aac70092eeccc830d745c0ed",
     "Zetesis/ExtremumCandidates.lean": "412cfbd3a4bdfc757dbb5be010c6c74c806d35bd268c7d87ba4ab50d8c0c8477",
     "Zetesis/ExtremumHeadActivity.lean": "2fbfd68e7f63d1860b667ab296e18c7a483f119be206e075ab443d208bd90681",
@@ -631,6 +632,7 @@
     "Zetesis/PositiveArguments.lean": "71e99535d01f24ecf2bc447153cbd48006231bab85babead9f982638e9735bd2",
     "Zetesis/PositiveTheory.lean": "f0168dab6f0bba3a7df30abe4130871d99fff83d1aa0b2c9879530422f0d8a7a",
     "Zetesis/PossibleFoundedness.lean": "472c89cbdc84f9e79441499870f3358028fbf1afe5dd4657331111b3181b1a69",
+    "Zetesis/PossibleFoundednessOperator.lean": "88657b2308992a1cd6bbe97c0596db91cb4bc137dc6dd5d6f0c4f792875c60b6",
     "Zetesis/PossibleFoundednessPublication.lean": "d265d54cededa91b7a496df52ccf2b500d08c036a2b41443e655f52d4478277c",
     "Zetesis/ProducerScheduling.lean": "5589ed3550db848b0b839d354d92e42875929c5a5cf7d24b45d11107703c3a13",
     "Zetesis/ProjectedAnswers.lean": "9c9662842e9cf0108a14d4dadaa0777f1019440ea483916e097311e300229a14",
@@ -709,8 +711,8 @@
     "Zetesis/UsedThresholdReasons.lean": "8659f682911d397cd9818b3fa37e3feff01622c4b8aa636b49950396c59078a5",
     "Zetesis/ValueExtrema.lean": "1c8cbda687b98d9a866eec959fd264e05e7f894d55cd7d6439d49d76a95ada24",
     "Zetesis/WeightedHeadActivity.lean": "ee64529c78f7a3746b89029c04abfcd797c0fa52a9ecac7ea96df2f9caea3ad9",
-    "Zetesis/WellFounded.lean": "a4fa24ed52ff0e35a20398b97405d7d822dc808f237885cfc72bb3f474b8a0fa",
-    "Zetesis/WellFoundedModel.lean": "d1124c62de141012e2666bea90eeea5dff3dc3a66ee21842f476dd06f1e9a680",
+    "Zetesis/WellFounded.lean": "4867eda14c409a8616eba770fbb3ed911c4cf472860d57e60e0883cb2f427d13",
+    "Zetesis/WellFoundedModel.lean": "2c39a5ccd7cdc7b92f7750391bb65a229f517558732230c8f600c6844ffa8369",
     "Zetesis/WitnessReplay.lean": "6332188fac9b4786f67df6d603cc5fecc156bf7050e626d934d8041b7a38c6a9",
     "Zetesis/WorkCharge.lean": "22a76b934960f6b636463fba8d1a39a1a43f42bebb3524951b10b59b6b54c213",
     "Zetesis/WorkPermits.lean": "93ab19bf7151f3901a291e8853ea05102f4651cfd2b7bf18f3012298bbe72325",
@@ -721,7 +723,7 @@
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
   },
   "status": "PASS",
-  "theorems_audited": 2644,
+  "theorems_audited": 2658,
   "tool_sha256": {
     "cargo": "432da83b271c72c79fcb29a09d71a29f1fc6e7ccb09253545b7b0e1175908808",
     "lake": "58261a1a2fa1a362376c71e02ca854a093e71cc5e6ea64b287a931cb2565273d",
@@ -735,13 +737,13 @@
     "propext"
   ],
   "verification_log_sha256": {
-    "verification/current/audit.log": "79b66d1eb6d0954db206d3525a285a96e4275335b606509f14d54eb59fd56bd8",
-    "verification/current/build.log": "40e1a4f58a82840b567709e3c18c6cd30fadd53f0dea875788a1e071eb366bfa",
+    "verification/current/audit.log": "f9ed08da04c81bec9af963159ec0ac7c5f898d5f991845c2e2bc4943718027b6",
+    "verification/current/build.log": "fb0879c2ac066463b06e010da8da8efd4c0f0369e16324f6735387d872e25f98",
     "verification/current/cargo-version.log": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
     "verification/current/clean.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "verification/current/inventory.json": "a832f92d651899b240053d92012b8cd2a78d3b3609372397d07de0931cabfbe5",
+    "verification/current/inventory.json": "c80327c17bf3f79ceea463a960198ccd4185baea8b4daa3ba85f403f3a460c90",
     "verification/current/maintenance-version.log": "319231474eaa5662183d78d04023e64b54b99efa2450ae4fea36988d22404a09",
-    "verification/current/record-regressions.json": "902d30fae2313cc52e131d4e8b012aef01bbf2128dc228d636d6453eabd2dc0a",
+    "verification/current/record-regressions.json": "35c898d6cf459900e6411b57e489ec9343c1ab6ff1649327c7dc94830198ea72",
     "verification/current/rustc-version.log": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
     "verification/current/strict-modules.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "verification/current/version.log": "4762d596346ad354e28668de62b7eeae7de5d531b9a7b1c182ca59cfacd81bdd"

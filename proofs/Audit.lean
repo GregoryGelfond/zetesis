@@ -851,6 +851,13 @@ import Zetesis
 #print axioms Zetesis.Examples.WellFounded.fact_model
 #print axioms Zetesis.Examples.WellFounded.choices_alternating_undecided
 #print axioms Zetesis.Examples.WellFounded.choice_alternating_differs
+#print axioms Zetesis.Examples.WellFounded.loop_theory_covered
+#print axioms Zetesis.Examples.WellFounded.loop_theory_nothing_founded
+#print axioms Zetesis.Examples.WellFounded.loop_theory_cut
+#print axioms Zetesis.Examples.WellFounded.loop_theory_family_cut
+#print axioms Zetesis.Examples.WellFounded.fact_theory_founded
+#print axioms Zetesis.Examples.WellFounded.fact_theory_answer_set
+#print axioms Zetesis.Examples.WellFounded.fact_theory_uncovered
 #print axioms Zetesis.ExternalSupport.required_of_reduct
 #print axioms Zetesis.ExternalSupport.producer_withdrawal
 #print axioms Zetesis.ExternalSupport.choice_withdrawal
@@ -1706,6 +1713,13 @@ import Zetesis
 #print axioms Zetesis.PossibleFoundedness.conditional_unsupported_forces_complement
 #print axioms Zetesis.PossibleFoundedness.body_upper_mono
 #print axioms Zetesis.PossibleFoundedness.body_upper_sound
+#print axioms Zetesis.PossibleFoundedness.producer_enabled_mono
+#print axioms Zetesis.PossibleFoundedness.choice_enabled_mono
+#print axioms Zetesis.PossibleFoundedness.possibly_founded_least
+#print axioms Zetesis.PossibleFoundedness.possibly_founded_closed
+#print axioms Zetesis.PossibleFoundedness.possibly_founded_antitone
+#print axioms Zetesis.PossibleFoundedness.stable_sub_possibly_founded
+#print axioms Zetesis.PossibleFoundedness.containment
 #print axioms Zetesis.PossibleFoundedness.PublicationErasure.erasure_preserves_least_closed
 #print axioms Zetesis.PossibleFoundedness.PublicationErasure.positive_monotone
 #print axioms Zetesis.PossibleFoundedness.PublicationErasure.positive_direct_erasure

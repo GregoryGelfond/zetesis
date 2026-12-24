@@ -125,7 +125,9 @@ of the program (Theorem 3.6). Every stable model, read as a total partial interp
 (Corollary 5.7): an atom that it states true is in every stable model, and one that it states false is in
 none. *In the code:* `WellFounded.model` in the Lean library, for the rules of `Semantics.Rule`; it does not
 read constraints. `WellFounded.model_partial_model` and `WellFounded.model_contains` prove the two
-properties for it.
+properties for it. The programs of VGRS 1991 are normal. For a program with a nested literal,
+`WellFounded.model` is the least fixed point of the same operator, with the same two properties; no source
+read here gives it a name.
 
 **Alternating fixpoint.** The least fixed point of the *alternating transformation* of a program. The
 transformation takes a set of atoms as false, derives what the rules then give, takes the atoms not derived

@@ -167,18 +167,20 @@ set is the only true atom in the head of a rule whose body is true, or the atom
 of a choice whose body is true, when every formula of the theory is a rule with
 a disjunction of atoms for its head, a choice of one atom, a negated formula or
 falsum. A set closed under every producer whose body may be true contains every
-answer set that lies within its permitted atoms. For a program of rules, the
-well-founded operator is the specification of the solver's negative
-propagation. From a partial interpretation it makes true the head of each rule
-whose body is true, and false each atom of the greatest unfounded set, the
-complement of the least set closed under the rules whose bodies are not false.
-It keeps every answer set, from every region, so it is a refinement operator of
-the algebra of chapter 5. Its least fixed point is the well-founded model,
-which every answer set extends, and a total interpretation is one of its fixed
-points exactly when it is the least set closed under the rules of its own
-reduct (form 11). That the solver's propagation steps reach the operator's
-closure is not proved: a reference implementation for tests and that lemma are
-owed. A row states that every member
+answer set that lies within its permitted atoms. The least such set in a
+region becomes smaller as the region becomes more precise, so the operator
+that makes every other atom false is a refinement operator of the algebra of
+chapter 5. For a program of rules, the well-founded operator is the
+specification of the solver's negative propagation. From a partial
+interpretation it makes true the head of each rule whose body is true, and
+false each atom of the greatest unfounded set, the complement of the least set
+closed under the rules whose bodies are not false. It keeps every answer set,
+from every region, so it is a refinement operator too. Its least fixed point
+is the well-founded model, which every answer set extends, and a total
+interpretation is one of its fixed points exactly when it is the least set
+closed under the rules of its own reduct (form 11). That the solver's
+propagation steps reach the operator's closure is not proved: a reference
+implementation for tests and that lemma are owed. A row states that every member
 of its class that satisfies the row's conditions satisfies its outputs, in
 whatever region the row was found. The decisions that a derived contradiction
 used refute every region that makes all of them. A proper subset that models
@@ -193,6 +195,7 @@ of the theory refutes every superset of that model.
 [SupportTransposition](../Zetesis/SupportTransposition.lean),
 [PossibleFoundedness](../Zetesis/PossibleFoundedness.lean),
 [PossibleFoundednessPublication](../Zetesis/PossibleFoundednessPublication.lean),
+[PossibleFoundednessOperator](../Zetesis/PossibleFoundednessOperator.lean),
 [WellFounded](../Zetesis/WellFounded.lean),
 [WellFoundedModel](../Zetesis/WellFoundedModel.lean),
 [AlternatingFixpoint](../Zetesis/AlternatingFixpoint.lean),
