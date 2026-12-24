@@ -203,6 +203,7 @@ import Zetesis.Algebra
 import Zetesis.PartialInterpretation
 import Zetesis.WellFounded
 import Zetesis.WellFoundedModel
+import Zetesis.AlternatingFixpoint
 import Zetesis.StreamedSubjects
 import Zetesis.InnerQuery
 import Zetesis.KeptCertificates

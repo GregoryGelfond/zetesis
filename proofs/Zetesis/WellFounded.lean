@@ -12,7 +12,8 @@ Schlipf (VGRS 1991) read a program under a partial interpretation `I` twice:
 makes the first true and the second false (Definition 3.3). This module states
 those objects for the library's ground rules and proves that `I ⊔ W_P(I)` is a
 refinement operator of the solver's algebra: it loses no answer set.
-`WellFoundedModel` treats the fixed points.
+`WellFoundedModel` treats the fixed points, and `AlternatingFixpoint` the
+relation to the reduct bounds of `Bounds`.
 
 ## Objects
 

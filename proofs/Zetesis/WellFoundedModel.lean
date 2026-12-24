@@ -48,7 +48,8 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
 ## Not proved
 
 The least fixed point of `W_P` is taken as the definition of the well-founded
-model. Its other characterizations are not proved here. The Rust solver's
+model. `AlternatingFixpoint` proves a second characterization, by the reduct
+alone, for programs with no atom under `not not`. The Rust solver's
 correspondence to these statements is not proved.
 -/
 
