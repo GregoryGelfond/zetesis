@@ -136,7 +136,7 @@ impl AtomAppender<'_> {
             owner,
             locations,
             pending: (len, capacity),
-            store: rows,
+            store: start,
             ..
         } = facts;
         before().map_err(Failure::Stopped)?;
@@ -155,7 +155,7 @@ impl AtomAppender<'_> {
             super::super::shrink(self.pending, target, live, self.peak, limits, &mut checked)?;
         }
         self.import_with_extra(limits, 0, |store| {
-            store.trim_atom_rows_with(locations.column, rows, before)
+            store.trim_atom_rows_with(locations.column, start, before)
         })
     }
 
