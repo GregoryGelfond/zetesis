@@ -184,17 +184,18 @@ Notable changes by release. Versions follow Semantic Versioning.
   and it stated a refusal in the store's own numbers, as
   `Failure::Catalog(Error::Storage { .. })`. It now shrinks them as an
   import grows them, under its `limits` less the owner's bytes outside the
-  store. It admits each buffer with its old and new capacity before the
-  buffer shrinks, where it checked the sum only after the shrink, and it
-  records the greatest sum in the owner's peak (`storage_peak_bytes`),
-  which left it out. It refuses with `Failure::Bytes`, whose `required` is
-  the owner's bytes with the new buffer beside the old; a refused shrink
-  has not started, and the buffers shrunk before it have given back their
-  room. An owner beyond its `limits` once the discovery positions shrink is
-  now refused before the store shrinks, with the owner's bytes alone as
-  `required`, also when there is nothing to give back; such a finish could
-  succeed before. Support completion ends each fact block this way. It
-  reports such a refusal as the support byte limit
+  store. It admits each buffer it shrinks, the discovery positions first,
+  with its old and new capacity before the buffer shrinks, where it checked
+  the store's buffers only after their shrink and the positions not at all,
+  and it records the greatest sum in the owner's peak
+  (`storage_peak_bytes`), which left it out. It refuses with
+  `Failure::Bytes`. An owner already beyond its `limits` is refused before
+  anything shrinks, with its own bytes as `required`, also when there is
+  nothing to give back; such a finish could succeed before. Otherwise
+  `required` is the owner's bytes with the new buffer beside the old: a
+  refused shrink has not started, and the buffers shrunk before it have
+  given back their room. Support completion ends each fact block this
+  way. It reports such a refusal as the support byte limit
   (`FormulaLimits::max_support_bytes`, resource `SupportBytes`, which the
   command line sets to a quarter of `--memory`) in place of canonical atom
   storage, and the support peak it records after a block

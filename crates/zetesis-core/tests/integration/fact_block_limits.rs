@@ -18,6 +18,13 @@ const ROWS: usize = 48;
 /// The block's distinct rows: each is published once and found once.
 const DISTINCT: usize = 24;
 
+/// The arity of the block's predicate, `edge/2`.
+const ARITY: usize = 2;
+/// An arity at which the finish's greatest step is the discovery positions'
+/// shrink: six columns give back more before the row locators shrink than
+/// the locators' new buffer takes.
+const WIDE: usize = 6;
+
 /// Cells a buffer of the block gives back, and keeps: one-at-a-time growth
 /// reaches 64 cells for the 48 rows reserved, and 32 for the 24 published.
 const HALF_CELLS: u128 = 32;
@@ -32,21 +39,21 @@ const LOCATOR_BYTES: u128 = size_of::<(u32, usize, usize)>() as u128;
 
 /// The permits the block's finish charges: two of its own, one for each
 /// discovery position it moves, one for the store's trim, and, for each of
-/// the store's buffers it shrinks (both argument columns, the row locators
+/// the store's buffers it shrinks (each argument column, the row locators
 /// and the atom index's links), one and one for each cell it moves. Every
 /// one of these buffers holds a cell for each published row.
-const FINISH_PERMITS: usize = 2 + DISTINCT + 1 + 4 * (1 + DISTINCT);
+const FINISH_PERMITS: usize = 2 + DISTINCT + 1 + (ARITY + 2) * (1 + DISTINCT);
 
 /// Caller work that never stops an operation.
 const PERMIT: fn() -> Result<(), Infallible> = || Ok(());
 
-/// An owner with `edge/2` and the numbers below [`DISTINCT`] committed, and
-/// a block of `edge/2` prepared and filled under `limits`: the rows
-/// `edge(n, 0)`, each twice.
-fn block(limits: Limits) -> (AtomRegistry, PreparedFacts) {
+/// An owner with `edge/arity` and the numbers below [`DISTINCT`] committed,
+/// and a block of `edge/arity` prepared and filled under `limits`: the rows
+/// `edge(n, 0, ..)`, each twice.
+fn block(arity: usize, limits: Limits) -> (AtomRegistry, PreparedFacts) {
     let mut owner = AtomRegistry::new();
     let edge = owner
-        .declare_predicate_with(&Predicate::new("edge", 2).unwrap(), AMPLE, PERMIT)
+        .declare_predicate_with(&Predicate::new("edge", arity).unwrap(), AMPLE, PERMIT)
         .unwrap();
     let mut append = owner.appender();
     let numbers: Vec<_> = (0..DISTINCT)
@@ -66,8 +73,10 @@ fn block(limits: Limits) -> (AtomRegistry, PreparedFacts) {
         .prepare_facts_with(predicate, ROWS, limits, PERMIT)
         .unwrap();
     for row in 0..ROWS {
-        let terms =
-            [row % DISTINCT, 0].map(|n| TemplateTerm::Constant(read.term(&numbers[n]).unwrap()));
+        let terms: Vec<_> = (0..arity)
+            .map(|column| if column == 0 { row % DISTINCT } else { 0 })
+            .map(|n| TemplateTerm::Constant(read.term(&numbers[n]).unwrap()))
+            .collect();
         let pattern = PatternRef::from_parts(predicate, &terms).unwrap();
         append
             .insert_fact_with(
@@ -85,18 +94,24 @@ fn block(limits: Limits) -> (AtomRegistry, PreparedFacts) {
 /// The owner's bytes the block's finish must admit, when the owner holds
 /// `held` bytes after the rows. The finish gives back half of each buffer
 /// the block reserved: first the discovery positions, then, in the store,
-/// each argument column, the row locators and the atom index's links. The
-/// store counts each buffer it shrinks with its old and new capacity
-/// together while it is replaced. The locators, the widest cells, set the
-/// greatest sum: `held`, less the halves the positions and both columns
-/// gave back, plus the locators' new buffer.
+/// each argument column, the row locators and the atom index's links. Each
+/// buffer counts its old and new capacity together while it shrinks. For
+/// `edge/2` the locators, the widest cells, set the greatest sum: `held`,
+/// less the halves the positions and both columns gave back, plus the
+/// locators' new buffer.
 fn finish_peak(held: u128) -> u128 {
-    held - 3 * HALF_CELLS * IDENTITY_BYTES + HALF_CELLS * LOCATOR_BYTES
+    held - (ARITY as u128 + 1) * HALF_CELLS * IDENTITY_BYTES + HALF_CELLS * LOCATOR_BYTES
+}
+
+/// The owner's bytes the discovery positions' shrink must admit, when the
+/// owner holds `held` bytes after the rows: their new half beside the old.
+fn positions_peak(held: u128) -> u128 {
+    held + HALF_CELLS * IDENTITY_BYTES
 }
 
 /// The bytes the owner holds after the block's rows, under ample limits.
 fn held_after_rows() -> u128 {
-    block(AMPLE).0.storage_bytes()
+    block(ARITY, AMPLE).0.storage_bytes()
 }
 
 /// The ample limits with `max_bytes` in place of theirs.
@@ -108,7 +123,7 @@ fn with_max_bytes(max_bytes: u128) -> Limits {
 fn a_refused_trim_is_stated_in_owner_bytes() {
     let peak = finish_peak(held_after_rows());
     let short = with_max_bytes(peak - 1);
-    let (mut owner, facts) = block(short);
+    let (mut owner, facts) = block(ARITY, short);
     let result = owner.appender().finish_facts_with(facts, short, PERMIT);
     assert!(
         matches!(result, Err(Failure::Bytes { required, limit })
@@ -119,14 +134,14 @@ fn a_refused_trim_is_stated_in_owner_bytes() {
 
 #[test]
 fn a_finish_that_fits_its_limit_is_not_refused() {
-    let (mut pilot, facts) = block(AMPLE);
+    let (mut pilot, facts) = block(ARITY, AMPLE);
     let held = pilot.storage_bytes();
     pilot
         .appender()
         .finish_facts_with(facts, AMPLE, PERMIT)
         .unwrap();
     let exact = with_max_bytes(finish_peak(held));
-    let (mut owner, facts) = block(exact);
+    let (mut owner, facts) = block(ARITY, exact);
     assert_eq!(owner.storage_bytes(), held, "the same rows, the same bytes");
     let result = owner.appender().finish_facts_with(facts, exact, PERMIT);
     assert!(result.is_ok(), "{result:?}");
@@ -137,7 +152,7 @@ fn a_finish_that_fits_its_limit_is_not_refused() {
 #[test]
 fn a_finish_is_bounded_by_its_own_limit() {
     // The rows run under ample limits; only the finish is short.
-    let (mut owner, facts) = block(AMPLE);
+    let (mut owner, facts) = block(ARITY, AMPLE);
     let peak = finish_peak(owner.storage_bytes());
     let short = with_max_bytes(peak - 1);
     let result = owner.appender().finish_facts_with(facts, short, PERMIT);
@@ -150,7 +165,7 @@ fn a_finish_is_bounded_by_its_own_limit() {
 
 #[test]
 fn a_finish_records_the_least_limit_that_admits_it() {
-    let (mut owner, facts) = block(AMPLE);
+    let (mut owner, facts) = block(ARITY, AMPLE);
     let peak = finish_peak(owner.storage_bytes());
     owner.restart_storage_peak();
     owner
@@ -165,7 +180,7 @@ fn a_finish_records_the_least_limit_that_admits_it() {
 fn a_refused_finish_leaves_the_refused_buffer_reserved() {
     // The rows run under ample limits; the finish is refused at the
     // locators, the first shrink whose new buffer the limit cannot hold.
-    let (mut owner, facts) = block(AMPLE);
+    let (mut owner, facts) = block(ARITY, AMPLE);
     let held = owner.storage_bytes();
     let short = with_max_bytes(finish_peak(held) - 1);
     let result = owner.appender().finish_facts_with(facts, short, PERMIT);
@@ -174,32 +189,62 @@ fn a_refused_finish_leaves_the_refused_buffer_reserved() {
     // whose shrink was refused, and the links after them keep their room.
     assert_eq!(
         owner.storage_bytes(),
-        held - 3 * HALF_CELLS * IDENTITY_BYTES
+        held - (ARITY as u128 + 1) * HALF_CELLS * IDENTITY_BYTES
     );
 }
 
 #[test]
-fn an_owner_beyond_the_finish_limit_is_refused_before_the_trim() {
-    // The rows run under ample limits. Zero is below even the owner's bytes
-    // outside the store, for which no store ceiling leaves room: the finish
-    // must refuse on the owner's own count.
-    let (mut owner, facts) = block(AMPLE);
-    // The discovery positions give back their half first.
-    let held = owner.storage_bytes() - HALF_CELLS * IDENTITY_BYTES;
-    let result = owner
-        .appender()
-        .finish_facts_with(facts, with_max_bytes(0), PERMIT);
+fn the_positions_shrink_is_admitted_with_its_overlap() {
+    // The rows run under ample limits; the finish's first shrink, the
+    // discovery positions', needs one byte more than its limit.
+    let (mut owner, facts) = block(ARITY, AMPLE);
+    let peak = positions_peak(owner.storage_bytes());
+    let short = with_max_bytes(peak - 1);
+    let result = owner.appender().finish_facts_with(facts, short, PERMIT);
     assert!(
-        matches!(result, Err(Failure::Bytes { required, limit: 0 }) if required == held),
+        matches!(result, Err(Failure::Bytes { required, limit })
+            if required == peak && limit == peak - 1),
         "{result:?}"
     );
-    // No buffer of the store gave back its room.
+}
+
+#[test]
+fn the_positions_shrink_is_counted_in_the_finish_peak() {
+    let (mut owner, facts) = block(WIDE, AMPLE);
+    let held = owner.storage_bytes();
+    owner.restart_storage_peak();
+    owner
+        .appender()
+        .finish_facts_with(facts, AMPLE, PERMIT)
+        .unwrap();
+    // Each store shrink holds less: the first column's holds `held` (the
+    // positions gave back as much as the column's new half takes), and the
+    // locators' holds `held` less the halves of the positions and the six
+    // columns plus the locators' new half, 128 bytes less.
+    assert_eq!(owner.storage_peak_bytes(), positions_peak(held));
+}
+
+#[test]
+fn an_owner_beyond_the_finish_limit_is_refused_before_any_shrink() {
+    // The rows run under ample limits; the owner holds one byte more than
+    // the finish's limit before anything is given back.
+    let (mut owner, facts) = block(ARITY, AMPLE);
+    let held = owner.storage_bytes();
+    let result = owner
+        .appender()
+        .finish_facts_with(facts, with_max_bytes(held - 1), PERMIT);
+    assert!(
+        matches!(result, Err(Failure::Bytes { required, limit })
+            if required == held && limit == held - 1),
+        "{result:?}"
+    );
+    // Neither the positions nor any buffer of the store gave back room.
     assert_eq!(owner.storage_bytes(), held);
 }
 
 #[test]
 fn a_finish_charges_a_permit_per_step_and_moved_cell() {
-    let (mut owner, facts) = block(AMPLE);
+    let (mut owner, facts) = block(ARITY, AMPLE);
     let mut permits = 0;
     let counted = || -> Result<(), Infallible> {
         permits += 1;

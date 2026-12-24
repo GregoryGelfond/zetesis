@@ -1351,5 +1351,30 @@ fn reserve<T, E>(
     Ok(())
 }
 
+/// Give back the room of `values` beyond `target` cells, admitted as
+/// [`reserve`] admits growth: first `live`, the owner's bytes with the old
+/// buffer, then the new buffer beside it, before any cell moves. A permit
+/// precedes each live cell's move; `peak` takes both buffers together.
+fn shrink<T, E>(
+    values: &mut Vec<T>,
+    target: usize,
+    live: u128,
+    peak: &mut u128,
+    limits: Limits,
+    before: &mut impl FnMut() -> Result<(), Failure<E>>,
+) -> Result<(), Failure<E>> {
+    admit(live, limits)?;
+    if values.capacity() <= target {
+        return Ok(());
+    }
+    admit(live + cells::<T>(target), limits)?;
+    for _ in values.iter() {
+        before()?;
+    }
+    values.shrink_to(target);
+    *peak = (*peak).max(live + cells::<T>(values.capacity()));
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests;

@@ -110,17 +110,22 @@ impl AtomAppender<'_> {
 
     /// End a prepared block: give back the room its found rows did not use,
     /// so the capacities are those publishing its new rows one at a time
-    /// would have left. Shrinking moves each live cell once. The store's
-    /// buffers shrink as an import grows them, under `limits` less the
-    /// owner's bytes outside the store: each counts its old and new capacity
-    /// together while it shrinks, is admitted with both before it starts, and
-    /// leaves the greatest sum in the owner's peak.
+    /// would have left. Shrinking moves each live cell once. A buffer counts
+    /// its old and new capacity together while it shrinks: the finish admits
+    /// both before the buffer starts to shrink, as growth is admitted before
+    /// it allocates, and records the greatest sum in the owner's peak. The
+    /// discovery positions shrink first; the store's buffers then shrink as
+    /// an import grows them, under `limits` less the owner's bytes outside
+    /// the store.
     ///
     /// # Errors
     /// Refuses a different writer, caller work, or named storage beyond
-    /// `limits`, stated in the owner's bytes as [`Failure::Bytes`]. A refused
-    /// shrink has not started: the buffers shrunk before it have given back
-    /// their room, and it and the later ones keep theirs.
+    /// `limits`, stated in the owner's bytes as [`Failure::Bytes`]. An owner
+    /// already beyond `limits` is refused before anything shrinks, with its
+    /// own bytes as `required`. Otherwise a refused shrink has not started:
+    /// `required` is the owner's bytes with that buffer's new capacity, the
+    /// buffers shrunk before it have given back their room, and it and the
+    /// later ones keep theirs.
     pub fn finish_facts_with<E>(
         &mut self,
         facts: PreparedFacts,
@@ -144,11 +149,10 @@ impl AtomAppender<'_> {
             super::super::grown(capacity, self.pending.len(), limits.max_atoms)
         };
         before().map_err(Failure::Stopped)?;
-        if len <= self.pending.len() && self.pending.capacity() > target {
-            for _ in 0..self.pending.len() {
-                before().map_err(Failure::Stopped)?;
-            }
-            self.pending.shrink_to(target);
+        if len <= self.pending.len() {
+            let live = self.storage_bytes();
+            let mut checked = || before().map_err(Failure::Stopped);
+            super::super::shrink(self.pending, target, live, self.peak, limits, &mut checked)?;
         }
         self.import_with_extra(limits, 0, |store| {
             store.trim_atom_rows_with(locations.column, rows, before)
