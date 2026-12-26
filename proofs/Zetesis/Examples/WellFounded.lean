@@ -46,6 +46,11 @@ definition.
   possibly founded. With no producer listed it is not, though `{a}` is the
   answer set: the law that keeps the answer sets needs the producers to cover
   the theory's roots.
+- `b ∨ ¬b`, `¬b → a` as a theory: the choice `{b}` and the rule `a :- not b.`
+  The listed atomic choice founds `b`, and with no choice listed `b` is not
+  possibly founded. With `b` made true the region marks the body `¬b` false,
+  and `a` is not possibly founded; in the undecided region the body is not
+  marked, and `a` is. So the operator makes `a` false where `b` is true.
 
 These are examples of the mathematical operator. They state nothing about the
 Rust solver.
@@ -642,5 +647,122 @@ theorem fact_theory_uncovered :
       PossibleFoundedness.ClosedIn [.atom Atom.a] [] [] Bounds.undecided Empty :=
     ⟨fun _ listed => (nomatch listed), fun _ listed => (nomatch listed)⟩
   exact within .a rfl Empty emptyClosed
+
+/-! ## A false mark and an atomic choice -/
+
+/-- The theory `b ∨ ¬b`, `¬b → a`: the choice `{b}` and the rule `a :- not b.`,
+as formulas. `a` holds unless `b` does. -/
+def exceptionTheory : Ferraris.Theory Atom :=
+  [.disj (.atom .b) (Ferraris.Neg (.atom .b)), .imp (Ferraris.Neg (.atom .b)) (.atom .a)]
+
+/-- The producer of the theory: its rule, with the body `¬b`. -/
+def exceptionProducers : List (DisjunctiveSupport.Producer Atom) :=
+  [.rule (Ferraris.Neg (.atom .b)) (.atom .a)]
+
+/-- The atomic choice of the theory: `b ∨ ¬b`. -/
+def exceptionChoices : List (DisjunctiveSupport.ChoiceProducer Atom) :=
+  [.fact .b]
+
+/-- The region that makes `b` true and decides nothing else. -/
+def bTrue : Region Atom :=
+  ⟨fun atom => atom = .b, fun _ => True⟩
+
+/-- The producer and the atomic choice cover the two roots of the theory. -/
+theorem exception_theory_covered :
+    DisjunctiveSupport.CoveredWithChoices exceptionTheory exceptionProducers exceptionChoices := by
+  intro F listed
+  rcases List.mem_cons.mp listed with rfl | rest
+  · exact Or.inr (Or.inl ⟨.fact .b, List.mem_singleton.mpr rfl, rfl⟩)
+  · obtain rfl : F = .imp (Ferraris.Neg (.atom .b)) (.atom .a) := List.mem_singleton.mp rest
+    exact Or.inl ⟨.rule (Ferraris.Neg (.atom .b)) (.atom .a), List.mem_singleton.mpr rfl, rfl⟩
+
+/-- **A listed atomic choice founds its atom** wherever the region admits it:
+the choice has no body, so every closed set holds `b`. -/
+theorem exception_theory_choice_founded (c : Region Atom) (admitted : c.upper .b) :
+    PossibleFoundedness.PossiblyFounded exceptionTheory exceptionProducers exceptionChoices c .b :=
+  fun _ closed => closed.2 (.fact .b) (List.mem_singleton.mpr rfl) True.intro admitted
+
+/-- **With no atomic choice listed, `b` is not possibly founded**, in any
+region: `{a}` is closed under the producer alone. So
+`exception_theory_choice_founded` rests on the listed choice. -/
+theorem exception_theory_choice_needed (c : Region Atom) :
+    ¬ PossibleFoundedness.PossiblyFounded exceptionTheory exceptionProducers [] c .b := by
+  intro founded
+  have closed : PossibleFoundedness.ClosedIn exceptionTheory exceptionProducers [] c onlyA := by
+    constructor
+    · intro r listed _ atom inHead _
+      obtain rfl : r = .rule (Ferraris.Neg (.atom .b)) (.atom .a) :=
+        List.mem_singleton.mp listed
+      exact inHead
+    · intro ch listed
+      cases listed
+  have isA : Atom.b = Atom.a := founded onlyA closed
+  cases isA
+
+/-- **In the undecided region `a` is possibly founded.** The region does not
+mark the body `¬b` false, so the producer is enabled and every closed set
+holds `a`.
+
+Proof outline. `{a}` is a classical model of the theory, it lies in the
+undecided region, and it satisfies `¬b`. What the region knows to fail fails in
+every such model (`known_sound`), so `¬b` is not known to fail. -/
+theorem exception_theory_head_founded :
+    PossibleFoundedness.PossiblyFounded exceptionTheory exceptionProducers exceptionChoices
+      Bounds.undecided .a := by
+  have models : Ferraris.Models onlyA exceptionTheory := by
+    intro F listed
+    rcases List.mem_cons.mp listed with rfl | rest
+    · exact Or.inr (fun isA => nomatch isA)
+    · obtain rfl : F = .imp (Ferraris.Neg (.atom .b)) (.atom .a) := List.mem_singleton.mp rest
+      exact fun _ => rfl
+  have contained : (Bounds.undecided : Region Atom).Contains onlyA :=
+    ⟨fun _ never => never.elim, fun _ _ => trivial⟩
+  have unmarked :
+      ¬ PossibleFoundedness.KnownFalse exceptionTheory Bounds.undecided
+        (Ferraris.Neg (.atom .b)) := fun marked =>
+    (FormulaBounds.known_sound exceptionTheory Bounds.undecided contained models marked).2 rfl
+      (fun isA => nomatch isA)
+  intro P closed
+  exact closed.1 (.rule (Ferraris.Neg (.atom .b)) (.atom .a)) (List.mem_singleton.mpr rfl)
+    unmarked .a rfl trivial
+
+/-- **With `b` made true, `a` is not possibly founded: a false mark decides
+it.** The region knows `b` to hold and falsum to fail, so it marks the body
+`¬b` false. The producer is then not enabled, and `{b}` is closed. In the
+undecided region, which admits the same atoms and does not mark the body, `a`
+is possibly founded (`exception_theory_head_founded`). -/
+theorem exception_theory_head_marked :
+    ¬ PossibleFoundedness.PossiblyFounded exceptionTheory exceptionProducers exceptionChoices
+      bTrue .a := by
+  intro founded
+  have marked :
+      PossibleFoundedness.KnownFalse exceptionTheory bTrue (Ferraris.Neg (.atom .b)) :=
+    FormulaBounds.Known.imp_up (.held rfl) .bot
+  have closed :
+      PossibleFoundedness.ClosedIn exceptionTheory exceptionProducers exceptionChoices bTrue
+        onlyB := by
+    constructor
+    · intro r listed enabled
+      obtain rfl : r = .rule (Ferraris.Neg (.atom .b)) (.atom .a) :=
+        List.mem_singleton.mp listed
+      exact absurd marked enabled
+    · intro ch listed _ _
+      obtain rfl : ch = .fact .b := List.mem_singleton.mp listed
+      rfl
+  have isB : Atom.a = Atom.b := founded onlyB closed
+  cases isB
+
+/-- The operator of the possibly founded atoms for the theory, under any
+restrictions `R`. -/
+def exceptionOperator (R : Ferraris.Theory Atom) :
+    Algebra.RefinementOperator (Algebra.AnswerSets exceptionTheory R) :=
+  PossibleFoundedness.operator exceptionTheory R exceptionProducers exceptionChoices
+    exception_theory_covered
+
+/-- With `b` made true, the operator makes `a` false: `a` is not possibly
+founded there (`exception_theory_head_marked`). -/
+theorem exception_theory_cut (R : Ferraris.Theory Atom) :
+    ¬ ((exceptionOperator R).narrow bTrue).upper .a :=
+  fun admitted => exception_theory_head_marked admitted.2
 
 end Zetesis.Examples.WellFounded
