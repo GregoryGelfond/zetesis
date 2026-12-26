@@ -43,17 +43,20 @@ definition.
   the rule passes the test `Bounds.MayRemain`, and it remains in the reduct of
   no interpretation: the test is an upper bound and gives no witness.
 - `a → b`, `b → a` as a theory of formulas, with its two producers. No atom is
-  possibly founded in any region, so the operator of the possibly founded
-  atoms makes both false, alone and in one family with the readings.
+  possibly founded in any region, so from the undecided region the operator
+  of the possibly founded atoms makes both false, alone and in one family
+  with the readings.
 - `a` as a theory of one formula. With its fact as the producer, the atom is
-  possibly founded. With no producer listed it is not, though `{a}` is the
-  answer set: the law that keeps the answer sets needs the producers to cover
-  the theory's roots.
+  possibly founded wherever the region admits it. With no producer listed it
+  is not possibly founded in the undecided region, though `{a}` is an answer
+  set: the law that keeps the answer sets needs the producers to cover the
+  theory's roots.
 - `b ∨ ¬b`, `¬b → a` as a theory: the choice `{b}` and the rule `a :- not b.`
-  The listed atomic choice founds `b`, and with no choice listed `b` is not
-  possibly founded. With `b` made true the region marks the body `¬b` false,
-  and `a` is not possibly founded; in the undecided region the body is not
-  marked, and `a` is. So the operator makes `a` false where `b` is true.
+  The listed atomic choice founds `b` wherever the region admits `b`, and
+  with no choice listed `b` is not possibly founded in any region. With `b`
+  made true the region marks the body `¬b` false, and `a` is not possibly
+  founded; in the undecided region the body is not marked, and `a` is. So
+  from the region that makes `b` true the operator makes `a` false.
 
 These are examples of the mathematical operator. They state nothing about the
 Rust solver.
@@ -645,9 +648,10 @@ theorem loop_theory_cut (R : Ferraris.Theory Atom) (atom : Atom) :
     ¬ ((loopOperator R).narrow Bounds.undecided).upper atom :=
   fun admitted => loop_theory_nothing_founded Bounds.undecided atom admitted.2
 
-/-- **In one family with the readings, the joint fixed point makes both atoms
-of the loop's theory false.** The joint fixed point is a fixed point of the
-operator, and no atom is possibly founded in any region. -/
+/-- **In one family with the readings, the joint fixed point from the
+undecided region makes both atoms of the loop's theory false.** The joint
+fixed point is a fixed point of the operator, and no atom is possibly founded
+in any region. -/
 theorem loop_theory_family_cut (R : Ferraris.Theory Atom) (atom : Atom) :
     ¬ (Algebra.joint [Algebra.original loopTheory R, loopOperator R]
         Bounds.undecided).upper atom := by
@@ -685,9 +689,11 @@ theorem fact_theory_answer_set : Ferraris.Stable onlyA [.atom .a] := by
     exact notSub (fun atom isA => isA ▸ inJ)
 
 /-- **The producers must cover the theory's roots.** With no producer listed
-for the theory `a`, no atom is possibly founded, so its answer set `{a}` does
-not lie within the possibly founded atoms. `stable_sub_possibly_founded` would
-be false without its premise. -/
+for the theory `a`, no atom is possibly founded in the undecided region. So
+the answer set `{a}` (`fact_theory_answer_set`), which that region holds, does
+not lie within the region's possibly founded atoms:
+`stable_sub_possibly_founded` would be false without its premise on the
+producers. -/
 theorem fact_theory_uncovered :
     ¬ Sub onlyA (PossibleFoundedness.PossiblyFounded [.atom .a] [] [] Bounds.undecided) := by
   intro within
