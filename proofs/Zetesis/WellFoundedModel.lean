@@ -42,9 +42,11 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
   the iterates (Lemma 3.4). Here it follows from leastness alone
   (`consistent_of_least_fixed`): the model with its conflicts set aside is
   closed under the operator, so the model had none.
-- Hence every region that a chaotic iteration reaches from the undecided
-  region is consistent (`reached_consistent`, `iterate_consistent`), and over
-  finitely many atoms the iterates reach the model (`iterate_reaches_model`).
+- Hence every region that the well-founded narrowing alone reaches from the
+  undecided region is consistent (`reached_consistent`, `iterate_consistent`),
+  and over finitely many atoms its iterates reach the model
+  (`iterate_reaches_model`). This is no claim about a search: another
+  operator of a family, or another start, can give a conflict.
 - Some total interpretation in it satisfies every rule that has a head
   (`model_partial_model`; Theorem 3.6). The word *model* rests on these two
   guarantees. A program's constraints are not read: with constraints the
@@ -456,11 +458,19 @@ theorem consistent_of_model_inside (P : Program α) {r : Region α}
     (inside : Inside (model P) r) : r.Consistent :=
   fun a held => inside.2 a (model_consistent P a (inside.1 a held))
 
-/-- **Every region that the operator reaches from the undecided region is
-consistent.** An iteration never passes a closed region
+/-- **Every region that the well-founded narrowing alone reaches from the
+undecided region is consistent.** An iteration never passes a closed region
 (`Reaches.below_closed`), so the model is inside each region reached, and the
-model is consistent. A conflict in a search is therefore due to a choice, never
-to this operator alone. -/
+model is consistent.
+
+The family here holds this one operator, and the start is the undecided
+region. The theorem says nothing of a family with other operators, or of
+another start. For `a. :- a.` each region that this operator reaches is
+consistent, and the program has no answer set
+(`Examples.WellFounded.forbidden_fact_no_answer_set`): the conflict is the
+constraint's, which this operator does not read. From another start the
+operator itself can give a conflict: for `b :- a.` it does so from the region
+that makes `a` true (`Examples.WellFounded.seed_conflict`). -/
 theorem reached_consistent (P : Program α) {r : Region α}
     (reach : Reaches [operator P] Bounds.undecided r) : r.Consistent :=
   consistent_of_model_inside P
