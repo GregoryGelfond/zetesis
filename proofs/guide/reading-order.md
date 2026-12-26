@@ -179,10 +179,10 @@ from every region. Joined to the region, it keeps every decision as well, so
 that narrowing is a refinement operator too. The least fixed point of the
 operator is the well-founded model, which every answer set extends, and a
 total interpretation is one of its fixed points exactly when it is the least
-set closed under the rules of its own reduct (form 11). That every region
-closed under the solver's propagation steps, consistent or not, is a fixed
-point of that narrowing is not proved: a reference implementation for tests
-and that lemma are owed. A row states that every member
+set closed under the rules of its own reduct that have a head (form 11). That
+every region closed under the solver's propagation steps, consistent or not,
+is a fixed point of that narrowing is not proved: a reference implementation
+for tests and that lemma are owed. A row states that every member
 of its class that satisfies the row's conditions satisfies its outputs, in
 whatever region the row was found. The decisions that a derived contradiction
 used refute every region that makes all of them. A proper subset that models
