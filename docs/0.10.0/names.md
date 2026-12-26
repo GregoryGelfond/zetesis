@@ -58,6 +58,31 @@ total partial interpretation in which both are false. Assigning false to `p` nev
 | `SubjectStep` | `RefinementOutcome` | decided | `Unchanged`, `Refined`, `Inconsistent` |
 | `joint` (Lean) | `closure` | proposed | the least common fixed point that extends the input |
 
+## The well-founded operator
+
+Sources: Van Gelder, Ross and Schlipf (1991), Definitions 2.4, 3.1 to 3.3, 3.6 and 3.7, for the operator and
+its model; Van Gelder (1993), Definitions 5.1 and 5.2, for the alternating fixpoint. The names are those of
+the Lean modules `WellFounded`, `WellFoundedModel` and `AlternatingFixpoint`, in the namespace `WellFounded`.
+They state the specification of the solver's negative propagation for a program of rules. One row is the
+module `PossibleFoundednessOperator`, in the namespace `PossibleFoundedness`: the same construction for
+producers whose bodies are formulas. All are **proposed**; none was discussed with the owner. No Rust item
+has these names yet.
+
+| Old | New | State | Note |
+| --- | --- | --- | --- |
+| (none) | `BodyTrue`, `BodyFalse` | proposed | a body is true, or false, in a partial interpretation: the source's words for a literal (Definition 2.4), said of a body. *Blocked* is not used for the second: `FormulaBounds.Blocked` is another notion |
+| (none) | `Derived` | proposed | ours: the source names `T_P` by its letter only. `CertainAtoms.Derived` is another declaration, in another namespace |
+| (none) | `Unfounded`, `GreatestUnfounded` | proposed | the source's words (Definitions 3.1 and 3.2) |
+| (none) | `PossibleConsequence`, `Possible` | proposed | ours: one step of derivation by the rules whose bodies are not false, and its least closed set, which is the complement of the greatest unfounded set. *Closed* stays a property: `Closed (PossibleConsequence P c) Y`, with no name of its own |
+| (none) | `W` | proposed | the source's letter (Definition 3.3), as a region |
+| (none) | `narrow`, `operator`, `translated` | proposed | ours: `I ⊔ W_P(I)` as a function, as a `RefinementOperator` for the program's answer sets, and for the answer sets of the program's Ferraris translation. `narrow` follows `RefinementOperator.narrow` |
+| (none) | `model` | proposed | the source's *well-founded partial model* (Definitions 3.6 and 3.7). *Model* is used because both guarantees are proved: some interpretation that satisfies every rule with a head extends it (`model_partial_model`), and every answer set extends it (`model_contains`). Constraints are not read. It is a `Region`, consistent by `model_consistent`. The source's programs are normal; for a program with `not not` the name denotes the least fixed point of the same operator, which no source read names. No type `PartialModel` is introduced: which guarantee that type certifies stays open |
+| (none) | `alternatingFixpoint` | proposed | Van Gelder's word, stated by the least consequence set of the reduct. The definition takes every program; the name is claimed for a program with no atom under `not not`, where the region is the well-founded model (`model_eq_alternating`) |
+| (none) | `containment`, `joint_inside_of_closed`, `joint_inside_of_listed`, `joint_inside_model` | proposed | ours: the laws that compare a family's joint fixed point with the operator's. They follow `joint` and change with it |
+| (none) | `KnownFalse`, `ClosedIn`, `PossiblyFounded`, `PossibleFoundedness.operator`, `PossibleFoundedness.containment` | proposed | ours, in the module `PossibleFoundednessOperator`: the formulas that the knowledge of a region says fail; a set closed in a region under the producers and atomic choices whose relaxed bodies may be true; the least such set, the *possibly founded atoms*; the refinement operator that makes every other atom false; and its containment law. They follow `PossibleFoundedness` and its `bodyUpper`. No source was read for these words |
+| (none) | *unfounded set*, *greatest unfounded set*, *alternating fixpoint* | proposed | the sources' words, in the glossary |
+| (none) | *well-founded operator* | proposed | the source names `W_P` by its letter; a source for the name is owed |
+
 ## The search and what it seeks
 
 | Old (`walk.rs`, `class.rs`) | New | State | Note |
