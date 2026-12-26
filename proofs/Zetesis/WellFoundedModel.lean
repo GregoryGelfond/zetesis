@@ -49,8 +49,11 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
   (`model_partial_model`; Theorem 3.6). The word *model* rests on these two
   guarantees. A program's constraints are not read: with constraints the
   region is the well-founded model of the rules that have heads.
-- A total well-founded model is the only candidate for an answer set
-  (`answer_set_eq_of_model_total`, `stable_of_model_total`; Corollary 5.6).
+- A total well-founded model leaves at most one answer set. No other
+  interpretation is one (`answer_set_eq_of_model_total`; Corollary 5.6), and
+  the model's interpretation is one when it satisfies the constraints of its
+  reduct (`stable_of_model_total`). Where it violates one, the program has no
+  answer set (`Examples.WellFounded.forbidden_fact_no_answer_set`).
 
 The paper's programs are normal. For a program with an atom under `not not`,
 `model P` is the least fixed point of the same operator, and each law above
@@ -507,7 +510,8 @@ theorem model_partial_model (P : Program α) :
   exact ⟨(model P).upper, contained, closed⟩
 
 /-- **When the well-founded model is total, no other interpretation is an
-answer set** (VGRS 1991, Corollary 5.6). -/
+answer set** (VGRS 1991, Corollary 5.6). The program then has at most one
+answer set; `stable_of_model_total` says when it has one. -/
 theorem answer_set_eq_of_model_total (P : Program α) {M N : Atoms α}
     (total : model P = Region.singleton M) (stable : Stable P N) : N = M := by
   have contained : (model P).Contains N := model_contains P stable
@@ -515,7 +519,11 @@ theorem answer_set_eq_of_model_total (P : Program α) {M N : Atoms α}
   exact Region.contains_singleton.mp contained
 
 /-- **A total well-founded model that satisfies the constraints of its reduct
-is an answer set**: it is a total fixed point of `W_P`. -/
+is an answer set**: it is a total fixed point of `W_P`. By
+`answer_set_eq_of_model_total` it is the only one. The premise on the
+constraints cannot be dropped: a total model that violates one leaves the
+program with no answer set
+(`Examples.WellFounded.forbidden_fact_no_answer_set`). -/
 theorem stable_of_model_total (P : Program α) {M : Atoms α}
     (total : model P = Region.singleton M) (constraints : ConstraintsOK P M M) :
     Stable P M := by

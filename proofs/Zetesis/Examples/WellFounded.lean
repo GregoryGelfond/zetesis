@@ -26,6 +26,8 @@ definition.
   set.
 - `a :- not b. b :- not a. :- b.` `{b}` is a total fixed point and not an
   answer set: the operator does not read the constraint.
+- `a. :- a.` The well-founded model is total, with `a` true, and the program
+  has no answer set: a total model gives at most one.
 - `a ← not not a`, the normalized choice `{a}`. The atom stays possible and is
   not derived: the model decides nothing. The alternating fixpoint makes the
   atom false, so it is the well-founded model only without `not not`.
@@ -331,6 +333,34 @@ theorem constrained_not_stable : ¬ Stable constrainedProgram onlyB := by
     simp [Body, onlyB]
   exact constraints ⟨none, [.b], [], [], True⟩ (by simp [constrainedProgram]) rfl trivial
     remains body
+
+/-- The program `a. :- a.` -/
+def forbiddenFactProgram : Program Unit :=
+  [FactRule, ⟨none, [()], [], [], True⟩]
+
+/-- **The well-founded model of `a. :- a.` is total, with `a` true.** The
+fact's body is true in every region, so the model derives `a`, and the model
+is consistent. The constraint is not read. -/
+theorem forbidden_fact_model : model forbiddenFactProgram = Region.singleton Full := by
+  have held : ∀ atom, (model forbiddenFactProgram).lower atom := fun atom =>
+    (model_closed forbiddenFactProgram).1 atom
+      ⟨FactRule, List.mem_cons.mpr (Or.inl rfl), rfl, trivial, by simp [BodyTrue, FactRule]⟩
+  exact inside_antisymm ⟨fun atom _ => held atom, fun _ _ => True.intro⟩
+    ⟨fun _ _ => True.intro, fun atom _ => model_consistent forbiddenFactProgram atom (held atom)⟩
+
+/-- **A total well-founded model and no answer set.** The total model leaves
+`{a}` as the only candidate, and `{a}` violates the constraint. So a total
+model gives at most one answer set, and `stable_of_model_total` needs its
+premise on the constraints. -/
+theorem forbidden_fact_no_answer_set (N : Atoms Unit) : ¬ Stable forbiddenFactProgram N := by
+  intro stable
+  have same : N = Full :=
+    answer_set_eq_of_model_total forbiddenFactProgram forbidden_fact_model stable
+  have constraints : ConstraintsOK forbiddenFactProgram N N := stable.1.2
+  rw [same] at constraints
+  exact constraints ⟨none, [()], [], [], True⟩
+    (List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl))) rfl trivial
+    (by simp [Remains]) (by simp [Body, Full])
 
 /-! ## A choice and a fact -/
 
