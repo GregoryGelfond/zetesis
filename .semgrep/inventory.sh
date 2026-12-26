@@ -7,8 +7,11 @@
 set -u
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd) || exit 2
 cd -- "$here/.." || exit 2
+# No time limit. By default Semgrep stops a rule on a file after 5 s and
+# skips the file after three such stops, yet exits 0: on a loaded machine
+# the findings of those files go missing from the inventory.
 semgrep scan --config .semgrep/zetesis.yml --json --quiet --metrics off \
-    > "${TMPDIR:-/tmp}/zetesis-inventory.$$" || exit 2
+    --timeout 0 > "${TMPDIR:-/tmp}/zetesis-inventory.$$" || exit 2
 # Semgrep withholds the matched text without a login, so the first line
 # of each finding is read from the file itself.
 jq -r '.results[] | [(.check_id | sub("^.*\\."; "")), .path, .start.line] | @tsv' \
