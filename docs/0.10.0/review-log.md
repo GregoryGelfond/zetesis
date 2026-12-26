@@ -1346,4 +1346,55 @@ Review counts for this branch: 368 caught, 3 slipped so far.
   Retired words remain in the prose of other Lean modules and of the
   correspondence page.
 
-Review counts for this branch: 411 caught, 3 slipped so far.
+## 40. A fact block's finish is bounded by its own limit
+
+- Branch `perf/clingo6-lessons/wp-15-trim-bytes`: the defect that
+  section 38 left open. `finish_facts_with` trimmed its buffers under
+  the byte ceiling that the last import left, so it could refuse a
+  finish that fits the owner's limit, and it stated the refusal in store
+  numbers. The fault is in 0.9.0. It was a wrong refusal, never a wrong
+  answer.
+- First review, of `50a3b0fed`: 1 P1, 3 P2, 4 P3.
+  - P1, the CHANGELOG named a command-line flag that no binary has. It
+    names `FormulaLimits::max_support_bytes` (`0bba66222`).
+  - P2, the finish did not enter the owner's peak. The trim runs through
+    the import's route, and a test gives the least limit that admits it
+    (`4cb4b9829`).
+  - P2, a refused shrink of a store buffer had already started. The old
+    and the new capacity are admitted first (`ded832ab2`).
+  - P2, the shrink of the discovery positions had no admission and no
+    record. It has both, and an owner over its limit shrinks nothing
+    (`4e583398a`).
+  - P3, three fixed: what the CHANGELOG entry states (`0bba66222`,
+    `0891a89eb`, `034998cee`), the asserted permits and peak
+    (`03e465ff0`, `4cb4b9829`) and the names of the test's sizes
+    (`03e465ff0`).
+  - P3, a test in which the finish is the first step over the support
+    limit of a program. Not written: in twelve programs, at every limit
+    of a dense scan, the 0.9.0 code and the branch give the same
+    outcome, so no program measured reaches it. The CHANGELOG claims it
+    of the core's interface only, where the tests fail on the old code
+    (`229917ea4`).
+- Second review, of `034998cee`, because one finding was a P1: no P1,
+  no P2, 6 P3.
+  - P3, `budget::trim_rows` counted a buffer twice when its capacity was
+    within the target. It only checks then, and its precondition is
+    stated (`dfda024f3`).
+  - P3, `shrink` recorded one number and admitted another. It admits the
+    capacity that it records (`f831620a6`).
+  - P3, the refusal of an owner beyond its limit with nothing to give
+    back had no test that fails on the old code. It has one
+    (`5ccce87ba`).
+  - P3, three comments of the tests were inexact (`a4b0fe813`), and one
+    binding had the name of another thing (`1a30764a8`).
+  - P3, not changed: the finish of the support in `zetesis-themelios`
+    shrinks its pending rows with no admission and no record, so the
+    support peak can be below the least limit that admits a run. It is
+    older than the branch and goes on its own.
+- No third review. The 14 findings are counted as caught.
+- No answer, verdict, work receipt or support peak of the 94 programs of
+  the `correctness` batch differs from the integration branch.
+- Open: below the least limit, a refusal can state a need that is up to
+  256 bytes above the least. The 0.9.0 code does the same.
+
+Review counts for this branch: 425 caught, 3 slipped so far.

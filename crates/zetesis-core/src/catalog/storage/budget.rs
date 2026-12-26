@@ -111,6 +111,27 @@ pub(super) fn reserve_rows<T>(
     budget.observed(before, capacity(values))
 }
 
+/// Give back the room of `values` beyond `target` cells, admitted as
+/// [`reserve_rows`] admits growth: the new buffer beside the old before any
+/// cell moves, then the capacity the shrink leaves. `target` must be at least
+/// `values.len()`: `shrink_to` then leaves exactly `target` cells, so the
+/// first check admits all the shrink keeps, and a refused shrink has not
+/// started. A buffer whose capacity is at most `target` is only checked, as
+/// [`reserve_rows`] checks one that needs no growth.
+pub(super) fn trim_rows<T>(
+    values: &mut Vec<T>,
+    target: usize,
+    budget: &mut Budget,
+) -> Result<(), Fault> {
+    if values.capacity() <= target {
+        return budget.check();
+    }
+    let before = capacity(values);
+    budget.check_extra(target as u128 * size_of::<T>() as u128)?;
+    values.shrink_to(target);
+    budget.observed(before, capacity(values))
+}
+
 /// Known requested capacity, before any allocation. An allocator may still
 /// return more, so callers must also check the observed capacity afterwards.
 pub(super) fn reservation_bytes<T>(values: &Vec<T>, additional: usize) -> Result<u128, Fault> {
