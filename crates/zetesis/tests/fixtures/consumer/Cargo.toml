@@ -7,11 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
-[dependencies]
-z = { package = "zetesis", path = "../../.." }
-
 [dev-dependencies]
 trybuild = "1"
+z = { package = "zetesis", path = "../../.." }
 
 [lints]
 workspace = true
