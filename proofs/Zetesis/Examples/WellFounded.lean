@@ -32,8 +32,9 @@ definition.
   the undecided region is not consistent: a conflict with no choice made,
   which the well-founded operator alone does not give.
 - `a ← not not a`, the normalized choice `{a}`. The atom stays possible and is
-  not derived: the model decides nothing. The alternating fixpoint makes the
-  atom false: with `not not` it need not be the well-founded model.
+  not derived: the model decides nothing. For this program the alternating
+  fixpoint is another region: with `not not` it need not be the well-founded
+  model.
 - `a :- not a, not b. b :- not not a, not b.` `Gamma` takes the empty
   interpretation to `{a}`, `{a}` to `{b}`, and `{b}` and `{a, b}` to the
   empty interpretation, so applied twice it has no fixed point. The definition
@@ -474,11 +475,14 @@ theorem choices_alternating_undecided :
   rw [← model_eq_alternating Choices.program plain]
   exact choices_model_undecided
 
-/-- **With `not not` the alternating fixpoint is not the well-founded model.**
-For the choice `a ← not not a` the reduct's least consequence set is the
-interpretation itself, so the alternating fixpoint makes `a` false, and the
-well-founded model leaves it undecided. The premise of `model_eq_alternating`
-cannot be dropped. -/
+/-- **For the choice `a ← not not a` the alternating fixpoint is not the
+well-founded model.** This is one program with an atom under `not not`. It
+shows that the premise of `model_eq_alternating` cannot be dropped.
+
+Proof outline. The reduct's least consequence set is the interpretation itself
+(`choice_gamma`), so the empty interpretation is closed under `Gamma` applied
+twice, and the alternating fixpoint makes `a` false. The well-founded model
+leaves `a` undecided (`choice_model_undecided`). -/
 theorem choice_alternating_differs :
     model ChoiceProgram ≠ alternatingFixpoint ChoiceProgram := by
   intro same
