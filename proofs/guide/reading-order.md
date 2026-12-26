@@ -175,10 +175,11 @@ specification of the solver's negative propagation. From a partial
 interpretation it makes true the head of each rule whose body is true, and
 false each atom of the greatest unfounded set, the complement of the least set
 closed under the rules whose bodies are not false. It keeps every answer set,
-from every region, so it is a refinement operator too. Its least fixed point
-is the well-founded model, which every answer set extends, and a total
-interpretation is one of its fixed points exactly when it is the least set
-closed under the rules of its own reduct (form 11). That the solver's
+from every region. Joined to the region, it keeps every decision as well, so
+that narrowing is a refinement operator too. The least fixed point of the
+operator is the well-founded model, which every answer set extends, and a
+total interpretation is one of its fixed points exactly when it is the least
+set closed under the rules of its own reduct (form 11). That the solver's
 propagation steps reach the operator's closure is not proved: a reference
 implementation for tests and that lemma are owed. A row states that every member
 of its class that satisfies the row's conditions satisfies its outputs, in

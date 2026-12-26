@@ -16,6 +16,8 @@ definition.
   the operator finds the conflict. A reading that took the true atoms as seeds
   would keep `a` possible, and it would not be monotone. A family of operators
   that lists this one finds the same conflict.
+- `b. a :- b.` with `a` made true. `W_P` derives `b` only and does not make
+  `a` true: alone it is not extensive. The narrowing keeps `a` and adds `b`.
 - `a :- not b. b :- not a.` The well-founded model decides nothing: the model
   is partial. `{a}` is a total fixed point, and the interpretation with both
   atoms is not one.
@@ -150,6 +152,34 @@ theorem seed_family_conflict (R : Ferraris.Theory Atom) :
   have narrowConsistent : (narrow seedProgram aTrue).Consistent :=
     fun atom held => inside.2 atom (consistent atom (inside.1 atom held))
   exact seed_conflict narrowConsistent
+
+/-! ## The narrowing keeps what a region states -/
+
+/-- The program `b. a :- b.` -/
+def chainProgram : Program Atom :=
+  [⟨some .b, [], [], [], True⟩, ⟨some .a, [.b], [], [], True⟩]
+
+/-- **`W_P` alone is not extensive.** With `a` made true and `b` undecided,
+`W_P` derives `b` only: the body of `a :- b.` is not yet true in the region.
+Its image does not make `a` true, so it does not keep what the region
+states. -/
+theorem chain_w_not_extensive : ¬ Inside (W chainProgram aTrue) aTrue := by
+  intro inside
+  have derived : Derived chainProgram aTrue .a := inside.1 .a rfl
+  obtain ⟨r, inP, head, filter, bodyTrue⟩ := derived
+  rcases List.mem_cons.mp inP with rfl | inRest
+  · cases head
+  · obtain rfl : r = ⟨some .a, [.b], [], [], True⟩ := List.mem_singleton.mp inRest
+    have heldB : aTrue.lower .b := bodyTrue.1 .b (List.mem_singleton.mpr rfl)
+    cases heldB
+
+/-- The narrowing joins what `W_P` concludes to the region: it keeps `a`, as
+`narrow_extensive` requires, and adds `b`. -/
+theorem chain_narrow_both_true (atom : Atom) : (narrow chainProgram aTrue).lower atom := by
+  cases atom
+  · exact Or.inl rfl
+  · exact Or.inr ⟨⟨some .b, [], [], [], True⟩, List.mem_cons.mpr (Or.inl rfl), rfl, trivial,
+      by simp [BodyTrue]⟩
 
 /-! ## A partial well-founded model -/
 

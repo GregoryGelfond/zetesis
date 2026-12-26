@@ -46,7 +46,10 @@ conflict.
   (`unfounded_iff_complement_closed`). Hence the greatest unfounded set is
   unfounded and is the complement of the possible atoms
   (`greatest_unfounded_is_unfounded`, `greatest_unfounded_iff_not_possible`).
-- Extensive: the operator keeps what the region states (`narrow_extensive`).
+- Extensive: the narrowing `I ⊔ W_P(I)` keeps what the region states
+  (`narrow_extensive`). `W_P` alone does not: it does not make true an atom
+  that the region makes true and no rule yet derives
+  (`Examples.WellFounded.chain_w_not_extensive`).
 - Monotone: a more precise region derives more atoms and leaves fewer possible
   (`w_monotone`, `narrow_monotone`). Neither bound of the region needs to lie
   within the other.
@@ -425,10 +428,11 @@ theorem narrow_sound {P : Program α} {c : Region α} {M : Atoms α}
 /-! ## The refinement operator -/
 
 /-- **The well-founded operator** of a program, as a refinement operator for
-the program's answer sets: `narrow P` with its three laws. So the algebra's
-laws of the joint fixed point apply to it, `joint_sound` and `joint_least`
-among them. The name of the operator is this project's; the paper writes
-`W_P`. -/
+the program's answer sets: the narrowing `narrow P` with its three laws. So
+the algebra's laws of the joint fixed point apply to it, `joint_sound` and
+`joint_least` among them. The name of the operator is this project's. The
+paper writes `W_P` for the transformation `W`, which is not extensive; the
+narrowing joins its conclusions to the region. -/
 def operator (P : Program α) : RefinementOperator (Stable P) where
   narrow := narrow P
   extensive := narrow_extensive P
