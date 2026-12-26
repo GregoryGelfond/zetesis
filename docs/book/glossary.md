@@ -139,6 +139,9 @@ model (Theorem 7.8). *In the code:* `WellFounded.alternatingFixpoint` in the Lea
 smallest set closed under the rules of the reduct that have a head, `Semantics.Gamma`; the paper's
 transformation on negative literals is not restated there.
 `WellFounded.model_eq_alternating` proves it the well-founded model for a program with no nested literal.
+The Lean definition takes every program. With a nested literal it is not claimed to be the alternating
+fixpoint: for `a :- not a, not b. b :- not not a, not b.` it makes `a` true and false
+(`Examples.WellFounded.three_cycle_alternating_conflict`).
 
 ## Answer sets
 

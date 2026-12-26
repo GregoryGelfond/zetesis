@@ -27,18 +27,28 @@ This is the alternating fixpoint of Van Gelder (1993). The paper builds its
 partial model from the false atoms: the least fixpoint of the alternating
 transformation, with the atoms that then follow (Definitions 5.1 and 5.2). It
 proves that model identical to the well-founded partial model (Theorem 7.8).
-In this module the atoms that `alternatingFixpoint P` admits are the greatest
-fixed point of `Gamma P` applied twice (`alternating_upper_fixed`,
-`alternating_upper_greatest`), and its true atoms are the reduct's least
-consequence set at them (`alternating_lower_eq`). The complement of that
-greatest fixed point corresponds to the paper's least fixpoint, which is a set
-of false atoms. The correspondence is not formal here: the paper's
-transformation on sets of negative literals is not restated.
+In this module, for a program with no atom under `not not`, the atoms that
+`alternatingFixpoint P` admits are the greatest fixed point of `Gamma P`
+applied twice (`alternating_upper_fixed`, `alternating_upper_greatest`), and
+its true atoms are the reduct's least consequence set at them
+(`alternating_lower_eq`). The complement of that greatest fixed point
+corresponds to the paper's least fixpoint, which is a set of false atoms. The
+correspondence is not formal here: the paper's transformation on sets of
+negative literals is not restated.
 
-`Gamma P` is antitone only without `not not` (`gamma_antitone`;
-`Examples.choice_gamma_not_antimonotone` is the counterexample), so the second
-part does not hold for choices. No correspondence with the Rust solver is
-stated.
+The second part needs its hypothesis. That a program has no atom under
+`not not` suffices for `Gamma P` to be antitone (`gamma_antitone`), and
+`Gamma P` applied twice is then monotone and has a least fixed point.
+`alternatingFixpoint` is defined for every program, and with `not not` the
+second part can fail. For the choice `a ← not not a`, `Gamma P` is not
+antitone (`Examples.choice_gamma_not_antimonotone`), and
+`alternatingFixpoint P` is not the well-founded model
+(`Examples.WellFounded.choice_alternating_differs`). For `a ← not a, not b`
+with `b ← not not a, not b`, `Gamma P` applied twice has no fixed point, and
+`alternatingFixpoint P` makes `a` true and false
+(`Examples.WellFounded.three_cycle_gamma_twice_no_fixed_point`,
+`Examples.WellFounded.three_cycle_alternating_conflict`). No correspondence
+with the Rust solver is stated.
 -/
 
 namespace Zetesis.WellFounded
@@ -220,12 +230,23 @@ theorem gamma_sub_possible (P : Program α) (plain : ∀ r, r ∈ P → r.double
 /-! ## The alternating fixpoint -/
 
 /-- **The alternating fixpoint** of a program, as a region. Its true atoms are
-the least fixed point of `Gamma P` applied twice, and the atoms it admits are
-the least consequence set of the reduct at those true atoms. Without `not not`
-it is the least region closed under the two reduct bounds
-(`reduct_closed_inside_alternating`), and the well-founded model
+the atoms that every set closed under `Gamma P` applied twice holds, and the
+atoms it admits are the least consequence set of the reduct at those true
+atoms.
+
+For a program with no atom under `not not`, `Gamma P` applied twice is
+monotone, so the true atoms are its least fixed point (`alternating_lower_eq`).
+The region is then the least one closed under the two reduct bounds
+(`reduct_closed_inside_alternating`), and it is the well-founded model
 (`model_eq_alternating`). The name is that of Van Gelder (1993,
-Definition 5.2), whose paper builds its partial model from the false atoms. -/
+Definition 5.2), whose paper builds its partial model from the false atoms.
+
+The definition takes every program, and only under that hypothesis is the
+region claimed to be the alternating fixpoint. For `a ← not a, not b` with
+`b ← not not a, not b`, `Gamma P` applied twice has no fixed point, and the
+region makes `a` true and false
+(`Examples.WellFounded.three_cycle_gamma_twice_no_fixed_point`,
+`Examples.WellFounded.three_cycle_alternating_conflict`). -/
 def alternatingFixpoint (P : Program α) : Region α :=
   ⟨Least (Compose (Gamma P) (Gamma P)), Gamma P (Least (Compose (Gamma P) (Gamma P)))⟩
 

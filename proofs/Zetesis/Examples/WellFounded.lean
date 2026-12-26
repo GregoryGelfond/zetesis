@@ -30,7 +30,11 @@ definition.
   has no answer set: a total model gives at most one.
 - `a ← not not a`, the normalized choice `{a}`. The atom stays possible and is
   not derived: the model decides nothing. The alternating fixpoint makes the
-  atom false, so it is the well-founded model only without `not not`.
+  atom false: with `not not` it need not be the well-founded model.
+- `a :- not a, not b. b :- not not a, not b.` `Gamma` takes the empty
+  interpretation to `{a}`, `{a}` to `{b}` and `{b}` to the empty
+  interpretation, so applied twice it has no fixed point. The definition of
+  the alternating fixpoint then gives a region that makes `a` true and false.
 - `a.` The model makes the fact true, and consistency then keeps it not false.
 - `a → b`, `b → a` as a theory of formulas, with its two producers. No atom is
   possibly founded in any region, so the operator of the possibly founded
@@ -432,6 +436,86 @@ theorem choice_alternating_differs :
     admitted
   rw [choice_gamma] at least
   exact least_le emptyClosed () least
+
+/-- The program `a :- not a, not b. b :- not not a, not b.` -/
+def threeCycleProgram : Program Atom :=
+  [⟨some .a, [], [], [.a, .b], True⟩, ⟨some .b, [], [.a], [.b], True⟩]
+
+/-- `Gamma` of the program, atom by atom. The reduct keeps the first rule where
+the interpretation holds neither atom, and the second where it holds `a` and
+not `b`; each is then a fact. So `Gamma` takes the empty interpretation to
+`{a}`, `{a}` to `{b}`, and `{b}` and `{a, b}` to the empty interpretation. -/
+theorem three_cycle_gamma (z : Atoms Atom) :
+    (Gamma threeCycleProgram z .a ↔ ¬ z .a ∧ ¬ z .b) ∧
+      (Gamma threeCycleProgram z .b ↔ z .a ∧ ¬ z .b) := by
+  let heads : Atoms Atom := fun atom =>
+    match atom with
+    | .a => ¬ z .a ∧ ¬ z .b
+    | .b => z .a ∧ ¬ z .b
+  have consequence (X : Atoms Atom) (atom : Atom) :
+      Consequence threeCycleProgram z X atom ↔ heads atom := by
+    cases atom <;> simp [Consequence, threeCycleProgram, Remains, Body, heads]
+  have closed : Closed (Consequence threeCycleProgram z) heads :=
+    fun atom derived => (consequence heads atom).mp derived
+  have generated : Sub heads (Gamma threeCycleProgram z) :=
+    fun atom present => gamma_closed threeCycleProgram z atom
+      ((consequence (Gamma threeCycleProgram z) atom).mpr present)
+  exact ⟨⟨gamma_le closed .a, generated .a⟩, ⟨gamma_le closed .b, generated .b⟩⟩
+
+/-- **With `not not`, `Gamma` applied twice can have no fixed point.** So
+`alternating_lower_eq` and `alternating_upper_fixed` need their premise: each
+concludes that a set is such a fixed point.
+
+Proof outline. Let `X` be a fixed point. `X` lacks `b`: otherwise `Gamma X`
+holds `a`, which needs `b` outside `X`. `X` lacks `a`: otherwise `Gamma X`
+holds `b`, and `Gamma` of such a set does not hold `a`. So `Gamma X` holds `a`
+and not `b`, and `Gamma` of it holds `b`: `X` holds `b` after all. -/
+theorem three_cycle_gamma_twice_no_fixed_point (X : Atoms Atom) :
+    Gamma threeCycleProgram (Gamma threeCycleProgram X) ≠ X := by
+  intro fixed
+  have once := three_cycle_gamma X
+  have twice := three_cycle_gamma (Gamma threeCycleProgram X)
+  rw [fixed] at twice
+  have notB : ¬ X .b := fun held => (once.1.mp (twice.2.mp held).1).2 held
+  have notA : ¬ X .a := fun held => (twice.1.mp held).2 (once.2.mpr ⟨held, notB⟩)
+  have derivedA : Gamma threeCycleProgram X .a := once.1.mpr ⟨notA, notB⟩
+  have notDerivedB : ¬ Gamma threeCycleProgram X .b :=
+    fun derived => notA (once.2.mp derived).1
+  exact notB (twice.2.mpr ⟨derivedA, notDerivedB⟩)
+
+/-- **Without its premise, the definition of the alternating fixpoint can give
+a region that is not consistent.** For this program the region makes `a` true
+and false. The well-founded model is consistent (`model_consistent`), so
+`model_eq_alternating` needs its premise, that the program has no atom under
+`not not`.
+
+Proof outline. The region makes `a` true: let `X` be closed under `Gamma`
+applied twice and suppose it lacks `a`. Then `Gamma X` lacks `b`. If `X` holds
+`b`, `Gamma X` is empty and `Gamma` of it holds `a`. If `X` lacks `b`,
+`Gamma X` holds `a`, and `Gamma` of it holds `b`. `X` is closed, so it holds
+that atom: a contradiction in each case. The region admits `Gamma` of its true
+atoms, and `Gamma` holds `a` only for an interpretation without `a`. -/
+theorem three_cycle_alternating_conflict :
+    (alternatingFixpoint threeCycleProgram).lower .a ∧
+      ¬ (alternatingFixpoint threeCycleProgram).upper .a := by
+  have held : (alternatingFixpoint threeCycleProgram).lower .a := by
+    intro X closed
+    have once := three_cycle_gamma X
+    have twice := three_cycle_gamma (Gamma threeCycleProgram X)
+    apply Classical.byContradiction
+    intro notA
+    have notDerivedB : ¬ Gamma threeCycleProgram X .b :=
+      fun derived => notA (once.2.mp derived).1
+    by_cases heldB : X .b
+    · have notDerivedA : ¬ Gamma threeCycleProgram X .a :=
+        fun derived => (once.1.mp derived).2 heldB
+      exact notA (closed .a (twice.1.mpr ⟨notDerivedA, notDerivedB⟩))
+    · have derivedA : Gamma threeCycleProgram X .a := once.1.mpr ⟨notA, heldB⟩
+      exact heldB (closed .b (twice.2.mpr ⟨derivedA, notDerivedB⟩))
+  refine ⟨held, fun admitted => ?_⟩
+  have derived : Gamma threeCycleProgram (alternatingFixpoint threeCycleProgram).lower .a :=
+    admitted
+  exact ((three_cycle_gamma _).1.mp derived).1 held
 
 /-! ## Producers whose bodies are formulas -/
 
