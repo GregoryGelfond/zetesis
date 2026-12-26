@@ -35,8 +35,11 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
 
 - Every answer set is in it (`model_contains`; Corollary 5.7), and
   `answer_set_extends_model` says so for partial interpretations.
-- A family of refinement operators under the containment law reaches, from the
-  undecided region, a region inside it (`joint_inside_model`).
+- Under the premise of the containment law, the joint fixed point of a family
+  of refinement operators from the undecided region lies inside it
+  (`joint_inside_model`). No iteration is given that reaches that fixed point;
+  over finitely many atoms every fair iteration does
+  (`Algebra.fair_iteration_reaches_joint_of_atoms`).
 - It is consistent, for every program and every type of atoms
   (`model_consistent`). The paper proves this by transfinite induction along
   the iterates (Lemma 3.4). Here it follows from leastness alone
@@ -350,11 +353,17 @@ theorem model_contains (P : Program α) {M : Atoms α} (stable : Stable P M) :
     ⟨fun _ never => never.elim, fun _ _ => trivial⟩
   joint_sound [operator P] undecided stable
 
-/-- **A family under the containment law reaches, from the undecided region, a
-region inside the well-founded model.** This is `containment` at the undecided
-region. Its premise, that the family's common fixed points are fixed points of
-the well-founded operator, is what the propagation steps of a solver would have
-to be shown to meet. It is not shown here for the Rust solver. -/
+/-- **Under the premise of the containment law, a family's joint fixed point
+from the undecided region lies inside the well-founded model**: it states at
+least what the model states. This is `containment` at the undecided region.
+Its premise, that the family's common fixed points are fixed points of the
+well-founded operator, is what the propagation steps of a solver would have to
+be shown to meet. It is not shown here for the Rust solver.
+
+The conclusion compares two regions. It gives no iteration that reaches the
+joint fixed point, which is defined as the meet of the regions closed under
+the family and not by iteration. Over finitely many atoms every fair iteration
+reaches it (`Algebra.fair_iteration_reaches_joint_of_atoms`). -/
 theorem joint_inside_model (P : Program α) {C : Family α}
     {family : List (RefinementOperator C)}
     (fixed : ∀ q, Algebra.Closed family q → narrow P q = q) :
