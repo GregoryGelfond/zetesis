@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 250 |
+| Defects the review caught | 440 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -1397,4 +1397,52 @@ Review counts for this branch: 368 caught, 3 slipped so far.
 - Open: below the least limit, a refusal can state a need that is up to
   256 bytes above the least. The 0.9.0 code does the same.
 
-Review counts for this branch: 425 caught, 3 slipped so far.
+## 41. The well-founded operator as a specification
+
+- Branch `perf/clingo6-lessons/wp-17-well-founded`: the well-founded
+  operator of a program stated in Lean, its model, the alternating
+  fixpoint and the operator of the possibly founded atoms, with
+  examples. Lean and prose only; no Rust.
+- First review, of `8a73e5e18`, by reading: the theorems hold under the
+  hypotheses they state; no `sorry`, no new axiom. 5 P1, 2 P2, 2 P3,
+  all in prose that claimed more than a theorem proves.
+  - P1, the alternating fixpoint was said to give a least fixed point of
+    the squared operator for every program. With double negation it need
+    not: the claim is under its hypothesis, and an example of three
+    rules proves the failure (`0f6c7ebc5`).
+  - P1, extensivity was given to `W`. It is the narrowing's
+    (`209f909af`).
+  - P1, a total fixed point was said to model the reduct. It leaves at
+    most one answer set; the constraints decide whether there is one
+    (`7d5d0d24e`, `ade6e4d03`).
+  - P1, `MayRemain` was described as exact. It is an upper bound
+    (`875c46135`).
+  - P1, the docstring of `reached_consistent` was wider than its
+    statement.
+  - P2, the saturation premise ranges over every region, consistent or
+    not, and the text did not say so. P2, "reaches" where the law says
+    "lies inside".
+  - P3, "no finiteness is assumed" (`100dc7cc6`). P3, the examples
+    covered less than the guide claimed; six examples were added.
+  - All nine fixed by `bac53bb42`, with 17 example theorems that prove
+    the counterexamples.
+- Second review, of `8a73e5e18..bac53bb42`, because findings were P1:
+  eight of nine settled; no unsound proof; the records agree. 2 P1,
+  3 P2, 1 P3, all sentences beside the examples.
+  - P1, two summaries dropped the hypothesis that the region admits the
+    atom (`22ff80ae6`).
+  - P2, the three-cycle summary gave three of four interpretations
+    (`8f266439d`). P2, a closure docstring left the class of rules
+    implicit (`a1603d4cd`). P2, a headline about one program read as a
+    claim about every program with `not not` (`39434c827`).
+  - P3, "without its premise" of a definition that has none
+    (`444f44bd4`).
+- No third review. Found in the last reading and fixed: two headlines
+  that read wider than their statements (`4dff3f1f7`, `177e8bf44`).
+  The 15 findings of the two reviews are counted as caught.
+- No theorem of the base was renamed, weakened or deleted: 2,553 kept.
+  The branch adds 122 theorems.
+- Open: the saturation lemma that `containment` assumes; the citations
+  of the papers were not checked against the papers.
+
+Review counts for this branch: 440 caught, 3 slipped so far.

@@ -2910,6 +2910,51 @@ not a claim: regions are its consistent pairs, but downward propagation, learned
 rows and algebraic rows are not approximators of an immediate-consequence
 operator, so the joint fixed point is a sound closure relative to a class.
 
+### The well-founded operator
+
+[`WellFounded`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/WellFounded.lean)
+states the specification of the solver's negative propagation for a program of
+rules: the operator `W_P` of Van Gelder, Ross and Schlipf, read on regions. From
+a partial interpretation it concludes true the head of each rule whose body is
+true, and false each atom of the greatest unfounded set, which
+`greatest_unfounded_iff_not_possible` makes the complement of the least set
+closed under the rules whose bodies are not false. `WellFounded.operator` joins
+those conclusions to the region. `narrow_extensive`, `narrow_monotone` and
+`narrow_sound` make it a `RefinementOperator` for the answer sets of the
+program, from every region, consistent or not, and `WellFounded.translated` is
+the same operator for the answer sets of the program's Ferraris translation.
+[`WellFoundedModel`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/WellFoundedModel.lean)
+relates its fixed points to the reduct: `stable_iff_narrow_fixed` makes a total
+interpretation an answer set exactly when the operator leaves it unchanged and
+the constraints of its reduct hold, and `model_contains` places every answer
+set in the least fixed point, the well-founded model.
+[`AlternatingFixpoint`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/AlternatingFixpoint.lean)
+relates that model to `Bounds.Narrow`. For producers whose bodies are formulas,
+[`PossibleFoundednessOperator`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/PossibleFoundednessOperator.lean)
+builds the negative half in the same way: `PossibleFoundedness.operator` makes
+false each atom outside the least set closed in the region.
+
+This is a specification, not a description of the Rust. No Rust declaration is
+claimed to compute the operator. The solver's closure keeps its own steps, the
+readings, the support cut and the founded pass, and the exact membership check
+keeps the reduct. The operator is stated for the rules of `Semantics` and does
+not read constraints; with constraints, choice rules, heads of several atoms,
+nested bodies and aggregates, the solver's closure is a different sound
+operator, which may be stronger or weaker. Two obligations relate the two, and
+neither is discharged: a reference implementation of the operator, against
+which tests can compare the solver's closure; and the lemma that every region
+closed under the solver's steps is a fixed point of the narrowing,
+`WellFounded.narrow`. The lemma is owed for every region. A region that makes
+some atom true and false is included: the narrowing itself takes a consistent
+region to such a one (`Examples.WellFounded.seed_conflict`), so a lemma about
+partial interpretations, which are the consistent regions, does not give the
+premise. That lemma is the premise of `WellFounded.containment`. For the
+solver's steps as a family of refinement operators, the law then gives that
+from every region their joint fixed point lies inside the narrowing's: it
+states at least as much. `WellFounded.joint_inside_model` has the same premise
+and gives that their joint fixed point from the undecided region lies inside
+the well-founded model.
+
 ## Candidate generation and query representation
 
 Candidate restrictions and storage transformations preserve different objects.
@@ -3792,8 +3837,21 @@ the least one; it does not choose one disjunctive head. `body_upper_sound` justi
 with candidate-valid false masks. `body_upper_mono` establishes the relaxation's
 order property: shrinking possible atoms and adding false marks cannot make an
 impossible body possible. It does not assert monotonicity of an arbitrary closed
-set selected by a computation. A founded `RefinementOperator` still needs an explicitly
-related regional result and closure computation. Rust must additionally establish
+set selected by a computation.
+[`PossibleFoundednessOperator`](https://github.com/GregoryGelfond/zetesis/blob/main/proofs/Zetesis/PossibleFoundednessOperator.lean)
+takes the least set closed in a region as the regional result, with the
+formulas that `FormulaBounds.Known` says fail as its false marks.
+`possibly_founded_antitone` gives that a more precise region has a smaller one,
+and `PossibleFoundedness.operator`, which makes every other atom false, is a
+`RefinementOperator` for the answer sets of a theory whose roots the producers
+and choices cover. For a program of rules, `WellFounded.operator` is built in
+the same way. Neither is related to the Rust: no relation is proved between
+the set that the Rust founded pass computes and the least closed set.
+`PossibleFoundedness.containment` gives what such a relation would yield: steps
+make at least the same atoms false when the operator leaves unchanged every
+region that they leave unchanged, consistent or not. How the two operators
+compare on a program's translation is not proved either. Rust must
+additionally establish
 complete extraction, native aggregate relaxation, flattened-incidence correspondence,
 completed closure, valid cached acyclicity and exact interruption/accounting.
 Those obligations are not discharged by the semantic theorem or the small

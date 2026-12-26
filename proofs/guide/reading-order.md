@@ -45,6 +45,7 @@ as `Zetesis.Ferraris.stable_iff_masked_minimality`.
 | 8 | a model for which a complete search of its proper subsets finds no model of the reduct | every theory | `Zetesis.ReductRegions.stable_iff_no_countermodel` | |
 | 9 | an answer set of the base theory, extended by the heads of the definitions whose bodies hold in it | a theory extended by one layer of definitions of new atoms: the body of a definition is a conjunction of atoms of the base theory, so no definition reads a defined atom | `Zetesis.TerminalDefinitions.stable_iff` | |
 | 10 | a finite list of atoms that a finite check accepts | a theory given as a table of formula nodes and a list of the nodes it asserts | `Zetesis.FiniteMembership.check_iff_answer_set` | |
+| 11 | a total fixed point of the well-founded operator, when it satisfies the constraints | programs of rules | `Zetesis.WellFounded.stable_iff_w_fixed`; for the narrowing that a search applies, `Zetesis.WellFounded.stable_iff_narrow_fixed` | Van Gelder, Ross and Schlipf, *The Well-Founded Semantics for General Logic Programs* (1991), for rules with `not` and no constraint |
 
 ## The chapters
 
@@ -166,7 +167,22 @@ set is the only true atom in the head of a rule whose body is true, or the atom
 of a choice whose body is true, when every formula of the theory is a rule with
 a disjunction of atoms for its head, a choice of one atom, a negated formula or
 falsum. A set closed under every producer whose body may be true contains every
-answer set that lies within its permitted atoms. A row states that every member
+answer set that lies within its permitted atoms. The least such set in a
+region becomes smaller as the region becomes more precise, so the operator
+that makes every other atom false is a refinement operator of the algebra of
+chapter 5. For a program of rules, the well-founded operator is the
+specification of the solver's negative propagation. From a partial
+interpretation it makes true the head of each rule whose body is true, and
+false each atom of the greatest unfounded set, the complement of the least set
+closed under the rules whose bodies are not false. It keeps every answer set,
+from every region. Joined to the region, it keeps every decision as well, so
+that narrowing is a refinement operator too. The least fixed point of the
+operator is the well-founded model, which every answer set extends, and a
+total interpretation is one of its fixed points exactly when it is the least
+set closed under the rules of its own reduct that have a head (form 11). That
+every region closed under the solver's propagation steps, consistent or not,
+is a fixed point of that narrowing is not proved: a reference implementation
+for tests and that lemma are owed. A row states that every member
 of its class that satisfies the row's conditions satisfies its outputs, in
 whatever region the row was found. The decisions that a derived contradiction
 used refute every region that makes all of them. A proper subset that models
@@ -181,6 +197,11 @@ of the theory refutes every superset of that model.
 [SupportTransposition](../Zetesis/SupportTransposition.lean),
 [PossibleFoundedness](../Zetesis/PossibleFoundedness.lean),
 [PossibleFoundednessPublication](../Zetesis/PossibleFoundednessPublication.lean),
+[PossibleFoundednessOperator](../Zetesis/PossibleFoundednessOperator.lean),
+[WellFounded](../Zetesis/WellFounded.lean),
+[WellFoundedModel](../Zetesis/WellFoundedModel.lean),
+[AlternatingFixpoint](../Zetesis/AlternatingFixpoint.lean),
+[Examples/WellFounded](../Zetesis/Examples/WellFounded.lean),
 [SourceSupport](../Zetesis/SourceSupport.lean),
 [NormalSupport](../Zetesis/NormalSupport.lean),
 [StableProducerKnowledge](../Zetesis/StableProducerKnowledge.lean),
