@@ -4,12 +4,16 @@ import Zetesis.WellFoundedModel
 # The well-founded model and the reduct bounds
 
 `Bounds` narrows a region by two least consequence sets: `LowerGamma`, of the
-rules that must remain in the reduct, and `UpperGamma`, of the rules that may
-remain. This module relates that narrowing to the well-founded operator, and
-so gives the well-founded model a second characterization, by the reduct
-alone. The reduct is read through its least consequence set, `Gamma P z`: the
-least set closed under the rules of the reduct that have a head. Constraints
-are not read.
+rules that pass `Bounds.MustRemain`, and `UpperGamma`, of the rules that pass
+`Bounds.MayRemain`. A rule that passes the first test remains in the reduct of
+every interpretation of the region. The second test is an upper bound: a rule
+that remains in the reduct of some interpretation of the region passes it
+(`Bounds.remains_sandwich`), and a rule can pass it and remain in none
+(`Examples.WellFounded.contradictory_rule_never_remains`). This module relates
+that narrowing to the well-founded operator, and so gives the well-founded
+model a second characterization, by the reduct alone. The reduct is read
+through its least consequence set, `Gamma P z`: the least set closed under the
+rules of the reduct that have a head. Constraints are not read.
 
 - A region closed under the well-founded operator is closed under the two
   reduct bounds, for every program (`reduct_closed_of_closed`). So the
@@ -63,9 +67,12 @@ variable {α : Type u}
 
 /-! ## Closed regions and the reduct bounds -/
 
-/-- A rule whose body is not false in a region may remain in the reduct of an
-interpretation of the region: no atom under `not not` is false, and no atom
-under `not` is true. -/
+/-- A rule whose body is not false in a region passes the test
+`Bounds.MayRemain`: no atom under `not not` is false, and no atom under `not`
+is true. The test is an upper bound on the rules of the reducts of the
+region's interpretations. It reads each atom alone, so it gives no
+interpretation in whose reduct the rule remains, and a rule can pass it and
+remain in none (`Examples.WellFounded.contradictory_rule_never_remains`). -/
 theorem may_remain_of_not_body_false {r : Rule α} {c : Region α}
     (usable : ¬ BodyFalse r c) : Bounds.MayRemain r c :=
   ⟨fun a inBody => Classical.byContradiction fun excluded =>

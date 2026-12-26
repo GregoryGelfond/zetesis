@@ -36,6 +36,9 @@ definition.
   interpretation, so applied twice it has no fixed point. The definition of
   the alternating fixpoint then gives a region that makes `a` true and false.
 - `a.` The model makes the fact true, and consistency then keeps it not false.
+- `b :- not a, not not a.` in the undecided region. Its body is not false, so
+  the rule passes the test `Bounds.MayRemain`, and it remains in the reduct of
+  no interpretation: the test is an upper bound and gives no witness.
 - `a → b`, `b → a` as a theory of formulas, with its two producers. No atom is
   possibly founded in any region, so the operator of the possibly founded
   atoms makes both false, alone and in one family with the readings.
@@ -516,6 +519,25 @@ theorem three_cycle_alternating_conflict :
   have derived : Gamma threeCycleProgram (alternatingFixpoint threeCycleProgram).lower .a :=
     admitted
   exact ((three_cycle_gamma _).1.mp derived).1 held
+
+/-! ## A rule that may remain and never does -/
+
+/-- The rule `b :- not a, not not a.` -/
+def contradictoryRule : Rule Atom :=
+  ⟨some .b, [], [.a], [.a], True⟩
+
+/-- In the undecided region the rule passes the test `Bounds.MayRemain`: its
+body is not false there, since `a` is neither true nor false. -/
+theorem contradictory_rule_may_remain : Bounds.MayRemain contradictoryRule Bounds.undecided :=
+  may_remain_of_not_body_false (not_body_false_undecided contradictoryRule)
+
+/-- **The test gives no witness.** The rule remains in the reduct of no
+interpretation: that needs `a` in the interpretation and outside it. So
+`Bounds.MayRemain` is an upper bound on the rules of the reducts, and no
+more. -/
+theorem contradictory_rule_never_remains (z : Atoms Atom) : ¬ Remains contradictoryRule z :=
+  fun remains =>
+    remains.2 .a (List.mem_singleton.mpr rfl) (remains.1 .a (List.mem_singleton.mpr rfl))
 
 /-! ## Producers whose bodies are formulas -/
 
