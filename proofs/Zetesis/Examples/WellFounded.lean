@@ -27,7 +27,10 @@ definition.
 - `a :- not b. b :- not a. :- b.` `{b}` is a total fixed point and not an
   answer set: the operator does not read the constraint.
 - `a. :- a.` The well-founded model is total, with `a` true, and the program
-  has no answer set: a total model gives at most one.
+  has no answer set: a total model gives at most one. In one family with the
+  algebra's operators for the program's formulas, the joint fixed point from
+  the undecided region is not consistent: a conflict with no choice made,
+  which the well-founded operator alone does not give.
 - `a ← not not a`, the normalized choice `{a}`. The atom stays possible and is
   not derived: the model decides nothing. The alternating fixpoint makes the
   atom false: with `not not` it need not be the well-founded model.
@@ -373,6 +376,51 @@ theorem forbidden_fact_no_answer_set (N : Atoms Unit) : ¬ Stable forbiddenFactP
   exact constraints ⟨none, [()], [], [], True⟩
     (List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl))) rfl trivial
     (by simp [Remains]) (by simp [Body, Full])
+
+/-- **The formulas of `a. :- a.` are contradicted under every region**: falsum
+is known both to hold and to fail. The formulas are `⊤ → a` and `a → ⊥`. Truth
+is known to hold, so the first gives that `a` holds. The second then gives that
+falsum holds, and falsum is known to fail. -/
+theorem forbidden_fact_contradicted (c : Region Unit) :
+    Algebra.Contradicted (NormalFerraris.translate forbiddenFactProgram) c := by
+  have fact : NormalFerraris.rule FactRule ∈ NormalFerraris.translate forbiddenFactProgram :=
+    (NormalFerraris.mem_translate _ _).mpr
+      ⟨FactRule, List.mem_cons.mpr (Or.inl rfl), trivial, rfl⟩
+  have constraint :
+      NormalFerraris.rule (⟨none, [()], [], [], True⟩ : Rule Unit) ∈
+        NormalFerraris.translate forbiddenFactProgram :=
+    (NormalFerraris.mem_translate _ _).mpr
+      ⟨_, List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr rfl)), trivial, rfl⟩
+  have held :
+      FormulaBounds.Known (NormalFerraris.translate forbiddenFactProgram) c (.atom ()) true :=
+    .imp_consequent (.root fact) (.imp_up_left .bot)
+  exact ⟨.bot, .imp_consequent (.root constraint) held, .bot⟩
+
+/-- **A conflict from the undecided region, with no choice made.** Take the
+algebra's two operators for the Ferraris translation of `a. :- a.` and the
+well-founded operator for the same answer sets. Their joint fixed point from
+the undecided region is not consistent. It is a fixed point of the algebra's
+original operator, the readings of the formulas, and those make every atom true
+and false where the formulas are contradicted. The well-founded operator alone
+reaches only consistent regions from the undecided region
+(`reached_consistent`): this conflict is the readings', which read the
+constraint. -/
+theorem forbidden_fact_family_conflict (R : Ferraris.Theory Unit) :
+    ¬ (Algebra.joint
+        [Algebra.original (NormalFerraris.translate forbiddenFactProgram) R,
+          Algebra.restriction (NormalFerraris.translate forbiddenFactProgram) R,
+          translated forbiddenFactProgram R] Bounds.undecided).Consistent := by
+  intro consistent
+  have unchanged :=
+    Algebra.joint_closed
+      [Algebra.original (NormalFerraris.translate forbiddenFactProgram) R,
+        Algebra.restriction (NormalFerraris.translate forbiddenFactProgram) R,
+        translated forbiddenFactProgram R] Bounds.undecided
+      (Algebra.original (NormalFerraris.translate forbiddenFactProgram) R)
+      (List.mem_cons.mpr (Or.inl rfl))
+  rw [← unchanged] at consistent
+  have admitted := consistent () (Or.inr (Or.inr (forbidden_fact_contradicted _)))
+  exact admitted.2.2 (forbidden_fact_contradicted _)
 
 /-! ## A choice and a fact -/
 

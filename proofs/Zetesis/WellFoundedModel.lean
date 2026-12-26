@@ -49,7 +49,9 @@ how VGRS 1991 define the well-founded partial model (Definitions 3.6 and 3.7).
   undecided region is consistent (`reached_consistent`, `iterate_consistent`),
   and over finitely many atoms its iterates reach the model
   (`iterate_reaches_model`). This is no claim about a search: another
-  operator of a family, or another start, can give a conflict.
+  operator of a family, or another start, can give a conflict
+  (`Examples.WellFounded.forbidden_fact_family_conflict`,
+  `Examples.WellFounded.seed_conflict`).
 - Some total interpretation in it satisfies every rule that has a head
   (`model_partial_model`; Theorem 3.6). The word *model* rests on these two
   guarantees. A program's constraints are not read: with constraints the
@@ -477,10 +479,13 @@ The family here holds this one operator, and the start is the undecided
 region. The theorem says nothing of a family with other operators, or of
 another start. For `a. :- a.` each region that this operator reaches is
 consistent, and the program has no answer set
-(`Examples.WellFounded.forbidden_fact_no_answer_set`): the conflict is the
-constraint's, which this operator does not read. From another start the
-operator itself can give a conflict: for `b :- a.` it does so from the region
-that makes `a` true (`Examples.WellFounded.seed_conflict`). -/
+(`Examples.WellFounded.forbidden_fact_no_answer_set`). In one family with the
+algebra's operators for the program's formulas, the joint fixed point from the
+undecided region is not consistent
+(`Examples.WellFounded.forbidden_fact_family_conflict`): a conflict with no
+choice made. From another start the operator itself can give a conflict: for
+`b :- a.` it does so from the region that makes `a` true
+(`Examples.WellFounded.seed_conflict`). -/
 theorem reached_consistent (P : Program α) {r : Region α}
     (reach : Reaches [operator P] Bounds.undecided r) : r.Consistent :=
   consistent_of_model_inside P
