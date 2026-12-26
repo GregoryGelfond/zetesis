@@ -547,11 +547,11 @@ theorem three_cycle_gamma_twice_no_fixed_point (X : Atoms Atom) :
     fun derived => notA (once.2.mp derived).1
   exact notB (twice.2.mpr ⟨derivedA, notDerivedB⟩)
 
-/-- **Without its premise, the definition of the alternating fixpoint can give
-a region that is not consistent.** For this program the region makes `a` true
-and false. The well-founded model is consistent (`model_consistent`), so
-`model_eq_alternating` needs its premise, that the program has no atom under
-`not not`.
+/-- **For a program with an atom under `not not`, the definition of the
+alternating fixpoint can give a region that is not consistent.** For this
+program the region makes `a` true and false. The well-founded model is
+consistent (`model_consistent`), so `model_eq_alternating` needs its premise,
+that the program has no atom under `not not`.
 
 Proof outline. The region makes `a` true: let `X` be closed under `Gamma`
 applied twice and suppose it lacks `a`. Then `Gamma X` lacks `b`. If `X` holds
