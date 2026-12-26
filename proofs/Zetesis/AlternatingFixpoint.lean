@@ -209,11 +209,11 @@ theorem upper_gamma_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNega
 atoms, that set is possible.**
 
 Proof outline. Let `J` be the atoms of that set that are possible in the
-region. `J` is closed under the rules of the reduct: a rule that remains and
-whose positive atoms are in `J` has its head in the least consequence set; and
-its body is not false in the region, because the region admits its positive
-atoms and makes no atom under `not` true, so its head is possible. The least
-consequence set is therefore within `J`. -/
+region. `J` is closed under the rules of the reduct that have a head: such a
+rule whose positive atoms are in `J` has its head in the least consequence
+set; and its body is not false in the region, because the region admits its
+positive atoms and makes no atom under `not` true, so its head is possible.
+The least consequence set is therefore within `J`. -/
 theorem gamma_sub_possible (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = [])
     {c : Region α} (admitted : Sub (Gamma P c.lower) c.upper) :
     Sub (Gamma P c.lower) (Possible P c) := by

@@ -56,7 +56,8 @@ conflict.
 - Sound: an answer set in a region is in its image (`w_sound`,
   `narrow_sound`). The argument for the possible atoms is that of
   `PossibleFoundedness.stable_sub_possible`: the answer set, cut down to the
-  possible atoms, is still closed under its own reduct.
+  possible atoms, is still closed under the rules of its own reduct that have
+  a head.
 - Containment: let every region that a family of refinement operators leaves
   unchanged, consistent or not, be a fixed point of the narrowing. Then, from
   every region, the family's joint fixed point lies inside the narrowing's
@@ -370,7 +371,8 @@ theorem not_body_false_of_remains {r : Rule α} {c : Region α} {M : Atoms α}
   · exact remains.2 a inBody (inside.1 a held)
 
 /-- An interpretation that is the least consequence set of its own reduct is
-closed under the reduct's rules. -/
+closed under the rules of its own reduct that have a head: it holds the head
+of each such rule whose filter holds and whose positive atoms it holds. -/
 theorem closed_of_gamma_fixed {P : Program α} {M : Atoms α} (fixed : Gamma P M = M) :
     Closed (Consequence P M) M := by
   have closed : Closed (Consequence P M) (Gamma P M) := gamma_closed P M
@@ -391,12 +393,12 @@ theorem derived_sub_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms �
 lies in the possible atoms of every region containing it.**
 
 Proof outline. Let `J` be the atoms of `M` that are possible in `c`. `J` is
-closed under the rules of the reduct of `M`: a rule that remains and whose
-positive atoms are in `J` has a body that is not false in `c`, so its head is
-possible, and its head is in `M` because `M` is closed under those rules. The
-least consequence set of the reduct is therefore within `J`, and that set is
-`M`. This is the argument of `PossibleFoundedness.stable_sub_possible`, read
-for this rule form. -/
+closed under the rules of the reduct of `M` that have a head: such a rule
+whose positive atoms are in `J` has a body that is not false in `c`, so its
+head is possible, and its head is in `M` because `M` is closed under those
+rules. The least consequence set of the reduct is therefore within `J`, and
+that set is `M`. This is the argument of
+`PossibleFoundedness.stable_sub_possible`, read for this rule form. -/
 theorem sub_possible_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms α}
     (inside : c.Contains M) (fixed : Gamma P M = M) : Sub M (Possible P c) := by
   have closedM : Closed (Consequence P M) M := closed_of_gamma_fixed fixed

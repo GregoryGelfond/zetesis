@@ -170,12 +170,13 @@ theorem possible_singleton_sub_gamma (P : Program α) (M : Atoms α) :
 /-- **A total region is closed under the operator exactly when its
 interpretation is the least consequence set of its own reduct.**
 
-Proof outline. Let the region be closed. A rule of the reduct of `M` whose
-positive atoms hold has a body true in the region, so the region derives its
-head and, being closed, holds it: `M` is closed under the rules of its reduct,
-and the least consequence set of the reduct is within `M`. `M` is within the
-possible atoms because the region is closed, and those are within that set
-(`possible_singleton_sub_gamma`). The converse is the soundness of `W_P`. -/
+Proof outline. Let the region be closed. A rule of the reduct of `M` that has
+a head and whose positive atoms hold has a body true in the region, so the
+region derives its head and, being closed, holds it: `M` is closed under the
+rules of its reduct that have a head, and the least consequence set of the
+reduct is within `M`. `M` is within the possible atoms because the region is
+closed, and those are within that set (`possible_singleton_sub_gamma`). The
+converse is the soundness of `W_P`. -/
 theorem singleton_closed_iff_gamma (P : Program α) (M : Atoms α) :
     Inside (Region.singleton M) (W P (Region.singleton M)) ↔ Gamma P M = M := by
   constructor
