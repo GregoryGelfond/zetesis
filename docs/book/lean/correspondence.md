@@ -2942,12 +2942,18 @@ not read constraints; with constraints, choice rules, heads of several atoms,
 nested bodies and aggregates, the solver's closure is a different sound
 operator, which may be stronger or weaker. Two obligations relate the two, and
 neither is discharged: a reference implementation of the operator, against
-which tests can compare the solver's closure; and the lemma that a partial
-interpretation closed under the solver's steps is a fixed point of the
-operator. That lemma is the premise of `WellFounded.containment`, which then
-gives that the solver's closure extends the operator's from every partial
-interpretation, and of `WellFounded.joint_inside_model`, which gives that the
-closure of the undecided partial interpretation extends the well-founded model.
+which tests can compare the solver's closure; and the lemma that every region
+closed under the solver's steps is a fixed point of the narrowing,
+`WellFounded.narrow`. The lemma is owed for every region. A region that makes
+some atom true and false is included: the narrowing itself takes a consistent
+region to such a one (`Examples.WellFounded.seed_conflict`), so a lemma about
+partial interpretations, which are the consistent regions, does not give the
+premise. That lemma is the premise of `WellFounded.containment`. For the
+solver's steps as a family of refinement operators, the law then gives that
+from every region their joint fixed point lies inside the narrowing's: it
+states at least as much. `WellFounded.joint_inside_model` has the same premise
+and gives that their joint fixed point from the undecided region lies inside
+the well-founded model.
 
 ## Candidate generation and query representation
 
@@ -3842,9 +3848,10 @@ and choices cover. For a program of rules, `WellFounded.operator` is built in
 the same way. Neither is related to the Rust: no relation is proved between
 the set that the Rust founded pass computes and the least closed set.
 `PossibleFoundedness.containment` gives what such a relation would yield: steps
-whose common fixed points the operator leaves unchanged make at least the same
-atoms false. How the two operators compare on a program's translation is not
-proved either. Rust must additionally establish
+make at least the same atoms false when the operator leaves unchanged every
+region that they leave unchanged, consistent or not. How the two operators
+compare on a program's translation is not proved either. Rust must
+additionally establish
 complete extraction, native aggregate relaxation, flattened-incidence correspondence,
 completed closure, valid cached acyclicity and exact interruption/accounting.
 Those obligations are not discharged by the semantic theorem or the small

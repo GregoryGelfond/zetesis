@@ -38,8 +38,9 @@ set, and false outside it. Here the bodies are formulas.
 - Every answer set in a region lies within the region's possibly founded atoms
   (`stable_sub_possibly_founded`). This is `stable_sub_possible`, with
   `body_upper_sound` for the relaxation and `known_sound` for its marks.
-- Containment: a family of refinement operators whose common fixed points are
-  fixed points of `operator` has a joint fixed point inside that operator's
+- Containment: let every region that a family of refinement operators leaves
+  unchanged, consistent or not, be a fixed point of `operator`. Then, from
+  every region, the family's joint fixed point lies inside that operator's
   (`containment`). For a family for the same answer sets that lists the
   operator, this is `Algebra.joint_more_subjects`.
 
@@ -207,12 +208,12 @@ def operator (T R : Theory α) (rules : List (Producer α)) (choices : List (Cho
       ⟨inside.2 a present,
         stable_sub_possibly_founded T rules choices covered inside sought.1 a present⟩⟩
 
-/-- **The containment law**, for bodies that are formulas. Let the common
-fixed points of a family of refinement operators be fixed points of the
-operator of the possibly founded atoms. Then, from every region, the family's
-joint fixed point lies inside the joint fixed point of that operator alone:
-the family makes at least the same atoms false. The family may be for any
-class of interpretations.
+/-- **The containment law**, for bodies that are formulas. Let every region
+that a family of refinement operators leaves unchanged, consistent or not, be
+a fixed point of the operator of the possibly founded atoms. Then, from every
+region, the family's joint fixed point lies inside the joint fixed point of
+that operator alone: the family makes at least the same atoms false. The
+family may be for any class of interpretations.
 
 Proof outline. The family's joint fixed point is one of its common fixed
 points, so the operator leaves it unchanged, and it lies inside the region. The

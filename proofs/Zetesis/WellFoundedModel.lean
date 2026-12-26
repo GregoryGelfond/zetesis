@@ -356,9 +356,10 @@ theorem model_contains (P : Program α) {M : Atoms α} (stable : Stable P M) :
 /-- **Under the premise of the containment law, a family's joint fixed point
 from the undecided region lies inside the well-founded model**: it states at
 least what the model states. This is `containment` at the undecided region.
-Its premise, that the family's common fixed points are fixed points of the
-well-founded operator, is what the propagation steps of a solver would have to
-be shown to meet. It is not shown here for the Rust solver.
+Its premise is that every region that the family leaves unchanged, consistent
+or not, is a fixed point of the well-founded narrowing, `narrow P`. That is
+what the propagation steps of a solver would have to be shown to meet. It is
+not shown here for the Rust solver.
 
 The conclusion compares two regions. It gives no iteration that reaches the
 joint fixed point, which is defined as the meet of the regions closed under

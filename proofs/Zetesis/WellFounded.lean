@@ -57,10 +57,11 @@ conflict.
   `narrow_sound`). The argument for the possible atoms is that of
   `PossibleFoundedness.stable_sub_possible`: the answer set, cut down to the
   possible atoms, is still closed under its own reduct.
-- Containment: a family of refinement operators whose common fixed points are
-  fixed points of this operator has a joint fixed point inside this operator's
-  (`containment`). A family that lists the operator is one
-  (`joint_inside_of_listed`).
+- Containment: let every region that a family of refinement operators leaves
+  unchanged, consistent or not, be a fixed point of the narrowing. Then, from
+  every region, the family's joint fixed point lies inside the narrowing's
+  (`containment`). A family that lists an operator with this narrowing meets
+  the premise (`joint_inside_of_listed`).
 
 ## The rule form
 
@@ -99,8 +100,9 @@ and `DisjunctiveSupport` (support by producers), `AggregateBodyWitnesses`
 (aggregate bodies) and `Bounds` (the bounds of the reduct's least consequence
 set).
 
-Not proved: that the propagation steps of the Rust solver reach this
-operator's closure, and any correspondence between these definitions and the
+Not proved: the premise of `containment` for the Rust solver, that every
+region closed under its propagation steps, consistent or not, is a fixed point
+of the narrowing; and any correspondence between these definitions and the
 Rust code.
 -/
 
@@ -463,11 +465,15 @@ theorem joint_inside_of_closed {C D : Family α} {family : List (RefinementOpera
     Inside (joint family r) (joint other r) :=
   joint_least (closed (joint family r) (joint_closed family r)) (joint_extensive family r)
 
-/-- **The containment law.** Let the common fixed points of a family of
-refinement operators be fixed points of the well-founded operator. Then, from
-every region, the family's joint fixed point lies inside the joint fixed point
-of the well-founded operator alone: the family concludes at least as much. The
-family may be for any class of interpretations. -/
+/-- **The containment law.** Let every region that a family of refinement
+operators leaves unchanged be a fixed point of the well-founded narrowing,
+`narrow P`. Then, from every region, the family's joint fixed point lies inside
+the joint fixed point of the narrowing alone: the family concludes at least as
+much. The family may be for any class of interpretations.
+
+The premise quantifies over every region, consistent or not. The proof uses
+it at the family's joint fixed point, which need not be consistent
+(`Examples.WellFounded.seed_family_conflict`). -/
 theorem containment (P : Program α) {C : Family α} {family : List (RefinementOperator C)}
     (fixed : ∀ q, Algebra.Closed family q → narrow P q = q) (r : Region α) :
     Inside (joint family r) (joint [operator P] r) := by
