@@ -3,10 +3,13 @@ import Zetesis.WellFoundedModel
 /-!
 # The well-founded model and the reduct bounds
 
-`Bounds` narrows a region by two least models of a reduct: `LowerGamma`, of
-the rules that must remain, and `UpperGamma`, of the rules that may remain.
-This module relates that narrowing to the well-founded operator, and so gives
-the well-founded model a second characterization, by the reduct alone.
+`Bounds` narrows a region by two least consequence sets: `LowerGamma`, of the
+rules that must remain in the reduct, and `UpperGamma`, of the rules that may
+remain. This module relates that narrowing to the well-founded operator, and
+so gives the well-founded model a second characterization, by the reduct
+alone. The reduct is read through its least consequence set, `Gamma P z`: the
+least set closed under the rules of the reduct that have a head. Constraints
+are not read.
 
 - A region closed under the well-founded operator is closed under the two
   reduct bounds, for every program (`reduct_closed_of_closed`). So the
@@ -18,7 +21,7 @@ the well-founded model a second characterization, by the reduct alone.
   least fixed point of `Bounds.Narrow P Full` (`model_least_bounds_fixed`).
   It is `alternatingFixpoint P` (`model_eq_alternating`): its true atoms are
   the least fixed point of `Gamma P` applied twice, and the atoms it admits are
-  the least model of the reduct at those true atoms.
+  the least consequence set of the reduct at those true atoms.
 
 This is the alternating fixpoint of Van Gelder (1993). The paper builds its
 partial model from the false atoms: the least fixpoint of the alternating
@@ -26,11 +29,11 @@ transformation, with the atoms that then follow (Definitions 5.1 and 5.2). It
 proves that model identical to the well-founded partial model (Theorem 7.8).
 In this module the atoms that `alternatingFixpoint P` admits are the greatest
 fixed point of `Gamma P` applied twice (`alternating_upper_fixed`,
-`alternating_upper_greatest`), and its true atoms are the reduct's least model
-at them (`alternating_lower_eq`). The complement of that greatest fixed point
-corresponds to the paper's least fixpoint, which is a set of false atoms. The
-correspondence is not formal here: the paper's transformation on sets of
-negative literals is not restated.
+`alternating_upper_greatest`), and its true atoms are the reduct's least
+consequence set at them (`alternating_lower_eq`). The complement of that
+greatest fixed point corresponds to the paper's least fixpoint, which is a set
+of false atoms. The correspondence is not formal here: the paper's
+transformation on sets of negative literals is not restated.
 
 `Gamma P` is antitone only without `not not` (`gamma_antitone`;
 `Examples.choice_gamma_not_antimonotone` is the counterexample), so the second
@@ -131,8 +134,9 @@ theorem remains_iff_of_plain {r : Rule α} (plain : r.doubleNegative = []) (z : 
     rw [plain] at inBody
     cases inBody
 
-/-- **Without `not not`, the least model of the reduct is antitone** in the
-interpretation: a larger interpretation removes more rules from the reduct. -/
+/-- **Without `not not`, the least consequence set of the reduct is antitone**
+in the interpretation: a larger interpretation removes more rules from the
+reduct. -/
 theorem gamma_antitone (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = [])
     {z z' : Atoms α} (sub : Sub z z') : Sub (Gamma P z') (Gamma P z) := by
   have fewerRules : TBelow (Consequence P z') (Consequence P z) := by
@@ -144,8 +148,8 @@ theorem gamma_antitone (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNega
     exact ⟨r, inP, head, filter, remainsZ, body⟩
   exact least_mono fewerRules
 
-/-- Without `not not`, the lower reduct bound of a region is the least model of
-the reduct at the atoms the region admits. -/
+/-- Without `not not`, the lower reduct bound of a region is the least
+consequence set of the reduct at the atoms the region admits. -/
 theorem lower_gamma_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = [])
     (c : Region α) : Bounds.LowerGamma P c = Gamma P c.upper := by
   apply least_congr
@@ -164,8 +168,8 @@ theorem lower_gamma_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNega
       cases inBody
     exact ⟨r, inP, head, filter, mustRemain, body⟩
 
-/-- Without `not not`, the upper reduct bound of a region is the least model of
-the reduct at the atoms the region makes true. -/
+/-- Without `not not`, the upper reduct bound of a region is the least
+consequence set of the reduct at the atoms the region makes true. -/
 theorem upper_gamma_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = [])
     (c : Region α) : Bounds.UpperGamma P c = Gamma P c.lower := by
   apply least_congr
@@ -184,15 +188,15 @@ theorem upper_gamma_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNega
       cases inBody
     exact ⟨r, inP, head, filter, mayRemain, body⟩
 
-/-- **Where a region admits the reduct's least model at its true atoms, that
-least model is possible.**
+/-- **Where a region admits the reduct's least consequence set at its true
+atoms, that set is possible.**
 
-Proof outline. Let `J` be the atoms of the least model that are possible in
-the region. `J` is closed under the reduct: a rule that remains and whose
-positive atoms are in `J` has its head in the least model; and its body is not
-false in the region, because the region admits its positive atoms and makes no
-atom under `not` true, so its head is possible. The least model is therefore
-within `J`. -/
+Proof outline. Let `J` be the atoms of that set that are possible in the
+region. `J` is closed under the rules of the reduct: a rule that remains and
+whose positive atoms are in `J` has its head in the least consequence set; and
+its body is not false in the region, because the region admits its positive
+atoms and makes no atom under `not` true, so its head is possible. The least
+consequence set is therefore within `J`. -/
 theorem gamma_sub_possible (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = [])
     {c : Region α} (admitted : Sub (Gamma P c.lower) c.upper) :
     Sub (Gamma P c.lower) (Possible P c) := by
@@ -217,8 +221,8 @@ theorem gamma_sub_possible (P : Program α) (plain : ∀ r, r ∈ P → r.double
 
 /-- **The alternating fixpoint** of a program, as a region. Its true atoms are
 the least fixed point of `Gamma P` applied twice, and the atoms it admits are
-the least model of the reduct at those true atoms. Without `not not` it is the
-least region closed under the two reduct bounds
+the least consequence set of the reduct at those true atoms. Without `not not`
+it is the least region closed under the two reduct bounds
 (`reduct_closed_inside_alternating`), and the well-founded model
 (`model_eq_alternating`). The name is that of Van Gelder (1993,
 Definition 5.2), whose paper builds its partial model from the false atoms. -/
@@ -226,7 +230,7 @@ def alternatingFixpoint (P : Program α) : Region α :=
   ⟨Least (Compose (Gamma P) (Gamma P)), Gamma P (Least (Compose (Gamma P) (Gamma P)))⟩
 
 /-- Without `not not`, the true atoms of the alternating fixpoint are the
-reduct's least model at the atoms it admits. -/
+reduct's least consequence set at the atoms it admits. -/
 theorem alternating_lower_eq (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = []) :
     Gamma P (alternatingFixpoint P).upper = (alternatingFixpoint P).lower :=
   have monotone : MonotoneT (Compose (Gamma P) (Gamma P)) :=
@@ -244,11 +248,12 @@ theorem alternating_upper_fixed (P : Program α)
 /-- **Without `not not`, a region closed under the two reduct bounds is inside
 the alternating fixpoint.**
 
-Proof outline. The region admits no more than the reduct's least model at its
-true atoms, so by antitonicity that model at the admitted atoms contains the
-model applied twice to the true atoms; the region holds the former. Its true
-atoms are thus closed under the double application, and contain the least
-fixed point. Antitonicity once more bounds the admitted atoms. -/
+Proof outline. The region admits no more than the reduct's least consequence
+set at its true atoms, so by antitonicity that set at the admitted atoms
+contains `Gamma P` applied twice to the true atoms; the region holds the
+former. Its true atoms are thus closed under the double application, and
+contain the least fixed point. Antitonicity once more bounds the admitted
+atoms. -/
 theorem reduct_closed_inside_alternating (P : Program α)
     (plain : ∀ r, r ∈ P → r.doubleNegative = []) {c : Region α}
     (lowerClosed : Sub (Gamma P c.upper) c.lower) (upperClosed : Sub c.upper (Gamma P c.lower)) :
@@ -275,9 +280,9 @@ well-founded operator.**
 
 Proof outline. A rule whose body is true in it has positive atoms in the least
 fixed point and no atom under `not` among the admitted atoms. It remains in
-the reduct at the admitted atoms, whose least model is the least fixed point
-(`alternating_lower_eq`), so that model holds the head. The admitted atoms are
-the reduct's least model at the true atoms, hence possible
+the reduct at the admitted atoms, whose least consequence set is the least
+fixed point (`alternating_lower_eq`), so that set holds the head. The admitted
+atoms are the reduct's least consequence set at the true atoms, hence possible
 (`gamma_sub_possible`). -/
 theorem alternating_closed (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = []) :
     Inside (alternatingFixpoint P) (W P (alternatingFixpoint P)) := by
@@ -302,8 +307,9 @@ no atom under `not not` (Van Gelder 1993, Theorem 7.8, for normal programs).
 
 Proof outline. The alternating fixpoint is closed under the well-founded
 operator, and the model is the least closed region. The model is closed under
-the two reduct bounds, which without `not not` are the reduct's least models
-at its two bounds, and the alternating fixpoint is the least such region. -/
+the two reduct bounds, which without `not not` are the reduct's least
+consequence sets at its two bounds, and the alternating fixpoint is the least
+such region. -/
 theorem model_eq_alternating (P : Program α) (plain : ∀ r, r ∈ P → r.doubleNegative = []) :
     model P = alternatingFixpoint P := by
   have alternatingInside : Inside (alternatingFixpoint P) (model P) :=

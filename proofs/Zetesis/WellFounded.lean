@@ -78,6 +78,10 @@ holds three more things:
   `Semantics.Consequence`.
 - A rule with no head, a constraint, is not read. The operator stays sound for
   the answer sets; what a constraint forces is the work of other operators.
+  Where a law reads a reduct, it reads the reduct's least consequence set,
+  `Semantics.Gamma`: the least set closed under the rules of the reduct that
+  have a head. For a program with no constraint that set is the least model of
+  the reduct. With a constraint the reduct may have no model.
 
 ## Scope
 
@@ -92,7 +96,8 @@ every possible producer holds every answer set, for bodies that are arbitrary
 formulas), `PossibleFoundednessOperator` (the least such set in a region, and
 the refinement operator that makes every other atom false), `ExternalSupport`
 and `DisjunctiveSupport` (support by producers), `AggregateBodyWitnesses`
-(aggregate bodies) and `Bounds` (the bounds of the reduct's least model).
+(aggregate bodies) and `Bounds` (the bounds of the reduct's least consequence
+set).
 
 Not proved: that the propagation steps of the Rust solver reach this
 operator's closure, and any correspondence between these definitions and the
@@ -362,8 +367,8 @@ theorem not_body_false_of_remains {r : Rule α} {c : Region α} {M : Atoms α}
   · exact excluded (inside.2 a (remains.1 a inBody))
   · exact remains.2 a inBody (inside.1 a held)
 
-/-- An interpretation that is the least model of its own reduct is closed under
-the reduct's rules. -/
+/-- An interpretation that is the least consequence set of its own reduct is
+closed under the reduct's rules. -/
 theorem closed_of_gamma_fixed {P : Program α} {M : Atoms α} (fixed : Gamma P M = M) :
     Closed (Consequence P M) M := by
   have closed : Closed (Consequence P M) (Gamma P M) := gamma_closed P M
@@ -371,8 +376,8 @@ theorem closed_of_gamma_fixed {P : Program α} {M : Atoms α} (fixed : Gamma P M
   exact closed
 
 /-- The derived atoms of a region hold in each interpretation of the region
-that is the least model of its own reduct: a body true in the region remains
-in the reduct and holds, so the reduct derives the head. -/
+that is the least consequence set of its own reduct: a body true in the region
+remains in the reduct and holds, so the reduct derives the head. -/
 theorem derived_sub_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms α}
     (inside : c.Contains M) (fixed : Gamma P M = M) : Sub (Derived P c) M := by
   intro a derived
@@ -380,16 +385,16 @@ theorem derived_sub_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms �
   have reading : Remains r M ∧ Body r M := remains_of_body_true inside bodyTrue
   exact closed_of_gamma_fixed fixed a ⟨r, inP, head, filter, reading.1, reading.2⟩
 
-/-- **An interpretation that is the least model of its own reduct lies in the
-possible atoms of every region containing it.**
+/-- **An interpretation that is the least consequence set of its own reduct
+lies in the possible atoms of every region containing it.**
 
 Proof outline. Let `J` be the atoms of `M` that are possible in `c`. `J` is
-closed under the reduct of `M`: a rule that remains and whose positive atoms
-are in `J` has a body that is not false in `c`, so its head is possible, and
-its head is in `M` because `M` is closed under its reduct. The least model of
-the reduct is therefore within `J`, and that least model is `M`. This is the
-argument of `PossibleFoundedness.stable_sub_possible`, read for this rule
-form. -/
+closed under the rules of the reduct of `M`: a rule that remains and whose
+positive atoms are in `J` has a body that is not false in `c`, so its head is
+possible, and its head is in `M` because `M` is closed under those rules. The
+least consequence set of the reduct is therefore within `J`, and that set is
+`M`. This is the argument of `PossibleFoundedness.stable_sub_possible`, read
+for this rule form. -/
 theorem sub_possible_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms α}
     (inside : c.Contains M) (fixed : Gamma P M = M) : Sub M (Possible P c) := by
   have closedM : Closed (Consequence P M) M := closed_of_gamma_fixed fixed
@@ -410,9 +415,10 @@ theorem sub_possible_of_gamma_fixed {P : Program α} {c : Region α} {M : Atoms 
 
 /-- **`W_P` is sound for the answer sets.** An answer set in a region is in the
 region's image: it holds the derived atoms and lies within the possible ones.
-An answer set is the least model of its own reduct (`stable_iff_gamma`), and
-the two inclusions are `derived_sub_of_gamma_fixed` and
-`sub_possible_of_gamma_fixed`. The constraints of the program are not used. -/
+An answer set is the least consequence set of its own reduct
+(`stable_iff_gamma`), and the two inclusions are `derived_sub_of_gamma_fixed`
+and `sub_possible_of_gamma_fixed`. The constraints of the program are not
+used. -/
 theorem w_sound {P : Program α} {c : Region α} {M : Atoms α}
     (inside : c.Contains M) (stable : Stable P M) : (W P c).Contains M :=
   have fixed : Gamma P M = M := ((stable_iff_gamma P M).mp stable).1

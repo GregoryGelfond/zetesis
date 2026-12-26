@@ -10,15 +10,20 @@ operator `I ⊔ W_P(I)`. This module ties their fixed points to the reduct.
 ## Total fixed points
 
 A total interpretation `M` is a fixed point of `W_P` exactly when it is the
-least model of its own reduct, `Gamma P M = M` (`singleton_fixed_iff_gamma`;
-Corollary 5.5 of VGRS 1991 for normal programs). With `Semantics.stable_iff_gamma`
-this is the reduct definition of an answer set, up to the constraints, which
-the operator does not read: `M` is an answer set exactly when it is a fixed
-point and satisfies the constraints of its reduct (`stable_iff_w_fixed`; with
-no constraint, `stable_iff_w_fixed_of_no_constraint`, Theorem 5.4 of the
-paper). For a total region, the fixed points of the narrowing and of `W_P` are
-the same (`narrow_singleton_fixed_iff`). So propagation meets the membership
-check at a total interpretation: where the narrowing changes nothing, only the
+least consequence set of its own reduct, `Gamma P M = M`
+(`singleton_fixed_iff_gamma`). That set is the least one closed under the
+rules of the reduct that have a head. For a normal program it is the least
+model of the reduct, and the law is Corollary 5.5 of VGRS 1991. With
+`Semantics.stable_iff_gamma` this is the reduct definition of an answer set,
+up to the constraints, which the operator does not read: `M` is an answer set
+exactly when it is a fixed point and satisfies the constraints of its reduct
+(`stable_iff_w_fixed`; with no constraint,
+`stable_iff_w_fixed_of_no_constraint`, Theorem 5.4 of the paper). A fixed
+point can violate a constraint (`Examples.WellFounded.constrained_fixed`,
+`Examples.WellFounded.constrained_not_stable`). For a total region, the fixed
+points of the narrowing and of `W_P` are the same
+(`narrow_singleton_fixed_iff`). So propagation meets the membership check at a
+total interpretation: where the narrowing changes nothing, only the
 constraints remain to be checked (`stable_iff_narrow_fixed`).
 `total_fixed_iff_stable` says the same of a total `PartialInterpretation`.
 
@@ -140,9 +145,9 @@ theorem not_body_false_singleton (r : Rule α) (M : Atoms α) :
   · intro reading
     exact not_body_false_of_remains (Region.contains_singleton.mpr rfl) reading.1 reading.2
 
-/-- The possible atoms of a total region lie in the least model of the reduct
-of its interpretation: that least model is closed in the region, because a rule
-whose body is not false there remains in the reduct. -/
+/-- The possible atoms of a total region lie in the least consequence set of
+the reduct of its interpretation: that set is closed in the region, because a
+rule whose body is not false there remains in the reduct. -/
 theorem possible_singleton_sub_gamma (P : Program α) (M : Atoms α) :
     Sub (Possible P (Region.singleton M)) (Gamma P M) := by
   have closed : Closed (PossibleConsequence P (Region.singleton M)) (Gamma P M) := by
@@ -153,13 +158,13 @@ theorem possible_singleton_sub_gamma (P : Program α) (M : Atoms α) :
   exact possible_least closed
 
 /-- **A total region is closed under the operator exactly when its
-interpretation is the least model of its own reduct.**
+interpretation is the least consequence set of its own reduct.**
 
 Proof outline. Let the region be closed. A rule of the reduct of `M` whose
 positive atoms hold has a body true in the region, so the region derives its
-head and, being closed, holds it: `M` is closed under its reduct, and the least
-model of the reduct is within `M`. `M` is within the possible atoms because
-the region is closed, and those are within the least model
+head and, being closed, holds it: `M` is closed under the rules of its reduct,
+and the least consequence set of the reduct is within `M`. `M` is within the
+possible atoms because the region is closed, and those are within that set
 (`possible_singleton_sub_gamma`). The converse is the soundness of `W_P`. -/
 theorem singleton_closed_iff_gamma (P : Program α) (M : Atoms α) :
     Inside (Region.singleton M) (W P (Region.singleton M)) ↔ Gamma P M = M := by
@@ -182,14 +187,18 @@ theorem singleton_closed_iff_gamma (P : Program α) (M : Atoms α) :
     exact ⟨derived_sub_of_gamma_fixed inside fixed, sub_possible_of_gamma_fixed inside fixed⟩
 
 /-- **A total interpretation is a fixed point of `W_P` exactly when it is the
-least model of its own reduct** (VGRS 1991, Corollary 5.5, for normal
-programs).
+least consequence set of its own reduct**, `Gamma P M = M`: the least set
+closed under the rules of the reduct that have a head. For a normal program
+that set is the least model of the reduct, and the law is Corollary 5.5 of
+VGRS 1991. A constraint is not read: a fixed point can violate one, and is
+then no answer set (`Examples.WellFounded.constrained_fixed`,
+`Examples.WellFounded.constrained_not_stable`).
 
 Proof outline. A fixed point is closed, so `singleton_closed_iff_gamma` gives
-one direction. Conversely let `M` be the least model of its reduct. The region
-is closed. Each atom of `M` is the head of a rule of the reduct whose positive
-atoms hold in `M`, so the region derives it. Each possible atom is in the
-least model of the reduct, which is `M`. -/
+one direction. Conversely let `M` be the least consequence set of its reduct.
+The region is closed. Each atom of `M` is the head of a rule of the reduct
+whose positive atoms hold in `M`, so the region derives it. Each possible atom
+is in the least consequence set of the reduct, which is `M`. -/
 theorem singleton_fixed_iff_gamma (P : Program α) (M : Atoms α) :
     W P (Region.singleton M) = Region.singleton M ↔ Gamma P M = M := by
   constructor
@@ -219,8 +228,8 @@ theorem singleton_fixed_iff_gamma (P : Program α) (M : Atoms α) :
     exact inside_antisymm ⟨allDerived, possibleWithin⟩ closed
 
 /-- For a total region, the fixed points of the narrowing are the fixed points
-of `W_P`: both are the interpretations that are the least models of their own
-reducts. -/
+of `W_P`: both are the interpretations that are the least consequence sets of
+their own reducts. -/
 theorem narrow_singleton_fixed_iff (P : Program α) (M : Atoms α) :
     narrow P (Region.singleton M) = Region.singleton M ↔
       W P (Region.singleton M) = Region.singleton M :=
@@ -230,9 +239,9 @@ theorem narrow_singleton_fixed_iff (P : Program α) (M : Atoms α) :
 /-- **An interpretation is an answer set exactly when it is a total fixed point
 of `W_P` and satisfies the constraints of its reduct.** The answer set is the
 library's reduct definition `Semantics.Stable`; `stable_iff_gamma` reads it as
-the least model of the reduct with the constraints, and
-`singleton_fixed_iff_gamma` reads the least model as the fixed point. The
-operator does not read constraints, so their condition stays. -/
+the least consequence set of the reduct with the constraints, and
+`singleton_fixed_iff_gamma` reads that set as the fixed point. The operator
+does not read constraints, so their condition stays. -/
 theorem stable_iff_w_fixed (P : Program α) (M : Atoms α) :
     Stable P M ↔
       W P (Region.singleton M) = Region.singleton M ∧ ConstraintsOK P M M := by
@@ -472,11 +481,14 @@ theorem iterate_reaches_model (P : Program α) (atoms : List α) (every : ∀ a,
   fair_iteration_reaches_joint_of_atoms atoms every fair Bounds.undecided
 
 /-- **Some total interpretation in the well-founded model satisfies every rule
-that has a head** (VGRS 1991, Definition 2.6 and Theorem 3.6: the well-founded
-partial model is a partial model). The interpretation is the set of atoms that
-the model does not make false. A rule whose body holds there has a body that
-is not false in the model and positive atoms possible in it, so its head is
-possible in the model, hence not false. -/
+that has a head.** For a normal program this is Theorem 3.6 of VGRS 1991 with
+Definition 2.6: the well-founded partial model is a partial model. A
+constraint is not read, so the claim is for the rules that have a head only.
+
+Proof outline. The interpretation is the set of atoms that the model does not
+make false. A rule whose body holds there has a body that is not false in the
+model and positive atoms possible in it, so its head is possible in the model,
+hence not false. -/
 theorem model_partial_model (P : Program α) :
     ∃ M, (model P).Contains M ∧ Closed (Consequence P M) M := by
   have contained : (model P).Contains (model P).upper :=

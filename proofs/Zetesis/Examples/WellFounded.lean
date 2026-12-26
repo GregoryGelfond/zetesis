@@ -207,15 +207,16 @@ theorem choices_model_undecided : model Choices.program = Bounds.undecided := by
             not_body_false_undecided _, by simp [Body]⟩
   exact inside_antisymm (inside_undecided _) (model_least Choices.program closed)
 
-/-- `{a}` is a total fixed point of `W_P`: it is the least model of its own
-reduct, which `Choices.candidate_closure` computes. -/
+/-- `{a}` is a total fixed point of `W_P`: it is the least consequence set of
+its own reduct, which `Choices.candidate_closure` computes. -/
 theorem choices_candidate_fixed :
     W Choices.program (Region.singleton Choices.candidate) =
       Region.singleton Choices.candidate :=
   (singleton_fixed_iff_gamma Choices.program Choices.candidate).mpr Choices.candidate_closure
 
 /-- The interpretation with both atoms is not a fixed point of `W_P`: its
-reduct has no rule left, so the least model of the reduct is empty. -/
+reduct has no rule left, so the least consequence set of the reduct is
+empty. -/
 theorem choices_full_not_fixed :
     W Choices.program (Region.singleton Full) ≠ Region.singleton Full := by
   intro fixed
@@ -303,7 +304,8 @@ def constrainedProgram : Program Atom :=
 def onlyB : Atoms Atom := fun atom => atom = .b
 
 /-- `{b}` is a total fixed point of `W_P` for the program with the constraint:
-it is the least model of its own reduct. -/
+it is the least consequence set of its own reduct. The constraint is not
+read. -/
 theorem constrained_fixed :
     W constrainedProgram (Region.singleton onlyB) = Region.singleton onlyB := by
   have consequence (X : Atoms Atom) (atom : Atom) :
@@ -379,9 +381,10 @@ theorem choices_alternating_undecided :
   exact choices_model_undecided
 
 /-- **With `not not` the alternating fixpoint is not the well-founded model.**
-For the choice `a ← not not a` the reduct's least model is the interpretation
-itself, so the alternating fixpoint makes `a` false, and the well-founded model
-leaves it undecided. The premise of `model_eq_alternating` cannot be dropped. -/
+For the choice `a ← not not a` the reduct's least consequence set is the
+interpretation itself, so the alternating fixpoint makes `a` false, and the
+well-founded model leaves it undecided. The premise of `model_eq_alternating`
+cannot be dropped. -/
 theorem choice_alternating_differs :
     model ChoiceProgram ≠ alternatingFixpoint ChoiceProgram := by
   intro same

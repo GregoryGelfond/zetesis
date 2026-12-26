@@ -124,17 +124,20 @@ solver's negative propagation; no Rust item is claimed to compute it.
 of the program (Theorem 3.6). Every stable model, read as a total partial interpretation, extends it
 (Corollary 5.7): an atom that it states true is in every stable model, and one that it states false is in
 none. *In the code:* `WellFounded.model` in the Lean library, for the rules of `Semantics.Rule`; it does not
-read constraints. `WellFounded.model_partial_model` and `WellFounded.model_contains` prove the two
-properties for it. The programs of VGRS 1991 are normal. For a program with a nested literal,
-`WellFounded.model` is the least fixed point of the same operator, with the same two properties; no source
-read here gives it a name.
+read constraints. `WellFounded.model_contains` proves the second property for it.
+`WellFounded.model_partial_model` proves the first for the rules that have a head: some interpretation that
+satisfies each of them extends the model. With a constraint a program can have no model, as `a. :- a.` has
+none, and its well-founded model is then no partial model of it. The programs of VGRS 1991 are normal. For a
+program with a nested literal, `WellFounded.model` is the least fixed point of the same operator, and both
+theorems hold for it; no source read here gives it a name.
 
 **Alternating fixpoint.** The least fixed point of the *alternating transformation* of a program. The
 transformation takes a set of atoms as false, derives what the rules then give, takes the atoms not derived
 as false, and does the same once more (VG 1993, Definitions 4.2 and 5.1). With the atoms derived from it, it
 is the *alternating fixpoint partial model* (Definition 5.2), which is identical to the well-founded partial
 model (Theorem 7.8). *In the code:* `WellFounded.alternatingFixpoint` in the Lean library, stated by the
-least model of the reduct; the paper's transformation on negative literals is not restated there.
+smallest set closed under the rules of the reduct that have a head, `Semantics.Gamma`; the paper's
+transformation on negative literals is not restated there.
 `WellFounded.model_eq_alternating` proves it the well-founded model for a program with no nested literal.
 
 ## Answer sets
