@@ -61,7 +61,7 @@ conflict.
   unchanged, consistent or not, be a fixed point of the narrowing. Then, from
   every region, the family's joint fixed point lies inside the narrowing's
   (`containment`). A family that lists an operator with this narrowing meets
-  the premise (`joint_inside_of_listed`).
+  the premise, and so has the conclusion (`joint_inside_of_listed`).
 
 ## The rule form
 
@@ -484,7 +484,8 @@ theorem containment (P : Program α) {C : Family α} {family : List (RefinementO
   exact joint_inside_of_closed closed r
 
 /-- A family that lists a refinement operator with the well-founded narrowing
-meets the premise of `containment`. `operator P` and `translated P R` are such
+meets the premise of `containment`, so from every region its joint fixed point
+lies inside the narrowing's. `operator P` and `translated P R` are such
 operators. Where the family is for the program's answer sets, this is
 `Algebra.joint_more_subjects`. -/
 theorem joint_inside_of_listed (P : Program α) {C : Family α}
