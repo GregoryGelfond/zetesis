@@ -14,8 +14,9 @@ definition.
 
 - `b :- a.` with `a` made true. No rule derives `a`, so `a` is not possible and
   the operator finds the conflict. A reading that took the true atoms as seeds
-  would keep `a` possible, and it would not be monotone. A family of operators
-  that lists this one finds the same conflict.
+  would keep `a` possible, and it would not be monotone. In one family with
+  the algebra's operators for the program's formulas, the joint fixed point
+  from the same region is not consistent either.
 - `b. a :- b.` with `a` made true. `W_P` derives `b` only and does not make
   `a` true: alone it is not extensive. The narrowing keeps `a` and adds `b`.
 - `a :- not b. b :- not a.` The well-founded model decides nothing: the model
@@ -147,12 +148,13 @@ theorem seeded_not_antitone :
     antitone aTrue Bounds.undecided (inside_undecided aTrue) .a seeded
   exact possibleUndecided Empty emptyClosed
 
-/-- **A family that lists the operator finds the conflict.** Take the algebra's
-two operators for the Ferraris translation of `b :- a.` and the well-founded
-operator for the same answer sets. From `a` made true their joint fixed point
-is not consistent. By the containment law it is inside the operator's own joint
-fixed point; that one is inside the narrowing, which is not consistent
-(`seed_conflict`). -/
+/-- **In one family with the algebra's two operators, the joint fixed point
+from `a` made true is not consistent.** The family is the algebra's two
+operators for the Ferraris translation of `b :- a.` and the well-founded
+operator for the same answer sets. It lists that operator, so by the
+containment law its joint fixed point is inside the operator's own joint fixed
+point (`joint_inside_of_listed`), and that one is inside the narrowing. The
+narrowing is not consistent (`seed_conflict`), so no region inside it is. -/
 theorem seed_family_conflict (R : Ferraris.Theory Atom) :
     ¬ (Algebra.joint
         [Algebra.original (NormalFerraris.translate seedProgram) R,
