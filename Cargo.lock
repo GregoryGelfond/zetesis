@@ -2244,7 +2244,6 @@ dependencies = [
  "zetesis-backend",
  "zetesis-core",
  "zetesis-ferraris",
- "zetesis-test-support",
  "zetesis-theory-support",
 ]
 
