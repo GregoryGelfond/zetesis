@@ -106,8 +106,13 @@ possible, `a` included: no rule derives `a`. -/
 theorem seed_nothing_possible (atom : Atom) : ¬ Possible seedProgram aTrue atom :=
   possible_least (seed_empty_closed aTrue) atom
 
-/-- The operator finds the true atom that nothing supports: the narrowing makes
-`a` both true and false, so the region holds no answer set. -/
+/-- **With `a` made true, the narrowing of the region is not consistent**: the
+operator finds the true atom that nothing supports. A region that is not
+consistent holds no interpretation (`Region.contains_none_of_not_consistent`),
+and so no answer set.
+
+Proof outline. The narrowing keeps `a` true, and it admits only possible
+atoms; `a` is not possible (`seed_nothing_possible`). -/
 theorem seed_conflict : ¬ (narrow seedProgram aTrue).Consistent := by
   intro consistent
   have stated : (narrow seedProgram aTrue).lower .a := Or.inl rfl
@@ -146,8 +151,8 @@ theorem seeded_not_antitone :
 two operators for the Ferraris translation of `b :- a.` and the well-founded
 operator for the same answer sets. From `a` made true their joint fixed point
 is not consistent. By the containment law it is inside the operator's own joint
-fixed point; that one is inside the narrowing, which makes `a` true and
-false. -/
+fixed point; that one is inside the narrowing, which is not consistent
+(`seed_conflict`). -/
 theorem seed_family_conflict (R : Ferraris.Theory Atom) :
     ¬ (Algebra.joint
         [Algebra.original (NormalFerraris.translate seedProgram) R,
