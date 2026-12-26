@@ -35,9 +35,10 @@ definition.
   not derived: the model decides nothing. The alternating fixpoint makes the
   atom false: with `not not` it need not be the well-founded model.
 - `a :- not a, not b. b :- not not a, not b.` `Gamma` takes the empty
-  interpretation to `{a}`, `{a}` to `{b}` and `{b}` to the empty
-  interpretation, so applied twice it has no fixed point. The definition of
-  the alternating fixpoint then gives a region that makes `a` true and false.
+  interpretation to `{a}`, `{a}` to `{b}`, and `{b}` and `{a, b}` to the
+  empty interpretation, so applied twice it has no fixed point. The definition
+  of the alternating fixpoint then gives a region that makes `a` true and
+  false.
 - `a.` The model makes the fact true, and consistency then keeps it not false.
 - `b :- not a, not not a.` in the undecided region. Its body is not false, so
   the rule passes the test `Bounds.MayRemain`, and it remains in the reduct of
