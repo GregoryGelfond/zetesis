@@ -12,7 +12,7 @@ Review command, run in the branch's worktree:
 
 | Count | Value |
 | --- | ---: |
-| Defects the review caught | 440 |
+| Defects the review caught | 443 |
 | Defects that slipped past it, found later | 3 |
 
 A slip is counted when a later check (Crucible, a Mac or Linux gate, a test)
@@ -1445,4 +1445,27 @@ Review counts for this branch: 368 caught, 3 slipped so far.
 - Open: the saturation lemma that `containment` assumes; the citations
   of the papers were not checked against the papers.
 
-Review counts for this branch: 440 caught, 3 slipped so far.
+## 42. Small items: dependency tables, a survey cell, the semgrep inventory
+
+- Branch `perf/clingo6-lessons/wp-19-small-items`. The 41 warnings of
+  an unused workspace dependency that `cargo test` prints name no unused
+  entry: the compile-fail harness copies the root table into the project
+  it generates. Nothing was removed for them; the contributor guide says
+  so, and the matter is revisited before the release. Found on the way:
+  one unused dev-dependency, two entries in the wrong table, a table
+  cell read as an HTML tag, and a semgrep inventory that lost findings
+  under load because a rule is stopped on a file after five seconds.
+- One review, of `fdeead05e`, by reading: no P1, 1 P2, 2 P3.
+  - P2, older than the branch: the inventory returned the status of its
+    last stage, so a failure before it gave an empty inventory and
+    status 0. Each stage is checked now (`00593d58e`).
+  - P3, the comment on the removed time limit did not state its cost
+    (`10398513b`).
+  - P3, not changed: two commit messages say slightly more than their
+    diffs (`fdeead05e`, `6c6b31299`: one doc comment of the library
+    names `clap`).
+- No second review: no finding was a P1. The 3 findings are counted as
+  caught.
+- Open: the 41 harness warnings, before the release of 0.10.0.
+
+Review counts for this branch: 443 caught, 3 slipped so far.

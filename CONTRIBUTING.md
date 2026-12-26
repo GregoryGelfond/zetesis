@@ -382,6 +382,15 @@ Tests should exercise semantics and failure boundaries,
 including property and adversarial cases; do not mirror the implementation or
 weaken gates to accommodate a feature.
 
+A `cargo test` that reaches `zetesis-facade-consumer`, as
+`scripts/check.sh portable` does, prints an `unused workspace dependency`
+warning for each entry of the root `[workspace.dependencies]` table, 41 at
+present. The project that the compile-fail test builds with trybuild produces
+them: the harness copies the root table into that project, and the project
+inherits none of the entries. They do not name unused entries of this
+workspace. Remove an entry only when no member inherits it, and not to quiet
+these warnings. Revisit them before the 0.10.0 release.
+
 Write the proposition before changing its implementation, then demonstrate that
 the assertions detect its violation. Tests claiming multiple execution routes
 must check which route actually ran. A test claiming retained results must inspect

@@ -8,7 +8,6 @@ license.workspace = true
 publish = false
 
 [dependencies]
-clap.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["raw_value"] }
 sha2.workspace = true
@@ -27,6 +26,7 @@ nix = { version = "0.31.3", default-features = false, features = ["resource"] }
 signal-hook = { version = "0.4.4", default-features = false }
 
 [dev-dependencies]
+clap.workspace = true
 proptest.workspace = true
 zetesis-clingo-support.workspace = true
 zetesis-test-support.workspace = true
