@@ -16,7 +16,9 @@ trap 'rm -rf -- "$work"' EXIT
 trap 'exit 2' HUP INT TERM
 # No time limit. By default Semgrep stops a rule on a file after 5 s and
 # skips the file after three such stops, yet exits 0: on a loaded machine
-# the findings of those files go missing from the inventory.
+# the findings of those files go missing from the inventory. The cost is
+# that a pathological rule on one file can hold the inventory until it is
+# interrupted.
 semgrep scan --config .semgrep/zetesis.yml --json --quiet --metrics off \
     --timeout 0 > "$work/report.json" || exit 2
 jq -r '.results[] | [(.check_id | sub("^.*\\."; "")), .path, .start.line] | @tsv' \
