@@ -78,9 +78,10 @@ holds three more things:
 
 ## Scope
 
-The laws hold for every program of this form over any type of atoms. No
-finiteness is assumed. With constraints, choice rules, rules with several head
-atoms, nested bodies and aggregates, the solver's closure is a different sound
+The laws hold for every program of this form over any type of atoms. The atom
+type need not be finite; a program is a finite list of ground rules with
+finite bodies. With constraints, choice rules, rules with several head atoms,
+nested bodies and aggregates, the solver's closure is a different sound
 operator, which may be stronger or weaker than this one. Its laws are
 elsewhere: `FormulaBounds` (the readings of formulas and the unsupported cut,
 `unsupported_cut_with_choices`), `PossibleFoundedness` (a set closed under
